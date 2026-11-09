@@ -180,12 +180,12 @@ read a chapter before activation,which the producer contract forbids. Fixed0980 
 
 G2-02's check drives the dev shell in Chrome. 1004 marked it met from runs on this Mac,after the last push,so the hosted runner first ran it at 69fbdcf0,on Linux,and two of its checks failed. The gauge printed only the last line. Owner:G2-2D.9.hosted.
 1032 passed a failing check's last 25 lines up to the gauge,which showed the highlight read 0,0,0,0. Here,with the GPU off,the same two failed:WebGPU drew nothing,and transparent counted as ink,so one check held on nothing.
-Fixed1035:WebGPU proves it draws before use and hands over to 2D if it stops;a pixel is read over white. 27 held on both paths here;the hosted verdict follows.
+Fixed1035:WebGPU proves it draws before use and hands over to 2D if it stops;a pixel is read over white. 27 held on both paths here,and hosted at 9bbc0bff run 42627798601's gauge passed,42 of 66 met as here.
 
 ## D417 — paths too long for Windows
 
 The determinism workflow's first run,at 6be42a2f,could not check out on Windows:seven sc-core paths reach 241 characters,and with the runner's folder they pass Windows' 260. The workflow arrived at G2-2D.12 after the last push,so nothing had run it. Owner:G1-SLICE.5f.2.prepush-1029.hosted.
-Fixed1031:Windows turns on Git's long paths before checkout. The next run shows whether the build and tests then pass there.
+Fixed1031:Windows turns on Git's long paths before checkout. Determinism passed on Windows at 499262dd and 9bbc0bff,run 42627798767.
 
 ## D416 — numbered files without handles
 
