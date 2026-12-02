@@ -69,6 +69,15 @@ impl Profile {
         target: Option<&str>,
         limits: Limits,
     ) -> Result<ProfileResolution, ProfileSolveError> {
+        self.solve_excluding(target, limits, &[])
+    }
+
+    pub(super) fn solve_excluding(
+        &self,
+        target: Option<&str>,
+        limits: Limits,
+        exclusions: &[Rule],
+    ) -> Result<ProfileResolution, ProfileSolveError> {
         if let Some(target) = target {
             if !self.accepts.iter().any(|accepted| accepted == target) {
                 return Err(ProfileSolveError::TargetNotAccepted(target.to_owned()));
@@ -102,10 +111,11 @@ impl Profile {
             }
             variables.push(variable(parameter)?);
         }
-        let rules = active
+        let mut rules = active
             .into_iter()
             .map(|rule| bound_rule(rule, &self.parameters))
             .collect::<Result<Vec<_>, _>>()?;
+        rules.extend_from_slice(exclusions);
         let problem =
             Problem::new(AST_VERSION, variables, rules).map_err(ProfileSolveError::Kernel)?;
         let outcome = problem.solve(limits);

@@ -218,8 +218,19 @@ records millimetres gives a proven conflict. Its core names the rule and
 `parameters[units]`, and the sentences describe the recorded millimetres and required centimetres.
 A resource limit and an exact arithmetic failure each retain their own outcome.
 
-This result describes discrete feasibility. Geometric checks and retrying an alternate candidate
-are tracked in `G4-PROFILES.3`.
+### Checking alternate candidates
+
+`check_candidates` calls a supplied geometry check on concrete scalar candidates in search order.
+The caller supplies a maximum candidate count and a single solver work budget for all attempts.
+Unknown scalar facts stay in the original discrete result until observations are available.
+
+For example, when a profile permits cutting widths of 1000 mm and 1520 mm in that order, the
+checker can reject the first and accept the second. The accepted result retains the first
+`GeometryRejection`, including the implicated cutting-width field. A stopped search retains the
+original discrete result and identifies why it ended. Excluding all rejected candidates leads to
+an exhausted candidate search. The original feasible outcome remains available.
+
+The topology checks used by this interface are tracked in `G4-PROFILES.5`.
 
 ## A parameter
 
@@ -417,6 +428,8 @@ $ cargo test -p sc-profiles --test schema
 | `content_digest` | The digest of what a profile says |
 | `explain_rule` | Renders one rule using its stored template and the profile's field labels and current values |
 | `solve_constraints` | Runs the finite-domain solver on a profile's applicable scalar rules |
+| `check_candidates` | Checks successive feasible candidates within a shared work budget |
+| `GeometryRejection` | The geometry check's reason and the profile fields it implicates |
 | `unresolved_unbounded_fields` | Unknown scalar facts that have no finite domain and are unused by the active conditions |
 | `MissingFiniteDomain` | The active conditions require a numeric fact with no observed value or finite domain |
 | `check_succession` | Compares two versions of a profile |

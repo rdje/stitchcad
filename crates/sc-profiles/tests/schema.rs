@@ -1,11 +1,11 @@
 //! The Factory Profile file: the roadmap's own example, and what a mistake in one is told.
 #![allow(clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
 use sc_constraints::{
-    CoreItem, Expr, Limits, Outcome, Scope, Status, TemplatePart, Value as Operand,
+    CoreItem, Expr, Limits, Outcome, Rational, Scope, Status, TemplatePart, Value as Operand,
 };
 use sc_profiles::{
-    check_succession, decimal_text, parse_decimal, ContentVersion, ParamValue, Profile,
-    ProfileSolveError, Refusal, State,
+    check_succession, decimal_text, parse_decimal, CandidateOutcome, CandidateStop, ContentVersion,
+    GeometryRejection, ParamValue, Profile, ProfileSolveError, Refusal, State,
 };
 use sc_store::{parse, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -739,6 +739,123 @@ fn profile_solver_preserves_arithmetic_failure_as_its_own_outcome() {
             rule: "width-overflow".to_owned(),
             fields: vec!["parameters[max_cutting_width_mm]".to_owned()],
         }
+    );
+}
+
+fn profile_with_width_choice() -> Profile {
+    let mut file = fixture();
+    let units = parameter(&mut file, "units");
+    units.insert("state".to_owned(), text("known"));
+    units.insert("value".to_owned(), text("cm"));
+    units.remove("default");
+    units.remove("resolve");
+    units.remove("artifact_effect");
+    let width = parameter(&mut file, "max_cutting_width_mm");
+    width.insert("state".to_owned(), text("choice"));
+    width.insert(
+        "domain".to_owned(),
+        Value::List(vec![Value::Int(1000), Value::Int(1520)]),
+    );
+    width.remove("value");
+    Profile::read(&file, &evidence()).expect("profile with two possible cutting widths")
+}
+
+fn width_rejection() -> GeometryRejection {
+    GeometryRejection {
+        fields: vec!["parameters[max_cutting_width_mm]".to_owned()],
+        message: "The pattern does not fit this cutting width.".to_owned(),
+    }
+}
+
+#[test]
+fn geometry_can_reject_one_assignment_and_accept_the_next() {
+    let profile = profile_with_width_choice();
+    let mut tried = Vec::new();
+    let result = profile
+        .check_candidates(None, Limits::default(), 2, |solution| {
+            let width = solution
+                .selections
+                .iter()
+                .find(|selection| selection.name == "max_cutting_width_mm")
+                .expect("cutting width");
+            tried.push(width.value.clone());
+            if width.value == Operand::Number(Rational::int(1520)) {
+                Ok(())
+            } else {
+                Err(width_rejection())
+            }
+        })
+        .expect("geometry search");
+    let CandidateOutcome::Accepted {
+        resolution,
+        rejected,
+    } = result
+    else {
+        panic!("{result:?}")
+    };
+    assert!(matches!(resolution.outcome, Outcome::Satisfied(_)));
+    assert_eq!(
+        tried,
+        [
+            Operand::Number(Rational::int(1000)),
+            Operand::Number(Rational::int(1520))
+        ]
+    );
+    assert_eq!(rejected, [width_rejection()]);
+}
+
+#[test]
+fn geometry_exhaustion_and_limits_preserve_the_original_discrete_result() {
+    let profile = profile_with_width_choice();
+    let initial = profile
+        .solve_constraints(None, Limits::default())
+        .expect("initial solve");
+    let Outcome::Satisfied(solution) = &initial.outcome else {
+        panic!("{initial:?}")
+    };
+    for (limits, attempts, expected, rejection_count) in [
+        (Limits::default(), 3, CandidateStop::NoAlternative, 2),
+        (Limits::default(), 1, CandidateStop::AttemptLimit, 1),
+        (
+            Limits {
+                max_steps: solution.steps,
+            },
+            3,
+            CandidateStop::SolverLimit,
+            1,
+        ),
+    ] {
+        let result = profile
+            .check_candidates(None, limits, attempts, |_| Err(width_rejection()))
+            .expect("geometry search");
+        let CandidateOutcome::Stopped {
+            original,
+            rejected,
+            reason,
+        } = result
+        else {
+            panic!("{result:?}")
+        };
+        assert_eq!(original.outcome, initial.outcome);
+        assert_eq!(reason, expected);
+        assert_eq!(rejected.len(), rejection_count);
+    }
+}
+
+#[test]
+fn unresolved_facts_do_not_reach_the_geometry_checker() {
+    let unknown =
+        Profile::read(&fixture(), &evidence()).expect("profile with unknown export units");
+    let result = unknown
+        .check_candidates(None, Limits::default(), 2, |_| {
+            panic!("requires observation first")
+        })
+        .expect("discrete outcome");
+    let CandidateOutcome::Discrete(resolution) = result else {
+        panic!("{result:?}")
+    };
+    assert!(
+        matches!(resolution.outcome, Outcome::Satisfied(solution) if !solution.open_facts.is_empty())
     );
 }
 

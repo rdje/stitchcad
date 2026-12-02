@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Bounded profile candidate retries
+
+Each rejection excludes exactly the failed combination of choices and preferences. Searches
+share the caller's work budget, preserve known facts and report the original discrete verdict.
+The profile keeps unresolved facts outside the geometry checker.
+
 ## Solving Factory Profile constraints
 
 Profiles bind authored scalar fields to the finite-domain engine. A target selects applicable

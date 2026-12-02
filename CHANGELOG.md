@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1043 — retry Factory Profile candidates within one work budget
+
+The candidate runner can continue after a geometry rejection. It keeps the original discrete
+result, field-linked rejections, and explicit stopping reasons.
+
 ## STITCHCAD-G1-1042 — solve applicable Factory Profile constraints
 
 The profile solver uses recorded scalar domains, evidence and artifact scope. It retains all four

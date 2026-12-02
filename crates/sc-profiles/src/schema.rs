@@ -6,10 +6,12 @@ use sc_constraints::{Rational, Rule};
 use sc_store::{sha256_hex, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod candidates;
 mod constraints;
 mod explanations;
 mod solver;
 
+pub use candidates::{CandidateOutcome, CandidateStop, GeometryRejection};
 pub use solver::{ProfileResolution, ProfileSolveError};
 
 /// The schema this crate reads. A content change never changes it.

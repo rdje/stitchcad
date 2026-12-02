@@ -139,7 +139,7 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1041.
 
 - ID: `G4-PROFILES.3`
-  Status: `in_progress`
+  Status: `done`
   Goal: production CSP solving over profiles (§6.1) — deterministic finite-domain propagation and
   search resolving profile parameters, with the four distinguished outcomes and unsat cores mapped
   to profile fields; bounded backtracking when a discrete-feasible candidate fails geometric
@@ -147,8 +147,9 @@ a known-good real-plotter fixture.
   Acceptance: an unsatisfiable profile yields an explanation naming the conflicting fields and rules;
   repeated runs give identical results; the rejected-*candidate* case is distinguished from
   whole-space infeasibility in the diagnostic type.
-  Verification: `pending`
-  Commit: `pending`
+  Verification: focused tests cover scoped solving, fourth outcome, field cores, and bounded candidate retries.
+    The real topology callback belongs to G4-PROFILES.5.
+  Commit: STITCHCAD-G1-1042, STITCHCAD-G1-1043.
 
 - ID: `G4-PROFILES.3.solve`
   Status: `done`
@@ -166,9 +167,18 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1042.
 
 - ID: `G4-PROFILES.3.candidates`
-  Status: `pending`
+  Status: `done`
   Goal: separate geometry rejection from proven infeasibility and bound attempts at alternate candidates.
   Acceptance: rejection carries the implicated profile fields and never changes the finite-domain verdict.
+  Paths: crates/sc-profiles/src/,crates/sc-profiles/tests/schema.rs,docs/book/src/spec/factory-profiles.md.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'problem.solve' f1816523 -- crates/sc-profiles`
+    shows one discrete solve and no candidate rejection path, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema` passed 23 tests, rc=0. The checker
+    rejects the first width and accepts the second. Exhaustion and both budgets preserve the original
+    discrete result, and unknown facts are held open before calling the checker.
+  - [x] NO REGRESSION: Clippy, mdBook build and chapter censuses passed, rc=0. The geometry test
+    uses a supplied width-check control. Real topology integration stays in G4-PROFILES.5.
+  Commit: STITCHCAD-G1-1043.
 
 - ID: `G4-PROFILES.4`
   Status: `pending`
@@ -292,8 +302,8 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.3.candidates` | `pending` | bounded retries after a geometry rejection |
-| 2 | `G4-PROFILES.4` | `pending` | differential campaign over the supported fragment |
+| 1 | `G4-PROFILES.4` | `pending` | differential campaign over the supported fragment |
+| 2 | `G4-PROFILES.5` | `pending` | topology checks for profile candidate verification |
 
 ## Decisions
 
