@@ -84,11 +84,9 @@ impl Failure {
     }
 
     fn profile(step: usize, refusal: &Refusal) -> Self {
-        Self::at(
-            step,
-            refusal.code,
-            format!("{}: {}", refusal.field, refusal.message),
-        )
+        let mut failure = Self::from(refusal);
+        failure.step = Some(step);
+        failure
     }
 
     /// The structured diagnostic.
@@ -104,6 +102,16 @@ impl Failure {
             );
         }
         Value::Object(fields)
+    }
+}
+
+impl From<&Refusal> for Failure {
+    fn from(refusal: &Refusal) -> Self {
+        Self {
+            step: None,
+            code: refusal.code,
+            message: format!("{}: {}", refusal.field, refusal.message),
+        }
     }
 }
 

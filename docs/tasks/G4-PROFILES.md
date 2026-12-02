@@ -438,26 +438,29 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.11.preview`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n preview_profile_share 489b4d2f -- crates/sc-cli/src/session.rs crates/sc-api/src/lib.rs`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_share_preview_uses_only_saved_public_values_and_redacts_refusals`, 1 passed, rc=0. Exact payload, digest and fixed refusals.
-  - [x] NO REGRESSION: native tool parity and versioned staging, both rc=0. Private files stay byte-identical.
-  Commit: STITCHCAD-G1-1093.
+  Result: native preview shows the exact allowlisted payload and digest with fixed refusals.
+  Evidence: `git show 8436c187 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.packet`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n prepare_profile_share 8436c187 -- crates/sc-cli/src/session.rs crates/sc-api/src/lib.rs`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_share_`, 2 passed, rc=0. Exact saved bytes, mismatched digest, idempotency, scoped grant and conflict.
-  - [x] NO REGRESSION: native tool parity and versioned staging cases rc=0.
-  Commit: STITCHCAD-G1-1094.
+  Result: native tests cover exact saved bytes, wrong digest, retry, authority and collision.
+  Evidence: `git show 62535a3e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review`
-  Status: `pending`
+  Status: `in_progress`
   Goal: require independent domain and maintainer decisions for the exact public packet.
   Use trusted authenticated human identity and role. A tool argument or local caller label grants neither.
 
 - ID: `G4-PROFILES.11.review.packet`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `stitchcad verify-profile-share received.json <digest>` on c71653fd returned `usage`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_share`, 1 passed, rc=0. Detached packet round trip and negative digest, shape and encoding cases.
+  - [x] NO REGRESSION: native book example verified and `stitchcad replay` saved the reference project, rc=0.
+  Commit: STITCHCAD-G1-1096.
+
+- ID: `G4-PROFILES.11.review.authorization`
   Status: `pending`
-  Goal: reviewers validate the canonical public packet and digest without a private project.
+  Goal: bind contributor consent and both role decisions to the verified digest with trusted human authority.
 
 - ID: `G4-PROFILES.11.redaction`
   Status: `done`
@@ -534,7 +537,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.11.review.packet` | `pending` | validate received public bytes without private files |
+| 1 | `G4-PROFILES.11.review.authorization` | `pending` | enforce human decisions over the exact packet digest |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

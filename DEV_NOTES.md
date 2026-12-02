@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Factory Profile public packets and diagnostics
+## Detached Factory Profile packets
 
-Local packets stage the exact canonical payload confirmed by the digest (`62535a3e`).
-Profile admission uses schema locations and registered correction choices. The native test checks
-that invalid keys, target values and observations are absent from replies and telemetry (D439).
+The reviewer checks the byte digest, canonical encoding, target order and public values.
+The native test copies only the packet and checks matching and invalid inputs. Earlier records
+cover staging (`62535a3e`) and private admission diagnostic redaction (D439, `c71653fd`).
 
 ## Versioned profile staging
 

@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1096 — verify detached public Factory Profile packets
+
+The standalone reviewer checks the public schema, canonical form and exact digest.
+A valid packet is readable without opening its private project.
+
 ## STITCHCAD-G1-1095 — redact private profile admission diagnostics
 
 Profile and ledger refusals keep schema locations and correction guidance. They omit

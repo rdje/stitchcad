@@ -121,6 +121,10 @@ candidate and digest from a saved edition. Passing that digest to the preparatio
 command stages the previewed bytes for local review. Contributor approval and the
 two-step contribution review precede publication and remain open.
 
+The [review command](spec/command-line.md#checking-a-packet-for-review) checks a received
+packet against the expected digest. It presents only the validated public content, so
+the reviewer can inspect it without access to the private project.
+
 Profile admission replies describe errors with schema locations and allowed choices.
 The [native checks](spec/api-and-mcp.md#what-the-local-stdio-profile-admits) verify that
 private markers stay out of these replies and that the tested flow emits no additional output.

@@ -14,6 +14,7 @@ is the whole [reference skirt](reference-skirt.md), and it exports the same cano
 ```text
 $ stitchcad replay session.json project-directory
 $ stitchcad profile project-directory
+$ stitchcad verify-profile-share received.json "$preview_sha256"
 ```
 
 ## Guided Factory Profile interview
@@ -145,15 +146,25 @@ After saving an edition, give its exact identity and version in a replay step.
 {"do":"preview_profile_share","profile_id":"cutting-room","content_version":"1.0.0"}
 ```
 
-For a profile with one target and two known public settings, the `public_profile` result
-looks like this.
+For a profile with one target and two known public settings, this is the canonical
+`public_profile` payload, including a final newline.
 
 ```json
-{"format":"public-factory-profile-1","accepts":["dxf-aama-named"],"parameters":{"cut_sew_swap":false,"units":"mm"}}
+{
+  "accepts": [
+    "dxf-aama-named"
+  ],
+  "format": "public-factory-profile-1",
+  "parameters": {
+    "cut_sew_swap": false,
+    "units": "mm"
+  }
+}
 ```
 
-The other result field, `sha256`, covers the canonical bytes of that object. To
-prepare it for local review, copy the exact digest into the next request.
+The other result field, `sha256`, covers exactly those bytes. The sample digest is
+`85544047a4cbfc80be8916f0a32326b379c24bb2a27cf0a669df5206d825614c`. To prepare your
+own packet for local review, copy the digest from your preview into the next request.
 
 ```json
 {"do":"prepare_profile_share","profile_id":"cutting-room","content_version":"1.0.0","sha256":"<digest shown in the preview>"}
@@ -165,6 +176,20 @@ digest. It returns the project-relative path `profile-review/<digest>.json`. A f
 and an existing file with different bytes at that path is protected. The packet awaits
 contribution review. See the [public fields](factory-profiles.md#public-share-preview) and
 the [review policy](../governance.md#5-what-is-public-and-what-never-is).
+
+## Checking a packet for review
+
+Give the reviewer a copy of the public packet and the digest from the contributor's
+preview. In the example below, set `preview_sha256` to that expected digest.
+
+```text
+$ stitchcad verify-profile-share received.json "$preview_sha256"
+```
+
+The command reads the packet by itself. It checks the SHA-256, canonical encoding,
+registered target order and public fields. A verified packet prints the same public
+object and digest as the original preview. A mismatch or invalid format reports a
+fixed reason. This check is separate from the human review decisions.
 
 ## A stale edit is refused
 
@@ -544,6 +569,7 @@ plot as 250 and 160 plotter units. The writer refuses a V whose mouth collapses 
 | `prepare_profile_share` | The replay step that stages the exact preview for local review |
 | `public_profile` | The canonical payload shown in a share preview |
 | `sha256` | SHA-256 digest of the canonical public payload |
+| `preview_sha256` | The expected digest copied from the contribution preview |
 | `content_version` | The exact edition of a saved Factory Profile |
 | `layers` | Optional sourced declarations for fields the pinned draft uses |
 | `blocks_all` | A Factory Profile effect requiring resolution before any artifact that uses the field |

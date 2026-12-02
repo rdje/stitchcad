@@ -13,6 +13,10 @@ const PUBLIC_PARAMETERS: [&str; 5] = [
     "spline_policy",
     "units",
 ];
+const PUBLIC_PROFILE_FORMAT: &str = "public-factory-profile-1";
+
+/// Read bound for a canonical public packet of registered values.
+pub const MAX_PROFILE_SHARE_PACKET_BYTES: u16 = 4096;
 
 /// One sanitized share preview and the digest of its canonical payload.
 #[derive(Debug)]
@@ -112,6 +116,68 @@ pub fn preview_profile_share<R: Repository>(
     Ok(ProfileSharePreview { payload, digest })
 }
 
+/// Verifies a received packet against its expected digest and the public profile schema.
+///
+/// The reviewer can inspect the resulting payload without access to the private project.
+/// Successful verification establishes the packet structure and contents.
+///
+/// # Errors
+/// Refuses a wrong digest, noncanonical bytes or fields or values outside the public format.
+/// The diagnostic carries no submitted content.
+pub fn verify_profile_share_packet(
+    bytes: &[u8],
+    expected_digest: &str,
+) -> Result<ProfileSharePreview, Refusal> {
+    let invalid = || Refusal {
+        code: "profile_share_packet_invalid",
+        field: "public_profile".to_owned(),
+        message: "the file must contain one canonical public Factory Profile packet".to_owned(),
+    };
+    if bytes.len() > usize::from(MAX_PROFILE_SHARE_PACKET_BYTES) {
+        return Err(invalid());
+    }
+    let digest = sha256_hex(bytes);
+    if digest != expected_digest {
+        return Err(Refusal {
+            code: "profile_share_digest_mismatch",
+            field: "sha256".to_owned(),
+            message: "the packet differs from the expected public preview digest".to_owned(),
+        });
+    }
+    let text = std::str::from_utf8(bytes).map_err(|_| invalid())?;
+    let payload = parse(text).map_err(|_| invalid())?;
+    validate_public_payload(&payload).ok_or_else(invalid)?;
+    if payload.to_text() != text {
+        return Err(invalid());
+    }
+    Ok(ProfileSharePreview { payload, digest })
+}
+
+fn validate_public_payload(payload: &Value) -> Option<()> {
+    let fields = payload.as_object()?;
+    if fields.len() != 3 || fields.get("format")?.as_text()? != PUBLIC_PROFILE_FORMAT {
+        return None;
+    }
+    let mut registered_targets = ACCEPTS.into_iter();
+    for target in fields.get("accepts")?.as_list()? {
+        let target = target.as_text()?;
+        registered_targets.find(|&registered| registered == target)?;
+    }
+    let parameters = fields.get("parameters")?.as_object()?;
+    for (name, value) in parameters {
+        if !PUBLIC_PARAMETERS.contains(&name.as_str()) {
+            return None;
+        }
+        let spec = spec_of(name)?;
+        match (spec.kind, value) {
+            (Kind::Enum, Value::Text(token)) if spec.tokens.contains(&token.as_str()) => {}
+            (Kind::Bool, Value::Bool(_)) => {}
+            _ => return None,
+        }
+    }
+    Some(())
+}
+
 fn public_profile(profile: &Profile) -> Value {
     let accepts = ACCEPTS
         .iter()
@@ -140,7 +206,7 @@ fn public_profile(profile: &Profile) -> Value {
     Value::Object(BTreeMap::from([
         (
             "format".to_owned(),
-            Value::Text("public-factory-profile-1".to_owned()),
+            Value::Text(PUBLIC_PROFILE_FORMAT.to_owned()),
         ),
         ("accepts".to_owned(), Value::List(accepts)),
         ("parameters".to_owned(), Value::Object(parameters)),

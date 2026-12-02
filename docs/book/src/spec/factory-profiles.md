@@ -76,6 +76,10 @@ payload. A separate command takes that digest and prepares exactly those bytes f
 review. The [governance policy](../governance.md#5-what-is-public-and-what-never-is)
 requires explicit share approval and review before publication.
 
+The [review command](command-line.md#checking-a-packet-for-review) takes a copy of the
+packet and the expected digest, with no private project involved. It requires the
+canonical encoding, the registry order for targets and only the permitted public fields.
+
 ## A mistake names its field
 
 Every mistake is reported at once, in the order of the file, with a stable code. A person
