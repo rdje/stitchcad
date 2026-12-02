@@ -152,7 +152,7 @@ A size five breaks from a valid sample can still be wrong, so `check_extremes` r
 | `dart_intake_against_maximum` | physical | A dart taking more than one can | `dart_intake` |
 | `finished_dimension` | exact | A dimension read from the drawing that is not what the recipe says | The walk's own, for each thing added up |
 
-A verdict is `holds`, `fails`, or `no_limit`. **A limit belongs to a factory,** and no factory profile exists, so each reference garment's draft declares the four in `limits` under `grading`, as assumptions: 5 mm, 1.5 m, 3 mm and 50 mm. With none declared, the verdict says so and no number is made up. `finished` lists what to read off the drawing: each has a `name`, says what it `equals`, and adds up `seams`, on `side` A or B, or measures the `widest` of pieces, `times` as often as the garment has them.
+A verdict is `holds`, `fails`, or `no_limit`. Each reference garment's draft supplies limits under `grading` as assumptions: 5 mm, 1.5 m, 3 mm and 50 mm. With none declared, the verdict says so. The width check shares its across-grain measurement with [Factory profile candidate checks](factory-profiles.md#checking-alternate-candidates). `finished` lists what to read off the drawing: each has a `name`, says what it `equals`, and adds up `seams`, on `side` A or B, or measures the `widest` of pieces, `times` as often as the garment has them.
 
 **What it found.** On all three garments, at both ends, everything holds except the seams, which do not walk to what they declare, for the reason the table above gives. That is a bounded difference and not a clamped one: the bodice's cap is 2.6 mm out at its worst, and it says which seam by how much. A size too far to draw is refused by name when regenerating it, before anything is rebuilt.
 

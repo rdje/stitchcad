@@ -176,6 +176,12 @@ Owner:G1-SLICE.5f.2.prepush-400.stale-contracts. ci_environment last ran whole a
 without an inventory row,stale ledger,ordered-name and recipe populations,and a lost MEMORY line. One was a real fault of mine:0974
 read a chapter before activation,which the producer contract forbids. Fixed0980 with every check kept;the count is pinned and checked.
 
+## D422 — grading and feature-matrix profile status
+
+Old book text said no Factory Profile existed or was read. The chapters now document the
+shared width measurement, the grading assumptions and the remaining release integration.
+Owner: `G4-PROFILES.5.width`. The updated book and vocabulary check pass.
+
 ## D421 — generated roadmap profile in Git
 
 `git show -s --format=%B 1a14d78b` records that the profile JSON was derived from the roadmap.

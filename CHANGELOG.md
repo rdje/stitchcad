@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1045 — check candidate cutting width across the grain
+
+Factory Profile candidates can reject pieces wider than the selected cutting width. The check
+uses the allowed cut boundary dimensions, including seam allowances, and names the profile field.
+
 ## STITCHCAD-G1-1044 — watch the constraint propagation failure control
 
 The independent enumeration campaign caught false feasibility from a weakened propagation

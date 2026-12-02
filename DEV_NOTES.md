@@ -2,6 +2,13 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Cutting width in Factory Profile candidates
+
+The shared measurement projects the cut boundary perpendicular to the actual directed
+grainline. Integer projections retain the span before rounding it to whole micrometres.
+The profile then compares the measurement to its exact decimal limit. The rotated offset
+case and all seven existing grade-extreme replays pass.
+
 ## Constraint propagation control
 
 The control replaces the false-rule return in an isolated solver copy. Seed 3 detects the

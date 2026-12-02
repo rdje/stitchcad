@@ -1,6 +1,7 @@
 //! A drawn pattern: what an exporter needs, in whole micrometres, with nothing about how it was drafted.
 use sc_geometry::Point;
 use sc_store::Value;
+use sc_units::pure;
 use std::collections::BTreeMap;
 
 /// A straight internal line: a dart leg, a fold or a grainline.
@@ -98,6 +99,33 @@ pub struct DrawnPiece {
     pub closures: Vec<Closure>,
     /// The points a grading engine moves, each by name.
     pub grade_points: Vec<GradePoint>,
+}
+
+impl DrawnPiece {
+    /// Full span of the cut boundary perpendicular to the grainline, rounded to whole micrometres.
+    ///
+    /// Returns `None` if fewer than three cut vertices are available or the grainline has no direction.
+    #[must_use]
+    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+    pub fn across_grain_width(&self) -> Option<i64> {
+        let dx = self.grain.to.x() - self.grain.from.x();
+        let dy = self.grain.to.y() - self.grain.from.y();
+        if self.cut.len() < 3 || (dx == 0 && dy == 0) {
+            return None;
+        }
+
+        let mut projections = self.cut.iter().map(|point| {
+            let x = point.x() - self.grain.from.x();
+            let y = point.y() - self.grain.from.y();
+            i128::from(dx) * i128::from(y) - i128::from(dy) * i128::from(x)
+        });
+        let first = projections.next()?;
+        let (low, high) = projections.fold((first, first), |(low, high), projection| {
+            (low.min(projection), high.max(projection))
+        });
+        let width = (high - low) as f64 / pure::hypot(dx as f64, dy as f64);
+        Some(width.round() as i64)
+    }
 }
 
 /// A named point on a piece's sew line, which a grade rule moves.

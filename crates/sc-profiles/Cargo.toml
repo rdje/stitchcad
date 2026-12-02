@@ -10,5 +10,9 @@ description = "StitchCAD Factory Profiles: the versioned, typed, evidence-bearin
 workspace = true
 
 [dependencies]
+sc-artifacts = { path = "../sc-artifacts", version = "0.1.0" }
 sc-constraints = { path = "../sc-constraints", version = "0.1.0" }
 sc-store = { path = "../sc-store", version = "0.1.0" }
+
+[dev-dependencies]
+sc-geometry = { path = "../sc-geometry", version = "0.1.0" }

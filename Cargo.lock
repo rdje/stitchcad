@@ -118,7 +118,9 @@ dependencies = [
 name = "sc-profiles"
 version = "0.1.0"
 dependencies = [
+ "sc-artifacts",
  "sc-constraints",
+ "sc-geometry",
  "sc-store",
 ]
 

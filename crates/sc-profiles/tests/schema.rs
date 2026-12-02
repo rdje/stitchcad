@@ -1,11 +1,14 @@
 //! The Factory Profile file: the roadmap's own example, and what a mistake in one is told.
 #![allow(clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
+use sc_artifacts::{DrawnPiece, Line, Pattern};
 use sc_constraints::{
     CoreItem, Expr, Limits, Outcome, Rational, Scope, Status, TemplatePart, Value as Operand,
 };
+use sc_geometry::{Allowance, Corner, Curve, Outline, Point};
 use sc_profiles::{
-    check_succession, decimal_text, parse_decimal, CandidateOutcome, CandidateStop, ContentVersion,
-    GeometryRejection, ParamValue, Profile, ProfileSolveError, Refusal, State,
+    check_cutting_width, check_succession, decimal_text, parse_decimal, CandidateOutcome,
+    CandidateStop, ContentVersion, GeometryRejection, ParamValue, Profile, ProfileSolveError,
+    Refusal, State,
 };
 use sc_store::{parse, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -802,6 +805,99 @@ fn geometry_can_reject_one_assignment_and_accept_the_next() {
         ]
     );
     assert_eq!(rejected, [width_rejection()]);
+}
+
+#[test]
+fn factory_width_checks_the_offset_boundary_across_the_grain() {
+    let point = |x, y| Point::new(x, y).expect("fixture point");
+    let corners = [
+        point(0, 0),
+        point(1_200_000, 1_600_000),
+        point(464_000, 2_152_000),
+        point(-736_000, 552_000),
+    ];
+    let net = Outline::new(
+        corners
+            .iter()
+            .copied()
+            .zip(corners.iter().copied().cycle().skip(1))
+            .map(|(from, to)| Curve::Line { from, to })
+            .collect(),
+    )
+    .expect("rotated rectangle");
+    let cut = net
+        .offset(
+            &[Allowance {
+                width: 300_000,
+                corner: Corner::Miter,
+            }; 4],
+            1,
+        )
+        .expect("cut boundary");
+    let piece = DrawnPiece {
+        name: "Rotated panel".to_owned(),
+        size: "M".to_owned(),
+        quantity: 1,
+        cut: cut.points().to_vec(),
+        sew: net.polyline(1),
+        grain: Line {
+            from: corners[0],
+            to: corners[1],
+        },
+        internal: vec![],
+        marks: vec![],
+        labels: vec![],
+        closures: vec![],
+        grade_points: vec![],
+    };
+    assert_eq!(piece.across_grain_width(), Some(1_520_000));
+    let mut pattern = Pattern {
+        style: "Example".to_owned(),
+        design: "Panel".to_owned(),
+        revision: "1".to_owned(),
+        pieces: vec![piece],
+        seams: vec![],
+        repairs: vec![],
+        fits: vec![],
+        pockets: vec![],
+        buttons: vec![],
+    };
+    let profile = profile_with_width_choice();
+    let result = profile
+        .check_candidates(None, Limits::default(), 2, |solution| {
+            check_cutting_width(solution, &pattern)
+        })
+        .expect("candidate search");
+    let CandidateOutcome::Accepted {
+        resolution,
+        rejected,
+    } = result
+    else {
+        panic!("{result:?}")
+    };
+    assert_eq!(
+        rejected,
+        [GeometryRejection {
+            fields: vec!["parameters[max_cutting_width_mm]".to_owned()],
+            message: "Rotated panel spans 1520 mm across its grain. The maximum cutting width is 1000 mm."
+                .to_owned(),
+        }]
+    );
+    let Outcome::Satisfied(mut solution) = resolution.outcome else {
+        panic!("{resolution:?}");
+    };
+    let width = solution
+        .selections
+        .iter_mut()
+        .find(|selection| selection.name == "max_cutting_width_mm")
+        .expect("resolved width");
+    assert_eq!(width.value, Operand::Number(Rational::int(1520)));
+    width.value = Operand::Number(parse_decimal("1519.9999").expect("fractional width"));
+    assert!(check_cutting_width(&solution, &pattern).is_err());
+    pattern.pieces[0].grain.to = pattern.pieces[0].grain.from;
+    let unmeasurable = check_cutting_width(&solution, &pattern).expect_err("no grain direction");
+    assert_eq!(unmeasurable.fields, ["parameters[max_cutting_width_mm]"]);
+    assert!(unmeasurable.message.contains("directed grainline"));
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! A size's checks after it has been rebuilt from a written file. Each one fails with its own diagnostic rather than a clamped value, because a size five breaks away from a valid sample can still be wrong in any of these ways.
 use super::{length, ratio, whole, Fields, Lengths, WALK_TOLERANCE};
-use sc_artifacts::{closure_reports, walk, DrawnPiece, Pattern};
+use sc_artifacts::{closure_reports, walk, Pattern};
 use sc_geometry::Point;
 use sc_store::Value;
 use sc_units::pure;
@@ -101,26 +101,6 @@ fn tightest_bend(line: &[Point]) -> Option<f64> {
         least = Some(least.map_or(radius, |was: f64| was.min(radius)));
     }
     least
-}
-
-fn across_grain(piece: &DrawnPiece) -> i64 {
-    let (dx, dy) = (
-        ratio(piece.grain.to.x() - piece.grain.from.x()),
-        ratio(piece.grain.to.y() - piece.grain.from.y()),
-    );
-    let reach = pure::hypot(dx, dy).max(1.0);
-    let (nx, ny) = (-dy / reach, dx / reach);
-    let across: Vec<f64> = piece
-        .cut
-        .iter()
-        .map(|at| ratio(at.x()) * nx + ratio(at.y()) * ny)
-        .collect();
-    let (low, high) = across
-        .iter()
-        .fold((f64::MAX, f64::MIN), |(low, high), value| {
-            (low.min(*value), high.max(*value))
-        });
-    whole(high - low)
 }
 
 fn verdict_against(found: i64, most: Option<i64>) -> (&'static str, String) {
@@ -305,7 +285,7 @@ pub fn checks_on(
     let widest = pattern
         .pieces
         .iter()
-        .map(|piece| (across_grain(piece), piece.name.as_str()))
+        .map(|piece| (piece.across_grain_width().unwrap_or(0), piece.name.as_str()))
         .max_by_key(|(across, _)| *across);
     if let Some((across, piece)) = widest {
         let (verdict, detail) =

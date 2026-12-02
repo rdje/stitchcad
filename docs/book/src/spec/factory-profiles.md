@@ -230,7 +230,13 @@ checker can reject the first and accept the second. The accepted result retains 
 original discrete result and identifies why it ended. Excluding all rejected candidates leads to
 an exhausted candidate search. The original feasible outcome remains available.
 
-The topology checks used by this interface are tracked in `G4-PROFILES.5`.
+Pass the drawn pattern and each solution to `check_cutting_width` inside the candidate callback.
+It measures each cut boundary across its directed grainline, including seam allowances, at whole
+micrometre resolution. A 1520 mm panel fits a 1520 mm limit and rejects 1519.9999 mm. The rejection
+names the piece and `parameters[max_cutting_width_mm]`. A piece with no measurable boundary or no
+grain direction also rejects with that field. Omitting the width parameter supplies no width limit.
+
+The other topology checks and their integration are tracked in `G4-PROFILES.5`.
 
 ## A parameter
 
@@ -429,6 +435,8 @@ $ cargo test -p sc-profiles --test schema
 | `explain_rule` | Renders one rule using its stored template and the profile's field labels and current values |
 | `solve_constraints` | Runs the finite-domain solver on a profile's applicable scalar rules |
 | `check_candidates` | Checks successive feasible candidates within a shared work budget |
+| `check_cutting_width` | Checks each drawn cut boundary against the selected cutting width |
+| `parameters[max_cutting_width_mm]` | Field implicated when a piece exceeds the selected width |
 | `GeometryRejection` | The geometry check's reason and the profile fields it implicates |
 | `unresolved_unbounded_fields` | Unknown scalar facts that have no finite domain and are unused by the active conditions |
 | `MissingFiniteDomain` | The active conditions require a numeric fact with no observed value or finite domain |

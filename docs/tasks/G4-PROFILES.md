@@ -222,6 +222,48 @@ a known-good real-plotter fixture.
   Verification: `pending`
   Commit: `pending`
 
+- ID: `G4-PROFILES.5.width`
+  Status: `done`
+  Goal: share the across-grain cut boundary measurement with grading and reject discrete profile
+  candidates whose drawn piece exceeds the selected maximum cutting width.
+  Acceptance: a rotated piece with an allowance rejects a narrow candidate and accepts the next;
+  equality holds, unknown width remains open, and non-measurable geometry names the implicated field.
+  D422: the grading and feature-matrix chapters claimed the profile implementation was absent or
+  unused. Reproduce in the previous book with “no factory profile exists” and “nothing reads a
+  profile yet”. Update the chapters to distinguish grading assumptions, candidate checks and
+  pending release integration.
+  Verification: 24 profile schema tests and 7 grade-extreme replay tests passed. The rotated
+  offset fixture measures 1520 mm, rejects 1000 mm, and accepts 1520 mm. The exact bound
+  1519.9999 mm rejects, as does a zero-length grainline. The solver's unresolved-fact case
+  stays out of the checker. Focused Clippy, the published book and its censuses return rc=0.
+  Commit: STITCHCAD-G1-1045.
+
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'fn across_grain' -e 'mut check: impl FnMut' 38c595be -- crates/sc-cli/src/draft/extremes.rs crates/sc-profiles/src/schema/candidates.rs`
+    finds the grading measurement and caller-supplied profile check at lines 106 and 68, rc=0.
+    No path shared the actual drawn boundary measurement between them.
+  - [x] ADDRESSED: `cargo test --offline -p sc-profiles --test schema` reports 24 passed, rc=0.
+    The offset of a rotated outline rejects 1000 mm, accepts exactly 1520 mm and reports a missing grain direction.
+  - [x] NO REGRESSION: `cargo test --offline -p sc-cli --test extremes` reports 7 passed, rc=0.
+    Focused Clippy, `bash scripts/run_make.sh book` and `bash scripts/check_book_censuses.sh` return rc=0.
+
+- ID: `G4-PROFILES.5.boundaries`
+  Status: `pending`
+  Goal: carry source curve continuity and cut offset intersection failures into profile candidate
+  diagnostics without inventing parameter values.
+  Acceptance: broken joins and intersecting cut boundaries are distinct field-linked rejections.
+
+- ID: `G4-PROFILES.5.radius`
+  Status: `pending`
+  Goal: enforce the selected minimum knife curvature radius and distinguish bends from corners.
+  Acceptance: a curved cut below the recorded limit rejects with the radius field; a corner and an
+  unconfigured limit have explicit tested handling.
+
+- ID: `G4-PROFILES.5.pipeline`
+  Status: `pending`
+  Goal: run the geometric checks on recipe outputs during profile candidate evaluation.
+  Acceptance: the next candidate reruns the recipe, physical output uses the checked drawing, and
+  rejected candidates never produce an artifact.
+
 - ID: `G4-PROFILES.6`
   Status: `pending`
   Goal: the per-claim evidence store (§8.1) — evidence scoped to target system + version + import
@@ -323,7 +365,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.5` | `pending` | topology checks for profile candidate verification |
+| 1 | `G4-PROFILES.5.boundaries` | `pending` | continuity and cut boundary intersection diagnostics |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
