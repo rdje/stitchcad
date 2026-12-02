@@ -6,9 +6,7 @@ use sc_artifacts::{
 };
 use sc_constraints::Solution;
 use sc_geometry::{Corner, Curve, Outline, Point};
-use sc_profiles::{
-    check_cut_intersections, check_cutting_width, check_offset_knife_radius, GeometryRejection,
-};
+use sc_profiles::{check_cut_intersections, check_offset_knife_radius, GeometryRejection};
 use sc_store::Value;
 use sc_units::pure;
 use std::collections::BTreeMap;
@@ -1036,7 +1034,6 @@ pub(super) fn profile_draft(
     if let Some(rejection) = drawn.radius_rejection {
         return Err(rejection);
     }
-    check_cutting_width(solution, &drawn.pattern)?;
     Ok(drawn.pattern)
 }
 

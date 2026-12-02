@@ -336,8 +336,10 @@ that uses the corresponding open field. A resolved downstream allowance uses the
 on the cut layer and leaves the allowance to the receiver.
 A resolved slit uses the profile depth along the authored mark direction. A V also uses the
 profile's explicit width. Open shrinkage badges the uncompensated drawing and names the
-required observation. A recorded pair needs the pending compensation step. The next `save`
-persists both export files together. A failed path or profile check stages neither file.
+required observation. A recorded pair compensates the exported coordinates after drafting.
+For example, positive X shrinkage enlarges the X dimensions before the final width check.
+The next `save` persists both export files together. A failed path or profile check stages
+neither file. See [DXF output](dxf-output.md).
 
 ## Names used in this chapter
 

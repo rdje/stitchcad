@@ -25,7 +25,9 @@ use sc_core::{
     },
 };
 use sc_measure::DesignSources;
-use sc_profiles::{CandidateOutcome, EvidenceLedger, GeometryRejection, Profile, Refusal};
+use sc_profiles::{
+    check_cutting_width, CandidateOutcome, EvidenceLedger, GeometryRejection, Profile, Refusal,
+};
 use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
 use std::collections::BTreeMap;
@@ -2521,12 +2523,10 @@ impl<R: Repository> Running<R> {
         let mut drawing = None;
         let outcome = profile
             .check_candidates(Some(target), limits, max_candidates, |solution| {
-                drawing = Some(state.check_profile_candidate(
-                    self.next,
-                    &description,
-                    &revision,
-                    solution,
-                )?);
+                let candidate =
+                    state.check_profile_candidate(self.next, &description, &revision, solution)?;
+                check_cutting_width(solution, &candidate)?;
+                drawing = Some(candidate);
                 Ok(())
             })
             .map_err(|error| fail(error.to_string()))?;

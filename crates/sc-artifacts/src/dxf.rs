@@ -65,6 +65,17 @@ pub enum DxfNotchPolicy {
     },
 }
 
+/// How the named draft represents material shrinkage.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DxfShrinkagePolicy {
+    /// There is no shrinkage declaration for the drawing.
+    Undeclared,
+    /// The drawing remains uncompensated while an observation is open.
+    Open,
+    /// The drawing was prepared with the recorded compensation.
+    Compensated,
+}
+
 /// Factory Profile qualifications to show on each piece of an unapproved DXF draft.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DxfDraftNotices {
@@ -76,8 +87,8 @@ pub struct DxfDraftNotices {
     pub notches: DxfNotchPolicy,
     /// Whether the cut boundary is present for the selected allowance policy.
     pub allowance: DxfAllowancePolicy,
-    /// Material shrinkage still needs an observation and the drawing is uncompensated.
-    pub shrinkage_unresolved: bool,
+    /// Material shrinkage handling for the drawing.
+    pub shrinkage: DxfShrinkagePolicy,
 }
 
 /// Why a file was not written. Nothing is written in that case.
@@ -352,8 +363,14 @@ fn write_block(
         if notches == DxfNotchPolicy::Open {
             metadata.push("Unresolved notches omitted - see draft record".to_owned());
         }
-        if notices.shrinkage_unresolved {
-            metadata.push("Material shrinkage is open - drawing is uncompensated".to_owned());
+        match notices.shrinkage {
+            DxfShrinkagePolicy::Undeclared => {}
+            DxfShrinkagePolicy::Open => {
+                metadata.push("Material shrinkage is open - drawing is uncompensated".to_owned())
+            }
+            DxfShrinkagePolicy::Compensated => {
+                metadata.push("Material shrinkage compensated".to_owned())
+            }
         }
     }
     for (index, value) in metadata.iter().enumerate() {

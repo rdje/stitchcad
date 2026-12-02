@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1067 — compensate named DXF drafts for recorded material shrinkage
+
+The export uses each signed percentage to compensate coordinates. It checks the scaled
+boundaries, flattening and cutting width before staging the files.
+
 ## STITCHCAD-G1-1066 — enforce the material uncertainty policy in named DXF drafts
 
 Open shrinkage badges the uncompensated drawing and records the observation needed. A

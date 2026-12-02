@@ -56,8 +56,9 @@ fn draft(inputs: &CanonicalInputs) -> Result<Material, MaterialError> {
 ```
 
 Shrinkage sources retain separate X/Y targets, treatment reference and explicit post-grade/pre-export
-intent. None invents zero; requesting an absent shrinkage property refuses. A2% change is20,000ppm,
-not a scale factor generated here. G4-PROFILES.13 owns transformation domains, application and policy.
+intent. Requesting an absent shrinkage property refuses. The canonical material records a two percent
+change as 20,000 ppm. The named export applies compensation from its selected Factory Profile pair.
+See [DXF output](dxf-output.md).
 
 ## Owned collection and Piece assignments
 
@@ -99,8 +100,8 @@ definition()/target() retain original metadata. property_declaration() checks on
 borrows its record, even an invalid width; validate_current() checks the whole Material. Detached edits require validated replacement. Default
 Material/property-view Debug omits customer text/values; explicit definition/record access exposes them.
 
-Design/G4 still owns source/evidence truth and profile resolution. Collection/assignment checks above
-supply no geometry, layout/dual grainlines, shrinkage execution or release readiness.
+Design/G4 owns source/evidence truth and profile resolution. Collection and assignment checks cover
+metadata. The export path owns compensation of the drawing.
 
 Factory selection belongs to [instantiation requests](evaluation-requests.md). Material reads resolve
 no logical profile references and prove no selected-label/result identity; G4 retains that validation.

@@ -662,9 +662,11 @@ fn saved_profile_draft(profile: &Profile) -> DxfArtifact {
     let mut repository = with_saved_profile(profile);
     {
         let mut running = drafted_skirt(&mut repository);
+        let before = running.pattern().expect("session drawing").clone();
         running
             .step(&draft_export_step())
             .expect("named profile draft");
+        assert_eq!(running.pattern(), Some(&before));
         running
             .step(&parse(r#"{"do":"save"}"#).expect("save step"))
             .expect("save draft");
@@ -1053,4 +1055,125 @@ fn explicitly_blocking_shrinkage_refuses_both_draft_files() {
         .contains("parameters[shrinkage_xy_pct].value"));
     assert!(!running.has_file("exports/factory.dxf"));
     assert!(!running.has_file("exports/factory.dxf.record.json"));
+}
+
+fn shrinkage_profile(original: &Profile, x: i64, y: i64) -> Profile {
+    with_parameter(
+        original,
+        parse(&format!(
+            r#"{{
+      "name":"shrinkage_xy_pct", "type":"vec2f", "state":"known",
+      "value":[{x},{y}], "transformation_stage":"post_grade_pre_export"
+    }}"#
+        ))
+        .expect("measured shrinkage declaration"),
+    )
+}
+
+fn boundary_points_mm(text: &str, layer: &str) -> Vec<[f64; 2]> {
+    let vertex = format!("\n  0\nVERTEX\n  8\n{layer}\n");
+    text.split(&vertex)
+        .skip(1)
+        .map(|body| {
+            let codes: Vec<_> = body.lines().take(4).collect();
+            [codes[1], codes[3]].map(|amount| amount.parse().expect("DXF coordinate"))
+        })
+        .collect()
+}
+
+#[test]
+fn recorded_shrinkage_compensates_only_the_exported_geometry() {
+    let base = resolved_notch_profile("slit", "6.25");
+    let original = saved_profile_draft(&base);
+    let compensated = saved_profile_draft(&shrinkage_profile(&base, 2, -1));
+    for boundary in ["CUT", "DRAW"] {
+        let before = boundary_points_mm(&original.text, boundary);
+        let after = boundary_points_mm(&compensated.text, boundary);
+        assert!(!before.is_empty());
+        assert_eq!(after.len(), before.len());
+        for ([x, y], [actual_x, actual_y]) in before.into_iter().zip(after) {
+            assert!((actual_x - x * 100.0 / 98.0).abs() <= 0.000_501);
+            assert!((actual_y - y * 100.0 / 101.0).abs() <= 0.000_501);
+        }
+    }
+    for [anchor, tip] in notch_strokes_mm(&compensated.text) {
+        let depth = (tip[0] - anchor[0]).hypot(tip[1] - anchor[1]);
+        assert!((depth - 6.25).abs() <= 0.001);
+    }
+    assert!(compensated.text.contains("Material shrinkage compensated"));
+    let record = parse(&compensated.record).expect("record");
+    let format = record.as_object().expect("root")["factory_format"]
+        .as_object()
+        .expect("format");
+    let fields = format["fields"].as_object().expect("selected fields");
+    let shrinkage = fields["shrinkage_xy_pct"].as_object().expect("transform");
+    assert_eq!(
+        shrinkage["transformation_stage"].as_text(),
+        Some("post_grade_pre_export")
+    );
+    assert_eq!(
+        shrinkage["value"].as_list(),
+        Some([Value::Int(2), Value::Int(-1)].as_slice())
+    );
+    assert_eq!(
+        record.as_object().expect("root")["tessellation_achieved_um"].as_int(),
+        Some(13)
+    );
+}
+
+#[test]
+fn compensated_cutting_width_is_checked_before_files_are_staged() {
+    let source = skirt_drawing();
+    let widest = source
+        .pieces
+        .iter()
+        .map(|piece| piece.across_grain_width().expect("source width"))
+        .max()
+        .expect("pieces");
+    let limit_mm = (widest + 999) / 1_000;
+    let base = with_parameter(
+        &resolved_notch_profile("slit", "6.25"),
+        parse(&format!(
+            r#"{{"name":"max_cutting_width_mm","type":"f32","state":"known","value":{limit_mm}}}"#
+        ))
+        .expect("width limit that admits the base piece"),
+    );
+    let _uncompensated = saved_profile_draft(&base);
+    let profile = shrinkage_profile(&base, 10, 10);
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    let refusal = running
+        .step(&draft_export_step())
+        .expect_err("compensation exceeds cutting width")
+        .to_value();
+    let diagnostic = refusal.as_object().expect("diagnostic");
+    assert!(diagnostic["message"]
+        .as_text()
+        .expect("profile width diagnostic")
+        .contains("max_cutting_width_mm"));
+    assert!(!running.has_file("exports/factory.dxf"));
+    assert!(!running.has_file("exports/factory.dxf.record.json"));
+}
+
+#[test]
+fn shrinkage_refuses_a_lost_axis_and_excess_flattening() {
+    let base = resolved_notch_profile("slit", "6.25");
+    for (x, y, code, path) in [
+        (0, 100, "profile_shrinkage_percent_invalid", ".value[1]"),
+        (90, 0, "profile_shrinkage_geometry_invalid", ".value"),
+    ] {
+        let profile = shrinkage_profile(&base, x, y);
+        let mut running = drafted_skirt(with_saved_profile(&profile));
+        let refusal = running
+            .step(&draft_export_step())
+            .expect_err("invalid compensation")
+            .to_value();
+        let diagnostic = refusal.as_object().expect("diagnostic");
+        assert_eq!(diagnostic["failed"].as_text(), Some(code));
+        assert!(diagnostic["message"]
+            .as_text()
+            .expect("compensation path")
+            .contains(&format!("parameters[shrinkage_xy_pct]{path}")));
+        assert!(!running.has_file("exports/factory.dxf"));
+        assert!(!running.has_file("exports/factory.dxf.record.json"));
+    }
 }

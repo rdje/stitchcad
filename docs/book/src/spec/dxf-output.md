@@ -129,8 +129,22 @@ When `shrinkage_xy_pct` is open, each piece is labelled as uncompensated. The co
 records the `post_grade_pre_export` stage, observation needed and affected pieces. For
 example, a profile can offer `[2, 1]` with `ask_human`. The two percentages stay in the
 profile while the draft carries the original coordinates. An explicit `blocks_all` effect
-refuses both files. Applying a recorded pair is pending, so the draft refuses a resolved
-declaration until it can compensate the exported geometry.
+refuses both files.
+
+A recorded pair compensates the already drafted geometry about the drawing's origin. Each
+coordinate is multiplied by `100 / (100 - p)` for that axis and rounded to the nearest
+micrometre, with ties away from zero. A positive measured shrinkage enlarges the cut
+dimensions. A negative percentage represents expansion and reduces the cut dimensions.
+For example, `[2, -1]` moves an exported point at `(98 mm, 101 mm)` to `(100 mm, 100 mm)`.
+The session drawing keeps the original point. The companion retains both exact percentages,
+their provenance and the stage. Each piece carries a compensation label.
+
+The draft moves both boundaries, the grainline, the internal lines, marks, and label anchors.
+Profile-specified slit and V dimensions are drawn at their physical size from the compensated
+anchors. The named exporter checks the rounded boundaries, the scaled flattening deviation
+and any selected cutting width before staging the files. A percentage of 100 or more makes
+that axis impossible to compensate. A nonzero pair with a minimum knife radius currently
+requires the pending transformed bend check.
 
 ## The record
 

@@ -1,7 +1,7 @@
 //! Factory Profile declarations consumed by artifact writers.
 use sc_artifacts::{
     DrawnPiece, DxfAllowancePolicy, DxfArtifact, DxfDraftNotices, DxfError, DxfNotchPolicy,
-    Flattening, LineSemantics, MarkKind, Pattern,
+    DxfShrinkagePolicy, Flattening, LineSemantics, MarkKind, Pattern,
 };
 use sc_constraints::{Origin, Rational, Solution, Value as Operand};
 use sc_core::command::{
@@ -10,10 +10,14 @@ use sc_core::command::{
 };
 use sc_core::ontology::SelectedProfilePin;
 use sc_profiles::{
-    Effect, Kind, ParamValue, Parameter, Profile, Refusal, Resolve, Stage, State, SCHEMA_VERSION,
+    check_cutting_width, Effect, Kind, ParamValue, Parameter, Profile, Refusal, Resolve, Stage,
+    State, SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
+
+mod shrinkage;
+use shrinkage::Shrinkage;
 
 /// The three Factory Profile fields selecting the DXF unit, dialect and boundary layer mapping.
 #[derive(Debug)]
@@ -252,7 +256,39 @@ impl<'a> DxfProfileInputs<'a> {
             DxfNotchPolicy::Open,
             &mut fields,
         );
-        let open_shrinkage = self.bind_open_shrinkage(drawing)?;
+        let (shrinkage, open_shrinkage) =
+            self.bind_shrinkage(drawing)?
+                .for_writer(None, None, &mut fields);
+        let compensated = if let Some(scale) = shrinkage.filter(|scale| !scale.is_identity()) {
+            if self
+                .profile
+                .parameters
+                .iter()
+                .any(|field| field.name == "min_knife_radius_mm")
+            {
+                return Err(Refusal {
+                    code: "profile_shrinkage_radius_unchecked",
+                    field: "parameters[min_knife_radius_mm].value".to_owned(),
+                    message: "checking the knife radius after shrinkage compensation is pending"
+                        .to_owned(),
+                });
+            }
+            Some(scale.drawing(drawing, flattening)?)
+        } else {
+            None
+        };
+        let (drawing, flattening) = compensated
+            .as_ref()
+            .map_or((drawing, flattening), |(drawing, achieved)| {
+                (drawing, *achieved)
+            });
+        if let Some(solution) = solution {
+            check_cutting_width(solution, drawing).map_err(|error| Refusal {
+                code: "profile_dxf_draft",
+                field: error.fields.join(", "),
+                message: error.message,
+            })?;
+        }
         let notices = DxfDraftNotices {
             assumptions: fields
                 .iter()
@@ -276,7 +312,13 @@ impl<'a> DxfProfileInputs<'a> {
                 }),
             notches,
             allowance,
-            shrinkage_unresolved: open_shrinkage.is_some(),
+            shrinkage: if open_shrinkage.is_some() {
+                DxfShrinkagePolicy::Open
+            } else if shrinkage.is_some() {
+                DxfShrinkagePolicy::Compensated
+            } else {
+                DxfShrinkagePolicy::Undeclared
+            },
         };
         let written = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices);
         let mut artifact = written.map_err(|error| {
@@ -295,12 +337,15 @@ impl<'a> DxfProfileInputs<'a> {
         Ok(artifact)
     }
 
-    fn bind_open_shrinkage(&self, drawing: &Pattern) -> Result<Option<Value>, Refusal> {
-        let Some(parameter) = optional_field(self.profile, "shrinkage_xy_pct", Kind::Vec2f)? else {
-            return Ok(None);
+    fn bind_shrinkage(
+        &self,
+        drawing: &Pattern,
+    ) -> Result<DraftGeometry<'a, Option<Shrinkage>>, Refusal> {
+        let Some(parameter) = optional_field(self.profile, shrinkage::FIELD, Kind::Vec2f)? else {
+            return Ok(DraftGeometry::Authored);
         };
         if drawing.pieces.is_empty() {
-            return Ok(None);
+            return Ok(DraftGeometry::Authored);
         }
         if parameter.transformation_stage != Some(Stage::PostGradePreExport) {
             return Err(Refusal {
@@ -314,20 +359,27 @@ impl<'a> DxfProfileInputs<'a> {
             ArtifactStage::Draft,
             Some(ArtifactImpact::Material),
         );
-        if parameter.state != State::Unknown {
+        if parameter.state == State::Unknown {
+            let resolve = geometry_resolution(&field, "material shrinkage")?;
+            return Ok(DraftGeometry::Open(unresolved_record(
+                &field,
+                resolve,
+                "shrinkage_compensation_omitted",
+                drawing.pieces.iter().map(|piece| (piece, None)).collect(),
+            )));
+        }
+        let Some(value @ ParamValue::Pair(x, y)) = parameter.value.as_ref() else {
             return Err(format_refusal(
                 &field,
-                "profile_draft_transform_unavailable",
-                "the named draft cannot apply recorded material shrinkage yet",
+                "profile_field_missing",
+                "record an X/Y shrinkage percentage pair",
             ));
-        }
-        let resolve = geometry_resolution(&field, "material shrinkage")?;
-        Ok(Some(unresolved_record(
-            &field,
-            resolve,
-            "shrinkage_compensation_omitted",
-            drawing.pieces.iter().map(|piece| (piece, None)).collect(),
-        )))
+        };
+        Ok(DraftGeometry::Resolved {
+            policy: Some(Shrinkage::new(*x, *y)?),
+            field,
+            value: value.to_value(),
+        })
     }
 
     fn add_profile_record(
@@ -790,6 +842,12 @@ fn format_record(field: &DxfFieldDecision<'_>, value: Value) -> Value {
     ]);
     if let Some(preferred) = preference {
         entry.insert("preferred_value".to_owned(), preferred);
+    }
+    if let Some(stage) = field.parameter.transformation_stage {
+        entry.insert(
+            "transformation_stage".to_owned(),
+            Value::Text(stage.token().to_owned()),
+        );
     }
     if let Some(provenance) = &field.parameter.provenance {
         entry.insert("provenance".to_owned(), Value::Text(provenance.clone()));

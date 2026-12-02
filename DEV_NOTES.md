@@ -2,6 +2,13 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Recorded shrinkage at export
+
+Each axis uses the exact factor `100 / (100 - p)` and whole-micrometre rounding. The draft
+rechecks the scaled contours, width and flattening bound. Profile-specified notches keep
+their physical dimensions. The session keeps its original drawing. The transformed knife
+radius has its own pending check and the combination currently refuses.
+
 ## Open shrinkage in named drafts
 
 Material uncertainty badges all affected pieces and records the declared stage and observer

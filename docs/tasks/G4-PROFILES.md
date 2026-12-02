@@ -154,13 +154,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.5.radius`
   Status: `done`
-  Goal: check a selected minimum knife radius with grading's bend measurement.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'fn tightest_bend' -e 'const CURVE_TURN' -e 'pub const PARAMETERS' 1082368c -- crates/sc-cli/src/draft/extremes.rs crates/sc-profiles/src/registry.rs`
-    finds the grade-local estimate and registry without a bound, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 26 passed, rc=0. A 5 mm bend rejects 6 mm
-    and accepts 5 mm. Sharp corners, absent limit and schema round trip pass.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test extremes`, 7 passed, rc=0. Digest and book rc=0.
-  Commit: STITCHCAD-G1-1047.
+  Result: 26 tests cover the 5 mm bend limit, sharp corners, absence and schema round trip.
+  Evidence: `git show 90099217 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.5.radius.provenance`
   Status: `done`
@@ -414,8 +409,18 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1066.
 
 - ID: `G4-PROFILES.13.shrinkage`
+  Status: `done`
+  Goal: apply the measured pair at export with boundary, width and flattening checks.
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile recorded_shrinkage_compensates_only_the_exported_geometry` returned `profile_draft_transform_unavailable` at the writer in the baseline, rc=101.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 27 passed, rc=0. A signed pair
+    changes the exported coordinates according to the stage. Width and tessellation violations refuse.
+  - [x] NO REGRESSION: preparation 3 passed, Clippy and book rc=0. Session drawing and slit depth stay fixed.
+  Commit: STITCHCAD-G1-1067.
+
+- ID: `G4-PROFILES.13.shrinkage-radius`
   Status: `pending`
-  Goal: apply measured shrinkage at the declared export stage with checked geometry and provenance.
+  Goal: check retained cut bends under material compensation. Require a field-linked
+  refusal if the transformed bend cannot be checked against the selected knife radius.
 
 - ID: `G4-PROFILES.14`
   Status: `pending`
@@ -429,7 +434,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.13.shrinkage` | `pending` | apply the recorded pair and check the exported boundaries |
+| 1 | `G4-PROFILES.13.shrinkage-radius` | `pending` | check compensated source bends against the knife radius |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

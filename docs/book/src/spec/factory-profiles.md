@@ -306,6 +306,9 @@ opening. A legacy profile can omit width and remains readable. See [DXF output](
 
 An open pair such as `shrinkage_xy_pct` keeps its observation request. The named draft badges
 uncompensated geometry and records the declared stage. With `blocks_all` it refuses both files.
+A recorded pair such as `[2, -1]` compensates for two percent X shrinkage and one percent Y
+expansion at that stage. The canonical profile retains the original pair and the named
+draft record shows the applied field. See [DXF output](dxf-output.md).
 
 ### The types say no floating point
 
