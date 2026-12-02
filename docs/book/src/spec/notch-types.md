@@ -2,7 +2,10 @@
 
 A notch means something about the cloth: match this to that, or stop sewing here. How a file carries that is a separate question with a different answer for each receiver. So a notch here has a type, which is what it means, and an encoding, which is how a file says it.
 
-**What works today.** `single`, `double` and `drill`, in both dialects, with each representation frozen. A notch drawn, or coded as a point, in a numbered file. **What does not exist yet:** the types the roadmap stages to G4, which are V, I, T, U and castle, and asking for one says `env_notch_type`. A notch's width. A factory profile to choose the encoding, so a caller names it, and with none named it is drawn.
+`single`, `double` and `drill` are available in both dialects. A numbered file can draw a mark or
+encode it as a point. A [named Factory Profile draft](dxf-output.md) can draw `slit` strokes at the
+profile's depth. Drawing the other profile shapes needs their physical dimensions. Profile-selected
+point encoding remains open for numbered files.
 
 ```rust
 use sc_artifacts::{
@@ -78,6 +81,7 @@ $ cargo test -p sc-artifacts --test notch_types
 | Name | Meaning |
 | --- | --- |
 | `single` | One mark |
+| `slit` | A straight stroke at the Factory Profile's depth |
 | `double` | Two marks |
 | `drill` | A hole |
 | `env_notch_type` | What asking for a later type says |

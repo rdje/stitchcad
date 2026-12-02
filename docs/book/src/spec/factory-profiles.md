@@ -301,6 +301,8 @@ of straight edges with shallow corners keeps its authored shape. Export policy r
 
 The first ten fields come from the roadmap's example. `r2000` is a profile token for a DXF version
 the current writers cannot produce. The profile preserves `sample_mm` for later interpretation.
+The named [DXF draft](dxf-output.md) applies `depth_mm` to a resolved slit. Other profile shapes
+require a writer that supports their dimensions.
 
 ### The types say no floating point
 

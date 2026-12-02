@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Resolved slit geometry at export
+
+The writer projects each stroke from its authored anchor along the same direction. It converts the
+exact profile depth to whole micrometres and retains the declared value in the record. A directionless
+mark and other unsupported geometry refuse without substituting a stroke.
+
 ## Resolved allowance ownership in named drafts
 
 The allowance selector uses the checked scoped candidate. The downstream draft carries the sew

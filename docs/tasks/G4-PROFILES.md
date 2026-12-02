@@ -289,48 +289,48 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.dxf-policy`
   Status: `done`
-  Goal: apply export-stage policy to bound DXF format fields and report each blocked value's path.
+  Goal: report DXF format policy and resolution paths.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn bind' -e 'pub const fn units' 03448552 -- crates/sc-cli/src/artifact_profile.rs` locates declarations without decisions, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 5 passed, rc=0. Open units, dialect
-    and choices block; assumptions and preferences retain provenance; plotter pens stay out of scope.
-  - [x] NO REGRESSION: focused Clippy, book and vocabulary check pass, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 5 passed, rc=0. Open values block;
+    recorded assumptions and preferences retain provenance. Pens stay out of scope.
+  - [x] NO REGRESSION: Clippy and book rc=0.
   Commit: STITCHCAD-G1-1057.
 
 - ID: `G4-PROFILES.7.dxf-writer`
   Status: `done`
-  Goal: apply resolved format settings and the policy record at the named R12 draft writer.
+  Goal: apply and record R12 format settings.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn format_decisions' -e 'pub fn write_dxf(' d0ed38c8 -- crates/sc-cli/src/artifact_profile.rs crates/sc-artifacts/src/dxf.rs` locates detached policy and writer entry points, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 7 passed, rc=0. R12 notices,
-    exact provenance, field-linked refusal for unresolved units, centimetres or a different dialect.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 7 passed, rc=0. Notices, provenance
+    and refusals for open units, centimetres and incompatible dialect.
   - [x] NO REGRESSION: `cargo test -p sc-artifacts --test dxf`, 8 passed, rc=0. Book and Clippy rc=0.
   D426 resolved in the DXF chapter. The single-size writer declares all six layers.
   Commit: STITCHCAD-G1-1058.
 
 - ID: `G4-PROFILES.7.constraint-scope`
   Status: `done`
-  Goal: solve only rules and parameters that can affect the requested artifact's candidate.
+  Goal: scope candidate solving to the requested artifact.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'for parameter in &self.parameters' -e 'solution.open_facts.is_empty()' d90af9aa -- crates/sc-profiles/src/schema/solver.rs crates/sc-profiles/src/schema/candidates.rs` finds whole-profile admission and its stop, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 30 passed, rc=0. Scoped PDF retries,
-    target and profile rules retain their inputs, and explanation-only values stay out of solving.
-  - [x] NO REGRESSION: whole-profile cases, example digest, Clippy and book checks pass, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 30 passed, rc=0. PDF retries preserve
+    active rule inputs without displaying unrelated values as solved.
+  - [x] NO REGRESSION: whole-profile cases, digest, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1059.
 
 - ID: `G4-PROFILES.7.dxf-session`
   Status: `done`
-  Goal: join scoped draft preparation and the named writer from the session's current design.
+  Goal: write a scoped session draft and record.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'set_file(path, bytes)' -e 'let beside = sc_store::FilePath::new' 95cf266f -- crates/sc-cli/src/session.rs` finds detached export and late companion validation, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 10 passed, rc=0. Scoped retries,
-    pinned selection, save/reopen, observed units required and no partial file on a bad path (D427).
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_draft`, 3 passed, rc=0. Clippy and book rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 10 passed, rc=0. Pinned retry,
+    save/reopen, open unit and atomic path refusal (D427).
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_draft`, 3 passed, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1060.
 
 - ID: `G4-PROFILES.7.notch-policy`
   Status: `done`
-  Goal: apply the draft sidecar or explicit block to unresolved notch geometry in a named DXF.
+  Goal: apply named-draft policy to open notches.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'MarkKind::VNotch | MarkKind::SlitNotch' -e 'factory_candidate_fields' 7cf06236 -- crates/sc-artifacts/src/dxf.rs crates/sc-cli/src/artifact_profile.rs` finds unconditional strokes and scalar-only records, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 12 passed, rc=0. Omitted strokes,
-    exact sidecar counts, drills retained, and explicit blocks apply only to affected drawings.
-  - [x] NO REGRESSION: 8 named writer tests, Clippy, book and vocabulary check pass, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 12 passed, rc=0. Exact omission
+    counts, drills retained, blocks scoped to affected drawings.
+  - [x] NO REGRESSION: 8 writer tests, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1061.
 
 - ID: `G4-PROFILES.7.allowance-policy`
@@ -416,10 +416,17 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1063.
 
 - ID: `G4-PROFILES.13.notch`
-  Status: `pending`
+  Status: `done`
   Goal: apply the resolved slit depth at export and refuse shapes lacking a physical representation.
-  D429: the named draft reads an observed notch shape but retains the authored stroke and depth.
-  Reproduce with a slit depth different from the drawing and measure the exported stroke.
+  - [x] ROOT CAUSE (WHY + WHERE): D429, `cargo test -p sc-cli --test artifact_profile a_profile_replaces_authored_slit_depth_at_export` measured ten 5 mm strokes against the profile's 6.25 mm, rc=101 before the fix. The writer received only the authored stroke.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 20 passed, rc=0. Applied depth,
+    retained profile value and refused missing directions, unsupported shapes and zero depth.
+  - [x] NO REGRESSION: 8 legacy DXF tests, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1064.
+
+- ID: `G4-PROFILES.13.notch-width`
+  Status: `pending`
+  Goal: add explicit notch width and render a named V draft without inferring width from sample data.
 
 - ID: `G4-PROFILES.14`
   Status: `pending`
@@ -433,7 +440,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.13.notch` | `pending` | use explicit resolved slit geometry in named drafts |
+| 1 | `G4-PROFILES.13.notch-width` | `pending` | render V with explicit width and depth |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

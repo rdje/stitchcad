@@ -1,9 +1,9 @@
 //! Factory Profile declarations consumed by artifact writers.
 use sc_artifacts::{
-    DrawnPiece, DxfAllowancePolicy, DxfArtifact, DxfDraftNotices, Flattening, LineSemantics,
-    MarkKind, Pattern,
+    DrawnPiece, DxfAllowancePolicy, DxfArtifact, DxfDraftNotices, DxfError, DxfNotchPolicy,
+    Flattening, LineSemantics, MarkKind, Pattern,
 };
-use sc_constraints::{Origin, Solution, Value as Operand};
+use sc_constraints::{Origin, Rational, Solution, Value as Operand};
 use sc_core::command::{
     ArtifactDisposition, ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage,
     DxfGrading, DxfTarget, ExportDxf,
@@ -46,14 +46,36 @@ pub struct DxfFieldDecision<'a> {
     pub resolution: Option<DxfFieldResolution>,
 }
 
-enum DraftAllowance<'a> {
-    AuthoredContour,
+enum DraftGeometry<'a, Policy> {
+    Authored,
     Open(Value),
     Resolved {
-        policy: DxfAllowancePolicy,
+        policy: Policy,
         field: DxfFieldDecision<'a>,
         value: Value,
     },
+}
+
+impl<'a, Policy> DraftGeometry<'a, Policy> {
+    fn for_writer(
+        self,
+        authored: Policy,
+        open: Policy,
+        fields: &mut Vec<(DxfFieldDecision<'a>, Value)>,
+    ) -> (Policy, Option<Value>) {
+        match self {
+            Self::Authored => (authored, None),
+            Self::Open(record) => (open, Some(record)),
+            Self::Resolved {
+                policy,
+                field,
+                value,
+            } => {
+                fields.push((field, value));
+                (policy, None)
+            }
+        }
+    }
 }
 
 impl<'a> DxfProfileInputs<'a> {
@@ -218,23 +240,18 @@ impl<'a> DxfProfileInputs<'a> {
             (version, dialect),
             (swap, Value::Bool(swap_value)),
         ];
-        let (allowance, open_allowance) = match self.bind_allowance(drawing, semantics, solution)? {
-            DraftAllowance::AuthoredContour => (DxfAllowancePolicy::IncludedInContour, None),
-            DraftAllowance::Open(record) => (DxfAllowancePolicy::Open, Some(record)),
-            DraftAllowance::Resolved {
-                policy,
-                field,
-                value,
-            } => {
-                fields.push((field, value));
-                (policy, None)
-            }
-        };
-        let open_notches = if allowance == DxfAllowancePolicy::GeneratedDownstream {
-            None
-        } else {
-            self.open_notch_record(drawing)?
-        };
+        let (allowance, open_allowance) = self
+            .bind_allowance(drawing, semantics, solution)?
+            .for_writer(
+                DxfAllowancePolicy::IncludedInContour,
+                DxfAllowancePolicy::Open,
+                &mut fields,
+            );
+        let (notches, open_notches) = self.bind_notches(drawing, allowance)?.for_writer(
+            DxfNotchPolicy::Authored,
+            DxfNotchPolicy::Open,
+            &mut fields,
+        );
         let notices = DxfDraftNotices {
             assumptions: fields
                 .iter()
@@ -256,11 +273,18 @@ impl<'a> DxfProfileInputs<'a> {
                         )
                     })
                 }),
-            omit_unresolved_notches: open_notches.is_some(),
+            notches,
             allowance,
         };
         let mut artifact = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices)
-            .map_err(|error| draft_refusal("drawing", error.to_string()))?;
+            .map_err(|error| {
+            let field = if matches!(error, DxfError::BadNotch { .. }) {
+                "parameters[notch_geometry]"
+            } else {
+                "drawing"
+            };
+            draft_refusal(field, error.to_string())
+        })?;
         let unresolved_fields = [open_notches, open_allowance]
             .into_iter()
             .flatten()
@@ -342,7 +366,14 @@ impl<'a> DxfProfileInputs<'a> {
         Ok(())
     }
 
-    fn open_notch_record(&self, drawing: &Pattern) -> Result<Option<Value>, Refusal> {
+    fn bind_notches(
+        &self,
+        drawing: &Pattern,
+        allowance: DxfAllowancePolicy,
+    ) -> Result<DraftGeometry<'a, DxfNotchPolicy>, Refusal> {
+        if allowance == DxfAllowancePolicy::GeneratedDownstream {
+            return Ok(DraftGeometry::Authored);
+        }
         let affected: Vec<_> = drawing
             .pieces
             .iter()
@@ -352,17 +383,17 @@ impl<'a> DxfProfileInputs<'a> {
             })
             .collect();
         if affected.is_empty() {
-            return Ok(None);
+            return Ok(DraftGeometry::Authored);
         }
         let Some(parameter) = optional_field(self.profile, "notch_geometry", Kind::NotchSpec)?
         else {
-            return Ok(None);
+            return Ok(DraftGeometry::Authored);
         };
         let field = field_decision(parameter, ArtifactStage::Draft, Some(ArtifactImpact::Notch));
         match parameter.state {
             State::Unknown => {
                 let resolve = geometry_resolution(&field, "notch geometry")?;
-                Ok(Some(unresolved_record(
+                Ok(DraftGeometry::Open(unresolved_record(
                     &field,
                     resolve,
                     "notch_strokes_omitted",
@@ -374,7 +405,25 @@ impl<'a> DxfProfileInputs<'a> {
                 "profile_choice_unresolved",
                 "select a concrete notch geometry before writing it",
             )),
-            _ => Ok(None),
+            _ if allowance == DxfAllowancePolicy::Open => Ok(DraftGeometry::Authored),
+            _ => {
+                let Some(value @ ParamValue::Notch(notch)) = parameter.value.as_ref() else {
+                    return Err(format_refusal(
+                        &field,
+                        "profile_field_missing",
+                        "The draft needs recorded notch geometry.",
+                    ));
+                };
+                if notch.code != "slit" {
+                    return Err(format_refusal(&field, "dialect_notch_geometry_unavailable", &format!("The named draft cannot draw the {} notch yet. This writer supports a slit with a recorded depth.", notch.code)));
+                }
+                let depth_um = slit_depth_um(notch.depth_mm).ok_or_else(|| format_refusal(&field, "profile_notch_depth_invalid", "The slit depth must round to a positive micrometre length within the drawing range."))?;
+                Ok(DraftGeometry::Resolved {
+                    policy: DxfNotchPolicy::Slit { depth_um },
+                    field,
+                    value: value.to_value(),
+                })
+            }
         }
     }
 
@@ -383,13 +432,13 @@ impl<'a> DxfProfileInputs<'a> {
         drawing: &Pattern,
         semantics: LineSemantics,
         solution: Option<&Solution>,
-    ) -> Result<DraftAllowance<'a>, Refusal> {
+    ) -> Result<DraftGeometry<'a, DxfAllowancePolicy>, Refusal> {
         if drawing.pieces.is_empty() {
-            return Ok(DraftAllowance::AuthoredContour);
+            return Ok(DraftGeometry::Authored);
         }
         let Some(parameter) = optional_field(self.profile, "seam_allowance_policy", Kind::Enum)?
         else {
-            return Ok(DraftAllowance::AuthoredContour);
+            return Ok(DraftGeometry::Authored);
         };
         let mut field = field_decision(
             parameter,
@@ -403,7 +452,7 @@ impl<'a> DxfProfileInputs<'a> {
                 .iter()
                 .map(|piece| (piece, notch_count(piece)))
                 .collect();
-            return Ok(DraftAllowance::Open(unresolved_record(
+            return Ok(DraftGeometry::Open(unresolved_record(
                 &field,
                 resolve,
                 "cut_boundary_and_notch_strokes_omitted",
@@ -431,12 +480,26 @@ impl<'a> DxfProfileInputs<'a> {
                 ))
             }
         };
-        Ok(DraftAllowance::Resolved {
+        Ok(DraftGeometry::Resolved {
             policy,
             field,
             value,
         })
     }
+}
+
+fn slit_depth_um(depth_mm: Rational) -> Option<i64> {
+    let depth = depth_mm.checked_mul(Rational::int(1_000))?;
+    let denominator = depth.denominator();
+    let numerator = depth.numerator();
+    if numerator <= 0 {
+        return None;
+    }
+    let remainder = numerator % denominator;
+    let rounded = numerator / denominator + i128::from(remainder >= denominator - remainder);
+    i64::try_from(rounded)
+        .ok()
+        .filter(|depth| (1..=sc_geometry::MAX_COORDINATE).contains(depth))
 }
 
 fn optional_field<'a>(

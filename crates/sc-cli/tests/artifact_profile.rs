@@ -799,3 +799,99 @@ fn downstream_allowance_refuses_an_explicit_cut_boundary_mapping() {
     assert!(!running.has_file("exports/factory.dxf"));
     assert!(!running.has_file("exports/factory.dxf.record.json"));
 }
+
+fn notch_lengths_mm(dxf: &str) -> Vec<f64> {
+    dxf.split("\n  0\nLINE\n  8\nNOTCH\n")
+        .skip(1)
+        .map(|stroke| {
+            let group: Vec<_> = stroke.lines().take(12).collect();
+            let coordinate = |at: usize| group[at].parse::<f64>().expect("DXF coordinate");
+            (coordinate(7) - coordinate(1)).hypot(coordinate(9) - coordinate(3))
+        })
+        .collect()
+}
+
+#[test]
+fn a_profile_replaces_authored_slit_depth_at_export() {
+    let profile = resolved_notch_profile("slit", "6.25");
+    let artifact = saved_profile_draft(&profile);
+    let depths = notch_lengths_mm(&artifact.text);
+    assert!(!depths.is_empty());
+    assert!(
+        depths.iter().all(|depth| (depth - 6.25).abs() <= 0.001),
+        "{depths:?}"
+    );
+    let record = parse(&artifact.record).expect("draft record");
+    let format = record.as_object().expect("record")["factory_format"]
+        .as_object()
+        .expect("format");
+    let fields = format["fields"].as_object().expect("fields");
+    let notch = fields["notch_geometry"]
+        .as_object()
+        .expect("applied geometry")["value"]
+        .as_object()
+        .expect("notch value");
+    assert_eq!(notch["code"].as_text(), Some("slit"));
+    assert_eq!(notch["depth_mm"].as_text(), Some("6.25"));
+    assert_eq!(notch["sample_mm"].as_int(), Some(3));
+}
+
+fn resolved_notch_profile(code: &str, depth: &str) -> Profile {
+    let mut profile = open_notch_profile("blocks_release");
+    profile
+        .parameters
+        .retain(|field| field.name != "notch_geometry");
+    with_parameter(
+        &profile,
+        parse(&format!(
+            r#"{{
+      "name":"notch_geometry", "type":"notch_spec", "state":"known",
+      "value":{{"code":"{code}","depth_mm":"{depth}","sample_mm":3}}
+    }}"#,
+        ))
+        .expect("slit geometry declaration"),
+    )
+}
+
+#[test]
+fn the_slit_writer_refuses_an_undefined_direction() {
+    let profile = resolved_notch_profile("slit", "6.25");
+    let mut drawing = skirt_drawing();
+    let mark = drawing
+        .pieces
+        .iter_mut()
+        .flat_map(|piece| &mut piece.marks)
+        .find(|mark| mark.kind != MarkKind::Drill)
+        .expect("cut notch");
+    mark.toward = mark.at;
+    let request = request(DxfTarget::AamaNamedR12, "factory-a", "2.0", "1.3.0");
+    let refusal = DxfProfileInputs::bind(&request, &profile)
+        .expect("format fields")
+        .write_named_draft(&drawing, FLATTENING)
+        .expect_err("zero direction refuses");
+    assert_eq!(refusal.field, "parameters[notch_geometry]");
+    assert!(refusal.message.contains("authored mark has no direction"));
+}
+
+#[test]
+fn a_profile_refuses_unimplemented_notch_shapes_and_depths_that_round_to_zero() {
+    for (shape, depth, code) in [
+        ("V", "6.25", "dialect_notch_geometry_unavailable"),
+        ("slit", "0.0004", "profile_notch_depth_invalid"),
+    ] {
+        let profile = resolved_notch_profile(shape, depth);
+        let mut running = drafted_skirt(with_saved_profile(&profile));
+        let refusal = running
+            .step(&draft_export_step())
+            .expect_err("notch draft refused")
+            .to_value();
+        let diagnostic = refusal.as_object().expect("diagnostic");
+        assert_eq!(diagnostic["failed"].as_text(), Some(code));
+        assert!(diagnostic["message"]
+            .as_text()
+            .expect("field")
+            .contains("parameters[notch_geometry].value"));
+        assert!(!running.has_file("exports/factory.dxf"));
+        assert!(!running.has_file("exports/factory.dxf.record.json"));
+    }
+}

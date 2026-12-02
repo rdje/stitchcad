@@ -2,8 +2,9 @@
 use crate::canonical::from_lowest;
 use crate::pattern::{DrawnPiece, Line, Mark, MarkKind, Pattern};
 use core::fmt;
-use sc_geometry::Point;
+use sc_geometry::{Point, MAX_COORDINATE};
 use sc_store::Value;
+use sc_units::pure;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
@@ -43,6 +44,20 @@ pub enum DxfAllowancePolicy {
     Open,
 }
 
+/// How the named draft represents its cut-boundary notches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DxfNotchPolicy {
+    /// Keep the strokes supplied by the drawing.
+    Authored,
+    /// Omit strokes whose geometry remains open.
+    Open,
+    /// Draw a slit from each authored anchor along its authored direction.
+    Slit {
+        /// Profile depth in whole micrometres.
+        depth_um: i64,
+    },
+}
+
 /// Factory Profile qualifications to show on each piece of an unapproved DXF draft.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DxfDraftNotices {
@@ -50,8 +65,8 @@ pub struct DxfDraftNotices {
     pub assumptions: bool,
     /// At least one dependency captures an authored preference.
     pub preferences: bool,
-    /// Omit notch strokes whose geometry is open and recorded in the draft's companion.
-    pub omit_unresolved_notches: bool,
+    /// Physical notch handling for the selected profile.
+    pub notches: DxfNotchPolicy,
     /// Whether the cut boundary is present for the selected allowance policy.
     pub allowance: DxfAllowancePolicy,
 }
@@ -90,6 +105,13 @@ pub enum DxfError {
         /// The label.
         text: String,
     },
+    /// A resolved slit cannot be drawn from the supplied anchor and direction.
+    BadNotch {
+        /// The piece block containing the notch.
+        block: String,
+        /// The reason the slit cannot be drawn.
+        reason: &'static str,
+    },
 }
 
 impl fmt::Display for DxfError {
@@ -110,6 +132,9 @@ impl fmt::Display for DxfError {
                 f,
                 "block {block}'s label {text:?} is not a single line of plain text"
             ),
+            Self::BadNotch { block, reason } => {
+                write!(f, "block {block} cannot draw its slit notch. {reason}")
+            }
         }
     }
 }
@@ -268,13 +293,21 @@ fn write_block(
     }
     let mut marks: Vec<Mark> = piece.marks.clone();
     marks.sort();
+    let notches = notices.map_or(DxfNotchPolicy::Authored, |draft| draft.notches);
     for mark in &marks {
         match mark.kind {
-            MarkKind::VNotch | MarkKind::SlitNotch => {
-                if !omit_cut && !notices.is_some_and(|draft| draft.omit_unresolved_notches) {
-                    line(out, "NOTCH", mark.at, mark.toward);
+            MarkKind::VNotch | MarkKind::SlitNotch if !omit_cut => match notches {
+                DxfNotchPolicy::Authored => line(out, "NOTCH", mark.at, mark.toward),
+                DxfNotchPolicy::Open => {}
+                DxfNotchPolicy::Slit { depth_um } => {
+                    let end = slit_end(mark, depth_um).map_err(|reason| DxfError::BadNotch {
+                        block: name.to_owned(),
+                        reason,
+                    })?;
+                    line(out, "NOTCH", mark.at, end);
                 }
-            }
+            },
+            MarkKind::VNotch | MarkKind::SlitNotch => {}
             MarkKind::Drill => drill(out, mark.at),
         }
     }
@@ -312,7 +345,7 @@ fn write_block(
         if notices.preferences {
             metadata.push("Factory profile includes preferences".to_owned());
         }
-        if notices.omit_unresolved_notches {
+        if notches == DxfNotchPolicy::Open {
             metadata.push("Unresolved notches omitted - see draft record".to_owned());
         }
     }
@@ -332,6 +365,23 @@ fn write_block(
     pair(out, 0, "ENDBLK");
     pair(out, 8, "0");
     Ok(())
+}
+
+#[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+fn slit_end(mark: &Mark, depth: i64) -> Result<Point, &'static str> {
+    if !(1..=MAX_COORDINATE).contains(&depth) {
+        return Err("The depth is outside the supported micrometre range.");
+    }
+    let dx = (mark.toward.x() - mark.at.x()) as f64;
+    let dy = (mark.toward.y() - mark.at.y()) as f64;
+    let distance = pure::hypot(dx, dy);
+    if distance == 0.0 {
+        return Err("The authored mark has no direction.");
+    }
+    let offset_x = (dx / distance * depth as f64).round() as i64;
+    let offset_y = (dy / distance * depth as f64).round() as i64;
+    Point::new(mark.at.x() + offset_x, mark.at.y() + offset_y)
+        .map_err(|_| "The slit endpoint is outside the drawing range.")
 }
 
 fn record(

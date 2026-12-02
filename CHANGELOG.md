@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1064 — apply Factory Profile slit depth in named DXF drafts
+
+Each slit keeps its authored anchor and direction and uses the selected profile depth. A field-linked
+refusal identifies unavailable geometry. This closes D429.
+
 ## STITCHCAD-G1-1063 — apply selected seam allowance ownership in named drafts
 
 A receiver generating allowances gets the sew boundary on its cut layer. The record carries
