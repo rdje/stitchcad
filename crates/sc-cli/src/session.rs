@@ -29,8 +29,8 @@ use sc_core::{
 };
 use sc_measure::DesignSources;
 use sc_profiles::{
-    check_cutting_width, check_offset_knife_radius, check_succession, CandidateOutcome,
-    EvidenceLedger, GeometryRejection, Profile, Refusal,
+    check_cutting_width, check_offset_knife_radius, check_succession, preview_profile_share,
+    CandidateOutcome, EvidenceLedger, GeometryRejection, Profile, Refusal,
 };
 use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
@@ -2015,6 +2015,33 @@ impl<R: Repository> Session<R> {
         Ok(result)
     }
 
+    fn preview_profile_share(
+        &mut self,
+        step: usize,
+        item: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        let invalid = || {
+            Failure::at(
+                step,
+                "profile_share_pin_invalid",
+                "give a saved profile identity and exact content version",
+            )
+        };
+        if item
+            .keys()
+            .any(|name| !matches!(name.as_str(), "do" | "profile_id" | "content_version"))
+        {
+            return Err(invalid());
+        }
+        let text = |name| item.get(name).and_then(Value::as_text).ok_or_else(invalid);
+        preview_profile_share(
+            &mut self.store,
+            text("profile_id")?,
+            text("content_version")?,
+        )
+        .map_err(|error| Failure::profile(step, &error))
+    }
+
     fn save(&mut self, step: usize) -> Result<Value, Failure> {
         let project = self
             .project()
@@ -2373,7 +2400,7 @@ fn solve(
 }
 
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 24] = [
+pub const STEPS: [&str; 25] = [
     "evaluate",
     "preview",
     "closures",
@@ -2396,6 +2423,7 @@ pub const STEPS: [&str; 24] = [
     "export_pattern",
     "export",
     "stage_profile",
+    "preview_profile_share",
     "save",
     "reopen",
 ];
@@ -2466,9 +2494,13 @@ fn repoint(held: &mut BTreeMap<String, Value>, fields: &BTreeMap<String, Value>)
 fn required(step: &str) -> Option<CommandAuthority> {
     match step {
         // Loading writes nothing. It discards unsaved work, and only a caller who may commit can have made any.
-        "evaluate" | "solve" | "reopen" | "closures" | "walk" | "references" => {
-            Some(CommandAuthority::Inspect)
-        }
+        "evaluate"
+        | "solve"
+        | "reopen"
+        | "closures"
+        | "walk"
+        | "references"
+        | "preview_profile_share" => Some(CommandAuthority::Inspect),
         "preview" => Some(CommandAuthority::Propose),
         "save" | "stage_profile" => Some(CommandAuthority::Commit),
         "draft" | "export_pattern" | "render" | "export" | "regenerate" | "grade"
@@ -2667,6 +2699,7 @@ impl<R: Repository> Running<R> {
             "export_pattern" => state.export_pattern(step, item)?,
             "export" => state.export(step, item)?,
             "stage_profile" => state.stage_profile(step, item)?,
+            "preview_profile_share" => state.preview_profile_share(step, item)?,
             "save" => state.save(step)?,
             "reopen" => state.reopen(step)?,
             other => {

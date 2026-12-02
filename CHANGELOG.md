@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1093 — preview sanitized public Factory Profile data
+
+Replay and native MCP preview an exact saved profile edition's registered targets and known
+public interchange settings. The digest covers the canonical payload. Preview stages no output.
+
 ## STITCHCAD-G1-1092 — check the contour selected for named DXF export
 
 Named DXF checks width and knife radius on the allowance-bearing or net contour selected for the

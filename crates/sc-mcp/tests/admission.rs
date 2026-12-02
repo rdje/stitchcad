@@ -240,6 +240,102 @@ fn factory_profile(version: &str, units: &str) -> String {
 }
 
 #[test]
+fn profile_share_preview_uses_only_saved_public_values_and_redacts_refusals() {
+    let directory = project("profile-share-preview");
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call("start_design", &opening())
+        .expect("opens private design");
+    server
+        .call("save_project", "{}")
+        .expect("saves the private design");
+    let source = r#"{"profile":{
+      "profile_id":"private-room", "schema_version":"2.0", "content_version":"1.0.0",
+      "system":{"vendor":"private-customer-measurement","product":"private-body-scan","version_range":["81.x"]},
+      "accepts":["plt","dxf-aama-named"],
+      "parameters":[
+        {"name":"units","type":"enum","value":"mm","state":"known","domain":["mm","cm"]},
+        {"name":"cut_sew_swap","type":"bool","value":false,"state":"known"},
+        {"name":"piece_block_required","type":"bool","value":true,"state":"known"},
+        {"name":"dxf_version_target","type":"enum","state":"unknown","domain":["r12","r13"],"default":"r13","resolve":"ask_human"},
+        {"name":"spline_policy","type":"enum","state":"preference","value":"explode_bulge","domain":["explode_bulge","flatten_chord_0.1mm"],"provenance":"private-receiver-practice"},
+        {"name":"max_cutting_width_mm","type":"f32","state":"known","value":9137},
+        {"name":"hpgl_pens","type":"pen_map","state":"known","value":{"draw":19,"cut":21}},
+        {"name":"shrinkage_xy_pct","type":"vec2f","state":"known","value":["12.34","-5.67"],"transformation_stage":"post_grade_pre_export"}
+      ],
+      "constraints_ast":[{
+        "ast_version":1,"id":"private-constraint","scope":{"artifact":"dxf-aama-named"},"status":"hard",
+        "provenance":["private-trade-secret"],"template":[{"text":"private-measurement-description"}],
+        "condition":{"op":"is","parameter":"units","value":"mm"}
+      }],
+      "composition":{"precedence":["hard_restriction","factory_override","preference","default"]}
+    }}"#;
+    let request = r#"{"profile_id":"private-room","content_version":"1.0.0"}"#;
+    server
+        .call(
+            "stage_profile",
+            &compact(&parse(source).expect("private source")),
+        )
+        .expect("stages private edition");
+    let (code, message) = server
+        .call("preview_profile_share", request)
+        .expect_err("preview needs the saved edition");
+    assert_eq!(code, "profile_share_missing");
+    assert!(!message.contains("private-room"));
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let path = directory.join("profiles/private-room/1.0.0.json");
+    let saved_profile = std::fs::read(&path).expect("saved private edition");
+    let manifest = std::fs::read(directory.join("project.json")).expect("saved design");
+    let preview = server
+        .call("preview_profile_share", request)
+        .expect("previews saved edition");
+    let result = preview.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("public preview");
+    let payload = parse(r#"{"format":"public-factory-profile-1","accepts":["dxf-aama-named","plt"],
+                           "parameters":{"units":"mm","cut_sew_swap":false,"piece_block_required":true}}"#)
+        .expect("only selected interchange values");
+    assert_eq!(result.len(), 2);
+    assert_eq!(result["public_profile"], payload);
+    assert_eq!(
+        result["sha256"].as_text(),
+        Some(sc_store::sha256_hex(payload.to_text().as_bytes()).as_str())
+    );
+    assert_eq!(
+        std::fs::read(&path).expect("unchanged profile"),
+        saved_profile
+    );
+    assert_eq!(
+        std::fs::read(directory.join("project.json")).expect("unchanged manifest"),
+        manifest
+    );
+    assert!(!directory.join("public").exists());
+
+    let invalid_request = r#"{"profile_id":"../private-path-secret","content_version":"1.0.0"}"#;
+    let (code, message) = server
+        .call("preview_profile_share", invalid_request)
+        .expect_err("invalid identity");
+    assert_eq!(code, "profile_share_pin_invalid");
+    assert!(!message.contains("private-path-secret"));
+    std::fs::write(
+        &path,
+        r#"{"private-invalid-diagnostic":"private-trade-secret"}"#,
+    )
+    .expect("damaged private file");
+    let (code, message) = server
+        .call("preview_profile_share", request)
+        .expect_err("damaged private profile");
+    assert_eq!(code, "profile_share_unavailable");
+    assert_eq!(
+        message,
+        "factory_profile: the saved private profile could not be verified"
+    );
+    server.close();
+}
+
+#[test]
 fn profile_staging_preserves_versions_across_save_and_reopen() {
     let directory = project("profile-versions");
     let first = directory.join("profiles/cutting-room/1.0.0.json");

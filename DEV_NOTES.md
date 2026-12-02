@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Guided Factory Profile interview
+## Factory Profile interview and public preview
 
-The terminal uses the saved design identity and the replay stage and save commands.
-Fluent supplies questions, the review and persisted English rule explanations.
-Each confirmed answer generates a named-DXF rule. Open answers retain their observation request.
+The interview stages typed requirements and preserves open observations (`31273cc4`).
+The preview reads an exact saved edition and its ledger, projects only registered targets and
+known interchange values, and hashes the canonical payload. Failures use fixed diagnostics.
 
 ## Versioned profile staging
 

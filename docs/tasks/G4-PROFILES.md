@@ -400,10 +400,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance-open`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n seam_allowance_policy d518ff2d -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0. Open allowance refused.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 5 passed, rc=0. Draw and drill preserved; cut and notches omitted; hard block still refuses.
-  - [x] NO REGRESSION: 9 HPGL writer tests, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1087.
+  Result: 5 native cases cover retaining draw and drill marks while omitting an open cut.
+  Evidence: `git show 57f18f00 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance-downstream`
   Status: `done`
@@ -412,10 +410,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile.geometry.notch-open`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'unsupported_field("notch_geometry")' 316339cb -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0. The draft refused open notches.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 7 passed, rc=0. The permitted review retains cuts and drills and records omitted marks. Explicit blocking refuses.
-  - [x] NO REGRESSION: six existing native HPGL cases, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1089.
+  Result: 7 native HPGL cases cover omitting open notch marks and rejecting a hard block.
+  Evidence: `git show f50a1e3e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.notch-shapes`
   Status: `done`
@@ -438,7 +434,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Compare geometry, scale, pen roles, marks and labels. Keep supplied generated plots ignored and retain provenance and the repeatable recipe.
 
 - ID: `G4-PROFILES.11`
-  Status: `pending`
+  Status: `in_progress`
   Goal: private-vs-public profile paths (§8.1, §12) — profiles private by default; sharing is an
   explicit action with a preview of exactly what leaves the machine; the sanitized public subset is a
   separate, reviewed artifact.
@@ -449,8 +445,23 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: `pending`
 
 - ID: `G4-PROFILES.11.preview`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n preview_profile_share 489b4d2f -- crates/sc-cli/src/session.rs crates/sc-api/src/lib.rs`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_share_preview_uses_only_saved_public_values_and_redacts_refusals`, 1 passed, rc=0. Exact payload, digest and fixed refusals.
+  - [x] NO REGRESSION: native tool parity and versioned staging, both rc=0. Private files stay byte-identical.
+  Commit: STITCHCAD-G1-1093.
+
+- ID: `G4-PROFILES.11.packet`
   Status: `pending`
-  Goal: derive and display the exact sanitized public subset from a private saved profile.
+  Goal: explicitly prepare the previewed public bytes for review, requiring their exact digest.
+
+- ID: `G4-PROFILES.11.review`
+  Status: `pending`
+  Goal: require independent domain and maintainer decisions for the exact public packet.
+
+- ID: `G4-PROFILES.11.redaction`
+  Status: `pending`
+  Goal: verify contribution diagnostics and telemetry carry no private source data.
 
 - ID: `G4-PROFILES.12`
   Status: `pending`
@@ -520,7 +531,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.11.preview` | `pending` | preview the public subset before a share step |
+| 1 | `G4-PROFILES.11.packet` | `pending` | prepare the exact public bytes for review |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

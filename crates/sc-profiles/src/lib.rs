@@ -10,8 +10,8 @@ mod topology;
 pub use exact::{decimal_text, parse_decimal};
 pub use registry::{Kind, ParameterSpec, ACCEPTS, NOTCH_CODES, PARAMETERS, PEN_FUNCTIONS};
 pub use schema::{
-    check_succession, compose_parameter, CandidateOutcome, CandidateStop, ClaimScope,
-    ComposedParameter, CompositionConflict, CompositionError, ContentVersion, Effect,
+    check_succession, compose_parameter, preview_profile_share, CandidateOutcome, CandidateStop,
+    ClaimScope, ComposedParameter, CompositionConflict, CompositionError, ContentVersion, Effect,
     EvidenceBadge, EvidenceLedger, EvidenceRecord, GeometryRejection, Layer, LayerDeclaration,
     NotchSpec, ObservationResult, ParamValue, Parameter, Profile, ProfileResolution,
     ProfileSolveError, Refusal, Resolve, RevocationRecord, Stage, State, TargetSystem,

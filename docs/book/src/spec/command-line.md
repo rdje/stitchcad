@@ -70,6 +70,7 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `render` | Draws an outline as SVG. `outline` lists points, each naming two lengths: a binding, an input, or `zero` |
 | `export` | Adds the last drawing to the project at `path`, and reports its digest. The next `save` writes it |
 | `stage_profile` | Validates and stages a complete Factory Profile, returns its project path, and leaves the design revision as it was |
+| `preview_profile_share` | Shows the exact public payload for a saved Factory Profile edition and its digest |
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
 | `reopen` | Rebuilds the Design from the saved project, checking that its identity matches the session |
 | `draft` | Draws the pattern's pieces from the evaluated lengths, below. It changes nothing in the Design, and any later change clears the drawing. With no `pieces`, it draws what the project saved |
@@ -131,6 +132,25 @@ the same path. Reopening before saving discards the staged edition.
 
 If another session saves the project first, `save` reports `stale_project` and keeps
 the later files. Reopen the project and apply your edit again.
+
+## Previewing public Factory Profile data
+
+After saving an edition, give its exact identity and version in a replay step.
+
+```json
+{"do":"preview_profile_share","profile_id":"cutting-room","content_version":"1.0.0"}
+```
+
+For a profile with one target and two known public settings, the `public_profile` result
+looks like this.
+
+```json
+{"format":"public-factory-profile-1","accepts":["dxf-aama-named"],"parameters":{"cut_sew_swap":false,"units":"mm"}}
+```
+
+The other result field, `sha256`, covers the canonical bytes of that object. The step
+only displays a candidate. It stages no file and sends nothing. See the [list of public
+fields](factory-profiles.md#public-share-preview) and the [review policy](../governance.md#5-what-is-public-and-what-never-is).
 
 ## A stale edit is refused
 
@@ -506,6 +526,10 @@ plot as 250 and 160 plotter units. The writer refuses a V whose mouth collapses 
 | `roll_width_um` | Usable plotter roll width in whole micrometres |
 | `factory_candidate_fields` | The resolved scalar values and field policies used for the written candidate |
 | `factory_profile` | Exact profile pin and source file for the draft |
+| `preview_profile_share` | The replay step that shows the public subset of an exact saved edition |
+| `public_profile` | The canonical payload shown in a share preview |
+| `sha256` | SHA-256 digest of the canonical public payload |
+| `content_version` | The exact edition of a saved Factory Profile |
 | `layers` | Optional sourced declarations for fields the pinned draft uses |
 | `blocks_all` | A Factory Profile effect requiring resolution before any artifact that uses the field |
 | `style` | The drafted style's name |

@@ -11,6 +11,7 @@ mod composition;
 mod constraints;
 mod evidence;
 mod explanations;
+mod sharing;
 mod solver;
 
 pub use composition::{
@@ -22,6 +23,7 @@ pub use evidence::{
     ClaimScope, EvidenceBadge, EvidenceLedger, EvidenceRecord, ObservationResult, RevocationRecord,
     EVIDENCE_LEDGER_PATH,
 };
+pub use sharing::preview_profile_share;
 pub use solver::{ProfileResolution, ProfileSolveError};
 
 /// The schema this crate reads. A content change never changes it.

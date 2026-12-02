@@ -116,6 +116,10 @@ Roadmap §12 fixes the boundary: **public** — code, reference fixtures, saniti
 golden files; **never** — customer data, body scans, factory trade secrets. Profiles are private by
 default, and contribution is an explicit share action with a preview of exactly what leaves the machine.
 
+The [public preview](spec/factory-profiles.md#public-share-preview) derives the exact
+candidate and digest from a saved edition. Contributor approval, contribution review
+and publication are still to be implemented.
+
 Three governance consequences, because the boundary constrains the review paths in §1:
 
 - A reviewer of a contributed profile sees only the sanitized artifact. No review path may require a trade

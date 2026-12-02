@@ -378,6 +378,20 @@ impl<R: Repository> ProjectStore<R> {
         Ok(Some(found))
     }
 
+    /// Reads one file from the saved project without loading or migrating its other files.
+    ///
+    /// # Errors
+    /// Refuses a missing project, a reserved path or a store error.
+    pub fn read_saved_file(&mut self, path: &FilePath) -> Result<Option<Vec<u8>>, ProjectError> {
+        if path.as_str() == MANIFEST || path.as_str().starts_with(".sc-store/") {
+            return Err(ProjectError::NotAFile(path.to_string()));
+        }
+        if self.store.read(&FilePath::new(MANIFEST)?)?.is_none() {
+            return Err(ProjectError::NoProject);
+        }
+        Ok(self.store.read(path)?)
+    }
+
     /// Load the project, bringing an older schema up to date.
     ///
     /// A migrated project is saved at once, in one commit that also keeps the originals as a backup. So a

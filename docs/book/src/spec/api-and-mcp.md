@@ -6,7 +6,7 @@ An agent can now do what the command line and [the dev shell](dev-shell.md) do, 
 $ stitchcad-mcp --project DIR --book docs/book/src
 ```
 
-**What works today.** The `local-stdio` profile, where a host launches this program and speaks over its pipes: 30 tools, four authorities a caller can hold, an actor trace, and its admission tests. **What does not exist yet:** the `local-http`, `remote-http` and `private-bridge` profiles, each of which waits for its own threat model; resources and prompts, since tools alone cover this; and a release to approve.
+**What works today.** The `local-stdio` profile, where a host launches this program and speaks over its pipes: 31 tools, four authorities a caller can hold, an actor trace, and its admission tests. **What does not exist yet:** the `local-http`, `remote-http` and `private-bridge` profiles, each of which waits for its own threat model; resources and prompts, since tools alone cover this; and a release to approve.
 
 **The roadmap names `jsonrpsee` and `rmcp` for this.** Neither is used. The stdio transport is one JSON message to a line, which needs no library, and a network profile is where they would earn their place. This contract is experimental, and its semver commitment comes at G7.
 
@@ -40,10 +40,15 @@ $ stitchcad-mcp --project DIR --book docs/book/src
 | `true_seam` | `commit` | Makes a seam's sides match, as one edit, within a stated limit |
 | `export_pattern` | `generate` | Writes canonical text, DXF, PDF or a pinned Factory Profile draft for DXF or HPGL |
 | `stage_profile` | `commit` | Validates and stages a Factory Profile edition. Returns its path for a later `save_project` |
+| `preview_profile_share` | `inspect` | Shows the public payload and its digest for the saved edition specified by `profile_id` and `content_version` |
 | `save_project` | `commit` | One crash-consistent commit. Refuses `stale_project` if another session saved a different project state after this session opened it |
 | `reopen_project` | `commit` | Returns to what was saved |
 | `trace` | `inspect` | Every step that changed anything, and who took it |
 | `approve_release` | `approve` | Says that approval is a person's |
+
+The [share preview](command-line.md#previewing-public-factory-profile-data) stages no
+file. Its refusals use fixed messages that leave out submitted pins, private values
+and errors from reading the private file.
 
 ```rust
 use sc_api::Api;
@@ -140,6 +145,9 @@ Those three are every session run. **The first failed, and that was the book's f
 | `render` | The step that draws the old schematic |
 | `export` | The step that writes the old schematic |
 | `stage_profile` | The shared command to stage a validated Factory Profile version |
+| `preview_profile_share` | The shared command to preview one saved edition's public subset |
+| `profile_id` | The identity used to find the saved private edition |
+| `content_version` | The exact saved edition used as the preview source |
 | `stale_project` | A save refusal that protects a newer completed project save |
 | `profile_hpgl_export_uses_the_saved_pens_and_protects_the_companion` | Native test of the pinned pen settings and replacement check |
 | `a_disconnect_loses_only_what_was_not_saved_and_a_retry_carries_on` | A test in `sc-mcp` |
