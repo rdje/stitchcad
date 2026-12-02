@@ -36,6 +36,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y z3 poppler-utils python3-ezdxf
       - name: Z3 differential oracle (csp-z3, never shipped)
         run: cargo test -p sc-constraints --features csp-z3 --test z3_oracle
+      - name: Prove the propagation differential control
+        run: python3 -I -B docs/tasks/artifacts/constraint_oracle/prove_propagation_control.py
       - name: Third-party DXF reader (ezdxf from the signed OS package, never shipped)
         run: python3 -I -B docs/tasks/artifacts/dxf_oracle/read_with_ezdxf.py
       - name: Gauge (run every met G1 to G6 clause's check)

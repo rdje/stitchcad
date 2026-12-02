@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Constraint propagation control
+
+The control replaces the false-rule return in an isolated solver copy. Seed 3 detects the
+false feasible result. The copied crate uses its own build directory under the repository
+target, and the original source remains byte-identical.
+
 ## Bounded profile candidate retries
 
 Each rejection excludes exactly the failed combination of choices and preferences. Searches

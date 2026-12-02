@@ -12,6 +12,7 @@ crates/sc-profiles/Cargo.toml	platform	G4-PROFILES.1	Declarative public build/ou
 scripts/check_golden_suites.sh	delegate	G3-GRADING.12	Runs the offset corpus and graded goldens through the local environment; writes only under target.
 docs/tasks/artifacts/grading/prove_goldens_catch_a_mutation.sh	delegate	G3-GRADING.12	Mutates a copy of the tree under target and restores it; touches nothing else.
 docs/tasks/artifacts/dxf_oracle/read_with_ezdxf.py	profile	G2-2D.4.third-party-reader	Generates current DXF through Cargo and checks it with ezdxf. Run files stay in target/dxf_oracle.
+docs/tasks/artifacts/constraint_oracle/prove_propagation_control.py	profile	G4-PROFILES.4.control	Copies the kernel and oracle into target/constraint_mutation with an isolated Cargo build.
 docs/tasks/artifacts/grading/independent_reader/compare_with_recipe.py	delegate	G3-GRADING.8	Compares a reader's output with the recipe; reads what it is given and writes nothing.
 docs/tasks/artifacts/grading/independent_reader/read_rul_independently.py	delegate	G3-GRADING.8	Kept verbatim as a separate agent wrote it;writes one file beside itself,which the runner places under target.
 docs/tasks/artifacts/grading/independent_reader/run_independent_reader.sh	delegate	G3-GRADING.8	Runs a separately written reader and a comparison on frozen files; writes only under target/independent-reader.

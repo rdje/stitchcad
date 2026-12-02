@@ -181,7 +181,7 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1043.
 
 - ID: `G4-PROFILES.4`
-  Status: `pending`
+  Status: `in_progress`
   Goal: the differential-oracle campaign (§6.1) — randomized constraint sets solved by both
   `sc-constraints` and the non-shipped `csp-z3` oracle, results compared, any divergence treated as a
   bug in ours; seeds recorded so a divergence is reproducible.
@@ -190,6 +190,27 @@ a known-good real-plotter fixture.
   (dependency census recorded).
   Verification: `pending`
   Commit: `pending`
+
+- ID: `G4-PROFILES.4.control`
+  Status: `done`
+  Goal: watch an actual propagation mutation in an isolated kernel build.
+  Acceptance: the unmodified enumeration campaign passes and the weakened predicate fails by seed.
+    CI runs the same control and continues to run the signed-package Z3 oracle.
+  Paths: docs/tasks/artifacts/constraint_oracle/,docs/tasks/artifacts/ci_environment/producer_entries.tsv,
+    .github/workflows/rust.yml,docs/book/src/spec/constraints.md.
+  - [x] ROOT CAUSE (WHY + WHERE): `rg -n 'Tri::False => return Ok\(false\)' crates/sc-constraints/src/solve.rs`
+    finds the unique propagation refusal at line 422, rc=0. The comparison needed a watched failing control.
+  - [x] ADDRESSED: `python3 -I -B docs/tasks/artifacts/constraint_oracle/prove_propagation_control.py`
+    passed the 4,000-seed unmodified campaign and caught false feasibility at seed 3, mutant rc=101, probe rc=0.
+    The unchanged Z3 corpus passed at 6be42a2f in hosted run 42477163231. The current workflow adds the control.
+  - [x] NO REGRESSION: both feature modes return only sc-constraints from `cargo tree -e all`, rc=0.
+    The control confirms the original source bytes are unchanged. mdBook and vocabulary checks pass, rc=0.
+  Commit: STITCHCAD-G1-1044.
+
+- ID: `G4-PROFILES.4.hosted`
+  Status: `pending`
+  Goal: observe the current hosted differential oracle and watched mutation control together.
+  Order: run after the next authorized push, following the full gate and SPINE.24 proof migrations.
 
 - ID: `G4-PROFILES.5`
   Status: `pending`
@@ -302,8 +323,8 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.4` | `pending` | differential campaign over the supported fragment |
-| 2 | `G4-PROFILES.5` | `pending` | topology checks for profile candidate verification |
+| 1 | `G4-PROFILES.5` | `pending` | topology checks for profile candidate verification |
+| 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
 

@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1044 — watch the constraint propagation failure control
+
+The independent enumeration campaign caught false feasibility from a weakened propagation
+predicate in an isolated kernel build. Hosted CI now runs that control alongside its Z3 job.
+
 ## STITCHCAD-G1-1043 — retry Factory Profile candidates within one work budget
 
 The candidate runner can continue after a geometry rejection. It keeps the original discrete

@@ -186,6 +186,14 @@ The `csp-z3` feature runs 1,000 such problems against Z3 too, and hosted CI runs
 `z3` package. It starts Z3 as a separate program over SMT-LIB text, so Z3 is never compiled, linked or shipped.
 With the feature off, `cargo tree -p sc-constraints` lists the crate alone.
 
-**It first ran on 2026-11-08,** on the hosted runner at commit `6be42a2f`: the kernel agreed with Z3 on every
-seed, in 50 seconds. That is one run on one platform, and the campaign at scale with its own controls is
-`G4-PROFILES.4`.
+The 2026-11-08 hosted run at commit `6be42a2f` passed the 1,000-seed Z3 campaign. The current kernel
+and oracle sources match that run. [Hosted Rust run](https://github.com/rdje/stitchcad/actions/runs/42477163231)
+
+The propagation control builds a copy under `target/constraint_mutation/`. It requires the
+unmodified enumeration campaign to pass. It then changes propagation to ignore a false hard
+rule. Seed 3 detects the resulting false feasibility. The source checkout and its usual build
+store are preserved. The next hosted run will exercise the Z3 campaign and this control together.
+
+```bash
+python3 -I -B docs/tasks/artifacts/constraint_oracle/prove_propagation_control.py
+```
