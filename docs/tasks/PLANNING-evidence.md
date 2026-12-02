@@ -176,6 +176,11 @@ Owner:G1-SLICE.5f.2.prepush-400.stale-contracts. ci_environment last ran whole a
 without an inventory row,stale ledger,ordered-name and recipe populations,and a lost MEMORY line. One was a real fault of mine:0974
 read a chapter before activation,which the producer contract forbids. Fixed0980 with every check kept;the count is pinned and checked.
 
+## D423 — geometry recipe drafting status
+
+The geometry chapter still listed recipe drawing as absent although the headless draft uses
+the kernel. Owner: `G4-PROFILES.5.boundaries`. The updated chapter links to the drafting contract.
+
 ## D422 — grading and feature-matrix profile status
 
 Old book text said no Factory Profile existed or was read. The chapters now document the

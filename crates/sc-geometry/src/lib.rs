@@ -10,7 +10,7 @@ mod outline;
 mod predicate;
 
 pub use curve::{Curve, CurveKindError, DEFAULT_TOLERANCE};
-pub use offset::{Allowance, Corner, Offset, OffsetError, MITER_LIMIT};
+pub use offset::{first_polyline_crossing, Allowance, Corner, Offset, OffsetError, MITER_LIMIT};
 pub use outline::{Crossing, Outline, OutlineError, Winding};
 pub use predicate::{
     orientation, segment_crossing, Fraction, Orientation, Point, PointError, SegmentCrossing,

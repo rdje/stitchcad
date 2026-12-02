@@ -236,7 +236,12 @@ micrometre resolution. A 1520 mm panel fits a 1520 mm limit and rejects 1519.999
 names the piece and `parameters[max_cutting_width_mm]`. A piece with no measurable boundary or no
 grain direction also rejects with that field. Omitting the width parameter supplies no width limit.
 
-The other topology checks and their integration are tracked in `G4-PROFILES.5`.
+`check_curve_continuity` checks the recipe's source curves, including the join at the closure.
+A one-micrometre gap reports the two endpoints and the position of the curve that starts there.
+`check_cut_intersections` checks the final offset boundary. A bow-tie cut reports the positions of
+the intersecting segments. A visit to the same point by non-neighbours and an overlap also reject.
+Pass the profile fields used to produce each geometry input. The rejection retains those fields.
+The knife-radius check and release integration are tracked in `G4-PROFILES.5`.
 
 ## A parameter
 
@@ -435,6 +440,8 @@ $ cargo test -p sc-profiles --test schema
 | `explain_rule` | Renders one rule using its stored template and the profile's field labels and current values |
 | `solve_constraints` | Runs the finite-domain solver on a profile's applicable scalar rules |
 | `check_candidates` | Checks successive feasible candidates within a shared work budget |
+| `check_curve_continuity` | Validates the joins of a candidate's source curve chain |
+| `check_cut_intersections` | Checks a candidate's final cut boundary for intersecting segments |
 | `check_cutting_width` | Checks each drawn cut boundary against the selected cutting width |
 | `parameters[max_cutting_width_mm]` | Field implicated when a piece exceeds the selected width |
 | `GeometryRejection` | The geometry check's reason and the profile fields it implicates |

@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Candidate boundary diagnostics
+
+The curve-chain constructor shares its endpoint validation with a borrowed checker. Final cut
+polylines use the same integer segment intersection scan as offset loop recovery. Profile
+diagnostics preserve the producing recipe's field links, and distinguish gaps from crossings.
+
 ## Cutting width in Factory Profile candidates
 
 The shared measurement projects the cut boundary perpendicular to the actual directed

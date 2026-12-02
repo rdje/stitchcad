@@ -60,7 +60,7 @@ impl fmt::Display for OutlineError {
 
 impl std::error::Error for OutlineError {}
 
-/// Where a boundary crosses itself: the two curves, by position.
+/// Where a boundary crosses itself: the two curves or segments, by position.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Crossing {
     /// The earlier curve.
@@ -75,6 +75,15 @@ impl Outline {
     /// # Errors
     /// There are no curves, consecutive curves do not meet exactly, or a straight line has no length.
     pub fn new(curves: Vec<Curve>) -> Result<Self, OutlineError> {
+        Self::validate_curve_chain(&curves)?;
+        Ok(Self { curves })
+    }
+
+    /// Validates the joins of a closed curve chain without taking ownership of its curves.
+    ///
+    /// # Errors
+    /// There are no curves, consecutive curves do not meet exactly, or a straight line has no length.
+    pub fn validate_curve_chain(curves: &[Curve]) -> Result<(), OutlineError> {
         let Some(last) = curves.last() else {
             return Err(OutlineError::Empty);
         };
@@ -94,7 +103,7 @@ impl Outline {
             }
             ended = curve.to();
         }
-        Ok(Self { curves })
+        Ok(())
     }
 
     /// The curves, in order.

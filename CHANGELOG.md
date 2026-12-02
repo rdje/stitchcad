@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1046 — check candidate curve joins and cut intersections
+
+Factory Profile candidates can report a disconnected source curve or an intersecting cut
+boundary with the implicated fields. The offset loop remover shares the intersection predicate.
+
 ## STITCHCAD-G1-1045 — check candidate cutting width across the grain
 
 Factory Profile candidates can reject pieces wider than the selected cutting width. The check

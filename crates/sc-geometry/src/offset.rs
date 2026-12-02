@@ -5,7 +5,7 @@
 //! outer boundary, and the result is checked against the net boundary before it is returned: an allowance that cannot be
 //! produced within the bound is refused, naming the edge, rather than exported wrong.
 use crate::curve::{distance, Curve};
-use crate::outline::{Outline, Winding};
+use crate::outline::{Crossing, Outline, Winding};
 use crate::predicate::{segment_crossing, Point, SegmentCrossing};
 use core::fmt;
 use sc_units::pure;
@@ -463,36 +463,16 @@ fn tidied(points: Vec<Point>) -> Vec<Point> {
     }
 }
 
-fn crossings_of(points: &[Point]) -> bool {
-    let count = points.len();
-    for i in 0..count {
-        for j in (i + 1)..count {
-            let (Some(a), Some(b), Some(c), Some(d)) = (
-                points.get(i),
-                points.get((i + 1) % count),
-                points.get(j),
-                points.get((j + 1) % count),
-            ) else {
-                continue;
-            };
-            let neighbours = j == i + 1 || (i == 0 && j + 1 == count);
-            match segment_crossing(*a, *b, *c, *d) {
-                SegmentCrossing::Apart => {}
-                SegmentCrossing::Overlap => return true,
-                SegmentCrossing::At { .. } => {
-                    if !neighbours {
-                        return true;
-                    }
-                }
-            }
-        }
-    }
-    false
+/// First intersection of two segments in a closed polyline, by segment position.
+///
+/// Pass the vertices without repeating the closing vertex. Neighbouring segments may share
+/// their common endpoint, including at the closure. Overlaps and other touches intersect.
+#[must_use]
+pub fn first_polyline_crossing(points: &[Point]) -> Option<Crossing> {
+    crossing_segments(points).map(|(crossing, _)| crossing)
 }
 
-// The first crossing in a closed polyline that is not two neighbours sharing their point: the two segments, and where.
-#[allow(clippy::cast_precision_loss)]
-fn first_crossing(points: &[Point]) -> Option<(usize, usize, Point)> {
+fn crossing_segments(points: &[Point]) -> Option<(Crossing, SegmentCrossing)> {
     let count = points.len();
     for i in 0..count {
         for j in (i + 1)..count {
@@ -503,23 +483,45 @@ fn first_crossing(points: &[Point]) -> Option<(usize, usize, Point)> {
                 points.get((j + 1) % count)?,
             );
             let neighbours = j == i + 1 || (i == 0 && j + 1 == count);
-            match segment_crossing(*a, *b, *c, *d) {
+            let intersection = segment_crossing(*a, *b, *c, *d);
+            match intersection {
                 SegmentCrossing::Apart => {}
-                SegmentCrossing::Overlap => return Some((i, j, *c)),
-                SegmentCrossing::At { first, .. } => {
-                    if !neighbours {
-                        let t = first.top() as f64 / first.bottom() as f64;
-                        let at = rounded((
-                            (a.x() as f64) + t * ((b.x() - a.x()) as f64),
-                            (a.y() as f64) + t * ((b.y() - a.y()) as f64),
-                        ));
-                        return Some((i, j, at));
-                    }
+                SegmentCrossing::At { .. } if neighbours => {}
+                _ => {
+                    return Some((
+                        Crossing {
+                            first: i,
+                            second: j,
+                        },
+                        intersection,
+                    ));
                 }
             }
         }
     }
     None
+}
+
+// The first crossing in a closed polyline that is not two neighbours sharing their point: the two segments, and where.
+#[allow(clippy::cast_precision_loss)]
+fn first_crossing(points: &[Point]) -> Option<(usize, usize, Point)> {
+    let (Crossing { first, second }, intersection) = crossing_segments(points)?;
+    let at = match intersection {
+        SegmentCrossing::Overlap => *points.get(second)?,
+        SegmentCrossing::At {
+            first: progress, ..
+        } => {
+            let a = points.get(first)?;
+            let b = points.get((first + 1) % points.len())?;
+            let t = progress.top() as f64 / progress.bottom() as f64;
+            rounded((
+                (a.x() as f64) + t * ((b.x() - a.x()) as f64),
+                (a.y() as f64) + t * ((b.y() - a.y()) as f64),
+            ))
+        }
+        SegmentCrossing::Apart => return None,
+    };
+    Some((first, second, at))
 }
 
 // Cuts each remaining loop at its crossing, keeping the longer way round. The result still has to pass the clearance check.
@@ -556,13 +558,13 @@ fn cut_loops(mut points: Vec<Point>) -> Vec<Point> {
 fn outer_boundary(points: &[Point]) -> Option<Vec<Point>> {
     let mut current = tidied(points.to_vec());
     for _ in 0..4 {
-        if !crossings_of(&current) {
+        if first_polyline_crossing(&current).is_none() {
             return Some(current);
         }
         current = tidied(walk_outside(&current));
     }
     current = cut_loops(current);
-    (current.len() >= 3 && !crossings_of(&current)).then_some(current)
+    (current.len() >= 3 && first_polyline_crossing(&current).is_none()).then_some(current)
 }
 
 #[allow(clippy::cast_precision_loss)]

@@ -6,9 +6,9 @@ use sc_constraints::{
 };
 use sc_geometry::{Allowance, Corner, Curve, Outline, Point};
 use sc_profiles::{
-    check_cutting_width, check_succession, decimal_text, parse_decimal, CandidateOutcome,
-    CandidateStop, ContentVersion, GeometryRejection, ParamValue, Profile, ProfileSolveError,
-    Refusal, State,
+    check_curve_continuity, check_cut_intersections, check_cutting_width, check_succession,
+    decimal_text, parse_decimal, CandidateOutcome, CandidateStop, ContentVersion,
+    GeometryRejection, ParamValue, Profile, ProfileSolveError, Refusal, State,
 };
 use sc_store::{parse, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -898,6 +898,46 @@ fn factory_width_checks_the_offset_boundary_across_the_grain() {
     let unmeasurable = check_cutting_width(&solution, &pattern).expect_err("no grain direction");
     assert_eq!(unmeasurable.fields, ["parameters[max_cutting_width_mm]"]);
     assert!(unmeasurable.message.contains("directed grainline"));
+}
+
+#[test]
+fn factory_boundary_checks_distinguish_gaps_crossings_and_overlaps() {
+    let point = |x, y| Point::new(x, y).expect("fixture point");
+    let line = |from, to| Curve::Line { from, to };
+    let a = point(0, 0);
+    let b = point(10_000, 0);
+    let c = point(10_000, 10_000);
+    let d = point(0, 10_000);
+    let fields = ["parameters[seam_allowance_policy]".to_owned()];
+    let mut curves = [line(a, b), line(b, c), line(c, d), line(d, a)];
+    assert_eq!(check_curve_continuity("Panel", &curves, &fields), Ok(()));
+    assert_eq!(
+        check_cut_intersections("Panel", &[a, b, c, d], &fields),
+        Ok(())
+    );
+
+    curves[1] = line(point(10_000, 1), c);
+    let join = check_curve_continuity("Panel", &curves, &fields).expect_err("one-micron gap");
+    assert_eq!(join.fields, fields);
+    assert!(join.message.contains("curve 1 starts at (10000, 1)"));
+    curves[1] = line(b, c);
+    curves[3] = line(d, point(0, 1));
+    let wrap =
+        check_curve_continuity("Panel", &curves, &fields).expect_err("gap across the closure");
+    assert!(wrap.message.contains("curve 0 starts at (0, 0)"));
+
+    for (cut, positions) in [
+        (vec![a, c, b, d], "segments 0 and 2"),
+        (vec![a, b, point(5_000, 0), c, d], "segments 0 and 1"),
+        (vec![a, b, c, point(5_000, 0), d], "segments 0 and 2"),
+    ] {
+        let crossing = check_cut_intersections("Panel", &cut, &fields).expect_err("intersects");
+        assert_eq!(crossing.fields, fields);
+        assert!(crossing
+            .message
+            .contains("Panel has a self-intersecting cut boundary"));
+        assert!(crossing.message.contains(positions));
+    }
 }
 
 #[test]

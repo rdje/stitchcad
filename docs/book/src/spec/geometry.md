@@ -4,9 +4,9 @@ Every pattern piece is built from three kinds of curve: straight lines, circular
 factory file formats carry. The `sc-geometry` crate holds them in whole micrometres and answers exactly which way a
 point lies from a line, where two segments cross, and whether a boundary closes and crosses itself.
 
-**What works today.** Curves, exact predicates, flattening to a polyline within a stated tolerance, lengths, boundaries with winding
-and self-crossings, and [seam allowances](offsets.md). **What does not exist yet:** anything drawing a piece from a recipe, and NURBS,
-which the roadmap defers and this refuses by name.
+The kernel provides curves, exact predicates, flattening within a stated tolerance, lengths, boundary
+winding and self-crossings, and [seam allowances](offsets.md). [Pattern drafting](command-line.md)
+uses these operations to draw pieces from recipes. The roadmap defers NURBS.
 
 ## Why whole numbers
 
@@ -59,6 +59,10 @@ micrometre grid, so exact predicates still apply to what comes out. The curve's 
 
 An `Outline` is a closed chain of curves. Each curve must start exactly where the last one ended, with no tolerance, because a
 small gap is exactly the fault that makes a cutter stop. The roadmap's outer boundaries run counterclockwise.
+Use `validate_curve_chain` to check the joins while retaining the original curves. Use
+`first_polyline_crossing` on a finished cut boundary to find the first pair of intersecting
+segments by position. Pass the vertices with the closing point implied. Neighbours may share their
+common endpoint. Overlapping segments and touches between non-neighbours are intersections.
 
 ```rust
 use sc_geometry::{Curve, Outline, Point, Winding};
@@ -103,3 +107,5 @@ pattern piece, and a large file will want something better.
 | `Outline` | A closed chain of curves |
 | `flatten` | Turns a curve into a polyline within a stated tolerance |
 | `self_crossings` | The pairs of curves in a boundary that cross or overlap |
+| `validate_curve_chain` | Checks a borrowed chain's consecutive endpoints and closure |
+| `first_polyline_crossing` | The first intersecting pair of segments in a closed polyline |

@@ -247,10 +247,24 @@ a known-good real-plotter fixture.
     Focused Clippy, `bash scripts/run_make.sh book` and `bash scripts/check_book_censuses.sh` return rc=0.
 
 - ID: `G4-PROFILES.5.boundaries`
-  Status: `pending`
+  Status: `done`
   Goal: carry source curve continuity and cut offset intersection failures into profile candidate
   diagnostics without inventing parameter values.
   Acceptance: broken joins and intersecting cut boundaries are distinct field-linked rejections.
+  Paths: crates/sc-geometry/src/{outline,offset,lib}.rs,crates/sc-profiles/src/{topology,lib}.rs,
+    crates/sc-profiles/tests/schema.rs,docs/book/src/spec/{geometry,factory-profiles}.md.
+  D423: the geometry chapter reported that recipe drawing was absent. Compare its old
+  introduction with the CLI draft implementation and the command-line book chapter.
+  Repair the coverage statement in this slice.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn new(curves' -e 'fn crossings_of' 43e1fb31 -- crates/sc-geometry/src/outline.rs crates/sc-geometry/src/offset.rs`
+    reports the owned curve constructor and private polyline checker at lines 77 and 466, rc=0.
+    Profile callers could not check the borrowed geometry and name the implicated fields.
+  - [x] ADDRESSED: `cargo test --offline -p sc-profiles --test schema` reports 25 passed, rc=0.
+    The added case checks a gap at a join and at closure, a proper crossing, an overlap and
+    a non-neighbour touch, preserving the supplied profile field in each rejection.
+  - [x] NO REGRESSION: `cargo test --offline -p sc-geometry --test offset a_curve_tighter_than_its_allowance_folds_and_the_loop_is_removed`
+    reports the targeted loop-recovery case passed, rc=0. Book and vocabulary checks return rc=0.
+  Commit: STITCHCAD-G1-1046.
 
 - ID: `G4-PROFILES.5.radius`
   Status: `pending`
@@ -365,7 +379,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.5.boundaries` | `pending` | continuity and cut boundary intersection diagnostics |
+| 1 | `G4-PROFILES.5.radius` | `pending` | selected knife radius on curved cuts |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
