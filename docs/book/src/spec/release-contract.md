@@ -248,6 +248,16 @@ The rules around the matrix are what make it a contract rather than a table:
   the artifact carries a visible mark and the manifest carries the gap; it never means a plausible value
   was substituted.
 
+`ArtifactPolicy::evaluate` applies these cells and state rules to one dependency. It returns a
+disposition and whether a contributing preference needs a provenance badge. For example, an
+unresolved notch requires a sidecar in a draft. If a derived value depends on that notch and
+an unresolved unit, the unit blocks it. Artifact-specific dependency traversal and export
+integration follow in G4.
+
+| API token | Meaning |
+| --- | --- |
+| `ArtifactPolicy::evaluate` | Determines one dependency's policy for an artifact stage |
+
 ## 9. Diagnostics
 
 | Token | Raised when | Required arguments |

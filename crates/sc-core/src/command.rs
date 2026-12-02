@@ -6,6 +6,7 @@
 
 mod approval;
 mod artifact;
+mod artifact_policy;
 mod authorization;
 mod bus;
 mod construction;
@@ -41,6 +42,9 @@ mod tech_pack;
 mod workflow;
 pub use approval::{ApprovalScopeTarget, ApprovePackage};
 pub use artifact::{ArtifactPayload, CommandArtifact, DxfGrading, DxfTarget, ExportDxf};
+pub use artifact_policy::{
+    ArtifactDisposition, ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage,
+};
 pub use authorization::{
     authorize_command, CommandAuthoritySnapshot, CommandAuthoritySource, CommandAuthorization,
     CommandAuthorizationError, CommandAuthorizationMode, CommandGrantRefusal,

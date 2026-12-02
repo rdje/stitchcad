@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Artifact uncertainty matrix
+
+The command layer evaluates the eight release rows. Known values permit, assumptions badge,
+and preferences permit with provenance. Derived inputs keep the strongest disposition and
+any contributing preference badge. The decision carries no substitute value.
+
 ## Profile evidence citations
 
 The ledger-aware reader resolves exact observations. A historical citation can survive a

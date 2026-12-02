@@ -302,18 +302,22 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1053.
 
 - ID: `G4-PROFILES.7`
+  Status: `in_progress`
+  Goal: enforce release §8 per requested artifact without substituting defaults.
+  Acceptance: exercise all matrix cells, prove an unrelated unknown does not block, report
+  the blocked field and resolution path, and validate symbolic field kinds before physical export.
+
+- ID: `G4-PROFILES.7.effects`
+  Status: `done`
+  Goal: implement the eight policy rows and fixed state dispositions of release §8.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'A handler must traverse' 26a160fa -- crates/sc-core/src/command/query.rs` returns the declarative query at line 15, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-core --test artifact_policy` passes two tests, all 24 cells and fixed/derived states, rc=0.
+  - [x] NO REGRESSION: focused Clippy, book and vocabularies pass, rc=0.
+  Commit: STITCHCAD-G1-1054.
+
+- ID: `G4-PROFILES.7.closure`
   Status: `pending`
-  Goal: the artifact policy matrix enforced (§8.2, §8.3) — states × artifact effects per requested
-  artifact, with dependency closure computed per request so an irrelevant unknown cannot block an
-  unrelated export, and no conservative default ever substituting for observation.
-  Acceptance: the normative release §8 matrix is tested per artifact: cosmetic label → badge in
-  previews/drafts, block in production; notch geometry → badge in preview, sidecar in draft, block
-  in production; units → blocked everywhere. No default replaces an unknown. A blocked export names
-  the unknown, its field and its resolve policy; symbolic G1 profile bindings must resolve declarations and expected field kinds before
-  physical output. The closure computation is proved minimal by a case where an unrelated unknown
-  does not block.
-  Verification: `pending`
-  Commit: `pending`
+  Goal: decide policy on the dependencies of one requested artifact.
 
 - ID: `G4-PROFILES.8`
   Status: `pending`
@@ -391,7 +395,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7` | `pending` | enforce artifact policy by requested output |
+| 1 | `G4-PROFILES.7.closure` | `pending` | apply policy to the requested artifact dependencies |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
