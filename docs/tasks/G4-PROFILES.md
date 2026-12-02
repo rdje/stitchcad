@@ -128,15 +128,8 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.3`
   Status: `done`
-  Goal: production CSP solving over profiles (§6.1) — deterministic finite-domain propagation and
-  search resolving profile parameters, with the four distinguished outcomes and unsat cores mapped
-  to profile fields; bounded backtracking when a discrete-feasible candidate fails geometric
-  verification.
-  Acceptance: an unsatisfiable profile yields an explanation naming the conflicting fields and rules;
-  repeated runs give identical results; the rejected-*candidate* case is distinguished from
-  whole-space infeasibility in the diagnostic type.
-  Verification: focused tests cover scoped solving, fourth outcome, field cores, and bounded candidate retries.
-    The real topology callback belongs to G4-PROFILES.5.
+  Goal: deterministic §6.1 solving, field-linked conflicts and bounded geometry retries.
+  Verification: .3.solve and .3.candidates. Geometry belongs to .5.
   Commit: STITCHCAD-G1-1042, STITCHCAD-G1-1043.
 
 - ID: `G4-PROFILES.3.solve`
@@ -161,14 +154,8 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.4`
   Status: `in_progress`
-  Goal: the differential-oracle campaign (§6.1) — randomized constraint sets solved by both
-  `sc-constraints` and the non-shipped `csp-z3` oracle, results compared, any divergence treated as a
-  bug in ours; seeds recorded so a divergence is reproducible.
-  Acceptance: the campaign runs in CI behind the non-default feature; a deliberately weakened
-  propagation rule makes it fail (a control seen RED); Z3 appears in no shipped artifact
-  (dependency census recorded).
-  Verification: `pending`
-  Commit: `pending`
+  Goal: seeded §6.1 comparison with dev-only Z3 and a watched failing propagation control.
+  Acceptance: current hosted verdict and no Z3 dependency in shipped builds.
 
 - ID: `G4-PROFILES.4.control`
   Status: `done`
@@ -316,8 +303,17 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1054.
 
 - ID: `G4-PROFILES.7.closure`
-  Status: `pending`
+  Status: `done`
   Goal: decide policy on the dependencies of one requested artifact.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'A handler must traverse' 6ad4ec99 -- crates/sc-core/src/command/query.rs` returns the query contract, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-core --test artifact_policy`, 4 passed, rc=0.
+    Label proof omits unrelated units, the cut requests them, and cycles or missing inputs are scoped.
+  - [x] NO REGRESSION: matrix cells, Clippy, book and vocabulary check pass, rc=0.
+  Commit: STITCHCAD-G1-1055.
+
+- ID: `G4-PROFILES.7.bindings`
+  Status: `pending`
+  Goal: bind the requested artifact to its profile fields, kinds and resolution diagnostics.
 
 - ID: `G4-PROFILES.8`
   Status: `pending`
@@ -395,7 +391,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.closure` | `pending` | apply policy to the requested artifact dependencies |
+| 1 | `G4-PROFILES.7.bindings` | `pending` | resolve artifact profile fields and their kinds |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

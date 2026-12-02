@@ -251,12 +251,18 @@ The rules around the matrix are what make it a contract rather than a table:
 `ArtifactPolicy::evaluate` applies these cells and state rules to one dependency. It returns a
 disposition and whether a contributing preference needs a provenance badge. For example, an
 unresolved notch requires a sidecar in a draft. If a derived value depends on that notch and
-an unresolved unit, the unit blocks it. Artifact-specific dependency traversal and export
-integration follow in G4.
+an unresolved unit, the unit blocks it.
+
+`evaluate_artifact_dependencies` takes the roots of a single artifact request and follows the
+inputs supplied by its resolver. It records each reachable field once and reports a missing
+field or cycle if one affects those roots. A label-only proof can carry a cosmetic badge while
+an unrelated DXF unit is open. An artifact that asks for that unit blocks. Binding concrete profile
+fields and enforcing these decisions in exporters follow in G4.
 
 | API token | Meaning |
 | --- | --- |
 | `ArtifactPolicy::evaluate` | Determines one dependency's policy for an artifact stage |
+| `evaluate_artifact_dependencies` | Evaluates the requested roots and their transitive dependencies |
 
 ## 9. Diagnostics
 

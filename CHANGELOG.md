@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1055 — evaluate each requested artifact's dependency closure
+
+The policy walker visits only the fields needed by the requested artifact. It keeps derived
+dispositions and reports cycles or missing inputs within that closure.
+
 ## STITCHCAD-G1-1054 — implement artifact uncertainty dispositions
 
 The release matrix assigns a disposition for each unknown and artifact stage. Derived values

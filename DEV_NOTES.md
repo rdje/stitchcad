@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Artifact dependency traversal
+
+An iterative walk evaluates each reached input once. A derived field combines its inputs'
+policies, preserving preference provenance. A missing input or cycle in an unrelated branch
+has no effect on the request. The result retains every visited key for diagnostics.
+
 ## Artifact uncertainty matrix
 
 The command layer evaluates the eight release rows. Known values permit, assumptions badge,

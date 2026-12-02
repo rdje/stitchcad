@@ -43,6 +43,7 @@ mod workflow;
 pub use approval::{ApprovalScopeTarget, ApprovePackage};
 pub use artifact::{ArtifactPayload, CommandArtifact, DxfGrading, DxfTarget, ExportDxf};
 pub use artifact_policy::{
+    evaluate_artifact_dependencies, ArtifactDependency, ArtifactDependencyError,
     ArtifactDisposition, ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage,
 };
 pub use authorization::{

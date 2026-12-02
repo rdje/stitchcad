@@ -153,7 +153,7 @@ callee-before-argument precedence. Requests from other interfaces retain their o
 | Factory Profiles, versioned and typed | supported | roadmap §8: [profile files](factory-profiles.md) validate typed rules, solve scalar choices and check the cut width of candidate patterns; release integration remains open | G4 | — |
 | CSP resolution of profile parameters | supported | roadmap §6.1: a deterministic finite-domain solver, native and WASM | G4 | — |
 | evidence scoped per claim | supported | roadmap §8: [saved claim observations](factory-profiles.md) retain supersession and revocation, with a badge per exact scope | G4 | — |
-| the artifact policy matrix | supported | [release §8](release-contract.md) determines the disposition of each input. Artifact dependency traversal remains in G4 | G4 | — |
+| the artifact policy matrix | supported | [release §8](release-contract.md) evaluates each artifact's dependency closure. Profile binding and export enforcement remain in G4 | G4 | — |
 | release package, manifest and scoped approval | supported | roadmap §9: approval binds to package identity and stale-ifies | G4, G7 | — |
 | agent authority levels, approval human-only | supported | roadmap §7.8: authorization is enforced in core, not in tool descriptions | G1 onward | — |
 | DXF, AAMA named layers | supported | roadmap ADR-0004: a named, separately validated mode | G2 one mode, G6 receivers | — |
