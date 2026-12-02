@@ -13,6 +13,63 @@ struct JobDeclaration {
     parameter: Parameter,
 }
 
+impl JobDeclaration {
+    fn layer(&self) -> LayerDeclaration<'_> {
+        LayerDeclaration {
+            layer: self.layer,
+            source: &self.source,
+            parameter: &self.parameter,
+        }
+    }
+}
+
+pub(super) const NOTCH_FIELD: &str = "notch_geometry";
+
+#[derive(Default)]
+pub(crate) struct DraftComposition {
+    fields: BTreeMap<String, Value>,
+    notches: Vec<JobDeclaration>,
+}
+
+impl DraftComposition {
+    pub(super) fn compose_notch(
+        &self,
+        profile: &Profile,
+    ) -> Result<Option<(Parameter, Value)>, Refusal> {
+        if self.notches.is_empty() {
+            return Ok(None);
+        }
+        let layers = self
+            .notches
+            .iter()
+            .map(JobDeclaration::layer)
+            .collect::<Vec<_>>();
+        compose_field(profile, NOTCH_FIELD, &layers).map(Some)
+    }
+
+    pub(super) fn add_to(
+        &self,
+        artifact: &mut DxfArtifact,
+        notch: Option<Value>,
+    ) -> Result<(), Refusal> {
+        if self.fields.is_empty() && notch.is_none() {
+            return Ok(());
+        }
+        let mut fields = self.fields.clone();
+        if let Some(record) = notch {
+            fields.insert(NOTCH_FIELD.to_owned(), record);
+        }
+        let Value::Object(mut record) = sc_store::parse(&artifact.record)
+            .map_err(|error| malformed("record", &error.to_string()))?
+        else {
+            return Err(malformed("record", "the DXF record must be an object"));
+        };
+        record.insert("factory_composition".to_owned(), Value::Object(fields));
+        artifact.record = Value::Object(record).to_text();
+        Ok(())
+    }
+}
+
 const NAMED_SCALARS: [&str; 6] = [
     "units",
     "dxf_version_target",
@@ -26,7 +83,7 @@ pub(crate) fn compose_named_fields(
     profile: &mut Profile,
     declarations: &Value,
     has_pieces: bool,
-) -> Result<Option<Value>, Refusal> {
+) -> Result<DraftComposition, Refusal> {
     let items = declarations
         .as_list()
         .ok_or_else(|| malformed("factory_profile.layers", "list the layer declarations"))?;
@@ -35,66 +92,27 @@ pub(crate) fn compose_named_fields(
         .enumerate()
         .map(|(index, item)| read_declaration(index, item))
         .collect::<Result<Vec<_>, _>>()?;
+    let (notches, declarations): (Vec<_>, Vec<_>) = declarations
+        .into_iter()
+        .partition(|item| item.parameter.name == NOTCH_FIELD);
     let rule_fields = profile
         .artifact_rule_fields(sc_artifacts::TARGET)
         .map_err(|error| malformed("factory_profile.layers", &error.to_string()))?;
     let mut inputs: BTreeMap<&str, Vec<LayerDeclaration<'_>>> = BTreeMap::new();
     for item in &declarations {
         let name = item.parameter.name.as_str();
-        if name == "notch_geometry" {
-            return Err(malformed(
-                &format!("parameters[{name}]"),
-                "composition for this drawing-dependent field is pending",
-            ));
-        }
         if NAMED_SCALARS.contains(&name)
             || rule_fields.contains(name)
             || (name == shrinkage::FIELD && has_pieces)
         {
-            inputs.entry(name).or_default().push(LayerDeclaration {
-                layer: item.layer,
-                source: &item.source,
-                parameter: &item.parameter,
-            });
+            inputs.entry(name).or_default().push(item.layer());
         }
     }
-    let factory = format!("{}@{}", profile.profile_id, profile.content_version);
     let mut record = BTreeMap::new();
     let mut updates = BTreeMap::new();
-    for (name, mut contributions) in inputs {
-        let field = format!("parameters[{name}]");
-        let parameter = profile
-            .parameters
-            .iter()
-            .find(|parameter| parameter.name == name)
-            .ok_or_else(|| Refusal {
-                code: "profile_field_missing",
-                field: field.clone(),
-                message: "the pinned factory profile needs this declaration".to_owned(),
-            })?;
-        contributions.push(LayerDeclaration {
-            layer: Layer::FactoryOverride,
-            source: &factory,
-            parameter,
-        });
-        let result = compose_parameter(&contributions).map_err(|error| {
-            let code = match error {
-                CompositionError::Conflict { .. } => "profile_layer_conflict",
-                CompositionError::Invalid { .. } => "profile_layer_invalid",
-            };
-            Refusal {
-                code,
-                field: field.clone(),
-                message: error.to_string(),
-            }
-        })?;
-        let composed = result.ok_or_else(|| malformed(&field, "provide sourced declarations"))?;
-        let effective = composed.effective_declaration().ok_or_else(|| Refusal {
-            code: "profile_layer_no_selection",
-            field,
-            message: "record a value inside the permitted domain".to_owned(),
-        })?;
-        record.insert(parameter.name.clone(), composition_record(&composed));
+    for (name, contributions) in inputs {
+        let (effective, decisions) = compose_field(profile, name, &contributions)?;
+        record.insert(name.to_owned(), decisions);
         updates.insert(name, effective);
     }
     for parameter in &mut profile.parameters {
@@ -102,7 +120,53 @@ pub(crate) fn compose_named_fields(
             *parameter = replacement;
         }
     }
-    Ok((!record.is_empty()).then_some(Value::Object(record)))
+    Ok(DraftComposition {
+        fields: record,
+        notches,
+    })
+}
+
+fn compose_field(
+    profile: &Profile,
+    name: &str,
+    contributions: &[LayerDeclaration<'_>],
+) -> Result<(Parameter, Value), Refusal> {
+    let field = format!("parameters[{name}]");
+    let parameter = profile
+        .parameters
+        .iter()
+        .find(|parameter| parameter.name == name)
+        .ok_or_else(|| Refusal {
+            code: "profile_field_missing",
+            field: field.clone(),
+            message: "the pinned factory profile needs this declaration".to_owned(),
+        })?;
+    let factory = format!("{}@{}", profile.profile_id, profile.content_version);
+    let mut inputs = Vec::with_capacity(contributions.len() + 1);
+    inputs.push(LayerDeclaration {
+        layer: Layer::FactoryOverride,
+        source: &factory,
+        parameter,
+    });
+    inputs.extend_from_slice(contributions);
+    let result = compose_parameter(&inputs).map_err(|error| {
+        let code = match error {
+            CompositionError::Conflict { .. } => "profile_layer_conflict",
+            CompositionError::Invalid { .. } => "profile_layer_invalid",
+        };
+        Refusal {
+            code,
+            field: field.clone(),
+            message: error.to_string(),
+        }
+    })?;
+    let composed = result.ok_or_else(|| malformed(&field, "provide sourced declarations"))?;
+    let effective = composed.effective_declaration().ok_or_else(|| Refusal {
+        code: "profile_layer_no_selection",
+        field,
+        message: "record a value inside the permitted domain".to_owned(),
+    })?;
+    Ok((effective, composition_record(&composed)))
 }
 
 fn read_declaration(index: usize, value: &Value) -> Result<JobDeclaration, Refusal> {
@@ -193,20 +257,6 @@ fn source_record(input: LayerDeclaration<'_>) -> Value {
         fields.insert("value".to_owned(), value.to_value());
     }
     Value::Object(fields)
-}
-
-pub(crate) fn record_named_composition(
-    artifact: &mut DxfArtifact,
-    composition: Value,
-) -> Result<(), Refusal> {
-    let Value::Object(mut record) = sc_store::parse(&artifact.record)
-        .map_err(|error| malformed("record", &error.to_string()))?
-    else {
-        return Err(malformed("record", "the DXF record must be an object"));
-    };
-    record.insert("factory_composition".to_owned(), composition);
-    artifact.record = Value::Object(record).to_text();
-    Ok(())
 }
 
 fn malformed(field: &str, message: &str) -> Refusal {

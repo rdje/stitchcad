@@ -20,7 +20,7 @@ use std::collections::BTreeMap;
 
 mod composition;
 mod shrinkage;
-pub(crate) use composition::{compose_named_fields, record_named_composition};
+pub(crate) use composition::{compose_named_fields, DraftComposition};
 use shrinkage::Shrinkage;
 
 /// The three Factory Profile fields selecting the DXF unit, dialect and boundary layer mapping.
@@ -240,7 +240,13 @@ impl<'a> DxfProfileInputs<'a> {
         } else {
             self.bind_shrinkage()?
         };
-        self.write_draft(drawing, flattening, None, &shrinkage)
+        self.write_draft(
+            drawing,
+            flattening,
+            None,
+            &shrinkage,
+            &DraftComposition::default(),
+        )
     }
 
     pub(crate) fn write_draft(
@@ -249,6 +255,7 @@ impl<'a> DxfProfileInputs<'a> {
         flattening: Flattening,
         solution: Option<&Solution>,
         shrinkage: &DraftShrinkage<'_>,
+        composition: &DraftComposition,
     ) -> Result<DxfArtifact, Refusal> {
         if self.target != DxfTarget::AamaNamedR12 || !self.single_size {
             return Err(Refusal {
@@ -286,11 +293,17 @@ impl<'a> DxfProfileInputs<'a> {
                 DxfAllowancePolicy::Open,
                 &mut fields,
             );
-        let (notches, open_notches) = self.bind_notches(drawing, allowance)?.for_writer(
-            DxfNotchPolicy::Authored,
-            DxfNotchPolicy::Open,
-            &mut fields,
-        );
+        let composed_notch = if allowance == DxfAllowancePolicy::IncludedInContour
+            && drawing.pieces.iter().any(|piece| notch_count(piece) > 0)
+        {
+            composition.compose_notch(self.profile)?
+        } else {
+            None
+        };
+        let notch_parameter = composed_notch.as_ref().map(|(parameter, _)| parameter);
+        let (notches, open_notches) = self
+            .bind_notches(drawing, allowance, notch_parameter)?
+            .for_writer(DxfNotchPolicy::Authored, DxfNotchPolicy::Open, &mut fields);
         let (open_shrinkage, shrinkage_policy, compensated) = match *shrinkage {
             DraftShrinkage::Undeclared => (None, DxfShrinkagePolicy::Undeclared, None),
             DraftShrinkage::Open(field, resolve) => {
@@ -376,6 +389,7 @@ impl<'a> DxfProfileInputs<'a> {
             .flatten()
             .collect();
         self.add_profile_record(&mut artifact, fields, solution, unresolved_fields)?;
+        composition.add_to(&mut artifact, composed_notch.map(|(_, record)| record))?;
         Ok(artifact)
     }
 
@@ -486,12 +500,13 @@ impl<'a> DxfProfileInputs<'a> {
         Ok(())
     }
 
-    fn bind_notches(
-        &self,
+    fn bind_notches<'draft>(
+        &'draft self,
         drawing: &Pattern,
         allowance: DxfAllowancePolicy,
-    ) -> Result<DraftGeometry<'a, DxfNotchPolicy>, Refusal> {
-        if allowance == DxfAllowancePolicy::GeneratedDownstream {
+        composed: Option<&'draft Parameter>,
+    ) -> Result<DraftGeometry<'draft, DxfNotchPolicy>, Refusal> {
+        if allowance != DxfAllowancePolicy::IncludedInContour {
             return Ok(DraftGeometry::Authored);
         }
         let affected: Vec<_> = drawing
@@ -505,8 +520,12 @@ impl<'a> DxfProfileInputs<'a> {
         if affected.is_empty() {
             return Ok(DraftGeometry::Authored);
         }
-        let Some(parameter) = optional_field(self.profile, "notch_geometry", Kind::NotchSpec)?
-        else {
+        let parameter = if let Some(composed) = composed {
+            Some(composed)
+        } else {
+            optional_field(self.profile, composition::NOTCH_FIELD, Kind::NotchSpec)?
+        };
+        let Some(parameter) = parameter else {
             return Ok(DraftGeometry::Authored);
         };
         let field = field_decision(parameter, ArtifactStage::Draft, Some(ArtifactImpact::Notch));
@@ -525,7 +544,6 @@ impl<'a> DxfProfileInputs<'a> {
                 "profile_choice_unresolved",
                 "select a concrete notch geometry before writing it",
             )),
-            _ if allowance == DxfAllowancePolicy::Open => Ok(DraftGeometry::Authored),
             _ => {
                 let Some(value @ ParamValue::Notch(notch)) = parameter.value.as_ref() else {
                     return Err(format_refusal(

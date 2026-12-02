@@ -8,8 +8,8 @@ Rule templates render readable factory field labels and current values. The fini
 uses the recorded scalar parameters and applicable rules. The project evidence ledger records
 observations and withdrawals, and the profile reader can check citations against it.
 The field composer resolves compatible layer declarations and reports their sources. Named DXF
-session exports apply layers to format, cutting settings, material shrinkage and active rule
-fields. Notch geometry layers and the guided editor remain in G4.
+session exports apply layers to format, cutting settings, material shrinkage, emitted notch
+geometry and active rule fields. The guided editor remains in G4.
 
 ```rust
 use sc_profiles::{Profile, State};
@@ -306,15 +306,22 @@ passes and a hard requirement for centimetres reports a conflict. The saved rule
 original spelling and evidence.
 
 The named DXF session accepts additional layers in `factory_profile.layers` for its format,
-allowance, cutting limits and material shrinkage. It also composes fields read by profile-wide
-and target-specific conditions that apply to the draft. The saved profile supplies the factory override and its
-validated evidence. The effective declarations feed the solver. The draft companion records
+allowance, cutting limits, material shrinkage and emitted notch geometry. It also composes
+fields read by profile-wide and target-specific conditions that apply to the draft.
+The saved profile supplies the factory override and its validated evidence.
+Effective scalar declarations feed the solver. The draft companion records
 the applied source decisions. See [Command line](command-line.md).
 
 Material restrictions compare complete X/Y pairs. The effective declaration still reads as
 a pair. If a treatment permits only `[1, 0]`, a compatible job preference can supply those
 percentages. A factory with open shrinkage keeps its observation request and the draft shows
 uncompensated geometry. See [DXF output](dxf-output.md).
+
+A tool restriction and job preference can select the same complete V dimensions. For example,
+a job can prefer a 4 mm opening and a 6.25 mm depth when its cutting tool permits those values.
+The draft only composes this field for a candidate that writes cut notches. If the receiver
+generates the allowance, the draft skips the notch layers and records the sources applied
+to its other fields.
 
 ## A parameter
 

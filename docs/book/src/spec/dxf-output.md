@@ -116,6 +116,8 @@ When `seam_allowance_policy` is open, the draft omits the cut boundary and the n
 anchored to it. It keeps the sew boundary on its selected layer and retains drills. The draft's
 format record leaves the allowance axis unresolved and lists the pieces affected. An offered
 policy stays in the profile. A `blocks_all` allowance effect refuses the draft.
+The allowance record accounts for the missing cut notches. The omitted strokes have no
+notch-geometry dependency, so an open notch observation has no effect on that draft.
 
 A resolved `included` policy carries the authored cut boundary. With `excluded`, the receiver
 generates the allowance downstream. The file carries the sew boundary on `CUT` and omits the cut
@@ -124,6 +126,11 @@ profile field. The declared mapping must let the writer put the sew boundary on 
 the session can retry a preference for cut-as-cut and use sew-as-cut, retaining the original choice
 as `preferred_value`. A fixed conflicting mapping returns a field-linked refusal. A downstream
 draft has no dependency on the shape of the omitted cut notches.
+
+The writer applies notch layers after the candidate's allowance is selected. If the draft
+writes cut marks, the selected shape and its dimensions appear in the companion along
+with their source. When a candidate generates allowance downstream, its companion retains
+the other layer decisions and omits the unused notch layer.
 
 When `shrinkage_xy_pct` is open, each piece is labelled as uncompensated. The companion
 records the `post_grade_pre_export` stage, observation needed and affected pieces. For

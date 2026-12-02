@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1075 — compose notch geometry for the candidates that emit cut marks
+
+The named draft applies sourced notch settings after selecting the allowance. Candidates
+that omit the marks keep their other layer decisions. The named composition exit clause is met.
+
 ## STITCHCAD-G1-1074 — apply composed material shrinkage in named DXF drafts
 
 The export uses the selected X/Y pair when the drawing has pieces. The companion retains

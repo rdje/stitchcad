@@ -2,10 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Scoped material composition
+## Candidate-scoped notch composition
 
-The export applies the compatible X/Y pair at its declared stage. A structured restriction
-stays in the composition result, and the effective declaration retains the pair schema.
+The writer resolves notch layers after selecting the allowance. Open and downstream allowance
+omit the mark strokes, so their candidates bypass notch composition. An emitted conflict names
+both sources and can lead to a subsequent candidate with downstream allowance.
 
 ## Scoped layers for named DXF
 
@@ -26,24 +27,14 @@ Hard and declared factory domains constrain every candidate. A preferred factory
 lose its place while the receiver's declared capabilities still apply. The effective field
 keeps its selected state, provenance and any still-permitted observation offer.
 
-## Knife radius under compensation
+## Material shrinkage in named drafts
 
-Equal factors multiply the retained radius. For unequal factors the radius scales by the
-cube of the tangent stretch divided by the product of the axis factors. The two factors
-bound that stretch. A minimum inside the resulting radius interval returns both limits.
-
-## Recorded shrinkage at export
-
-Each axis uses the exact factor `100 / (100 - p)` and whole-micrometre rounding. The draft
-rechecks the scaled contours, width and flattening bound. Profile-specified notches keep
-their physical dimensions. The session keeps its original drawing. The next slice adds the
-compensated knife-radius check.
-
-## Open shrinkage in named drafts
-
-Material uncertainty badges all affected pieces and records the declared stage and observer
-route. The export keeps the uncompensated coordinates and leaves the offered pair in the profile.
-An explicit draft block prevents staging the drawing and its companion.
+The used pair can come from composition. It retains its structured schema and scales each
+exported axis by `100 / (100 - p)` with whole-micrometre rounding. The draft checks width,
+contours, flattening and retained bend radii. The radius multiplier is the cube of tangent
+stretch divided by the product of the two axis factors. An open pair badges the
+uncompensated draft or blocks it according to the policy. Original records are in commits
+`d9d97998`, `8f1a34b9`, `7e339fdb` and `db9003f1`.
 
 ## Explicit width for named V notches
 

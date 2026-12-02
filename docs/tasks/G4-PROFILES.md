@@ -231,12 +231,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.dxf-session`
   Status: `done`
-  Goal: write a scoped session draft and record.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'set_file(path, bytes)' -e 'let beside = sc_store::FilePath::new' 95cf266f -- crates/sc-cli/src/session.rs` finds detached export and late companion validation, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 10 passed, rc=0. Pinned retry,
-    save/reopen, open unit and atomic path refusal (D427).
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_draft`, 3 passed, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1060.
+  Result: 10 tests cover pinned retries, save/reopen, open units and atomic path refusal (D427).
+  Evidence: `git show 7cf06236 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.notch-policy`
   Status: `done`
@@ -257,13 +253,14 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1062.
 
 - ID: `G4-PROFILES.8`
-  Status: `in_progress`
+  Status: `done`
   Goal: profile composition and precedence (§8.1) — hard restrictions > factory overrides >
   preferences > defaults, with conflicts visible rather than silently resolved.
   Acceptance: a conflict between two layers is reported with both sources; precedence is a tested
   property over generated layer combinations; the resolved value carries its provenance layer.
-  Verification: `pending`
-  Commit: `pending`
+  Verification: 8 composition tests and 38 named export tests, including all 16 layer subsets and
+  conflicts with both sources. Evidence in .8.layers through .8.scope.notches.
+  Commit: STITCHCAD-G1-1075.
 
 - ID: `G4-PROFILES.8.layers`
   Status: `done`
@@ -284,7 +281,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1070.
 
 - ID: `G4-PROFILES.8.scope`
-  Status: `in_progress`
+  Status: `done`
   Goal: compose used geometry and target-rule fields without resolving unused dependencies.
 
 - ID: `G4-PROFILES.8.scope.scalars`
@@ -297,7 +294,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1073.
 
 - ID: `G4-PROFILES.8.scope.geometry`
-  Status: `in_progress`
+  Status: `done`
   Goal: compose shrinkage and notch declarations only when the drawing and candidate use them.
 
 - ID: `G4-PROFILES.8.scope.material`
@@ -310,8 +307,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1074.
 
 - ID: `G4-PROFILES.8.scope.notches`
-  Status: `pending`
+  Status: `done`
   Goal: compose notch geometry only for a candidate that emits the affected marks.
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile named_draft_composes_notch_shape_when_it_emits_the_marks` refused the layer, rc=101. D434's open-allowance test returned an unused notch block, rc=101.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 38 passed, rc=0. A sourced V
+    measures 4 mm. A fixed emitted conflict names both sources. A retry omitting the marks passes.
+  - [x] NO REGRESSION: 8 composition tests, Clippy, book and gauge rc=0. G4 now reports 2 of 8.
+  Commit: STITCHCAD-G1-1075.
 
 - ID: `G4-PROFILES.8.boolean-domain`
   Status: `done`
@@ -455,7 +457,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.8.scope.notches` | `pending` | compose notch shape only for emitted marks |
+| 1 | `G4-PROFILES.9` | `pending` | build the guided profile interview |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -1,6 +1,6 @@
 //! Replays a session: every change goes through the command bus, with revision checks and undo.
 use crate::artifact_profile::{
-    compose_named_fields, record_named_composition, DraftShrinkage, DxfProfileInputs,
+    compose_named_fields, DraftComposition, DraftShrinkage, DxfProfileInputs,
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
@@ -1659,16 +1659,11 @@ impl<R: Repository> Session<R> {
             compose_named_fields(&mut profile, layers, has_pieces)
                 .map_err(|error| Failure::profile(step, &error))?
         } else {
-            None
+            DraftComposition::default()
         };
         let binding = DxfProfileInputs::bind_named(&pin, &profile)
             .map_err(|error| Failure::profile(step, &error))?;
-        let mut artifact = self.write_profile_dxf_candidate(step, &profile, &binding)?;
-        if let Some(record) = composition {
-            record_named_composition(&mut artifact, record)
-                .map_err(|error| Failure::profile(step, &error))?;
-        }
-        Ok(artifact)
+        self.write_profile_dxf_candidate(step, &profile, &binding, &composition)
     }
 
     fn write_profile_dxf_candidate(
@@ -1676,6 +1671,7 @@ impl<R: Repository> Session<R> {
         step: usize,
         profile: &Profile,
         binding: &DxfProfileInputs<'_>,
+        composition: &DraftComposition,
     ) -> Result<sc_artifacts::DxfArtifact, Failure> {
         const MAX_CANDIDATES: usize = 16;
         let fail = |message: String| Failure::at(step, "profile_dxf_draft", message);
@@ -1733,7 +1729,13 @@ impl<R: Repository> Session<R> {
                         &revision,
                         &|piece, offset| shrinkage.check_cut_bends(solution, piece, offset),
                     )?;
-                    match binding.write_draft(&drawing, flattening, Some(solution), &shrinkage) {
+                    match binding.write_draft(
+                        &drawing,
+                        flattening,
+                        Some(solution),
+                        &shrinkage,
+                        composition,
+                    ) {
                         Ok(written) => artifact = Some(written),
                         Err(error) => {
                             let rejection = GeometryRejection {

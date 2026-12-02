@@ -575,11 +575,11 @@ fn with_open_allowance(profile: &Profile, effect: &str) -> Profile {
 
 #[test]
 fn an_open_allowance_keeps_only_the_sew_boundary_in_its_selected_layer() {
-    let mut profile = with_open_allowance(&open_notch_profile("blocks_release"), "blocks_release");
+    let mut profile = with_open_allowance(&open_notch_profile("blocks_all"), "blocks_release");
     let mut running = drafted_skirt(with_saved_profile(&profile));
     running
         .step(&draft_export_step())
-        .expect("session draft with both sidecars");
+        .expect("a draft omitting cut notches has only the allowance dependency");
     assert!(running.has_file("exports/factory.dxf"));
     assert!(running.has_file("exports/factory.dxf.record.json"));
 
@@ -1601,4 +1601,104 @@ fn material_layers_leave_an_open_factory_observation_open() {
     let selected = material["selected"].as_object().expect("selected source");
     assert_eq!(selected["state"].as_text(), Some("unknown"));
     assert!(!selected.contains_key("value"));
+}
+
+fn draft_notch_layers() -> Value {
+    draft_with_layers(
+        r#"[
+          {"layer":"hard_restriction","source":"design units",
+           "parameter":{"name":"units","type":"enum","state":"choice","domain":["mm"]}},
+          {"layer":"hard_restriction","source":"cutting tool",
+           "parameter":{"name":"notch_geometry","type":"notch_spec","state":"known",
+                        "value":{"code":"V","depth_mm":"6.25","sample_mm":3,"width_mm":4}}},
+          {"layer":"preference","source":"job notch",
+           "parameter":{"name":"notch_geometry","type":"notch_spec","state":"preference",
+                        "value":{"code":"V","depth_mm":"6.25","sample_mm":3,"width_mm":4},
+                        "provenance":"Job cutting setup"}}
+        ]"#,
+    )
+}
+
+#[test]
+fn named_draft_composes_notch_shape_when_it_emits_the_marks() {
+    let mut profile = resolved_notch_profile("slit", "6.25");
+    let notch = profile
+        .parameters
+        .iter_mut()
+        .find(|field| field.name == "notch_geometry")
+        .expect("factory notch");
+    notch.state = State::Preference;
+    notch.provenance = Some("Factory tool preference".to_owned());
+    let artifact = saved_profile_export(&profile, &draft_notch_layers());
+    let lines = notch_strokes_mm(&artifact.text);
+    let (pairs, remainder) = lines.as_chunks::<2>();
+    assert!(!pairs.is_empty());
+    assert!(remainder.is_empty());
+    for &[[left, tip], [right, same_tip]] in pairs {
+        assert_eq!(tip, same_tip);
+        assert!(((right[0] - left[0]).hypot(right[1] - left[1]) - 4.0).abs() <= 0.001);
+    }
+
+    let record = parse(&artifact.record).expect("record");
+    let decisions = record.as_object().expect("record object")["factory_composition"]
+        .as_object()
+        .expect("composition");
+    assert!(decisions.contains_key("units"));
+    let notch = decisions["notch_geometry"]
+        .as_object()
+        .expect("notch sources");
+    let selected = notch["selected"].as_object().expect("selected source");
+    assert_eq!(selected["source"].as_text(), Some("job notch"));
+    let shape = selected["value"].as_object().expect("notch geometry");
+    assert_eq!(shape["width_mm"].as_int(), Some(4));
+}
+
+#[test]
+fn a_notch_layer_conflict_only_applies_to_candidates_that_emit_the_marks() {
+    let mut base = resolved_notch_profile("slit", "6.25");
+    base.parameters[2].value = Some(ParamValue::Bool(true));
+    let mut profile = with_parameter(
+        &base,
+        parse(
+            r#"{"name":"seam_allowance_policy","type":"enum","state":"preference",
+                "domain":["included","excluded"],"value":"included","provenance":"Factory mapping"}"#,
+        )
+        .expect("revisable allowance"),
+    );
+    let request = draft_notch_layers();
+    let artifact = saved_profile_export(&profile, &request);
+    assert!(artifact
+        .text
+        .contains("Seam allowance generated downstream"));
+    assert!(notch_strokes_mm(&artifact.text).is_empty());
+    let record = parse(&artifact.record).expect("record");
+    let layer_record = record.as_object().expect("record object")["factory_composition"]
+        .as_object()
+        .expect("other layers");
+    assert!(layer_record.contains_key("units"));
+    assert!(!layer_record.contains_key("notch_geometry"));
+
+    let allowance = profile
+        .parameters
+        .iter_mut()
+        .find(|field| field.name == "seam_allowance_policy")
+        .expect("fixed allowance");
+    allowance.state = State::Known;
+    allowance.provenance = None;
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    let failure = running
+        .step(&request)
+        .expect_err("the notch is now required")
+        .to_value();
+    let diagnostic = failure.as_object().expect("diagnostic");
+    assert_eq!(
+        diagnostic["failed"].as_text(),
+        Some("profile_layer_conflict")
+    );
+    let message = diagnostic["message"].as_text().expect("source conflict");
+    assert!(message.contains("parameters[notch_geometry]"));
+    assert!(message.contains("factory-a@1.3.0"));
+    assert!(message.contains("cutting tool"));
+    assert!(!running.has_file("exports/factory.dxf"));
+    assert!(!running.has_file("exports/factory.dxf.record.json"));
 }

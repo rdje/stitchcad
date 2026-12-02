@@ -330,8 +330,8 @@ the DXF input scope.
 
 For named DXF composition, add `layers` inside the same `factory_profile` object.
 Each entry identifies its source and supplies a typed declaration. The export can compose
-its format, allowance, cutting limits and material shrinkage, along with fields that applicable
-rule conditions read.
+its format, allowance, cutting limits, material shrinkage and emitted notch geometry, along
+with fields that applicable rule conditions read.
 Use `hard_restriction`, `preference` or `default`.
 The pinned profile supplies the factory override.
 For example, these layers express a millimetre requirement and a job preference.
@@ -372,7 +372,9 @@ notch strokes, with the sew boundary retained. A profile effect of `blocks_all` 
 that uses the corresponding open field. A resolved downstream allowance uses the sew boundary
 on the cut layer and leaves the allowance to the receiver.
 A resolved slit uses the profile depth along the authored mark direction. A V also uses the
-profile's explicit width. Open shrinkage badges the uncompensated drawing and names the
+profile's explicit width. A notch layer applies when the draft writes these marks. A downstream
+allowance or an open allowance that omits its cut boundary leaves that notch layer unused.
+Open shrinkage badges the uncompensated drawing and names the
 required observation. A recorded pair compensates the exported coordinates after drafting.
 For example, positive X shrinkage enlarges the X dimensions before the final width check.
 The knife-radius check uses the compensated source bends.
