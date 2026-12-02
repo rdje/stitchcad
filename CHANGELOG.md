@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1057 — evaluate bound DXF format decisions
+
+Open units, dialect and boundary mapping have field-specific resolution paths. Assumptions
+and preferences carry their provenance requirements, and plotter pens stay outside the decision.
+
 ## STITCHCAD-G1-1056 — bind DXF requests to typed profile declarations
 
 DXF binding checks the exact profile pin and target, then finds the declared unit, dialect

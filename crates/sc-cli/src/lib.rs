@@ -27,6 +27,6 @@ mod grading_examples {}
 mod outline;
 mod session;
 
-pub use artifact_profile::DxfProfileInputs;
+pub use artifact_profile::{DxfFieldDecision, DxfFieldResolution, DxfProfileInputs};
 pub use sc_core::command::CommandAuthority;
 pub use session::{replay, Caller, Failure, PreparedProfileDraft, Running, STEPS};

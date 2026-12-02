@@ -262,13 +262,19 @@ an unrelated DXF unit is open. An artifact that asks for that unit blocks.
 target on a typed DXF request. It borrows the declared coordinate unit, DXF version and cut/sew
 mapping after checking their kinds. An unknown coordinate unit still has no value and retains its
 resolution path, even if the profile offers centimetres. Plotter pens are outside this binding.
-Applying the resulting policy in the artifact writer remains open in G4.
+
+`DxfProfileInputs::format_decisions` reports the disposition and resolution path of each bound
+field. Open units block under the matrix. The writer also needs a concrete dialect and boundary
+layer mapping. For example, an unobserved dialect asks for a human answer, and a selectable
+mapping waits for the solver. A recorded assumption requires a badge, and an authored preference
+retains its provenance. DXF writer integration remains open in G4.
 
 | API token | Meaning |
 | --- | --- |
 | `ArtifactPolicy::evaluate` | Determines one dependency's policy for an artifact stage |
 | `evaluate_artifact_dependencies` | Evaluates the requested roots and their transitive dependencies |
 | `DxfProfileInputs::bind` | Checks the selected profile pin and finds typed DXF format declarations |
+| `DxfProfileInputs::format_decisions` | Reports the disposition and any resolution path for each DXF format input |
 
 ## 9. Diagnostics
 

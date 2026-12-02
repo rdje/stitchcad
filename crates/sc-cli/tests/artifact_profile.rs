@@ -1,8 +1,8 @@
 //! DXF requests bind only the declarations that select their output format.
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
 
-use sc_cli::DxfProfileInputs;
-use sc_core::command::{DxfTarget, ExportDxf};
+use sc_cli::{DxfFieldResolution, DxfProfileInputs};
+use sc_core::command::{ArtifactDisposition, ArtifactStage, DxfTarget, ExportDxf};
 use sc_core::ontology::{EntityId, SelectedProfilePin, SelectedProfilePinDefinition};
 use sc_profiles::{Kind, ParamValue, Profile, Resolve, State};
 use sc_store::parse;
@@ -103,4 +103,68 @@ fn dxf_binding_requires_exactly_one_declaration_of_the_expected_kind() {
     let refusal = DxfProfileInputs::bind(&request, &profile).expect_err("units repeated");
     assert_eq!(refusal.code, "profile_parameter_repeated");
     assert_eq!(refusal.field, "parameters[units]");
+}
+
+#[test]
+fn open_format_fields_block_with_their_own_resolution_paths() {
+    let mut profile = profile();
+    let version = &mut profile.parameters[1];
+    version.state = State::Unknown;
+    version.value = None;
+    version.resolve = Some(Resolve::AskHuman);
+    let swap = &mut profile.parameters[2];
+    swap.state = State::Choice;
+    swap.value = None;
+
+    let request = request(DxfTarget::AstmNumberedR13, "factory-a", "2.0", "1.3.0");
+    let binding = DxfProfileInputs::bind(&request, &profile).expect("format declarations");
+    for stage in [
+        ArtifactStage::Preview,
+        ArtifactStage::Draft,
+        ArtifactStage::Production,
+    ] {
+        let [units, version, swap] = binding.format_decisions(stage);
+        assert_eq!(units.parameter.name, "units");
+        assert_eq!(version.parameter.name, "dxf_version_target");
+        assert_eq!(swap.parameter.name, "cut_sew_swap");
+        for field in [units, version] {
+            assert_eq!(field.policy.disposition(), ArtifactDisposition::Block);
+            assert_eq!(
+                field.resolution,
+                Some(DxfFieldResolution::Observe(Resolve::AskHuman))
+            );
+            assert_eq!(field.parameter.value, None);
+        }
+        assert_eq!(swap.policy.disposition(), ArtifactDisposition::Block);
+        assert_eq!(swap.resolution, Some(DxfFieldResolution::SolveChoice));
+    }
+}
+
+#[test]
+fn known_assumed_and_preference_fields_keep_their_own_policy() {
+    let mut profile = profile();
+    let units = &mut profile.parameters[0];
+    units.state = State::Known;
+    units.value = Some(ParamValue::Symbol("mm".into()));
+    units.default = None;
+    units.resolve = None;
+    profile.parameters[1].state = State::Assumed;
+    let swap = &mut profile.parameters[2];
+    swap.state = State::Preference;
+    swap.provenance = Some("Workshop print convention".into());
+
+    let request = request(DxfTarget::AstmNumberedR13, "factory-a", "2.0", "1.3.0");
+    let binding = DxfProfileInputs::bind(&request, &profile).expect("format declarations");
+    let [units, version, swap] = binding.format_decisions(ArtifactStage::Draft);
+    assert_eq!(units.policy.disposition(), ArtifactDisposition::Permit);
+    assert_eq!(version.policy.disposition(), ArtifactDisposition::Badge);
+    assert_eq!(swap.policy.disposition(), ArtifactDisposition::Permit);
+    assert!(swap.policy.preference_badge());
+    assert_eq!(
+        swap.parameter.provenance.as_deref(),
+        Some("Workshop print convention")
+    );
+    assert!([units, version, swap]
+        .iter()
+        .all(|field| field.resolution.is_none()));
 }

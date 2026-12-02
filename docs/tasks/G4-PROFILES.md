@@ -316,8 +316,19 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1056.
 
 - ID: `G4-PROFILES.7.dxf-policy`
-  Status: `pending`
+  Status: `done`
   Goal: apply export-stage policy to bound DXF format fields and report each blocked value's path.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn bind' -e 'pub const fn units' 03448552 -- crates/sc-cli/src/artifact_profile.rs` locates declarations without decisions, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 5 passed, rc=0. Open units, dialect
+    and choices block; assumptions and preferences retain provenance; plotter pens stay out of scope.
+  - [x] NO REGRESSION: focused Clippy, book and vocabulary check pass, rc=0.
+  Commit: STITCHCAD-G1-1057.
+
+- ID: `G4-PROFILES.7.dxf-writer`
+  Status: `pending`
+  Goal: apply resolved format settings and the policy record at the named R12 draft writer.
+  D426: compare `dxf-output.md` to the layer table in `dxf.rs` and `tests/dxf.rs` of `sc-artifacts`.
+  The single-size writer declares six layers even when unused. Correct the misleading book text.
 
 - ID: `G4-PROFILES.8`
   Status: `pending`
@@ -395,7 +406,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.dxf-policy` | `pending` | evaluate the DXF format declarations and resolution paths |
+| 1 | `G4-PROFILES.7.dxf-writer` | `pending` | enforce and record named R12 draft format decisions |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
@@ -428,24 +439,12 @@ placeholder boxes (defect D15, measured by the `SPINE.7` probe).
 
 ### `G1-SLICE.3c.3a` — dependency alignment for `.7` (D58 only)
 
-This checklist verifies the dependent test contract corrected by the G1 notch leaf. All G4
-implementation leaves remain pending; this is no claim that profile policy executes yet.
-
-- [x] **REPRODUCE / ISSUE** — `.7` asked for a notch default while its Goal and normative release
-  §8 forbid defaults. D58 preserves the original contradiction and its impact in defects-part4.
-- [x] **ROOT CAUSE (WHY + WHERE)** — `.7` retained obsolete example wording after G0's tuned
-  matrix. `bash docs/tasks/artifacts/release_contract/run_release_contract_census.sh` →
-  `8 matrix rows / 0 failure(s)`, `rc=0`: notch geometry is badge/sidecar/block, with no default.
-- [x] **FIX** — align `.7` Acceptance with the canonical per-artifact matrix; require symbolic G1
-  bindings to resolve declarations and expected field kinds before physical output.
-- [x] **ADDRESSED (verified)** — `bash docs/tasks/artifacts/release_contract/run_release_contract_census.sh`
-  → `0 failure(s)`, `rc=0`; `cargo test -p sc-core --test notch_contract` → `7 passed`, `rc=0`:
-  G1 retains declarations and always exposes `DeferredToG4`, without supplying physical values.
-- [x] **NO REGRESSION** — `make check` → strict clippy/all Rust tests green; `make wasm` → green;
-  `make book` → warning-free; release/feature censuses → `0 failure(s)`, all `rc=0`. The normative
-  policy itself is unchanged and G4's actual policy enforcement stays pending.
-- [x] **LOCKSTEP** — `.7` Acceptance, G1 evidence/decision, ontology implementation examples,
-  closed D58 record and the live defect pointer; no G4 leaf status advances.
+- [x] **ROOT CAUSE (WHY + WHERE)** — `.7` retained the old notch default after G0 tuning.
+  `bash docs/tasks/artifacts/release_contract/run_release_contract_census.sh`, 8 rows, rc=0.
+- [x] **ADDRESSED** — required symbolic declarations and kinds before export. The census and
+  `cargo test -p sc-core --test notch_contract` passed, 7 tests, rc=0. G1 exposed `DeferredToG4`.
+- [x] **NO REGRESSION** — `make check`, `make wasm`, `make book`, release and feature censuses
+  passed, rc=0. D58, the G1 binding decision and ontology examples record the alignment.
 
 ## Verification Log
 

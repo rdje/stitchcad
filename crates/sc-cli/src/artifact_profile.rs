@@ -1,6 +1,8 @@
 //! Factory Profile declarations consumed by artifact writers.
-use sc_core::command::ExportDxf;
-use sc_profiles::{Kind, Parameter, Profile, Refusal, SCHEMA_VERSION};
+use sc_core::command::{
+    ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage, ExportDxf,
+};
+use sc_profiles::{Kind, Parameter, Profile, Refusal, Resolve, State, SCHEMA_VERSION};
 
 /// The three Factory Profile fields selecting the DXF unit, dialect and boundary layer mapping.
 #[derive(Debug)]
@@ -8,6 +10,26 @@ pub struct DxfProfileInputs<'a> {
     units: &'a Parameter,
     version: &'a Parameter,
     cut_sew_swap: &'a Parameter,
+}
+
+/// How a blocked DXF format field obtains its value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DxfFieldResolution {
+    /// Follow the profile's authored resolution method.
+    Observe(Resolve),
+    /// Obtain the selection from the profile's constraint solver.
+    SolveChoice,
+}
+
+/// The disposition of one DXF format declaration and its next resolution step.
+#[derive(Debug)]
+pub struct DxfFieldDecision<'a> {
+    /// The original declaration, including its name, state, value and provenance.
+    pub parameter: &'a Parameter,
+    /// The artifact's disposition for this declaration and any required provenance badge.
+    pub policy: ArtifactPolicy,
+    /// The route to a concrete value for an open declaration.
+    pub resolution: Option<DxfFieldResolution>,
 }
 
 impl<'a> DxfProfileInputs<'a> {
@@ -78,6 +100,47 @@ impl<'a> DxfProfileInputs<'a> {
     #[must_use]
     pub const fn cut_sew_swap(&self) -> &'a Parameter {
         self.cut_sew_swap
+    }
+
+    /// Evaluates only the three DXF format inputs for this request, in declaration role order.
+    ///
+    /// Units follow the release matrix. The writer also needs a concrete dialect and boundary
+    /// layer mapping to encode the file. A choice needs the solver's actual selection.
+    #[must_use]
+    pub fn format_decisions(&self, stage: ArtifactStage) -> [DxfFieldDecision<'a>; 3] {
+        [
+            format_decision(self.units, stage, Some(ArtifactImpact::Units)),
+            format_decision(self.version, stage, None),
+            format_decision(self.cut_sew_swap, stage, None),
+        ]
+    }
+}
+
+fn format_decision(
+    parameter: &Parameter,
+    stage: ArtifactStage,
+    impact: Option<ArtifactImpact>,
+) -> DxfFieldDecision<'_> {
+    let evaluate = |state| ArtifactPolicy::evaluate(stage, state);
+    let (policy, resolution) = match parameter.state {
+        State::Known => (evaluate(ArtifactInputState::Known), None),
+        State::Assumed => (evaluate(ArtifactInputState::Assumed), None),
+        State::Preference => (evaluate(ArtifactInputState::Preference), None),
+        State::Unknown => (
+            impact.map_or_else(ArtifactPolicy::requires_resolution, |impact| {
+                evaluate(ArtifactInputState::Unknown(impact))
+            }),
+            parameter.resolve.map(DxfFieldResolution::Observe),
+        ),
+        State::Choice => (
+            ArtifactPolicy::requires_resolution(),
+            Some(DxfFieldResolution::SolveChoice),
+        ),
+    };
+    DxfFieldDecision {
+        parameter,
+        policy,
+        resolution,
     }
 }
 

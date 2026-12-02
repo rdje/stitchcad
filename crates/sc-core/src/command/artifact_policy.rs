@@ -83,6 +83,15 @@ pub struct ArtifactPolicy {
 }
 
 impl ArtifactPolicy {
+    /// Blocks a request whose format requires an input that has no resolved value.
+    #[must_use]
+    pub const fn requires_resolution() -> Self {
+        Self {
+            disposition: ArtifactDisposition::Block,
+            preference_badge: false,
+        }
+    }
+
     /// Applies the stage's policy without selecting any input value.
     #[must_use]
     pub fn evaluate(stage: ArtifactStage, state: ArtifactInputState<'_>) -> Self {

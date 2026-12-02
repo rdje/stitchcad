@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## DXF format dispositions
+
+Each bound declaration produces a disposition and, if open, its observation or solver route.
+Units use the matrix. An open dialect or boundary mapping blocks because the writer needs a
+concrete selection. The result retains assumptions and preference provenance for the writer.
+
 ## DXF profile declarations
 
 A typed DXF request checks each pin label and the profile's accepted targets before borrowing
