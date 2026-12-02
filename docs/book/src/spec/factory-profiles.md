@@ -5,9 +5,9 @@ A factory's cutter takes centimetres or millimetres, wants the allowance in the 
 The profile reader validates parameters and typed rules, reports errors at their fields, and writes
 the file in one canonical form. Changes to parameters or rules require a higher content version.
 Rule templates render readable factory field labels and current values. The finite-domain solver
-uses the recorded scalar parameters and applicable rules. Callers provide existing evidence
-identifiers until the evidence store is implemented. Artifact policy, profile composition, and
-the guided editor remain in G4.
+uses the recorded scalar parameters and applicable rules. The project evidence ledger records
+observations and withdrawals, and the profile reader can check citations against it. Artifact
+policy, profile composition and the guided editor remain in G4.
 
 ```rust
 use sc_profiles::{Profile, State};
@@ -371,6 +371,7 @@ assert_eq!(code(at("1.3.0", true)), "profile_change_without_version");
 | `profile_constraint_units` | Terms or sums disagree on their units |
 | `profile_constraint_depth` | The condition exceeds the nesting limit |
 | `profile_evidence_dangling` | An evidence reference points at nothing |
+| `profile_evidence_scope` | The observation concerns a different field, value, profile or receiver |
 
 ## Evidence for one claim
 
@@ -418,6 +419,13 @@ withdrawn. Both observations are still available by ID. Independent active obser
 disagree give a conflicting badge. A query with different settings, receiver version, parameter
 or artifact bytes gets its own view.
 
+Use `Profile::read_with_ledger` when opening a profile with saved evidence. Each citation must
+name an observation that matches the profile ID, parameter and its held or selectable value.
+The profile must admit the observation's receiver and artifact target. An observation can have
+an older profile version. For example, version 1.3.1 can add a citation to an unchanged width
+observed under 1.3.0. That badge still applies to the exact 1.3.0 claim. A withdrawal remains
+readable by ID and changes the scoped badge to revoked when it removes the last active evidence.
+
 ## A profile on the shelf
 
 The test reads the roadmap example and checks the canonical output against the recorded digest.
@@ -440,6 +448,7 @@ $ cargo test -p sc-profiles --test schema
 | `G4-PROFILES.8` | The leaf for layering profiles |
 | `G4-PROFILES.9` | The leaf for an editor |
 | `Profile::read` | Reads a file and follows its evidence references |
+| `Profile::read_with_ledger` | Checks each profile citation against the saved observation and its scope |
 | `EvidenceRecord::read` | Reads an immutable observation scoped to one exact profile claim |
 | `EvidenceLedger::load` | Reads and validates the project's observation and withdrawal history |
 | `EvidenceLedger::stage` | Stages the append-only history for the project's next save |

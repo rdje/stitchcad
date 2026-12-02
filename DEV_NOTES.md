@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Profile evidence citations
+
+The ledger-aware reader resolves exact observations. A historical citation can survive a
+content version bump for an unchanged field and admitted receiver. Its badge remains scoped
+to the observed version. Future versions, mismatched fields and dangling observations refuse.
+
 ## Append-only evidence history
 
 Observation and withdrawal IDs share one uniqueness check. A replacement keeps the exact scope

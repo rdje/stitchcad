@@ -1,6 +1,6 @@
 use super::{
     content_version, entry, id_is_good, version_pattern_is_good, ContentVersion, ParamValue,
-    Reader, Refusal,
+    Parameter, Profile, Reader, Refusal, State,
 };
 use crate::registry::{spec_of, ACCEPTS};
 use sc_store::{FilePath, Value};
@@ -63,6 +63,12 @@ impl ClaimScope {
         &self.profile_id
     }
 
+    /// The profile content version under which the claim was observed.
+    #[must_use]
+    pub const fn content_version(&self) -> ContentVersion {
+        self.content_version
+    }
+
     /// The registered parameter this observation concerns.
     #[must_use]
     pub fn parameter(&self) -> &str {
@@ -73,6 +79,70 @@ impl ClaimScope {
     #[must_use]
     pub const fn value(&self) -> &ParamValue {
         &self.value
+    }
+
+    fn matches_profile(&self, profile: &Profile, parameter: &Parameter) -> bool {
+        let value_matches = match parameter.state {
+            State::Unknown => false,
+            State::Choice | State::Preference => {
+                parameter.value.as_ref() == Some(&self.value)
+                    || parameter.domain.contains(&self.value)
+                    || matches!(
+                        (&parameter.kind, &self.value),
+                        (crate::Kind::Bool, ParamValue::Bool(_))
+                    )
+            }
+            State::Known | State::Assumed => parameter.value.as_ref() == Some(&self.value),
+        };
+        value_matches
+            && self.profile_id == profile.profile_id
+            && self.content_version <= profile.content_version
+            && self.parameter == parameter.name
+            && self.vendor == profile.system.vendor
+            && self.product == profile.system.product
+            && profile.system.admits(&self.version)
+            && profile.accepts.contains(&self.target)
+    }
+}
+
+impl Profile {
+    /// Reads a profile and checks each citation against the project's observation ledger.
+    ///
+    /// An older observation can remain cited when its field, value and receiver still apply.
+    /// Its observed content version remains part of its badge scope.
+    ///
+    /// # Errors
+    /// Refuses malformed profiles, missing observations and citations outside their exact claim.
+    pub fn read_with_ledger(value: &Value, ledger: &EvidenceLedger) -> Result<Self, Vec<Refusal>> {
+        let profile = Self::from_value(value)?;
+        let mut refusals = Vec::new();
+        for parameter in &profile.parameters {
+            for (index, reference) in parameter.evidence.iter().enumerate() {
+                let (code, message) = match ledger.observation(reference) {
+                    Some(record) if record.scope().matches_profile(&profile, parameter) => continue,
+                    Some(_) => (
+                        "profile_evidence_scope",
+                        format!(
+                            "{reference} does not match this profile field, value and receiver"
+                        ),
+                    ),
+                    None => (
+                        "profile_evidence_dangling",
+                        format!("no evidence observation is {reference}"),
+                    ),
+                };
+                refusals.push(Refusal {
+                    code,
+                    field: format!("parameters[{}].evidence[{index}]", parameter.name),
+                    message,
+                });
+            }
+        }
+        if refusals.is_empty() {
+            Ok(profile)
+        } else {
+            Err(refusals)
+        }
     }
 }
 

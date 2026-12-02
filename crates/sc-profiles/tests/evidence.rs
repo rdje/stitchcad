@@ -3,7 +3,8 @@
 
 use sc_constraints::Rational;
 use sc_profiles::{
-    EvidenceBadge, EvidenceLedger, EvidenceRecord, ObservationResult, ParamValue, RevocationRecord,
+    ContentVersion, EvidenceBadge, EvidenceLedger, EvidenceRecord, ObservationResult, ParamValue,
+    Profile, RevocationRecord,
 };
 use sc_store::{parse, MemoryRepository, Project, ProjectStore, Value};
 
@@ -223,4 +224,69 @@ fn independent_observations_can_conflict_without_overwriting_a_result() {
         .expect("withdraw rejection");
     assert_eq!(ledger.badge(original.scope()), EvidenceBadge::Accepted);
     assert_eq!(ledger.observation(opposite.id()), Some(&opposite));
+}
+
+const PROFILE: &str = r#"{
+  "profile_id":"acme-cmt","schema_version":"2.0","content_version":"1.3.1",
+  "system":{"vendor":"Lectra","product":"Modaris","version_range":["13.x"]},
+  "accepts":["dxf-aama-named"],
+  "parameters":[
+    {"name":"max_cutting_width_mm","type":"f32","value":"1520.5","state":"known",
+     "evidence":["ev:2024-02-29:width#acme"]},
+    {"name":"units","type":"enum","domain":["mm","cm"],"value":"mm","state":"known"}
+  ],
+  "constraints_ast":[],
+  "composition":{"precedence":["hard_restriction","factory_override","preference","default"]}
+}"#;
+
+#[test]
+fn profile_citations_keep_the_observed_version_and_other_fields_stay_unverified() {
+    let original = read(OBSERVATION);
+    let mut ledger = EvidenceLedger::default();
+    ledger.append(original.clone()).expect("width observation");
+    let mut project = Project::new();
+    ledger.stage(&mut project).expect("stage evidence");
+    let mut ledger = EvidenceLedger::load(&project).expect("saved ledger");
+    let input = parse(PROFILE).expect("profile document");
+    let profile = Profile::read_with_ledger(&input, &ledger).expect("matches width claim");
+    assert_eq!(profile.content_version, ContentVersion(1, 3, 1));
+    assert_eq!(original.scope().content_version(), ContentVersion(1, 3, 0));
+    assert_eq!(profile.known_without_evidence(), ["units"]);
+    assert_eq!(ledger.badge(original.scope()), EvidenceBadge::Accepted);
+    let newer = read(&OBSERVATION.replace("1.3.0", "1.3.1"));
+    assert_eq!(ledger.badge(newer.scope()), EvidenceBadge::NoEvidence);
+    ledger
+        .revoke(withdrawal("ev:withdrawn", original.id()))
+        .expect("withdrawal");
+    assert_eq!(Profile::read_with_ledger(&input, &ledger), Ok(profile));
+    assert_eq!(ledger.badge(original.scope()), EvidenceBadge::Revoked);
+}
+
+#[test]
+fn profile_citations_refuse_wrong_claims_even_when_their_ids_exist() {
+    let mut ledger = EvidenceLedger::default();
+    ledger.append(read(OBSERVATION)).expect("observation");
+    for (before, after) in [
+        ("\"1.3.1\"", "\"1.2.9\""),
+        ("\"1520.5\"", "\"1500\""),
+        ("\"max_cutting_width_mm\"", "\"min_knife_radius_mm\""),
+        ("\"Modaris\"", "\"Other product\""),
+        ("\"13.x\"", "\"13.1\""),
+        ("\"dxf-aama-named\"", "\"dxf-astm-num-r13\""),
+    ] {
+        let changed = parse(&PROFILE.replace(before, after)).expect("profile");
+        let refusals = Profile::read_with_ledger(&changed, &ledger).expect_err("wrong claim");
+        let [refusal] = refusals.as_slice() else {
+            panic!("{refusals:?}");
+        };
+        assert_eq!(refusal.code, "profile_evidence_scope", "{before}");
+        assert!(refusal.field.ends_with(".evidence[0]"), "{refusal:?}");
+    }
+
+    let dangling =
+        parse(&PROFILE.replace("ev:2024-02-29:width#acme", "ev:missing")).expect("profile");
+    let refusals = Profile::read_with_ledger(&dangling, &ledger).expect_err("missing observation");
+    assert!(refusals
+        .iter()
+        .any(|refusal| refusal.code == "profile_evidence_dangling"));
 }

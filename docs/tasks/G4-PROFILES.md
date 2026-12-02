@@ -189,13 +189,8 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.5`
   Status: `in_progress`
-  Goal: the topological verification pass (§6.1 pass 3) — curve continuity, minimum curvature radius
-  for knife cuts, offset self-intersection, boundary boxes vs fabric width — with failures mapped back
-  to parameter domains as structured diagnostics.
-  Acceptance: each check names the parameter domain it implicates; a too-narrow cutting width produces
-  a field-linked diagnostic rather than a geometric warning; the checks run in the release pipeline.
-  Verification: `pending`
-  Commit: `pending`
+  Goal: §6.1 profile-linked continuity, knife radius, cut intersection and fabric-width checks.
+  Session preparation is tested. Physical export still depends on .7 and .13.
 
 - ID: `G4-PROFILES.5.width`
   Status: `done`
@@ -273,15 +268,9 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1049.
 
 - ID: `G4-PROFILES.6`
-  Status: `in_progress`
-  Goal: the per-claim evidence store (§8.1) — evidence scoped to target system + version + import
-  settings + artifact hashes + procedure + observer + date + result; superseded and revoked evidence
-  preserved, never overwritten; badges as derived views.
-  Acceptance: one acceptance cannot make a whole profile "verified" (a test asserts the scope);
-  revocation is visible in derived badges; evidence records are immutable once written, with
-  supersession links.
-  Verification: `pending`
-  Commit: `pending`
+  Status: `done`
+  Goal: §8.1 immutable observations, append-only replacement and revocation, and exact claim badges.
+  Verification and commits: .6.records, .6.ledger and .6.links.
 
 - ID: `G4-PROFILES.6.records`
   Status: `done`
@@ -304,8 +293,13 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1052.
 
 - ID: `G4-PROFILES.6.links`
-  Status: `pending`
+  Status: `done`
   Goal: validate profile references against the saved ledger and exact claim.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn read(' -e 'pub fn observation' b9fed5c5 -- crates/sc-profiles/src/schema.rs crates/sc-profiles/src/schema/evidence/ledger.rs` returns the separate ID reader and ledger lookup, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test evidence --test schema`, 36 passed, rc=0.
+    Historical claims retain their version. Other fields, invalid receivers and values remain unsupported.
+  - [x] NO REGRESSION: legacy schema fixtures, Clippy, book and vocabulary check pass, rc=0.
+  Commit: STITCHCAD-G1-1053.
 
 - ID: `G4-PROFILES.7`
   Status: `pending`
@@ -397,7 +391,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.6.links` | `pending` | validate citations against exact claims |
+| 1 | `G4-PROFILES.7` | `pending` | enforce artifact policy by requested output |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
