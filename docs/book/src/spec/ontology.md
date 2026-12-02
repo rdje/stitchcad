@@ -303,6 +303,10 @@ A **derived object attached to an edge**, not a global switch:
   downstream. This is resolved **per Factory Profile**, because it is exactly the kind of thing two
   cutting rooms disagree about; it is never a project-wide boolean.
 
+The named [DXF draft](dxf-output.md) applies that profile decision at export. A receiver that
+generates the allowance gets the sew boundary on its cut layer. The authored edge allowance remains
+in the design.
+
 Because allowances are derived by offsetting, they inherit the offset engine's error budget: an
 allowance that cannot be produced within the declared bound fails explicitly rather than emitting
 self-intersecting geometry.

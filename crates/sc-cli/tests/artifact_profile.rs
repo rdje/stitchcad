@@ -1,7 +1,7 @@
 //! DXF requests bind only the declarations that select their output format.
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
 
-use sc_artifacts::{Flattening, Mark, MarkKind, Pattern};
+use sc_artifacts::{DxfArtifact, Flattening, Mark, MarkKind, Pattern};
 use sc_cli::{DxfFieldResolution, DxfProfileInputs, Running};
 use sc_core::command::{ArtifactDisposition, ArtifactStage, DxfTarget, ExportDxf};
 use sc_core::ontology::{EntityId, SelectedProfilePin, SelectedProfilePinDefinition};
@@ -654,6 +654,148 @@ fn an_explicit_allowance_block_refuses_the_named_draft_pair() {
         .as_text()
         .expect("field and resolution")
         .contains("parameters[seam_allowance_policy].value"));
+    assert!(!running.has_file("exports/factory.dxf"));
+    assert!(!running.has_file("exports/factory.dxf.record.json"));
+}
+
+fn saved_profile_draft(profile: &Profile) -> DxfArtifact {
+    let mut repository = with_saved_profile(profile);
+    {
+        let mut running = drafted_skirt(&mut repository);
+        running
+            .step(&draft_export_step())
+            .expect("named profile draft");
+        running
+            .step(&parse(r#"{"do":"save"}"#).expect("save step"))
+            .expect("save draft");
+    }
+    let (mut store, _) = ProjectStore::open(repository).expect("saved store");
+    let project = store.load().expect("saved project").project;
+    let read = |path| {
+        let path = FilePath::new(path).expect("draft path");
+        let bytes = project.file(&path).expect("saved draft file");
+        std::str::from_utf8(bytes).expect("draft text").to_owned()
+    };
+    DxfArtifact {
+        text: read("exports/factory.dxf"),
+        record: read("exports/factory.dxf.record.json"),
+    }
+}
+
+#[test]
+fn a_profile_can_leave_allowance_generation_downstream() {
+    let mut profile = open_notch_profile("blocks_release");
+    profile
+        .parameters
+        .retain(|field| field.name != "notch_geometry");
+    profile.parameters[2].value = Some(ParamValue::Bool(true));
+    let mut profile = with_parameter(
+        &profile,
+        parse(
+            r#"{
+      "name":"seam_allowance_policy", "type":"enum", "domain":["included", "excluded"],
+      "state":"known", "value":"excluded"
+    }"#,
+        )
+        .expect("downstream allowance declaration"),
+    );
+
+    let artifact = saved_profile_draft(&profile);
+    let record = parse(&artifact.record).expect("draft record");
+    let root = record.as_object().expect("object");
+    assert_eq!(
+        root["axes"].as_object().expect("axes")["seam_allowance_policy"].as_text(),
+        Some("generated_downstream")
+    );
+    assert!(artifact.text.contains("\n  0\nPOLYLINE\n  8\nCUT\n"));
+    assert!(!artifact.text.contains("\n  0\nPOLYLINE\n  8\nDRAW\n"));
+    assert!(!artifact.text.contains("\n  0\nLINE\n  8\nNOTCH\n"));
+
+    let allowance = profile
+        .parameters
+        .iter_mut()
+        .find(|field| field.name == "seam_allowance_policy")
+        .expect("allowance field");
+    allowance.value = Some(ParamValue::Symbol("included".into()));
+    let included = saved_profile_draft(&profile);
+    assert!(included.text.contains("\n  0\nPOLYLINE\n  8\nCUT\n"));
+    assert!(included.text.contains("\n  0\nPOLYLINE\n  8\nDRAW\n"));
+    assert!(included.text.contains("\n  0\nLINE\n  8\nNOTCH\n"));
+    assert!(included.record.contains("included_in_contour"));
+}
+
+#[test]
+fn downstream_allowance_retries_a_layer_choice_and_leaves_unused_notches_open() {
+    let mut profile = open_notch_profile("blocks_all");
+    let swap = &mut profile.parameters[2];
+    swap.state = State::Preference;
+    swap.provenance = Some("Workshop mapping".into());
+    let profile = with_parameter(
+        &profile,
+        parse(
+            r#"{
+      "name":"seam_allowance_policy", "type":"enum", "domain":["included", "excluded"],
+      "state":"assumed", "value":"excluded"
+    }"#,
+        )
+        .expect("assumed downstream allowance"),
+    );
+
+    let artifact = saved_profile_draft(&profile);
+    assert!(artifact
+        .text
+        .contains("Seam allowance generated downstream"));
+    assert!(artifact
+        .text
+        .contains("Factory profile includes assumptions"));
+    assert!(artifact
+        .text
+        .contains("Factory profile includes preferences"));
+    let record = parse(&artifact.record).expect("draft record");
+    let root = record.as_object().expect("object");
+    assert!(!root.contains_key("factory_unresolved_fields"));
+    let fields = root["factory_format"].as_object().expect("format")["fields"]
+        .as_object()
+        .expect("fields");
+    let allowance = fields["seam_allowance_policy"]
+        .as_object()
+        .expect("allowance");
+    assert_eq!(allowance["value"].as_text(), Some("excluded"));
+    assert_eq!(allowance["disposition"].as_text(), Some("badge"));
+    let swap = fields["cut_sew_swap"].as_object().expect("layer mapping");
+    assert_eq!(swap["value"], Value::Bool(true));
+    assert_eq!(swap["preferred_value"], Value::Bool(false));
+    assert_eq!(swap["provenance"].as_text(), Some("Workshop mapping"));
+}
+
+#[test]
+fn downstream_allowance_refuses_an_explicit_cut_boundary_mapping() {
+    let mut profile = open_notch_profile("blocks_release");
+    profile
+        .parameters
+        .retain(|field| field.name != "notch_geometry");
+    let profile = with_parameter(
+        &profile,
+        parse(
+            r#"{
+      "name":"seam_allowance_policy", "type":"enum", "domain":["included", "excluded"],
+      "state":"known", "value":"excluded"
+    }"#,
+        )
+        .expect("incompatible allowance"),
+    );
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    let refusal = running
+        .step(&draft_export_step())
+        .expect_err("downstream needs sew-as-cut")
+        .to_value();
+    let diagnostic = refusal.as_object().expect("diagnostic");
+    assert_eq!(diagnostic["failed"].as_text(), Some("dialect_unregistered"));
+    let reason = diagnostic["message"]
+        .as_text()
+        .expect("field and resolution");
+    assert!(reason.contains("parameters[seam_allowance_policy].value"));
+    assert!(reason.contains("cut_sew_swap"));
     assert!(!running.has_file("exports/factory.dxf"));
     assert!(!running.has_file("exports/factory.dxf.record.json"));
 }

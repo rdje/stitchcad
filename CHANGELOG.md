@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1063 — apply selected seam allowance ownership in named drafts
+
+A receiver generating allowances gets the sew boundary on its cut layer. The record carries
+the selected ownership, assumptions and overridden preferences. This closes D428.
+
 ## STITCHCAD-G1-1062 — apply unresolved allowance policy in named DXF drafts
 
 Open ownership leaves the sew boundary in its selected layer and records the missing cut and

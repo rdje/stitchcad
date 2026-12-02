@@ -32,8 +32,19 @@ pub struct Flattening {
     pub achieved: i64,
 }
 
+/// How the named draft represents seam allowance.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DxfAllowancePolicy {
+    /// The drawn cut boundary already includes the allowance.
+    IncludedInContour,
+    /// The receiver generates the allowance from the sew boundary.
+    GeneratedDownstream,
+    /// Ownership is unresolved and the cut boundary is omitted from this draft.
+    Open,
+}
+
 /// Factory Profile qualifications to show on each piece of an unapproved DXF draft.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DxfDraftNotices {
     /// At least one dependency rests on a human assumption.
     pub assumptions: bool,
@@ -41,8 +52,8 @@ pub struct DxfDraftNotices {
     pub preferences: bool,
     /// Omit notch strokes whose geometry is open and recorded in the draft's companion.
     pub omit_unresolved_notches: bool,
-    /// Omit the cut boundary and its notch strokes while the allowance policy is open.
-    pub omit_cut_boundary: bool,
+    /// Whether the cut boundary is present for the selected allowance policy.
+    pub allowance: DxfAllowancePolicy,
 }
 
 /// Why a file was not written. Nothing is written in that case.
@@ -219,7 +230,8 @@ fn write_block(
     semantics: LineSemantics,
     notices: Option<DxfDraftNotices>,
 ) -> Result<(), DxfError> {
-    let omit_cut = notices.is_some_and(|draft| draft.omit_cut_boundary);
+    let omit_cut =
+        notices.is_some_and(|draft| draft.allowance != DxfAllowancePolicy::IncludedInContour);
     for (points, which, emitted) in [(&piece.cut, "cut", !omit_cut), (&piece.sew, "sew", true)] {
         if emitted && points.len() < 3 {
             return Err(DxfError::NotClosed {
@@ -285,8 +297,14 @@ fn write_block(
             }
             .to_owned(),
         );
-        if omit_cut {
-            metadata.push("Cut boundary omitted - allowance ownership is open".to_owned());
+        match notices.allowance {
+            DxfAllowancePolicy::IncludedInContour => {}
+            DxfAllowancePolicy::Open => {
+                metadata.push("Cut boundary omitted - allowance ownership is open".to_owned())
+            }
+            DxfAllowancePolicy::GeneratedDownstream => {
+                metadata.push("Seam allowance generated downstream".to_owned())
+            }
         }
         if notices.assumptions {
             metadata.push("Factory profile includes assumptions".to_owned());
@@ -320,7 +338,7 @@ fn record(
     pattern: &Pattern,
     semantics: LineSemantics,
     flattening: Flattening,
-    omit_cut_boundary: bool,
+    allowance: DxfAllowancePolicy,
 ) -> String {
     let text_value = |value: &str| Value::Text(value.to_owned());
     let mut axes = BTreeMap::new();
@@ -333,12 +351,12 @@ fn record(
             LineSemantics::SewAsCut => "sew_as_1",
         }),
     );
-    let allowance = if omit_cut_boundary {
-        Value::Null
-    } else {
-        text_value("included_in_contour")
+    let allowance_axis = match allowance {
+        DxfAllowancePolicy::IncludedInContour => text_value("included_in_contour"),
+        DxfAllowancePolicy::GeneratedDownstream => text_value("generated_downstream"),
+        DxfAllowancePolicy::Open => Value::Null,
     };
-    axes.insert("seam_allowance_policy".to_owned(), allowance);
+    axes.insert("seam_allowance_policy".to_owned(), allowance_axis);
     axes.insert("grading_mode".to_owned(), text_value("single_size"));
     axes.insert("entity_policy".to_owned(), text_value("polyline_only"));
     let mut fields = BTreeMap::new();
@@ -358,13 +376,16 @@ fn record(
     fields.insert("design_revision".to_owned(), text_value(&pattern.revision));
     fields.insert("approval".to_owned(), text_value("unapproved"));
     // The named layers merge what numbered layers separate, and a receiver must be told rather than discover it.
-    fields.insert(
-        "losses".to_owned(),
-        Value::List(vec![
-            text_value("cut_layer_merges_boundary_turn_points_and_curve_points"),
-            text_value("draw_layer_merges_sew_line_and_grainline"),
-        ]),
-    );
+    let mut losses = vec![
+        text_value("cut_layer_merges_boundary_turn_points_and_curve_points"),
+        text_value("draw_layer_merges_sew_line_and_grainline"),
+    ];
+    if allowance == DxfAllowancePolicy::GeneratedDownstream {
+        losses.push(text_value(
+            "cut_boundary_and_cut_notch_strokes_omitted_for_downstream_allowance",
+        ));
+    }
+    fields.insert("losses".to_owned(), Value::List(losses));
     Value::Object(fields).to_text()
 }
 
@@ -471,7 +492,9 @@ fn write_named_dxf(
             pattern,
             semantics,
             flattening,
-            notices.is_some_and(|draft| draft.omit_cut_boundary),
+            notices.map_or(DxfAllowancePolicy::IncludedInContour, |draft| {
+                draft.allowance
+            }),
         ),
     })
 }

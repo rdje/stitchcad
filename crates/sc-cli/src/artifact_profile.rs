@@ -1,6 +1,7 @@
 //! Factory Profile declarations consumed by artifact writers.
 use sc_artifacts::{
-    DrawnPiece, DxfArtifact, DxfDraftNotices, Flattening, LineSemantics, MarkKind, Pattern,
+    DrawnPiece, DxfAllowancePolicy, DxfArtifact, DxfDraftNotices, Flattening, LineSemantics,
+    MarkKind, Pattern,
 };
 use sc_constraints::{Origin, Solution, Value as Operand};
 use sc_core::command::{
@@ -43,6 +44,16 @@ pub struct DxfFieldDecision<'a> {
     pub policy: ArtifactPolicy,
     /// The route to a concrete value for an open declaration.
     pub resolution: Option<DxfFieldResolution>,
+}
+
+enum DraftAllowance<'a> {
+    AuthoredContour,
+    Open(Value),
+    Resolved {
+        policy: DxfAllowancePolicy,
+        field: DxfFieldDecision<'a>,
+        value: Value,
+    },
 }
 
 impl<'a> DxfProfileInputs<'a> {
@@ -202,13 +213,28 @@ impl<'a> DxfProfileInputs<'a> {
         } else {
             LineSemantics::CutAsCut
         };
-        let fields = [
+        let mut fields = vec![
             (units, unit),
             (version, dialect),
             (swap, Value::Bool(swap_value)),
         ];
-        let open_notches = self.open_notch_record(drawing)?;
-        let open_allowance = self.open_allowance_record(drawing)?;
+        let (allowance, open_allowance) = match self.bind_allowance(drawing, semantics, solution)? {
+            DraftAllowance::AuthoredContour => (DxfAllowancePolicy::IncludedInContour, None),
+            DraftAllowance::Open(record) => (DxfAllowancePolicy::Open, Some(record)),
+            DraftAllowance::Resolved {
+                policy,
+                field,
+                value,
+            } => {
+                fields.push((field, value));
+                (policy, None)
+            }
+        };
+        let open_notches = if allowance == DxfAllowancePolicy::GeneratedDownstream {
+            None
+        } else {
+            self.open_notch_record(drawing)?
+        };
         let notices = DxfDraftNotices {
             assumptions: fields
                 .iter()
@@ -231,7 +257,7 @@ impl<'a> DxfProfileInputs<'a> {
                     })
                 }),
             omit_unresolved_notches: open_notches.is_some(),
-            omit_cut_boundary: open_allowance.is_some(),
+            allowance,
         };
         let mut artifact = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices)
             .map_err(|error| draft_refusal("drawing", error.to_string()))?;
@@ -246,7 +272,7 @@ impl<'a> DxfProfileInputs<'a> {
     fn add_profile_record(
         &self,
         artifact: &mut DxfArtifact,
-        fields: [(DxfFieldDecision<'_>, Value); 3],
+        fields: Vec<(DxfFieldDecision<'_>, Value)>,
         solution: Option<&Solution>,
         unresolved_fields: Vec<Value>,
     ) -> Result<(), Refusal> {
@@ -328,87 +354,118 @@ impl<'a> DxfProfileInputs<'a> {
         if affected.is_empty() {
             return Ok(None);
         }
-        Ok(self
-            .open_geometry_field(
-                "notch_geometry",
-                Kind::NotchSpec,
-                ArtifactImpact::Notch,
-                "notch geometry",
-            )?
-            .map(|(field, resolve)| {
-                unresolved_record(&field, resolve, "notch_strokes_omitted", affected)
-            }))
-    }
-
-    fn open_allowance_record(&self, drawing: &Pattern) -> Result<Option<Value>, Refusal> {
-        if drawing.pieces.is_empty() {
+        let Some(parameter) = optional_field(self.profile, "notch_geometry", Kind::NotchSpec)?
+        else {
             return Ok(None);
-        }
-        Ok(self
-            .open_geometry_field(
-                "seam_allowance_policy",
-                Kind::Enum,
-                ArtifactImpact::Allowance,
-                "seam allowance policy",
-            )?
-            .map(|(field, resolve)| {
-                let affected = drawing
-                    .pieces
-                    .iter()
-                    .map(|piece| (piece, notch_count(piece)))
-                    .collect();
-                unresolved_record(
+        };
+        let field = field_decision(parameter, ArtifactStage::Draft, Some(ArtifactImpact::Notch));
+        match parameter.state {
+            State::Unknown => {
+                let resolve = geometry_resolution(&field, "notch geometry")?;
+                Ok(Some(unresolved_record(
                     &field,
                     resolve,
-                    "cut_boundary_and_notch_strokes_omitted",
+                    "notch_strokes_omitted",
                     affected,
-                )
-            }))
+                )))
+            }
+            State::Choice => Err(format_refusal(
+                &field,
+                "profile_choice_unresolved",
+                "select a concrete notch geometry before writing it",
+            )),
+            _ => Ok(None),
+        }
     }
 
-    fn open_geometry_field(
+    fn bind_allowance(
         &self,
-        name: &str,
-        kind: Kind,
-        impact: ArtifactImpact,
-        label: &str,
-    ) -> Result<Option<(DxfFieldDecision<'a>, Resolve)>, Refusal> {
-        if !self
-            .profile
-            .parameters
-            .iter()
-            .any(|field| field.name == name)
-        {
-            return Ok(None);
+        drawing: &Pattern,
+        semantics: LineSemantics,
+        solution: Option<&Solution>,
+    ) -> Result<DraftAllowance<'a>, Refusal> {
+        if drawing.pieces.is_empty() {
+            return Ok(DraftAllowance::AuthoredContour);
         }
-        let parameter = required_field(self.profile, name, kind)?;
-        let decision = field_decision(parameter, ArtifactStage::Draft, Some(impact));
-        if parameter.state == State::Choice {
-            return Err(format_refusal(
-                &decision,
-                "profile_choice_unresolved",
-                &format!("select a concrete {label} before writing it"),
-            ));
+        let Some(parameter) = optional_field(self.profile, "seam_allowance_policy", Kind::Enum)?
+        else {
+            return Ok(DraftAllowance::AuthoredContour);
+        };
+        let mut field = field_decision(
+            parameter,
+            ArtifactStage::Draft,
+            Some(ArtifactImpact::Allowance),
+        );
+        if parameter.state == State::Unknown {
+            let resolve = geometry_resolution(&field, "seam allowance policy")?;
+            let affected = drawing
+                .pieces
+                .iter()
+                .map(|piece| (piece, notch_count(piece)))
+                .collect();
+            return Ok(DraftAllowance::Open(unresolved_record(
+                &field,
+                resolve,
+                "cut_boundary_and_notch_strokes_omitted",
+                affected,
+            )));
         }
-        if parameter.state != State::Unknown {
-            return Ok(None);
-        }
-        let resolve = parameter.resolve.ok_or_else(|| {
-            format_refusal(
-                &decision,
-                "profile_state_conflict",
-                &format!("record how to resolve the {label}"),
-            )
-        })?;
-        if decision.policy.disposition() == ArtifactDisposition::Block {
-            return Err(format_refusal(
-                &decision,
-                "release_unknown_blocking",
-                &format!("ask a person to record the {label}"),
-            ));
-        }
-        Ok(Some((decision, resolve)))
+        let value = concrete_value(&mut field, solution)?;
+        let policy = match value.as_text() {
+            Some("included") => DxfAllowancePolicy::IncludedInContour,
+            Some("excluded") if semantics == LineSemantics::SewAsCut => {
+                DxfAllowancePolicy::GeneratedDownstream
+            }
+            Some("excluded") => {
+                return Err(format_refusal(
+                    &field,
+                    "dialect_unregistered",
+                    "Downstream allowance needs the sew boundary on CUT. Set cut_sew_swap or choose included allowance.",
+                ));
+            }
+            _ => {
+                return Err(format_refusal(
+                    &field,
+                    "profile_type_mismatch",
+                    "choose included or excluded allowance",
+                ))
+            }
+        };
+        Ok(DraftAllowance::Resolved {
+            policy,
+            field,
+            value,
+        })
     }
+}
+
+fn optional_field<'a>(
+    profile: &'a Profile,
+    name: &str,
+    kind: Kind,
+) -> Result<Option<&'a Parameter>, Refusal> {
+    if profile.parameters.iter().any(|field| field.name == name) {
+        required_field(profile, name, kind).map(Some)
+    } else {
+        Ok(None)
+    }
+}
+
+fn geometry_resolution(field: &DxfFieldDecision<'_>, label: &str) -> Result<Resolve, Refusal> {
+    if field.policy.disposition() == ArtifactDisposition::Block {
+        return Err(format_refusal(
+            field,
+            "release_unknown_blocking",
+            &format!("ask a person to record the {label}"),
+        ));
+    }
+    field.parameter.resolve.ok_or_else(|| {
+        format_refusal(
+            field,
+            "profile_state_conflict",
+            &format!("record how to resolve the {label}"),
+        )
+    })
 }
 
 fn notch_count(piece: &DrawnPiece) -> usize {
@@ -524,14 +581,26 @@ fn concrete_value(
         };
         return Err(format_refusal(field, code, message));
     }
-    match field.parameter.value.as_ref() {
-        Some(ParamValue::Symbol(value)) => Ok(Value::Text(value.clone())),
-        Some(ParamValue::Bool(value)) => Ok(Value::Bool(*value)),
-        _ => Err(format_refusal(
-            field,
-            "profile_field_missing",
-            "a concrete format value is required",
-        )),
+    field
+        .parameter
+        .value
+        .as_ref()
+        .and_then(scalar_parameter_value)
+        .ok_or_else(|| {
+            format_refusal(
+                field,
+                "profile_field_missing",
+                "a concrete format value is required",
+            )
+        })
+}
+
+fn scalar_parameter_value(value: &ParamValue) -> Option<Value> {
+    match value {
+        ParamValue::Bool(value) => Some(Value::Bool(*value)),
+        ParamValue::Symbol(value) => Some(Value::Text(value.clone())),
+        ParamValue::Number(value) => Some(Value::Text(value.to_string())),
+        _ => None,
     }
 }
 
@@ -564,6 +633,16 @@ fn require_token(
 }
 
 fn format_record(field: &DxfFieldDecision<'_>, value: Value) -> Value {
+    let preference = if field.parameter.state == State::Preference {
+        field
+            .parameter
+            .value
+            .as_ref()
+            .and_then(scalar_parameter_value)
+            .filter(|preferred| preferred != &value)
+    } else {
+        None
+    };
     let mut entry = BTreeMap::from([
         (
             "disposition".to_owned(),
@@ -579,6 +658,9 @@ fn format_record(field: &DxfFieldDecision<'_>, value: Value) -> Value {
         ),
         ("value".to_owned(), value),
     ]);
+    if let Some(preferred) = preference {
+        entry.insert("preferred_value".to_owned(), preferred);
+    }
     if let Some(provenance) = &field.parameter.provenance {
         entry.insert("provenance".to_owned(), Value::Text(provenance.clone()));
     }

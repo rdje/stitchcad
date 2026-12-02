@@ -1675,6 +1675,11 @@ impl<R: Repository> Session<R> {
                 roots.push(field);
             }
         }
+        if let Some(allowance) = profile.parameters.iter().find(|field| {
+            field.name == "seam_allowance_policy" && field.state != sc_profiles::State::Unknown
+        }) {
+            roots.push(allowance.name.as_str());
+        }
         let flattening = sc_artifacts::Flattening {
             bound: 100,
             achieved: crate::draft::TOLERANCE + 1,

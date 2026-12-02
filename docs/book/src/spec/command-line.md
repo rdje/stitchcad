@@ -332,9 +332,10 @@ The draft is unapproved and carries the checked fields in its companion record. 
 uses notches and the profile leaves their geometry open, the draft omits the notch strokes and names
 the affected pieces in the record. An open allowance policy also omits the cut boundary and its
 notch strokes, with the sew boundary retained. A profile effect of `blocks_all` refuses a draft
-that uses the corresponding open field.
+that uses the corresponding open field. A resolved downstream allowance uses the sew boundary
+on the cut layer and leaves the allowance to the receiver.
 The next `save` persists both export files together. A failed path or profile check stages neither
-file. Profile-driven geometry for resolved notches and allowances remains in progress.
+file. Profile-driven geometry for resolved notch shapes remains in progress.
 
 ## Names used in this chapter
 

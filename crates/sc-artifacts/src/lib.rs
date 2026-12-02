@@ -25,8 +25,8 @@ pub use canonical::{from_canonical_text, to_canonical_text, CanonicalError};
 pub use closures::{along, closure_reports, ClosureReport};
 pub use compare::{compare, Comparison, Difference};
 pub use dxf::{
-    write_dxf, write_dxf_draft, DxfArtifact, DxfDraftNotices, DxfError, Flattening, LineSemantics,
-    TARGET, WRITER,
+    write_dxf, write_dxf_draft, DxfAllowancePolicy, DxfArtifact, DxfDraftNotices, DxfError,
+    Flattening, LineSemantics, TARGET, WRITER,
 };
 pub use graded_dxf::{
     write_all_contours, write_base_plus_rules, write_embedded_rules, GradedArtifact, GradingMode,

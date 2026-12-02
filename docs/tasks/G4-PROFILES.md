@@ -30,12 +30,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 ## Non-Goals
 
-- The full application Profile Editor and the shipped UX (G5) — this tree delivers the *minimal*
-  guided editor the gate names (CLI interview or single-page form over `sc-api`).
-- Real import-filter validation against factory products, the factory pilot loop and the
-  rejection-reason taxonomy (G6).
-- Any general "verified factory" badge: evidence is scoped per claim (§8.1), and this tree is where
-  that rule becomes code.
+- Shipped editor UX (G5), receiver validation and pilots (G6).
+- Profile-wide verification badges. Evidence applies per claim.
 
 ## Acceptance Criteria (gate G4 exit, clause by clause)
 
@@ -267,28 +263,28 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.effects`
   Status: `done`
-  Goal: implement the eight policy rows and fixed state dispositions of release §8.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'A handler must traverse' 26a160fa -- crates/sc-core/src/command/query.rs` returns the declarative query at line 15, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-core --test artifact_policy` passes two tests, all 24 cells and fixed/derived states, rc=0.
-  - [x] NO REGRESSION: focused Clippy, book and vocabularies pass, rc=0.
+  Goal: implement release §8 dispositions.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'A handler must traverse' 26a160fa -- crates/sc-core/src/command/query.rs`, declarative query, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-core --test artifact_policy`, 2 passed, all 24 cells and states, rc=0.
+  - [x] NO REGRESSION: Clippy and book rc=0.
   Commit: STITCHCAD-G1-1054.
 
 - ID: `G4-PROFILES.7.closure`
   Status: `done`
-  Goal: decide policy on the dependencies of one requested artifact.
+  Goal: evaluate one artifact's dependency closure.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'A handler must traverse' 6ad4ec99 -- crates/sc-core/src/command/query.rs` returns the query contract, rc=0.
   - [x] ADDRESSED: `cargo test -p sc-core --test artifact_policy`, 4 passed, rc=0.
-    Label proof omits unrelated units, the cut requests them, and cycles or missing inputs are scoped.
-  - [x] NO REGRESSION: matrix cells, Clippy, book and vocabulary check pass, rc=0.
+    Unrelated units, cycles and missing inputs stay scoped.
+  - [x] NO REGRESSION: matrix, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1055.
 
 - ID: `G4-PROFILES.7.bindings`
   Status: `done`
-  Goal: bind a DXF request to its exact profile pin and the typed fields controlling its format.
+  Goal: bind exact DXF profile pins and format kinds.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub const fn selected_profile' -e 'pub fn from_value' 3547d55e -- crates/sc-core/src/command/artifact.rs crates/sc-profiles/src/schema.rs` locates detached request and profile entry points, rc=0.
   - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 3 passed, rc=0. Exact pin, target,
-    field kinds and uniqueness; an offered unit stays open and unrelated plotter pens are excluded.
-  - [x] NO REGRESSION: focused Clippy, book and vocabulary check pass, rc=0.
+    unique field kinds, open units and scoped pens.
+  - [x] NO REGRESSION: Clippy and book rc=0.
   Commit: STITCHCAD-G1-1056.
 
 - ID: `G4-PROFILES.7.dxf-policy`
@@ -399,7 +395,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: `pending`
 
 - ID: `G4-PROFILES.13`
-  Status: `pending`
+  Status: `in_progress`
   Goal: profile-driven transformations applied at their declared stage — shrinkage
   (`post_grade_pre_export`), cut/sew line swap as a named export mapping, seam-allowance
   included-in-contour vs generated-downstream, notch physical representation and encoding.
@@ -411,10 +407,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: `pending`
 
 - ID: `G4-PROFILES.13.allowance`
-  Status: `pending`
+  Status: `done`
   Goal: apply the selected resolved allowance policy to named draft output.
-  D428: a profile holding `excluded` still writes an allowance contour and `included_in_contour`.
-  Reproduce with the named profile DXF step and inspect the companion's allowance axis.
+  - [x] ROOT CAUSE (WHY + WHERE): D428, `cargo test -p sc-cli --test artifact_profile a_profile_can_leave_allowance_generation_downstream` reported `included_in_contour` for saved `excluded`, rc=101 before the fix. Reader input had no resolved writer mode.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 17 passed, rc=0. The draft uses the
+    selected mode and reports a hard mapping conflict or retried preference. Unused notches stay open.
+  - [x] NO REGRESSION: 8 named writer tests, Clippy, book and vocabularies pass, rc=0.
+  Commit: STITCHCAD-G1-1063.
+
+- ID: `G4-PROFILES.13.notch`
+  Status: `pending`
+  Goal: apply the resolved slit depth at export and refuse shapes lacking a physical representation.
+  D429: the named draft reads an observed notch shape but retains the authored stroke and depth.
+  Reproduce with a slit depth different from the drawing and measure the exported stroke.
 
 - ID: `G4-PROFILES.14`
   Status: `pending`
@@ -428,7 +433,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.13.allowance` | `pending` | apply resolved allowance ownership to named drafts |
+| 1 | `G4-PROFILES.13.notch` | `pending` | use explicit resolved slit geometry in named drafts |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

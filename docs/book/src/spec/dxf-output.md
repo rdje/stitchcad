@@ -103,8 +103,15 @@ notches has no dependency on that field.
 When `seam_allowance_policy` is open, the draft omits the cut boundary and the notch strokes
 anchored to it. It keeps the sew boundary on its selected layer and retains drills. The draft's
 format record leaves the allowance axis unresolved and lists the pieces affected. An offered
-policy stays in the profile. A `blocks_all` allowance effect refuses the draft. Applying a resolved
-allowance policy or transforming resolved notches remains in progress.
+policy stays in the profile. A `blocks_all` allowance effect refuses the draft.
+
+A resolved `included` policy carries the authored cut boundary. With `excluded`, the receiver
+generates the allowance downstream. The file carries the sew boundary on `CUT` and omits the cut
+boundary and its notch strokes. The companion records `generated_downstream` and the selected
+profile field. The declared mapping must let the writer put the sew boundary on `CUT`. For example,
+the session can retry a preference for cut-as-cut and use sew-as-cut, retaining the original choice
+as `preferred_value`. A fixed conflicting mapping returns a field-linked refusal. A downstream
+draft has no dependency on the shape of the omitted cut notches.
 
 ## The record
 
@@ -146,6 +153,10 @@ Run `cargo test -p sc-artifacts --test dxf`. A reader written in the test, shari
 | `factory_unresolved_fields` | Open dependencies and their visible effect on the draft |
 | `notch_geometry` | The profile field for a notch's physical shape |
 | `seam_allowance_policy` | The profile field selecting who adds the allowance |
+| `included` | The authored cut boundary carries the allowance |
+| `excluded` | The receiver generates the allowance from the sew boundary |
+| `generated_downstream` | The format axis for a receiver-generated allowance |
+| `preferred_value` | An authored preference that differs from the selected value |
 | `blocks_all` | A profile effect that refuses any artifact using the open field |
 | `dxf-aama-named` | The target's name in the registry |
 | `CUT` | The layer holding the cut boundary |

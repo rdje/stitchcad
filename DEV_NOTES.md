@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Resolved allowance ownership in named drafts
+
+The allowance selector uses the checked scoped candidate. The downstream draft carries the sew
+line on the cut layer, excludes the cut contour and records the omission. An incompatible fixed
+mapping refuses. An overridden preference keeps its original value beside the selection.
+
 ## Unresolved allowance ownership in named DXF drafts
 
 The writer leaves the allowance axis unresolved, omits the cut boundary and its notch strokes,
