@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Factory Profile observation records
+
+Evidence binds one registered parameter, profile version and exact target scope. A replacement
+is a new record that carries its predecessor's identifier. Existing profile reads still accept
+the caller's evidence identifiers while the ledger is built.
+
 ## Cubic offset radius
 
 A bounded root search considers endpoints, stationary curvature and stationary speed of a source

@@ -8,10 +8,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod candidates;
 mod constraints;
+mod evidence;
 mod explanations;
 mod solver;
 
 pub use candidates::{CandidateOutcome, CandidateStop, GeometryRejection};
+pub use evidence::{ClaimScope, EvidenceRecord, ObservationResult};
 pub use solver::{ProfileResolution, ProfileSolveError};
 
 /// The schema this crate reads. A content change never changes it.

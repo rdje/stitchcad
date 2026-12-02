@@ -108,34 +108,22 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.2.syntax`
   Status: `done`
-  Goal: round-trip versioned kernel rules through Factory Profile files.
-  Acceptance: preserve the empty-list format and digest. Check all AST node kinds, rule identity,
-    scope, status, provenance, templates, typed operands and declared field references.
-  D421: the schema tests consume a generated copy of the roadmap example. Retire that file after
-    proving the canonical digest and keep the roadmap and its test reader as the source.
-  Paths: crates/sc-profiles/src/,crates/sc-profiles/tests/schema.rs,docs/book/src/spec/factory-profiles.md,
-    conformance/profiles/acme-cmt-pt/profile.json,.gitignore.
+  Goal: canonical typed profile rules and the original empty-list digest. D421 in PLANNING-evidence.md.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile_constraints_unread e25c28e4 -- crates/sc-profiles/src/schema.rs`
-    identifies the old blanket refusal, rc=0. The output path for the roadmap example was tracked.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema` passed 15 tests, rc=0.
-    All eight expression kinds serialize to the expected canonical objects. Eight malformed rules
-    identify their fields, and the 28/29-level boundary is checked.
-  - [x] NO REGRESSION: the roadmap example still matches its recorded SHA-256 without a generated
-    fixture. Clippy with warnings denied and the mdBook build both passed, rc=0.
+    finds the blanket refusal, rc=0. The generated roadmap example was tracked.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 15 passed, rc=0. Eight AST kinds,
+    eight field-linked refusals and the 28/29 nesting boundary.
+  - [x] NO REGRESSION: fixed example digest regenerated from the roadmap. Clippy and book rc=0.
   Commit: STITCHCAD-G1-1040.
 
 - ID: `G4-PROFILES.2.explanations`
   Status: `done`
-  Goal: render profile rule templates with factory field labels and values.
-  Acceptance: preserve unknown facts and scope the explanation to the profile fields it names.
-  Paths: crates/sc-profiles/src/,crates/sc-profiles/tests/schema.rs,docs/book/src/spec/factory-profiles.md.
+  Goal: render labelled rule templates without assigning unknown facts.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'fn sentence' 4e3992e6 -- crates/sc-constraints/src/render.rs`
-    locates the solver-private renderer, rc=0. Profiles needed a preview using their own recorded values.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema` passed 16 tests, rc=0.
-    The new test renders unknown units and then observed centimetres, with the maximum width in mm.
-    Missing rule IDs and removed fields produce no explanation.
-  - [x] NO REGRESSION: rendering preserves the profile digest. Clippy, the mdBook build and its
-    vocabulary checks passed, rc=0.
+    finds the solver-private renderer, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 16 passed, rc=0. Unknown and
+    known units, width label, and missing rules or fields.
+  - [x] NO REGRESSION: unchanged profile digest. Clippy and book rc=0.
   Commit: STITCHCAD-G1-1041.
 
 - ID: `G4-PROFILES.3`
@@ -289,7 +277,7 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1049.
 
 - ID: `G4-PROFILES.6`
-  Status: `pending`
+  Status: `in_progress`
   Goal: the per-claim evidence store (§8.1) — evidence scoped to target system + version + import
   settings + artifact hashes + procedure + observer + date + result; superseded and revoked evidence
   preserved, never overwritten; badges as derived views.
@@ -298,6 +286,21 @@ a known-good real-plotter fixture.
   supersession links.
   Verification: `pending`
   Commit: `pending`
+
+- ID: `G4-PROFILES.6.records`
+  Status: `done`
+  Goal: canonical immutable observations for an exact profile parameter claim.
+  ROUTING EVIDENCE: M7 rejected the rendered evidence heading anchor as a missing file.
+  D425 belongs to G0-CONTRACT.4.link-fragments. This slice uses a chapter link.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'evidence: &BTreeSet' 8cf028b6 -- crates/sc-profiles/src/schema.rs` returns the ID-only interface, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test evidence --test schema`, 31 passed, rc=0.
+    Scope changes, invalid fields, immutability and the predecessor link are tested.
+  - [x] NO REGRESSION: schema examples, focused Clippy, book and vocabulary check pass, rc=0.
+  Commit: STITCHCAD-G1-1051.
+
+- ID: `G4-PROFILES.6.ledger`
+  Status: `pending`
+  Goal: append observations, retain supersession and revocation, and derive scoped badges.
 
 - ID: `G4-PROFILES.7`
   Status: `pending`
@@ -389,7 +392,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.6` | `pending` | persist evidence per claim |
+| 1 | `G4-PROFILES.6.ledger` | `pending` | append records and derive badges per claim |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

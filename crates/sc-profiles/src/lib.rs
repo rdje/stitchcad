@@ -10,9 +10,10 @@ mod topology;
 pub use exact::{decimal_text, parse_decimal};
 pub use registry::{Kind, ParameterSpec, ACCEPTS, NOTCH_CODES, PARAMETERS, PEN_FUNCTIONS};
 pub use schema::{
-    check_succession, CandidateOutcome, CandidateStop, ContentVersion, Effect, GeometryRejection,
-    Layer, NotchSpec, ParamValue, Parameter, Profile, ProfileResolution, ProfileSolveError,
-    Refusal, Resolve, Stage, State, TargetSystem, SCHEMA_VERSION,
+    check_succession, CandidateOutcome, CandidateStop, ClaimScope, ContentVersion, Effect,
+    EvidenceRecord, GeometryRejection, Layer, NotchSpec, ObservationResult, ParamValue, Parameter,
+    Profile, ProfileResolution, ProfileSolveError, Refusal, Resolve, Stage, State, TargetSystem,
+    SCHEMA_VERSION,
 };
 pub use topology::{
     check_curve_continuity, check_cut_intersections, check_cutting_width, check_knife_radius,

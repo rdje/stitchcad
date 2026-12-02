@@ -152,7 +152,7 @@ callee-before-argument precedence. Requests from other interfaces retain their o
 | shrinkage as an explicit transformation | supported | ontology §6: applied at a declared stage, never folded silently into a coordinate | G4 | — |
 | Factory Profiles, versioned and typed | supported | roadmap §8: [profile files](factory-profiles.md) validate typed rules, solve scalar choices and check the cut width of candidate patterns; release integration remains open | G4 | — |
 | CSP resolution of profile parameters | supported | roadmap §6.1: a deterministic finite-domain solver, native and WASM | G4 | — |
-| evidence scoped per claim | supported | roadmap §8: never profile-wide, and superseded evidence is preserved | G4 | — |
+| evidence scoped per claim | supported | roadmap §8: [exact claim observations](factory-profiles.md) round trip. Ledger and badges remain in G4 | G4 | — |
 | the artifact policy matrix | supported | roadmap §8.2 decides what an unknown blocks, per artifact | G4 | — |
 | release package, manifest and scoped approval | supported | roadmap §9: approval binds to package identity and stale-ifies | G4, G7 | — |
 | agent authority levels, approval human-only | supported | roadmap §7.8: authorization is enforced in core, not in tool descriptions | G1 onward | — |

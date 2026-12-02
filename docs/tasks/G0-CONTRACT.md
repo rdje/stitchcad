@@ -124,6 +124,12 @@ gate removing.
   coverage all derived rather than asserted.
   Commit: `STITCHCAD-G0-0004`
 
+- ID: `G0-CONTRACT.4.link-fragments`
+  Status: `pending`
+  D425. M7 treats a valid fragment as part of the filename. A link to the Factory Profiles
+  evidence heading rendered correctly and failed M7. Fix fragment-aware validation when
+  checker work returns to the frontier. Chapter links work meanwhile.
+
 - ID: `G0-CONTRACT.5`
   Status: `done`
   Goal: both instantiation paths specified — measurement-driven regeneration and grade-rule

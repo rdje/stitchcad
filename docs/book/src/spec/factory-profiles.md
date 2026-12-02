@@ -372,6 +372,41 @@ assert_eq!(code(at("1.3.0", true)), "profile_change_without_version");
 | `profile_constraint_depth` | The condition exceeds the nesting limit |
 | `profile_evidence_dangling` | An evidence reference points at nothing |
 
+## Evidence for one claim
+
+Read an observation with `EvidenceRecord::read`. It binds one profile field and exact value to one
+receiver version, import recipe and set of artifact digests. The observed value uses the same
+types as the profile. An acceptance for DXF in millimetres applies to the recorded field, settings
+and bytes. A new receiver version, import setting or digest changes the scope.
+
+```json
+{
+  "schema_version": 1,
+  "id": "ev:2026-07-14:units#acme",
+  "claim": {
+    "profile_id": "acme-cmt-pt",
+    "content_version": "1.3.0",
+    "parameter": "units",
+    "value": "mm"
+  },
+  "system": {"vendor": "lectra", "product": "modaris", "version": "13.2"},
+  "target": "dxf-aama-named",
+  "import_settings": {"units": "mm"},
+  "artifact_hashes": {
+    "exports/skirt.dxf": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "procedure": "Import the named DXF and check its reference square.",
+  "observer": "Factory test operator",
+  "date": "2026-07-14",
+  "result": "accepted"
+}
+```
+
+Artifact paths are relative to the project and SHA-256 digests are lowercase. The date uses
+YYYY-MM-DD and the outcome is accepted, rejected or inconclusive. A replacement observation has
+its own identifier and may cite the earlier record in `supersedes`. Store-level links, revocation
+and scoped badges follow in `G4-PROFILES.6`.
+
 ## A profile on the shelf
 
 The test reads the roadmap example and checks the canonical output against the recorded digest.
@@ -394,6 +429,8 @@ $ cargo test -p sc-profiles --test schema
 | `G4-PROFILES.8` | The leaf for layering profiles |
 | `G4-PROFILES.9` | The leaf for an editor |
 | `Profile::read` | Reads a file and follows its evidence references |
+| `EvidenceRecord::read` | Reads an immutable observation scoped to one exact profile claim |
+| `supersedes` | The earlier observation that a new one cites for replacement |
 | `2.0` | The schema this reads |
 | `vendor` | Who makes a target system |
 | `product` | What that system is |

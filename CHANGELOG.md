@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1051 — record exact Factory Profile observations
+
+Each observation records one typed parameter value, receiver version, import settings, artifact
+digests, procedure, observer, date and result. Canonical serialization preserves the scope.
+
 ## STITCHCAD-G1-1050 — check cubic knife radius before flattening
 
 Factory Profile preparation checks the interior radius of source cubics and keeps shallow
