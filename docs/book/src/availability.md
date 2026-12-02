@@ -47,7 +47,7 @@ G4 is the earliest open gate that software can close. [G3](#distance-to-the-g3-e
 
 | Clause | What it asks | State | Today | Leaf |
 | --- | --- | --- | --- | --- |
-| `G4-01` | Typed constraints and solving, with explained failures and a differential oracle | not met | [Profile files](spec/factory-profiles.md) read and check typed rules. Profile explanations, production solving and the differential campaign remain open | `G4-PROFILES.3` |
+| `G4-01` | Typed constraints and solving, with explained failures and a differential oracle | not met | [Profile files](spec/factory-profiles.md) validate typed rules and render their templates with current field values. Production solving and the differential campaign remain open | `G4-PROFILES.3` |
 | `G4-02` | A minimal guided profile editor | not met | Not started | `G4-PROFILES.9` |
 | `G4-03` | The artifact policy matrix, enforced | not met | Not started | `G4-PROFILES.7` |
 | `G4-04` | A per-claim evidence store | not met | Not started | `G4-PROFILES.6` |

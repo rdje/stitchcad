@@ -30,7 +30,7 @@ G3-08	exit	offset + grading golden suites	conformance/goldens/graded/families.ts
 G3-09	exit	every garment	crates/sc-cli/tests/envelope.rs	cargo test -p sc-cli --test envelope	instrument	-	every garment of roadmap 3.2 drafts,grades and exports,and the matrix names each leaf;all constants assumed and nobody has cut any	G3-GRADING.14
 G3-10	exit	a classic collar	crates/sc-cli/tests/bodice.rs	cargo test -p sc-cli --test bodice	instrument	-	an engineer's construction,assumed;re-drafted at five sizes,with grade rules at G3-GRADING.7	G3-GRADING.15
 G3-11	exit	trousers carrying	crates/sc-cli/tests/trousers.rs	cargo test -p sc-cli --test trousers	instrument	-	an engineer's construction,assumed;re-drafted at five sizes,with grade rules at G3-GRADING.7;the matrix cites it at G3-GRADING.14	G3-GRADING.5
-G4-01	exit	typed constraint AST,differential-oracle campaign	-	-	unbuilt	-	the kernel and typed profile rule serialization exist;profile explanations,production solving and the differential campaign remain open	G4-PROFILES.3
+G4-01	exit	typed constraint AST,differential-oracle campaign	-	-	unbuilt	-	the kernel and typed profile rule serialization and rendering exist;production solving and the differential campaign remain open	G4-PROFILES.3
 G4-02	exit	minimal guided Profile Editor	-	-	unbuilt	-	-	G4-PROFILES.9
 G4-03	exit	artifact policy matrix	-	-	unbuilt	-	-	G4-PROFILES.7
 G4-04	exit	per-claim evidence store	-	-	unbuilt	-	-	G4-PROFILES.6

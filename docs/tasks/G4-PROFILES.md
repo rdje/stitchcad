@@ -97,14 +97,14 @@ a known-good real-plotter fixture.
   Known evidence and LabelMapping vectors. Native scoped source schema output0456 rc=0.
 
 - ID: `G4-PROFILES.2`
-  Status: `in_progress`
+  Status: `done`
   Goal: the typed constraint AST (§6.2) — versioned, stable rule ids, units, scope, hard/soft status,
   provenance, diagnostic templates, and the pretty-printer that renders explanations as sentences.
   Acceptance: no free-string constraints exist in the schema; each AST node round-trips through
   canonical serialization; a pretty-printed explanation names the factory-visible field, not an
   internal symbol.
-  Verification: `pending`
-  Commit: `pending`
+  Verification: versioned AST and explanation cases pass focused schema and lint checks.
+  Commit: STITCHCAD-G1-1040, STITCHCAD-G1-1041.
 
 - ID: `G4-PROFILES.2.syntax`
   Status: `done`
@@ -125,9 +125,18 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1040.
 
 - ID: `G4-PROFILES.2.explanations`
-  Status: `pending`
+  Status: `done`
   Goal: render profile rule templates with factory field labels and values.
   Acceptance: preserve unknown facts and scope the explanation to the profile fields it names.
+  Paths: crates/sc-profiles/src/,crates/sc-profiles/tests/schema.rs,docs/book/src/spec/factory-profiles.md.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'fn sentence' 4e3992e6 -- crates/sc-constraints/src/render.rs`
+    locates the solver-private renderer, rc=0. Profiles needed a preview using their own recorded values.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema` passed 16 tests, rc=0.
+    The new test renders unknown units and then observed centimetres, with the maximum width in mm.
+    Missing rule IDs and removed fields produce no explanation.
+  - [x] NO REGRESSION: rendering preserves the profile digest. Clippy, the mdBook build and its
+    vocabulary checks passed, rc=0.
+  Commit: STITCHCAD-G1-1041.
 
 - ID: `G4-PROFILES.3`
   Status: `pending`
@@ -263,8 +272,8 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.2` | `pending` | typed rules in a profile,on the kernel's AST |
-| 2 | `G4-PROFILES.3` | `pending` | solving over a profile,which closes `G4-01` with `.4` |
+| 1 | `G4-PROFILES.3` | `pending` | solving over a profile, which closes `G4-01` with `.4` |
+| 2 | `G4-PROFILES.4` | `pending` | differential campaign over the supported fragment |
 
 ## Decisions
 

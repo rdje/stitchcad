@@ -7,6 +7,7 @@ use sc_store::{sha256_hex, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod constraints;
+mod explanations;
 
 /// The schema this crate reads. A content change never changes it.
 pub const SCHEMA_VERSION: &str = "2.0";

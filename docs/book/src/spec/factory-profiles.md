@@ -4,8 +4,8 @@ A factory's cutter takes centimetres or millimetres, wants the allowance in the 
 
 The profile reader validates parameters and typed rules, reports errors at their fields, and writes
 the file in one canonical form. Changes to parameters or rules require a higher content version.
-Rule explanations in the profile and solving over profiles are assigned to `G4-PROFILES.2` and
-`G4-PROFILES.3` respectively. Callers provide existing evidence identifiers until the evidence store
+Rule templates render readable factory field labels and current values. Solving over profiles is
+assigned to `G4-PROFILES.3`. Callers provide existing evidence identifiers until the evidence store
 is implemented. Artifact policy, profile composition, and the guided editor remain in G4.
 
 ```rust
@@ -154,8 +154,10 @@ Put this object in `constraints_ast` to record a requirement on an existing `uni
 ```
 
 Template parts can contain fixed `text`, the `label` of a declared field, or `value_of` a scalar
-field. The reader preserves them for the explanation renderer. A rule about an unknown field
-leaves its value unknown.
+field. Calling `explain_rule` for the example rule renders “export units must be centimetres.”
+A `value_of` part instead reports the current field value, such as “centimetres” or “1520 mm”.
+An unknown field appears as “not known” and an unselected choice as “not selected”. An offered
+default leaves an unknown field unresolved.
 
 | Operator | Other fields | Meaning |
 | --- | --- | --- |
@@ -390,4 +392,5 @@ $ cargo test -p sc-profiles --test schema
 | `derived` | Computed from others |
 | `known_without_evidence` | What says it is known and cites nothing |
 | `content_digest` | The digest of what a profile says |
+| `explain_rule` | Renders one rule using its stored template and the profile's field labels and current values |
 | `check_succession` | Compares two versions of a profile |

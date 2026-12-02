@@ -527,6 +527,52 @@ fn nested_rules_are_checked_before_recursing_beyond_the_profile_limit() {
     }));
 }
 
+#[test]
+fn explanations_show_factory_labels_and_only_current_values() {
+    let mut file = with_rules(
+        r#"
+    [{
+        "ast_version": 1,
+        "id": "export-settings",
+        "scope": "profile",
+        "status": "hard",
+        "provenance": [],
+        "template": [
+            {"text": "The "}, {"label": "units"}, {"text": " are "},
+            {"value_of": "units"}, {"text": ". The "},
+            {"label": "max_cutting_width_mm"}, {"text": " is "},
+            {"value_of": "max_cutting_width_mm"}, {"text": "."}
+        ],
+        "condition": {"op": "is", "parameter": "units", "value": "cm"}
+    }]
+    "#,
+    );
+    let unknown = Profile::read(&file, &evidence()).expect("profile with unknown units");
+    let digest = unknown.content_digest();
+    assert_eq!(
+        unknown.explain_rule("export-settings").as_deref(),
+        Some("The export units are not known. The maximum cutting width is 1520 mm.")
+    );
+    assert_eq!(unknown.content_digest(), digest);
+    assert_eq!(unknown.explain_rule("missing"), None);
+
+    let units = parameter(&mut file, "units");
+    units.insert("state".to_owned(), text("known"));
+    units.insert("value".to_owned(), text("cm"));
+    units.remove("default");
+    units.remove("resolve");
+    units.remove("artifact_effect");
+    let mut known = Profile::read(&file, &evidence()).expect("profile with known units");
+    assert_eq!(
+        known.explain_rule("export-settings").as_deref(),
+        Some("The export units are centimetres. The maximum cutting width is 1520 mm.")
+    );
+    known
+        .parameters
+        .retain(|parameter| parameter.name != "units");
+    assert_eq!(known.explain_rule("export-settings"), None);
+}
+
 fn refused(file: &Value) -> Vec<Refusal> {
     Profile::read(file, &evidence()).expect_err("this is refused")
 }

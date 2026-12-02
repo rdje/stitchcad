@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1041 — render Factory Profile rule explanations
+
+Rule templates display factory field labels and current values. Unknown facts and unselected
+choices stay unresolved in the rendered sentence.
+
 ## STITCHCAD-G1-1040 — persist typed Factory Profile rules
 
 Factory Profile files now read and write versioned kernel rules. Validation resolves declared

@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Factory Profile rule explanations
+
+A profile can now render a stored rule for inspection before solving. Labels and enum values
+use readable terms, and the renderer reads only the profile's held values. It leaves the
+profile's canonical content unchanged.
+
 ## Factory Profile rule syntax
 
 The former profile reader refused every nonempty rule list. Schema 2.0 now stores AST version 1

@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A; overwrite-only)
 
 - Derive HEAD/ahead from Git;push cadence400 per COMMIT.md.
-- Next G4-PROFILES.2.explanations. Typed profile rules persist in schema 2.0. After explanations, take G4-PROFILES.3. Hosted D416 verification and the SPINE.24 migrations remain scheduled before or at the next push.
+- Next G4-PROFILES.3. Connect the typed profile rules and field labels to the finite-domain solver. Hosted D416 verification and SPINE.24 migrations remain scheduled before or at the next push.
 - PNT active by director request2026-11-06. Director ruling2026-11-06:input checks on hold,all in on features (decision_product-work-takes-the-frontier.md). Stay on the roadmap through G6,commercial CAD parked:same decision. Pushed224a9805;hosted green.
 - Held,not cancelled:.5f.2 dependency/check/verify leaves are blocked;target/record-draft keeps the uncompiled .references.record drafts.
 - RAM:observe the trend,flag only a sustained rise above90%;no percentage stops work (docs/decisions/decision_ram-trend.md).
