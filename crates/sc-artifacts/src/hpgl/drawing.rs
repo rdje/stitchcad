@@ -3,7 +3,7 @@
 use super::labels::{Labels, PlotLabel, LABEL_SETUP};
 use super::{
     append_closed_path, bounds, frame_record, pair, project_outline, project_point, quantize,
-    start_plot, HpglArtifact, HpglError, MAX_PLOTTER_COORDINATE, PLOTTER_UNIT_UM,
+    start_plot, HpglArtifact, HpglDraftNotice, HpglError, MAX_PLOTTER_COORDINATE, PLOTTER_UNIT_UM,
 };
 use crate::canonical::from_lowest;
 use crate::{DrawnPiece, Flattening, Line, MarkKind, Pattern};
@@ -225,6 +225,19 @@ pub fn write_hpgl_draft(
     flattening: Flattening,
     settings: HpglDraftSettings,
 ) -> Result<HpglArtifact, HpglError> {
+    write_hpgl_draft_with_notices(pattern, flattening, settings, &[])
+}
+
+/// Writes a plotter draft with the given qualifications on each piece and in the record.
+///
+/// # Errors
+/// Refuses any invalidity of [`write_hpgl_draft`] or a piece that cannot fit with its notices.
+pub fn write_hpgl_draft_with_notices(
+    pattern: &Pattern,
+    flattening: Flattening,
+    settings: HpglDraftSettings,
+    notices: &[HpglDraftNotice],
+) -> Result<HpglArtifact, HpglError> {
     write_pattern_paths(
         pattern,
         flattening,
@@ -232,14 +245,18 @@ pub fn write_hpgl_draft(
         Some(settings.paths),
         LabelMode::Draft {
             assumed_pens: settings.assumed_pens,
+            notices,
         },
     )
 }
 
 #[derive(Clone, Copy)]
-enum LabelMode {
+enum LabelMode<'a> {
     Omit,
-    Draft { assumed_pens: bool },
+    Draft {
+        assumed_pens: bool,
+        notices: &'a [HpglDraftNotice],
+    },
 }
 
 fn write_pattern_paths(
@@ -247,7 +264,7 @@ fn write_pattern_paths(
     flattening: Flattening,
     settings: HpglBoundarySettings,
     annotations: Option<HpglPathSettings>,
-    label_mode: LabelMode,
+    label_mode: LabelMode<'_>,
 ) -> Result<HpglArtifact, HpglError> {
     if flattening.achieved < 0 || flattening.achieved > flattening.bound {
         return Err(HpglError::TessellationBound);
@@ -294,10 +311,14 @@ fn write_pattern_paths(
         };
         let (mut origin, mut high) =
             bounds(piece.cut.iter().chain(&piece.sew).chain(paths.vertices()))?;
-        let labels = if let LabelMode::Draft { assumed_pens } = label_mode {
+        let labels = if let LabelMode::Draft {
+            assumed_pens,
+            notices,
+        } = label_mode
+        {
             let [left, _] = origin;
             let [_, top] = high;
-            let labels = Labels::for_piece(piece, [left, top], assumed_pens)?;
+            let labels = Labels::for_piece(piece, [left, top], assumed_pens, notices)?;
             (origin, high) = labels.include_in_bounds(origin, high)?;
             Some(labels)
         } else {
@@ -421,8 +442,22 @@ fn write_pattern_paths(
         ("pens".to_owned(), Value::Object(pens)),
     ]);
     let losses = match label_mode {
-        LabelMode::Draft { assumed_pens } => {
+        LabelMode::Draft {
+            assumed_pens,
+            notices,
+        } => {
             record.insert("assumed_pens".to_owned(), Value::Bool(assumed_pens));
+            if !notices.is_empty() {
+                record.insert(
+                    "draft_notices".to_owned(),
+                    Value::List(
+                        notices
+                            .iter()
+                            .map(|notice| Value::Text(notice.label().to_owned()))
+                            .collect(),
+                    ),
+                );
+            }
             if mark_encodings.is_empty() {
                 Vec::new()
             } else {

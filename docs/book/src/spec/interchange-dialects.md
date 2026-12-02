@@ -268,6 +268,9 @@ command](command-line.md#exporting-a-factory-profile-hpgl-draft) binds the used 
 saved profile and writes their provenance beside the plot. The profile's cutting width limits the
 cut boundary across its grain. The receiver roll width limits the placed footprint of cuts, marks
 and labels. A minimum knife radius checks the retained source bends before plotter quantization.
+The settings apply to the exported geometry, including any material compensation. The plot marks
+assumed and preferred material values. An open value that permits drafting gets an
+**UNCOMPENSATED MATERIAL** label and a companion entry naming the unresolved field.
 A physical receiver comparison remains.
 
 | Name | Meaning |
@@ -276,6 +279,7 @@ A physical receiver comparison remains.
 | `write_hpgl_boundaries` | Lay out the cut and sew boundaries of a drawing on a roll |
 | `write_hpgl_paths` | Plot boundaries, grain, internal lines, notches and drill crosses by pen |
 | `write_hpgl_draft` | Add labels and visible draft qualifications to those paths |
+| `write_hpgl_draft_with_notices` | Add named qualifications to both the plot and its companion |
 | `LB` | Plot printable label text at the current position |
 
 ## 10. What every export records

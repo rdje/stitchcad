@@ -555,10 +555,7 @@ fn profile_hpgl_export_refuses_an_open_pen_map_with_an_offered_default() {
     server.close();
 }
 
-#[test]
-fn profile_hpgl_export_checks_cutting_choices_and_retained_curve_bends() {
-    let directory = project("profile-plotter-cutting");
-    let mut server = Server::start(&directory, &[]);
+fn draft_plotter_arc_panel(server: &mut Server) {
     server
         .call(
             "start_design",
@@ -585,6 +582,13 @@ fn profile_hpgl_export_checks_cutting_choices_and_retained_curve_bends() {
             ),
         )
         .expect("drafts the 5 mm bend");
+}
+
+#[test]
+fn profile_hpgl_export_checks_cutting_choices_and_retained_curve_bends() {
+    let directory = project("profile-plotter-cutting");
+    let mut server = Server::start(&directory, &[]);
+    draft_plotter_arc_panel(&mut server);
     for (version, radius) in [("1.0.0", 6), ("1.0.1", 5)] {
         server
             .call(
@@ -630,6 +634,108 @@ fn profile_hpgl_export_checks_cutting_choices_and_retained_curve_bends() {
         let selected = fields[field].as_object().expect("checked limit");
         assert_eq!(selected["value"].as_text(), Some(expected));
         assert_eq!(selected["disposition"].as_text(), Some("permit"));
+    }
+}
+
+#[test]
+fn profile_hpgl_export_compensates_before_cutting_checks_and_qualifies_open_material() {
+    let directory = project("profile-plotter-material");
+    let mut server = Server::start(&directory, &[]);
+    draft_plotter_arc_panel(&mut server);
+    let pens =
+        r#"{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9}}"#;
+    for (edition, width) in [("1.0.0", 11), ("1.0.1", 13)] {
+        let fields = format!(
+            r#"{pens},
+            {{"name":"shrinkage_xy_pct","type":"vec2f","state":"assumed","value":[20,20],
+              "transformation_stage":"post_grade_pre_export"}},
+            {{"name":"max_cutting_width_mm","type":"f32","state":"known","value":{width}}},
+            {{"name":"min_knife_radius_mm","type":"f32","state":"known","value":6}}"#
+        );
+        server
+            .call("stage_profile", &plotter_profile(edition, &fields))
+            .expect("stages material compensation");
+    }
+    for (edition, effect) in [("1.0.2", "blocks_release"), ("1.0.3", "blocks_all")] {
+        let fields = format!(
+            r#"{pens},
+            {{"name":"shrinkage_xy_pct","type":"vec2f","state":"unknown","default":[20,20],
+              "resolve":"ask_human","artifact_effect":"{effect}",
+              "transformation_stage":"post_grade_pre_export"}}"#
+        );
+        server
+            .call("stage_profile", &plotter_profile(edition, &fields))
+            .expect("stages open material");
+    }
+    let (code, message) = server
+        .call(
+            "export_pattern",
+            &plotter_request("exports/too-wide.plt", "1.0.0", false),
+        )
+        .expect_err("the compensated width exceeds 11 mm");
+    assert_eq!(code, "hpgl_profile_constraints");
+    assert!(message.contains("max_cutting_width_mm"), "{message}");
+    let (code, message) = server
+        .call(
+            "export_pattern",
+            &plotter_request("exports/blocked.plt", "1.0.3", false),
+        )
+        .expect_err("this observation blocks even drafts");
+    assert_eq!(code, "release_unknown_blocking");
+    assert!(message.contains("parameters[shrinkage_xy_pct].value"));
+
+    for (name, edition) in [("assumed", "1.0.1"), ("open", "1.0.2")] {
+        server
+            .call(
+                "export_pattern",
+                &plotter_request(&format!("exports/{name}.plt"), edition, false),
+            )
+            .expect("qualified plotter draft");
+    }
+    server
+        .call("save_project", "{}")
+        .expect("saves both drafts");
+    server.close();
+    for refused in ["too-wide", "blocked"] {
+        assert!(!directory.join(format!("exports/{refused}.plt")).exists());
+        assert!(!directory
+            .join(format!("exports/{refused}.plt.record.json"))
+            .exists());
+    }
+    for (name, notice, top) in [
+        ("assumed", "ASSUMED SHRINKAGE", ",500"),
+        ("open", "UNCOMPENSATED MATERIAL", ",400"),
+    ] {
+        let path = format!("exports/{name}.plt");
+        let text = std::fs::read_to_string(directory.join(&path)).expect("saved plot");
+        assert!(text.contains(&format!("LB{notice}\u{3};")), "{text}");
+        assert!(text.split("SP7;").nth(1).expect("cut plane").contains(top));
+        let record = parse(
+            &std::fs::read_to_string(directory.join(format!("{path}.record.json")))
+                .expect("saved record"),
+        )
+        .expect("canonical record");
+        let record = record.as_object().expect("record object");
+        assert_eq!(
+            record["draft_notices"],
+            Value::List(vec![Value::Text(notice.to_owned())])
+        );
+        if name == "open" {
+            let fields = record["factory_unresolved_fields"]
+                .as_list()
+                .expect("unresolved");
+            let material = fields[0].as_object().expect("open material");
+            assert_eq!(material["resolve"].as_text(), Some("ask_human"));
+            assert!(!material.contains_key("value"));
+        } else {
+            let factory = record["factory_format"].as_object().expect("saved profile");
+            let fields = factory["fields"].as_object().expect("used fields");
+            let material = fields["shrinkage_xy_pct"]
+                .as_object()
+                .expect("used material");
+            assert_eq!(material["state"].as_text(), Some("assumed"));
+            assert_eq!(material["value"].as_list().expect("X/Y values").len(), 2);
+        }
     }
 }
 

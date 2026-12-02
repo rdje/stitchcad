@@ -1,6 +1,6 @@
 //! Text and its reserved space in a plotter draft.
 
-use super::{project_point, HpglError};
+use super::{project_point, HpglDraftNotice, HpglError};
 use crate::{DrawnPiece, Text};
 use sc_geometry::Point;
 use std::fmt::Write as _;
@@ -19,6 +19,7 @@ impl Labels {
         piece: &DrawnPiece,
         [left, top]: [i64; 2],
         assumed_pens: bool,
+        notices: &[HpglDraftNotice],
     ) -> Result<Self, HpglError> {
         let mut labels = piece.labels.clone();
         labels.sort_unstable();
@@ -36,6 +37,9 @@ impl Labels {
         add("DRAFT - UNAPPROVED".to_owned())?;
         if assumed_pens {
             add("ASSUMED PEN MAP".to_owned())?;
+        }
+        for notice in notices {
+            add(notice.label().to_owned())?;
         }
         if labels
             .iter()

@@ -373,11 +373,11 @@ the current writers cannot produce. The profile preserves `sample_mm` for later 
 The named draft applies `depth_mm` to a slit. A V also requires `width_mm` for its transverse
 opening. A legacy profile can omit width and remains readable. See [DXF output](dxf-output.md).
 
-An open pair such as `shrinkage_xy_pct` keeps its observation request. The named draft badges
-uncompensated geometry and records the declared stage. With `blocks_all` it refuses both files.
+An open pair such as `shrinkage_xy_pct` keeps its observation request. Named DXF and HPGL drafts
+badge uncompensated geometry and record the declared stage. With `blocks_all` they refuse both files.
 A recorded pair such as `[2, -1]` compensates for two percent X shrinkage and one percent Y
-expansion at that stage. The canonical profile retains the original pair and the named
-draft record shows the applied field. See [DXF output](dxf-output.md).
+expansion at that stage. The canonical profile retains the original pair and the draft
+record shows the applied field. [DXF output](dxf-output.md) · [HPGL output](interchange-dialects.md)
 
 ### The types say no floating point
 

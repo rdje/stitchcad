@@ -62,7 +62,37 @@ pub(crate) enum DraftShrinkage<'a> {
     Resolved(DxfFieldDecision<'a>, &'a ParamValue, Shrinkage),
 }
 
-impl DraftShrinkage<'_> {
+impl<'a> DraftShrinkage<'a> {
+    pub(crate) fn bind(profile: &'a Profile) -> Result<Self, Refusal> {
+        let Some(parameter) = optional_field(profile, shrinkage::FIELD, Kind::Vec2f)? else {
+            return Ok(Self::Undeclared);
+        };
+        if parameter.transformation_stage != Some(Stage::PostGradePreExport) {
+            return Err(Refusal {
+                code: "profile_stage_wrong",
+                field: "parameters[shrinkage_xy_pct].transformation_stage".to_owned(),
+                message: "material shrinkage needs the post_grade_pre_export stage".to_owned(),
+            });
+        }
+        let field = field_decision(
+            parameter,
+            ArtifactStage::Draft,
+            Some(ArtifactImpact::Material),
+        );
+        if parameter.state == State::Unknown {
+            let resolve = geometry_resolution(&field, "material shrinkage")?;
+            return Ok(Self::Open(field, resolve));
+        }
+        let Some(value @ ParamValue::Pair(x, y)) = parameter.value.as_ref() else {
+            return Err(format_refusal(
+                &field,
+                "profile_field_missing",
+                "record an X/Y shrinkage percentage pair",
+            ));
+        };
+        Ok(Self::Resolved(field, value, Shrinkage::new(*x, *y)?))
+    }
+
     pub(crate) fn check_cut_bends(
         &self,
         solution: &Solution,
@@ -204,7 +234,7 @@ impl<'a> DxfProfileInputs<'a> {
         let shrinkage = if drawing.pieces.is_empty() {
             DraftShrinkage::Undeclared
         } else {
-            self.bind_shrinkage()?
+            DraftShrinkage::bind(self.profile)?
         };
         self.write_draft(
             drawing,
@@ -357,40 +387,6 @@ impl<'a> DxfProfileInputs<'a> {
         self.add_profile_record(&mut artifact, fields, solution, unresolved_fields)?;
         composition.add_to(&mut artifact, composed_notch.map(|(_, record)| record))?;
         Ok(artifact)
-    }
-
-    pub(crate) fn bind_shrinkage(&self) -> Result<DraftShrinkage<'a>, Refusal> {
-        let Some(parameter) = optional_field(self.profile, shrinkage::FIELD, Kind::Vec2f)? else {
-            return Ok(DraftShrinkage::Undeclared);
-        };
-        if parameter.transformation_stage != Some(Stage::PostGradePreExport) {
-            return Err(Refusal {
-                code: "profile_stage_wrong",
-                field: "parameters[shrinkage_xy_pct].transformation_stage".to_owned(),
-                message: "material shrinkage needs the post_grade_pre_export stage".to_owned(),
-            });
-        }
-        let field = field_decision(
-            parameter,
-            ArtifactStage::Draft,
-            Some(ArtifactImpact::Material),
-        );
-        if parameter.state == State::Unknown {
-            let resolve = geometry_resolution(&field, "material shrinkage")?;
-            return Ok(DraftShrinkage::Open(field, resolve));
-        }
-        let Some(value @ ParamValue::Pair(x, y)) = parameter.value.as_ref() else {
-            return Err(format_refusal(
-                &field,
-                "profile_field_missing",
-                "record an X/Y shrinkage percentage pair",
-            ));
-        };
-        Ok(DraftShrinkage::Resolved(
-            field,
-            value,
-            Shrinkage::new(*x, *y)?,
-        ))
     }
 
     fn add_profile_record(

@@ -388,8 +388,15 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1085.
 
 - ID: `G4-PROFILES.10.profile.geometry.material`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n shrinkage_xy_pct c6215eb8 -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0. The draft refused the material field.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 4 passed, rc=0. 20% changes 400 to 500 units, with exported width and bend checks. Open material badges or blocks.
+  - [x] NO REGRESSION: five DXF shrinkage checks, nine HPGL tests, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1086.
+
+- ID: `G4-PROFILES.10.profile.geometry.allowance`
   Status: `pending`
-  Goal: apply saved material compensation and check the exported width and retained bends.
+  Goal: select the plotted contour from the seam-allowance policy and qualify any omission.
 
 - ID: `G4-PROFILES.10.receiver`
   Status: `pending`
@@ -467,12 +474,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.13.shrinkage`
   Status: `done`
-  Goal: apply the measured pair at export with boundary, width and flattening checks.
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile recorded_shrinkage_compensates_only_the_exported_geometry` returned `profile_draft_transform_unavailable` at the writer in the baseline, rc=101.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 27 passed, rc=0. A signed pair
-    changes the exported coordinates according to the stage. Width and tessellation violations refuse.
-  - [x] NO REGRESSION: preparation 3 passed, Clippy and book rc=0. Session drawing and slit depth stay fixed.
-  Commit: STITCHCAD-G1-1067.
+  Result: 27 named DXF tests cover signed exported coordinates, width and tessellation.
+  Evidence: `git show 8f1a34b9 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.shrinkage-radius`
   Status: `done`
@@ -499,7 +502,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.profile.geometry.material` | `pending` | apply the material transform to HPGL |
+| 1 | `G4-PROFILES.10.profile.geometry.allowance` | `pending` | apply seam-allowance policy to HPGL |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -452,8 +452,12 @@ draft checks the selected cutting width across each piece's grain and the
 minimum knife radius on retained source bends. For example, a 5 mm source bend
 can meet a 5 mm minimum. A 6 mm minimum refuses the same piece. A bounded
 width choice can try another value if its first candidate is too narrow.
-The companion records the actual scalar selections. HPGL allowance, notch and
-material settings remain in G4.
+The companion records the actual scalar selections. A recorded X/Y shrinkage pair
+compensates the exported geometry before these checks. For example, 20% shrinkage
+on both axes turns a 10 mm span into 12.5 mm and a retained 5 mm bend into 6.25 mm.
+The draft labels an assumed pair. An open pair that permits drafting plots the
+uncompensated geometry with a visible notice and retains the observation request.
+HPGL allowance and notch settings remain in G4.
 [HPGL output](interchange-dialects.md)
 
 ## Names used in this chapter

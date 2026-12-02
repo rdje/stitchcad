@@ -10,8 +10,8 @@ mod drawing;
 mod labels;
 
 pub use drawing::{
-    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_paths, HpglBoundarySettings,
-    HpglDraftSettings, HpglPathSettings,
+    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_draft_with_notices, write_hpgl_paths,
+    HpglBoundarySettings, HpglDraftSettings, HpglPathSettings,
 };
 
 /// The registered HPGL/PLT target.
@@ -29,6 +29,27 @@ pub struct HpglArtifact {
     pub text: String,
     /// Canonical settings, quantization and qualifications for the file.
     pub record: String,
+}
+
+/// A qualification to plot beside each piece and retain in the companion.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HpglDraftNotice {
+    /// The profile still needs a material observation. The plot is uncompensated.
+    UncompensatedShrinkage,
+    /// The applied material compensation rests on an assumption.
+    AssumedShrinkage,
+    /// The applied material compensation is a preference.
+    PreferredShrinkage,
+}
+
+impl HpglDraftNotice {
+    fn label(self) -> &'static str {
+        match self {
+            Self::UncompensatedShrinkage => "UNCOMPENSATED MATERIAL",
+            Self::AssumedShrinkage => "ASSUMED SHRINKAGE",
+            Self::PreferredShrinkage => "PREFERRED SHRINKAGE",
+        }
+    }
 }
 
 /// Why an outline or drawing could not be plotted as supplied.

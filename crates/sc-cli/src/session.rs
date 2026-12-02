@@ -1592,12 +1592,12 @@ impl<R: Repository> Session<R> {
                     &request.profile,
                     roll_width,
                     flattening,
-                    |solution| {
+                    |solution, shrinkage| {
                         self.check_profile_candidate(
                             step,
                             &description,
                             &revision,
-                            &|piece, offset| check_offset_knife_radius(solution, piece, offset),
+                            &|piece, offset| shrinkage.check_cut_bends(solution, piece, offset),
                         )
                     },
                 )
@@ -1756,9 +1756,7 @@ impl<R: Repository> Session<R> {
         {
             DraftShrinkage::Undeclared
         } else {
-            binding
-                .bind_shrinkage()
-                .map_err(|error| Failure::profile(step, &error))?
+            DraftShrinkage::bind(profile).map_err(|error| Failure::profile(step, &error))?
         };
         let revision = self.revision_text();
         let mut roots = vec![

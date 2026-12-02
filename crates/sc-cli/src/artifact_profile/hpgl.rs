@@ -1,12 +1,12 @@
-//! Factory pen assignments used by the HPGL draft writer.
+//! Factory Profile settings used by the HPGL draft writer.
 
 use super::{
     field_decision, format_record, format_refusal, require_profile_pin, required_field,
-    scalar_candidate_fields,
+    scalar_candidate_fields, unresolved_record, DraftShrinkage,
 };
 use sc_artifacts::{
-    write_hpgl_draft, Flattening, HpglArtifact, HpglBoundarySettings, HpglDraftSettings,
-    HpglPathSettings, MarkKind, Pattern, HPGL_TARGET,
+    write_hpgl_draft_with_notices, Flattening, HpglArtifact, HpglBoundarySettings, HpglDraftNotice,
+    HpglDraftSettings, HpglPathSettings, MarkKind, Pattern, HPGL_TARGET,
 };
 use sc_constraints::{Limits, Outcome, Solution};
 use sc_core::{
@@ -28,7 +28,7 @@ pub(crate) fn write_profile_hpgl_draft(
     profile: &Profile,
     roll_width_um: i64,
     flattening: Flattening,
-    redraw: impl FnMut(&Solution) -> Result<Pattern, GeometryRejection>,
+    redraw: impl FnMut(&Solution, &DraftShrinkage<'_>) -> Result<Pattern, GeometryRejection>,
 ) -> Result<HpglArtifact, Refusal> {
     require_profile_pin(pin, profile, HPGL_TARGET)?;
     let parameter = required_field(profile, PEN_FIELD, Kind::PenMap)?;
@@ -55,7 +55,98 @@ pub(crate) fn write_profile_hpgl_draft(
         ));
     };
 
-    let (drawing, solution) = check_candidate(profile, redraw)?;
+    let shrinkage = DraftShrinkage::bind(profile)?;
+    let (drawing, flattening, solution) = check_candidate(profile, flattening, &shrinkage, redraw)?;
+    let (settings, used_pens) = plot_settings(
+        profile,
+        &drawing,
+        assignments,
+        roll_width_um,
+        decision.policy.disposition() == ArtifactDisposition::Badge,
+    )?;
+    let mut fields = BTreeMap::from([(PEN_FIELD.to_owned(), format_record(&decision, used_pens))]);
+    let mut notices = Vec::new();
+    let mut unresolved = Vec::new();
+    match shrinkage {
+        DraftShrinkage::Undeclared => {}
+        DraftShrinkage::Open(field, resolve) => {
+            notices.push(HpglDraftNotice::UncompensatedShrinkage);
+            unresolved.push(unresolved_record(
+                &field,
+                resolve,
+                "shrinkage_compensation_omitted",
+                drawing.pieces.iter().map(|piece| (piece, None)).collect(),
+            ));
+        }
+        DraftShrinkage::Resolved(field, value, _) => {
+            if field.policy.disposition() == ArtifactDisposition::Badge {
+                notices.push(HpglDraftNotice::AssumedShrinkage);
+            }
+            if field.policy.preference_badge() {
+                notices.push(HpglDraftNotice::PreferredShrinkage);
+            }
+            fields.insert(
+                field.parameter.name.clone(),
+                format_record(&field, value.to_value()),
+            );
+        }
+    }
+    let refused = |field: &str, message: String| Refusal {
+        code: "hpgl_draft_refused",
+        field: field.to_owned(),
+        message,
+    };
+    let mut artifact = write_hpgl_draft_with_notices(&drawing, flattening, settings, &notices)
+        .map_err(|error| refused("drawing", error.to_string()))?;
+    let Value::Object(mut record) =
+        sc_store::parse(&artifact.record).map_err(|error| refused("record", error.to_string()))?
+    else {
+        return Err(refused(
+            "record",
+            "the HPGL record must be an object".to_owned(),
+        ));
+    };
+    record.insert(
+        "factory_candidate_fields".to_owned(),
+        Value::Object(scalar_candidate_fields(profile, &solution, |name| {
+            fields.contains_key(name)
+        })),
+    );
+    record.insert(
+        "factory_format".to_owned(),
+        Value::Object(BTreeMap::from([
+            (
+                "profile_id".to_owned(),
+                Value::Text(profile.profile_id.clone()),
+            ),
+            (
+                "schema_version".to_owned(),
+                Value::Text(SCHEMA_VERSION.to_owned()),
+            ),
+            (
+                "content_version".to_owned(),
+                Value::Text(profile.content_version.to_string()),
+            ),
+            ("fields".to_owned(), Value::Object(fields)),
+        ])),
+    );
+    if !unresolved.is_empty() {
+        record.insert(
+            "factory_unresolved_fields".to_owned(),
+            Value::List(unresolved),
+        );
+    }
+    artifact.record = Value::Object(record).to_text();
+    Ok(artifact)
+}
+
+fn plot_settings(
+    profile: &Profile,
+    drawing: &Pattern,
+    assignments: &BTreeMap<String, i64>,
+    roll_width_um: i64,
+    assumed_pens: bool,
+) -> Result<(HpglDraftSettings, Value), Refusal> {
     let mut used = BTreeMap::new();
     let mut pen = |role: &str| {
         let value = assignments
@@ -77,11 +168,7 @@ pub(crate) fn write_profile_hpgl_draft(
     let has_drill = marks().any(|mark| mark.kind == MarkKind::Drill);
     let notch = has_notch.then(|| pen("notch")).transpose()?;
     let drill = has_drill.then(|| pen("drill")).transpose()?;
-    for field in [
-        "seam_allowance_policy",
-        "shrinkage_xy_pct",
-        "notch_geometry",
-    ] {
+    for field in ["seam_allowance_policy", "notch_geometry"] {
         if (field != "notch_geometry" || has_notch)
             && profile
                 .parameters
@@ -105,59 +192,17 @@ pub(crate) fn write_profile_hpgl_draft(
             notch,
             drill,
         },
-        assumed_pens: decision.policy.disposition() == ArtifactDisposition::Badge,
+        assumed_pens,
     };
-    let refused = |field: &str, message: String| Refusal {
-        code: "hpgl_draft_refused",
-        field: field.to_owned(),
-        message,
-    };
-    let mut artifact = write_hpgl_draft(&drawing, flattening, settings)
-        .map_err(|error| refused("drawing", error.to_string()))?;
-    let Value::Object(mut record) =
-        sc_store::parse(&artifact.record).map_err(|error| refused("record", error.to_string()))?
-    else {
-        return Err(refused(
-            "record",
-            "the HPGL record must be an object".to_owned(),
-        ));
-    };
-    let pens = format_record(&decision, Value::Object(used));
-    record.insert(
-        "factory_format".to_owned(),
-        Value::Object(BTreeMap::from([
-            (
-                "profile_id".to_owned(),
-                Value::Text(profile.profile_id.clone()),
-            ),
-            (
-                "schema_version".to_owned(),
-                Value::Text(SCHEMA_VERSION.to_owned()),
-            ),
-            (
-                "content_version".to_owned(),
-                Value::Text(profile.content_version.to_string()),
-            ),
-            (
-                "fields".to_owned(),
-                Value::Object(BTreeMap::from([(PEN_FIELD.to_owned(), pens)])),
-            ),
-        ])),
-    );
-    record.insert(
-        "factory_candidate_fields".to_owned(),
-        Value::Object(scalar_candidate_fields(profile, &solution, |name| {
-            name == PEN_FIELD
-        })),
-    );
-    artifact.record = Value::Object(record).to_text();
-    Ok(artifact)
+    Ok((settings, Value::Object(used)))
 }
 
 fn check_candidate(
     profile: &Profile,
-    mut redraw: impl FnMut(&Solution) -> Result<Pattern, GeometryRejection>,
-) -> Result<(Pattern, Solution), Refusal> {
+    flattening: Flattening,
+    shrinkage: &DraftShrinkage<'_>,
+    mut redraw: impl FnMut(&Solution, &DraftShrinkage<'_>) -> Result<Pattern, GeometryRejection>,
+) -> Result<(Pattern, Flattening, Solution), Refusal> {
     let refuse = |code, field: String, message: String| Refusal {
         code,
         field,
@@ -180,11 +225,26 @@ fn check_candidate(
         })
         .collect();
     let mut checked = None;
+    let mut transform_failure = None;
     let outcome = profile
         .check_artifact_candidates(HPGL_TARGET, &roots, Limits::default(), 16, |solution| {
-            let drawing = redraw(solution)?;
+            transform_failure = None;
+            let drawing = redraw(solution, shrinkage)?;
+            let (drawing, flattening) = match *shrinkage {
+                DraftShrinkage::Resolved(_, _, scale) if !scale.is_identity() => {
+                    scale.drawing(&drawing, flattening).map_err(|error| {
+                        let rejection = GeometryRejection {
+                            fields: vec![error.field.clone()],
+                            message: error.message.clone(),
+                        };
+                        transform_failure = Some(error);
+                        rejection
+                    })?
+                }
+                _ => (drawing, flattening),
+            };
             check_cutting_width(solution, &drawing)?;
-            checked = Some((drawing, solution.clone()));
+            checked = Some((drawing, flattening, solution.clone()));
             Ok(())
         })
         .map_err(|error| search_failure(error.to_string()))?;
@@ -211,6 +271,9 @@ fn check_candidate(
         CandidateOutcome::Stopped {
             rejected, reason, ..
         } => {
+            if let Some(error) = transform_failure {
+                return Err(error);
+            }
             let mut messages = vec![format!("plotter candidate search stopped ({reason:?})")];
             messages.extend(rejected.iter().map(|rejection| {
                 if rejection.fields.is_empty() {

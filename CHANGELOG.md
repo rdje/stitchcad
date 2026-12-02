@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1086 — apply saved material compensation to HPGL drafts
+
+Width and knife checks use compensated geometry. An open material value can plot an uncompensated
+draft with a visible notice when its policy permits, and the companion retains its resolution path.
+
 ## STITCHCAD-G1-1085 — check material width and knife bends before plotting
 
 Pinned HPGL drafts check width across the grain and retain the source bend check. The plot's

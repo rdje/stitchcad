@@ -18,8 +18,8 @@ uses the saved design identity, and replay checks it before reopening that proje
 ## Pinned HPGL export
 
 Plotter drafts use pinned pens and protect both output paths (D437, `36ddd3d3`). Scoped
-candidate checks measure across-grain width and retained source bends. The companion
-records the passing scalar selections; roll width separately limits the plotted footprint.
+candidate checks measure across-grain width and retained source bends after material compensation.
+Open material stays uncompensated and visibly qualified when its policy permits drafting.
 
 ## Scoped layers for named DXF
 
