@@ -117,8 +117,9 @@ golden files; **never** — customer data, body scans, factory trade secrets. Pr
 default, and contribution is an explicit share action with a preview of exactly what leaves the machine.
 
 The [public preview](spec/factory-profiles.md#public-share-preview) derives the exact
-candidate and digest from a saved edition. Contributor approval, contribution review
-and publication are still to be implemented.
+candidate and digest from a saved edition. Passing that digest to the preparation
+command stages the previewed bytes for local review. Contributor approval and the
+two-step contribution review precede publication and remain open.
 
 Three governance consequences, because the boundary constrains the review paths in §1:
 

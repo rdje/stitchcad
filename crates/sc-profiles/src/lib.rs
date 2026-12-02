@@ -14,8 +14,8 @@ pub use schema::{
     ClaimScope, ComposedParameter, CompositionConflict, CompositionError, ContentVersion, Effect,
     EvidenceBadge, EvidenceLedger, EvidenceRecord, GeometryRejection, Layer, LayerDeclaration,
     NotchSpec, ObservationResult, ParamValue, Parameter, Profile, ProfileResolution,
-    ProfileSolveError, Refusal, Resolve, RevocationRecord, Stage, State, TargetSystem,
-    EVIDENCE_LEDGER_PATH, SCHEMA_VERSION,
+    ProfileSharePreview, ProfileSolveError, Refusal, Resolve, RevocationRecord, Stage, State,
+    TargetSystem, EVIDENCE_LEDGER_PATH, SCHEMA_VERSION,
 };
 pub use topology::{
     check_curve_continuity, check_cut_intersections, check_cutting_width, check_knife_radius,

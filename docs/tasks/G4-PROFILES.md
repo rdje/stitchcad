@@ -415,17 +415,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile.geometry.notch-shapes`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'unsupported_field(NOTCH_FIELD)' f50a1e3e -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 8 passed, rc=0. Depth 250 units and V mouth 160 units. Collapsed mouth refused.
-  - [x] NO REGRESSION: 8 named DXF notch tests, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1090.
+  Result: 8 native and 8 named DXF cases cover physical notch depth, V width and collapse.
+  Evidence: `git show 0a7538b0 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.qualifications`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n hpgl_pen_preference_unsupported 0a7538b0 -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 9 passed, rc=0. Shows preferred pens, assumed radius and changed width preference.
-  - [x] NO REGRESSION: 8 prior native cases, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1091.
+  Result: 9 native cases cover preferred pens, assumed radius and a changed width preference.
+  Evidence: `git show 8b1af7e8 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.receiver`
   Status: `blocked`
@@ -452,12 +448,16 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1093.
 
 - ID: `G4-PROFILES.11.packet`
-  Status: `pending`
-  Goal: explicitly prepare the previewed public bytes for review, requiring their exact digest.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n prepare_profile_share 8436c187 -- crates/sc-cli/src/session.rs crates/sc-api/src/lib.rs`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_share_`, 2 passed, rc=0. Exact saved bytes, mismatched digest, idempotency, scoped grant and conflict.
+  - [x] NO REGRESSION: native tool parity and versioned staging cases rc=0.
+  Commit: STITCHCAD-G1-1094.
 
 - ID: `G4-PROFILES.11.review`
   Status: `pending`
   Goal: require independent domain and maintainer decisions for the exact public packet.
+  Use trusted authenticated human identity and role. A tool argument or local caller label grants neither.
 
 - ID: `G4-PROFILES.11.redaction`
   Status: `pending`
@@ -531,7 +531,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.11.packet` | `pending` | prepare the exact public bytes for review |
+| 1 | `G4-PROFILES.11.redaction` | `pending` | verify private inputs stay out of public diagnostics |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

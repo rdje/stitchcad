@@ -336,6 +336,82 @@ fn profile_share_preview_uses_only_saved_public_values_and_redacts_refusals() {
 }
 
 #[test]
+fn profile_share_packet_saves_only_the_confirmed_public_bytes() {
+    let directory = project("profile-share-packet");
+    let mut server = Server::start(&directory, &[]);
+    server.call("start_design", &opening()).expect("opens");
+    for (edition, units) in [("1.0.0", "mm"), ("1.1.0", "cm")] {
+        server
+            .call("stage_profile", &factory_profile(edition, units))
+            .expect("stages private edition");
+    }
+    server.call("save_project", "{}").expect("saves editions");
+    let pin =
+        |edition: &str| format!(r#"{{"profile_id":"cutting-room","content_version":"{edition}"}}"#);
+    let preview = server
+        .call("preview_profile_share", &pin("1.0.0"))
+        .expect("previews first edition");
+    let preview = preview.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("preview result");
+    let payload = preview["public_profile"].to_text();
+    let digest = preview["sha256"].as_text().expect("public hash");
+    let confirm = |edition| {
+        format!(
+            r#"{{"profile_id":"cutting-room","content_version":"{edition}","sha256":"{digest}"}}"#
+        )
+    };
+    for unconfirmed in [pin("1.0.0"), confirm("1.1.0")] {
+        let (code, _) = server
+            .call("prepare_profile_share", &unconfirmed)
+            .expect_err("missing or different preview confirmation");
+        assert_eq!(code, "profile_share_digest_mismatch");
+    }
+    server
+        .call("save_project", "{}")
+        .expect("refusals leave no packet staged");
+    assert!(!directory.join("profile-review").exists());
+    let relative = format!("profile-review/{digest}.json");
+    let path = directory.join(&relative);
+    for _ in 0..2 {
+        let prepared = server
+            .call("prepare_profile_share", &confirm("1.0.0"))
+            .expect("prepares exact preview");
+        assert_eq!(
+            prepared.as_object().expect("transcript")["result"].as_text(),
+            Some(relative.as_str())
+        );
+    }
+    assert!(!path.exists());
+    server.call("save_project", "{}").expect("saves packet");
+    server.close();
+    assert_eq!(std::fs::read(&path).expect("packet"), payload.as_bytes());
+    assert_eq!(sc_store::sha256_hex(payload.as_bytes()), digest);
+
+    let mut inspector = Server::start(&directory, &["--authority", "inspect"]);
+    inspector.call("open_project", "{}").expect("may open");
+    let (code, _) = inspector
+        .call("prepare_profile_share", &confirm("1.0.0"))
+        .expect_err("staging needs commit authority");
+    assert_eq!(code, "unauthorized");
+    inspector.close();
+
+    let other = "existing review file";
+    std::fs::write(&path, other).expect("existing colliding file");
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call("open_project", "{}")
+        .expect("opens saved project");
+    let (code, _) = server
+        .call("prepare_profile_share", &confirm("1.0.0"))
+        .expect_err("an existing different file is protected");
+    assert_eq!(code, "profile_share_packet_unavailable");
+    server.call("save_project", "{}").expect("keeps all files");
+    server.close();
+    assert_eq!(std::fs::read_to_string(path).expect("existing file"), other);
+}
+
+#[test]
 fn profile_staging_preserves_versions_across_save_and_reopen() {
     let directory = project("profile-versions");
     let first = directory.join("profiles/cutting-room/1.0.0.json");

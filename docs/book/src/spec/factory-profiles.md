@@ -24,19 +24,6 @@ Choosing **I don’t know yet** leaves that field open, with no default or requi
 invented. The interview records what the operator says and does not create receiving
 evidence. Observations from a receiver belong in the evidence ledger.
 
-## Public share preview
-
-The [share preview](command-line.md#previewing-public-factory-profile-data) derives a
-separate object from an exact saved private edition. It contains registered artifact
-targets and known values for units, DXF version, spline policy, piece blocks and cut/sew
-line mapping. For example, known millimetres appear as `"units":"mm"`. An open DXF
-version and its offered default are omitted.
-
-The preview omits the private name, receiver identity, edition, cutting and material
-values, rules, evidence and free text. Its SHA-256 digest covers the canonical public
-payload. The preview stages no file. The [governance policy](../governance.md#5-what-is-public-and-what-never-is)
-requires explicit share approval and review before publication.
-
 ```rust
 use sc_profiles::{Profile, State};
 use sc_store::parse;
@@ -74,6 +61,20 @@ assert_eq!(units.value, None);
 // It says it is known and cites nothing. That is allowed, and it is listed rather than hidden.
 assert_eq!(profile.known_without_evidence(), ["max_cutting_width_mm"]);
 ```
+
+## Public share preview
+
+The [share preview](command-line.md#previewing-public-factory-profile-data) derives a
+separate object from an exact saved private edition. It contains registered artifact
+targets and known values for units, DXF version, spline policy, piece blocks and cut/sew
+line mapping. For example, known millimetres appear as `"units":"mm"`. An open DXF
+version and its offered default are omitted.
+
+The preview omits the private name, receiver identity, edition, cutting and material
+values, rules, evidence and free text. Its SHA-256 digest covers the canonical public
+payload. A separate command takes that digest and prepares exactly those bytes for local
+review. The [governance policy](../governance.md#5-what-is-public-and-what-never-is)
+requires explicit share approval and review before publication.
 
 ## A mistake names its field
 

@@ -71,6 +71,7 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `export` | Adds the last drawing to the project at `path`, and reports its digest. The next `save` writes it |
 | `stage_profile` | Validates and stages a complete Factory Profile, returns its project path, and leaves the design revision as it was |
 | `preview_profile_share` | Shows the exact public payload for a saved Factory Profile edition and its digest |
+| `prepare_profile_share` | Stages a local review packet for a confirmed public preview digest |
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
 | `reopen` | Rebuilds the Design from the saved project, checking that its identity matches the session |
 | `draft` | Draws the pattern's pieces from the evaluated lengths, below. It changes nothing in the Design, and any later change clears the drawing. With no `pieces`, it draws what the project saved |
@@ -148,9 +149,19 @@ looks like this.
 {"format":"public-factory-profile-1","accepts":["dxf-aama-named"],"parameters":{"cut_sew_swap":false,"units":"mm"}}
 ```
 
-The other result field, `sha256`, covers the canonical bytes of that object. The step
-only displays a candidate. It stages no file and sends nothing. See the [list of public
-fields](factory-profiles.md#public-share-preview) and the [review policy](../governance.md#5-what-is-public-and-what-never-is).
+The other result field, `sha256`, covers the canonical bytes of that object. To
+prepare it for local review, copy the exact digest into the next request.
+
+```json
+{"do":"prepare_profile_share","profile_id":"cutting-room","content_version":"1.0.0","sha256":"<digest shown in the preview>"}
+```
+
+The command recomputes the public candidate from the saved edition and refuses a different
+digest. It returns the project-relative path `profile-review/<digest>.json`. A following
+`save` writes exactly the previewed bytes there. An identical packet can be prepared again,
+and an existing file with different bytes at that path is protected. The packet awaits
+contribution review. See the [public fields](factory-profiles.md#public-share-preview) and
+the [review policy](../governance.md#5-what-is-public-and-what-never-is).
 
 ## A stale edit is refused
 
@@ -527,6 +538,7 @@ plot as 250 and 160 plotter units. The writer refuses a V whose mouth collapses 
 | `factory_candidate_fields` | The resolved scalar values and field policies used for the written candidate |
 | `factory_profile` | Exact profile pin and source file for the draft |
 | `preview_profile_share` | The replay step that shows the public subset of an exact saved edition |
+| `prepare_profile_share` | The replay step that stages the exact preview for local review |
 | `public_profile` | The canonical payload shown in a share preview |
 | `sha256` | SHA-256 digest of the canonical public payload |
 | `content_version` | The exact edition of a saved Factory Profile |

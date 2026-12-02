@@ -30,7 +30,7 @@ use sc_core::{
 use sc_measure::DesignSources;
 use sc_profiles::{
     check_cutting_width, check_offset_knife_radius, check_succession, preview_profile_share,
-    CandidateOutcome, EvidenceLedger, GeometryRejection, Profile, Refusal,
+    CandidateOutcome, EvidenceLedger, GeometryRejection, Profile, ProfileSharePreview, Refusal,
 };
 use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
@@ -2015,11 +2015,12 @@ impl<R: Repository> Session<R> {
         Ok(result)
     }
 
-    fn preview_profile_share(
+    fn read_profile_share(
         &mut self,
         step: usize,
         item: &BTreeMap<String, Value>,
-    ) -> Result<Value, Failure> {
+        allowed_extra: &[&str],
+    ) -> Result<ProfileSharePreview, Failure> {
         let invalid = || {
             Failure::at(
                 step,
@@ -2027,10 +2028,10 @@ impl<R: Repository> Session<R> {
                 "give a saved profile identity and exact content version",
             )
         };
-        if item
-            .keys()
-            .any(|name| !matches!(name.as_str(), "do" | "profile_id" | "content_version"))
-        {
+        if item.keys().any(|name| {
+            !matches!(name.as_str(), "do" | "profile_id" | "content_version")
+                && !allowed_extra.contains(&name.as_str())
+        }) {
             return Err(invalid());
         }
         let text = |name| item.get(name).and_then(Value::as_text).ok_or_else(invalid);
@@ -2040,6 +2041,45 @@ impl<R: Repository> Session<R> {
             text("content_version")?,
         )
         .map_err(|error| Failure::profile(step, &error))
+    }
+
+    fn prepare_profile_share(
+        &mut self,
+        step: usize,
+        item: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        let unconfirmed = || {
+            Failure::at(
+                step,
+                "profile_share_digest_mismatch",
+                "confirm the SHA-256 shown in the public preview for this edition",
+            )
+        };
+        let expected = item
+            .get("sha256")
+            .and_then(Value::as_text)
+            .ok_or_else(unconfirmed)?;
+        let preview = self.read_profile_share(step, item, &["sha256"])?;
+        if preview.digest() != expected {
+            return Err(unconfirmed());
+        }
+        let unavailable = || {
+            Failure::at(
+                step,
+                "profile_share_packet_unavailable",
+                "the review packet could not be staged",
+            )
+        };
+        let path = FilePath::new(&format!("profile-review/{}.json", preview.digest()))
+            .map_err(|_| unavailable())?;
+        let result = Value::Text(path.to_string());
+        let bytes = preview.canonical_payload().into_bytes();
+        match self.base.file(&path) {
+            Some(existing) if existing == bytes => {}
+            Some(_) => return Err(unavailable()),
+            None => self.base.set_file(path, bytes).map_err(|_| unavailable())?,
+        }
+        Ok(result)
     }
 
     fn save(&mut self, step: usize) -> Result<Value, Failure> {
@@ -2400,7 +2440,7 @@ fn solve(
 }
 
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 25] = [
+pub const STEPS: [&str; 26] = [
     "evaluate",
     "preview",
     "closures",
@@ -2424,6 +2464,7 @@ pub const STEPS: [&str; 25] = [
     "export",
     "stage_profile",
     "preview_profile_share",
+    "prepare_profile_share",
     "save",
     "reopen",
 ];
@@ -2502,7 +2543,7 @@ fn required(step: &str) -> Option<CommandAuthority> {
         | "references"
         | "preview_profile_share" => Some(CommandAuthority::Inspect),
         "preview" => Some(CommandAuthority::Propose),
-        "save" | "stage_profile" => Some(CommandAuthority::Commit),
+        "save" | "stage_profile" | "prepare_profile_share" => Some(CommandAuthority::Commit),
         "draft" | "export_pattern" | "render" | "export" | "regenerate" | "grade"
         | "check_extremes" => Some(CommandAuthority::Generate),
         _ => None,
@@ -2699,7 +2740,8 @@ impl<R: Repository> Running<R> {
             "export_pattern" => state.export_pattern(step, item)?,
             "export" => state.export(step, item)?,
             "stage_profile" => state.stage_profile(step, item)?,
-            "preview_profile_share" => state.preview_profile_share(step, item)?,
+            "preview_profile_share" => state.read_profile_share(step, item, &[])?.into_value(),
+            "prepare_profile_share" => state.prepare_profile_share(step, item)?,
             "save" => state.save(step)?,
             "reopen" => state.reopen(step)?,
             other => {

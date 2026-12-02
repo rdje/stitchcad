@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Factory Profile interview and public preview
+## Factory Profile public preview and local review packet
 
-The interview stages typed requirements and preserves open observations (`31273cc4`).
-The preview reads an exact saved edition and its ledger, projects only registered targets and
-known interchange values, and hashes the canonical payload. Failures use fixed diagnostics.
+The preview validates a saved edition and its ledger, projects known public interchange values
+and hashes the canonical payload. Preparation verifies that digest and stages exactly those bytes.
+An identical packet can be prepared twice. A different file at that path is protected.
 
 ## Versioned profile staging
 

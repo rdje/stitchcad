@@ -14,6 +14,36 @@ const PUBLIC_PARAMETERS: [&str; 5] = [
     "units",
 ];
 
+/// One sanitized share preview and the digest of its canonical payload.
+#[derive(Debug)]
+pub struct ProfileSharePreview {
+    payload: Value,
+    digest: String,
+}
+
+impl ProfileSharePreview {
+    /// SHA-256 of exactly the bytes returned by `canonical_payload`.
+    #[must_use]
+    pub fn digest(&self) -> &str {
+        &self.digest
+    }
+
+    /// The public payload in its canonical form, ready to write as a review candidate.
+    #[must_use]
+    pub fn canonical_payload(&self) -> String {
+        self.payload.to_text()
+    }
+
+    /// The preview result, with the public object and its digest as separate fields.
+    #[must_use]
+    pub fn into_value(self) -> Value {
+        Value::Object(BTreeMap::from([
+            ("public_profile".to_owned(), self.payload),
+            ("sha256".to_owned(), Value::Text(self.digest)),
+        ]))
+    }
+}
+
 /// Previews the exact canonical public payload for one saved, private profile edition.
 ///
 /// The payload has registered targets and known interchange settings from a fixed selection.
@@ -27,7 +57,7 @@ pub fn preview_profile_share<R: Repository>(
     store: &mut ProjectStore<R>,
     profile_id: &str,
     edition: &str,
-) -> Result<Value, Refusal> {
+) -> Result<ProfileSharePreview, Refusal> {
     let refuse = |code, message: &str| Refusal {
         code,
         field: "factory_profile".to_owned(),
@@ -79,10 +109,7 @@ pub fn preview_profile_share<R: Repository>(
     }
     let payload = public_profile(&profile);
     let digest = sha256_hex(payload.to_text().as_bytes());
-    Ok(Value::Object(BTreeMap::from([
-        ("public_profile".to_owned(), payload),
-        ("sha256".to_owned(), Value::Text(digest)),
-    ])))
+    Ok(ProfileSharePreview { payload, digest })
 }
 
 fn public_profile(profile: &Profile) -> Value {

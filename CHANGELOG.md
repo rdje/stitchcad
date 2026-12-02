@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1094 — prepare an exact Factory Profile review packet
+
+The preparation command stages the digest-confirmed public payload at a local review path.
+Saving writes the canonical payload. Requests for another digest or a conflicting file refuse.
+
 ## STITCHCAD-G1-1093 — preview sanitized public Factory Profile data
 
 Replay and native MCP preview an exact saved profile edition's registered targets and known
