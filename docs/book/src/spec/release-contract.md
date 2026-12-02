@@ -269,8 +269,10 @@ layer mapping. For example, an unobserved dialect asks for a human answer, and a
 mapping waits for the solver. A recorded assumption requires a badge, and an authored preference
 retains its provenance. The [named R12 draft writer](dxf-output.md) enforces these three format
 decisions and carries their qualifiers in the artifact and record. The session checks the scoped
-scalar candidate before writing. Profile-driven notch and allowance handling and production release
-policy remain open in G4.
+scalar candidate before writing. Open notch geometry with affected marks produces a sidecar and
+omits the strokes. A profile's stronger `blocks_all` effect refuses the same request. The named
+writer ignores the notch field when the drawing has none. Resolved transformations and production
+release policy remain open in G4.
 
 | API token | Meaning |
 | --- | --- |
@@ -278,6 +280,7 @@ policy remain open in G4.
 | `evaluate_artifact_dependencies` | Evaluates the requested roots and their transitive dependencies |
 | `DxfProfileInputs::bind` | Checks the selected profile pin and finds typed DXF format declarations |
 | `DxfProfileInputs::format_decisions` | Reports the disposition and any resolution path for each DXF format input |
+| `blocks_all` | A profile effect requiring a value in any artifact that uses the field |
 
 ## 9. Diagnostics
 

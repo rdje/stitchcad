@@ -39,6 +39,8 @@ pub struct DxfDraftNotices {
     pub assumptions: bool,
     /// At least one dependency captures an authored preference.
     pub preferences: bool,
+    /// Omit notch strokes whose geometry is open and recorded in the draft's companion.
+    pub omit_unresolved_notches: bool,
 }
 
 /// Why a file was not written. Nothing is written in that case.
@@ -249,7 +251,11 @@ fn write_block(
     marks.sort();
     for mark in &marks {
         match mark.kind {
-            MarkKind::VNotch | MarkKind::SlitNotch => line(out, "NOTCH", mark.at, mark.toward),
+            MarkKind::VNotch | MarkKind::SlitNotch => {
+                if !notices.is_some_and(|draft| draft.omit_unresolved_notches) {
+                    line(out, "NOTCH", mark.at, mark.toward);
+                }
+            }
             MarkKind::Drill => drill(out, mark.at),
         }
     }
@@ -273,6 +279,9 @@ fn write_block(
         }
         if notices.preferences {
             metadata.push("Factory profile includes preferences".to_owned());
+        }
+        if notices.omit_unresolved_notches {
+            metadata.push("Unresolved notches omitted - see draft record".to_owned());
         }
     }
     for (index, value) in metadata.iter().enumerate() {

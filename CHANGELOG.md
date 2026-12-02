@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1061 — apply unresolved notch policy in named DXF drafts
+
+When unresolved profile geometry affects a drawing, the draft omits the notch strokes and records
+the affected pieces. An explicit block prevents both files. Drill output remains available.
+
 ## STITCHCAD-G1-1060 — export a named Factory Profile draft from a session
 
 The session loads the pinned profile, checks scoped candidates and stages the DXF with its record.

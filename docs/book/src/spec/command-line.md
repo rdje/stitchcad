@@ -328,10 +328,11 @@ millimetres for the named writer after trying a centimetre choice that the write
 An open unit instead returns its field and asks for an observation. Plotter pens are outside
 the DXF input scope.
 
-The draft is unapproved and carries the checked fields in its companion record. The current mode
-uses the session's authored notch and allowance geometry. Profile-driven transformations have their
-own G4 work. The next `save` persists both export files together. A failed path or profile check
-stages neither file.
+The draft is unapproved and carries the checked fields in its companion record. When the drawing
+uses notches and the profile leaves their geometry open, the draft omits the notch strokes and names
+the affected pieces in the record. A profile effect of `blocks_all` refuses this draft instead.
+The next `save` persists both export files together. A failed path or profile check stages neither
+file. Profile-driven geometry for resolved notches and allowances remains in progress.
 
 ## Names used in this chapter
 
@@ -360,6 +361,7 @@ stages neither file.
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `factory_profile` | Exact profile pin and source file for the draft |
+| `blocks_all` | A Factory Profile effect requiring resolution before any artifact that uses the field |
 | `style` | The drafted style's name |
 | `size` | The drafted size's name |
 | `pieces` | A `draft` step's pieces |

@@ -201,37 +201,31 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.5.radius.provenance`
   Status: `done`
-  Goal: preserve circular bend radii after offsetting (D424 in PLANNING-evidence.md).
-  Acceptance: an undersampled tight curve and a matching line-only outline get distinct verdicts.
+  Goal: retain circular bend radii after offsetting (D424 in PLANNING-evidence.md).
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'const CORNER_TURN' -e 'pub fn swallowed_edges' 90099217 -- crates/sc-artifacts/src/pattern.rs crates/sc-geometry/src/offset.rs`
-    finds the angular cutoff and the offset evidence without a radius, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 27 passed, rc=0.
-    Identical cut vertices reject at 5 mm for the arc and pass for the line-only source.
-  - [x] NO REGRESSION: `cargo test -p sc-geometry --test offset` filtered to the circle and
-    tight-scoop cases, both pass, rc=0. Clippy, book and vocabulary check pass, rc=0.
+    finds the sampled cutoff and missing offset radius, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 27 passed, rc=0. At identical cut
+    vertices and 5 mm limit, the arc rejects and a line-only source passes.
+  - [x] NO REGRESSION: circle and tight-scoop `cargo test -p sc-geometry --test offset` filters,
+    Clippy and book rc=0.
   Commit: STITCHCAD-G1-1048.
 
 - ID: `G4-PROFILES.5.radius.cubic`
   Status: `done`
-  Goal: check retained cubic bends from source derivatives. Prove a coarse cut misses a
-  tight bend that the profile rejects.
+  Goal: check source cubic bends before coarse flattening (D424).
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'check_knife_radius(solution' -e 'minimum_circular_radius' b7ecc9f9 -- crates/sc-cli/src/draft.rs crates/sc-geometry/src/offset.rs` returns the sampled and arc paths, rc=0.
-    A shallow corner and a sampled curve can share vertices (D424).
   - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 28 passed, rc=0.
-    A coarse parabola retains its 3 mm interior bend and a 2 mm allowance grows it to 5 mm.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_draft`, 3 passed, rc=0.
-    Shallow line-only corners pass. Focused Clippy, book and vocabulary check pass, rc=0.
+    A 3 mm interior radius grows to 5 mm with allowance. Line-only corners pass.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_draft`, 3 passed, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1050.
 
 - ID: `G4-PROFILES.5.pipeline`
   Status: `done`
-  Goal: evaluate and check the session's actual drawing for each Factory Profile candidate.
-  Acceptance: a later choice can pass, and the result carries only the drawing that passed.
-  Profile-driven export is owned by .7 and .13.
+  Goal: rerun the session drawing per candidate. Export follows in .7 and .13.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn draft' -e 'pub fn check_candidates' a79638d2 -- crates/sc-cli/src/draft.rs crates/sc-profiles/src/schema/candidates.rs`
     finds the then-separate draft and solver entry points, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_draft`, 2 passed, rc=0.
-    The real skirt rejects 1 mm, accepts 1520 mm, preserves the session and requires Generate.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_draft`, 2 passed, rc=0. The skirt rejects 1 mm,
+    accepts 1520 mm and preserves the session. Generate required.
   - [x] NO REGRESSION: `cargo test -p sc-cli --test extremes what_holds_at_the_extremes_and_what_does_not_is_what_the_book_says`, 1 passed, rc=0.
     Book, vocabulary and focused Clippy checks pass, rc=0.
   Commit: STITCHCAD-G1-1049.
@@ -340,8 +334,17 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1060.
 
 - ID: `G4-PROFILES.7.notch-policy`
-  Status: `pending`
+  Status: `done`
   Goal: apply the draft sidecar or explicit block to unresolved notch geometry in a named DXF.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'MarkKind::VNotch | MarkKind::SlitNotch' -e 'factory_candidate_fields' 7cf06236 -- crates/sc-artifacts/src/dxf.rs crates/sc-cli/src/artifact_profile.rs` finds unconditional strokes and scalar-only records, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 12 passed, rc=0. Omitted strokes,
+    exact sidecar counts, drills retained, and explicit blocks apply only to affected drawings.
+  - [x] NO REGRESSION: 8 named writer tests, Clippy, book and vocabulary check pass, rc=0.
+  Commit: STITCHCAD-G1-1061.
+
+- ID: `G4-PROFILES.7.allowance-policy`
+  Status: `pending`
+  Goal: apply the draft policy to open allowance ownership and retain the available semantic line.
 
 - ID: `G4-PROFILES.8`
   Status: `pending`
@@ -419,7 +422,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.notch-policy` | `pending` | apply the notch policy before serializing a named DXF draft |
+| 1 | `G4-PROFILES.7.allowance-policy` | `pending` | handle open allowance ownership in a named draft |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

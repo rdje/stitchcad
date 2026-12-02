@@ -1,12 +1,14 @@
 //! Factory Profile declarations consumed by artifact writers.
-use sc_artifacts::{DxfArtifact, DxfDraftNotices, Flattening, LineSemantics, Pattern};
+use sc_artifacts::{DxfArtifact, DxfDraftNotices, Flattening, LineSemantics, MarkKind, Pattern};
 use sc_constraints::{Origin, Solution, Value as Operand};
 use sc_core::command::{
     ArtifactDisposition, ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage,
     DxfGrading, DxfTarget, ExportDxf,
 };
 use sc_core::ontology::SelectedProfilePin;
-use sc_profiles::{Kind, ParamValue, Parameter, Profile, Refusal, Resolve, State, SCHEMA_VERSION};
+use sc_profiles::{
+    Effect, Kind, ParamValue, Parameter, Profile, Refusal, Resolve, State, SCHEMA_VERSION,
+};
 use sc_store::Value;
 use std::collections::BTreeMap;
 
@@ -145,17 +147,17 @@ impl<'a> DxfProfileInputs<'a> {
     #[must_use]
     pub fn format_decisions(&self, stage: ArtifactStage) -> [DxfFieldDecision<'a>; 3] {
         [
-            format_decision(self.units, stage, Some(ArtifactImpact::Units)),
-            format_decision(self.version, stage, None),
-            format_decision(self.cut_sew_swap, stage, None),
+            field_decision(self.units, stage, Some(ArtifactImpact::Units)),
+            field_decision(self.version, stage, None),
+            field_decision(self.cut_sew_swap, stage, None),
         ]
     }
 
     /// Writes a single-size, named R12 draft using these profile format settings.
     ///
     /// The caller supplies the drawing and its flattening result. This checks serialization
-    /// settings and records their uncertainty. Profile geometry and command-source validation
-    /// belong to the caller's preparation step.
+    /// settings and records their uncertainty. Open profile notch geometry is omitted with a
+    /// sidecar or refused. Resolved geometry and command sources come from the caller.
     ///
     /// # Errors
     /// Refuses an unsupported target, carriage, unit or version, an unresolved format field,
@@ -203,6 +205,7 @@ impl<'a> DxfProfileInputs<'a> {
             (version, dialect),
             (swap, Value::Bool(swap_value)),
         ];
+        let open_notches = self.open_notch_record(drawing)?;
         let notices = DxfDraftNotices {
             assumptions: fields
                 .iter()
@@ -224,9 +227,21 @@ impl<'a> DxfProfileInputs<'a> {
                         )
                     })
                 }),
+            omit_unresolved_notches: open_notches.is_some(),
         };
         let mut artifact = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices)
             .map_err(|error| draft_refusal("drawing", error.to_string()))?;
+        self.add_profile_record(&mut artifact, fields, solution, open_notches)?;
+        Ok(artifact)
+    }
+
+    fn add_profile_record(
+        &self,
+        artifact: &mut DxfArtifact,
+        fields: [(DxfFieldDecision<'_>, Value); 3],
+        solution: Option<&Solution>,
+        open_notches: Option<Value>,
+    ) -> Result<(), Refusal> {
         let policy_map: BTreeMap<String, Value> = fields
             .into_iter()
             .map(|(field, value)| (field.parameter.name.clone(), format_record(&field, value)))
@@ -242,7 +257,7 @@ impl<'a> DxfProfileInputs<'a> {
                         .parameters
                         .iter()
                         .find(|parameter| parameter.name == selection.name)?;
-                    let mut decision = format_decision(parameter, ArtifactStage::Draft, None);
+                    let mut decision = field_decision(parameter, ArtifactStage::Draft, None);
                     if selection.origin == Origin::Selected {
                         decision.policy = ArtifactPolicy::evaluate(
                             ArtifactStage::Draft,
@@ -283,8 +298,103 @@ impl<'a> DxfProfileInputs<'a> {
         if let Some(fields) = candidate_fields {
             record.insert("factory_candidate_fields".to_owned(), Value::Object(fields));
         }
+        if let Some(notches) = open_notches {
+            record.insert(
+                "factory_unresolved_fields".to_owned(),
+                Value::List(vec![notches]),
+            );
+        }
         artifact.record = Value::Object(record).to_text();
-        Ok(artifact)
+        Ok(())
+    }
+
+    fn open_notch_record(&self, drawing: &Pattern) -> Result<Option<Value>, Refusal> {
+        if !self
+            .profile
+            .parameters
+            .iter()
+            .any(|field| field.name == "notch_geometry")
+        {
+            return Ok(None);
+        }
+        let mut affected: Vec<_> = drawing
+            .pieces
+            .iter()
+            .filter_map(|piece| {
+                let count = piece
+                    .marks
+                    .iter()
+                    .filter(|mark| matches!(mark.kind, MarkKind::VNotch | MarkKind::SlitNotch))
+                    .count();
+                (count > 0).then_some((piece.name.as_str(), piece.size.as_str(), count))
+            })
+            .collect();
+        if affected.is_empty() {
+            return Ok(None);
+        }
+        let parameter = required_field(self.profile, "notch_geometry", Kind::NotchSpec)?;
+        let decision = field_decision(parameter, ArtifactStage::Draft, Some(ArtifactImpact::Notch));
+        if parameter.state == State::Choice {
+            return Err(format_refusal(
+                &decision,
+                "profile_choice_unresolved",
+                "select concrete notch geometry before writing it",
+            ));
+        }
+        if parameter.state != State::Unknown {
+            return Ok(None);
+        }
+        let resolve = parameter.resolve.ok_or_else(|| {
+            format_refusal(
+                &decision,
+                "profile_state_conflict",
+                "record how to resolve the notch geometry",
+            )
+        })?;
+        if decision.policy.disposition() == ArtifactDisposition::Block {
+            return Err(format_refusal(
+                &decision,
+                "release_unknown_blocking",
+                "ask a person to record the notch geometry",
+            ));
+        }
+        affected.sort_unstable();
+        let pieces = affected
+            .into_iter()
+            .map(|(name, size, count)| {
+                Value::Object(BTreeMap::from([
+                    ("piece".to_owned(), Value::Text(name.to_owned())),
+                    ("size".to_owned(), Value::Text(size.to_owned())),
+                    (
+                        "marks_omitted".to_owned(),
+                        Value::Int(i64::try_from(count).unwrap_or(i64::MAX)),
+                    ),
+                ]))
+            })
+            .collect();
+        Ok(Some(Value::Object(BTreeMap::from([
+            (
+                "field".to_owned(),
+                Value::Text("parameters[notch_geometry]".to_owned()),
+            ),
+            (
+                "state".to_owned(),
+                Value::Text(parameter.state.token().to_owned()),
+            ),
+            (
+                "resolve".to_owned(),
+                Value::Text(resolve.token().to_owned()),
+            ),
+            (
+                "disposition".to_owned(),
+                Value::Text(decision.policy.disposition().token().to_owned()),
+            ),
+            (
+                "effect".to_owned(),
+                Value::Text("notch_strokes_omitted".to_owned()),
+            ),
+            ("affected_pieces".to_owned(), Value::List(pieces)),
+        ]))))
     }
 }
 
@@ -424,7 +534,7 @@ fn format_record(field: &DxfFieldDecision<'_>, value: Value) -> Value {
     Value::Object(entry)
 }
 
-fn format_decision(
+fn field_decision(
     parameter: &Parameter,
     stage: ArtifactStage,
     impact: Option<ArtifactImpact>,
@@ -434,12 +544,21 @@ fn format_decision(
         State::Known => (evaluate(ArtifactInputState::Known), None),
         State::Assumed => (evaluate(ArtifactInputState::Assumed), None),
         State::Preference => (evaluate(ArtifactInputState::Preference), None),
-        State::Unknown => (
-            impact.map_or_else(ArtifactPolicy::requires_resolution, |impact| {
-                evaluate(ArtifactInputState::Unknown(impact))
-            }),
-            parameter.resolve.map(DxfFieldResolution::Observe),
-        ),
+        State::Unknown => {
+            let explicit_block = match parameter.artifact_effect {
+                Some(Effect::BlocksAll) => true,
+                Some(Effect::BlocksRelease) => stage == ArtifactStage::Production,
+                None => false,
+            };
+            let policy = if explicit_block {
+                ArtifactPolicy::requires_resolution()
+            } else {
+                impact.map_or_else(ArtifactPolicy::requires_resolution, |impact| {
+                    evaluate(ArtifactInputState::Unknown(impact))
+                })
+            };
+            (policy, parameter.resolve.map(DxfFieldResolution::Observe))
+        }
         State::Choice => (
             ArtifactPolicy::requires_resolution(),
             Some(DxfFieldResolution::SolveChoice),

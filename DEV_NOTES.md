@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Unresolved notch geometry in named DXF drafts
+
+Only drawings with notch strokes reach the profile notch field. The draft matrix omits those
+strokes and records the pieces and counts. An explicit block stops the draft. The writer keeps
+the drill marks and the cut vertices, including the notch anchors.
+
 ## Named Factory Profile drafts in sessions
 
 The session loads exact profile labels and ledger citations, retries scoped geometry and format

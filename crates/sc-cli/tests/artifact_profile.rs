@@ -1,7 +1,7 @@
 //! DXF requests bind only the declarations that select their output format.
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
 
-use sc_artifacts::{Flattening, Pattern};
+use sc_artifacts::{Flattening, Mark, MarkKind, Pattern};
 use sc_cli::{DxfFieldResolution, DxfProfileInputs, Running};
 use sc_core::command::{ArtifactDisposition, ArtifactStage, DxfTarget, ExportDxf};
 use sc_core::ontology::{EntityId, SelectedProfilePin, SelectedProfilePinDefinition};
@@ -314,6 +314,21 @@ fn with_saved_profile(profile: &Profile) -> MemoryRepository {
     store.into_repository()
 }
 
+fn with_parameter(profile: &Profile, parameter: Value) -> Profile {
+    let mut file = profile
+        .to_value()
+        .as_object()
+        .expect("profile object")
+        .clone();
+    let mut parameters = file["parameters"]
+        .as_list()
+        .expect("profile parameters")
+        .to_vec();
+    parameters.push(parameter);
+    file.insert("parameters".to_owned(), Value::List(parameters));
+    Profile::from_value(&Value::Object(file)).expect("updated profile")
+}
+
 fn draft_export_step() -> Value {
     parse(
         r#"{
@@ -335,21 +350,11 @@ fn session_saves_the_scoped_geometry_and_selected_format_candidate() {
     units.domain.reverse();
     units.default = None;
     units.resolve = None;
-    let mut file = profile
-        .to_value()
-        .as_object()
-        .expect("profile object")
-        .clone();
-    let mut parameters = file["parameters"]
-        .as_list()
-        .expect("profile parameters")
-        .to_vec();
-    parameters.push(
+    let profile = with_parameter(
+        &profile,
         parse(r#"{"name":"max_cutting_width_mm","type":"f32","state":"choice","domain":[1,1520]}"#)
             .expect("width choice"),
     );
-    file.insert("parameters".to_owned(), Value::List(parameters));
-    let profile = Profile::from_value(&Value::Object(file)).expect("format and width choices");
     let mut repository = with_saved_profile(&profile);
     let digest;
     {
@@ -440,4 +445,117 @@ fn an_invalid_record_path_never_stages_the_dxf_alone() {
             .contains("longer than 1024 bytes")
     );
     assert!(!running.has_file(&path));
+}
+
+fn open_notch_profile(effect: &str) -> Profile {
+    let mut profile = named_profile();
+    let units = &mut profile.parameters[0];
+    units.state = State::Known;
+    units.value = Some(ParamValue::Symbol("mm".into()));
+    units.default = None;
+    units.resolve = None;
+    with_parameter(
+        &profile,
+        parse(&format!(
+            r#"{{
+        "name":"notch_geometry", "type":"notch_spec", "state":"unknown",
+        "default":{{"code":"V", "depth_mm":5, "sample_mm":3}},
+        "resolve":"ask_human", "artifact_effect":"{effect}"
+    }}"#
+        ))
+        .expect("open notch declaration"),
+    )
+}
+
+#[test]
+fn an_open_notch_omits_only_its_strokes_and_records_the_affected_pieces() {
+    let profile = open_notch_profile("blocks_release");
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    running
+        .step(&draft_export_step())
+        .expect("session draft with sidecar");
+    assert!(running.has_file("exports/factory.dxf"));
+    assert!(running.has_file("exports/factory.dxf.record.json"));
+
+    let request = request(DxfTarget::AamaNamedR12, "factory-a", "2.0", "1.3.0");
+    let binding = DxfProfileInputs::bind(&request, &profile).expect("profile fields");
+    let mut drawing = skirt_drawing();
+    let notch_count = drawing
+        .pieces
+        .iter()
+        .flat_map(|piece| &piece.marks)
+        .filter(|mark| matches!(mark.kind, MarkKind::VNotch | MarkKind::SlitNotch))
+        .count();
+    assert!(notch_count > 0);
+    let piece = drawing.pieces.first_mut().expect("a drafted piece");
+    piece.marks.push(Mark {
+        kind: MarkKind::Drill,
+        at: piece.grain.from,
+        toward: piece.grain.to,
+    });
+    let artifact = binding
+        .write_named_draft(&drawing, FLATTENING)
+        .expect("draft with sidecar");
+    assert!(!artifact.text.contains("\n  0\nLINE\n  8\nNOTCH\n"));
+    assert!(artifact.text.contains("\n  0\nPOLYLINE\n  8\nDRILL\n"));
+    assert!(artifact
+        .text
+        .contains("Unresolved notches omitted - see draft record"));
+
+    let record = parse(&artifact.record).expect("draft record");
+    let fields = record.as_object().expect("record object")["factory_unresolved_fields"]
+        .as_list()
+        .expect("unresolved field list");
+    assert_eq!(fields.len(), 1);
+    let notch = fields[0].as_object().expect("notch sidecar");
+    assert_eq!(notch["field"].as_text(), Some("parameters[notch_geometry]"));
+    assert_eq!(notch["state"].as_text(), Some("unknown"));
+    assert_eq!(notch["resolve"].as_text(), Some("ask_human"));
+    assert_eq!(notch["disposition"].as_text(), Some("sidecar"));
+    assert_eq!(notch["effect"].as_text(), Some("notch_strokes_omitted"));
+    assert!(!notch.contains_key("default"));
+    let total: i64 = notch["affected_pieces"]
+        .as_list()
+        .expect("affected pieces")
+        .iter()
+        .map(|piece| {
+            piece.as_object().expect("piece")["marks_omitted"]
+                .as_int()
+                .expect("count")
+        })
+        .sum();
+    assert_eq!(total, i64::try_from(notch_count).expect("fixture count"));
+}
+
+#[test]
+fn a_profile_can_block_open_notches_only_when_this_drawing_uses_them() {
+    let profile = open_notch_profile("blocks_all");
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    let refusal = running
+        .step(&draft_export_step())
+        .expect_err("used open notch blocks")
+        .to_value();
+    let fields = refusal.as_object().expect("diagnostic");
+    assert_eq!(fields["failed"].as_text(), Some("release_unknown_blocking"));
+    assert!(fields["message"]
+        .as_text()
+        .expect("reason")
+        .contains("parameters[notch_geometry].value"));
+    assert!(!running.has_file("exports/factory.dxf"));
+    assert!(!running.has_file("exports/factory.dxf.record.json"));
+
+    let mut drawing = running
+        .pattern()
+        .expect("original drawing retained")
+        .clone();
+    for piece in &mut drawing.pieces {
+        piece.marks.retain(|mark| mark.kind == MarkKind::Drill);
+    }
+    let request = request(DxfTarget::AamaNamedR12, "factory-a", "2.0", "1.3.0");
+    let artifact = DxfProfileInputs::bind(&request, &profile)
+        .expect("profile fields")
+        .write_named_draft(&drawing, FLATTENING)
+        .expect("no notch depends on this field");
+    assert!(!artifact.record.contains("factory_unresolved_fields"));
+    assert!(!artifact.text.contains("Unresolved notches omitted"));
 }
