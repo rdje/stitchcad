@@ -354,7 +354,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.drawing.marks`
   Status: `done`
-  Goal: add semantic paths, marks and labels to the placed pieces.
+  Goal: plot piece marks and labels.
 
 - ID: `G4-PROFILES.10.drawing.paths`
   Status: `done`
@@ -398,7 +398,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance`
   Status: `done`
-  Goal: select the plotted contour from the seam-allowance policy and qualify any omission.
+  Goal: plot the contour selected by allowance policy.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance-open`
   Status: `done`
@@ -422,8 +422,15 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1089.
 
 - ID: `G4-PROFILES.10.profile.geometry.notch-shapes`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'unsupported_field(NOTCH_FIELD)' f50a1e3e -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 8 passed, rc=0. Depth 250 units and V mouth 160 units. Collapsed mouth refused.
+  - [x] NO REGRESSION: 8 named DXF notch tests, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1090.
+
+- ID: `G4-PROFILES.10.profile.geometry.qualifications`
   Status: `pending`
-  Goal: plot the saved slit depth or V depth and width as geometry.
+  Goal: apply pen preferences and show assumptions and preferences in used scalar settings.
 
 - ID: `G4-PROFILES.10.receiver`
   Status: `pending`
@@ -489,12 +496,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.13.shrinkage-radius`
   Status: `done`
-  Goal: check retained cut bends under material compensation.
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile shrinkage_checks_retained_bends_at_the_exported_scale`, baseline rc=101. The draft rejected the original 5 mm radius before scaling.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 28 passed, rc=0. Equal factors grow
-    or contract a retained bend. Unequal factors pass above the limit or refuse with both bounds.
-  - [x] NO REGRESSION: preparation 3 and schema 31 passed, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1068.
+  Result: 28 named DXF tests cover exact isotropic bend compensation and bounded anisotropy.
+  Evidence: `git show 7e339fdb -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.target-geometry`
   Status: `pending`
@@ -512,7 +515,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.profile.geometry.notch-shapes` | `pending` | plot the saved slit and V dimensions |
+| 1 | `G4-PROFILES.10.profile.geometry.qualifications` | `pending` | show assumed values and plotter preferences |
 | 2 | `G4-PROFILES.7.cut-scope` | `pending` | repair DXF cutting checks after the HPGL profile slices |
 | 3 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 

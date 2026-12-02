@@ -10,9 +10,9 @@ mod drawing;
 mod labels;
 
 pub use drawing::{
-    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_draft_with_notices, write_hpgl_paths,
-    write_hpgl_review, HpglBoundarySettings, HpglDraftSettings, HpglPathSettings,
-    HpglReviewSettings,
+    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_draft_with_notch_geometry,
+    write_hpgl_draft_with_notices, write_hpgl_paths, write_hpgl_review, HpglBoundarySettings,
+    HpglDraftSettings, HpglPathSettings, HpglReviewSettings,
 };
 
 /// The registered HPGL/PLT target.
@@ -39,6 +39,10 @@ pub enum HpglDraftNotice {
     OpenCutContours,
     /// The cut contours remain and their open notch strokes are omitted.
     OpenNotches,
+    /// The plotted notch geometry rests on an assumption.
+    AssumedNotchGeometry,
+    /// The plotted notch geometry follows a preference.
+    PreferredNotchGeometry,
     /// The cut pen plots the net contour for allowance to be added downstream.
     DownstreamAllowance,
     /// The plotted allowance mode rests on an assumption.
@@ -58,6 +62,8 @@ impl HpglDraftNotice {
         match self {
             Self::OpenCutContours => "CUT CONTOUR OPEN",
             Self::OpenNotches => "UNRESOLVED NOTCHES OMITTED",
+            Self::AssumedNotchGeometry => "ASSUMED NOTCH GEOMETRY",
+            Self::PreferredNotchGeometry => "PREFERRED NOTCH GEOMETRY",
             Self::DownstreamAllowance => "ALLOWANCE ADDED DOWNSTREAM",
             Self::AssumedAllowance => "ASSUMED ALLOWANCE POLICY",
             Self::PreferredAllowance => "PREFERRED ALLOWANCE POLICY",
@@ -101,6 +107,13 @@ pub enum HpglError {
         /// Its annotation role.
         role: &'static str,
     },
+    /// A piece's source notch or projected notch shape is invalid.
+    InvalidNotch {
+        /// The piece with the notch.
+        piece: String,
+        /// What prevents writing the notch.
+        reason: &'static str,
+    },
     /// The piece has label text outside the writer's printable ASCII range.
     LabelEncoding(String),
 }
@@ -135,6 +148,7 @@ impl fmt::Display for HpglError {
                 formatter,
                 "piece {piece} has a {role} stroke that cannot be plotted at this resolution"
             ),
+            Self::InvalidNotch { piece, reason } => write!(formatter, "piece {piece}: {reason}"),
             Self::LabelEncoding(piece) => write!(
                 formatter,
                 "piece {piece} has a label outside the printable ASCII range"

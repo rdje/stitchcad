@@ -1,10 +1,10 @@
 //! The DXF writer for the one target G2 names: `dxf-aama-named`, AAMA named layers on release R12, polylines only, one size.
 use crate::canonical::from_lowest;
+use crate::notch::notch_strokes;
 use crate::pattern::{DrawnPiece, Line, Mark, MarkKind, Pattern};
 use core::fmt;
-use sc_geometry::{Point, MAX_COORDINATE};
+use sc_geometry::Point;
 use sc_store::Value;
-use sc_units::pure;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
@@ -44,26 +44,7 @@ pub enum DxfAllowancePolicy {
     Open,
 }
 
-/// How the named draft represents its cut-boundary notches.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum DxfNotchPolicy {
-    /// Keep the strokes supplied by the drawing.
-    Authored,
-    /// Omit strokes whose geometry remains open.
-    Open,
-    /// Draw a slit from each authored anchor along its authored direction.
-    Slit {
-        /// Profile depth in whole micrometres.
-        depth_um: i64,
-    },
-    /// Two strokes from a transverse mouth to the inward tip.
-    V {
-        /// Profile depth in whole micrometres.
-        depth_um: i64,
-        /// Profile width in whole micrometres.
-        width_um: i64,
-    },
-}
+pub use crate::notch::NotchGeometry as DxfNotchPolicy;
 
 /// How the named draft represents material shrinkage.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -391,67 +372,11 @@ fn write_block(
     Ok(())
 }
 
-#[allow(clippy::cast_precision_loss)]
 fn write_notch(out: &mut String, mark: &Mark, policy: DxfNotchPolicy) -> Result<(), &'static str> {
-    let dimension = |amount: i64| {
-        (1..=MAX_COORDINATE)
-            .contains(&amount)
-            .then_some(amount as f64)
-            .ok_or("A notch dimension is outside the supported micrometre range.")
-    };
-    match policy {
-        DxfNotchPolicy::Open => {}
-        DxfNotchPolicy::Authored => line(out, "NOTCH", mark.at, mark.toward),
-        DxfNotchPolicy::Slit { depth_um } => {
-            let frame = NotchFrame::new(mark)?;
-            let tip = frame.point(dimension(depth_um)?, 0.0)?;
-            line(out, "NOTCH", mark.at, tip);
-        }
-        DxfNotchPolicy::V { depth_um, width_um } => {
-            let frame = NotchFrame::new(mark)?;
-            let half_width = dimension(width_um)? * 0.5;
-            let left = frame.point(0.0, -half_width)?;
-            let right = frame.point(0.0, half_width)?;
-            let tip = frame.point(dimension(depth_um)?, 0.0)?;
-            if left == right || left == tip || right == tip {
-                return Err("The V endpoints coincide at whole-micrometre resolution.");
-            }
-            line(out, "NOTCH", left, tip);
-            line(out, "NOTCH", right, tip);
-        }
+    for stroke in notch_strokes(mark, policy)?.into_iter().flatten() {
+        line(out, "NOTCH", stroke.from, stroke.to);
     }
     Ok(())
-}
-
-struct NotchFrame {
-    anchor: Point,
-    inward_x: f64,
-    inward_y: f64,
-}
-
-impl NotchFrame {
-    #[allow(clippy::cast_precision_loss)]
-    fn new(mark: &Mark) -> Result<Self, &'static str> {
-        let dx = (mark.toward.x() - mark.at.x()) as f64;
-        let dy = (mark.toward.y() - mark.at.y()) as f64;
-        let distance = pure::hypot(dx, dy);
-        if distance == 0.0 {
-            return Err("The authored mark has no direction.");
-        }
-        Ok(Self {
-            anchor: mark.at,
-            inward_x: dx / distance,
-            inward_y: dy / distance,
-        })
-    }
-
-    #[allow(clippy::cast_possible_truncation)]
-    fn point(&self, inward: f64, transverse: f64) -> Result<Point, &'static str> {
-        let offset_x = (self.inward_x * inward - self.inward_y * transverse).round() as i64;
-        let offset_y = (self.inward_y * inward + self.inward_x * transverse).round() as i64;
-        Point::new(self.anchor.x() + offset_x, self.anchor.y() + offset_y)
-            .map_err(|_| "A notch endpoint is outside the drawing range.")
-    }
 }
 
 fn record(

@@ -2,13 +2,13 @@
 
 use super::{
     concrete_value, field_decision, format_record, format_refusal, geometry_resolution,
-    notch_count, optional_field, require_profile_pin, required_field, scalar_candidate_fields,
-    unresolved_record, DraftShrinkage, DxfFieldDecision,
+    notch_count, optional_field, require_profile_pin, required_field, resolved_notch_geometry,
+    scalar_candidate_fields, unresolved_record, DraftGeometry, DraftShrinkage, DxfFieldDecision,
 };
 use sc_artifacts::{
-    write_hpgl_draft_with_notices, write_hpgl_review, Flattening, HpglArtifact,
-    HpglBoundarySettings, HpglDraftNotice, HpglDraftSettings, HpglPathSettings, HpglReviewSettings,
-    MarkKind, Pattern, HPGL_TARGET,
+    write_hpgl_draft_with_notch_geometry, write_hpgl_review, Flattening, HpglArtifact,
+    HpglBoundarySettings, HpglDraftNotice, HpglDraftSettings, HpglError, HpglPathSettings,
+    HpglReviewSettings, MarkKind, NotchGeometry, Pattern, HPGL_TARGET,
 };
 use sc_constraints::{Limits, Outcome, Solution};
 use sc_core::{
@@ -73,16 +73,34 @@ pub(crate) fn write_profile_hpgl_draft(
         solution,
         contour,
         allowance_field,
-        open_notches,
+        notches,
     } = check_candidate(profile, flattening, &shrinkage, allowance, redraw)?;
-    let (pens, used_pens) = plot_pens(profile, &drawing, assignments, contour.plots_cut())?;
+    let (pens, used_pens) = plot_pens(&drawing, assignments, contour.plots_cut())?;
     let mut fields = BTreeMap::from([(PEN_FIELD.to_owned(), format_record(&decision, used_pens))]);
     let mut notices = Vec::new();
     let mut unresolved = Vec::new();
-    if let Some(record) = open_notches {
-        notices.push(HpglDraftNotice::OpenNotches);
-        unresolved.push(record);
-    }
+    let notch_geometry = match notches {
+        DraftGeometry::Authored => NotchGeometry::Authored,
+        DraftGeometry::Open(record) => {
+            notices.push(HpglDraftNotice::OpenNotches);
+            unresolved.push(record);
+            NotchGeometry::Open
+        }
+        DraftGeometry::Resolved {
+            policy,
+            field,
+            value,
+        } => {
+            if field.policy.disposition() == ArtifactDisposition::Badge {
+                notices.push(HpglDraftNotice::AssumedNotchGeometry);
+            }
+            if field.policy.preference_badge() {
+                notices.push(HpglDraftNotice::PreferredNotchGeometry);
+            }
+            fields.insert(NOTCH_FIELD.to_owned(), format_record(&field, value));
+            policy
+        }
+    };
     if let PlotAllowance::Open(field, resolve) = allowance {
         notices.push(HpglDraftNotice::OpenCutContours);
         unresolved.push(unresolved_record(
@@ -144,8 +162,22 @@ pub(crate) fn write_profile_hpgl_draft(
             roll_width_um,
             decision.policy.disposition() == ArtifactDisposition::Badge,
             &notices,
+            notch_geometry,
         )
-        .map_err(|error| refused("drawing", error.to_string()))?;
+        .map_err(|error| {
+            let field = if matches!(
+                notch_geometry,
+                NotchGeometry::Slit { .. } | NotchGeometry::V { .. }
+            ) && matches!(
+                error,
+                HpglError::InvalidNotch { .. } | HpglError::InvalidStroke { role: "notch", .. }
+            ) {
+                "parameters[notch_geometry]"
+            } else {
+                "drawing"
+            };
+            refused(field, error.to_string())
+        })?;
     let Value::Object(mut record) =
         sc_store::parse(&artifact.record).map_err(|error| refused("record", error.to_string()))?
     else {
@@ -299,15 +331,10 @@ impl PlotContour {
     }
 }
 
-fn unsupported_field(field: &str) -> Refusal {
-    Refusal {
-        code: "hpgl_profile_field_unsupported",
-        field: format!("parameters[{field}]"),
-        message: "the plotter draft does not yet apply this setting".to_owned(),
-    }
-}
-
-fn omit_open_notches(profile: &Profile, drawing: &mut Pattern) -> Result<Option<Value>, Refusal> {
+fn select_notches<'a>(
+    profile: &'a Profile,
+    drawing: &mut Pattern,
+) -> Result<DraftGeometry<'a, NotchGeometry>, Refusal> {
     let affected: Vec<_> = drawing
         .pieces
         .iter()
@@ -317,21 +344,35 @@ fn omit_open_notches(profile: &Profile, drawing: &mut Pattern) -> Result<Option<
         })
         .collect();
     if affected.is_empty() {
-        return Ok(None);
+        return Ok(DraftGeometry::Authored);
     }
     let Some(parameter) = optional_field(profile, NOTCH_FIELD, Kind::NotchSpec)? else {
-        return Ok(None);
+        return Ok(DraftGeometry::Authored);
     };
-    if parameter.state != State::Unknown {
-        return Ok(None);
-    }
     let field = field_decision(parameter, ArtifactStage::Draft, Some(ArtifactImpact::Notch));
-    let resolve = geometry_resolution(&field, "notch geometry")?;
-    let record = unresolved_record(&field, resolve, "notch_strokes_omitted", affected);
-    for piece in &mut drawing.pieces {
-        piece.marks.retain(|mark| mark.kind == MarkKind::Drill);
+    match parameter.state {
+        State::Unknown => {
+            let resolve = geometry_resolution(&field, "notch geometry")?;
+            let record = unresolved_record(&field, resolve, "notch_strokes_omitted", affected);
+            for piece in &mut drawing.pieces {
+                piece.marks.retain(|mark| mark.kind == MarkKind::Drill);
+            }
+            Ok(DraftGeometry::Open(record))
+        }
+        State::Choice => Err(format_refusal(
+            &field,
+            "profile_choice_unresolved",
+            "select a concrete notch geometry before writing it",
+        )),
+        _ => {
+            let (policy, value) = resolved_notch_geometry(&field, "plotter draft")?;
+            Ok(DraftGeometry::Resolved {
+                policy,
+                field,
+                value: value.to_value(),
+            })
+        }
     }
-    Ok(Some(record))
 }
 
 struct PlotPens {
@@ -349,6 +390,7 @@ impl PlotPens {
         roll_width_um: i64,
         assumed_pens: bool,
         notices: &[HpglDraftNotice],
+        notch_geometry: NotchGeometry,
     ) -> Result<HpglArtifact, sc_artifacts::HpglError> {
         if let Some(cut) = self.cut {
             let settings = HpglDraftSettings {
@@ -363,7 +405,13 @@ impl PlotPens {
                 },
                 assumed_pens,
             };
-            write_hpgl_draft_with_notices(drawing, flattening, settings, notices)
+            write_hpgl_draft_with_notch_geometry(
+                drawing,
+                flattening,
+                settings,
+                notices,
+                notch_geometry,
+            )
         } else {
             let settings = HpglReviewSettings {
                 roll_width_um,
@@ -377,7 +425,6 @@ impl PlotPens {
 }
 
 fn plot_pens(
-    profile: &Profile,
     drawing: &Pattern,
     assignments: &BTreeMap<String, i64>,
     plot_cut: bool,
@@ -403,14 +450,6 @@ fn plot_pens(
     let has_drill = marks().any(|mark| mark.kind == MarkKind::Drill);
     let notch = has_notch.then(|| pen("notch")).transpose()?;
     let drill = has_drill.then(|| pen("drill")).transpose()?;
-    if has_notch
-        && profile
-            .parameters
-            .iter()
-            .any(|parameter| parameter.name == NOTCH_FIELD)
-    {
-        return Err(unsupported_field(NOTCH_FIELD));
-    }
     Ok((
         PlotPens {
             cut,
@@ -428,11 +467,11 @@ struct PreparedPlot<'a> {
     solution: Solution,
     contour: PlotContour,
     allowance_field: Option<(DxfFieldDecision<'a>, Value)>,
-    open_notches: Option<Value>,
+    notches: DraftGeometry<'a, NotchGeometry>,
 }
 
 fn check_candidate<'a>(
-    profile: &Profile,
+    profile: &'a Profile,
     flattening: Flattening,
     shrinkage: &DraftShrinkage<'_>,
     allowance: PlotAllowance<'a>,
@@ -489,10 +528,10 @@ fn check_candidate<'a>(
                     piece.marks.retain(|mark| mark.kind == MarkKind::Drill);
                 }
             }
-            let open_notches = if contour == PlotContour::WithAllowance {
-                omit_open_notches(profile, &mut drawing).map_err(&mut reject)?
+            let notches = if contour == PlotContour::WithAllowance {
+                select_notches(profile, &mut drawing).map_err(&mut reject)?
             } else {
-                None
+                DraftGeometry::Authored
             };
             let (drawing, flattening) = match *shrinkage {
                 DraftShrinkage::Resolved(_, _, scale) if !scale.is_identity() => scale
@@ -509,7 +548,7 @@ fn check_candidate<'a>(
                 solution: solution.clone(),
                 contour,
                 allowance_field,
-                open_notches,
+                notches,
             });
             Ok(())
         })

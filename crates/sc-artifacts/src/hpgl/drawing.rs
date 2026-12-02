@@ -6,7 +6,8 @@ use super::{
     start_plot, HpglArtifact, HpglDraftNotice, HpglError, MAX_PLOTTER_COORDINATE, PLOTTER_UNIT_UM,
 };
 use crate::canonical::from_lowest;
-use crate::{DrawnPiece, Flattening, Line, MarkKind, Pattern};
+use crate::notch::notch_strokes;
+use crate::{DrawnPiece, Flattening, Line, MarkKind, NotchGeometry, Pattern};
 use sc_geometry::Point;
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -63,6 +64,7 @@ pub struct HpglReviewSettings {
 struct MarkPens {
     notch: Option<NonZeroU8>,
     drill: Option<NonZeroU8>,
+    notch_geometry: NotchGeometry,
 }
 
 impl From<HpglPathSettings> for MarkPens {
@@ -70,6 +72,7 @@ impl From<HpglPathSettings> for MarkPens {
         Self {
             notch: paths.notch,
             drill: paths.drill,
+            notch_geometry: NotchGeometry::Authored,
         }
     }
 }
@@ -83,7 +86,7 @@ struct AnnotationPaths<T> {
 }
 
 impl AnnotationPaths<Line> {
-    fn for_piece(piece: &DrawnPiece, plot_notches: bool) -> Result<Self, HpglError> {
+    fn for_piece(piece: &DrawnPiece, notch_geometry: NotchGeometry) -> Result<Self, HpglError> {
         let mut paths = Self {
             draw: piece.internal.clone(),
             notch: Vec::new(),
@@ -95,11 +98,15 @@ impl AnnotationPaths<Line> {
         marks.sort_unstable();
         for mark in marks {
             match mark.kind {
-                MarkKind::SlitNotch | MarkKind::VNotch if plot_notches => paths.notch.push(Line {
-                    from: mark.at,
-                    to: mark.toward,
-                }),
-                MarkKind::SlitNotch | MarkKind::VNotch => {}
+                MarkKind::SlitNotch | MarkKind::VNotch => {
+                    let strokes = notch_strokes(&mark, notch_geometry).map_err(|reason| {
+                        HpglError::InvalidNotch {
+                            piece: piece.name.clone(),
+                            reason,
+                        }
+                    })?;
+                    paths.notch.extend(strokes.into_iter().flatten());
+                }
                 MarkKind::Drill => {
                     let [x, y] = [mark.at.x(), mark.at.y()];
                     let point =
@@ -134,6 +141,7 @@ impl AnnotationPaths<Line> {
         origin: [i64; 2],
         placement: [i64; 2],
         achieved: &mut i64,
+        notch_geometry: NotchGeometry,
     ) -> Result<AnnotationPaths<PlotLine>, HpglError> {
         let mut project_role = |role, source: &[Line]| {
             source
@@ -152,11 +160,22 @@ impl AnnotationPaths<Line> {
                 })
                 .collect::<Result<Vec<_>, _>>()
         };
-        Ok(AnnotationPaths {
-            draw: project_role("draw", &self.draw)?,
-            notch: project_role("notch", &self.notch)?,
-            drill: project_role("drill", &self.drill)?,
-        })
+        let draw = project_role("draw", &self.draw)?;
+        let notch = project_role("notch", &self.notch)?;
+        if matches!(notch_geometry, NotchGeometry::V { .. })
+            && notch
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .any(|[[first, _], [second, _]]| first == second)
+        {
+            return Err(HpglError::InvalidNotch {
+                piece: piece.name.clone(),
+                reason: "The V mouth collapses at plotter resolution.",
+            });
+        }
+        let drill = project_role("drill", &self.drill)?;
+        Ok(AnnotationPaths { draw, notch, drill })
     }
 }
 
@@ -274,13 +293,36 @@ pub fn write_hpgl_draft_with_notices(
     settings: HpglDraftSettings,
     notices: &[HpglDraftNotice],
 ) -> Result<HpglArtifact, HpglError> {
+    write_hpgl_draft_with_notch_geometry(
+        pattern,
+        flattening,
+        settings,
+        notices,
+        NotchGeometry::Authored,
+    )
+}
+
+/// Writes a plotter draft using the given physical notch geometry and qualifications.
+///
+/// # Errors
+/// Refuses any invalidity of [`write_hpgl_draft_with_notices`] or unrepresentable notch geometry.
+pub fn write_hpgl_draft_with_notch_geometry(
+    pattern: &Pattern,
+    flattening: Flattening,
+    settings: HpglDraftSettings,
+    notices: &[HpglDraftNotice],
+    notch_geometry: NotchGeometry,
+) -> Result<HpglArtifact, HpglError> {
     write_pattern_paths(
         pattern,
         flattening,
         settings.paths.boundaries.roll_width_um,
         settings.paths.boundaries.draw,
         Some(settings.paths.boundaries.cut),
-        Some(settings.paths.into()),
+        Some(MarkPens {
+            notch_geometry,
+            ..settings.paths.into()
+        }),
         LabelMode::Draft {
             assumed_pens: settings.assumed_pens,
             notices,
@@ -307,6 +349,7 @@ pub fn write_hpgl_review(
         Some(MarkPens {
             notch: None,
             drill: settings.drill,
+            notch_geometry: NotchGeometry::Open,
         }),
         LabelMode::Draft {
             assumed_pens: settings.assumed_pens,
@@ -366,9 +409,12 @@ fn write_pattern_paths(
     let mut placement_records = Vec::with_capacity(pieces.len());
     let (mut x, mut y, mut row_height) = (0, 0, 0);
     let (mut frame_width, mut frame_height, mut achieved) = (0, 0, 0);
+    let notch_geometry = annotations
+        .as_ref()
+        .map_or(NotchGeometry::Open, |pens| pens.notch_geometry);
     for piece in pieces {
         let paths = if annotations.is_some() {
-            AnnotationPaths::for_piece(piece, cut_pen.is_some())?
+            AnnotationPaths::for_piece(piece, notch_geometry)?
         } else {
             AnnotationPaths {
                 draw: Vec::new(),
@@ -418,7 +464,7 @@ fn write_pattern_paths(
         };
         let (sew, sew_error) = project_boundary(piece, "sew", &piece.sew, origin, placement)?;
         achieved = achieved.max(sew_error);
-        let annotations = paths.project(piece, origin, placement, &mut achieved)?;
+        let annotations = paths.project(piece, origin, placement, &mut achieved, notch_geometry)?;
         let labels = labels
             .map(|labels| labels.project(origin, placement, &mut achieved))
             .transpose()?
@@ -456,8 +502,13 @@ fn write_pattern_paths(
     let mut pens = BTreeMap::from([("draw".to_owned(), Value::Int(i64::from(draw_pen.get())))]);
     let mut mark_encodings = BTreeMap::new();
     if let Some(annotations) = &annotations {
+        let notch_encoding = match notch_geometry {
+            NotchGeometry::Slit { .. } => "profile_slit",
+            NotchGeometry::V { .. } => "profile_v",
+            NotchGeometry::Authored | NotchGeometry::Open => "authored_strokes",
+        };
         for (role, pen, encoding) in [
-            ("notch", annotations.notch, "authored_strokes"),
+            ("notch", annotations.notch, notch_encoding),
             ("drill", annotations.drill, "crosses"),
         ] {
             let lines: fn(&PlacedPiece) -> &[PlotLine] = if role == "notch" {

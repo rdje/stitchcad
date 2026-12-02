@@ -909,6 +909,104 @@ fn profile_hpgl_export_qualifies_and_scopes_open_notches() {
 }
 
 #[test]
+fn profile_hpgl_export_applies_saved_notch_dimensions() {
+    let directory = project("profile-plotter-notch-dimensions");
+    let mut server = Server::start(&directory, &[]);
+    draft_plotter_arc_panel(&mut server, 1);
+    let pens = r#"{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9,"notch":3}}"#;
+    for (edition, code, state, width, material) in [
+        ("1.0.0", "slit", "known", "", ""),
+        (
+            "1.0.1",
+            "V",
+            "assumed",
+            r#", "width_mm":4"#,
+            r#", {"name":"shrinkage_xy_pct","type":"vec2f","state":"known","value":[20,20],"transformation_stage":"post_grade_pre_export"}"#,
+        ),
+        ("1.0.2", "V", "known", r#", "width_mm":"0.001""#, ""),
+    ] {
+        let fields = format!(
+            r#"{pens}, {{"name":"notch_geometry","type":"notch_spec","state":"{state}",
+                "value":{{"code":"{code}","depth_mm":"6.25","sample_mm":3{width}}}}}{material}"#,
+        );
+        server
+            .call("stage_profile", &plotter_profile(edition, &fields))
+            .expect("stages physical notch dimensions");
+    }
+    let (code, message) = server
+        .call(
+            "export_pattern",
+            &plotter_request("exports/collapsed.plt", "1.0.2", false),
+        )
+        .expect_err("the two V arms collapse to one plotter coordinate");
+    assert_eq!(code, "hpgl_draft_refused");
+    assert!(message.contains("parameters[notch_geometry]"), "{message}");
+    assert!(message.contains("V mouth collapses"), "{message}");
+    for (name, edition) in [("slit", "1.0.0"), ("v", "1.0.1")] {
+        server
+            .call(
+                "export_pattern",
+                &plotter_request(&format!("exports/{name}.plt"), edition, false),
+            )
+            .expect("writes the selected notch geometry");
+    }
+    server.call("save_project", "{}").expect("saves both plots");
+    server.close();
+    assert!(!directory.join("exports/collapsed.plt").exists());
+    assert!(!directory.join("exports/collapsed.plt.record.json").exists());
+    for (name, encoding) in [("slit", "profile_slit"), ("v", "profile_v")] {
+        let path = format!("exports/{name}.plt");
+        let text = std::fs::read_to_string(directory.join(&path)).expect("plot");
+        let (strokes, _) = text
+            .split_once("SP3;")
+            .expect("notch pen")
+            .1
+            .split_once("SP7;")
+            .expect("cut pen");
+        let points: Vec<_> = strokes
+            .split(';')
+            .filter_map(|command| {
+                let pair = command
+                    .strip_prefix("PU")
+                    .or_else(|| command.strip_prefix("PD"))?;
+                let (x, y) = pair.split_once(',')?;
+                Some([
+                    x.parse::<i64>().expect("plotter x"),
+                    y.parse::<i64>().expect("plotter y"),
+                ])
+            })
+            .collect();
+        match (name, points.as_slice()) {
+            ("slit", [anchor, tip]) => {
+                assert_eq!(anchor[0] - tip[0], 250);
+                assert_eq!(anchor[1], tip[1]);
+            }
+            ("v", [left, tip, right, same_tip]) => {
+                assert_eq!(tip, same_tip);
+                assert_eq!(left[0] - tip[0], 250);
+                assert_eq!(right[0], left[0]);
+                assert_eq!(left[1].abs_diff(right[1]), 160);
+                assert!(text.contains("LBASSUMED NOTCH GEOMETRY\u{3};"));
+            }
+            _ => panic!("expected one slit or two V strokes: {strokes}"),
+        }
+        let record = parse(
+            &std::fs::read_to_string(directory.join(format!("{path}.record.json")))
+                .expect("record"),
+        )
+        .expect("canonical record");
+        let record = record.as_object().expect("record object");
+        let marks = record["mark_encodings"]
+            .as_object()
+            .expect("mark encodings");
+        assert_eq!(marks["notch"].as_text(), Some(encoding));
+        let factory = record["factory_format"].as_object().expect("profile");
+        let fields = factory["fields"].as_object().expect("used fields");
+        assert!(fields.contains_key("notch_geometry"));
+    }
+}
+
+#[test]
 fn profile_hpgl_export_checks_the_selected_cut_contour() {
     let directory = project("profile-plotter-contours");
     let mut server = Server::start(&directory, &[]);

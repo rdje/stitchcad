@@ -9,6 +9,7 @@ mod dxf;
 mod graded_dxf;
 mod hpgl;
 mod judge;
+mod notch;
 
 #[doc = include_str!("../../../docs/book/src/spec/mutation-tests.md")]
 mod mutation_tests_examples {}
@@ -34,14 +35,16 @@ pub use graded_dxf::{
     NestPiece, NotchEncoding, Paired, RulePoint,
 };
 pub use hpgl::{
-    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_draft_with_notices, write_hpgl_outline,
-    write_hpgl_paths, write_hpgl_review, HpglArtifact, HpglBoundarySettings, HpglDraftNotice,
-    HpglDraftSettings, HpglError, HpglPathSettings, HpglReviewSettings, HPGL_TARGET, HPGL_WRITER,
+    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_draft_with_notch_geometry,
+    write_hpgl_draft_with_notices, write_hpgl_outline, write_hpgl_paths, write_hpgl_review,
+    HpglArtifact, HpglBoundarySettings, HpglDraftNotice, HpglDraftSettings, HpglError,
+    HpglPathSettings, HpglReviewSettings, HPGL_TARGET, HPGL_WRITER,
 };
 pub use judge::{
     judge_dxf, judge_inputs, judge_pattern, judge_pdf_square, Expectations, Finding,
     PieceExpectation, Span, SpanSide,
 };
+pub use notch::NotchGeometry;
 pub use pattern::{
     ButtonPair, Closure, ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern,
     Pocket, Repair, Seam, SeamSide, Text,

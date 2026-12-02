@@ -18,8 +18,8 @@ uses the saved design identity, and replay checks it before reopening that proje
 ## Pinned HPGL export
 
 Plotter drafts use pinned pens and protect both output paths (D437, `36ddd3d3`). Cutting checks
-follow material compensation (`d518ff2d`) and the selected contour (`316339cb`). An open-notch
-draft retains the cut contour and drills, labels the omission and records affected pieces.
+follow material compensation (`d518ff2d`) and the selected contour (`316339cb`). DXF and HPGL
+share the slit/V stroke geometry. HPGL also checks for collapse of the V mouth after quantization.
 
 ## Scoped layers for named DXF
 

@@ -485,37 +485,7 @@ impl<'a> DxfProfileInputs<'a> {
                 "select a concrete notch geometry before writing it",
             )),
             _ => {
-                let Some(value @ ParamValue::Notch(notch)) = parameter.value.as_ref() else {
-                    return Err(format_refusal(
-                        &field,
-                        "profile_field_missing",
-                        "The draft needs recorded notch geometry.",
-                    ));
-                };
-                if !matches!(notch.code.as_str(), "slit" | "V") {
-                    return Err(format_refusal(
-                        &field,
-                        "dialect_notch_geometry_unavailable",
-                        &format!("The named draft cannot draw the {} notch yet.", notch.code),
-                    ));
-                }
-                let depth_um = notch_dimension_um(notch.depth_mm).ok_or_else(|| format_refusal(&field, "profile_notch_depth_invalid", "The notch depth must round to a positive micrometre length within the drawing range."))?;
-                let policy = if notch.code == "V" {
-                    let width_path = "parameters[notch_geometry].value.width_mm".to_owned();
-                    let width = notch.width_mm.ok_or_else(|| Refusal {
-                        code: "profile_field_missing",
-                        field: width_path.clone(),
-                        message: "Record a width for the V notch.".to_owned(),
-                    })?;
-                    let width_um = notch_dimension_um(width).ok_or_else(|| Refusal {
-                        code: "profile_notch_width_invalid",
-                        field: width_path,
-                        message: "The notch width must round to a positive micrometre length within the drawing range.".to_owned(),
-                    })?;
-                    DxfNotchPolicy::V { depth_um, width_um }
-                } else {
-                    DxfNotchPolicy::Slit { depth_um }
-                };
+                let (policy, value) = resolved_notch_geometry(&field, "named draft")?;
                 Ok(DraftGeometry::Resolved {
                     policy,
                     field,
@@ -584,6 +554,50 @@ impl<'a> DxfProfileInputs<'a> {
             value,
         })
     }
+}
+
+fn resolved_notch_geometry<'a>(
+    field: &DxfFieldDecision<'a>,
+    draft: &str,
+) -> Result<(sc_artifacts::NotchGeometry, &'a ParamValue), Refusal> {
+    let Some(value @ ParamValue::Notch(notch)) = field.parameter.value.as_ref() else {
+        return Err(format_refusal(
+            field,
+            "profile_field_missing",
+            "The draft needs recorded notch geometry.",
+        ));
+    };
+    if !matches!(notch.code.as_str(), "slit" | "V") {
+        return Err(format_refusal(
+            field,
+            "dialect_notch_geometry_unavailable",
+            &format!("The {draft} cannot draw the {} notch yet.", notch.code),
+        ));
+    }
+    let depth_um = notch_dimension_um(notch.depth_mm).ok_or_else(|| {
+        format_refusal(
+            field,
+            "profile_notch_depth_invalid",
+            "The notch depth must round to a positive micrometre length within the drawing range.",
+        )
+    })?;
+    let geometry = if notch.code == "V" {
+        let width_path = "parameters[notch_geometry].value.width_mm";
+        let width = notch.width_mm.ok_or_else(|| Refusal {
+            code: "profile_field_missing",
+            field: width_path.to_owned(),
+            message: "Record a width for the V notch.".to_owned(),
+        })?;
+        let width_um = notch_dimension_um(width).ok_or_else(|| Refusal {
+            code: "profile_notch_width_invalid",
+            field: width_path.to_owned(),
+            message: "The notch width must round to a positive micrometre length within the drawing range.".to_owned(),
+        })?;
+        sc_artifacts::NotchGeometry::V { depth_um, width_um }
+    } else {
+        sc_artifacts::NotchGeometry::Slit { depth_um }
+    };
+    Ok((geometry, value))
 }
 
 fn notch_dimension_um(dimension_mm: Rational) -> Option<i64> {

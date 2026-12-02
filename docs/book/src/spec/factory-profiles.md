@@ -387,7 +387,8 @@ with a downstream notice. [HPGL output](interchange-dialects.md)
 
 When HPGL uses an open `notch_geometry` that permits drafting, the plot keeps the
 cut contour and qualifies the omitted strokes. A plot with no cut notches has no
-notch-geometry dependency unless an active profile rule reads it. [HPGL output](interchange-dialects.md)
+notch-geometry dependency unless an active profile rule reads it. A resolved slit or V
+uses the recorded physical dimensions after material compensation. [HPGL output](interchange-dialects.md)
 
 ### The types say no floating point
 

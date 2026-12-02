@@ -52,7 +52,7 @@ G4 is the earliest open gate that software can close. [G3](#distance-to-the-g3-e
 | `G4-03` | The artifact policy matrix, enforced | not met | Named DXF reports cutting limits against the wrong contour in some allowance modes (D438). Other targets, symbolic bindings and production policy remain open. [DXF output](spec/dxf-output.md) | `G4-PROFILES.7` |
 | `G4-04` | A per-claim evidence store | met | [Project evidence](spec/factory-profiles.md) retains exact claims, supersession, withdrawals and citation checks | `G4-PROFILES.6` |
 | `G4-05` | Profile composition | met | Layer precedence and source conflicts are tested through named DXF export. The draft composes the fields it uses, including notch geometry when it emits cut marks. [Factory Profiles](spec/factory-profiles.md) | `G4-PROFILES.8` |
-| `G4-06` | An HPGL writer | not met | [Pinned HPGL drafts](spec/interchange-dialects.md) apply allowance and qualify open notches. Resolved notch shapes and a plotter reference remain. | `G4-PROFILES.10` |
+| `G4-06` | An HPGL writer | not met | [Pinned HPGL drafts](spec/interchange-dialects.md) apply allowance and plot saved slit and V dimensions. Further profile qualifications and a plotter reference remain. | `G4-PROFILES.10` |
 | `G4-07` | Private and public profile paths | not met | Not started | `G4-PROFILES.11` |
 | `G4-08` | A sewing expert creates a profile unaided | not met | Needs a person, and not yet | `G4-PROFILES.12` |
 

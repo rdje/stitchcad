@@ -287,6 +287,12 @@ When a complete cut contour carries open notch geometry, the permitted draft kee
 and its anchors. The plot marks **UNRESOLVED NOTCHES OMITTED** and still shows its independent
 drills. The companion names the open field, the resolution request and the omission count per
 affected piece. A blocking effect applies when the draft uses the notch geometry.
+
+A resolved profile uses the authored anchor and direction to plot a `slit` or `V`.
+It applies the depth and the V's explicit width in physical units after any material
+compensation. The companion records the selected dimensions and whether the mark is a
+slit or V. Assumed or preferred geometry is visible on the plot. A V whose mouth
+collapses at 25 µm plotter resolution is refused. The strokes remain drawn geometry.
 A physical receiver comparison remains.
 
 | Name | Meaning |
@@ -297,6 +303,7 @@ A physical receiver comparison remains.
 | `write_hpgl_draft` | Add labels and visible draft qualifications to those paths |
 | `write_hpgl_draft_with_notices` | Add named qualifications to both the plot and its companion |
 | `write_hpgl_review` | Plot a labelled review of sew lines and independent marks |
+| `write_hpgl_draft_with_notch_geometry` | Plot an authored, slit or V notch geometry with draft qualifications |
 | `LB` | Plot printable label text at the current position |
 
 ## 10. What every export records

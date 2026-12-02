@@ -470,8 +470,9 @@ and knife limits test the selected contour.
 When a full cut contour carries notches and their profile geometry is open, a
 permitted draft keeps the cut contour and independent drills. It shows **UNRESOLVED
 NOTCHES OMITTED**. The companion lists the affected pieces and observation request.
-A policy that blocks all artifacts refuses both files. Resolved profile-controlled
-notch shapes remain in G4.
+A policy that blocks all artifacts refuses both files. A resolved `slit` uses the recorded
+depth. A `V` also needs a width. On a horizontal notch, 6.25 mm depth and 4 mm width
+plot as 250 and 160 plotter units. The writer refuses a V whose mouth collapses at plotter resolution.
 [HPGL output](interchange-dialects.md)
 
 ## Names used in this chapter

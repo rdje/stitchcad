@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1090 — plot physical slit and V dimensions from the saved profile
+
+HPGL plots the saved depth and explicit V width along the authored notch direction. These dimensions
+apply after material compensation. A V mouth that collapses at plotter resolution refuses the file.
+
 ## STITCHCAD-G1-1089 — qualify omitted notch strokes on HPGL drafts
 
 An open notch geometry can omit the strokes while retaining the cut contour and independent drills.
