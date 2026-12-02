@@ -256,13 +256,19 @@ an unresolved unit, the unit blocks it.
 `evaluate_artifact_dependencies` takes the roots of a single artifact request and follows the
 inputs supplied by its resolver. It records each reachable field once and reports a missing
 field or cycle if one affects those roots. A label-only proof can carry a cosmetic badge while
-an unrelated DXF unit is open. An artifact that asks for that unit blocks. Binding concrete profile
-fields and enforcing these decisions in exporters follow in G4.
+an unrelated DXF unit is open. An artifact that asks for that unit blocks.
+
+`DxfProfileInputs::bind` checks the profile ID, schema version, content version and accepted DXF
+target on a typed DXF request. It borrows the declared coordinate unit, DXF version and cut/sew
+mapping after checking their kinds. An unknown coordinate unit still has no value and retains its
+resolution path, even if the profile offers centimetres. Plotter pens are outside this binding.
+Applying the resulting policy in the artifact writer remains open in G4.
 
 | API token | Meaning |
 | --- | --- |
 | `ArtifactPolicy::evaluate` | Determines one dependency's policy for an artifact stage |
 | `evaluate_artifact_dependencies` | Evaluates the requested roots and their transitive dependencies |
+| `DxfProfileInputs::bind` | Checks the selected profile pin and finds typed DXF format declarations |
 
 ## 9. Diagnostics
 

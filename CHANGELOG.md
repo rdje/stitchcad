@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1056 — bind DXF requests to typed profile declarations
+
+DXF binding checks the exact profile pin and target, then finds the declared unit, dialect
+and cut/sew mapping. Open values retain their resolution paths.
+
 ## STITCHCAD-G1-1055 — evaluate each requested artifact's dependency closure
 
 The policy walker visits only the fields needed by the requested artifact. It keeps derived

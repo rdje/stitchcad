@@ -356,6 +356,8 @@ assert_eq!(code(at("1.3.0", true)), "profile_change_without_version");
 | `profile_parameter_unknown` | A parameter this schema does not know |
 | `profile_parameter_repeated` | A parameter given twice |
 | `profile_type_mismatch` | A parameter declared as a type that is not its own |
+| `profile_pin_mismatch` | The DXF request pins a different profile ID, schema version or content version |
+| `profile_target_not_accepted` | The selected profile does not declare the requested DXF target |
 | `profile_token_unknown` | A token nothing here understands |
 | `profile_value_outside_domain` | A value or default its own domain does not list |
 | `profile_state_conflict` | What a parameter holds does not go with its state |

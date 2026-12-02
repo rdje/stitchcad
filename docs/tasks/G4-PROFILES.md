@@ -65,20 +65,15 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.1`
   Status: `done`
-  Goal: `sc-profiles` — the Factory Profile schema v2 (§8): parameters with type, domain, value or
-  default, state (known / assumed / unknown), evidence refs, artifact effect, transformation stage;
-  schema version distinct from content version; validation that rejects unresolved identifiers.
-  Acceptance: the §8 example profile validates; an unknown parameter name or dangling evidence ref is
-  a validation error naming the field; a profile's content version changes only when its content does.
-  Dependency: .1.resource-admission binds actual variable input before schema/API/editor exposure. On hold with it.
-  Verification: `done` — the roadmap's own example block is read out of ROADMAP.md,validates and equals the fixture byte for byte.
+  Goal: `sc-profiles` reads the typed §8 schema, evidence, effects and stages, with separate versions.
+  Acceptance: the §8 example round-trips; unknown parameters and dangling citations name their
+  fields; content version follows content changes. Resource admission remains tracked below.
   Commit: `STITCHCAD-G1-1027`
 
-  - [x] ROOT CAUSE (WHY + WHERE): WHY nothing could say what a factory accepts: G4-01 row says "not a profile" and no crate existed.
-    WHERE `ROADMAP.md:260` names `sc-profiles/`;`ls crates | grep -c sc-profiles` printed 0 before this rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema` prints 12 passed: 25 mistakes each refused by code and field,the example equal to its fixture rc=0.
-  - [x] NO REGRESSION: `cargo test -p sc-units -p sc-geometry -p sc-artifacts -p sc-grading -p sc-profiles -p sc-constraints -p sc-cli -p sc-api -p sc-mcp -p sc-viewer --no-fail-fast` rc=0;`clippy --workspace --all-targets -- -D warnings` rc=0;`fmt --check` rc=0;doctests rc=0;`scripts/check_book_censuses.sh` rc=0;`scripts/gauge.sh --checks` rc=0.
-    No export path reads a profile,so no output changed.
+  - [x] ROOT CAUSE (WHY + WHERE): `ROADMAP.md:260` names `sc-profiles/`; the crate was absent, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 12 passed, 25 field-linked refusals,
+    exact example bytes, rc=0.
+  - [x] NO REGRESSION: affected crate tests, workspace Clippy, format, doctests, book and gauge rc=0.
 
 - ID: `G4-PROFILES.1.resource-admission`
   Status: `pending`
@@ -312,8 +307,17 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1055.
 
 - ID: `G4-PROFILES.7.bindings`
+  Status: `done`
+  Goal: bind a DXF request to its exact profile pin and the typed fields controlling its format.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub const fn selected_profile' -e 'pub fn from_value' 3547d55e -- crates/sc-core/src/command/artifact.rs crates/sc-profiles/src/schema.rs` locates detached request and profile entry points, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 3 passed, rc=0. Exact pin, target,
+    field kinds and uniqueness; an offered unit stays open and unrelated plotter pens are excluded.
+  - [x] NO REGRESSION: focused Clippy, book and vocabulary check pass, rc=0.
+  Commit: STITCHCAD-G1-1056.
+
+- ID: `G4-PROFILES.7.dxf-policy`
   Status: `pending`
-  Goal: bind the requested artifact to its profile fields, kinds and resolution diagnostics.
+  Goal: apply export-stage policy to bound DXF format fields and report each blocked value's path.
 
 - ID: `G4-PROFILES.8`
   Status: `pending`
@@ -391,7 +395,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.bindings` | `pending` | resolve artifact profile fields and their kinds |
+| 1 | `G4-PROFILES.7.dxf-policy` | `pending` | evaluate the DXF format declarations and resolution paths |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

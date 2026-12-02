@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+mod artifact_profile;
 mod design;
 mod draft;
 mod family;
@@ -26,5 +27,6 @@ mod grading_examples {}
 mod outline;
 mod session;
 
+pub use artifact_profile::DxfProfileInputs;
 pub use sc_core::command::CommandAuthority;
 pub use session::{replay, Caller, Failure, PreparedProfileDraft, Running, STEPS};

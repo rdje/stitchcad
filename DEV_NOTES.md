@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## DXF profile declarations
+
+A typed DXF request checks each pin label and the profile's accepted targets before borrowing
+the required declarations. Field-linked refusals cover missing, duplicate and wrong kinds.
+An offered default stays in the declaration while its held value remains open.
+
 ## Artifact dependency traversal
 
 An iterative walk evaluates each reached input once. A derived field combines its inputs'
