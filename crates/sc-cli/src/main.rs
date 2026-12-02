@@ -3,7 +3,9 @@ use sc_cli::{replay, Failure};
 use sc_store::{parse, DirectoryRepository};
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: stitchcad replay <session.json> <project-directory>";
+mod profile_interview;
+
+const USAGE: &str = "usage: stitchcad replay <session.json> <project-directory>\n       stitchcad profile <project-directory>";
 
 fn run(arguments: &[String]) -> Result<String, Failure> {
     let [command, session, project] = arguments else {
@@ -23,6 +25,15 @@ fn run(arguments: &[String]) -> Result<String, Failure> {
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if let [command, project] = arguments.as_slice() {
+        if command == "profile" {
+            return profile_interview::run(
+                project,
+                std::io::stdin().lock(),
+                std::io::stdout().lock(),
+            );
+        }
+    }
     match run(&arguments) {
         Ok(text) => {
             print!("{text}");

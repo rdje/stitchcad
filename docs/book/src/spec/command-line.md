@@ -13,7 +13,30 @@ is the whole [reference skirt](reference-skirt.md), and it exports the same cano
 
 ```text
 $ stitchcad replay session.json project-directory
+$ stitchcad profile project-directory
 ```
+
+## Guided Factory Profile interview
+
+Run `stitchcad profile project-directory` with a saved StitchCAD project. For a first
+edition, enter a short name such as `cutting-room` and an edition such as `1.0.0`.
+Give the receiving software's maker, name and version. For example, `13.2` names
+an exact version and `13.x` covers the version family.
+
+The interview asks what drawing units and DXF version the factory expects, which
+line belongs on the cut layer, and who adds seam allowance. Pick a numbered
+answer or **I don’t know yet**. Review the answers and select **Save the profile**.
+A blank answer or **Cancel** ends the interview without saving an edition.
+
+For example, if the factory expects millimetres and Release 12, wants the cut
+boundary on the cut layer, and needs the outline with allowance, choose the first
+answer to each of the four questions. The interview writes its private edition at
+`profiles/cutting-room/1.0.0.json` through the same stage and save commands that
+the API uses. A later edition with changed answers needs a higher version.
+
+An open answer remains open and retains the instruction to ask a person. The
+profile can record a receiver's centimetre or newer DXF requirement. The available
+named writer produces the millimetre Release 12 draft described in [DXF output](dxf-output.md).
 
 ## A session
 

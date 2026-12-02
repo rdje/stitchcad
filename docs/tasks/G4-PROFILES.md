@@ -310,22 +310,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.rule-vocabulary`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): D433, `cargo test -p sc-cli --test artifact_profile composed_enum_limits_keep_the_original_rule_executable`, baseline rc=101. The solver treated a valid excluded symbol as the wrong type.
-  - [x] ADDRESSED: artifact profile 32 and kernel 15 passed, rc=0. Excluded symbols can satisfy a
-    negated condition or yield a real conflict. Unregistered symbols still refuse.
-  - [x] NO REGRESSION: schema 32 including the original digest, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1072.
+  Result: 32 export and 15 kernel tests cover valid excluded symbols and invalid unknown symbols (D433).
+  Evidence: `git show 89d8759e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.9`
-  Status: `in_progress`
+  Status: `done`
   Goal: the minimal guided Profile Editor (§2.8, G4 exit) — a CLI interview or a single-page form over
   `sc-api` that produces the typed AST; plain-language questions; machine tokens never rendered raw;
   strings externalised per the i18n architecture chosen at G0.
   Acceptance: a user never types JSON or a constraint expression; every question maps to a parameter
   and its diagnostic template; the editor writes through the same commands the API exposes (no private
   mutation path).
-  Verification: `pending`
-  Commit: `pending`
+  Verification: the native CLI saves and uses a typed profile. API parity in .9.command. Human observation remains .12.
+  Commit: STITCHCAD-G1-1079.
 
 - ID: `G4-PROFILES.9.command`
   Status: `done`
@@ -348,8 +345,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1078.
 
 - ID: `G4-PROFILES.9.interview`
-  Status: `pending`
-  Goal: use that command from a Fluent-guided CLI. Collect receiver facts and generate typed rules and explanations.
+  Status: `done`
+  Goal: guide named DXF profile authoring through the shared commands. Externalize questions, answers
+  and refusals in Fluent. Review known facts and open observations, then save typed rules on confirmation.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile_interview 7294e0ca -- crates/sc-cli/src/main.rs`, rc=1. The native command could only replay.
+  - [x] ADDRESSED: `cargo test --offline -j 2 -p sc-cli --test profile_interview`, 2 passed, rc=0. Native review generated named DXF rules, retained open answers and cancelled without writing.
+  - [x] NO REGRESSION: the design manifest stayed byte-identical and the named export emitted unapproved R12, rc=0. Clippy, book and gauge rc=0.
+  Commit: STITCHCAD-G1-1079.
 
 - ID: `G4-PROFILES.10`
   Status: `pending`
@@ -466,7 +468,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.9.interview` | `pending` | build the guided Factory Profile CLI |
+| 1 | `G4-PROFILES.10` | `pending` | build the HPGL writer |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

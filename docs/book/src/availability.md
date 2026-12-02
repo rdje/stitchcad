@@ -17,7 +17,7 @@ real product path passes its check. Commits and leaves do not move it.
 | G1 | 7 | 7 | The architecture runs for real in a browser |
 | G2 | 7 | 8 | A reference skirt is drafted and exported correctly |
 | G3 | 10 | 11 | Every garment the roadmap names drafts, grades and exports |
-| G4 | 2 | 8 | Factory profiles work, including what is still unknown |
+| G4 | 3 | 8 | Factory profiles work, including what is still unknown |
 | G5 | 0 | 6 | The native and browser applications exist |
 | G6 | 0 | 7 | The conformance lab shows it holds up outside this repository |
 
@@ -29,10 +29,10 @@ G0: 18 of 19 clauses met
 G1: 7 of 7 clauses met
 G2: 7 of 8 clauses met
 G3: 10 of 11 clauses met
-G4: 2 of 8 clauses met
+G4: 3 of 8 clauses met
 G5: 0 of 6 clauses met
 G6: 0 of 7 clauses met
-gauge: 44 of 66 clauses met through G6
+gauge: 45 of 66 clauses met through G6
 ```
 
 A count here comes from the clause tables, and a clause counts as met only when its check runs a real
@@ -48,7 +48,7 @@ G4 is the earliest open gate that software can close. [G3](#distance-to-the-g3-e
 | Clause | What it asks | State | Today | Leaf |
 | --- | --- | --- | --- | --- |
 | `G4-01` | Typed constraints and solving, with explained failures and a differential oracle | not met | [Profiles](spec/factory-profiles.md) solve scalar rules and check session geometry. The differential control passes locally. The current hosted run and production export remain open | `G4-PROFILES.3` |
-| `G4-02` | A minimal guided profile editor | not met | The shared command stages and validates versions. The interview is pending. [Factory Profiles](spec/factory-profiles.md) | `G4-PROFILES.9` |
+| `G4-02` | A minimal guided profile editor | met | The [guided terminal interview](spec/command-line.md#guided-factory-profile-interview) saves typed requirements through the shared commands. Its native test exports a draft with the saved profile and checks open answers and cancellation. | `G4-PROFILES.9` |
 | `G4-03` | The artifact policy matrix, enforced | not met | Named drafts apply format, allowance, slit/V and material compensation with source bend checks. Other targets, symbolic bindings and production policy remain open. [DXF output](spec/dxf-output.md) | `G4-PROFILES.7` |
 | `G4-04` | A per-claim evidence store | met | [Project evidence](spec/factory-profiles.md) retains exact claims, supersession, withdrawals and citation checks | `G4-PROFILES.6` |
 | `G4-05` | Profile composition | met | Layer precedence and source conflicts are tested through named DXF export. The draft composes the fields it uses, including notch geometry when it emits cut marks. [Factory Profiles](spec/factory-profiles.md) | `G4-PROFILES.8` |

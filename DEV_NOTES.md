@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Guided Factory Profile interview
+
+The terminal uses the saved design identity and the replay stage and save commands.
+Fluent supplies questions, the review and persisted English rule explanations.
+Each confirmed answer generates a named-DXF rule. Open answers retain their observation request.
+
 ## Versioned profile staging
 
 The shared session and API command validates claims against the project's evidence ledger.

@@ -113,6 +113,11 @@ references is reported, because a dead message is a translation somebody will pa
 
 ## 6. Locale-independent canonical files
 
+The guided Factory Profile CLI renders its English prompts, choices, review and
+refusals with Fluent. Its questions map to typed fields. Canonical files retain
+their machine keys and the profile's authored English rule explanations. The
+interview has one locale. Additional packs follow the review rules in §9.
+
 **A decimal comma in input does not change the stored meaning of a value.** The boundary is exact:
 
 - **Input** is parsed by the locale the user declares, and `2,5 cm` in a decimal-comma locale is

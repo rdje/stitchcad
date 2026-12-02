@@ -60,6 +60,12 @@ impl Failure {
         }
     }
 
+    /// The stable diagnostic token used by front ends.
+    #[must_use]
+    pub const fn code(&self) -> &'static str {
+        self.code
+    }
+
     fn session(message: impl Into<String>) -> Self {
         Self {
             step: None,

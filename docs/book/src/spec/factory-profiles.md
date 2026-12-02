@@ -14,7 +14,15 @@ geometry and active rule fields.
 The [session command](command-line.md#saving-a-factory-profile-from-a-session) and
 [API tool](api-and-mcp.md#the-tools-and-what-each-needs) stage validated private
 project editions at their versioned paths. A normal project save persists the new
-edition and preserves prior editions. The guided interview remains in G4.
+edition and preserves prior editions.
+
+The [guided interview](command-line.md#guided-factory-profile-interview) records the
+receiver's setup without requiring a profile file or a constraint expression. A
+confirmed answer becomes a typed, named-draft requirement with a readable explanation.
+For example, choosing millimetres generates an equality on the drawing units field.
+Choosing **I don’t know yet** leaves that field open, with no default or requirement
+invented. The interview records what the operator says and does not create receiving
+evidence. Observations from a receiver belong in the evidence ledger.
 
 ```rust
 use sc_profiles::{Profile, State};

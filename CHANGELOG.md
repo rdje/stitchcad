@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1079 — add the guided Factory Profile interview
+
+`stitchcad profile` collects receiver settings, shows a plain-language review and saves a
+versioned profile through the shared commands. Unknown answers stay open. Known answers
+generate typed named-DXF rules with explanations.
+
 ## STITCHCAD-G1-1078 — preserve saved design identities when opening projects
 
 The API reads the saved design identity and keeps it in its recording. The recorded
