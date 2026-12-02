@@ -10,7 +10,7 @@ use sc_artifacts::{
     HpglBoundarySettings, HpglDraftNotice, HpglDraftSettings, HpglError, HpglPathSettings,
     HpglReviewSettings, MarkKind, NotchGeometry, Pattern, HPGL_TARGET,
 };
-use sc_constraints::{Limits, Outcome, Solution};
+use sc_constraints::{Limits, Origin, Outcome, Solution};
 use sc_core::{
     command::{ArtifactDisposition, ArtifactImpact, ArtifactStage},
     ontology::SelectedProfilePin,
@@ -50,13 +50,6 @@ pub(crate) fn write_profile_hpgl_draft(
             "ask a person to record the pen assignments",
         ));
     }
-    if parameter.state == State::Preference {
-        return Err(format_refusal(
-            &decision,
-            "hpgl_pen_preference_unsupported",
-            "this draft can show known or assumed pen assignments",
-        ));
-    }
     let Some(ParamValue::Pens(assignments)) = parameter.value.as_ref() else {
         return Err(format_refusal(
             &decision,
@@ -78,6 +71,9 @@ pub(crate) fn write_profile_hpgl_draft(
     let (pens, used_pens) = plot_pens(&drawing, assignments, contour.plots_cut())?;
     let mut fields = BTreeMap::from([(PEN_FIELD.to_owned(), format_record(&decision, used_pens))]);
     let mut notices = Vec::new();
+    if decision.policy.preference_badge() {
+        notices.push(HpglDraftNotice::PreferredPenMap);
+    }
     let mut unresolved = Vec::new();
     let notch_geometry = match notches {
         DraftGeometry::Authored => NotchGeometry::Authored,
@@ -150,6 +146,24 @@ pub(crate) fn write_profile_hpgl_draft(
             );
         }
     }
+    let candidate_fields =
+        scalar_candidate_fields(profile, &solution, |name| fields.contains_key(name));
+    let mut origins = solution
+        .selections
+        .iter()
+        .filter(|selection| candidate_fields.contains_key(&selection.name))
+        .map(|selection| &selection.origin);
+    if origins.clone().any(|origin| *origin == Origin::Assumed) {
+        notices.push(HpglDraftNotice::AssumedProfileValues);
+    }
+    if origins.any(|origin| {
+        matches!(
+            origin,
+            Origin::PreferenceHeld | Origin::PreferenceOverridden(_)
+        )
+    }) {
+        notices.push(HpglDraftNotice::ProfilePreferences);
+    }
     let refused = |field: &str, message: String| Refusal {
         code: "hpgl_draft_refused",
         field: field.to_owned(),
@@ -188,9 +202,7 @@ pub(crate) fn write_profile_hpgl_draft(
     };
     record.insert(
         "factory_candidate_fields".to_owned(),
-        Value::Object(scalar_candidate_fields(profile, &solution, |name| {
-            fields.contains_key(name)
-        })),
+        Value::Object(candidate_fields),
     );
     record.insert(
         "factory_format".to_owned(),

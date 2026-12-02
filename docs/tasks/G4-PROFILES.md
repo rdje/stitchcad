@@ -239,7 +239,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.cut-scope`
   Status: `pending`
-  D438 is P1 after `.10` and before `.11`. Named DXF checks the original offset even when it emits the net contour or omits CUT.
+  D438 is P1 after `.10.profile` and before `.11`. Named DXF checks the original offset even when it emits the net contour or omits CUT.
   Reproduce through MCP with `.10.profile.geometry.allowance-downstream`'s 10 mm panel, 5 mm arc and 1 mm allowance. Pin named R12, mm and `cut_sew_swap` true for excluded. At 11 mm, excluded and open review both refuse 11.99 mm. Excluded at width 13 mm accepts a 5.5 mm minimum on the 5 mm net bend, probe rc=0.
   Repair in the session candidate and named writer. Test both refusals and the false acceptance with the actual written contour, including a scoped-away open width.
 
@@ -367,19 +367,16 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Evidence: `git show 3002766e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile`
-  Status: `in_progress`
+  Status: `done`
   Goal: bind actual use to the pinned profile, emit a draft through session/API and preserve uncertainty.
 
 - ID: `G4-PROFILES.10.profile.pens`
   Status: `done`
-  Goal: wire saved plotter profiles to replay and API export, applying their used pen roles.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile_hpgl_draft 3002766e -- crates/sc-cli/src/session.rs`, rc=1. D437 native probe staged only the DXF companion, then exported without replacement. The API checked only the main path, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 2 passed, rc=0. Saved pens, badges, open refusal and companion overwrite protection.
-  - [x] NO REGRESSION: named DXF session candidate test, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1084.
+  Result: pinned pen export, open refusal and companion overwrite protection (D437).
+  Evidence: `git show 36ddd3d3 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry`
-  Status: `in_progress`
+  Status: `done`
   Goal: apply linked geometry and material fields, and show any pen preference.
 
 - ID: `G4-PROFILES.10.profile.geometry.cutting`
@@ -429,12 +426,17 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1090.
 
 - ID: `G4-PROFILES.10.profile.geometry.qualifications`
-  Status: `pending`
-  Goal: apply pen preferences and show assumptions and preferences in used scalar settings.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n hpgl_pen_preference_unsupported 0a7538b0 -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 9 passed, rc=0. Shows preferred pens, assumed radius and changed width preference.
+  - [x] NO REGRESSION: 8 prior native cases, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1091.
 
 - ID: `G4-PROFILES.10.receiver`
-  Status: `pending`
-  Goal: compare a known-good physical receiver sample, retaining its provenance and reproducible recipe.
+  Status: `blocked`
+  Needs a known-good plot, device model, mode, tool assignments, settings and operator observations.
+  `git ls-files -- '*.plt' '*.hpgl' '*.hpg'` returned no paths. The conformance and decision records contain no documented sample.
+  Compare geometry, scale, pen roles, marks and labels. Keep supplied generated plots ignored and retain provenance and the repeatable recipe.
 
 - ID: `G4-PROFILES.11`
   Status: `pending`
@@ -515,9 +517,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.profile.geometry.qualifications` | `pending` | show assumed values and plotter preferences |
-| 2 | `G4-PROFILES.7.cut-scope` | `pending` | repair DXF cutting checks after the HPGL profile slices |
-| 3 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
+| 1 | `G4-PROFILES.7.cut-scope` | `pending` | repair DXF cutting checks after the HPGL profile slices |
+| 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
 

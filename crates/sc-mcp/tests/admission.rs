@@ -590,6 +590,59 @@ fn draft_plotter_arc_panel(server: &mut Server, allowance_mm: i64) {
 }
 
 #[test]
+fn profile_hpgl_export_shows_used_pen_and_scalar_qualifications() {
+    let directory = project("profile-plotter-qualifications");
+    let mut server = Server::start(&directory, &[]);
+    draft_plotter_arc_panel(&mut server, 0);
+    let fields = r#"{"name":"hpgl_pens","type":"pen_map","state":"preference",
+                     "value":{"cut":13,"draw":11},"provenance":"Receiver operator preference"},
+                    {"name":"max_cutting_width_mm","type":"f32","state":"preference",
+                     "value":1,"domain":[1,20],"provenance":"Preferred narrow batch"},
+                    {"name":"min_knife_radius_mm","type":"f32","state":"assumed","value":5}"#;
+    server
+        .call("stage_profile", &plotter_profile("1.0.0", fields))
+        .expect("stages qualified values");
+    let path = "exports/qualified.plt";
+    server
+        .call("export_pattern", &plotter_request(path, "1.0.0", false))
+        .expect("plots the accepted candidate");
+    server.call("save_project", "{}").expect("saves the plot");
+    server.close();
+    let text = std::fs::read_to_string(directory.join(path)).expect("plot");
+    for token in [
+        "SP11;",
+        "SP13;",
+        "LBPREFERRED PEN MAP\u{3};",
+        "LBASSUMED PROFILE VALUES\u{3};",
+        "LBPROFILE PREFERENCES\u{3};",
+    ] {
+        assert!(text.contains(token), "missing {token}");
+    }
+    assert!(!text.contains("LBASSUMED PEN MAP\u{3};"));
+    let record = parse(
+        &std::fs::read_to_string(directory.join(format!("{path}.record.json"))).expect("record"),
+    )
+    .expect("canonical record");
+    let record = record.as_object().expect("record object");
+    let factory = record["factory_format"].as_object().expect("profile");
+    let fields = factory["fields"].as_object().expect("used fields");
+    let pens = fields["hpgl_pens"].as_object().expect("used pens");
+    assert_eq!(pens["preference_badge"], Value::Bool(true));
+    assert_eq!(pens["value"], record["pens"]);
+    let scalar = record["factory_candidate_fields"]
+        .as_object()
+        .expect("used scalars");
+    let width = scalar["max_cutting_width_mm"].as_object().expect("width");
+    assert_eq!(width["preferred_value"].as_text(), Some("1"));
+    assert_eq!(width["value"].as_text(), Some("20"));
+    let knife = scalar["min_knife_radius_mm"]
+        .as_object()
+        .expect("knife minimum");
+    assert_eq!(knife["state"].as_text(), Some("assumed"));
+    assert_eq!(knife["disposition"].as_text(), Some("badge"));
+}
+
+#[test]
 fn profile_hpgl_export_checks_cutting_choices_and_retained_curve_bends() {
     let directory = project("profile-plotter-cutting");
     let mut server = Server::start(&directory, &[]);

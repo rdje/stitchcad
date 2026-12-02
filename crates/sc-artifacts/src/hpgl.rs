@@ -35,6 +35,12 @@ pub struct HpglArtifact {
 /// A qualification to plot beside each piece and retain in the companion.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HpglDraftNotice {
+    /// The used plotter pen assignments follow a preference.
+    PreferredPenMap,
+    /// At least one selected scalar profile value rests on an assumption.
+    AssumedProfileValues,
+    /// The scalar candidate applied or overrode a profile preference.
+    ProfilePreferences,
     /// The cut contours and their notches are open and omitted.
     OpenCutContours,
     /// The cut contours remain and their open notch strokes are omitted.
@@ -60,6 +66,9 @@ pub enum HpglDraftNotice {
 impl HpglDraftNotice {
     fn label(self) -> &'static str {
         match self {
+            Self::PreferredPenMap => "PREFERRED PEN MAP",
+            Self::AssumedProfileValues => "ASSUMED PROFILE VALUES",
+            Self::ProfilePreferences => "PROFILE PREFERENCES",
             Self::OpenCutContours => "CUT CONTOUR OPEN",
             Self::OpenNotches => "UNRESOLVED NOTCHES OMITTED",
             Self::AssumedNotchGeometry => "ASSUMED NOTCH GEOMETRY",

@@ -444,15 +444,16 @@ that accepts `plt`. This example uses a 1,520 mm roll.
 }
 ```
 
-Save to write the plot and its companion. The profile supplies known or assumed
+Save to write the plot and its companion. The profile supplies known, assumed or preferred
 cut and draw pens from 1 through 255. The draft needs a notch or drill pen when
-it plots that mark. Assumed pens remain visible on each piece and in the record.
+it plots that mark. Assumed and preferred pens are visible on each piece and in the record.
 An open pen map needs a human observation before the file can be written. The
 draft checks the selected cutting width across each piece's grain and the
 minimum knife radius on retained source bends. For example, a 5 mm source bend
 can meet a 5 mm minimum. A 6 mm minimum refuses the same piece. A bounded
 width choice can try another value if its first candidate is too narrow.
-The companion records the actual scalar selections. A recorded X/Y shrinkage pair
+The companion records the actual scalar selections and any replaced preference. The plot marks
+assumed scalar values and scalar preferences involved in the accepted candidate. A recorded X/Y shrinkage pair
 compensates the exported geometry before these checks. For example, 20% shrinkage
 on both axes turns a 10 mm span into 12.5 mm and a retained 5 mm bend into 6.25 mm.
 The draft labels an assumed pair. An open pair that permits drafting plots the

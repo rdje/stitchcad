@@ -265,7 +265,9 @@ Labels use 2 by 3 mm nominal characters and plot on the draw pen before cutting.
 
 The tests run with `cargo test -p sc-artifacts --test hpgl`. The [profile export
 command](command-line.md#exporting-a-factory-profile-hpgl-draft) binds the used pen roles to the
-saved profile and writes their provenance beside the plot. The profile's cutting width limits the
+saved profile and writes their provenance beside the plot. The plot labels a preferred pen map,
+assumed scalar values and any scalar preferences the candidate applied or replaced. The companion
+preserves the used values and any differing preferred value. The profile's cutting width limits the
 cut boundary across its grain. The receiver roll width limits the placed footprint of cuts, marks
 and labels. A minimum knife radius checks the retained source bends before plotter quantization.
 The settings apply to the exported geometry, including any material compensation. The plot marks
@@ -293,7 +295,11 @@ It applies the depth and the V's explicit width in physical units after any mate
 compensation. The companion records the selected dimensions and whether the mark is a
 slit or V. Assumed or preferred geometry is visible on the plot. A V whose mouth
 collapses at 25 µm plotter resolution is refused. The strokes remain drawn geometry.
-A physical receiver comparison remains.
+
+Receiver comparison needs a known-good plot, the device model, its configuration and the
+operator's observations. The file records logical pen assignments. Receiver behavior can
+differ. The printer described in HP's PCL 5 reference maps pen numbers above 1 to pen 1.
+[HP PCL 5 Technical Reference, Select Pen](https://www.hp.com/ctg/Manual/bpl13211.pdf#page=234)
 
 | Name | Meaning |
 | --- | --- |

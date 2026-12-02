@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1091 — show used pen and scalar qualifications on HPGL drafts
+
+Plots show preferred pens, assumed scalar values and candidate preferences. The record keeps
+the used values and the original scalar preference when the solver selects a different value.
+
 ## STITCHCAD-G1-1090 — plot physical slit and V dimensions from the saved profile
 
 HPGL plots the saved depth and explicit V width along the authored notch direction. These dimensions

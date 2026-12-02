@@ -390,6 +390,10 @@ cut contour and qualifies the omitted strokes. A plot with no cut notches has no
 notch-geometry dependency unless an active profile rule reads it. A resolved slit or V
 uses the recorded physical dimensions after material compensation. [HPGL output](interchange-dialects.md)
 
+An assumed or preferred plotter pen map is marked on the plot. The plot also identifies assumed
+scalar values and scalar preferences that the accepted candidate used or replaced. When it
+replaces a preference, the companion preserves the preferred and used values. [HPGL output](interchange-dialects.md)
+
 ### The types say no floating point
 
 The roadmap calls two types `f32` and `vec2f`, and those names are kept so that a file matches it. What is behind them is exact. A whole number is written as a number, anything else as decimal text such as `"1520.5"`, up to 18 digits, because this project's text files have [no floating point](project-store.md). `1520`, `"1520"` and `"1520.0"` are one value with one spelling, so they cannot look like a change in content.

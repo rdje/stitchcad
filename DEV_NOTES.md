@@ -17,9 +17,9 @@ uses the saved design identity, and replay checks it before reopening that proje
 
 ## Pinned HPGL export
 
-Plotter drafts use pinned pens and protect both output paths (D437, `36ddd3d3`). Cutting checks
-follow material compensation (`d518ff2d`) and the selected contour (`316339cb`). DXF and HPGL
-share the slit/V stroke geometry. HPGL also checks for collapse of the V mouth after quantization.
+Plotter drafts protect both output paths (D437, `36ddd3d3`) and show qualifications for used fields.
+Compensated contours and slit/V geometry are tested locally. Receiver proof needs a known-good
+plot with the device and tool assignments recorded. Named DXF cut checks still need D438.
 
 ## Scoped layers for named DXF
 
