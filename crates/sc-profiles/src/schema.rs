@@ -192,6 +192,8 @@ pub struct NotchSpec {
     pub depth_mm: Rational,
     /// The roadmap's `sample_mm`, kept exactly as written. Nothing reads it yet.
     pub sample_mm: Rational,
+    /// The observed transverse width in millimetres, if the profile supplies it.
+    pub width_mm: Option<Rational>,
 }
 
 /// A parameter's value.
@@ -510,7 +512,8 @@ impl Reader {
                 Some(ParamValue::Pair(first?, second?))
             }
             Kind::NotchSpec => {
-                let fields = self.fields(value, field, &["code", "depth_mm", "sample_mm"])?;
+                let fields =
+                    self.fields(value, field, &["code", "depth_mm", "sample_mm", "width_mm"])?;
                 let code = self.text(fields, "code", &format!("{field}.code"));
                 if let Some(code) = &code {
                     if !NOTCH_CODES.contains(&code.as_str()) {
@@ -528,10 +531,18 @@ impl Reader {
                 };
                 let depth_mm = length("depth_mm");
                 let sample_mm = length("sample_mm");
+                let width_path = format!("{field}.width_mm");
+                let width_mm = fields
+                    .get("width_mm")
+                    .and_then(|value| self.number(value, &width_path));
+                if width_mm.is_some_and(|width| !width.sign().is_gt()) {
+                    self.malformed(&width_path, "a positive width in millimetres");
+                }
                 Some(ParamValue::Notch(NotchSpec {
                     code: code?,
                     depth_mm: depth_mm?,
                     sample_mm: sample_mm?,
+                    width_mm,
                 }))
             }
             Kind::PenMap => {
@@ -947,11 +958,17 @@ impl ParamValue {
             Self::Pair(first, second) => {
                 Value::List(vec![number_value(*first), number_value(*second)])
             }
-            Self::Notch(notch) => Value::Object(BTreeMap::from([
-                ("code".to_owned(), Value::Text(notch.code.clone())),
-                ("depth_mm".to_owned(), number_value(notch.depth_mm)),
-                ("sample_mm".to_owned(), number_value(notch.sample_mm)),
-            ])),
+            Self::Notch(notch) => {
+                let mut fields = BTreeMap::from([
+                    ("code".to_owned(), Value::Text(notch.code.clone())),
+                    ("depth_mm".to_owned(), number_value(notch.depth_mm)),
+                    ("sample_mm".to_owned(), number_value(notch.sample_mm)),
+                ]);
+                if let Some(width) = notch.width_mm {
+                    fields.insert("width_mm".to_owned(), number_value(width));
+                }
+                Value::Object(fields)
+            }
             Self::Pens(pens) => Value::Object(
                 pens.iter()
                     .map(|(function, pen)| (function.clone(), Value::Int(*pen)))

@@ -90,6 +90,45 @@ fn a_profile_written_and_read_again_is_the_same_bytes() {
     assert_eq!(again.to_value().to_text(), file.to_text());
 }
 
+#[test]
+fn a_notch_width_is_explicit_exact_and_positive() {
+    let mut file = fixture();
+    let geometry = parameter(&mut file, "notch_geometry");
+    geometry.insert(
+        "value".to_owned(),
+        parse(r#"{"code":"V","depth_mm":5,"sample_mm":3,"width_mm":"4.250"}"#)
+            .expect("notch geometry"),
+    );
+    let profile = Profile::read(&file, &evidence()).expect("typed notch width");
+    let notch = profile
+        .parameters
+        .iter()
+        .find(|field| field.name == "notch_geometry")
+        .expect("notch field");
+    let Some(ParamValue::Notch(notch)) = &notch.value else {
+        panic!("a notch value is required")
+    };
+    assert_eq!(notch.width_mm, Rational::new(17, 4));
+    assert_eq!(notch.sample_mm, Rational::int(3));
+    let canonical = profile.to_value();
+    assert_eq!(
+        Profile::read(&canonical, &evidence()).expect("round trip"),
+        profile
+    );
+
+    for invalid in [0, -1] {
+        let geometry = parameter(&mut file, "notch_geometry");
+        let Some(Value::Object(notch)) = geometry.get_mut("value") else {
+            panic!("notch object")
+        };
+        notch.insert("width_mm".to_owned(), Value::Int(invalid));
+        let errors = Profile::from_value(&file).expect_err("non-positive width");
+        assert!(errors
+            .iter()
+            .any(|error| error.field == "parameters[notch_geometry].value.width_mm"));
+    }
+}
+
 fn parameter<'v>(file: &'v mut Value, name: &str) -> &'v mut BTreeMap<String, Value> {
     let Value::Object(top) = file else {
         panic!("a file is an object")

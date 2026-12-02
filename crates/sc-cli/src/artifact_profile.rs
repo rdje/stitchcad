@@ -276,8 +276,8 @@ impl<'a> DxfProfileInputs<'a> {
             notches,
             allowance,
         };
-        let mut artifact = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices)
-            .map_err(|error| {
+        let written = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices);
+        let mut artifact = written.map_err(|error| {
             let field = if matches!(error, DxfError::BadNotch { .. }) {
                 "parameters[notch_geometry]"
             } else {
@@ -414,12 +414,32 @@ impl<'a> DxfProfileInputs<'a> {
                         "The draft needs recorded notch geometry.",
                     ));
                 };
-                if notch.code != "slit" {
-                    return Err(format_refusal(&field, "dialect_notch_geometry_unavailable", &format!("The named draft cannot draw the {} notch yet. This writer supports a slit with a recorded depth.", notch.code)));
+                if !matches!(notch.code.as_str(), "slit" | "V") {
+                    return Err(format_refusal(
+                        &field,
+                        "dialect_notch_geometry_unavailable",
+                        &format!("The named draft cannot draw the {} notch yet.", notch.code),
+                    ));
                 }
-                let depth_um = slit_depth_um(notch.depth_mm).ok_or_else(|| format_refusal(&field, "profile_notch_depth_invalid", "The slit depth must round to a positive micrometre length within the drawing range."))?;
+                let depth_um = notch_dimension_um(notch.depth_mm).ok_or_else(|| format_refusal(&field, "profile_notch_depth_invalid", "The notch depth must round to a positive micrometre length within the drawing range."))?;
+                let policy = if notch.code == "V" {
+                    let width_path = "parameters[notch_geometry].value.width_mm".to_owned();
+                    let width = notch.width_mm.ok_or_else(|| Refusal {
+                        code: "profile_field_missing",
+                        field: width_path.clone(),
+                        message: "Record a width for the V notch.".to_owned(),
+                    })?;
+                    let width_um = notch_dimension_um(width).ok_or_else(|| Refusal {
+                        code: "profile_notch_width_invalid",
+                        field: width_path,
+                        message: "The notch width must round to a positive micrometre length within the drawing range.".to_owned(),
+                    })?;
+                    DxfNotchPolicy::V { depth_um, width_um }
+                } else {
+                    DxfNotchPolicy::Slit { depth_um }
+                };
                 Ok(DraftGeometry::Resolved {
-                    policy: DxfNotchPolicy::Slit { depth_um },
+                    policy,
                     field,
                     value: value.to_value(),
                 })
@@ -488,10 +508,10 @@ impl<'a> DxfProfileInputs<'a> {
     }
 }
 
-fn slit_depth_um(depth_mm: Rational) -> Option<i64> {
-    let depth = depth_mm.checked_mul(Rational::int(1_000))?;
-    let denominator = depth.denominator();
-    let numerator = depth.numerator();
+fn notch_dimension_um(dimension_mm: Rational) -> Option<i64> {
+    let dimension = dimension_mm.checked_mul(Rational::int(1_000))?;
+    let denominator = dimension.denominator();
+    let numerator = dimension.numerator();
     if numerator <= 0 {
         return None;
     }
@@ -499,7 +519,7 @@ fn slit_depth_um(depth_mm: Rational) -> Option<i64> {
     let rounded = numerator / denominator + i128::from(remainder >= denominator - remainder);
     i64::try_from(rounded)
         .ok()
-        .filter(|depth| (1..=sc_geometry::MAX_COORDINATE).contains(depth))
+        .filter(|dimension| (1..=sc_geometry::MAX_COORDINATE).contains(dimension))
 }
 
 fn optional_field<'a>(

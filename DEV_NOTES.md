@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Explicit width for named V notches
+
+The optional typed width preserves prior profile serializations. The draft uses the authored
+notch direction to centre the mouth across its anchor and joins both ends to the inward tip.
+It retains exact dimensions in the record and reports a missing width for V output.
+
 ## Resolved slit geometry at export
 
 The writer projects each stroke from its authored anchor along the same direction. It converts the

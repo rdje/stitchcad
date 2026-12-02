@@ -800,13 +800,16 @@ fn downstream_allowance_refuses_an_explicit_cut_boundary_mapping() {
     assert!(!running.has_file("exports/factory.dxf.record.json"));
 }
 
-fn notch_lengths_mm(dxf: &str) -> Vec<f64> {
+fn notch_strokes_mm(dxf: &str) -> Vec<[[f64; 2]; 2]> {
     dxf.split("\n  0\nLINE\n  8\nNOTCH\n")
         .skip(1)
         .map(|stroke| {
             let group: Vec<_> = stroke.lines().take(12).collect();
             let coordinate = |at: usize| group[at].parse::<f64>().expect("DXF coordinate");
-            (coordinate(7) - coordinate(1)).hypot(coordinate(9) - coordinate(3))
+            [
+                [coordinate(1), coordinate(3)],
+                [coordinate(7), coordinate(9)],
+            ]
         })
         .collect()
 }
@@ -815,7 +818,10 @@ fn notch_lengths_mm(dxf: &str) -> Vec<f64> {
 fn a_profile_replaces_authored_slit_depth_at_export() {
     let profile = resolved_notch_profile("slit", "6.25");
     let artifact = saved_profile_draft(&profile);
-    let depths = notch_lengths_mm(&artifact.text);
+    let depths: Vec<_> = notch_strokes_mm(&artifact.text)
+        .into_iter()
+        .map(|[start, end]| (end[0] - start[0]).hypot(end[1] - start[1]))
+        .collect();
     assert!(!depths.is_empty());
     assert!(
         depths.iter().all(|depth| (depth - 6.25).abs() <= 0.001),
@@ -876,7 +882,7 @@ fn the_slit_writer_refuses_an_undefined_direction() {
 #[test]
 fn a_profile_refuses_unimplemented_notch_shapes_and_depths_that_round_to_zero() {
     for (shape, depth, code) in [
-        ("V", "6.25", "dialect_notch_geometry_unavailable"),
+        ("T", "6.25", "dialect_notch_geometry_unavailable"),
         ("slit", "0.0004", "profile_notch_depth_invalid"),
     ] {
         let profile = resolved_notch_profile(shape, depth);
@@ -894,4 +900,66 @@ fn a_profile_refuses_unimplemented_notch_shapes_and_depths_that_round_to_zero() 
         assert!(!running.has_file("exports/factory.dxf"));
         assert!(!running.has_file("exports/factory.dxf.record.json"));
     }
+}
+
+#[test]
+fn a_named_v_notch_uses_explicit_width_and_depth() {
+    let mut profile = open_notch_profile("blocks_release");
+    profile
+        .parameters
+        .retain(|field| field.name != "notch_geometry");
+    let profile = with_parameter(
+        &profile,
+        parse(
+            r#"{
+      "name":"notch_geometry", "type":"notch_spec", "state":"known",
+      "value":{"code":"V","depth_mm":"6.25","sample_mm":3,"width_mm":4}
+    }"#,
+        )
+        .expect("V shape declaration"),
+    );
+    let artifact = saved_profile_draft(&profile);
+    let strokes = notch_strokes_mm(&artifact.text);
+    let source = skirt_drawing();
+    let count = source
+        .pieces
+        .iter()
+        .flat_map(|piece| &piece.marks)
+        .filter(|mark| mark.kind != MarkKind::Drill)
+        .count();
+    assert!(count > 0);
+    assert_eq!(strokes.len(), 2 * count);
+    let (pairs, remainder) = strokes.as_chunks::<2>();
+    assert!(remainder.is_empty());
+    for &[[left, tip], [right, same_tip]] in pairs {
+        assert_eq!(tip, same_tip);
+        let width = (right[0] - left[0]).hypot(right[1] - left[1]);
+        let depth = (tip[0] - f64::midpoint(left[0], right[0]))
+            .hypot(tip[1] - f64::midpoint(left[1], right[1]));
+        assert!((width - 4.0).abs() <= 0.001, "{width}");
+        assert!((depth - 6.25).abs() <= 0.001, "{depth}");
+    }
+    assert!(artifact.record.contains("\"width_mm\": 4"));
+    assert!(artifact.record.contains("\"sample_mm\": 3"));
+}
+
+#[test]
+fn a_v_notch_with_only_sample_data_needs_a_recorded_width() {
+    let profile = resolved_notch_profile("V", "6.25");
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    let refusal = running
+        .step(&draft_export_step())
+        .expect_err("explicit width required")
+        .to_value();
+    let diagnostic = refusal.as_object().expect("diagnostic");
+    assert_eq!(
+        diagnostic["failed"].as_text(),
+        Some("profile_field_missing")
+    );
+    assert!(diagnostic["message"]
+        .as_text()
+        .expect("width path")
+        .contains("parameters[notch_geometry].value.width_mm"));
+    assert!(!running.has_file("exports/factory.dxf"));
+    assert!(!running.has_file("exports/factory.dxf.record.json"));
 }

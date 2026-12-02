@@ -334,8 +334,9 @@ the affected pieces in the record. An open allowance policy also omits the cut b
 notch strokes, with the sew boundary retained. A profile effect of `blocks_all` refuses a draft
 that uses the corresponding open field. A resolved downstream allowance uses the sew boundary
 on the cut layer and leaves the allowance to the receiver.
-A resolved slit uses the profile depth along the authored mark direction. The next `save`
-persists both export files together. A failed path or profile check stages neither file.
+A resolved slit uses the profile depth along the authored mark direction. A V also uses the
+profile's explicit width. The next `save` persists both export files together. A failed path
+or profile check stages neither file.
 
 ## Names used in this chapter
 

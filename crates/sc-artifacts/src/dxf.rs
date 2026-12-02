@@ -56,6 +56,13 @@ pub enum DxfNotchPolicy {
         /// Profile depth in whole micrometres.
         depth_um: i64,
     },
+    /// Two strokes from a transverse mouth to the inward tip.
+    V {
+        /// Profile depth in whole micrometres.
+        depth_um: i64,
+        /// Profile width in whole micrometres.
+        width_um: i64,
+    },
 }
 
 /// Factory Profile qualifications to show on each piece of an unapproved DXF draft.
@@ -105,11 +112,11 @@ pub enum DxfError {
         /// The label.
         text: String,
     },
-    /// A resolved slit cannot be drawn from the supplied anchor and direction.
+    /// A resolved notch cannot be drawn from the supplied anchor and direction.
     BadNotch {
         /// The piece block containing the notch.
         block: String,
-        /// The reason the slit cannot be drawn.
+        /// The reason the notch cannot be drawn.
         reason: &'static str,
     },
 }
@@ -133,7 +140,7 @@ impl fmt::Display for DxfError {
                 "block {block}'s label {text:?} is not a single line of plain text"
             ),
             Self::BadNotch { block, reason } => {
-                write!(f, "block {block} cannot draw its slit notch. {reason}")
+                write!(f, "block {block} cannot draw its notch. {reason}")
             }
         }
     }
@@ -296,17 +303,12 @@ fn write_block(
     let notches = notices.map_or(DxfNotchPolicy::Authored, |draft| draft.notches);
     for mark in &marks {
         match mark.kind {
-            MarkKind::VNotch | MarkKind::SlitNotch if !omit_cut => match notches {
-                DxfNotchPolicy::Authored => line(out, "NOTCH", mark.at, mark.toward),
-                DxfNotchPolicy::Open => {}
-                DxfNotchPolicy::Slit { depth_um } => {
-                    let end = slit_end(mark, depth_um).map_err(|reason| DxfError::BadNotch {
-                        block: name.to_owned(),
-                        reason,
-                    })?;
-                    line(out, "NOTCH", mark.at, end);
-                }
-            },
+            MarkKind::VNotch | MarkKind::SlitNotch if !omit_cut => {
+                write_notch(out, mark, notches).map_err(|reason| DxfError::BadNotch {
+                    block: name.to_owned(),
+                    reason,
+                })?;
+            }
             MarkKind::VNotch | MarkKind::SlitNotch => {}
             MarkKind::Drill => drill(out, mark.at),
         }
@@ -367,21 +369,67 @@ fn write_block(
     Ok(())
 }
 
-#[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-fn slit_end(mark: &Mark, depth: i64) -> Result<Point, &'static str> {
-    if !(1..=MAX_COORDINATE).contains(&depth) {
-        return Err("The depth is outside the supported micrometre range.");
+#[allow(clippy::cast_precision_loss)]
+fn write_notch(out: &mut String, mark: &Mark, policy: DxfNotchPolicy) -> Result<(), &'static str> {
+    let dimension = |amount: i64| {
+        (1..=MAX_COORDINATE)
+            .contains(&amount)
+            .then_some(amount as f64)
+            .ok_or("A notch dimension is outside the supported micrometre range.")
+    };
+    match policy {
+        DxfNotchPolicy::Open => {}
+        DxfNotchPolicy::Authored => line(out, "NOTCH", mark.at, mark.toward),
+        DxfNotchPolicy::Slit { depth_um } => {
+            let frame = NotchFrame::new(mark)?;
+            let tip = frame.point(dimension(depth_um)?, 0.0)?;
+            line(out, "NOTCH", mark.at, tip);
+        }
+        DxfNotchPolicy::V { depth_um, width_um } => {
+            let frame = NotchFrame::new(mark)?;
+            let half_width = dimension(width_um)? * 0.5;
+            let left = frame.point(0.0, -half_width)?;
+            let right = frame.point(0.0, half_width)?;
+            let tip = frame.point(dimension(depth_um)?, 0.0)?;
+            if left == right || left == tip || right == tip {
+                return Err("The V endpoints coincide at whole-micrometre resolution.");
+            }
+            line(out, "NOTCH", left, tip);
+            line(out, "NOTCH", right, tip);
+        }
     }
-    let dx = (mark.toward.x() - mark.at.x()) as f64;
-    let dy = (mark.toward.y() - mark.at.y()) as f64;
-    let distance = pure::hypot(dx, dy);
-    if distance == 0.0 {
-        return Err("The authored mark has no direction.");
+    Ok(())
+}
+
+struct NotchFrame {
+    anchor: Point,
+    inward_x: f64,
+    inward_y: f64,
+}
+
+impl NotchFrame {
+    #[allow(clippy::cast_precision_loss)]
+    fn new(mark: &Mark) -> Result<Self, &'static str> {
+        let dx = (mark.toward.x() - mark.at.x()) as f64;
+        let dy = (mark.toward.y() - mark.at.y()) as f64;
+        let distance = pure::hypot(dx, dy);
+        if distance == 0.0 {
+            return Err("The authored mark has no direction.");
+        }
+        Ok(Self {
+            anchor: mark.at,
+            inward_x: dx / distance,
+            inward_y: dy / distance,
+        })
     }
-    let offset_x = (dx / distance * depth as f64).round() as i64;
-    let offset_y = (dy / distance * depth as f64).round() as i64;
-    Point::new(mark.at.x() + offset_x, mark.at.y() + offset_y)
-        .map_err(|_| "The slit endpoint is outside the drawing range.")
+
+    #[allow(clippy::cast_possible_truncation)]
+    fn point(&self, inward: f64, transverse: f64) -> Result<Point, &'static str> {
+        let offset_x = (self.inward_x * inward - self.inward_y * transverse).round() as i64;
+        let offset_y = (self.inward_y * inward + self.inward_x * transverse).round() as i64;
+        Point::new(self.anchor.x() + offset_x, self.anchor.y() + offset_y)
+            .map_err(|_| "A notch endpoint is outside the drawing range.")
+    }
 }
 
 fn record(

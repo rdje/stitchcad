@@ -103,8 +103,14 @@ notches has no dependency on that field.
 A profile that records a `slit` draws each stroke from its authored anchor along its authored
 direction. The draft uses the profile's `depth_mm`, rounded to whole micrometres. For example,
 a profile depth of 6.25 mm changes the reference skirt's 5 mm strokes to 6.25 mm. The draft's record
-keeps the selected geometry and its provenance. Shapes that need a width or other geometry the
-writer cannot represent return a field-linked refusal. A mark with no direction also refuses.
+keeps the selected geometry and its provenance. Unavailable geometry and marks without a
+direction return field-linked refusals.
+
+A `V` uses the recorded `depth_mm` and explicit `width_mm`. The named draft places two mouth
+points across the authored direction, centred on the anchor, and draws both arms to the inward tip.
+For example, 4 mm width and 6.25 mm depth give a 4 mm opening and a tip 6.25 mm from its centre.
+The companion retains both dimensions. A profile containing only the legacy sample value needs a
+width observation before it can draw a V.
 
 When `seam_allowance_policy` is open, the draft omits the cut boundary and the notch strokes
 anchored to it. It keeps the sew boundary on its selected layer and retains drills. The draft's
@@ -159,7 +165,9 @@ Run `cargo test -p sc-artifacts --test dxf`. A reader written in the test, shari
 | `factory_unresolved_fields` | Open dependencies and their visible effect on the draft |
 | `notch_geometry` | The profile field for a notch's physical shape |
 | `slit` | A straight notch stroke along the authored direction |
+| `V` | Two notch strokes with an explicit transverse width |
 | `depth_mm` | The profile's notch depth in millimetres |
+| `width_mm` | The profile's notch opening width in millimetres |
 | `seam_allowance_policy` | The profile field selecting who adds the allowance |
 | `included` | The authored cut boundary carries the allowance |
 | `excluded` | The receiver generates the allowance from the sew boundary |

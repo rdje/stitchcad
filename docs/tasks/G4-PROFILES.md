@@ -91,23 +91,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.2.syntax`
   Status: `done`
-  Goal: canonical typed profile rules and the original empty-list digest. D421 in PLANNING-evidence.md.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile_constraints_unread e25c28e4 -- crates/sc-profiles/src/schema.rs`
-    finds the blanket refusal, rc=0. The generated roadmap example was tracked.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 15 passed, rc=0. Eight AST kinds,
-    eight field-linked refusals and the 28/29 nesting boundary.
-  - [x] NO REGRESSION: fixed example digest regenerated from the roadmap. Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1040.
+  Result: 15 schema tests cover eight AST kinds, eight refusals, depth 28/29 and the example digest.
+  Evidence: `git show 4e3992e6 -- docs/tasks/G4-PROFILES.md` (D421).
 
 - ID: `G4-PROFILES.2.explanations`
   Status: `done`
-  Goal: render labelled rule templates without assigning unknown facts.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'fn sentence' 4e3992e6 -- crates/sc-constraints/src/render.rs`
-    finds the solver-private renderer, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 16 passed, rc=0. Unknown and
-    known units, width label, and missing rules or fields.
-  - [x] NO REGRESSION: unchanged profile digest. Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1041.
+  Result: 16 schema tests cover labelled rules, open units and missing fields.
+  Evidence: `git show 810aa940 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.3`
   Status: `done`
@@ -117,23 +107,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.3.solve`
   Status: `done`
-  Goal: solve applicable profile rules over authored scalar domains.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'pub fn solve' 810aa940 -- crates/sc-constraints/src/solve.rs`
-    finds the then-unbound solve entry, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 20 passed, rc=0. Four outcomes,
-    DXF/PDF scopes, field-linked explanations, exact overflow and open numeric facts.
-  - [x] NO REGRESSION: repeat calls agree, profile digest fixed, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1042.
+  Result: 20 schema tests cover four outcomes, DXF and PDF scopes, field explanations and exact overflow.
+  Evidence: `git show f1816523 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.3.candidates`
   Status: `done`
-  Goal: bounded candidate retries preserve the discrete verdict and field-linked rejections.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'problem.solve' f1816523 -- crates/sc-profiles`
-    shows one discrete solve and no candidate rejection path, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 23 passed, rc=0. Supplied width
-    check retries; exhaustion and both budgets preserve feasibility. Open facts stay open.
-  - [x] NO REGRESSION: Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1043.
+  Result: 23 schema tests cover deterministic retries, solver and attempt limits, and open facts.
+  Evidence: `git show 3a90eed7 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.4`
   Status: `in_progress`
@@ -425,8 +405,17 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1064.
 
 - ID: `G4-PROFILES.13.notch-width`
-  Status: `pending`
+  Status: `done`
   Goal: add explicit notch width and render a named V draft without inferring width from sample data.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub struct NotchSpec' -e 'notch.code !=' 25b8ce1f -- crates/sc-profiles/src/schema.rs crates/sc-cli/src/artifact_profile.rs` finds a widthless declaration and slit-only writer binding, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 22 passed, rc=0. Measured 4 mm
+    mouths and 6.25 mm tips. Legacy sample data alone refuses with the width field.
+  - [x] NO REGRESSION: schema and evidence 39 passed, legacy writer 8 passed, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1065.
+
+- ID: `G4-PROFILES.13.shrinkage`
+  Status: `pending`
+  Goal: apply measured shrinkage at the declared export stage with checked geometry and provenance.
 
 - ID: `G4-PROFILES.14`
   Status: `pending`
@@ -440,7 +429,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.13.notch-width` | `pending` | render V with explicit width and depth |
+| 1 | `G4-PROFILES.13.shrinkage` | `pending` | apply profile shrinkage at export |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -288,7 +288,7 @@ of straight edges with shallow corners keeps its authored shape. Export policy r
 | Name | Type | Values |
 | --- | --- | --- |
 | `seam_allowance_policy` | `enum` | `included`, `excluded` |
-| `notch_geometry` | `notch_spec` | A shape from `slit`, `V`, `T`, `castle`, `check`, `U`, with `depth_mm` and `sample_mm`. A profile's `code` holds the shape |
+| `notch_geometry` | `notch_spec` | A shape from `slit`, `V`, `T`, `castle`, `check`, `U`, with `depth_mm`, `sample_mm`, and optional positive `width_mm` |
 | `units` | `enum` | `mm`, `cm` |
 | `dxf_version_target` | `enum` | `r12`, `r13`, `r2000` |
 | `spline_policy` | `enum` | `explode_bulge`, `flatten_chord_0.1mm` |
@@ -301,8 +301,8 @@ of straight edges with shallow corners keeps its authored shape. Export policy r
 
 The first ten fields come from the roadmap's example. `r2000` is a profile token for a DXF version
 the current writers cannot produce. The profile preserves `sample_mm` for later interpretation.
-The named [DXF draft](dxf-output.md) applies `depth_mm` to a resolved slit. Other profile shapes
-require a writer that supports their dimensions.
+The named draft applies `depth_mm` to a slit. A V also requires `width_mm` for its transverse
+opening. A legacy profile can omit width and remains readable. See [DXF output](dxf-output.md).
 
 ### The types say no floating point
 
@@ -513,6 +513,7 @@ $ cargo test -p sc-profiles --test schema
 | `code` | A notch's shape, in a `notch_spec` value |
 | `depth_mm` | A notch's depth |
 | `sample_mm` | In the roadmap's example, undefined there |
+| `width_mm` | The explicit transverse width of a notch |
 | `cut` | A plotter's cutting function |
 | `draw` | A plotter's drawing function |
 | `notch` | A plotter's notching function |

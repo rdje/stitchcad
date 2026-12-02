@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1065 — render named V notches from an explicit profile width
+
+Named drafts draw a V using the recorded width and depth. Older profiles retain their bytes and
+the draft asks for a width when a V has only the legacy sample value.
+
 ## STITCHCAD-G1-1064 — apply Factory Profile slit depth in named DXF drafts
 
 Each slit keeps its authored anchor and direction and uses the selected profile depth. A field-linked
