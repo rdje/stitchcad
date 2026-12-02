@@ -60,7 +60,7 @@ pub const TOOLS: [Tool; 30] = [
     Tool { name: "export_graded", description: "Writes the garment's grading in one named mode, with a record saying what that mode loses: base_plus_rules (named layers, a .rul file), embedded_rules (numbered layers, identifiers at the points, a .rul file for the deltas) or all_contours (numbered layers, every size's own contour, no rules). No mode serves every receiver. Refused while a reference needs repair or a fixed contour has changed.", authority: CommandAuthority::Generate, schema: r#"{"type":"object","properties":{"mode":{"type":"string"},"semantics":{"type":"string"},"path":{"type":"string"},"notch_encoding":{"type":"string"}},"required":["mode","semantics","path"],"additionalProperties":false}"#, step: Some("export_graded") },
     Tool { name: "list_references", description: "Every notch, grade point and seam end that holds an edge: what it holds, where it lands now, whether its edge now runs the other way, and every repair task with the edit that orphaned it and its candidates.", authority: CommandAuthority::Inspect, schema: NOTHING, step: Some("references") },
     Tool { name: "repair_reference", description: "Says where an orphaned reference goes: name a piece with a notch or grade_point, or a seam with side a or b and end from or to. Then give edge and at or along, or choose first or second at a split, or retire true to remove it. It is one edit with an undo. Draw again afterward.", authority: CommandAuthority::Commit, schema: r#"{"type":"object","properties":{"piece":{"type":"string"},"notch":{"type":"string"},"grade_point":{"type":"string"},"seam":{"type":"string"},"side":{"type":"string"},"end":{"type":"string"},"edge":{"type":"string"},"at":{"type":"string"},"along":{},"choose":{"type":"string"},"retire":{"type":"boolean"}},"additionalProperties":false}"#, step: Some("repair_reference") },
-    Tool { name: "export_pattern", description: "Writes the drawing into the project at a relative path, with a record beside it: format canonical, dxf (needs semantics cut_as_1 or sew_as_1) or pdf (needs layout a0, a0_tiled, a3_tiled or a4_tiled). An existing file is refused unless replace is true.", authority: CommandAuthority::Generate, schema: r#"{"type":"object","properties":{"format":{"type":"string"},"path":{"type":"string"},"semantics":{"type":"string"},"layout":{"type":"string"},"replace":{"type":"boolean"}},"required":["format","path"],"additionalProperties":false}"#, step: Some("export_pattern") },
+    Tool { name: "export_pattern", description: "Writes the drawing at a project-relative path. Formats are canonical, dxf (select cut_as_1 or sew_as_1), pdf (select a0, a0_tiled, a3_tiled or a4_tiled), profile_dxf_draft and profile_hpgl_draft. Profile drafts take a saved factory_profile pin. HPGL also needs the usable roll_width_um. A drawing or its companion is protected unless replace is true.", authority: CommandAuthority::Generate, schema: r#"{"type":"object","properties":{"format":{"type":"string"},"path":{"type":"string"},"semantics":{"type":"string"},"layout":{"type":"string"},"roll_width_um":{"type":"integer"},"factory_profile":{"type":"object","properties":{"path":{"type":"string"},"profile_id":{"type":"string"},"schema_version":{"type":"string"},"content_version":{"type":"string"},"layers":{"type":"array"}},"required":["path","profile_id","schema_version","content_version"],"additionalProperties":false},"replace":{"type":"boolean"}},"required":["format","path"],"additionalProperties":false}"#, step: Some("export_pattern") },
     Tool { name: "stage_profile", description: "Validates and stages one Factory Profile version at its project path. Returns that path. A changed profile needs a higher content version. Use save_project to write it.", authority: CommandAuthority::Commit, schema: r#"{"type":"object","properties":{"profile":{"type":"object"}},"required":["profile"],"additionalProperties":false}"#, step: Some("stage_profile") },
     Tool { name: "save_project", description: "Saves the project as one crash-consistent commit.", authority: CommandAuthority::Commit, schema: NOTHING, step: Some("save") },
     Tool { name: "reopen_project", description: "Returns to what was last saved, discarding what was not.", authority: CommandAuthority::Commit, schema: NOTHING, step: Some("reopen") },
@@ -313,13 +313,24 @@ impl Api {
             args.as_object().and_then(|fields| fields.get("replace")),
             Some(Value::Bool(true))
         );
-        if !replace && self.running()?.has_file(&path) {
-            return Err(ApiError::new(
-                "would_overwrite",
-                format!("{path} already exists: give replace true to write over it"),
-            ));
-        }
         let mut fields = args.as_object().cloned().unwrap_or_default();
+        if !replace {
+            let companion = matches!(
+                fields.get("format").and_then(Value::as_text),
+                Some("dxf" | "pdf" | "profile_dxf_draft" | "profile_hpgl_draft")
+            )
+            .then(|| format!("{path}.record.json"));
+            let running = self.running()?;
+            if let Some(occupied) = std::iter::once(path.as_str())
+                .chain(companion.as_deref())
+                .find(|path| running.has_file(path))
+            {
+                return Err(ApiError::new(
+                    "would_overwrite",
+                    format!("{occupied} already exists: give replace true to write over it"),
+                ));
+            }
+        }
         fields.remove("replace");
         self.issue(&with_verb("export_pattern", &Value::Object(fields)))
     }

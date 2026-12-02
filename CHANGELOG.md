@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1084 — export HPGL drafts with saved Factory Profile pens
+
+The shared export command checks the exact profile pin and uses only the required pen roles.
+Assumed pens appear on the plot and in its record. API replacement protects both output paths.
+
 ## STITCHCAD-G1-1083 — print size, quantity and draft status on HPGL labels
 
 The draw pen plots piece labels and preserves authored label anchors. The layout reserves text

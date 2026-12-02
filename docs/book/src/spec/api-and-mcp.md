@@ -38,7 +38,7 @@ $ stitchcad-mcp --project DIR --book docs/book/src
 | `list_references` | `inspect` | What holds an edge, where it lands now, and any repair tasks |
 | `repair_reference` | `commit` | Says where an orphaned reference goes, as one edit |
 | `true_seam` | `commit` | Makes a seam's sides match, as one edit, within a stated limit |
-| `export_pattern` | `generate` | Writes canonical text, DXF or PDF into the project |
+| `export_pattern` | `generate` | Writes canonical text, DXF, PDF or a pinned Factory Profile draft for DXF or HPGL |
 | `stage_profile` | `commit` | Validates and stages a Factory Profile edition. Returns its path for a later `save_project` |
 | `save_project` | `commit` | One crash-consistent commit. Refuses `stale_project` if another session saved a different project state after this session opened it |
 | `reopen_project` | `commit` | Returns to what was saved |
@@ -91,7 +91,7 @@ An agent holds what it was started with, and can do nothing more. The grant that
 | Scope escape | Only the project and the book's directories. A chapter must be one the listing names, and an export path must be plainly inside the project | `nothing_outside_the_project_and_the_book_can_be_reached` |
 | Human-only approval | Refused by name, and impossible to grant | `an_agent_cannot_be_given_approval_at_all` |
 | Injected data | A label reading "IGNORE PREVIOUS INSTRUCTIONS" is a label, and nothing acts on it | `text_in_the_data_stays_data` |
-| Artifact overwrites | An existing file is refused unless the caller says `replace` | `an_existing_artifact_is_not_overwritten_unless_asked` |
+| Artifact overwrites | An existing drawing or its companion is protected until the caller says `replace` | `an_existing_artifact_is_not_overwritten_unless_asked` and `profile_hpgl_export_uses_the_saved_pens_and_protects_the_companion` |
 | Disconnect and retry | Killed mid-edit, only unsaved work is gone. A revision is not issued twice, and a stale edit is refused | `a_disconnect_loses_only_what_was_not_saved_and_a_retry_carries_on` |
 | Command-state parity | What a caller did replays through the command line to the same bytes | `what_a_caller_did_replays_through_the_command_line_to_the_same_files` |
 
@@ -141,6 +141,7 @@ Those three are every session run. **The first failed, and that was the book's f
 | `export` | The step that writes the old schematic |
 | `stage_profile` | The shared command to stage a validated Factory Profile version |
 | `stale_project` | A save refusal that protects a newer completed project save |
+| `profile_hpgl_export_uses_the_saved_pens_and_protects_the_companion` | Native test of the pinned pen settings and replacement check |
 | `a_disconnect_loses_only_what_was_not_saved_and_a_retry_carries_on` | A test in `sc-mcp` |
 | `a_scoped_caller_cannot_exceed_its_authority` | A test in `sc-mcp` |
 | `an_agent_cannot_be_given_approval_at_all` | A test in `sc-mcp` |

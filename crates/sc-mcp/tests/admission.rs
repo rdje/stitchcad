@@ -430,6 +430,131 @@ fn opening_a_replayed_design_preserves_its_saved_identity() {
         .contains("different design"));
 }
 
+fn plotter_profile(version: &str, pens: &str) -> String {
+    let arguments = format!(
+        r#"{{"profile":{{
+            "profile_id":"plotter", "schema_version":"2.0", "content_version":"{version}",
+            "system":{{"vendor":"Sample", "product":"Plotter", "version_range":["13.x"]}},
+            "accepts":["plt"],
+            "parameters":[
+                {{"name":"units","type":"enum","state":"unknown","domain":["mm","cm"],
+                  "resolve":"ask_human","artifact_effect":"blocks_all"}},
+                {pens}
+            ],
+            "constraints_ast":[],
+            "composition":{{"precedence":["hard_restriction","factory_override","preference","default"]}}
+        }}}}"#
+    );
+    compact(&parse(&arguments).expect("profile arguments"))
+}
+
+fn plotter_request(path: &str, edition: &str, replace: bool) -> String {
+    let request = format!(
+        r#"{{"format":"profile_hpgl_draft","path":"{path}",
+            "roll_width_um":2000000,"replace":{replace},
+            "factory_profile":{{"path":"profiles/plotter/{edition}.json","profile_id":"plotter",
+                                "schema_version":"2.0","content_version":"{edition}"}}}}"#
+    );
+    compact(&parse(&request).expect("plotter request"))
+}
+
+#[test]
+fn profile_hpgl_export_uses_the_saved_pens_and_protects_the_companion() {
+    let directory = project("profile-plotter");
+    let mut server = Server::start(&directory, &[]);
+    server.call("start_design", &opening()).expect("opens");
+    server.call("draft_pattern", &drawing()).expect("drafts");
+    server
+        .call(
+            "stage_profile",
+            &plotter_profile(
+                "1.0.0",
+                r#"{"name":"hpgl_pens","type":"pen_map","state":"assumed",
+            "value":{"cut":7,"draw":9,"notch":3,"drill":4}}"#,
+            ),
+        )
+        .expect("stages the exact profile");
+    let path = "exports/panel.plt";
+    let companion = "exports/panel.plt.record.json";
+    server
+        .call(
+            "export_pattern",
+            r#"{"format":"canonical","path":"exports/panel.plt.record.json"}"#,
+        )
+        .expect("stages a preexisting companion");
+    server
+        .call("save_project", "{}")
+        .expect("saves the companion and profile");
+    let before = std::fs::read(directory.join(companion)).expect("original file");
+    let (code, message) = server
+        .call("export_pattern", &plotter_request(path, "1.0.0", false))
+        .expect_err("companion requires replacement authorization");
+    assert_eq!(code, "would_overwrite");
+    assert!(message.contains(companion));
+    server
+        .call("save_project", "{}")
+        .expect("save after refusal");
+    assert!(!directory.join(path).exists());
+    assert_eq!(
+        std::fs::read(directory.join(companion)).expect("untouched"),
+        before
+    );
+
+    server
+        .call("export_pattern", &plotter_request(path, "1.0.0", true))
+        .expect("writes the requested plot");
+    server.call("save_project", "{}").expect("saves the pair");
+    server.close();
+    let text = std::fs::read_to_string(directory.join(path)).expect("saved HPGL");
+    assert!(text.contains("SC0,1,0,1,2;PA;SP9;"));
+    assert!(text.contains("LBASSUMED PEN MAP\u{3};"));
+    assert!(text.contains("SP7;"));
+    let record = parse(&std::fs::read_to_string(directory.join(companion)).expect("saved record"))
+        .expect("canonical record");
+    let record = record.as_object().expect("record object");
+    let factory = record["factory_format"]
+        .as_object()
+        .expect("factory binding");
+    assert_eq!(factory["profile_id"].as_text(), Some("plotter"));
+    assert_eq!(factory["content_version"].as_text(), Some("1.0.0"));
+    let fields = factory["fields"].as_object().expect("used fields");
+    assert_eq!(fields.len(), 1);
+    let pens = fields["hpgl_pens"].as_object().expect("pen policy");
+    assert_eq!(pens["disposition"].as_text(), Some("badge"));
+    assert_eq!(pens["state"].as_text(), Some("assumed"));
+    assert_eq!(pens["value"], record["pens"]);
+}
+
+#[test]
+fn profile_hpgl_export_refuses_an_open_pen_map_with_an_offered_default() {
+    let directory = project("profile-open-plotter");
+    let mut server = Server::start(&directory, &[]);
+    server.call("start_design", &opening()).expect("opens");
+    server.call("draft_pattern", &drawing()).expect("drafts");
+    server
+        .call(
+            "stage_profile",
+            &plotter_profile(
+                "1.0.0",
+                r#"{"name":"hpgl_pens","type":"pen_map","state":"unknown","resolve":"ask_human",
+            "default":{"cut":7,"draw":9,"notch":3,"drill":4}}"#,
+            ),
+        )
+        .expect("stages the open profile");
+    let name = "exports/open.plt";
+    let (code, message) = server
+        .call("export_pattern", &plotter_request(name, "1.0.0", false))
+        .expect_err("the offered map cannot select a pen");
+    assert_eq!(code, "release_unknown_blocking");
+    assert!(message.contains("parameters[hpgl_pens].value"));
+    server
+        .call("save_project", "{}")
+        .expect("save the unchanged project");
+    assert!(!directory.join(name).exists());
+    assert!(!directory.join("exports/open.plt.record.json").exists());
+    server.close();
+}
+
 #[test]
 fn a_scoped_caller_cannot_exceed_its_authority() {
     let directory = project("scoped");

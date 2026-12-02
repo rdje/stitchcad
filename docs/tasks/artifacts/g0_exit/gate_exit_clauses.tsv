@@ -35,7 +35,7 @@ G4-02	exit	minimal guided Profile Editor	crates/sc-cli/tests/profile_interview.r
 G4-03	exit	artifact policy matrix	-	-	unbuilt	-	named drafts apply format, allowance, slit/V and material compensation with source bend checks;other targets, symbolic bindings and production policy remain open	G4-PROFILES.7
 G4-04	exit	per-claim evidence store	crates/sc-profiles/tests/evidence.rs	cargo test --offline -j 2 -p sc-profiles --test evidence	instrument	-	exact scope,append-only replacement,revocation and profile citations pass local focused tests	G4-PROFILES.6
 G4-05	exit	profile composition	crates/sc-cli/tests/artifact_profile.rs	cargo test --offline -j 2 -p sc-cli --test artifact_profile	instrument	-	named session applies sourced precedence to used fields and reports conflicts;layer subset property tests in sc-profiles	G4-PROFILES.8
-G4-06	exit	HPGL writer	-	-	unbuilt	-	fixed-scale labelled drafts pass locally;profile binding and receiver comparison remain	G4-PROFILES.10
+G4-06	exit	HPGL writer	-	-	unbuilt	-	pinned pen drafts pass locally;geometry settings and receiver comparison remain	G4-PROFILES.10
 G4-07	exit	private-vs-public	-	-	unbuilt	-	-	G4-PROFILES.11
 G4-08	exit	usability gate	-	-	director	a non-programmer sewing expert for one session	-	G4-PROFILES.12
 G5-01	exit	Tauri native	-	-	unbuilt	-	-	G5-SHELLS.1

@@ -19,8 +19,10 @@ use sc_store::Value;
 use std::collections::BTreeMap;
 
 mod composition;
+mod hpgl;
 mod shrinkage;
 pub(crate) use composition::{compose_named_fields, DraftComposition};
+pub(crate) use hpgl::write_profile_hpgl_draft;
 use shrinkage::Shrinkage;
 
 /// The three Factory Profile fields selecting the DXF unit, dialect and boundary layer mapping.
@@ -141,43 +143,7 @@ impl<'a> DxfProfileInputs<'a> {
         single_size: bool,
         profile: &'a Profile,
     ) -> Result<Self, Refusal> {
-        let pin = pin.definition();
-        for (field, selected, actual) in [
-            (
-                "profile_id",
-                pin.profile_id.as_str(),
-                profile.profile_id.as_str(),
-            ),
-            (
-                "schema_version",
-                pin.schema_version.as_str(),
-                SCHEMA_VERSION,
-            ),
-            (
-                "content_version",
-                pin.content_version.as_str(),
-                &profile.content_version.to_string(),
-            ),
-        ] {
-            if selected != actual {
-                return Err(Refusal {
-                    code: "profile_pin_mismatch",
-                    field: field.to_owned(),
-                    message: format!("selected {selected}, received {actual}"),
-                });
-            }
-        }
-        if !profile
-            .accepts
-            .iter()
-            .any(|accepted| accepted == target.token())
-        {
-            return Err(Refusal {
-                code: "profile_target_not_accepted",
-                field: "accepts".to_owned(),
-                message: format!("the selected profile does not accept {}", target.token()),
-            });
-        }
+        require_profile_pin(pin, profile, target.token())?;
         let require = |name, kind| required_field(profile, name, kind);
         Ok(Self {
             profile,
@@ -658,6 +624,47 @@ fn notch_dimension_um(dimension_mm: Rational) -> Option<i64> {
     i64::try_from(rounded)
         .ok()
         .filter(|dimension| (1..=sc_geometry::MAX_COORDINATE).contains(dimension))
+}
+
+fn require_profile_pin(
+    pin: &SelectedProfilePin,
+    profile: &Profile,
+    target: &str,
+) -> Result<(), Refusal> {
+    let pin = pin.definition();
+    for (field, selected, actual) in [
+        (
+            "profile_id",
+            pin.profile_id.as_str(),
+            profile.profile_id.as_str(),
+        ),
+        (
+            "schema_version",
+            pin.schema_version.as_str(),
+            SCHEMA_VERSION,
+        ),
+        (
+            "content_version",
+            pin.content_version.as_str(),
+            &profile.content_version.to_string(),
+        ),
+    ] {
+        if selected != actual {
+            return Err(Refusal {
+                code: "profile_pin_mismatch",
+                field: field.to_owned(),
+                message: format!("selected {selected}, received {actual}"),
+            });
+        }
+    }
+    if !profile.accepts.iter().any(|accepted| accepted == target) {
+        return Err(Refusal {
+            code: "profile_target_not_accepted",
+            field: "accepts".to_owned(),
+            message: format!("the selected profile does not accept {target}"),
+        });
+    }
+    Ok(())
 }
 
 fn optional_field<'a>(

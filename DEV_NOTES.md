@@ -15,11 +15,11 @@ Current and earlier editions remain addressable by version. The save guard check
 project digest, so a stale session cannot overwrite a completed save (D435). An API recording
 uses the saved design identity, and replay checks it before reopening that project (D436).
 
-## Fixed-scale HPGL layout
+## Pinned HPGL export
 
-Plotter translation and 25 µm quantization are shared by paths and label anchors. The
-layout wraps at the usable roll width with reserved label space. Labels use end-of-text
-termination and qualify assumed pens. Path and layout checks are in `ee49d163` and `ec05d63a`.
+Plotter drafts use the pinned, evidence-checked pen map. Unknown used pens refuse, and
+assumed pens are visible. The API checks both output paths against replacement permission
+(D437). Fixed-scale layout and labels are recorded in `ec05d63a` and `3002766e`.
 
 ## Scoped layers for named DXF
 

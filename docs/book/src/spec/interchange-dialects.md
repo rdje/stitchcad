@@ -263,8 +263,9 @@ ASCII end-of-text, so punctuation such as a semicolon stays in the label.
 Labels use 2 by 3 mm nominal characters and plot on the draw pen before cutting.
 [HP PCL 5 Technical Reference, chapter 23](https://www.hp.com/ctg/Manual/bpl13211.pdf)
 
-The tests run with `cargo test -p sc-artifacts --test hpgl`. Profile binding and
-a physical receiver comparison remain in G4.
+The tests run with `cargo test -p sc-artifacts --test hpgl`. The [profile export
+command](command-line.md#exporting-a-factory-profile-hpgl-draft) binds the used pen roles to the
+saved profile and writes their provenance beside the plot. A physical receiver comparison remains.
 
 | Name | Meaning |
 | --- | --- |

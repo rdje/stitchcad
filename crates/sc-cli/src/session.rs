@@ -1,6 +1,7 @@
 //! Replays a session: every change goes through the command bus, with revision checks and undo.
 use crate::artifact_profile::{
-    compose_named_fields, DraftComposition, DraftShrinkage, DxfProfileInputs,
+    compose_named_fields, write_profile_hpgl_draft, DraftComposition, DraftShrinkage,
+    DxfProfileInputs,
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
@@ -178,6 +179,12 @@ struct Session<R: Repository> {
     authorities: Vec<CommandAuthority>,
     // Every step that changed anything, and who took it.
     trace: Vec<Value>,
+}
+
+struct FactoryDraftRequest<'a> {
+    fields: &'a BTreeMap<String, Value>,
+    pin: SelectedProfilePin,
+    profile: Profile,
 }
 
 impl<R: Repository> Session<R> {
@@ -1559,6 +1566,33 @@ impl<R: Repository> Session<R> {
                 let artifact = self.export_profile_dxf_draft(step, fields, target)?;
                 (artifact.text.into_bytes(), Some(artifact.record))
             }
+            "profile_hpgl_draft" => {
+                let fail = |message: &str| Failure::at(step, "profile_hpgl_draft", message);
+                let roll_width = fields
+                    .get("roll_width_um")
+                    .and_then(Value::as_int)
+                    .ok_or_else(|| fail("give the plotter roll width in whole micrometres"))?;
+                let request =
+                    self.read_factory_draft(step, fields, target, "profile_hpgl_draft")?;
+                if request.fields.contains_key("layers") {
+                    return Err(fail(
+                        "plotter drafts currently use the saved factory pen map",
+                    ));
+                }
+                let flattening = sc_artifacts::Flattening {
+                    bound: 100,
+                    achieved: crate::draft::TOLERANCE + 1,
+                };
+                let artifact = write_profile_hpgl_draft(
+                    &request.pin,
+                    &request.profile,
+                    pattern,
+                    roll_width,
+                    flattening,
+                )
+                .map_err(|error| Failure::profile(step, &error))?;
+                (artifact.text.into_bytes(), Some(artifact.record))
+            }
             "pdf" => {
                 let layout = match fields.get("layout").and_then(Value::as_text) {
                     Some("a0") => sc_artifacts::PageLayout::Single(sc_artifacts::Sheet::A0),
@@ -1606,17 +1640,18 @@ impl<R: Repository> Session<R> {
         Ok(Value::Text(digest))
     }
 
-    fn export_profile_dxf_draft(
+    fn read_factory_draft<'a>(
         &self,
         step: usize,
-        fields: &BTreeMap<String, Value>,
+        fields: &'a BTreeMap<String, Value>,
         output: &str,
-    ) -> Result<sc_artifacts::DxfArtifact, Failure> {
-        let fail = |message: String| Failure::at(step, "profile_dxf_draft", message);
+        format: &'static str,
+    ) -> Result<FactoryDraftRequest<'a>, Failure> {
+        let fail = |message: String| Failure::at(step, format, message);
         let request = fields
             .get("factory_profile")
             .and_then(Value::as_object)
-            .ok_or_else(|| fail("a profile DXF draft needs a factory_profile object".to_owned()))?;
+            .ok_or_else(|| fail("a profile draft needs a factory_profile object".to_owned()))?;
         let text = |name| {
             request
                 .get(name)
@@ -1655,7 +1690,25 @@ impl<R: Repository> Session<R> {
             )
         };
         let ledger = EvidenceLedger::load(&self.base).map_err(refusals)?;
-        let mut profile = Profile::read_with_ledger(&contents, &ledger).map_err(refusals)?;
+        let profile = Profile::read_with_ledger(&contents, &ledger).map_err(refusals)?;
+        Ok(FactoryDraftRequest {
+            fields: request,
+            pin,
+            profile,
+        })
+    }
+
+    fn export_profile_dxf_draft(
+        &self,
+        step: usize,
+        fields: &BTreeMap<String, Value>,
+        output: &str,
+    ) -> Result<sc_artifacts::DxfArtifact, Failure> {
+        let FactoryDraftRequest {
+            fields: request,
+            pin,
+            mut profile,
+        } = self.read_factory_draft(step, fields, output, "profile_dxf_draft")?;
         let composition = if let Some(layers) = request.get("layers") {
             DxfProfileInputs::bind_named(&pin, &profile)
                 .map_err(|error| Failure::profile(step, &error))?;

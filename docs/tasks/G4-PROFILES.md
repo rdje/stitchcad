@@ -245,12 +245,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.allowance-policy`
   Status: `done`
-  Goal: apply the draft policy to open allowance ownership and retain the available semantic line.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'included_in_contour' -e 'polyline(out, "CUT"' c924ded6 -- crates/sc-artifacts/src/dxf.rs` finds a fixed allowance axis and unconditional boundary output, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 14 passed, rc=0. Both mappings
-    retain the sew boundary, record the missing cut and dependent notches, and honor explicit block.
-  - [x] NO REGRESSION: 8 named writer tests, Clippy and book pass, rc=0.
-  Commit: STITCHCAD-G1-1062.
+  Result: 14 tests cover both layer mappings with open allowance, omission and explicit blocking.
+  Evidence: `git show 799d33bc -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -367,23 +363,29 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.drawing.paths`
   Status: `done`
-  Goal: group grain, internal lines and drawn notch and drill marks by pen before plotting cut boundaries.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_hpgl_paths ec05d63a -- crates/sc-artifacts/src/lib.rs`, rc=1. The writer exposed boundary paths only.
-  - [x] ADDRESSED: `cargo test -p sc-artifacts --test hpgl`, 7 passed, rc=0. Readback checks all four roles, disconnected strokes, used pens and missing-pen refusal.
-  - [x] NO REGRESSION: the 5 contour and layout checks still pass. Clippy, book and census rc=0.
-  Commit: STITCHCAD-G1-1082.
+  Result: 7 tests cover paths before cuts, scoped pen use and refusal of missing pens.
+  Evidence: `git show ee49d163 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.drawing.labels`
   Status: `done`
-  Goal: plot safe piece labels with size, quantity and visible draft qualifications.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_hpgl_draft ee49d163 -- crates/sc-artifacts/src/lib.rs`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-artifacts --test hpgl`, 9 passed, rc=0. Draw-pen labels include size, quantity, unapproved status and assumed pen status.
-  - [x] NO REGRESSION: control labels refuse, text reserves space and existing paths still pass. Clippy, book and census rc=0.
-  Commit: STITCHCAD-G1-1083.
+  Result: 9 tests cover size, quantity, draft and assumption labels, width and control-byte refusal.
+  Evidence: `git show 3002766e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile`
-  Status: `pending`
+  Status: `in_progress`
   Goal: bind actual use to the pinned profile, emit a draft through session/API and preserve uncertainty.
+
+- ID: `G4-PROFILES.10.profile.pens`
+  Status: `done`
+  Goal: wire saved plotter profiles to replay and API export, applying their used pen roles.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile_hpgl_draft 3002766e -- crates/sc-cli/src/session.rs`, rc=1. D437 native probe staged only the DXF companion, then exported without replacement. The API checked only the main path, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 2 passed, rc=0. Saved pens, badges, open refusal and companion overwrite protection.
+  - [x] NO REGRESSION: named DXF session candidate test, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1084.
+
+- ID: `G4-PROFILES.10.profile.geometry`
+  Status: `pending`
+  Goal: apply linked geometry and material fields, and show any pen preference.
 
 - ID: `G4-PROFILES.10.receiver`
   Status: `pending`
@@ -493,7 +495,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.profile` | `pending` | bind the pinned profile to the HPGL export |
+| 1 | `G4-PROFILES.10.profile.geometry` | `pending` | apply geometry and material settings to HPGL |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

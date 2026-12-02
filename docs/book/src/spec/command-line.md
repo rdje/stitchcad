@@ -73,7 +73,7 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
 | `reopen` | Rebuilds the Design from the saved project, checking that its identity matches the session |
 | `draft` | Draws the pattern's pieces from the evaluated lengths, below. It changes nothing in the Design, and any later change clears the drawing. With no `pieces`, it draws what the project saved |
-| `export_pattern` | Adds the drafted pattern to the project and reports its digest. It supports canonical, DXF, PDF and a named Factory Profile DXF draft. The next `save` writes the files |
+| `export_pattern` | Adds the drafted pattern to the project and reports its digest. It supports canonical, DXF, PDF and Factory Profile DXF and HPGL drafts. The next `save` writes the files |
 
 ## An edit, an undo, and a saved project
 
@@ -286,10 +286,11 @@ joins put the cut line, so it moves onto that line. More than `NOTCH_REACH` away
 
 | Export field | What it holds |
 | --- | --- |
-| `format` | `canonical`, `dxf`, `pdf` or `profile_dxf_draft` |
+| `format` | `canonical`, `dxf`, `pdf`, `profile_dxf_draft` or `profile_hpgl_draft` |
 | `semantics` | For `dxf`, which line is on the cut layer: `cut_as_1` or `sew_as_1`. There is no default, because the wrong one cuts a whole order short |
 | `layout` | For `pdf`: `a0`, `a0_tiled`, `a3_tiled` or `a4_tiled` |
-| `factory_profile` | For `profile_dxf_draft`, the project file and its exact Factory Profile pin |
+| `factory_profile` | For either profile draft, the project file and its exact Factory Profile pin |
+| `roll_width_um` | For HPGL, the usable width of the roll in whole micrometres |
 
 ```rust
 use sc_cli::replay;
@@ -423,6 +424,34 @@ the companion names the selected source. An open factory observation still needs
 The next `save` persists both export files together. A failed path or profile check stages
 neither file. See [DXF output](dxf-output.md).
 
+### Exporting a Factory Profile HPGL draft
+
+Use the draft step first. Give the plotter roll's usable width and a saved profile
+that accepts `plt`. This example uses a 1,520 mm roll.
+
+```json
+{
+  "do": "export_pattern",
+  "format": "profile_hpgl_draft",
+  "path": "exports/factory.plt",
+  "roll_width_um": 1520000,
+  "factory_profile": {
+    "path": "profiles/plotter/1.0.0.json",
+    "profile_id": "plotter",
+    "schema_version": "2.0",
+    "content_version": "1.0.0"
+  }
+}
+```
+
+Save to write the plot and its companion. The profile supplies known or assumed
+cut and draw pens from 1 through 255. The draft needs a notch or drill pen when
+it plots that mark. Assumed pens remain visible on each piece and in the record.
+An open pen map needs a human observation before the file can be written. The
+current draft applies the saved map and active plotter conditions. HPGL allowance,
+notch, material and cutting-limit settings remain in G4.
+[HPGL output](interchange-dialects.md)
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -449,6 +478,8 @@ neither file. See [DXF output](dxf-output.md).
 | `export_pattern` | The step that writes the drafted pattern |
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
+| `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |
+| `roll_width_um` | Usable plotter roll width in whole micrometres |
 | `factory_profile` | Exact profile pin and source file for the draft |
 | `layers` | Optional sourced declarations for fields the pinned draft uses |
 | `blocks_all` | A Factory Profile effect requiring resolution before any artifact that uses the field |
