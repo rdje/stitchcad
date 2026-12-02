@@ -305,11 +305,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.boolean-domain`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): D432, `cargo test -p sc-cli --test artifact_profile named_draft_retries_never_escape_a_composed_boolean_domain`, baseline rc=101. The solver retried a prohibited mapping.
-  - [x] ADDRESSED: artifact profile 31 and schema 32 passed, rc=0. The domain limits retries and
-    provides feasible answers for open observations while retaining the authored order.
-  - [x] NO REGRESSION: 7 composition tests, original digest, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1071.
+  Result: 31 export and 32 schema checks cover restricted boolean retries and authored order (D432).
+  Evidence: `git show 16dd97fd -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.rule-vocabulary`
   Status: `done`
@@ -332,20 +329,24 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.9.command`
   Status: `done`
-  Goal: stage validated profile versions through one replay and API command, then save them through the project store.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n stage_profile bdee2097 -- crates/sc-cli/src/session.rs crates/sc-api/src/lib.rs`, rc=1. There was no shared write command.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_staging_`, 2 passed, rc=0. Version succession, exact retries, evidence validation, save/reopen and caller authority.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission every_step_of_the_bus_is_reachable_or_named_as_not`, 1 passed, rc=0. Clippy, book and census rc=0.
-  Commit: STITCHCAD-G1-1076.
+  Result: replay and API share versioned staging, with evidence, retry and authority checks.
+  Evidence: `git show 6ee539e1 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.9.stale-save`
-  Status: `pending`
+  Status: `done`
   Goal: prevent stale sessions from overwriting a completed save before the interview uses project save.
-  D435: start two local MCP sessions in the same project. Let both open the saved design with a
-  100-micrometre input. Save 200 in the first, then save from the second without reopening.
-  A native probe read 200 after the first save and 100 after the second. The second session
-  offered its cached project to `ProjectStore::save`, which replaced newer files. Own the guard
-  here before the interview. Verify stale refusal and reopening normally.
+  - [x] ROOT CAUSE (WHY + WHERE): D435, `cargo test -p sc-mcp --test admission a_stale_profile_save_leaves_the_newer_project_intact`, rc=101. A stale snapshot overwrote the latest input and returned applied(3).
+  - [x] ADDRESSED: same test passed, rc=0. The stale save changes no files. Reopen, restage and save keep the newer measurement.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test save_load`, 12 passed, rc=0. Book and census rc=0. The store assumes one writer at a time.
+  Commit: STITCHCAD-G1-1077.
+
+- ID: `G4-PROFILES.9.open-project`
+  Status: `pending`
+  Goal: use the saved design identity when the API and guided CLI open a project.
+  D436: save a project through replay with a design id ending in FAW. Open and save it from
+  an MCP client. The manifest now ends in FAV because the API uses its new-design id for
+  opening too. The change invalidates identity-based references. Fix and replay the recorded
+  API steps with the actual saved identity before enabling the interview.
 
 - ID: `G4-PROFILES.9.interview`
   Status: `pending`
@@ -466,7 +467,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.9.stale-save` | `pending` | prevent a stale session from overwriting a newer save |
+| 1 | `G4-PROFILES.9.open-project` | `pending` | use the saved design identity when the API and interview open a project |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

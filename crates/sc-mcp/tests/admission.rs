@@ -328,6 +328,46 @@ fn profile_staging_refuses_invalid_claims_and_inspect_only_callers() {
 }
 
 #[test]
+fn a_stale_profile_save_leaves_the_newer_project_intact() {
+    let directory = project("profile-stale-save");
+    let mut first = Server::start(&directory, &[]);
+    first.call("start_design", &opening()).expect("opens");
+    first.call("save_project", "{}").expect("saves");
+
+    let mut second = Server::start(&directory, &[]);
+    second.call("open_project", "{}").expect("opens");
+    second
+        .call("stage_profile", &factory_profile("1.0.0", "mm"))
+        .expect("stages against the first save");
+    first
+        .call(
+            "change_measurement",
+            r#"{"token":"hip_girth","um":1010000}"#,
+        )
+        .expect("edits");
+    first.call("save_project", "{}").expect("saves the edit");
+    let path = directory.join("inputs.json");
+    let newer = std::fs::read(&path).expect("reads the later edit");
+    let (code, _) = second
+        .call("save_project", "{}")
+        .expect_err("the other save completed");
+    assert_eq!(code, "stale_project");
+    assert_eq!(std::fs::read(&path).expect("reads"), newer);
+    assert!(!directory.join("profiles").exists());
+    second.call("reopen_project", "{}").expect("loads the edit");
+    second
+        .call("stage_profile", &factory_profile("1.0.0", "mm"))
+        .expect("stages against the latest save");
+    second
+        .call("save_project", "{}")
+        .expect("saves the profile");
+    assert_eq!(std::fs::read(&path).expect("reads"), newer);
+    assert!(directory.join("profiles/cutting-room/1.0.0.json").is_file());
+    first.close();
+    second.close();
+}
+
+#[test]
 fn a_scoped_caller_cannot_exceed_its_authority() {
     let directory = project("scoped");
     // First a design to act on, made by a caller who may.

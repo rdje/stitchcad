@@ -239,6 +239,8 @@ pub enum ProjectError {
     },
     /// The manifest and the store's own directory cannot be written as files.
     NotAFile(String),
+    /// The saved project changed after the caller opened it.
+    StaleSave,
     /// There is no autosave to restore.
     NoAutosave,
 }
@@ -267,6 +269,7 @@ impl fmt::Display for ProjectError {
                 write!(f, "this project is schema {found}, and this store writes schema {current}")
             }
             Self::NotAFile(path) => write!(f, "{path} belongs to the store and cannot be written as a project file"),
+            Self::StaleSave => write!(f, "the saved project changed. Reopen before saving."),
             Self::NoAutosave => write!(f, "there is no autosave to restore"),
         }
     }
@@ -471,6 +474,28 @@ impl<R: Repository> ProjectStore<R> {
         self.require_current(project)?;
         let changes = self.changes_for(project, true)?;
         Ok(self.store.commit_any(&changes)?)
+    }
+
+    /// Save an edit based on a specific saved project digest, or on an empty directory.
+    ///
+    /// The repository must have one writer at a time. A fully applied retry is accepted
+    /// when the proposed project already matches the saved project.
+    ///
+    /// # Errors
+    /// Refuses a stale base or any error that would refuse a normal save.
+    pub fn save_if_current(
+        &mut self,
+        project: &Project,
+        expected_digest: Option<&str>,
+    ) -> Result<Commit, ProjectError> {
+        self.require_current(project)?;
+        let current = self.load_files("")?.map(|saved| saved.digest());
+        if current.as_deref() != expected_digest
+            && current.as_deref() != Some(project.digest().as_str())
+        {
+            return Err(ProjectError::StaleSave);
+        }
+        self.save(project)
     }
 
     /// Keep a copy of unsaved work beside the project, leaving the project itself as it is.

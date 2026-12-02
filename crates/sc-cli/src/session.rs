@@ -162,6 +162,7 @@ struct Session<R: Repository> {
     store: ProjectStore<R>,
     // What the project holds beyond what this session authors, so a save keeps unknown fields and files.
     base: Project,
+    saved_digest: Option<String>,
     design_text: String,
     recipe: String,
     // What fits came to, by exactly what they depend on, so that it is invisible except in how long it takes.
@@ -1937,8 +1938,16 @@ impl<R: Repository> Session<R> {
             .map_err(|message| Failure::at(step, "save", message))?;
         let commit = self
             .store
-            .save(&project)
-            .map_err(|error| Failure::at(step, "save", error.to_string()))?;
+            .save_if_current(&project, self.saved_digest.as_deref())
+            .map_err(|error| {
+                let code = if error == ProjectError::StaleSave {
+                    "stale_project"
+                } else {
+                    "save"
+                };
+                Failure::at(step, code, error.to_string())
+            })?;
+        self.saved_digest = Some(project.digest());
         self.base = project;
         Ok(Value::Text(format!("{commit:?}").to_lowercase()))
     }
@@ -2026,7 +2035,6 @@ impl<R: Repository> Session<R> {
             DesignRevision::from_counter(counter("maximum_issued_revision").map_err(fail)?);
         let sequence = DesignRevision::from_counter(counter("audit_sequence").map_err(fail)?);
         self.next_id = counter("identities_issued").map_err(fail)?;
-        self.base = saved.project.clone();
         // Undo does not cross a reopen yet, but revisions and audit numbers carry on and are never reissued.
         let garment =
             build(self.design, revision, &self.inputs, &self.recipe, &drafting).map_err(fail)?;
@@ -2044,6 +2052,8 @@ impl<R: Repository> Session<R> {
             .map_err(|error| fail(error.to_string()))?;
         self.undo.clear();
         self.redo.clear();
+        self.saved_digest = Some(saved.project.digest());
+        self.base = saved.project;
         Ok(Value::Text(self.revision_text()))
     }
 }
@@ -2460,9 +2470,12 @@ impl<R: Repository> Running<R> {
         let (mut store, _) =
             ProjectStore::open(repository).map_err(|error| Failure::session(error.to_string()))?;
         // A project already here keeps whatever this session does not author.
-        let base = match store.load() {
-            Ok(loaded) => loaded.project,
-            Err(ProjectError::NoProject) => Project::new(),
+        let (base, saved_digest) = match store.load() {
+            Ok(loaded) => {
+                let digest = loaded.project.digest();
+                (loaded.project, Some(digest))
+            }
+            Err(ProjectError::NoProject) => (Project::new(), None),
             Err(error) => return Err(Failure::session(error.to_string())),
         };
         let state = Session {
@@ -2476,6 +2489,7 @@ impl<R: Repository> Running<R> {
             next_id: 1 << 32,
             store,
             base,
+            saved_digest,
             design_text: design_text.to_owned(),
             recipe,
             drawing: None,

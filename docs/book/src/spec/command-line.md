@@ -106,6 +106,9 @@ Staging checks cited observations against the project's evidence ledger. A chang
 existing profile needs a higher content version. Repeating an exact edition returns
 the same path. Reopening before saving discards the staged edition.
 
+If another session saves the project first, `save` reports `stale_project` and keeps
+the later files. Reopen the project and apply your edit again.
+
 ## A stale edit is refused
 
 A change can state the revision it was made against. The bus compares that with the Design's revision and refuses

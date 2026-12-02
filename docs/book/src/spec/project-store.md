@@ -141,6 +141,13 @@ assert_eq!(reopened.read(&path("a.txt")).expect("reads"), Some(b"new a".to_vec()
 assert_eq!(reopened.read(&path("b.txt")).expect("reads"), Some(b"new b".to_vec()));
 ```
 
+## Saving from an open session
+
+The store assumes one writer at a time. A session remembers the digest of the saved
+project it opened. If another session finishes a different save first, the original
+session's save is refused. Reopen to load the later files before applying the edit
+again. The previous save stays intact.
+
 ## Canonical text
 
 Files use a strict subset of JSON with exactly one way to write any value: keys in byte order, two-space

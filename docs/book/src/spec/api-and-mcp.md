@@ -40,7 +40,7 @@ $ stitchcad-mcp --project DIR --book docs/book/src
 | `true_seam` | `commit` | Makes a seam's sides match, as one edit, within a stated limit |
 | `export_pattern` | `generate` | Writes canonical text, DXF or PDF into the project |
 | `stage_profile` | `commit` | Validates and stages a Factory Profile edition. Returns its path for a later `save_project` |
-| `save_project` | `commit` | One crash-consistent commit |
+| `save_project` | `commit` | One crash-consistent commit. Refuses `stale_project` if another session saved a different project state after this session opened it |
 | `reopen_project` | `commit` | Returns to what was saved |
 | `trace` | `inspect` | Every step that changed anything, and who took it |
 | `approve_release` | `approve` | Says that approval is a person's |
@@ -137,6 +137,7 @@ Those three are every session run. **The first failed, and that was the book's f
 | `render` | The step that draws the old schematic |
 | `export` | The step that writes the old schematic |
 | `stage_profile` | The shared command to stage a validated Factory Profile version |
+| `stale_project` | A save refusal that protects a newer completed project save |
 | `a_disconnect_loses_only_what_was_not_saved_and_a_retry_carries_on` | A test in `sc-mcp` |
 | `a_scoped_caller_cannot_exceed_its_authority` | A test in `sc-mcp` |
 | `an_agent_cannot_be_given_approval_at_all` | A test in `sc-mcp` |

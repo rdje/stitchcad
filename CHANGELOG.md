@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1077 — refuse saves from stale project sessions
+
+The session preserves the newer project when another session saves a different state first.
+Reopening refreshes the session for a new edit.
+
 ## STITCHCAD-G1-1076 — stage validated Factory Profile versions through the shared command
 
 The replay and API command validate claims, preserve earlier editions and return the new path.
