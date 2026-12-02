@@ -338,6 +338,7 @@ A resolved slit uses the profile depth along the authored mark direction. A V al
 profile's explicit width. Open shrinkage badges the uncompensated drawing and names the
 required observation. A recorded pair compensates the exported coordinates after drafting.
 For example, positive X shrinkage enlarges the X dimensions before the final width check.
+The knife-radius check uses the compensated source bends.
 The next `save` persists both export files together. A failed path or profile check stages
 neither file. See [DXF output](dxf-output.md).
 

@@ -143,8 +143,13 @@ The draft moves both boundaries, the grainline, the internal lines, marks, and l
 Profile-specified slit and V dimensions are drawn at their physical size from the compensated
 anchors. The named exporter checks the rounded boundaries, the scaled flattening deviation
 and any selected cutting width before staging the files. A percentage of 100 or more makes
-that axis impossible to compensate. A nonzero pair with a minimum knife radius currently
-requires the pending transformed bend check.
+that axis impossible to compensate.
+
+The session export checks the retained source bends with the same compensation. Equal axis
+factors scale the retained radius directly. For example, 20% shrinkage in both directions
+makes a 5 mm bend reach 6.25 mm, which passes a 6 mm minimum. Unequal factors use conservative
+radius bounds based on the possible tangent directions. If the bounds straddle the minimum,
+the draft refuses and reports both bounds and the selected knife radius.
 
 ## The record
 

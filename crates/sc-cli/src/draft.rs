@@ -4,9 +4,8 @@ use sc_artifacts::{
     GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam, SeamSide, Text,
     WALK_TOLERANCE,
 };
-use sc_constraints::Solution;
-use sc_geometry::{Corner, Curve, Outline, Point};
-use sc_profiles::{check_cut_intersections, check_offset_knife_radius, GeometryRejection};
+use sc_geometry::{Corner, Curve, Offset, Outline, Point};
+use sc_profiles::{check_cut_intersections, GeometryRejection};
 use sc_store::Value;
 use sc_units::pure;
 use std::collections::BTreeMap;
@@ -29,6 +28,7 @@ pub const NOTCH_REACH: i64 = 100;
 
 type Lengths = BTreeMap<String, i64>;
 type Fields = BTreeMap<String, Value>;
+pub(super) type KnifeCheck<'a> = dyn Fn(&str, &Offset) -> Result<(), GeometryRejection> + 'a;
 
 // A length by name: a binding, an input or `zero`, with a leading `-` to negate it, so nothing in a session is a bare number.
 fn length(lengths: &Lengths, name: &str) -> Result<i64, String> {
@@ -1019,10 +1019,10 @@ pub(super) fn profile_draft(
     description: &Fields,
     design: &str,
     revision: &str,
-    solution: &Solution,
+    check_knife: &KnifeCheck<'_>,
 ) -> Result<Pattern, GeometryRejection> {
     let drawn =
-        drawing(lengths, description, design, revision, Some(solution)).map_err(|message| {
+        drawing(lengths, description, design, revision, Some(check_knife)).map_err(|message| {
             GeometryRejection {
                 fields: vec![],
                 message,
@@ -1057,20 +1057,20 @@ fn drawing(
     description: &Fields,
     design: &str,
     revision: &str,
-    solution: Option<&Solution>,
+    check_knife: Option<&KnifeCheck<'_>>,
 ) -> Result<Drawing, String> {
     let listed = description
         .get("trues")
         .and_then(Value::as_list)
         .unwrap_or(&[]);
-    let initial_solution = if listed.is_empty() { solution } else { None };
+    let initial_check = if listed.is_empty() { check_knife } else { None };
     let first = draw(
         lengths,
         description,
         design,
         revision,
         &BTreeMap::new(),
-        initial_solution,
+        initial_check,
     )?;
     if listed.is_empty() {
         return Ok(first);
@@ -1088,7 +1088,7 @@ fn drawing(
         let (piece, old, new) = trued_corner(item, &first.pattern)?;
         moves.entry(piece).or_default().push((old, new));
     }
-    let mut drawn = draw(lengths, description, design, revision, &moves, solution)?;
+    let mut drawn = draw(lengths, description, design, revision, &moves, check_knife)?;
     for seam in waiting {
         let mut book = Book::default();
         book.waiting("a true", &seam);
@@ -1853,7 +1853,7 @@ fn draw(
     design: &str,
     revision: &str,
     moves: &Moves,
-    solution: Option<&Solution>,
+    check_knife: Option<&KnifeCheck<'_>>,
 ) -> Result<Drawing, String> {
     let text_of = |fields: &Fields, name: &str| -> Result<String, String> {
         Ok(required(fields, name)?
@@ -1900,9 +1900,9 @@ fn draw(
             let offset = net
                 .offset(&edges.allowances, TOLERANCE)
                 .map_err(|error| format!("{name}: {error}"))?;
-            if let Some(solution) = solution {
+            if let Some(check_knife) = check_knife {
                 if radius_rejection.is_none() {
-                    radius_rejection = check_offset_knife_radius(solution, &name, &offset).err();
+                    radius_rejection = check_knife(&name, &offset).err();
                 }
             }
             let moved = |at: Point| {

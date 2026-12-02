@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1068 — check compensated knife bends in named DXF session exports
+
+The session checks source bends after shrinkage compensation. For unequal axis factors it
+accepts a sufficient lower bound and reports when the selected knife radius remains unresolved.
+
 ## STITCHCAD-G1-1067 — compensate named DXF drafts for recorded material shrinkage
 
 The export uses each signed percentage to compensate coordinates. It checks the scaled

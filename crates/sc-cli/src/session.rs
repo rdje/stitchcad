@@ -1,12 +1,12 @@
 //! Replays a session: every change goes through the command bus, with revision checks and undo.
-use crate::artifact_profile::DxfProfileInputs;
+use crate::artifact_profile::{DraftShrinkage, DxfProfileInputs};
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
 use core::cell::RefCell;
 use core::fmt;
 use sc_constraints::{
-    Binding, Catalog, Domain, Expr, Limits, Outcome, Problem, Rule, Solution, TemplatePart,
-    Value as Fact, Variable, AST_VERSION,
+    Binding, Catalog, Domain, Expr, Limits, Outcome, Problem, Rule, TemplatePart, Value as Fact,
+    Variable, AST_VERSION,
 };
 use sc_core::{
     command::{
@@ -26,7 +26,8 @@ use sc_core::{
 };
 use sc_measure::DesignSources;
 use sc_profiles::{
-    check_cutting_width, CandidateOutcome, EvidenceLedger, GeometryRejection, Profile, Refusal,
+    check_cutting_width, check_offset_knife_radius, CandidateOutcome, EvidenceLedger,
+    GeometryRejection, Profile, Refusal,
 };
 use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
@@ -1662,6 +1663,17 @@ impl<R: Repository> Session<R> {
         let description = self.document().ok_or_else(|| {
             fail("a profile DXF draft needs a current drawing description".to_owned())
         })?;
+        let shrinkage = if description
+            .get("pieces")
+            .and_then(Value::as_list)
+            .is_some_and(<[Value]>::is_empty)
+        {
+            DraftShrinkage::Undeclared
+        } else {
+            binding
+                .bind_shrinkage()
+                .map_err(|error| Failure::profile(step, &error))?
+        };
         let revision = self.revision_text();
         let mut roots = vec![
             binding.units().name.as_str(),
@@ -1696,9 +1708,13 @@ impl<R: Repository> Session<R> {
                 MAX_CANDIDATES,
                 |solution| {
                     writer_failure = None;
-                    let drawing =
-                        self.check_profile_candidate(step, &description, &revision, solution)?;
-                    match binding.write_draft(&drawing, flattening, Some(solution)) {
+                    let drawing = self.check_profile_candidate(
+                        step,
+                        &description,
+                        &revision,
+                        &|piece, offset| shrinkage.check_cut_bends(solution, piece, offset),
+                    )?;
+                    match binding.write_draft(&drawing, flattening, Some(solution), &shrinkage) {
                         Ok(written) => artifact = Some(written),
                         Err(error) => {
                             let rejection = GeometryRejection {
@@ -1761,7 +1777,7 @@ impl<R: Repository> Session<R> {
         step: usize,
         description: &BTreeMap<String, Value>,
         revision: &str,
-        solution: &Solution,
+        check_knife: &crate::draft::KnifeCheck<'_>,
     ) -> Result<sc_artifacts::Pattern, GeometryRejection> {
         let lengths =
             self.lengths_for(step, Some(description))
@@ -1769,7 +1785,13 @@ impl<R: Repository> Session<R> {
                     fields: vec![],
                     message: error.message,
                 })?;
-        crate::draft::profile_draft(&lengths, description, &self.design_text, revision, solution)
+        crate::draft::profile_draft(
+            &lengths,
+            description,
+            &self.design_text,
+            revision,
+            check_knife,
+        )
     }
 
     // Each point names two lengths, a recipe binding or an input, or `zero`.
@@ -2523,8 +2545,12 @@ impl<R: Repository> Running<R> {
         let mut drawing = None;
         let outcome = profile
             .check_candidates(Some(target), limits, max_candidates, |solution| {
-                let candidate =
-                    state.check_profile_candidate(self.next, &description, &revision, solution)?;
+                let candidate = state.check_profile_candidate(
+                    self.next,
+                    &description,
+                    &revision,
+                    &|piece, offset| check_offset_knife_radius(solution, piece, offset),
+                )?;
                 check_cutting_width(solution, &candidate)?;
                 drawing = Some(candidate);
                 Ok(())

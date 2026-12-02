@@ -159,14 +159,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.5.radius.provenance`
   Status: `done`
-  Goal: retain circular bend radii after offsetting (D424 in PLANNING-evidence.md).
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'const CORNER_TURN' -e 'pub fn swallowed_edges' 90099217 -- crates/sc-artifacts/src/pattern.rs crates/sc-geometry/src/offset.rs`
-    finds the sampled cutoff and missing offset radius, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 27 passed, rc=0. At identical cut
-    vertices and 5 mm limit, the arc rejects and a line-only source passes.
-  - [x] NO REGRESSION: circle and tight-scoop `cargo test -p sc-geometry --test offset` filters,
-    Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1048.
+  Result: 27 tests cover retained circular bends, including an arc and lines with equal cut vertices.
+  Evidence: `git show a79638d2 -- docs/tasks/G4-PROFILES.md` (D424).
 
 - ID: `G4-PROFILES.5.radius.cubic`
   Status: `done`
@@ -418,9 +412,17 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1067.
 
 - ID: `G4-PROFILES.13.shrinkage-radius`
+  Status: `done`
+  Goal: check retained cut bends under material compensation.
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile shrinkage_checks_retained_bends_at_the_exported_scale`, baseline rc=101. The draft rejected the original 5 mm radius before scaling.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 28 passed, rc=0. Equal factors grow
+    or contract a retained bend. Unequal factors pass above the limit or refuse with both bounds.
+  - [x] NO REGRESSION: preparation 3 and schema 31 passed, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1068.
+
+- ID: `G4-PROFILES.13.target-geometry`
   Status: `pending`
-  Goal: check retained cut bends under material compensation. Require a field-linked
-  refusal if the transformed bend cannot be checked against the selected knife radius.
+  Goal: complete the remaining notch dimensions and target encodings when their physical contracts are available.
 
 - ID: `G4-PROFILES.14`
   Status: `pending`
@@ -434,7 +436,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.13.shrinkage-radius` | `pending` | check compensated source bends against the knife radius |
+| 1 | `G4-PROFILES.8` | `pending` | compose factory and job settings with explicit precedence |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

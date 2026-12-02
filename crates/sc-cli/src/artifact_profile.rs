@@ -9,9 +9,11 @@ use sc_core::command::{
     DxfGrading, DxfTarget, ExportDxf,
 };
 use sc_core::ontology::SelectedProfilePin;
+use sc_geometry::Offset;
 use sc_profiles::{
-    check_cutting_width, Effect, Kind, ParamValue, Parameter, Profile, Refusal, Resolve, Stage,
-    State, SCHEMA_VERSION,
+    check_cutting_width, check_offset_knife_radius, check_transformed_offset_knife_radius, Effect,
+    GeometryRejection, Kind, ParamValue, Parameter, Profile, Refusal, Resolve, Stage, State,
+    SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -40,7 +42,7 @@ pub enum DxfFieldResolution {
 }
 
 /// The disposition of one DXF format declaration and its next resolution step.
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct DxfFieldDecision<'a> {
     /// The original declaration, including its name, state, value and provenance.
     pub parameter: &'a Parameter,
@@ -48,6 +50,30 @@ pub struct DxfFieldDecision<'a> {
     pub policy: ArtifactPolicy,
     /// The route to a concrete value for an open declaration.
     pub resolution: Option<DxfFieldResolution>,
+}
+
+pub(crate) enum DraftShrinkage<'a> {
+    Undeclared,
+    Open(DxfFieldDecision<'a>, Resolve),
+    Resolved(DxfFieldDecision<'a>, &'a ParamValue, Shrinkage),
+}
+
+impl DraftShrinkage<'_> {
+    pub(crate) fn check_cut_bends(
+        &self,
+        solution: &Solution,
+        piece: &str,
+        offset: &Offset,
+    ) -> Result<(), GeometryRejection> {
+        match self {
+            Self::Resolved(_, _, scale) if !scale.is_identity() => {
+                check_transformed_offset_knife_radius(solution, piece, offset, |radius| {
+                    scale.radius_bounds(radius)
+                })
+            }
+            _ => check_offset_knife_radius(solution, piece, offset),
+        }
+    }
 }
 
 enum DraftGeometry<'a, Policy> {
@@ -195,18 +221,24 @@ impl<'a> DxfProfileInputs<'a> {
     /// Writes a single-size, named R12 draft using these profile format settings.
     ///
     /// The caller supplies the drawing and its flattening result. This checks serialization
-    /// settings and records their uncertainty. Open profile geometry is omitted with a sidecar
-    /// or refused. Resolved geometry and command sources come from the caller.
+    /// settings, applies the profile's export transformations and records uncertainty.
+    /// The session export can check compensated bends using the source curves.
     ///
     /// # Errors
     /// Refuses an unsupported target, carriage, unit or version, an unresolved format field,
-    /// or a drawing the named writer cannot serialize.
+    /// a drawing the named writer cannot serialize, or compensation that needs a source-curve
+    /// radius check when the caller supplied only a drawing.
     pub fn write_named_draft(
         &self,
         drawing: &Pattern,
         flattening: Flattening,
     ) -> Result<DxfArtifact, Refusal> {
-        self.write_draft(drawing, flattening, None)
+        let shrinkage = if drawing.pieces.is_empty() {
+            DraftShrinkage::Undeclared
+        } else {
+            self.bind_shrinkage()?
+        };
+        self.write_draft(drawing, flattening, None, &shrinkage)
     }
 
     pub(crate) fn write_draft(
@@ -214,6 +246,7 @@ impl<'a> DxfProfileInputs<'a> {
         drawing: &Pattern,
         flattening: Flattening,
         solution: Option<&Solution>,
+        shrinkage: &DraftShrinkage<'_>,
     ) -> Result<DxfArtifact, Refusal> {
         if self.target != DxfTarget::AamaNamedR12 || !self.single_size {
             return Err(Refusal {
@@ -256,26 +289,39 @@ impl<'a> DxfProfileInputs<'a> {
             DxfNotchPolicy::Open,
             &mut fields,
         );
-        let (shrinkage, open_shrinkage) =
-            self.bind_shrinkage(drawing)?
-                .for_writer(None, None, &mut fields);
-        let compensated = if let Some(scale) = shrinkage.filter(|scale| !scale.is_identity()) {
-            if self
-                .profile
-                .parameters
-                .iter()
-                .any(|field| field.name == "min_knife_radius_mm")
-            {
-                return Err(Refusal {
-                    code: "profile_shrinkage_radius_unchecked",
-                    field: "parameters[min_knife_radius_mm].value".to_owned(),
-                    message: "checking the knife radius after shrinkage compensation is pending"
-                        .to_owned(),
-                });
+        let (open_shrinkage, shrinkage_policy, compensated) = match *shrinkage {
+            DraftShrinkage::Undeclared => (None, DxfShrinkagePolicy::Undeclared, None),
+            DraftShrinkage::Open(field, resolve) => {
+                let record = unresolved_record(
+                    &field,
+                    resolve,
+                    "shrinkage_compensation_omitted",
+                    drawing.pieces.iter().map(|piece| (piece, None)).collect(),
+                );
+                (Some(record), DxfShrinkagePolicy::Open, None)
             }
-            Some(scale.drawing(drawing, flattening)?)
-        } else {
-            None
+            DraftShrinkage::Resolved(field, value, scale) => {
+                fields.push((field, value.to_value()));
+                let compensated = if scale.is_identity() {
+                    None
+                } else {
+                    if solution.is_none()
+                        && self
+                            .profile
+                            .parameters
+                            .iter()
+                            .any(|field| field.name == "min_knife_radius_mm")
+                    {
+                        return Err(Refusal {
+                            code: "profile_shrinkage_radius_unchecked",
+                            field: "parameters[min_knife_radius_mm].value".to_owned(),
+                            message: "checking compensated bends needs the source cut curves from the session".to_owned(),
+                        });
+                    }
+                    Some(scale.drawing(drawing, flattening)?)
+                };
+                (None, DxfShrinkagePolicy::Compensated, compensated)
+            }
         };
         let (drawing, flattening) = compensated
             .as_ref()
@@ -312,13 +358,7 @@ impl<'a> DxfProfileInputs<'a> {
                 }),
             notches,
             allowance,
-            shrinkage: if open_shrinkage.is_some() {
-                DxfShrinkagePolicy::Open
-            } else if shrinkage.is_some() {
-                DxfShrinkagePolicy::Compensated
-            } else {
-                DxfShrinkagePolicy::Undeclared
-            },
+            shrinkage: shrinkage_policy,
         };
         let written = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices);
         let mut artifact = written.map_err(|error| {
@@ -337,16 +377,10 @@ impl<'a> DxfProfileInputs<'a> {
         Ok(artifact)
     }
 
-    fn bind_shrinkage(
-        &self,
-        drawing: &Pattern,
-    ) -> Result<DraftGeometry<'a, Option<Shrinkage>>, Refusal> {
+    pub(crate) fn bind_shrinkage(&self) -> Result<DraftShrinkage<'a>, Refusal> {
         let Some(parameter) = optional_field(self.profile, shrinkage::FIELD, Kind::Vec2f)? else {
-            return Ok(DraftGeometry::Authored);
+            return Ok(DraftShrinkage::Undeclared);
         };
-        if drawing.pieces.is_empty() {
-            return Ok(DraftGeometry::Authored);
-        }
         if parameter.transformation_stage != Some(Stage::PostGradePreExport) {
             return Err(Refusal {
                 code: "profile_stage_wrong",
@@ -361,12 +395,7 @@ impl<'a> DxfProfileInputs<'a> {
         );
         if parameter.state == State::Unknown {
             let resolve = geometry_resolution(&field, "material shrinkage")?;
-            return Ok(DraftGeometry::Open(unresolved_record(
-                &field,
-                resolve,
-                "shrinkage_compensation_omitted",
-                drawing.pieces.iter().map(|piece| (piece, None)).collect(),
-            )));
+            return Ok(DraftShrinkage::Open(field, resolve));
         }
         let Some(value @ ParamValue::Pair(x, y)) = parameter.value.as_ref() else {
             return Err(format_refusal(
@@ -375,11 +404,11 @@ impl<'a> DxfProfileInputs<'a> {
                 "record an X/Y shrinkage percentage pair",
             ));
         };
-        Ok(DraftGeometry::Resolved {
-            policy: Some(Shrinkage::new(*x, *y)?),
+        Ok(DraftShrinkage::Resolved(
             field,
-            value: value.to_value(),
-        })
+            value,
+            Shrinkage::new(*x, *y)?,
+        ))
     }
 
     fn add_profile_record(

@@ -2,12 +2,18 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Knife radius under compensation
+
+Equal factors multiply the retained radius. For unequal factors the radius scales by the
+cube of the tangent stretch divided by the product of the axis factors. The two factors
+bound that stretch. A minimum inside the resulting radius interval returns both limits.
+
 ## Recorded shrinkage at export
 
 Each axis uses the exact factor `100 / (100 - p)` and whole-micrometre rounding. The draft
 rechecks the scaled contours, width and flattening bound. Profile-specified notches keep
-their physical dimensions. The session keeps its original drawing. The transformed knife
-radius has its own pending check and the combination currently refuses.
+their physical dimensions. The session keeps its original drawing. The next slice adds the
+compensated knife-radius check.
 
 ## Open shrinkage in named drafts
 

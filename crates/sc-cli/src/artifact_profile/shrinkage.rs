@@ -8,12 +8,12 @@ const VALUE_PATH: &str = "parameters[shrinkage_xy_pct].value";
 
 /// Converts treated dimensions to cut dimensions in the named drawing's X and Y axes.
 #[derive(Clone, Copy)]
-pub(super) struct Shrinkage {
+pub(crate) struct Shrinkage {
     x: AxisScale,
     y: AxisScale,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 struct AxisScale {
     numerator: i128,
     denominator: i128,
@@ -54,10 +54,22 @@ impl AxisScale {
         i64::try_from(nearest).ok()
     }
 
-    fn deviation_bound(self, deviation: i64) -> Option<i64> {
-        let scaled = i128::from(deviation).checked_mul(self.numerator)?;
+    fn ceil(self, magnitude: i64) -> Option<i64> {
+        let scaled = i128::from(magnitude).checked_mul(self.numerator)?;
         let remainder = scaled % self.denominator;
         i64::try_from(scaled / self.denominator + i128::from(remainder != 0)).ok()
+    }
+
+    fn floor(self, magnitude: i64) -> Option<i64> {
+        let scaled = i128::from(magnitude).checked_mul(self.numerator)?;
+        i64::try_from(scaled / self.denominator).ok()
+    }
+
+    fn inverse(self) -> Self {
+        Self {
+            numerator: self.denominator,
+            denominator: self.numerator,
+        }
     }
 
     fn rounds_vertices(self) -> bool {
@@ -81,6 +93,31 @@ impl Shrinkage {
         self.x.is_identity() && self.y.is_identity()
     }
 
+    pub(super) fn radius_bounds(self, radius_um: i64) -> Option<(i64, i64)> {
+        if self.x == self.y {
+            let radius = self.x.rounded(radius_um)?;
+            return Some((radius, radius));
+        }
+        // A diagonal scale changes the radius by the cube of the tangent stretch
+        // divided by the product of the axis scales. The tangent stretch stays
+        // between the two axis scales, giving bounds min²/max and max²/min.
+        let lower_step = |value| Some(self.x.floor(value)?.min(self.y.floor(value)?));
+        let upper_step = |value| Some(self.x.ceil(value)?.max(self.y.ceil(value)?));
+        let low = lower_step(lower_step(radius_um)?)?;
+        let high = upper_step(upper_step(radius_um)?)?;
+        let low = self
+            .x
+            .inverse()
+            .floor(low)?
+            .min(self.y.inverse().floor(low)?);
+        let high = self
+            .x
+            .inverse()
+            .ceil(high)?
+            .max(self.y.inverse().ceil(high)?);
+        Some((low, high))
+    }
+
     pub(super) fn drawing(
         self,
         drawing: &Pattern,
@@ -90,8 +127,8 @@ impl Shrinkage {
             if !(0..=flattening.bound).contains(&flattening.achieved) {
                 return None;
             }
-            let x = self.x.deviation_bound(flattening.achieved)?;
-            let y = self.y.deviation_bound(flattening.achieved)?;
+            let x = self.x.ceil(flattening.achieved)?;
+            let y = self.y.ceil(flattening.achieved)?;
             // Scaling and vertex rounding both contribute to the maximum deviation.
             let rounding = i64::from(self.x.rounds_vertices() || self.y.rounds_vertices());
             x.max(y).checked_add(rounding)

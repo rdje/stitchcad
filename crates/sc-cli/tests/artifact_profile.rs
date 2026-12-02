@@ -1177,3 +1177,69 @@ fn shrinkage_refuses_a_lost_axis_and_excess_flattening() {
         assert!(!running.has_file("exports/factory.dxf.record.json"));
     }
 }
+
+fn drafted_radius_panel(repository: MemoryRepository) -> Running<MemoryRepository> {
+    let session = parse(
+        r#"{
+          "format":1,"design":"01ARZ3NDEKTSV4RRFFQ69G5FAV","inputs":[],
+          "recipe":"let r: length = 5 mm\nlet h: length = 10 mm\n"
+        }"#,
+    )
+    .expect("session with a 5 mm circular arc");
+    let draft = parse(
+        r#"{
+          "do":"draft","style":"test","size":"M","pieces":[{
+            "name":"panel","quantity":1,"start":["zero","zero"],
+            "edges":[
+              {"through":["r","r"],"to":["zero","h"],"width":"zero","corner":"miter"},
+              {"to":["-r","h"],"width":"zero","corner":"miter"},
+              {"to":["-r","zero"],"width":"zero","corner":"miter"},
+              {"to":["zero","zero"],"width":"zero","corner":"miter"}
+            ],
+            "grain":[[["-r","zero"],["-r","h"]]]
+          }]
+        }"#,
+    )
+    .expect("draft step");
+    let mut running = Running::open(&session, repository).expect("open panel session");
+    running.step(&draft).expect("draw the 5 mm panel");
+    running
+}
+
+#[test]
+fn shrinkage_checks_retained_bends_at_the_exported_scale() {
+    let base = resolved_notch_profile("slit", "6.25");
+    for (x, y, limit, refusal) in [
+        (20, 20, "6", None),
+        (-25, -25, "4.5", Some("compensated circular cut bend")),
+        (20, 0, "3", None),
+        (20, 0, "6", Some("cannot establish the compensated")),
+    ] {
+        let profile = with_parameter(
+            &shrinkage_profile(&base, x, y),
+            parse(&format!(
+                r#"{{"name":"min_knife_radius_mm","type":"f32","state":"known","value":"{limit}"}}"#
+            ))
+            .expect("selected minimum"),
+        );
+        let mut running = drafted_radius_panel(with_saved_profile(&profile));
+        let export = running.step(&draft_export_step());
+        if let Some(message) = refusal {
+            let failure = export
+                .expect_err("the compensated radius cannot pass")
+                .to_value();
+            let diagnostic = failure.as_object().expect("diagnostic")["message"]
+                .as_text()
+                .expect("field and reason");
+            assert!(diagnostic.contains("min_knife_radius_mm"), "{diagnostic}");
+            assert!(diagnostic.contains(message), "{diagnostic}");
+        } else {
+            export.expect("compensated radius passes");
+        }
+        assert_eq!(running.has_file("exports/factory.dxf"), refusal.is_none());
+        assert_eq!(
+            running.has_file("exports/factory.dxf.record.json"),
+            refusal.is_none()
+        );
+    }
+}

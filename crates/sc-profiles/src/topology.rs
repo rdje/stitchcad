@@ -131,14 +131,77 @@ pub fn check_offset_knife_radius(
     offset: &Offset,
 ) -> Result<(), GeometryRejection> {
     if let Some((limit, field)) = selected_length(solution, KNIFE_RADIUS)? {
-        if let Some(radius_um) = offset.minimum_circular_radius() {
-            check_radius(radius_um, limit, field, piece, "circular")?;
-        }
-        if let Some(radius_um) = offset.minimum_cubic_radius() {
-            check_radius(radius_um, limit, field, piece, "cubic")?;
+        for (radius_um, kind) in retained_bends(offset) {
+            if let Some(radius_um) = radius_um {
+                check_radius(radius_um, limit, field, piece, kind)?;
+            }
         }
     }
     Ok(())
+}
+
+/// Checks the retained offset bends after a transform that changes their radius.
+///
+/// The caller supplies conservative lower and upper radii in whole micrometres
+/// for each retained minimum. An exact rounded result uses the same value for both.
+///
+/// # Errors
+/// Rejects an invalid or unavailable interval, a bend below the selected limit,
+/// or an interval that cannot establish that the bend meets the limit.
+pub fn check_transformed_offset_knife_radius(
+    solution: &Solution,
+    piece: &str,
+    offset: &Offset,
+    radius_bounds: impl Fn(i64) -> Option<(i64, i64)>,
+) -> Result<(), GeometryRejection> {
+    let Some((limit, field)) = selected_length(solution, KNIFE_RADIUS)? else {
+        return Ok(());
+    };
+    for (radius_um, kind) in retained_bends(offset) {
+        let Some(radius_um) = radius_um else {
+            continue;
+        };
+        let (low, high) = radius_bounds(radius_um)
+            .filter(|(low, high)| *low >= 0 && low <= high)
+            .ok_or_else(|| {
+                field_rejection(
+                    field,
+                    format!("{piece} has no supported transformed radius for its {kind} cut bend."),
+                )
+            })?;
+        if low == high {
+            check_radius(low, limit, field, piece, &format!("compensated {kind}"))?;
+        } else {
+            let (low_mm, low_order) = compare_length(low, limit, field, piece)?;
+            if low_order != Ordering::Less {
+                continue;
+            }
+            let (high_mm, high_order) = compare_length(high, limit, field, piece)?;
+            let message = if high_order == Ordering::Less {
+                format!(
+                    "{piece} has a compensated {kind} cut bend of at most {}. The minimum knife radius is {}.",
+                    length_label(high_mm),
+                    length_label(limit)
+                )
+            } else {
+                format!(
+                    "{piece} cannot establish the compensated {kind} cut radius meets {} with bounds from {} to {}.",
+                    length_label(limit),
+                    length_label(low_mm),
+                    length_label(high_mm)
+                )
+            };
+            return Err(field_rejection(field, message));
+        }
+    }
+    Ok(())
+}
+
+fn retained_bends(offset: &Offset) -> [(Option<i64>, &'static str); 2] {
+    [
+        (offset.minimum_circular_radius(), "circular"),
+        (offset.minimum_cubic_radius(), "cubic"),
+    ]
 }
 
 fn check_radius(
