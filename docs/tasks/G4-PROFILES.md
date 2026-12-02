@@ -144,23 +144,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.5.width`
   Status: `done`
-  Goal: share across-grain width with grading (D422).
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'fn across_grain' -e 'mut check: impl FnMut' 38c595be -- crates/sc-cli/src/draft/extremes.rs crates/sc-profiles/src/schema/candidates.rs`
-    finds isolated width measurement and candidate callback, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 24 passed, rc=0. Rotated 1520 mm offset
-    rejects limits of 1000 and 1519.9999 mm. Missing grain names its field.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test extremes`, 7 passed, rc=0. Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1045.
+  Result: 24 tests cover a 1520 mm rotated width, tighter limits and missing grain (D422).
+  Evidence: `git show 43e1fb31 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.5.boundaries`
   Status: `done`
-  Goal: field-linked continuity and intersection diagnostics (D423).
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'fn crossings_of' 43e1fb31 -- crates/sc-geometry`
-    finds the private crossing test, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 25 passed, rc=0. Gaps, crossings,
-    overlaps and non-neighbour touches retain the profile field.
-  - [x] NO REGRESSION: offset tight-scoop recovery, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1046.
+  Result: 25 tests cover field-linked gaps, crossings, overlaps and non-neighbour touches (D423).
+  Evidence: `git show 1082368c -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.5.radius`
   Status: `done`
@@ -413,6 +403,16 @@ HPGL joins DXF and PDF with a real-plotter reference.
   - [x] NO REGRESSION: schema and evidence 39 passed, legacy writer 8 passed, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1065.
 
+- ID: `G4-PROFILES.13.shrinkage-policy`
+  Status: `done`
+  Goal: make unavailable shrinkage visible or refuse the draft according to its declared effect.
+  - [x] ROOT CAUSE (WHY + WHERE): D430, `cargo test -p sc-cli --test artifact_profile shrinkage`
+    before the writer binding, rc=101. The draft ignored an open observation and a mandatory block.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 24 passed, rc=0. Open drawings
+    retain the original coordinates and gain a badge and record. A mandatory block stages nothing.
+  - [x] NO REGRESSION: legacy DXF tests, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1066.
+
 - ID: `G4-PROFILES.13.shrinkage`
   Status: `pending`
   Goal: apply measured shrinkage at the declared export stage with checked geometry and provenance.
@@ -429,7 +429,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.13.shrinkage` | `pending` | apply profile shrinkage at export |
+| 1 | `G4-PROFILES.13.shrinkage` | `pending` | apply the recorded pair and check the exported boundaries |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1066 — enforce the material uncertainty policy in named DXF drafts
+
+Open shrinkage badges the uncompensated drawing and records the observation needed. A
+profile's explicit draft block refuses both files.
+
 ## STITCHCAD-G1-1065 — render named V notches from an explicit profile width
 
 Named drafts draw a V using the recorded width and depth. Older profiles retain their bytes and

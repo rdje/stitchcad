@@ -10,7 +10,7 @@ use sc_core::command::{
 };
 use sc_core::ontology::SelectedProfilePin;
 use sc_profiles::{
-    Effect, Kind, ParamValue, Parameter, Profile, Refusal, Resolve, State, SCHEMA_VERSION,
+    Effect, Kind, ParamValue, Parameter, Profile, Refusal, Resolve, Stage, State, SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -252,6 +252,7 @@ impl<'a> DxfProfileInputs<'a> {
             DxfNotchPolicy::Open,
             &mut fields,
         );
+        let open_shrinkage = self.bind_open_shrinkage(drawing)?;
         let notices = DxfDraftNotices {
             assumptions: fields
                 .iter()
@@ -275,6 +276,7 @@ impl<'a> DxfProfileInputs<'a> {
                 }),
             notches,
             allowance,
+            shrinkage_unresolved: open_shrinkage.is_some(),
         };
         let written = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices);
         let mut artifact = written.map_err(|error| {
@@ -285,12 +287,47 @@ impl<'a> DxfProfileInputs<'a> {
             };
             draft_refusal(field, error.to_string())
         })?;
-        let unresolved_fields = [open_notches, open_allowance]
+        let unresolved_fields = [open_notches, open_allowance, open_shrinkage]
             .into_iter()
             .flatten()
             .collect();
         self.add_profile_record(&mut artifact, fields, solution, unresolved_fields)?;
         Ok(artifact)
+    }
+
+    fn bind_open_shrinkage(&self, drawing: &Pattern) -> Result<Option<Value>, Refusal> {
+        let Some(parameter) = optional_field(self.profile, "shrinkage_xy_pct", Kind::Vec2f)? else {
+            return Ok(None);
+        };
+        if drawing.pieces.is_empty() {
+            return Ok(None);
+        }
+        if parameter.transformation_stage != Some(Stage::PostGradePreExport) {
+            return Err(Refusal {
+                code: "profile_stage_wrong",
+                field: "parameters[shrinkage_xy_pct].transformation_stage".to_owned(),
+                message: "material shrinkage needs the post_grade_pre_export stage".to_owned(),
+            });
+        }
+        let field = field_decision(
+            parameter,
+            ArtifactStage::Draft,
+            Some(ArtifactImpact::Material),
+        );
+        if parameter.state != State::Unknown {
+            return Err(format_refusal(
+                &field,
+                "profile_draft_transform_unavailable",
+                "the named draft cannot apply recorded material shrinkage yet",
+            ));
+        }
+        let resolve = geometry_resolution(&field, "material shrinkage")?;
+        Ok(Some(unresolved_record(
+            &field,
+            resolve,
+            "shrinkage_compensation_omitted",
+            drawing.pieces.iter().map(|piece| (piece, None)).collect(),
+        )))
     }
 
     fn add_profile_record(
@@ -379,7 +416,7 @@ impl<'a> DxfProfileInputs<'a> {
             .iter()
             .filter_map(|piece| {
                 let count = notch_count(piece);
-                (count > 0).then_some((piece, count))
+                (count > 0).then_some((piece, Some(count)))
             })
             .collect();
         if affected.is_empty() {
@@ -470,7 +507,7 @@ impl<'a> DxfProfileInputs<'a> {
             let affected = drawing
                 .pieces
                 .iter()
-                .map(|piece| (piece, notch_count(piece)))
+                .map(|piece| (piece, Some(notch_count(piece))))
                 .collect();
             return Ok(DraftGeometry::Open(unresolved_record(
                 &field,
@@ -563,7 +600,7 @@ fn unresolved_record(
     decision: &DxfFieldDecision<'_>,
     resolve: Resolve,
     effect: &str,
-    mut affected: Vec<(&DrawnPiece, usize)>,
+    mut affected: Vec<(&DrawnPiece, Option<usize>)>,
 ) -> Value {
     affected.sort_unstable_by(|(left, _), (right, _)| {
         (&left.name, &left.size).cmp(&(&right.name, &right.size))
@@ -571,17 +608,20 @@ fn unresolved_record(
     let pieces = affected
         .into_iter()
         .map(|(piece, count)| {
-            Value::Object(BTreeMap::from([
+            let mut item = BTreeMap::from([
                 ("piece".to_owned(), Value::Text(piece.name.clone())),
                 ("size".to_owned(), Value::Text(piece.size.clone())),
-                (
+            ]);
+            if let Some(count) = count {
+                item.insert(
                     "marks_omitted".to_owned(),
                     Value::Int(i64::try_from(count).unwrap_or(i64::MAX)),
-                ),
-            ]))
+                );
+            }
+            Value::Object(item)
         })
         .collect();
-    Value::Object(BTreeMap::from([
+    let mut record = BTreeMap::from([
         (
             "field".to_owned(),
             Value::Text(format!("parameters[{}]", decision.parameter.name)),
@@ -600,7 +640,14 @@ fn unresolved_record(
         ),
         ("effect".to_owned(), Value::Text(effect.to_owned())),
         ("affected_pieces".to_owned(), Value::List(pieces)),
-    ]))
+    ]);
+    if let Some(stage) = decision.parameter.transformation_stage {
+        record.insert(
+            "transformation_stage".to_owned(),
+            Value::Text(stage.token().to_owned()),
+        );
+    }
+    Value::Object(record)
 }
 
 fn draft_refusal(field: &str, message: String) -> Refusal {

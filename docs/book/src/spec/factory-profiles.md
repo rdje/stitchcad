@@ -292,7 +292,7 @@ of straight edges with shallow corners keeps its authored shape. Export policy r
 | `units` | `enum` | `mm`, `cm` |
 | `dxf_version_target` | `enum` | `r12`, `r13`, `r2000` |
 | `spline_policy` | `enum` | `explode_bulge`, `flatten_chord_0.1mm` |
-| `shrinkage_xy_pct` | `vec2f` | Two numbers |
+| `shrinkage_xy_pct` | `vec2f` | Two signed percentages with a `post_grade_pre_export` stage |
 | `max_cutting_width_mm` | `f32` | A number above zero |
 | `piece_block_required` | `bool` | Yes or no |
 | `cut_sew_swap` | `bool` | Yes or no |
@@ -303,6 +303,9 @@ The first ten fields come from the roadmap's example. `r2000` is a profile token
 the current writers cannot produce. The profile preserves `sample_mm` for later interpretation.
 The named draft applies `depth_mm` to a slit. A V also requires `width_mm` for its transverse
 opening. A legacy profile can omit width and remains readable. See [DXF output](dxf-output.md).
+
+An open pair such as `shrinkage_xy_pct` keeps its observation request. The named draft badges
+uncompensated geometry and records the declared stage. With `blocks_all` it refuses both files.
 
 ### The types say no floating point
 

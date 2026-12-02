@@ -76,6 +76,8 @@ pub struct DxfDraftNotices {
     pub notches: DxfNotchPolicy,
     /// Whether the cut boundary is present for the selected allowance policy.
     pub allowance: DxfAllowancePolicy,
+    /// Material shrinkage still needs an observation and the drawing is uncompensated.
+    pub shrinkage_unresolved: bool,
 }
 
 /// Why a file was not written. Nothing is written in that case.
@@ -349,6 +351,9 @@ fn write_block(
         }
         if notches == DxfNotchPolicy::Open {
             metadata.push("Unresolved notches omitted - see draft record".to_owned());
+        }
+        if notices.shrinkage_unresolved {
+            metadata.push("Material shrinkage is open - drawing is uncompensated".to_owned());
         }
     }
     for (index, value) in metadata.iter().enumerate() {

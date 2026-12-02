@@ -32,7 +32,7 @@ G3-10	exit	a classic collar	crates/sc-cli/tests/bodice.rs	cargo test -p sc-cli -
 G3-11	exit	trousers carrying	crates/sc-cli/tests/trousers.rs	cargo test -p sc-cli --test trousers	instrument	-	an engineer's construction,assumed;re-drafted at five sizes,with grade rules at G3-GRADING.7;the matrix cites it at G3-GRADING.14	G3-GRADING.5
 G4-01	exit	typed constraint AST,differential-oracle campaign	-	-	unbuilt	-	bounded profile solving and session geometry pass focused checks;local propagation control passes;hosted verdict and production export remain open	G4-PROFILES.3
 G4-02	exit	minimal guided Profile Editor	-	-	unbuilt	-	-	G4-PROFILES.9
-G4-03	exit	artifact policy matrix	-	-	unbuilt	-	named drafts enforce format, allowance and slit/V decisions;other targets, symbolic bindings and production policy remain open	G4-PROFILES.7
+G4-03	exit	artifact policy matrix	-	-	unbuilt	-	named drafts enforce format, allowance, slit/V and open shrinkage decisions;other targets, symbolic bindings and production policy remain open	G4-PROFILES.7
 G4-04	exit	per-claim evidence store	crates/sc-profiles/tests/evidence.rs	cargo test --offline -j 2 -p sc-profiles --test evidence	instrument	-	exact scope,append-only replacement,revocation and profile citations pass local focused tests	G4-PROFILES.6
 G4-05	exit	profile composition	-	-	unbuilt	-	-	G4-PROFILES.8
 G4-06	exit	HPGL writer	-	-	unbuilt	-	-	G4-PROFILES.10

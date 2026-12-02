@@ -963,3 +963,94 @@ fn a_v_notch_with_only_sample_data_needs_a_recorded_width() {
     assert!(!running.has_file("exports/factory.dxf"));
     assert!(!running.has_file("exports/factory.dxf.record.json"));
 }
+
+fn open_shrinkage_profile(effect: &str) -> Profile {
+    let mut profile = open_notch_profile("blocks_release");
+    profile
+        .parameters
+        .retain(|field| field.name != "notch_geometry");
+    with_parameter(
+        &profile,
+        parse(&format!(
+            r#"{{
+      "name":"shrinkage_xy_pct", "type":"vec2f", "state":"unknown",
+      "default":[2,1], "resolve":"ask_human", "artifact_effect":"{effect}",
+      "transformation_stage":"post_grade_pre_export"
+    }}"#
+        ))
+        .expect("open shrinkage declaration"),
+    )
+}
+
+#[test]
+fn open_material_shrinkage_is_badged_without_using_the_offered_pair() {
+    let profile = open_shrinkage_profile("blocks_release");
+    let artifact = saved_profile_draft(&profile);
+    let label = "Material shrinkage is open - drawing is uncompensated";
+    assert!(artifact.text.contains(label));
+    let mut without_shrinkage = profile.clone();
+    without_shrinkage
+        .parameters
+        .retain(|field| field.name != "shrinkage_xy_pct");
+    let original = saved_profile_draft(&without_shrinkage);
+    assert_eq!(
+        notch_strokes_mm(&original.text),
+        notch_strokes_mm(&artifact.text)
+    );
+    assert!(original.text.contains("\n  0\nPOLYLINE\n  8\nCUT\n"));
+    let cut = |text: &str| {
+        text.split("\n  0\nPOLYLINE\n  8\nCUT\n")
+            .skip(1)
+            .map(|part| {
+                part.split("\n  0\nSEQEND\n")
+                    .next()
+                    .expect("cut boundary")
+                    .to_owned()
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(cut(&original.text), cut(&artifact.text));
+    let record = parse(&artifact.record).expect("record");
+    let root = record.as_object().expect("record object");
+    let open = root["factory_unresolved_fields"]
+        .as_list()
+        .expect("open fields");
+    assert_eq!(open.len(), 1);
+    let shrinkage = open[0].as_object().expect("material observation");
+    assert_eq!(
+        shrinkage["field"].as_text(),
+        Some("parameters[shrinkage_xy_pct]")
+    );
+    assert_eq!(
+        shrinkage["transformation_stage"].as_text(),
+        Some("post_grade_pre_export")
+    );
+    assert_eq!(shrinkage["resolve"].as_text(), Some("ask_human"));
+    assert_eq!(shrinkage["disposition"].as_text(), Some("badge"));
+    assert_eq!(
+        shrinkage["effect"].as_text(),
+        Some("shrinkage_compensation_omitted")
+    );
+    assert!(!shrinkage.contains_key("value"));
+}
+
+#[test]
+fn explicitly_blocking_shrinkage_refuses_both_draft_files() {
+    let profile = open_shrinkage_profile("blocks_all");
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    let refusal = running
+        .step(&draft_export_step())
+        .expect_err("unresolved blocking shrinkage")
+        .to_value();
+    let diagnostic = refusal.as_object().expect("diagnostic");
+    assert_eq!(
+        diagnostic["failed"].as_text(),
+        Some("release_unknown_blocking")
+    );
+    assert!(diagnostic["message"]
+        .as_text()
+        .expect("shrinkage path")
+        .contains("parameters[shrinkage_xy_pct].value"));
+    assert!(!running.has_file("exports/factory.dxf"));
+    assert!(!running.has_file("exports/factory.dxf.record.json"));
+}

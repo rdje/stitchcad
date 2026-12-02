@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Open shrinkage in named drafts
+
+Material uncertainty badges all affected pieces and records the declared stage and observer
+route. The export keeps the uncompensated coordinates and leaves the offered pair in the profile.
+An explicit draft block prevents staging the drawing and its companion.
+
 ## Explicit width for named V notches
 
 The optional typed width preserves prior profile serializations. The draft uses the authored

@@ -125,6 +125,13 @@ the session can retry a preference for cut-as-cut and use sew-as-cut, retaining 
 as `preferred_value`. A fixed conflicting mapping returns a field-linked refusal. A downstream
 draft has no dependency on the shape of the omitted cut notches.
 
+When `shrinkage_xy_pct` is open, each piece is labelled as uncompensated. The companion
+records the `post_grade_pre_export` stage, observation needed and affected pieces. For
+example, a profile can offer `[2, 1]` with `ask_human`. The two percentages stay in the
+profile while the draft carries the original coordinates. An explicit `blocks_all` effect
+refuses both files. Applying a recorded pair is pending, so the draft refuses a resolved
+declaration until it can compensate the exported geometry.
+
 ## The record
 
 Every file comes with a record, as canonical text: the target, all six axes, the unit, the flattening bound and what was reached, the writer, the Design and its revision, and the approval state. Without it, a dispute over a file is about memory.
@@ -163,6 +170,7 @@ Run `cargo test -p sc-artifacts --test dxf`. A reader written in the test, shari
 | `factory_format` | The selected profile and the format fields used by the draft |
 | `factory_candidate_fields` | Other scalar fields and values used to check the session's candidate |
 | `factory_unresolved_fields` | Open dependencies and their visible effect on the draft |
+| `shrinkage_xy_pct` | The profile's pair of X and Y material shrinkage percentages |
 | `notch_geometry` | The profile field for a notch's physical shape |
 | `slit` | A straight notch stroke along the authored direction |
 | `V` | Two notch strokes with an explicit transverse width |
