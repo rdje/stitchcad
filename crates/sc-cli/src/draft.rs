@@ -4,7 +4,12 @@ use sc_artifacts::{
     GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam, SeamSide, Text,
     WALK_TOLERANCE,
 };
+use sc_constraints::Solution;
 use sc_geometry::{Corner, Curve, Outline, Point};
+use sc_profiles::{
+    check_cut_intersections, check_cutting_width, check_knife_radius, check_offset_knife_radius,
+    GeometryRejection,
+};
 use sc_store::Value;
 use sc_units::pure;
 use std::collections::BTreeMap;
@@ -1009,7 +1014,32 @@ pub fn draft(
     design: &str,
     revision: &str,
 ) -> Result<Pattern, String> {
-    drawing(lengths, description, design, revision).map(|drawn| drawn.pattern)
+    drawing(lengths, description, design, revision, None).map(|drawn| drawn.pattern)
+}
+
+pub(super) fn profile_draft(
+    lengths: &Lengths,
+    description: &Fields,
+    design: &str,
+    revision: &str,
+    solution: &Solution,
+) -> Result<Pattern, GeometryRejection> {
+    let drawn =
+        drawing(lengths, description, design, revision, Some(solution)).map_err(|message| {
+            GeometryRejection {
+                fields: vec![],
+                message,
+            }
+        })?;
+    for piece in &drawn.pattern.pieces {
+        check_cut_intersections(&piece.name, &piece.cut, &[])?;
+    }
+    if let Some(rejection) = drawn.circular_rejection {
+        return Err(rejection);
+    }
+    check_knife_radius(solution, &drawn.pattern)?;
+    check_cutting_width(solution, &drawn.pattern)?;
+    Ok(drawn.pattern)
 }
 
 /// What each reference in a drawing came to, and every repair task that leaves.
@@ -1023,7 +1053,7 @@ pub fn references(
     design: &str,
     revision: &str,
 ) -> Result<(Vec<Value>, Vec<Repair>), String> {
-    drawing(lengths, description, design, revision)
+    drawing(lengths, description, design, revision, None)
         .map(|drawn| (drawn.references, drawn.pattern.repairs))
 }
 
@@ -1032,12 +1062,21 @@ fn drawing(
     description: &Fields,
     design: &str,
     revision: &str,
+    solution: Option<&Solution>,
 ) -> Result<Drawing, String> {
-    let first = draw(lengths, description, design, revision, &BTreeMap::new())?;
     let listed = description
         .get("trues")
         .and_then(Value::as_list)
         .unwrap_or(&[]);
+    let initial_solution = if listed.is_empty() { solution } else { None };
+    let first = draw(
+        lengths,
+        description,
+        design,
+        revision,
+        &BTreeMap::new(),
+        initial_solution,
+    )?;
     if listed.is_empty() {
         return Ok(first);
     }
@@ -1054,7 +1093,7 @@ fn drawing(
         let (piece, old, new) = trued_corner(item, &first.pattern)?;
         moves.entry(piece).or_default().push((old, new));
     }
-    let mut drawn = draw(lengths, description, design, revision, &moves)?;
+    let mut drawn = draw(lengths, description, design, revision, &moves, solution)?;
     for seam in waiting {
         let mut book = Book::default();
         book.waiting("a true", &seam);
@@ -1721,7 +1760,7 @@ pub fn seam_gap(
     }
     reduced.insert("pieces".to_owned(), Value::List(kept));
     reduced.insert("seams".to_owned(), Value::List(vec![item.clone()]));
-    let drawn = draw(lengths, &reduced, "", "", &BTreeMap::new())?;
+    let drawn = draw(lengths, &reduced, "", "", &BTreeMap::new(), None)?;
     if drawn.open_seams.iter().any(|open| open == seam) {
         return Ok(None);
     }
@@ -1810,6 +1849,7 @@ struct Drawing {
     pattern: Pattern,
     references: Vec<Value>,
     open_seams: Vec<String>,
+    circular_rejection: Option<GeometryRejection>,
 }
 
 fn draw(
@@ -1818,6 +1858,7 @@ fn draw(
     design: &str,
     revision: &str,
     moves: &Moves,
+    solution: Option<&Solution>,
 ) -> Result<Drawing, String> {
     let text_of = |fields: &Fields, name: &str| -> Result<String, String> {
         Ok(required(fields, name)?
@@ -1833,6 +1874,7 @@ fn draw(
     let mut pieces: Vec<DrawnPiece> = Vec::with_capacity(listed.len());
     let mut tables: Tables = BTreeMap::new();
     let mut book = Book::default();
+    let mut circular_rejection = None;
     for item in listed {
         let fields = item.as_object().ok_or("a piece must be an object")?;
         let name = text_of(fields, "name")?;
@@ -1863,6 +1905,11 @@ fn draw(
             let offset = net
                 .offset(&edges.allowances, TOLERANCE)
                 .map_err(|error| format!("{name}: {error}"))?;
+            if let Some(solution) = solution {
+                if circular_rejection.is_none() {
+                    circular_rejection = check_offset_knife_radius(solution, &name, &offset).err();
+                }
+            }
             let moved = |at: Point| {
                 spreads
                     .iter()
@@ -1935,5 +1982,6 @@ fn draw(
         },
         references: book.references,
         open_seams,
+        circular_rejection,
     })
 }

@@ -292,6 +292,16 @@ assert!(panel.cut.contains(&panel.marks[0].at));
 
 Exporting also writes `<path>.record.json`, which the writer's own chapter describes: [canonical](canonical-artifacts.md), [DXF](dxf-output.md) or [PDF](pdf-output.md). The step's result in the transcript is the file's digest.
 
+### Preparing a drawing for a Factory Profile
+
+The Rust session runner's `prepare_profile_draft` takes a validated profile, artifact target and
+the candidate and solver budgets. It requires the caller's Generate authority. Each concrete
+candidate evaluates the current session inputs and draws the pieces before checking the cut
+boundaries. The result carries the drawing that passed and the earlier rejection reasons.
+For example, the reference skirt can reject a 1 mm cutting width and accept a second choice
+of 1520 mm. The check leaves the Design and the session drawing in place and creates no files.
+See [Factory profiles](factory-profiles.md#checking-alternate-candidates) for the diagnostic fields.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -316,6 +326,7 @@ Exporting also writes `<path>.record.json`, which the writer's own chapter descr
 | `path` | Where an `export` step puts the drawing in the project |
 | `draft` | The step that draws the pieces |
 | `export_pattern` | The step that writes the drafted pattern |
+| `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `style` | The drafted style's name |
 | `size` | The drafted size's name |
 | `pieces` | A `draft` step's pieces |

@@ -27,4 +27,4 @@ mod outline;
 mod session;
 
 pub use sc_core::command::CommandAuthority;
-pub use session::{replay, Caller, Failure, Running, STEPS};
+pub use session::{replay, Caller, Failure, PreparedProfileDraft, Running, STEPS};

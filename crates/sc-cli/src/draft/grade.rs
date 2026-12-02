@@ -738,7 +738,7 @@ pub fn reconstruct(
             }
         }
     }
-    let pattern = drawing(&extended, &described, design, revision)?.pattern;
+    let pattern = drawing(&extended, &described, design, revision, None)?.pattern;
     let mut conflicts = Vec::new();
     for contour in &table.attributes().fixed {
         let name = contour
@@ -843,7 +843,7 @@ fn balance_shares(lengths: &Lengths, description: &Fields) -> Result<Vec<String>
     }
     let mut plain = description.clone();
     plain.remove("balance_notches");
-    let pattern = super::draw(lengths, &plain, "", "", &BTreeMap::new())?.pattern;
+    let pattern = super::draw(lengths, &plain, "", "", &BTreeMap::new(), None)?.pattern;
     let mut shares = Vec::with_capacity(listed.len());
     for item in listed.iter().filter_map(Value::as_object) {
         let name = required(item, "seam")?

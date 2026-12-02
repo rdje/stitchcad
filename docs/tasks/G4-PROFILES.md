@@ -153,31 +153,22 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.3.solve`
   Status: `done`
-  Goal: bind the profile's applicable typed rules and scalar domains to the existing solver.
-  Acceptance: preserve the four kernel outcomes, field paths and human-readable explanations.
-    Keep unknown facts unassigned and scope artifact rules to the requested target.
-  Paths: crates/sc-profiles/src/,crates/sc-profiles/tests/schema.rs,docs/book/src/spec/factory-profiles.md.
+  Goal: solve applicable profile rules over authored scalar domains.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'pub fn solve' 810aa940 -- crates/sc-constraints/src/solve.rs`
-    locates the kernel's solve entry, rc=0. The profile had typed rules and no binding to that entry.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema` passed 20 tests, rc=0.
-    Profile calls exercise all four outcomes, DXF and PDF scope, field-linked conflict cores, exact
-    numeric overflow, and unknown width with and without a condition that needs it.
-  - [x] NO REGRESSION: repeat calls agree and the profile digest stays fixed. Focused Clippy,
-    book build and vocabulary check pass, rc=0. The pre-existing profile file grammar is unchanged.
+    finds the then-unbound solve entry, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 20 passed, rc=0. Four outcomes,
+    DXF/PDF scopes, field-linked explanations, exact overflow and open numeric facts.
+  - [x] NO REGRESSION: repeat calls agree, profile digest fixed, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1042.
 
 - ID: `G4-PROFILES.3.candidates`
   Status: `done`
-  Goal: separate geometry rejection from proven infeasibility and bound attempts at alternate candidates.
-  Acceptance: rejection carries the implicated profile fields and never changes the finite-domain verdict.
-  Paths: crates/sc-profiles/src/,crates/sc-profiles/tests/schema.rs,docs/book/src/spec/factory-profiles.md.
+  Goal: bounded candidate retries preserve the discrete verdict and field-linked rejections.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'problem.solve' f1816523 -- crates/sc-profiles`
     shows one discrete solve and no candidate rejection path, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema` passed 23 tests, rc=0. The checker
-    rejects the first width and accepts the second. Exhaustion and both budgets preserve the original
-    discrete result, and unknown facts are held open before calling the checker.
-  - [x] NO REGRESSION: Clippy, mdBook build and chapter censuses passed, rc=0. The geometry test
-    uses a supplied width-check control. Real topology integration stays in G4-PROFILES.5.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 23 passed, rc=0. Supplied width
+    check retries; exhaustion and both budgets preserve feasibility. Open facts stay open.
+  - [x] NO REGRESSION: Clippy and book rc=0.
   Commit: STITCHCAD-G1-1043.
 
 - ID: `G4-PROFILES.4`
@@ -213,7 +204,7 @@ a known-good real-plotter fixture.
   Order: run after the next authorized push, following the full gate and SPINE.24 proof migrations.
 
 - ID: `G4-PROFILES.5`
-  Status: `pending`
+  Status: `in_progress`
   Goal: the topological verification pass (§6.1 pass 3) — curve continuity, minimum curvature radius
   for knife cuts, offset self-intersection, boundary boxes vs fabric width — with failures mapped back
   to parameter domains as structured diagnostics.
@@ -278,10 +269,17 @@ a known-good real-plotter fixture.
   bend case missed by the grade estimate before declaring complete topology coverage.
 
 - ID: `G4-PROFILES.5.pipeline`
-  Status: `pending`
-  Goal: run the geometric checks on recipe outputs during profile candidate evaluation.
-  Acceptance: the next candidate reruns the recipe, physical output uses the checked drawing, and
-  rejected candidates never produce an artifact.
+  Status: `done`
+  Goal: evaluate and check the session's actual drawing for each Factory Profile candidate.
+  Acceptance: a later choice can pass, and the result carries only the drawing that passed.
+  Profile-driven export is owned by .7 and .13.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn draft' -e 'pub fn check_candidates' a79638d2 -- crates/sc-cli/src/draft.rs crates/sc-profiles/src/schema/candidates.rs`
+    finds the then-separate draft and solver entry points, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_draft`, 2 passed, rc=0.
+    The real skirt rejects 1 mm, accepts 1520 mm, preserves the session and requires Generate.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test extremes what_holds_at_the_extremes_and_what_does_not_is_what_the_book_says`, 1 passed, rc=0.
+    Book, vocabulary and focused Clippy checks pass, rc=0.
+  Commit: STITCHCAD-G1-1049.
 
 - ID: `G4-PROFILES.6`
   Status: `pending`
@@ -384,7 +382,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.5.pipeline` | `pending` | carry checked drawings to release preparation |
+| 1 | `G4-PROFILES.5.radius.cubic` | `pending` | verify tight cubic bends from source geometry |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

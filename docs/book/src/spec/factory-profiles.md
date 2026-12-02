@@ -252,7 +252,9 @@ supplies no limit.
 Use `check_offset_knife_radius` while the source [offset](offsets.md) is available. It checks
 retained circular bends using the source radius and the actual allowance. A coarse 5 mm circular
 bend can have the same vertices as a polygon and still reject a 6 mm knife limit.
-Checks on cubic bends and release integration remain tracked in `G4-PROFILES.5`.
+The [session runner](command-line.md#preparing-a-drawing-for-a-factory-profile) can rerun the current
+draft for each candidate and return the drawing that passed. Export policy and source-aware
+cubic radius checks remain staged work.
 
 ## A parameter
 

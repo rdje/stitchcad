@@ -64,6 +64,7 @@ dependencies = [
  "sc-geometry",
  "sc-grading",
  "sc-measure",
+ "sc-profiles",
  "sc-store",
  "sc-units",
 ]

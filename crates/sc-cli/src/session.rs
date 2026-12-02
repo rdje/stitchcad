@@ -24,6 +24,7 @@ use sc_core::{
     },
 };
 use sc_measure::DesignSources;
+use sc_profiles::{CandidateOutcome, GeometryRejection, Profile};
 use sc_store::{Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
 use std::collections::BTreeMap;
@@ -2073,6 +2074,27 @@ pub struct Running<R: Repository> {
     next: usize,
 }
 
+/// Candidate diagnostics and the drawing accepted by the profile geometry checks, if any.
+#[derive(Debug)]
+pub struct PreparedProfileDraft {
+    outcome: CandidateOutcome,
+    drawing: Option<sc_artifacts::Pattern>,
+}
+
+impl PreparedProfileDraft {
+    /// The discrete and geometry outcomes, including the reasons for any earlier rejections.
+    #[must_use]
+    pub const fn outcome(&self) -> &CandidateOutcome {
+        &self.outcome
+    }
+
+    /// Takes the checked drawing so it can be used by release preparation.
+    #[must_use]
+    pub fn into_drawing(self) -> Option<sc_artifacts::Pattern> {
+        self.drawing
+    }
+}
+
 impl<R: Repository> fmt::Debug for Running<R> {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
@@ -2274,6 +2296,56 @@ impl<R: Repository> Running<R> {
     #[must_use]
     pub const fn pattern(&self) -> Option<&sc_artifacts::Pattern> {
         self.state.pattern.as_ref()
+    }
+
+    /// Evaluates and checks the current design for each concrete Factory Profile candidate.
+    ///
+    /// The result carries the drawing for the first candidate that passes. The check creates
+    /// no artifact and keeps the session's current pattern and design revision.
+    ///
+    /// # Errors
+    /// The caller cannot generate, no draft is available, or the profile cannot be solved.
+    pub fn prepare_profile_draft(
+        &self,
+        profile: &Profile,
+        target: &str,
+        limits: Limits,
+        max_candidates: usize,
+    ) -> Result<PreparedProfileDraft, Failure> {
+        let state = &self.state;
+        if !state.authorities.contains(&CommandAuthority::Generate) {
+            return Err(Failure::at(
+                self.next,
+                "unauthorized",
+                "preparing a profile draft needs the Generate authority",
+            ));
+        }
+        let fail = |message| Failure::at(self.next, "profile_draft", message);
+        let description = state
+            .document()
+            .ok_or_else(|| fail("a profile draft needs a saved or current draft".to_owned()))?;
+        let revision = state.revision_text();
+        let mut drawing = None;
+        let outcome = profile
+            .check_candidates(Some(target), limits, max_candidates, |solution| {
+                let lengths =
+                    state
+                        .lengths_for(self.next, Some(&description))
+                        .map_err(|error| GeometryRejection {
+                            fields: vec![],
+                            message: error.message,
+                        })?;
+                drawing = Some(crate::draft::profile_draft(
+                    &lengths,
+                    &description,
+                    &state.design_text,
+                    &revision,
+                    solution,
+                )?);
+                Ok(())
+            })
+            .map_err(|error| fail(error.to_string()))?;
+        Ok(PreparedProfileDraft { outcome, drawing })
     }
 
     /// The Design's revision.

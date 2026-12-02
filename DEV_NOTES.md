@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Factory Profile session preparation
+
+The session evaluates the current recipe inside each concrete candidate attempt. Continuity
+is enforced when building the outline, circular radius after offsetting, and intersections,
+sampled radius and width on the final cut. A stopped search returns diagnostics and no drawing.
+
 ## Circular offset radius
 
 The offset records the smallest surviving source arc radius after adding convex or subtracting

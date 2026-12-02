@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1049 — prepare checked Factory Profile drafts in a session
+
+The session runner checks actual recipe output for each candidate and retains the drawing that
+passes. A rejected width carries the profile field and the affected piece.
+
 ## STITCHCAD-G1-1048 — retain circular knife radius through offsetting
 
 Factory Profile checks distinguish a coarsely sampled arc from straight corners with identical
