@@ -1,7 +1,10 @@
 //! Read back the fixed-scale HPGL/2 command forms used for a contour.
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
 
-use sc_artifacts::{write_hpgl_outline, HpglError};
+use sc_artifacts::{
+    write_hpgl_boundaries, write_hpgl_outline, DrawnPiece, Flattening, HpglBoundarySettings,
+    HpglError, Line, Pattern,
+};
 use sc_geometry::Point;
 use sc_store::parse;
 use std::num::NonZeroU8;
@@ -94,5 +97,123 @@ fn hpgl_outline_refuses_collapsed_crossing_and_oversized_boundaries() {
     assert_eq!(
         write_hpgl_outline(&oversized, pen()),
         Err(HpglError::CoordinateRange)
+    );
+}
+
+fn square(name: &str) -> DrawnPiece {
+    let ring = |inset: i64| {
+        vec![
+            at(-100 + inset, -300 + inset),
+            at(25_300 - inset, -300 + inset),
+            at(25_300 - inset, 25_100 - inset),
+            at(-100 + inset, 25_100 - inset),
+        ]
+    };
+    DrawnPiece {
+        name: name.to_owned(),
+        size: "M".to_owned(),
+        quantity: 1,
+        cut: ring(0),
+        sew: ring(1_000),
+        grain: Line {
+            from: at(0, 0),
+            to: at(0, 200),
+        },
+        internal: Vec::new(),
+        marks: Vec::new(),
+        labels: Vec::new(),
+        closures: Vec::new(),
+        grade_points: Vec::new(),
+    }
+}
+
+fn pattern(pieces: Vec<DrawnPiece>) -> Pattern {
+    Pattern {
+        style: "plotter-test".to_owned(),
+        design: "plotter-fixture".to_owned(),
+        revision: "0".to_owned(),
+        pieces,
+        seams: Vec::new(),
+        repairs: Vec::new(),
+        fits: Vec::new(),
+        pockets: Vec::new(),
+        buttons: Vec::new(),
+    }
+}
+
+fn settings(roll_width_um: i64) -> HpglBoundarySettings {
+    HpglBoundarySettings {
+        roll_width_um,
+        cut: pen(),
+        draw: NonZeroU8::new(9).expect("a draw pen"),
+    }
+}
+
+const FLAT: Flattening = Flattening {
+    bound: 100,
+    achieved: 0,
+};
+
+#[test]
+fn hpgl_places_boundaries_in_rows_at_original_scale_and_selects_each_pen() {
+    let mut drawing = pattern(vec![square("c"), square("b"), square("a")]);
+    let settings = settings(55_800);
+    let plot = write_hpgl_boundaries(&drawing, FLAT, settings).expect("lays out the three squares");
+    assert!(plot
+        .text
+        .starts_with("IN;IP0,0,2232,2232;SC0,1,0,1,2;PA;SP9;"));
+    let (sew, cut) = plot
+        .text
+        .split_once("SP7;")
+        .expect("cut pen after draw pen");
+    assert!(sew.contains("PU40,40;PD976,40,976,976,40,976;"));
+    for (x, y) in [(0, 0), (1216, 0), (0, 1216)] {
+        let expected = format!(
+            "PU{x},{y};PD{right},{y},{right},{top},{x},{top};PD{x},{y};PU;",
+            right = x + 1016,
+            top = y + 1016,
+        );
+        assert!(cut.contains(&expected), "{cut}");
+    }
+    let record = parse(&plot.record).expect("canonical record");
+    let record = record.as_object().expect("record object");
+    assert_eq!(record["piece_gap_um"].as_int(), Some(5000));
+    let placements = record["placements"].as_list().expect("placed pieces");
+    for (index, (name, placement)) in [("a", "[0,0]"), ("b", "[1216,0]"), ("c", "[0,1216]")]
+        .into_iter()
+        .enumerate()
+    {
+        let placed = placements[index].as_object().expect("a placement");
+        assert_eq!(placed["piece"].as_text(), Some(name));
+        assert_eq!(
+            placed["source_origin_um"],
+            parse("[-100,-300]").expect("original origin")
+        );
+        assert_eq!(
+            placed["placement_plotter_units"],
+            parse(placement).expect("a plotter position")
+        );
+    }
+    drawing.pieces.reverse();
+    assert_eq!(
+        write_hpgl_boundaries(&drawing, FLAT, settings).expect("plots again"),
+        plot
+    );
+}
+
+#[test]
+fn hpgl_refuses_an_overwide_piece_and_reports_a_collapsed_sew_boundary() {
+    let mut piece = square("panel");
+    assert_eq!(
+        write_hpgl_boundaries(&pattern(vec![piece.clone()]), FLAT, settings(25_399)),
+        Err(HpglError::PieceTooWide("panel".to_owned()))
+    );
+    piece.sew = vec![at(0, 0), at(1000, 0), at(0, 1)];
+    assert_eq!(
+        write_hpgl_boundaries(&pattern(vec![piece]), FLAT, settings(25_400)),
+        Err(HpglError::InvalidBoundary {
+            piece: "panel".to_owned(),
+            boundary: "sew"
+        })
     );
 }

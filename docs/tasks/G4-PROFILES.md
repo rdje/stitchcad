@@ -328,10 +328,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.9.open-project`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): D436, `cargo test -p sc-mcp --test admission opening_a_replayed_design_preserves_its_saved_identity`, rc=101. API open used its new-design id and save replaced the manifest identity.
-  - [x] ADDRESSED: same test passed, rc=0. Open, save and replay preserve the manifest. A different design refuses reopen.
-  - [x] NO REGRESSION: MCP disconnect/retry test, book and census rc=0.
-  Commit: STITCHCAD-G1-1078.
+  Result: D436 fixed. API open, save and replay keep the saved identity. Wrong identity refuses reopen.
+  Evidence: `git show 7294e0ca -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.9.interview`
   Status: `done`
@@ -355,15 +353,24 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.outline`
   Status: `done`
-  Goal: write a single outline with exact plotter scale, an explicit frame, pen selection and a record.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_hpgl_outline 31273cc4 -- crates/sc-artifacts/src/lib.rs`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-artifacts --test hpgl`, 3 passed, rc=0. One inch spans 1016 units. Bad rings and range overflow refuse.
-  - [x] NO REGRESSION: 102-point readback retains every vertex in one pen-down path. Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1080.
+  Result: 3 tests cover exact one-inch scale, 102 connected points and bad rings.
+  Evidence: `git show e2847438 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.drawing`
-  Status: `pending`
+  Status: `in_progress`
   Goal: lay out pieces and add per-function paths, labels, marks and travel reduction.
+
+- ID: `G4-PROFILES.10.drawing.boundaries`
+  Status: `done`
+  Goal: fixed-scale row layout of cut and sew boundaries with separate pens and recorded placements.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_hpgl_boundaries e2847438 -- crates/sc-artifacts/src/lib.rs`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-artifacts --test hpgl`, 5 passed, rc=0. Three one-inch contours wrap on a 55.8 mm roll with separate pens. Overwidth and bad sew rings refuse.
+  - [x] NO REGRESSION: the three outline cases and reordered drawing bytes stayed exact, rc=0. Clippy, book and census rc=0.
+  Commit: STITCHCAD-G1-1081.
+
+- ID: `G4-PROFILES.10.drawing.marks`
+  Status: `pending`
+  Goal: add semantic paths, marks and labels to the placed pieces.
 
 - ID: `G4-PROFILES.10.profile`
   Status: `pending`
@@ -477,7 +484,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.drawing` | `pending` | lay out and plot whole drawings |
+| 1 | `G4-PROFILES.10.drawing.marks` | `pending` | plot drawing marks and labels |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

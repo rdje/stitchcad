@@ -50,7 +50,7 @@ Two rules make the space honest rather than merely large:
 | --- | --- | --- | --- | --- | --- |
 | `dxf-aama-named` | AAMA named | R12 | single size, then base plus rules | polyline only | G2 (the one mode its exit names), G6 receivers |
 | `dxf-astm-num-r13` | ASTM numbered | R13 | single size, then embedded rules | polyline only | G2, G6 receivers |
-| `plt` | not applicable — a pen map (§9) | not applicable | single size | polyline only | G4 outline writer, drawing and receiver validation pending |
+| `plt` | not applicable — a pen map (§9) | not applicable | single size | polyline only | G4 outline and boundary layout, receiver validation pending |
 | `pdf-a0` | not applicable — pages (§9) | not applicable | single size | curve preserving | G2 print check |
 
 The two DXF targets differ on more than layer names, and the difference is the reason both exist: the
@@ -234,12 +234,21 @@ For example, the frame for a one-inch square is `IP0,0,1016,1016;`. The followin
 canonical companion records the translation, frame, pen and measured quantization. This is
 a command stream for a receiver already in HPGL/2 mode. [HP PCL 5 Technical Reference, chapters 17 and 19](https://www.hp.com/ctg/Manual/bpl13211.pdf#page=91)
 
-The outline check runs with `cargo test -p sc-artifacts --test hpgl`. Whole-pattern layout,
-labels, marks, profile binding and a physical receiver comparison remain in G4.
+For a drawing, `write_hpgl_boundaries` takes the usable roll width and separate draw and cut
+pens. It places pieces in name order, filling one row before moving up the roll.
+The combined cut and sew bounds of each piece reserve its space, with a 5 mm gap between
+neighbours. For example, two 25.4 mm pieces fit side by side in 55.8 mm. A third piece
+starts a new row when it cannot fit beside the first two. Each cut contour retains its
+original scale. The sew contours plot first, then the cut contours.
+
+The drawing record retains the roll width, placement of each piece, pen choices and
+flattening result. The layout refuses a piece that cannot fit. This boundary file omits
+labels and marks. The tests run with `cargo test -p sc-artifacts --test hpgl`.
 
 | Name | Meaning |
 | --- | --- |
 | `write_hpgl_outline` | Low-level writer for a single closed plotter contour |
+| `write_hpgl_boundaries` | Lay out the cut and sew boundaries of a drawing on a roll |
 
 ## 10. What every export records
 

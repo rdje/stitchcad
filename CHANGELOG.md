@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1081 — lay out HPGL cut and sew boundaries across a roll
+
+The boundary writer places one copy of each piece with a 5 mm gap, wraps to the next
+row at the declared width and keeps both pen roles at the original scale.
+
 ## STITCHCAD-G1-1080 — write a fixed-scale HPGL outline
 
 A plotter outline keeps a one-inch side at 1,016 units. Its record carries the pen,
