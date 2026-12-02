@@ -1527,3 +1527,78 @@ fn named_draft_composes_only_fields_read_by_its_applicable_conditions() {
         }
     }
 }
+
+#[test]
+fn named_draft_compensates_with_the_composed_material_pair() {
+    let base = resolved_notch_profile("slit", "6.25");
+    let original = saved_profile_draft(&base);
+    let mut profile = shrinkage_profile(&base, 2, -1);
+    let shrinkage = profile
+        .parameters
+        .iter_mut()
+        .find(|field| field.name == "shrinkage_xy_pct")
+        .expect("factory shrinkage");
+    shrinkage.state = State::Preference;
+    shrinkage.provenance = Some("Factory material setting".to_owned());
+    let request = draft_with_layers(
+        r#"[
+          {"layer":"hard_restriction","source":"material treatment",
+           "parameter":{"name":"shrinkage_xy_pct","type":"vec2f","state":"known","value":[1,0],
+                        "transformation_stage":"post_grade_pre_export"}},
+          {"layer":"preference","source":"job material",
+           "parameter":{"name":"shrinkage_xy_pct","type":"vec2f","state":"preference","value":[1,0],
+                        "provenance":"Job material setting","transformation_stage":"post_grade_pre_export"}}
+        ]"#,
+    );
+    let draft = saved_profile_export(&profile, &request);
+    let points = boundary_points_mm(&original.text, "CUT");
+    let scaled = boundary_points_mm(&draft.text, "CUT");
+    assert!(!points.is_empty());
+    assert_eq!(points.len(), scaled.len());
+    for ([x, y], [scaled_x, scaled_y]) in points.into_iter().zip(scaled) {
+        assert!((scaled_x - x * 100.0 / 99.0).abs() <= 0.000_501);
+        assert!((scaled_y - y).abs() <= f64::EPSILON);
+    }
+
+    let record = parse(&draft.record).expect("record");
+    let root = record.as_object().expect("record object");
+    let decisions = root["factory_composition"]
+        .as_object()
+        .expect("composition");
+    let material = decisions["shrinkage_xy_pct"]
+        .as_object()
+        .expect("material sources");
+    let selected = material["selected"].as_object().expect("selected source");
+    assert_eq!(selected["source"].as_text(), Some("job material"));
+    let pair = Value::List(vec![Value::Int(1), Value::Int(0)]);
+    assert_eq!(selected["value"], pair);
+    assert_eq!(material["allowed"].as_list(), Some([pair].as_slice()));
+    assert!(draft.text.contains("Material shrinkage compensated"));
+}
+
+#[test]
+fn material_layers_leave_an_open_factory_observation_open() {
+    let profile = open_shrinkage_profile("blocks_release");
+    let request = draft_with_layers(
+        r#"[
+          {"layer":"hard_restriction","source":"material treatment",
+           "parameter":{"name":"shrinkage_xy_pct","type":"vec2f","state":"known","value":[1,0],
+                        "transformation_stage":"post_grade_pre_export"}}
+        ]"#,
+    );
+    let draft = saved_profile_export(&profile, &request);
+    assert!(draft
+        .text
+        .contains("Material shrinkage is open - drawing is uncompensated"));
+    let record = parse(&draft.record).expect("record");
+    let root = record.as_object().expect("record object");
+    let decisions = root["factory_composition"]
+        .as_object()
+        .expect("composition");
+    let material = decisions["shrinkage_xy_pct"]
+        .as_object()
+        .expect("material sources");
+    let selected = material["selected"].as_object().expect("selected source");
+    assert_eq!(selected["state"].as_text(), Some("unknown"));
+    assert!(!selected.contains_key("value"));
+}

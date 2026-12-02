@@ -330,7 +330,8 @@ the DXF input scope.
 
 For named DXF composition, add `layers` inside the same `factory_profile` object.
 Each entry identifies its source and supplies a typed declaration. The export can compose
-its format, allowance and cutting limits, and fields that applicable rule conditions read.
+its format, allowance, cutting limits and material shrinkage, along with fields that applicable
+rule conditions read.
 Use `hard_restriction`, `preference` or `default`.
 The pinned profile supplies the factory override.
 For example, these layers express a millimetre requirement and a job preference.
@@ -375,6 +376,9 @@ profile's explicit width. Open shrinkage badges the uncompensated drawing and na
 required observation. A recorded pair compensates the exported coordinates after drafting.
 For example, positive X shrinkage enlarges the X dimensions before the final width check.
 The knife-radius check uses the compensated source bends.
+When material layers select a pair, the same export stage uses it. For example, a job can
+select `[1, 0]` within a treatment restriction. The draft compensates one percent in X and
+the companion names the selected source. An open factory observation still needs an answer.
 The next `save` persists both export files together. A failed path or profile check stages
 neither file. See [DXF output](dxf-output.md).
 

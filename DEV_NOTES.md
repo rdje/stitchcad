@@ -2,6 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Scoped material composition
+
+The export applies the compatible X/Y pair at its declared stage. A structured restriction
+stays in the composition result, and the effective declaration retains the pair schema.
+
 ## Scoped layers for named DXF
 
 The composition and solver paths use the same scan of active rule conditions. A narrower

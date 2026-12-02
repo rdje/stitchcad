@@ -220,22 +220,14 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.dxf-writer`
   Status: `done`
-  Goal: apply and record R12 format settings.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn format_decisions' -e 'pub fn write_dxf(' d0ed38c8 -- crates/sc-cli/src/artifact_profile.rs crates/sc-artifacts/src/dxf.rs` locates detached policy and writer entry points, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 7 passed, rc=0. Notices, provenance
-    and refusals for open units, centimetres and incompatible dialect.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test dxf`, 8 passed, rc=0. Book and Clippy rc=0.
+  Result: 7 profile tests and 8 legacy tests cover R12 format settings, notices and refusals.
   D426 resolved in the DXF chapter. The single-size writer declares all six layers.
-  Commit: STITCHCAD-G1-1058.
+  Evidence: `git show d90af9aa -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.constraint-scope`
   Status: `done`
-  Goal: scope candidate solving to the requested artifact.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'for parameter in &self.parameters' -e 'solution.open_facts.is_empty()' d90af9aa -- crates/sc-profiles/src/schema/solver.rs crates/sc-profiles/src/schema/candidates.rs` finds whole-profile admission and its stop, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 30 passed, rc=0. PDF retries preserve
-    active rule inputs without displaying unrelated values as solved.
-  - [x] NO REGRESSION: whole-profile cases, digest, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1059.
+  Result: 30 schema tests cover scoped retries, active rule inputs and unrelated observations.
+  Evidence: `git show 95cf266f -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.dxf-session`
   Status: `done`
@@ -305,8 +297,21 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1073.
 
 - ID: `G4-PROFILES.8.scope.geometry`
-  Status: `pending`
+  Status: `in_progress`
   Goal: compose shrinkage and notch declarations only when the drawing and candidate use them.
+
+- ID: `G4-PROFILES.8.scope.material`
+  Status: `done`
+  Goal: apply a composed shrinkage pair to an actual drawing and retain the original profile bytes.
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile named_draft_compensates_with_the_composed_material_pair`, baseline rc=101. The layer adapter refused the pair before drafting.
+  - [x] ADDRESSED: artifact profile 36 passed, rc=0. The sourced 1% X pair scales the export and
+    keeps the draft shape label and record. An open factory pair stays uncompensated.
+  - [x] NO REGRESSION: composition 8 and schema 32 including structured round trip, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1074.
+
+- ID: `G4-PROFILES.8.scope.notches`
+  Status: `pending`
+  Goal: compose notch geometry only for a candidate that emits the affected marks.
 
 - ID: `G4-PROFILES.8.boolean-domain`
   Status: `done`
@@ -450,7 +455,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.8.scope.geometry` | `pending` | compose shrinkage and notch declarations within drawing scope |
+| 1 | `G4-PROFILES.8.scope.notches` | `pending` | compose notch shape only for emitted marks |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -99,7 +99,7 @@ pub struct ComposedParameter<'a> {
 }
 
 impl ComposedParameter<'_> {
-    /// Copies the chosen declaration with the effective domain and any valid offered default.
+    /// Copies the chosen declaration with any supported effective domain and valid offered default.
     ///
     /// The original value, state, evidence and provenance come from the selected declaration.
     /// An excluded offered default remains available through the selected source.
@@ -107,7 +107,9 @@ impl ComposedParameter<'_> {
     pub fn effective_declaration(&self) -> Option<Parameter> {
         let mut parameter = self.selected?.parameter.clone();
         if let Some(allowed) = &self.allowed {
-            parameter.domain.clone_from(allowed);
+            if parameter.kind.permits_domain() {
+                parameter.domain.clone_from(allowed);
+            }
             if parameter
                 .default
                 .as_ref()

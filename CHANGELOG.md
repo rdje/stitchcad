@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1074 — apply composed material shrinkage in named DXF drafts
+
+The export uses the selected X/Y pair when the drawing has pieces. The companion retains
+its source, and an open factory observation still yields an uncompensated drawing.
+
 ## STITCHCAD-G1-1073 — compose cut settings and rule inputs for the requested draft
 
 Named DXF layers now cover allowance, cutting limits and fields read by applicable

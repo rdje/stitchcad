@@ -8,8 +8,8 @@ Rule templates render readable factory field labels and current values. The fini
 uses the recorded scalar parameters and applicable rules. The project evidence ledger records
 observations and withdrawals, and the profile reader can check citations against it.
 The field composer resolves compatible layer declarations and reports their sources. Named DXF
-session exports apply layers to format, scalar geometry settings and active rule fields.
-Additional layers for shrinkage and notch geometry remain in G4, along with the guided editor.
+session exports apply layers to format, cutting settings, material shrinkage and active rule
+fields. Notch geometry layers and the guided editor remain in G4.
 
 ```rust
 use sc_profiles::{Profile, State};
@@ -306,10 +306,15 @@ passes and a hard requirement for centimetres reports a conflict. The saved rule
 original spelling and evidence.
 
 The named DXF session accepts additional layers in `factory_profile.layers` for its format,
-allowance and cutting limits. It also composes fields read by profile-wide and target-specific
-conditions that apply to the draft. The saved profile supplies the factory override and its
+allowance, cutting limits and material shrinkage. It also composes fields read by profile-wide
+and target-specific conditions that apply to the draft. The saved profile supplies the factory override and its
 validated evidence. The effective declarations feed the solver. The draft companion records
 the applied source decisions. See [Command line](command-line.md).
+
+Material restrictions compare complete X/Y pairs. The effective declaration still reads as
+a pair. If a treatment permits only `[1, 0]`, a compatible job preference can supply those
+percentages. A factory with open shrinkage keeps its observation request and the draft shows
+uncompensated geometry. See [DXF output](dxf-output.md).
 
 ## A parameter
 

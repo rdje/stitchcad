@@ -1,3 +1,4 @@
+use super::shrinkage;
 use sc_artifacts::DxfArtifact;
 use sc_profiles::{
     compose_parameter, ComposedParameter, CompositionError, Layer, LayerDeclaration, ParamValue,
@@ -24,6 +25,7 @@ const NAMED_SCALARS: [&str; 6] = [
 pub(crate) fn compose_named_fields(
     profile: &mut Profile,
     declarations: &Value,
+    has_pieces: bool,
 ) -> Result<Option<Value>, Refusal> {
     let items = declarations
         .as_list()
@@ -39,13 +41,16 @@ pub(crate) fn compose_named_fields(
     let mut inputs: BTreeMap<&str, Vec<LayerDeclaration<'_>>> = BTreeMap::new();
     for item in &declarations {
         let name = item.parameter.name.as_str();
-        if matches!(name, "notch_geometry" | "shrinkage_xy_pct") {
+        if name == "notch_geometry" {
             return Err(malformed(
                 &format!("parameters[{name}]"),
                 "composition for this drawing-dependent field is pending",
             ));
         }
-        if NAMED_SCALARS.contains(&name) || rule_fields.contains(name) {
+        if NAMED_SCALARS.contains(&name)
+            || rule_fields.contains(name)
+            || (name == shrinkage::FIELD && has_pieces)
+        {
             inputs.entry(name).or_default().push(LayerDeclaration {
                 layer: item.layer,
                 source: &item.source,

@@ -234,3 +234,31 @@ fn losing_the_factory_preference_keeps_its_capability_domain() {
         [ParamValue::Symbol("r13".into())]
     );
 }
+
+#[test]
+fn a_structured_restriction_preserves_the_field_shape_and_open_state() {
+    let restriction = parameter(
+        r#"{"name":"shrinkage_xy_pct","type":"vec2f","state":"known","value":[1,0],
+            "transformation_stage":"post_grade_pre_export"}"#,
+    );
+    let factory = parameter(
+        r#"{"name":"shrinkage_xy_pct","type":"vec2f","state":"unknown","default":[2,1],
+            "resolve":"ask_human","transformation_stage":"post_grade_pre_export"}"#,
+    );
+    let inputs = [
+        source(Layer::HardRestriction, "job treatment", &restriction),
+        source(Layer::FactoryOverride, "factory", &factory),
+    ];
+    let result = compose_parameter(&inputs)
+        .expect("valid sources")
+        .expect("material field");
+    assert_eq!(
+        result.allowed.as_deref(),
+        restriction.value.as_ref().map(std::slice::from_ref)
+    );
+    let effective = result.effective_declaration().expect("open factory field");
+    assert_eq!(effective.state, State::Unknown);
+    assert_eq!(effective.value, None);
+    assert_eq!(effective.default, None);
+    assert_eq!(Parameter::from_value(&effective.to_value()), Ok(effective));
+}

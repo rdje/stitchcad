@@ -18,6 +18,10 @@ pub enum Kind {
 }
 
 impl Kind {
+    pub(crate) const fn permits_domain(self) -> bool {
+        matches!(self, Self::Bool | Self::Enum | Self::F32)
+    }
+
     /// Its name in a profile file.
     #[must_use]
     pub const fn token(self) -> &'static str {

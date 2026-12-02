@@ -587,7 +587,7 @@ impl Reader {
             }
             return Vec::new();
         };
-        if !matches!(spec.kind, Kind::Bool | Kind::Enum | Kind::F32) {
+        if !spec.kind.permits_domain() {
             self.refuse(
                 "profile_field_malformed",
                 &at,

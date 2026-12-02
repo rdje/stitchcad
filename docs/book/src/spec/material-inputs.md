@@ -57,7 +57,8 @@ fn draft(inputs: &CanonicalInputs) -> Result<Material, MaterialError> {
 
 Shrinkage sources retain separate X/Y targets, treatment reference and explicit post-grade/pre-export
 intent. Requesting an absent shrinkage property refuses. The canonical material records a two percent
-change as 20,000 ppm. The named export applies compensation from its selected Factory Profile pair.
+change as 20,000 ppm. The named export applies compensation from the selected Factory Profile
+pair after any applicable job layers.
 See [DXF output](dxf-output.md).
 
 ## Owned collection and Piece assignments

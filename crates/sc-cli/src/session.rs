@@ -1652,7 +1652,11 @@ impl<R: Repository> Session<R> {
         let composition = if let Some(layers) = request.get("layers") {
             DxfProfileInputs::bind_named(&pin, &profile)
                 .map_err(|error| Failure::profile(step, &error))?;
-            compose_named_fields(&mut profile, layers)
+            let has_pieces = self
+                .pattern
+                .as_ref()
+                .is_some_and(|pattern| !pattern.pieces.is_empty());
+            compose_named_fields(&mut profile, layers, has_pieces)
                 .map_err(|error| Failure::profile(step, &error))?
         } else {
             None

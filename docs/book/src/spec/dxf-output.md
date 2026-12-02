@@ -138,6 +138,7 @@ dimensions. A negative percentage represents expansion and reduces the cut dimen
 For example, `[2, -1]` moves an exported point at `(98 mm, 101 mm)` to `(100 mm, 100 mm)`.
 The session drawing keeps the original point. The companion retains both exact percentages,
 their provenance and the stage. Each piece carries a compensation label.
+When composition selects a compatible pair, the same transformation uses the selected pair.
 
 The draft moves both boundaries, the grainline, the internal lines, marks, and label anchors.
 Profile-specified slit and V dimensions are drawn at their physical size from the compensated
