@@ -1987,15 +1987,16 @@ impl<R: Repository> Session<R> {
             if !name.ends_with(".json") || name.contains('/') {
                 continue;
             }
-            let stored = std::str::from_utf8(bytes).map_err(|error| fail(error.to_string()))?;
-            let stored = sc_store::parse(stored).map_err(|error| fail(error.to_string()))?;
+            let unreadable = || fail("a saved profile edition could not be read".to_owned());
+            let stored = std::str::from_utf8(bytes).map_err(|_| unreadable())?;
+            let stored = sc_store::parse(stored).map_err(|_| unreadable())?;
             let edition = Profile::from_value(&stored).map_err(refused)?;
             if name != format!("{}.json", edition.content_version)
                 || edition.profile_id != profile.profile_id
             {
-                return Err(fail(format!(
-                    "the profile identity does not match {stored_path}"
-                )));
+                return Err(fail(
+                    "the saved profile edition does not match its stored identity".to_owned(),
+                ));
             }
             if latest
                 .as_ref()

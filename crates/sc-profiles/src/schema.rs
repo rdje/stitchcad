@@ -333,18 +333,10 @@ impl Reader {
         };
         for key in fields.keys() {
             if !known.contains(&key.as_str()) {
-                let at = if field.is_empty() {
-                    key.clone()
-                } else {
-                    format!("{field}.{key}")
-                };
                 self.refuse(
                     "profile_field_unknown",
-                    &at,
-                    format!(
-                        "this schema has no field {key}: it has {}",
-                        known.join(", ")
-                    ),
+                    if field.is_empty() { "profile" } else { field },
+                    format!("only these fields are allowed here: {}", known.join(", ")),
                 );
             }
         }
@@ -451,14 +443,14 @@ impl Reader {
                 self.refuse(
                     "profile_token_unknown",
                     &field,
-                    format!("no target is named {token}: {}", ACCEPTS.join(", ")),
+                    format!("choose a registered target: {}", ACCEPTS.join(", ")),
                 );
             }
             if !seen.insert(token.clone()) {
                 self.refuse(
                     "profile_field_malformed",
                     &field,
-                    format!("{token} is already listed"),
+                    "this target is already listed".to_owned(),
                 );
             }
         }
@@ -527,7 +519,7 @@ impl Reader {
                         self.refuse(
                             "profile_token_unknown",
                             &format!("{field}.code"),
-                            format!("no notch is coded {code}: {}", NOTCH_CODES.join(", ")),
+                            format!("choose a registered notch code: {}", NOTCH_CODES.join(", ")),
                         );
                     }
                 }
@@ -621,7 +613,7 @@ impl Reader {
                         "profile_token_unknown",
                         &field,
                         format!(
-                            "nothing here understands {token} for {}: {}",
+                            "choose a registered value for {}: {}",
                             spec.name,
                             spec.tokens.join(", ")
                         ),
@@ -651,7 +643,7 @@ impl Reader {
                 "profile_parameter_unknown",
                 &format!("{index}.name"),
                 format!(
-                    "no parameter is named {name}, and one that nothing reads would do nothing: {}",
+                    "choose a registered parameter: {}",
                     crate::registry::PARAMETERS.map(|spec| spec.name).join(", ")
                 ),
             );
@@ -672,7 +664,7 @@ impl Reader {
             self.refuse(
                 "profile_type_mismatch",
                 &format!("{label}.type"),
-                format!("{name} holds a {}, not a {declared}", spec.kind.token()),
+                format!("{name} requires type {}", spec.kind.token()),
             );
             return None;
         }
@@ -737,13 +729,11 @@ impl Reader {
                 );
                 None
             }
-            other => {
+            _ => {
                 self.refuse(
                     "profile_token_unknown",
                     &at,
-                    format!(
-                        "no state is named {other}: known, assumed, unknown, choice, preference"
-                    ),
+                    "choose a state: known, assumed, unknown, choice, preference".to_owned(),
                 );
                 None
             }
@@ -1071,7 +1061,7 @@ impl Profile {
                 reader.refuse(
                     "profile_schema_version",
                     "schema_version",
-                    format!("this reads schema {SCHEMA_VERSION}, and the file is {schema}"),
+                    format!("use schema version {SCHEMA_VERSION}"),
                 );
             }
         }
@@ -1145,7 +1135,7 @@ impl Profile {
                     out.push(Refusal {
                         code: "profile_evidence_dangling",
                         field: format!("parameters[{}].evidence[{at}]", parameter.name),
-                        message: format!("no evidence record is {reference}"),
+                        message: "no evidence record matches this reference".to_owned(),
                     });
                 }
             }
@@ -1235,10 +1225,7 @@ pub fn check_succession(earlier: &Profile, later: &Profile) -> Result<(), Refusa
         return Err(Refusal {
             code: "profile_identity_changed",
             field: "profile_id".to_owned(),
-            message: format!(
-                "{} cannot follow {}: they are different profiles",
-                later.profile_id, earlier.profile_id
-            ),
+            message: "the editions must belong to the same profile".to_owned(),
         });
     }
     let same = earlier.content_digest() == later.content_digest();
@@ -1246,13 +1233,13 @@ pub fn check_succession(earlier: &Profile, later: &Profile) -> Result<(), Refusa
     if same && from != to {
         return Err(refuse(
             "profile_version_without_change",
-            format!("{from} became {to}, and the content is identical"),
+            "an edition with identical content keeps its content version".to_owned(),
         ));
     }
     if !same && to <= from {
         return Err(refuse(
             "profile_change_without_version",
-            format!("the content changed, and {to} does not rise above {from}"),
+            "changed content needs a higher content version".to_owned(),
         ));
     }
     Ok(())

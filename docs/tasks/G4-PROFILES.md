@@ -382,17 +382,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile.geometry.cutting`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n max_cutting_width_mm 36ddd3d3 -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0. The draft refused these fields.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 3 passed, rc=0. Width retries from 1 to 20 mm. A 5 mm bend meets 5 mm and refuses 6 mm.
-  - [x] NO REGRESSION: named DXF candidate test, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1085.
+  Result: 3 native cases cover width retry and 5 versus 6 mm knife radius limits.
+  Evidence: `git show c6215eb8 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.material`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n shrinkage_xy_pct c6215eb8 -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0. The draft refused the material field.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 4 passed, rc=0. 20% changes 400 to 500 units, with exported width and bend checks. Open material badges or blocks.
-  - [x] NO REGRESSION: five DXF shrinkage checks, nine HPGL tests, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1086.
+  Result: 4 native cases cover compensated geometry and open material qualification or refusal.
+  Evidence: `git show d518ff2d -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance`
   Status: `done`
@@ -459,9 +455,16 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Goal: require independent domain and maintainer decisions for the exact public packet.
   Use trusted authenticated human identity and role. A tool argument or local caller label grants neither.
 
-- ID: `G4-PROFILES.11.redaction`
+- ID: `G4-PROFILES.11.review.packet`
   Status: `pending`
-  Goal: verify contribution diagnostics and telemetry carry no private source data.
+  Goal: reviewers validate the canonical public packet and digest without a private project.
+
+- ID: `G4-PROFILES.11.redaction`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): D439 (P1), native `stage_profile` with a synthetic unregistered target returned `profile_token_unknown` with the raw value on stdout at `62535a3e`, rc=0 for reproduction.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_staging_diagnostics_keep_private_content_out_of_native_replies`, 1 passed, rc=0. Stable field locations, redacted values, empty trailing stdout and stderr.
+  - [x] NO REGRESSION: 29 native admission, 32 schema and 8 evidence cases passed, rc=0. Share preview and packet tests remain green.
+  Commit: STITCHCAD-G1-1095.
 
 - ID: `G4-PROFILES.12`
   Status: `pending`
@@ -531,7 +534,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.11.redaction` | `pending` | verify private inputs stay out of public diagnostics |
+| 1 | `G4-PROFILES.11.review.packet` | `pending` | validate received public bytes without private files |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

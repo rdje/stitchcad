@@ -131,6 +131,9 @@ Staging checks cited observations against the project's evidence ledger. A chang
 existing profile needs a higher content version. Repeating an exact edition returns
 the same path. Reopening before saving discards the staged edition.
 
+Validation errors point to a recognized field or item position. For example, an invalid
+target reports `accepts[0]` and the registered choices. It omits the submitted target text.
+
 If another session saves the project first, `save` reports `stale_project` and keeps
 the later files. Reopen the project and apply your edit again.
 

@@ -121,6 +121,10 @@ candidate and digest from a saved edition. Passing that digest to the preparatio
 command stages the previewed bytes for local review. Contributor approval and the
 two-step contribution review precede publication and remain open.
 
+Profile admission replies describe errors with schema locations and allowed choices.
+The [native checks](spec/api-and-mcp.md#what-the-local-stdio-profile-admits) verify that
+private markers stay out of these replies and that the tested flow emits no additional output.
+
 Three governance consequences, because the boundary constrains the review paths in §1:
 
 - A reviewer of a contributed profile sees only the sanitized artifact. No review path may require a trade

@@ -78,7 +78,7 @@ fn invalid_evidence_names_each_missing_scope_or_metadata_field() {
         [
             "claim.parameter",
             "system.version",
-            "artifact_hashes[../skirt.dxf]",
+            "artifact_hashes[0]",
             "date",
             "result"
         ]

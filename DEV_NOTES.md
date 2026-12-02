@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Factory Profile public preview and local review packet
+## Factory Profile public packets and diagnostics
 
-The preview validates a saved edition and its ledger, projects known public interchange values
-and hashes the canonical payload. Preparation verifies that digest and stages exactly those bytes.
-An identical packet can be prepared twice. A different file at that path is protected.
+Local packets stage the exact canonical payload confirmed by the digest (`62535a3e`).
+Profile admission uses schema locations and registered correction choices. The native test checks
+that invalid keys, target values and observations are absent from replies and telemetry (D439).
 
 ## Versioned profile staging
 

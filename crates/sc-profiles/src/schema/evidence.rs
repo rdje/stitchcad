@@ -122,19 +122,17 @@ impl Profile {
                     Some(record) if record.scope().matches_profile(&profile, parameter) => continue,
                     Some(_) => (
                         "profile_evidence_scope",
-                        format!(
-                            "{reference} does not match this profile field, value and receiver"
-                        ),
+                        "the observation does not match this field, value and receiver",
                     ),
                     None => (
                         "profile_evidence_dangling",
-                        format!("no evidence observation is {reference}"),
+                        "no evidence observation matches this reference",
                     ),
                 };
                 refusals.push(Refusal {
                     code,
                     field: format!("parameters[{}].evidence[{index}]", parameter.name),
-                    message,
+                    message: message.to_owned(),
                 });
             }
         }
@@ -417,8 +415,8 @@ fn read_hashes(reader: &mut Reader, value: &Value) -> Option<BTreeMap<FilePath, 
         return None;
     };
     let mut hashes = BTreeMap::new();
-    for (path, value) in fields {
-        let field = format!("artifact_hashes[{path}]");
+    for (index, (path, value)) in fields.iter().enumerate() {
+        let field = format!("artifact_hashes[{index}]");
         let Ok(path) = FilePath::new(path) else {
             reader.malformed(&field, "a repository-relative artifact path");
             continue;

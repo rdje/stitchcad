@@ -78,7 +78,7 @@ impl<'p> RuleReader<'_, 'p> {
                 self.reader.refuse(
                     "profile_constraint_duplicate",
                     &id_at,
-                    format!("rule {id} is already listed"),
+                    "this rule id is already listed".to_owned(),
                 );
             }
         }
@@ -140,7 +140,7 @@ impl<'p> RuleReader<'_, 'p> {
             self.reader.refuse(
                 "profile_constraint_scope",
                 &field,
-                format!("{target} is absent from accepts"),
+                "choose an artifact listed in accepts".to_owned(),
             );
             None
         }
@@ -189,7 +189,7 @@ impl<'p> RuleReader<'_, 'p> {
             self.reader.refuse(
                 "profile_constraint_parameter",
                 &field,
-                format!("{token} is not a declared profile parameter"),
+                "choose a parameter declared in this profile".to_owned(),
             );
         }
         found
@@ -296,7 +296,8 @@ impl<'p> RuleReader<'_, 'p> {
                 self.reader.refuse(
                     "profile_constraint_operator",
                     &op_at,
-                    format!("unknown operator {op}"),
+                    "choose a condition operator: is, one_of, same, compare, not, all, any, implies"
+                        .to_owned(),
                 );
                 return None;
             }

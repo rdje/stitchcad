@@ -324,7 +324,7 @@ const MISTAKES: [(&str, Mutation, &str, &str); 25] = [
             parameter(file, "hpgl_pens").insert("value".to_owned(), Value::Object(pens));
         },
         "profile_field_unknown",
-        "parameters[hpgl_pens].value.sew",
+        "parameters[hpgl_pens].value",
     ),
     (
         "a field the schema does not have",
@@ -332,7 +332,7 @@ const MISTAKES: [(&str, Mutation, &str, &str); 25] = [
             top(file).insert("verified".to_owned(), Value::Bool(true));
         },
         "profile_field_unknown",
-        "verified",
+        "profile",
     ),
     (
         "a file of another schema",
@@ -1412,9 +1412,10 @@ fn a_dangling_evidence_reference_is_refused_and_names_the_field() {
         refusals[0].field,
         "parameters[seam_allowance_policy].evidence[0]"
     );
-    assert!(refusals[0]
-        .message
-        .contains("ev:2026-07-14:acceptance#acme"));
+    assert_eq!(
+        refusals[0].message,
+        "no evidence record matches this reference"
+    );
 }
 
 #[test]

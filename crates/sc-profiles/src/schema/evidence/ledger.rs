@@ -237,7 +237,7 @@ impl EvidenceLedger {
             return Err(refusal(
                 "evidence_id_used",
                 "id",
-                format!("the ledger already holds {id}"),
+                "the ledger already holds this id",
             ));
         }
         Ok(())
@@ -248,14 +248,14 @@ impl EvidenceLedger {
             refusal(
                 "evidence_link_missing",
                 field,
-                format!("no earlier observation is {id}"),
+                "no earlier observation matches this reference",
             )
         })?;
         if self.ended.contains_key(id) {
             return Err(refusal(
                 "evidence_link_inactive",
                 field,
-                format!("{id} has already been superseded or revoked"),
+                "this observation has already been superseded or revoked",
             ));
         }
         Ok(record)

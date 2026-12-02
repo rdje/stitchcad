@@ -49,7 +49,9 @@ $ stitchcad-mcp --project DIR --book docs/book/src
 
 The [share preview and packet commands](command-line.md#previewing-public-factory-profile-data)
 use fixed refusals that leave out submitted pins, private values and errors from reading
-the private file. Preparing the packet puts it in the local project.
+the private file. Preparing the packet puts it in the local project. Invalid profile
+staging points to the object or field and explains how to fix it. It keeps unrecognized
+names, values and evidence references out of the reply.
 
 ```rust
 use sc_api::Api;
@@ -79,6 +81,9 @@ std::fs::remove_dir_all(&project).expect("removes");
 
 An API recording from an opened project keeps the saved design identity. Replay it
 against that project. A replay directed at a different design refuses the reopen.
+An explicitly requested recording is private project input for replay and can contain
+the original values. The native profile workflow sends its replies on stdout and emits
+no additional diagnostics on stdout or stderr during the tested refusal and save sequence.
 
 ## Authority
 
@@ -151,6 +156,7 @@ Those three are every session run. **The first failed, and that was the book's f
 | `sha256` | Digest of the canonical public payload |
 | `profile_id` | The identity used to find the saved private edition |
 | `content_version` | The exact saved edition used as the preview source |
+| `profile_staging_diagnostics_keep_private_content_out_of_native_replies` | Tests native refusal messages and the absence of trailing stdout and stderr telemetry |
 | `stale_project` | A save refusal that protects a newer completed project save |
 | `profile_hpgl_export_uses_the_saved_pens_and_protects_the_companion` | Native test of the pinned pen settings and replacement check |
 | `a_disconnect_loses_only_what_was_not_saved_and_a_retry_carries_on` | A test in `sc-mcp` |

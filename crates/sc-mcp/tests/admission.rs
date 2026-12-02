@@ -6,7 +6,7 @@ use sc_cli::{replay, STEPS};
 use sc_mcp::compact;
 use sc_store::{parse, DirectoryRepository, Value};
 use std::collections::BTreeSet;
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
@@ -21,6 +21,10 @@ struct Server {
 
 impl Server {
     fn start(project: &Path, arguments: &[&str]) -> Self {
+        Self::launch(project, arguments, Stdio::null())
+    }
+
+    fn launch(project: &Path, arguments: &[&str], stderr: Stdio) -> Self {
         let book = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/book/src");
         let mut child = Command::new(env!("CARGO_BIN_EXE_stitchcad-mcp"))
             .arg("--project")
@@ -30,7 +34,7 @@ impl Server {
             .args(arguments)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            .stderr(stderr)
             .spawn()
             .expect("the server starts");
         let stdin = child.stdin.take().expect("a pipe");
@@ -409,6 +413,59 @@ fn profile_share_packet_saves_only_the_confirmed_public_bytes() {
     server.call("save_project", "{}").expect("keeps all files");
     server.close();
     assert_eq!(std::fs::read_to_string(path).expect("existing file"), other);
+}
+
+#[test]
+fn profile_staging_diagnostics_keep_private_content_out_of_native_replies() {
+    let directory = project("profile-admission-redaction");
+    let mut server = Server::launch(&directory, &[], Stdio::piped());
+    server.call("start_design", &opening()).expect("opens");
+    let edition = factory_profile("1.0.0", "mm");
+    let cases = [
+        (
+            edition.replace("dxf-aama-named", "private-customer-measurement"),
+            "profile_token_unknown",
+            "accepts[0]",
+        ),
+        (
+            edition.replace(
+                r#""schema_version":"2.0""#,
+                r#""schema_version":"2.0","private-factory-key":"private-body-scan""#,
+            ),
+            "profile_field_unknown",
+            "profile",
+        ),
+        (
+            edition.replace(
+                r#""domain":["mm","cm"]"#,
+                r#""domain":["mm","cm"],"evidence":["private-factory-evidence"]"#,
+            ),
+            "profile_evidence_dangling",
+            "parameters[units].evidence[0]",
+        ),
+    ];
+    for (arguments, expected_code, location) in cases {
+        let (code, message) = server
+            .call("stage_profile", &arguments)
+            .expect_err("invalid private source");
+        assert_eq!(code, expected_code);
+        assert!(message.starts_with(&format!("{location}: ")), "{message}");
+        assert!(!message.contains("private-"), "{message}");
+    }
+    server
+        .call("save_project", "{}")
+        .expect("saves design only");
+    drop(server.stdin);
+    let mut trailing = Vec::new();
+    server
+        .stdout
+        .read_to_end(&mut trailing)
+        .expect("reads trailing output");
+    let done = server.child.wait_with_output().expect("server finishes");
+    assert!(done.status.success());
+    assert!(trailing.is_empty(), "unexpected telemetry on stdout");
+    assert!(done.stderr.is_empty(), "unexpected telemetry on stderr");
+    assert!(!directory.join("profiles").exists());
 }
 
 #[test]

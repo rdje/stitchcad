@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1095 — redact private profile admission diagnostics
+
+Profile and ledger refusals keep schema locations and correction guidance. They omit
+rejected text, private identifiers and evidence paths (D439).
+
 ## STITCHCAD-G1-1094 — prepare an exact Factory Profile review packet
 
 The preparation command stages the digest-confirmed public payload at a local review path.

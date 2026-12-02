@@ -78,7 +78,12 @@ requires explicit share approval and review before publication.
 
 ## A mistake names its field
 
-Every mistake is reported at once, in the order of the file, with a stable code. A person fixing a file sees the whole list, and an editor can point at each field.
+Every mistake is reported at once, in the order of the file, with a stable code. A person
+fixing a file sees the whole list, and an editor can point at each field. Diagnostics use
+schema names, item positions and instructions for correcting the input. For example, an
+unrecognized target at `accepts[0]` is reported with the valid targets. An unknown key
+is reported at its containing object. Invalid observation links use the evidence list
+position, and artifact paths in evidence use their index in sorted key order.
 
 ```rust
 use sc_profiles::Profile;
