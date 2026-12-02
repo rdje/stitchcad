@@ -2,23 +2,18 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Rule symbols after domain narrowing
+## Scoped layers for named DXF
 
-The kernel retains the declared vocabulary for restricted enums. It builds the search from
-selectable values and evaluates equality against a known excluded symbol as false. The saved
-profile's rule syntax still validates literals against the authored domain.
+The composition and solver paths use the same scan of active rule conditions. A narrower
+cutting limit reaches the geometry check and the candidate retries. A field read only by
+another target's rules stays outside this draft's layer decisions.
 
-## Boolean domains in profile export
+## Composed profile domains
 
-The profile keeps ordered Boolean domains. A singleton becomes a hard solver constraint
-while retaining the original state. A downstream allowance can retry only mappings that
-the composed domain permits.
-
-## Composed format in named DXF export
-
-The session reads the exact saved profile and its evidence first. The format composer applies
-job declarations to an export-only copy and the solver consumes the effective declarations.
-The source record preserves the factory, restriction and preference decisions.
+The session reads the exact saved profile and its evidence before applying job declarations.
+The draft companion records the sources. The solver honors Boolean order and singleton limits,
+and keeps excluded registered symbols usable in rules while ruling out their selection.
+The original records are in commits `27045491`, `16dd97fd` and `89d8759e`.
 
 ## Factory Profile field composition
 

@@ -1,6 +1,6 @@
 //! Replays a session: every change goes through the command bus, with revision checks and undo.
 use crate::artifact_profile::{
-    compose_named_format, record_named_composition, DraftShrinkage, DxfProfileInputs,
+    compose_named_fields, record_named_composition, DraftShrinkage, DxfProfileInputs,
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
@@ -1652,7 +1652,7 @@ impl<R: Repository> Session<R> {
         let composition = if let Some(layers) = request.get("layers") {
             DxfProfileInputs::bind_named(&pin, &profile)
                 .map_err(|error| Failure::profile(step, &error))?;
-            compose_named_format(&mut profile, layers)
+            compose_named_fields(&mut profile, layers)
                 .map_err(|error| Failure::profile(step, &error))?
         } else {
             None

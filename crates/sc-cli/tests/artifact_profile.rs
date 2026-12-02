@@ -1417,3 +1417,113 @@ fn composed_enum_limits_keep_the_original_rule_executable() {
         );
     }
 }
+
+#[test]
+fn named_draft_composes_cutting_width_before_candidate_checks() {
+    let profile = with_parameter(
+        &resolved_notch_profile("slit", "6.25"),
+        parse(r#"{"name":"max_cutting_width_mm","type":"f32","state":"choice","domain":[1,1520]}"#)
+            .expect("factory widths"),
+    );
+    let restrictions = |width| {
+        draft_with_layers(&format!(
+            r#"[
+              {{"layer":"hard_restriction","source":"job cutting table",
+                "parameter":{{"name":"max_cutting_width_mm","type":"f32","state":"known","value":{width}}}}}
+            ]"#,
+        ))
+    };
+    let written = saved_profile_export(&profile, &restrictions(1520));
+    let record = parse(&written.record).expect("record");
+    let root = record.as_object().expect("record object");
+    let width = root["factory_candidate_fields"]
+        .as_object()
+        .expect("candidate fields")["max_cutting_width_mm"]
+        .as_object()
+        .expect("selected width");
+    assert_eq!(width["value"].as_text(), Some("1520"));
+    let choices = root["factory_composition"]
+        .as_object()
+        .expect("profile layers")["max_cutting_width_mm"]
+        .as_object()
+        .expect("composed width");
+    assert_eq!(
+        choices["allowed"].as_list(),
+        Some([Value::Int(1520)].as_slice())
+    );
+
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    let failure = running
+        .step(&restrictions(1))
+        .expect_err("no other width is allowed")
+        .to_value();
+    let message = failure.as_object().expect("diagnostic")["message"]
+        .as_text()
+        .expect("width");
+    assert!(
+        message.contains("parameters[max_cutting_width_mm]"),
+        "{message}"
+    );
+    assert!(
+        message.contains("maximum cutting width is 1 mm"),
+        "{message}"
+    );
+    assert!(!running.has_file("exports/factory.dxf"));
+    assert!(!running.has_file("exports/factory.dxf.record.json"));
+}
+
+#[test]
+fn named_draft_composes_only_fields_read_by_its_applicable_conditions() {
+    let mut base = with_parameter(
+        &resolved_notch_profile("slit", "6.25"),
+        parse(
+            r#"{"name":"spline_policy","type":"enum","state":"known",
+                "domain":["explode_bulge","flatten_chord_0.1mm"],"value":"flatten_chord_0.1mm"}"#,
+        )
+        .expect("factory spline policy"),
+    );
+    base.accepts.push("pdf-a0".to_owned());
+    let request = draft_with_layers(
+        r#"[
+          {"layer":"hard_restriction","source":"job geometry",
+           "parameter":{"name":"spline_policy","type":"enum","state":"choice","domain":["explode_bulge"]}}
+        ]"#,
+    );
+    for (target, used) in [("pdf-a0", false), ("dxf-aama-named", true)] {
+        let Value::Object(mut file) = base.to_value() else {
+            unreachable!("profile object");
+        };
+        let rules = parse(&format!(
+            r#"[{{"ast_version":1,"id":"target-spline-rule",
+              "scope":{{"artifact":"{target}"}},"status":"hard","provenance":[],
+              "template":[{{"text":"Use the receiver's spline policy."}}],
+              "condition":{{"op":"is","parameter":"spline_policy","value":"flatten_chord_0.1mm"}}
+            }}]"#,
+        ))
+        .expect("target rule");
+        file.insert("constraints_ast".to_owned(), rules);
+        let profile = Profile::from_value(&Value::Object(file)).expect("profile with rule");
+        if used {
+            let mut running = drafted_skirt(with_saved_profile(&profile));
+            let failure = running
+                .step(&request)
+                .expect_err("rule reads the conflicting field")
+                .to_value();
+            let diagnostic = failure.as_object().expect("diagnostic");
+            assert_eq!(
+                diagnostic["failed"].as_text(),
+                Some("profile_layer_conflict")
+            );
+            let message = diagnostic["message"].as_text().expect("source conflict");
+            assert!(message.contains("parameters[spline_policy]"));
+            assert!(message.contains("job geometry"));
+            assert!(message.contains("factory-a@1.3.0"));
+            assert!(!running.has_file("exports/factory.dxf"));
+            assert!(!running.has_file("exports/factory.dxf.record.json"));
+        } else {
+            let artifact = saved_profile_export(&profile, &request);
+            assert!(!artifact.record.contains("factory_composition"));
+            assert!(!artifact.record.contains("spline_policy"));
+        }
+    }
+}

@@ -34,7 +34,7 @@ G4-01	exit	typed constraint AST,differential-oracle campaign	-	-	unbuilt	-	bound
 G4-02	exit	minimal guided Profile Editor	-	-	unbuilt	-	-	G4-PROFILES.9
 G4-03	exit	artifact policy matrix	-	-	unbuilt	-	named drafts apply format, allowance, slit/V and material compensation with source bend checks;other targets, symbolic bindings and production policy remain open	G4-PROFILES.7
 G4-04	exit	per-claim evidence store	crates/sc-profiles/tests/evidence.rs	cargo test --offline -j 2 -p sc-profiles --test evidence	instrument	-	exact scope,append-only replacement,revocation and profile citations pass local focused tests	G4-PROFILES.6
-G4-05	exit	profile composition	-	-	unbuilt	-	named format layers enforce narrowed Boolean and enum domains while keeping saved rules executable;geometry scope remains open	G4-PROFILES.8
+G4-05	exit	profile composition	-	-	unbuilt	-	named layers cover format, allowance, cutting limits and applicable rule fields;shrinkage and notch layers remain open	G4-PROFILES.8
 G4-06	exit	HPGL writer	-	-	unbuilt	-	-	G4-PROFILES.10
 G4-07	exit	private-vs-public	-	-	unbuilt	-	-	G4-PROFILES.11
 G4-08	exit	usability gate	-	-	director	a non-programmer sewing expert for one session	-	G4-PROFILES.12

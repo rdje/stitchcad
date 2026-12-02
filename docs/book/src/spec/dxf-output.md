@@ -187,7 +187,7 @@ Run `cargo test -p sc-artifacts --test dxf`. A reader written in the test, shari
 | `write_dxf` | Writes a pattern as this target, with its record |
 | `DxfProfileInputs::write_named_draft` | Writes an unapproved R12 draft with bound format settings |
 | `factory_format` | The selected profile and the format fields used by the draft |
-| `factory_composition` | Layer decisions for the named draft's composed format fields |
+| `factory_composition` | Layer decisions for the fields composed for this named draft |
 | `factory_candidate_fields` | Other scalar fields and values used to check the session's candidate |
 | `factory_unresolved_fields` | Open dependencies and their visible effect on the draft |
 | `shrinkage_xy_pct` | The profile's pair of X and Y material shrinkage percentages |

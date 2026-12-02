@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1073 — compose cut settings and rule inputs for the requested draft
+
+Named DXF layers now cover allowance, cutting limits and fields read by applicable
+conditions. A layer used only by another target leaves the draft independent of it.
+
 ## STITCHCAD-G1-1072 — keep rule symbols valid when a profile layer excludes them
 
 The solver distinguishes a registered symbol excluded from the candidate domain from an

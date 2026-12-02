@@ -210,21 +210,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.bindings`
   Status: `done`
-  Goal: bind exact DXF profile pins and format kinds.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub const fn selected_profile' -e 'pub fn from_value' 3547d55e -- crates/sc-core/src/command/artifact.rs crates/sc-profiles/src/schema.rs` locates detached request and profile entry points, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 3 passed, rc=0. Exact pin, target,
-    unique field kinds, open units and scoped pens.
-  - [x] NO REGRESSION: Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1056.
+  Result: 3 tests cover exact pin, target, type refusals, open units and scoped pens.
+  Evidence: `git show 03448552 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.dxf-policy`
   Status: `done`
-  Goal: report DXF format policy and resolution paths.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn bind' -e 'pub const fn units' 03448552 -- crates/sc-cli/src/artifact_profile.rs` locates declarations without decisions, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 5 passed, rc=0. Open values block;
-    recorded assumptions and preferences retain provenance. Pens stay out of scope.
-  - [x] NO REGRESSION: Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1057.
+  Result: 5 tests cover open format refusals, resolution paths and provenance.
+  Evidence: `git show d0ed38c8 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.dxf-writer`
   Status: `done`
@@ -300,8 +292,21 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1070.
 
 - ID: `G4-PROFILES.8.scope`
+  Status: `in_progress`
+  Goal: compose used geometry and target-rule fields without resolving unused dependencies.
+
+- ID: `G4-PROFILES.8.scope.scalars`
+  Status: `done`
+  Goal: compose cutting limits, allowance policy and fields read by applicable conditions.
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile named_draft_composes_`, baseline rc=101 for both scope tests. The adapter admitted only format fields.
+  - [x] ADDRESSED: artifact profile 34 passed, rc=0. A width limit applies throughout retries.
+    A PDF-only field is ignored and a named-rule conflict names both sources.
+  - [x] NO REGRESSION: schema 32 including scoped solving and original digest, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1073.
+
+- ID: `G4-PROFILES.8.scope.geometry`
   Status: `pending`
-  Goal: extend composition to used geometry and target-rule fields without resolving unused dependencies.
+  Goal: compose shrinkage and notch declarations only when the drawing and candidate use them.
 
 - ID: `G4-PROFILES.8.boolean-domain`
   Status: `done`
@@ -445,7 +450,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.8.scope` | `pending` | extend composition to used geometry and target rules |
+| 1 | `G4-PROFILES.8.scope.geometry` | `pending` | compose shrinkage and notch declarations within drawing scope |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

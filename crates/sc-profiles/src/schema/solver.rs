@@ -60,6 +60,17 @@ impl fmt::Display for ProfileSolveError {
 impl std::error::Error for ProfileSolveError {}
 
 impl Profile {
+    /// Returns the fields read by profile-wide conditions and conditions for this target.
+    ///
+    /// Names used only in explanations are not dependencies.
+    ///
+    /// # Errors
+    /// Refuses a target the profile does not accept.
+    pub fn artifact_rule_fields(&self, target: &str) -> Result<BTreeSet<&str>, ProfileSolveError> {
+        let active = self.active_rules(Some(target))?;
+        Ok(condition_fields(&active))
+    }
+
     /// Solves the profile-wide rules, plus any rules for the requested artifact target.
     ///
     /// Domains and bindings come from the profile in declaration order. Unknown facts are held open.
@@ -84,23 +95,8 @@ impl Profile {
         limits: Limits,
         exclusions: &[Rule],
     ) -> Result<ProfileResolution, ProfileSolveError> {
-        if let Some(target) = target {
-            if !self.accepts.iter().any(|accepted| accepted == target) {
-                return Err(ProfileSolveError::TargetNotAccepted(target.to_owned()));
-            }
-        }
-        let active: Vec<&Rule> = self
-            .rules
-            .iter()
-            .filter(|rule| match &rule.scope {
-                Scope::Profile => true,
-                Scope::Artifact(artifact) => Some(artifact.as_str()) == target,
-            })
-            .collect();
-        let mut used = BTreeSet::new();
-        for rule in &active {
-            collect_parameters(&rule.condition, &mut used);
-        }
+        let active = self.active_rules(target)?;
+        let used = condition_fields(&active);
         let reachable = if let Some(fields) = artifact_fields {
             for name in fields {
                 if !self
@@ -174,6 +170,22 @@ impl Profile {
             unresolved_unbounded_fields,
         })
     }
+
+    fn active_rules(&self, target: Option<&str>) -> Result<Vec<&Rule>, ProfileSolveError> {
+        if let Some(target) = target {
+            if !self.accepts.iter().any(|accepted| accepted == target) {
+                return Err(ProfileSolveError::TargetNotAccepted(target.to_owned()));
+            }
+        }
+        Ok(self
+            .rules
+            .iter()
+            .filter(|rule| match &rule.scope {
+                Scope::Profile => true,
+                Scope::Artifact(artifact) => Some(artifact.as_str()) == target,
+            })
+            .collect())
+    }
 }
 
 fn field_path(name: &str) -> String {
@@ -182,6 +194,14 @@ fn field_path(name: &str) -> String {
 
 fn unbounded_fact(parameter: &Parameter) -> bool {
     parameter.kind == Kind::F32 && parameter.state == State::Unknown && parameter.domain.is_empty()
+}
+
+fn condition_fields<'a>(rules: &[&'a Rule]) -> BTreeSet<&'a str> {
+    let mut fields = BTreeSet::new();
+    for rule in rules {
+        collect_parameters(&rule.condition, &mut fields);
+    }
+    fields
 }
 
 fn collect_parameters<'a>(expr: &'a Expr, names: &mut BTreeSet<&'a str>) {

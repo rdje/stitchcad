@@ -328,9 +328,10 @@ millimetres for the named writer after trying a centimetre choice that the write
 An open unit instead returns its field and asks for an observation. Plotter pens are outside
 the DXF input scope.
 
-For named DXF format composition, add `layers` inside the same `factory_profile` object.
-Each entry identifies its source and supplies a typed declaration for `units`,
-`dxf_version_target` or `cut_sew_swap`. Use `hard_restriction`, `preference` or `default`.
+For named DXF composition, add `layers` inside the same `factory_profile` object.
+Each entry identifies its source and supplies a typed declaration. The export can compose
+its format, allowance and cutting limits, and fields that applicable rule conditions read.
+Use `hard_restriction`, `preference` or `default`.
 The pinned profile supplies the factory override.
 For example, these layers express a millimetre requirement and a job preference.
 
@@ -359,6 +360,9 @@ neither file. A factory with open units still needs an observation. See [Factory
 
 A Boolean restriction stays in effect during retries. For example, `cut_sew_swap` restricted
 to `false` refuses an export whose downstream allowance requires the sew boundary on `CUT`.
+Likewise, a 1 mm cutting width remains the limit for every candidate. A layer applies to a
+spline policy read by a named DXF rule. Only a PDF rule reading the same policy leaves the
+named DXF draft independent of that layer.
 
 The draft is unapproved and carries the checked fields in its companion record. When the drawing
 uses notches and the profile leaves their geometry open, the draft omits the notch strokes and names
@@ -401,7 +405,7 @@ neither file. See [DXF output](dxf-output.md).
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `factory_profile` | Exact profile pin and source file for the draft |
-| `layers` | Optional sourced declarations for the pinned draft's format fields |
+| `layers` | Optional sourced declarations for fields the pinned draft uses |
 | `blocks_all` | A Factory Profile effect requiring resolution before any artifact that uses the field |
 | `style` | The drafted style's name |
 | `size` | The drafted size's name |

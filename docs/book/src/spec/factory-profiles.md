@@ -8,8 +8,8 @@ Rule templates render readable factory field labels and current values. The fini
 uses the recorded scalar parameters and applicable rules. The project evidence ledger records
 observations and withdrawals, and the profile reader can check citations against it.
 The field composer resolves compatible layer declarations and reports their sources. Named DXF
-session exports apply layers to their mandatory format settings. Geometry layers and the guided
-editor remain in G4.
+session exports apply layers to format, scalar geometry settings and active rule fields.
+Additional layers for shrinkage and notch geometry remain in G4, along with the guided editor.
 
 ```rust
 use sc_profiles::{Profile, State};
@@ -305,10 +305,11 @@ excludes. For example, if composition leaves only millimetres, a negated test fo
 passes and a hard requirement for centimetres reports a conflict. The saved rule keeps its
 original spelling and evidence.
 
-The named DXF session accepts additional layers in `factory_profile.layers` for `units`,
-`dxf_version_target` and `cut_sew_swap`. Its saved profile supplies the factory override and
-its validated evidence. The effective declarations feed the existing solver. The draft's
-companion records the layer decisions and the source profile remains unchanged. See [Command line](command-line.md).
+The named DXF session accepts additional layers in `factory_profile.layers` for its format,
+allowance and cutting limits. It also composes fields read by profile-wide and target-specific
+conditions that apply to the draft. The saved profile supplies the factory override and its
+validated evidence. The effective declarations feed the solver. The draft companion records
+the applied source decisions. See [Command line](command-line.md).
 
 ## A parameter
 
@@ -586,6 +587,7 @@ $ cargo test -p sc-profiles --test schema
 | `solve_constraints` | Runs the finite-domain solver on a profile's applicable scalar rules |
 | `check_candidates` | Checks successive feasible candidates within a shared work budget |
 | `check_artifact_candidates` | Checks candidates using only fields read by an artifact or its active conditions |
+| `artifact_rule_fields` | Returns the fields read in the current target's applicable conditions |
 | `check_curve_continuity` | Validates the joins of a candidate's source curve chain |
 | `check_cut_intersections` | Checks a candidate's final cut boundary for intersecting segments |
 | `check_cutting_width` | Checks each drawn cut boundary against the selected cutting width |

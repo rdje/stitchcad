@@ -12,7 +12,16 @@ struct JobDeclaration {
     parameter: Parameter,
 }
 
-pub(crate) fn compose_named_format(
+const NAMED_SCALARS: [&str; 6] = [
+    "units",
+    "dxf_version_target",
+    "cut_sew_swap",
+    "seam_allowance_policy",
+    "max_cutting_width_mm",
+    "min_knife_radius_mm",
+];
+
+pub(crate) fn compose_named_fields(
     profile: &mut Profile,
     declarations: &Value,
 ) -> Result<Option<Value>, Refusal> {
@@ -22,23 +31,42 @@ pub(crate) fn compose_named_format(
     let declarations = items
         .iter()
         .enumerate()
-        .map(|(index, item)| read_declaration(profile, index, item))
+        .map(|(index, item)| read_declaration(index, item))
         .collect::<Result<Vec<_>, _>>()?;
-    let factory = format!("{}@{}", profile.profile_id, profile.content_version);
-    let mut record = BTreeMap::new();
-    for parameter in &mut profile.parameters {
-        let mut contributions: Vec<_> = declarations
-            .iter()
-            .filter(|item| item.parameter.name == parameter.name)
-            .map(|item| LayerDeclaration {
+    let rule_fields = profile
+        .artifact_rule_fields(sc_artifacts::TARGET)
+        .map_err(|error| malformed("factory_profile.layers", &error.to_string()))?;
+    let mut inputs: BTreeMap<&str, Vec<LayerDeclaration<'_>>> = BTreeMap::new();
+    for item in &declarations {
+        let name = item.parameter.name.as_str();
+        if matches!(name, "notch_geometry" | "shrinkage_xy_pct") {
+            return Err(malformed(
+                &format!("parameters[{name}]"),
+                "composition for this drawing-dependent field is pending",
+            ));
+        }
+        if NAMED_SCALARS.contains(&name) || rule_fields.contains(name) {
+            inputs.entry(name).or_default().push(LayerDeclaration {
                 layer: item.layer,
                 source: &item.source,
                 parameter: &item.parameter,
-            })
-            .collect();
-        if contributions.is_empty() {
-            continue;
+            });
         }
+    }
+    let factory = format!("{}@{}", profile.profile_id, profile.content_version);
+    let mut record = BTreeMap::new();
+    let mut updates = BTreeMap::new();
+    for (name, mut contributions) in inputs {
+        let field = format!("parameters[{name}]");
+        let parameter = profile
+            .parameters
+            .iter()
+            .find(|parameter| parameter.name == name)
+            .ok_or_else(|| Refusal {
+                code: "profile_field_missing",
+                field: field.clone(),
+                message: "the pinned factory profile needs this declaration".to_owned(),
+            })?;
         contributions.push(LayerDeclaration {
             layer: Layer::FactoryOverride,
             source: &factory,
@@ -51,28 +79,28 @@ pub(crate) fn compose_named_format(
             };
             Refusal {
                 code,
-                field: format!("parameters[{}]", parameter.name),
+                field: field.clone(),
                 message: error.to_string(),
             }
         })?;
-        let field = format!("parameters[{}]", parameter.name);
-        let composed = result.ok_or_else(|| malformed(&field, "provide format declarations"))?;
+        let composed = result.ok_or_else(|| malformed(&field, "provide sourced declarations"))?;
         let effective = composed.effective_declaration().ok_or_else(|| Refusal {
             code: "profile_layer_no_selection",
-            field: format!("parameters[{}]", parameter.name),
-            message: "record a format value inside the permitted domain".to_owned(),
+            field,
+            message: "record a value inside the permitted domain".to_owned(),
         })?;
         record.insert(parameter.name.clone(), composition_record(&composed));
-        *parameter = effective;
+        updates.insert(name, effective);
+    }
+    for parameter in &mut profile.parameters {
+        if let Some(replacement) = updates.remove(parameter.name.as_str()) {
+            *parameter = replacement;
+        }
     }
     Ok((!record.is_empty()).then_some(Value::Object(record)))
 }
 
-fn read_declaration(
-    profile: &Profile,
-    index: usize,
-    value: &Value,
-) -> Result<JobDeclaration, Refusal> {
+fn read_declaration(index: usize, value: &Value) -> Result<JobDeclaration, Refusal> {
     let path = format!("factory_profile.layers[{index}]");
     let fields = value
         .as_object()
@@ -112,31 +140,11 @@ fn read_declaration(
                 .join("\n"),
         )
     })?;
-    if !matches!(
-        parameter.name.as_str(),
-        "units" | "dxf_version_target" | "cut_sew_swap"
-    ) {
-        return Err(malformed(
-            &format!("{path}.parameter.name"),
-            "named draft composition accepts units, dxf_version_target and cut_sew_swap",
-        ));
-    }
     if !parameter.evidence.is_empty() {
         return Err(malformed(
             &format!("{path}.parameter.evidence"),
             "record claim evidence in the pinned profile",
         ));
-    }
-    if !profile
-        .parameters
-        .iter()
-        .any(|field| field.name == parameter.name)
-    {
-        return Err(Refusal {
-            code: "profile_field_missing",
-            field: format!("parameters[{}]", parameter.name),
-            message: "the pinned factory profile needs this declaration".to_owned(),
-        });
     }
     Ok(JobDeclaration {
         layer,
