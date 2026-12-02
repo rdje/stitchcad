@@ -118,6 +118,7 @@ impl Profile {
             None
         };
         let mut variables = Vec::new();
+        let mut boolean_restrictions = Vec::new();
         let mut unresolved_unbounded_fields = Vec::new();
         for parameter in &self.parameters {
             if reachable
@@ -137,12 +138,19 @@ impl Profile {
                 unresolved_unbounded_fields.push(field);
                 continue;
             }
-            variables.push(variable(parameter)?);
+            let variable = variable(parameter)?;
+            if let (Kind::Bool, [ParamValue::Bool(allowed)]) =
+                (parameter.kind, parameter.domain.as_slice())
+            {
+                boolean_restrictions.push(boolean_domain_rule(&variable, *allowed));
+            }
+            variables.push(variable);
         }
         let mut rules = active
             .into_iter()
             .map(|rule| bound_rule(rule, &self.parameters, reachable.as_ref()))
             .collect::<Result<Vec<_>, _>>()?;
+        rules.extend(boolean_restrictions);
         rules.extend_from_slice(exclusions);
         let problem =
             Problem::new(AST_VERSION, variables, rules).map_err(ProfileSolveError::Kernel)?;
@@ -244,11 +252,19 @@ fn variable(parameter: &Parameter) -> Result<Variable, ProfileSolveError> {
     let invalid = || ProfileSolveError::InvalidField(field.clone());
     let display = label(&parameter.name).ok_or_else(invalid)?;
     let domain = match parameter.kind {
-        Kind::Bool => Domain::Bool {
-            first: false,
-            yes: "yes".to_owned(),
-            no: "no".to_owned(),
-        },
+        Kind::Bool => {
+            let first = match parameter.domain.as_slice() {
+                [] => false,
+                [ParamValue::Bool(first)] => *first,
+                [ParamValue::Bool(first), ParamValue::Bool(second)] if first != second => *first,
+                _ => return Err(invalid()),
+            };
+            Domain::Bool {
+                first,
+                yes: "yes".to_owned(),
+                no: "no".to_owned(),
+            }
+        }
         Kind::Enum => {
             let values = parameter
                 .domain
@@ -307,4 +323,20 @@ fn variable(parameter: &Parameter) -> Result<Variable, ProfileSolveError> {
         binding,
         evidence: parameter.evidence.clone(),
     })
+}
+
+fn boolean_domain_rule(variable: &Variable, allowed: bool) -> Rule {
+    // The Boolean kernel domain gives both values a label. A singleton still
+    // constrains the variable while preserving its original binding state.
+    let value = if allowed { "yes" } else { "no" };
+    let mut rule = Rule::hard(
+        &format!("$boolean-domain-{}", variable.name),
+        vec![TemplatePart::Text(format!(
+            "The profile permits only {value} for {}.",
+            variable.label
+        ))],
+        Expr::Is(variable.name.clone(), Value::Bool(allowed)),
+    );
+    rule.provenance.push(format!("{}.domain", variable.field));
+    rule
 }

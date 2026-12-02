@@ -295,6 +295,11 @@ default is excluded, the effective declaration omits that offer and the original
 For example, a design that limits units to millimetres still needs a human observation when
 the factory lists units as unknown.
 
+Boolean fields can list `true` and `false` in candidate order or permit just one of them.
+For example, a hard requirement for `cut_sew_swap` with `domain: [false]` keeps the
+cut boundary on the cut layer through every retry. A factory observation with a one-value
+Boolean domain stays open until observed.
+
 The named DXF session accepts additional layers in `factory_profile.layers` for `units`,
 `dxf_version_target` and `cut_sew_swap`. Its saved profile supplies the factory override and
 its validated evidence. The effective declarations feed the existing solver. The draft's

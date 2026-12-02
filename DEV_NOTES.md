@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Boolean domains in profile export
+
+The profile keeps ordered Boolean domains. A singleton becomes a hard solver constraint
+while retaining the original state. A downstream allowance can retry only mappings that
+the composed domain permits.
+
 ## Composed format in named DXF export
 
 The session reads the exact saved profile and its evidence first. The format composer applies

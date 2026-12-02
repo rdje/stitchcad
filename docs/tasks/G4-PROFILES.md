@@ -184,21 +184,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.6.ledger`
   Status: `done`
-  Goal: append observations, replacements and withdrawals.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn supersedes' -e 'pub fn to_value' 7b627ba6 -- crates/sc-profiles/src/schema/evidence.rs` returns the standalone codec, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test evidence --test schema`, 34 passed, rc=0.
-    Save/reopen preserves records and scope-specific badges.
-  - [x] NO REGRESSION: rewrite refusal, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1052.
+  Result: 34 tests cover append-only evidence, save/reopen, withdrawal and scoped badges.
+  Evidence: `git show b9fed5c5 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.6.links`
   Status: `done`
-  Goal: validate profile references against exact ledger claims.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn read(' -e 'pub fn observation' b9fed5c5 -- crates/sc-profiles/src/schema.rs crates/sc-profiles/src/schema/evidence/ledger.rs` returns the separate ID reader and ledger lookup, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test evidence --test schema`, 36 passed, rc=0.
-    Historical claims preserve the observed version; scope mismatches refuse.
-  - [x] NO REGRESSION: schema fixtures, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1053.
+  Result: 36 tests cover exact citations and historical version scope.
+  Evidence: `git show 26a160fa -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7`
   Status: `in_progress`
@@ -317,6 +309,20 @@ HPGL joins DXF and PDF with a real-plotter reference.
 - ID: `G4-PROFILES.8.scope`
   Status: `pending`
   Goal: extend composition to used geometry and target-rule fields without resolving unused dependencies.
+
+- ID: `G4-PROFILES.8.boolean-domain`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): D432, `cargo test -p sc-cli --test artifact_profile named_draft_retries_never_escape_a_composed_boolean_domain`, baseline rc=101. The solver retried a prohibited mapping.
+  - [x] ADDRESSED: artifact profile 31 and schema 32 passed, rc=0. The domain limits retries and
+    provides feasible answers for open observations while retaining the authored order.
+  - [x] NO REGRESSION: 7 composition tests, original digest, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1071.
+
+- ID: `G4-PROFILES.8.rule-vocabulary`
+  Status: `pending`
+  Goal: D433, keep valid rule symbols recognizable after narrowing an enum domain.
+  Cause: the kernel uses the candidate domain to recognize rule symbols. Test an
+  applicable rule that refers to a value excluded only by a job restriction.
 
 - ID: `G4-PROFILES.9`
   Status: `pending`
@@ -444,7 +450,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.8.scope` | `pending` | extend composition to used geometry and target rules |
+| 1 | `G4-PROFILES.8.rule-vocabulary` | `pending` | retain rule symbols beyond a narrowed enum domain |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

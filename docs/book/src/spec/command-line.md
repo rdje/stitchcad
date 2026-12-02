@@ -357,6 +357,9 @@ millimetre preference. The `factory_composition` record names the selected, rest
 overridden and excluded sources. A fixed conflicting value names both sources and stages
 neither file. A factory with open units still needs an observation. See [Factory Profiles](factory-profiles.md).
 
+A Boolean restriction stays in effect during retries. For example, `cut_sew_swap` restricted
+to `false` refuses an export whose downstream allowance requires the sew boundary on `CUT`.
+
 The draft is unapproved and carries the checked fields in its companion record. When the drawing
 uses notches and the profile leaves their geometry open, the draft omits the notch strokes and names
 the affected pieces in the record. An open allowance policy also omits the cut boundary and its

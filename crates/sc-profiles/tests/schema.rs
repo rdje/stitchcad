@@ -619,6 +619,53 @@ fn explanations_show_factory_labels_and_only_current_values() {
 }
 
 const TARGET: &str = "dxf-astm-num-r13";
+
+#[test]
+fn a_boolean_domain_controls_candidate_order_and_keeps_unknown_facts_open() {
+    let mut file = fixture();
+    let swap = parameter(&mut file, "cut_sew_swap");
+    swap.insert("state".to_owned(), text("choice"));
+    swap.remove("value");
+    swap.insert(
+        "domain".to_owned(),
+        Value::List(vec![Value::Bool(true), Value::Bool(false)]),
+    );
+    let profile = Profile::read(&file, &evidence()).expect("Boolean choice domain");
+    let outcome = profile
+        .check_artifact_candidates(
+            TARGET,
+            &["cut_sew_swap"],
+            Limits::default(),
+            1,
+            |solution| {
+                assert_eq!(solution.selections[0].value, Operand::Bool(true));
+                Ok(())
+            },
+        )
+        .expect("solve Boolean choice");
+    assert!(matches!(outcome, CandidateOutcome::Accepted { .. }));
+
+    let swap = parameter(&mut file, "cut_sew_swap");
+    swap.insert("state".to_owned(), text("unknown"));
+    swap.insert("resolve".to_owned(), text("ask_human"));
+    swap.insert("domain".to_owned(), Value::List(vec![Value::Bool(true)]));
+    let profile = Profile::read(&file, &evidence()).expect("narrow Boolean fact");
+    let outcome = profile
+        .check_artifact_candidates(TARGET, &["cut_sew_swap"], Limits::default(), 1, |_| {
+            panic!("an unknown must not reach geometry")
+        })
+        .expect("check open fact");
+    let CandidateOutcome::Discrete(resolution) = outcome else {
+        panic!("{outcome:?}");
+    };
+    let Outcome::Satisfied(solution) = resolution.outcome else {
+        panic!("{resolution:?}");
+    };
+    assert!(solution.selections.is_empty());
+    assert_eq!(solution.open_facts[0].name, "cut_sew_swap");
+    assert_eq!(solution.open_facts[0].feasible, [Operand::Bool(true)]);
+}
+
 const METRIC_RULE: &str = r#"
 [{
     "ast_version": 1,

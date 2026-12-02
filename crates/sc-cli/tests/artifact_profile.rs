@@ -1250,27 +1250,27 @@ fn shrinkage_checks_retained_bends_at_the_exported_scale() {
     }
 }
 
-fn draft_format_layers() -> Value {
+fn draft_with_layers(layers: &str) -> Value {
     let Value::Object(mut step) = draft_export_step() else {
         unreachable!("export object")
     };
     let Some(Value::Object(request)) = step.get_mut("factory_profile") else {
         unreachable!("profile request")
     };
-    request.insert(
-        "layers".to_owned(),
-        parse(
-            r#"[
+    request.insert("layers".to_owned(), parse(layers).expect("profile layers"));
+    Value::Object(step)
+}
+
+fn draft_format_layers() -> Value {
+    draft_with_layers(
+        r#"[
               {"layer":"preference","source":"job format",
                "parameter":{"name":"units","type":"enum","state":"preference",
                             "domain":["mm","cm"],"value":"mm","provenance":"Job setting"}},
               {"layer":"hard_restriction","source":"design unit requirement",
                "parameter":{"name":"units","type":"enum","state":"choice","domain":["mm"]}}
-            ]"#,
-        )
-        .expect("format layers"),
-    );
-    Value::Object(step)
+        ]"#,
+    )
 }
 
 #[test]
@@ -1335,4 +1335,41 @@ fn format_layers_preserve_unknowns_and_refuse_fixed_conflicts() {
         assert!(!running.has_file("exports/factory.dxf"));
         assert!(!running.has_file("exports/factory.dxf.record.json"));
     }
+}
+
+#[test]
+fn named_draft_retries_never_escape_a_composed_boolean_domain() {
+    let mut profile = resolved_notch_profile("slit", "6.25");
+    profile.parameters[2].state = State::Choice;
+    profile.parameters[2].value = None;
+    let profile = with_parameter(
+        &profile,
+        parse(
+            r#"{"name":"seam_allowance_policy","type":"enum","state":"known",
+                "domain":["included","excluded"],"value":"excluded"}"#,
+        )
+        .expect("downstream allowance"),
+    );
+    let open_choice = saved_profile_draft(&profile);
+    assert!(open_choice.record.contains("sew_as_1"));
+
+    let request = draft_with_layers(
+        r#"[
+          {"layer":"hard_restriction","source":"design cut boundary",
+           "parameter":{"name":"cut_sew_swap","type":"bool","state":"known","value":false}}
+        ]"#,
+    );
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    let failure = running
+        .step(&request)
+        .expect_err("downstream mapping is forbidden")
+        .to_value();
+    let diagnostic = failure.as_object().expect("diagnostic");
+    assert_eq!(diagnostic["failed"].as_text(), Some("dialect_unregistered"));
+    assert!(diagnostic["message"]
+        .as_text()
+        .expect("mapping conflict")
+        .contains("parameters[seam_allowance_policy]"));
+    assert!(!running.has_file("exports/factory.dxf"));
+    assert!(!running.has_file("exports/factory.dxf.record.json"));
 }

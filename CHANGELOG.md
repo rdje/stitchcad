@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1071 — enforce Boolean profile domains during export retries
+
+The solver keeps the allowed Boolean values and their order. A restricted cut/sew mapping
+stays restricted through retries and an open observation stays open.
+
 ## STITCHCAD-G1-1070 — apply pinned profile format layers in named DXF export
 
 The export accepts hard restrictions, preferences and defaults for its three mandatory
