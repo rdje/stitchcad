@@ -1,9 +1,11 @@
 //! Factory Profile declarations consumed by artifact writers.
 use sc_artifacts::{DxfArtifact, DxfDraftNotices, Flattening, LineSemantics, Pattern};
+use sc_constraints::{Origin, Solution, Value as Operand};
 use sc_core::command::{
     ArtifactDisposition, ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage,
     DxfGrading, DxfTarget, ExportDxf,
 };
+use sc_core::ontology::SelectedProfilePin;
 use sc_profiles::{Kind, ParamValue, Parameter, Profile, Refusal, Resolve, State, SCHEMA_VERSION};
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -49,7 +51,28 @@ impl<'a> DxfProfileInputs<'a> {
     /// Refuses a different profile pin, an undeclared target or a missing, repeated or
     /// incorrectly typed format declaration.
     pub fn bind(request: &ExportDxf, profile: &'a Profile) -> Result<Self, Refusal> {
-        let pin = request.selected_profile().definition();
+        Self::bind_format(
+            request.selected_profile(),
+            request.target(),
+            matches!(request.grading(), DxfGrading::SingleSize),
+            profile,
+        )
+    }
+
+    pub(crate) fn bind_named(
+        pin: &SelectedProfilePin,
+        profile: &'a Profile,
+    ) -> Result<Self, Refusal> {
+        Self::bind_format(pin, DxfTarget::AamaNamedR12, true, profile)
+    }
+
+    fn bind_format(
+        pin: &SelectedProfilePin,
+        target: DxfTarget,
+        single_size: bool,
+        profile: &'a Profile,
+    ) -> Result<Self, Refusal> {
+        let pin = pin.definition();
         for (field, selected, actual) in [
             (
                 "profile_id",
@@ -75,19 +98,22 @@ impl<'a> DxfProfileInputs<'a> {
                 });
             }
         }
-        let target = request.target().token();
-        if !profile.accepts.iter().any(|accepted| accepted == target) {
+        if !profile
+            .accepts
+            .iter()
+            .any(|accepted| accepted == target.token())
+        {
             return Err(Refusal {
                 code: "profile_target_not_accepted",
                 field: "accepts".to_owned(),
-                message: format!("the selected profile does not accept {target}"),
+                message: format!("the selected profile does not accept {}", target.token()),
             });
         }
         let require = |name, kind| required_field(profile, name, kind);
         Ok(Self {
             profile,
-            target: request.target(),
-            single_size: matches!(request.grading(), DxfGrading::SingleSize),
+            target,
+            single_size,
             units: require("units", Kind::Enum)?,
             version: require("dxf_version_target", Kind::Enum)?,
             cut_sew_swap: require("cut_sew_swap", Kind::Bool)?,
@@ -139,6 +165,15 @@ impl<'a> DxfProfileInputs<'a> {
         drawing: &Pattern,
         flattening: Flattening,
     ) -> Result<DxfArtifact, Refusal> {
+        self.write_draft(drawing, flattening, None)
+    }
+
+    pub(crate) fn write_draft(
+        &self,
+        drawing: &Pattern,
+        flattening: Flattening,
+        solution: Option<&Solution>,
+    ) -> Result<DxfArtifact, Refusal> {
         if self.target != DxfTarget::AamaNamedR12 || !self.single_size {
             return Err(Refusal {
                 code: "dialect_unregistered",
@@ -146,39 +181,81 @@ impl<'a> DxfProfileInputs<'a> {
                 message: "this draft writer needs dxf-aama-named and a single size".to_owned(),
             });
         }
-        let [units, version, swap] = self.format_decisions(ArtifactStage::Draft);
-        let unit = require_token(&units, "mm")?;
-        let dialect = require_token(&version, "r12")?;
-        let ParamValue::Bool(swap_value) = concrete_value(&swap)? else {
+        let [mut units, mut version, mut swap] = self.format_decisions(ArtifactStage::Draft);
+        let unit = concrete_value(&mut units, solution)?;
+        require_token(&units, &unit, "mm")?;
+        let dialect = concrete_value(&mut version, solution)?;
+        require_token(&version, &dialect, "r12")?;
+        let Value::Bool(swap_value) = concrete_value(&mut swap, solution)? else {
             return Err(format_refusal(
                 &swap,
                 "profile_type_mismatch",
                 "a boolean is required",
             ));
         };
-        let semantics = if *swap_value {
+        let semantics = if swap_value {
             LineSemantics::SewAsCut
         } else {
             LineSemantics::CutAsCut
         };
         let fields = [
-            (units, Value::Text(unit.to_owned())),
-            (version, Value::Text(dialect.to_owned())),
-            (swap, Value::Bool(*swap_value)),
+            (units, unit),
+            (version, dialect),
+            (swap, Value::Bool(swap_value)),
         ];
         let notices = DxfDraftNotices {
             assumptions: fields
                 .iter()
-                .any(|(field, _)| field.policy.disposition() == ArtifactDisposition::Badge),
+                .any(|(field, _)| field.policy.disposition() == ArtifactDisposition::Badge)
+                || solution.is_some_and(|solved| {
+                    solved
+                        .selections
+                        .iter()
+                        .any(|field| field.origin == Origin::Assumed)
+                }),
             preferences: fields
                 .iter()
-                .any(|(field, _)| field.policy.preference_badge()),
+                .any(|(field, _)| field.policy.preference_badge())
+                || solution.is_some_and(|solved| {
+                    solved.selections.iter().any(|field| {
+                        matches!(
+                            field.origin,
+                            Origin::PreferenceHeld | Origin::PreferenceOverridden(_)
+                        )
+                    })
+                }),
         };
         let mut artifact = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices)
             .map_err(|error| draft_refusal("drawing", error.to_string()))?;
-        let policy_map = fields
+        let policy_map: BTreeMap<String, Value> = fields
             .into_iter()
-            .map(|(field, value)| (field.parameter.name.clone(), format_record(&field, value)));
+            .map(|(field, value)| (field.parameter.name.clone(), format_record(&field, value)))
+            .collect();
+        let candidate_fields = solution.map(|solution| {
+            solution
+                .selections
+                .iter()
+                .filter(|selection| !policy_map.contains_key(&selection.name))
+                .filter_map(|selection| {
+                    let parameter = self
+                        .profile
+                        .parameters
+                        .iter()
+                        .find(|parameter| parameter.name == selection.name)?;
+                    let mut decision = format_decision(parameter, ArtifactStage::Draft, None);
+                    if selection.origin == Origin::Selected {
+                        decision.policy = ArtifactPolicy::evaluate(
+                            ArtifactStage::Draft,
+                            ArtifactInputState::Known,
+                        );
+                    }
+                    Some((
+                        selection.name.clone(),
+                        format_record(&decision, operand_value(&selection.value)),
+                    ))
+                })
+                .collect()
+        });
         let format_record = Value::Object(BTreeMap::from([
             (
                 "profile_id".to_owned(),
@@ -192,7 +269,7 @@ impl<'a> DxfProfileInputs<'a> {
                 "content_version".to_owned(),
                 Value::Text(self.profile.content_version.to_string()),
             ),
-            ("fields".to_owned(), Value::Object(policy_map.collect())),
+            ("fields".to_owned(), Value::Object(policy_map)),
         ]));
         let Value::Object(mut record) = sc_store::parse(&artifact.record)
             .map_err(|error| draft_refusal("record", error.to_string()))?
@@ -203,6 +280,9 @@ impl<'a> DxfProfileInputs<'a> {
             ));
         };
         record.insert("factory_format".to_owned(), format_record);
+        if let Some(fields) = candidate_fields {
+            record.insert("factory_candidate_fields".to_owned(), Value::Object(fields));
+        }
         artifact.record = Value::Object(record).to_text();
         Ok(artifact)
     }
@@ -224,7 +304,32 @@ fn format_refusal(field: &DxfFieldDecision<'_>, code: &'static str, message: &st
     }
 }
 
-fn concrete_value<'a>(field: &DxfFieldDecision<'a>) -> Result<&'a ParamValue, Refusal> {
+fn concrete_value(
+    field: &mut DxfFieldDecision<'_>,
+    solution: Option<&Solution>,
+) -> Result<Value, Refusal> {
+    if let Some(solution) = solution {
+        if field.parameter.state == State::Choice {
+            field.policy =
+                ArtifactPolicy::evaluate(ArtifactStage::Draft, ArtifactInputState::Known);
+            field.resolution = None;
+        }
+        if field.policy.disposition() != ArtifactDisposition::Block {
+            let selection = solution
+                .selections
+                .iter()
+                .find(|selection| selection.name == field.parameter.name);
+            return selection
+                .map(|selection| operand_value(&selection.value))
+                .ok_or_else(|| {
+                    format_refusal(
+                        field,
+                        "profile_choice_unresolved",
+                        "the checked candidate needs a format value",
+                    )
+                });
+        }
+    }
     if field.policy.disposition() == ArtifactDisposition::Block {
         let message = match field.resolution {
             Some(DxfFieldResolution::Observe(Resolve::AskHuman)) => {
@@ -244,19 +349,33 @@ fn concrete_value<'a>(field: &DxfFieldDecision<'a>) -> Result<&'a ParamValue, Re
         };
         return Err(format_refusal(field, code, message));
     }
-    field.parameter.value.as_ref().ok_or_else(|| {
-        format_refusal(
+    match field.parameter.value.as_ref() {
+        Some(ParamValue::Symbol(value)) => Ok(Value::Text(value.clone())),
+        Some(ParamValue::Bool(value)) => Ok(Value::Bool(*value)),
+        _ => Err(format_refusal(
             field,
             "profile_field_missing",
             "a concrete format value is required",
-        )
-    })
+        )),
+    }
 }
 
-fn require_token<'a>(field: &DxfFieldDecision<'a>, expected: &str) -> Result<&'a str, Refusal> {
-    match concrete_value(field)? {
-        ParamValue::Symbol(value) if value == expected => Ok(value),
-        ParamValue::Symbol(value) => Err(format_refusal(
+fn operand_value(value: &Operand) -> Value {
+    match value {
+        Operand::Bool(value) => Value::Bool(*value),
+        Operand::Symbol(value) => Value::Text(value.clone()),
+        Operand::Number(value) => Value::Text(value.to_string()),
+    }
+}
+
+fn require_token(
+    field: &DxfFieldDecision<'_>,
+    value: &Value,
+    expected: &str,
+) -> Result<(), Refusal> {
+    match value {
+        Value::Text(value) if value == expected => Ok(()),
+        Value::Text(value) => Err(format_refusal(
             field,
             "dialect_unregistered",
             &format!("the named R12 draft needs {expected}, but the profile holds {value}"),

@@ -6,7 +6,7 @@ use sc_cli::{DxfFieldResolution, DxfProfileInputs, Running};
 use sc_core::command::{ArtifactDisposition, ArtifactStage, DxfTarget, ExportDxf};
 use sc_core::ontology::{EntityId, SelectedProfilePin, SelectedProfilePinDefinition};
 use sc_profiles::{Kind, ParamValue, Profile, Resolve, State};
-use sc_store::{parse, MemoryRepository, Value};
+use sc_store::{parse, FilePath, MemoryRepository, Project, ProjectStore, Repository, Value};
 
 fn profile() -> Profile {
     let file = parse(
@@ -176,11 +176,18 @@ const FLATTENING: Flattening = Flattening {
 };
 
 fn skirt_drawing() -> Pattern {
+    drafted_skirt(MemoryRepository::new())
+        .pattern()
+        .expect("skirt drawing")
+        .clone()
+}
+
+fn drafted_skirt<R: Repository>(repository: R) -> Running<R> {
     let session = parse(include_str!(
         "../../../conformance/reference-skirt/session.json"
     ))
     .expect("authored skirt session");
-    let mut running = Running::open(&session, MemoryRepository::new()).expect("open session");
+    let mut running = Running::open(&session, repository).expect("open session");
     let draft = session.as_object().expect("session object")["steps"]
         .as_list()
         .expect("session steps")
@@ -193,7 +200,7 @@ fn skirt_drawing() -> Pattern {
         })
         .expect("draft step");
     running.step(draft).expect("draft skirt");
-    running.pattern().expect("skirt drawing").clone()
+    running
 }
 
 fn named_profile() -> Profile {
@@ -230,8 +237,8 @@ fn named_draft_uses_the_authored_mapping_and_records_visible_qualifiers() {
     for text in [
         "DRAFT - UNAPPROVED",
         "Cut layer carries the sew boundary",
-        "Factory profile format includes assumptions",
-        "Factory profile format includes preferences",
+        "Factory profile includes assumptions",
+        "Factory profile includes preferences",
     ] {
         assert!(artifact.text.contains(&format!("\n  1\n{text}\n")));
     }
@@ -292,4 +299,145 @@ fn named_draft_refuses_unknown_units_and_incompatible_concrete_settings() {
     let refusal = write(&profile).expect_err("R13 on an R12 request");
     assert_eq!(refusal.code, "dialect_unregistered");
     assert_eq!(refusal.field, "parameters[dxf_version_target].value");
+}
+
+fn with_saved_profile(profile: &Profile) -> MemoryRepository {
+    let (mut store, _) = ProjectStore::open(MemoryRepository::new()).expect("project store");
+    let mut project = Project::new();
+    project
+        .set_file(
+            FilePath::new("profiles/factory-a.json").expect("profile path"),
+            profile.to_value().to_text(),
+        )
+        .expect("profile staged");
+    store.save(&project).expect("saved profile");
+    store.into_repository()
+}
+
+fn draft_export_step() -> Value {
+    parse(
+        r#"{
+        "do":"export_pattern", "format":"profile_dxf_draft", "path":"exports/factory.dxf",
+        "factory_profile": {
+            "path":"profiles/factory-a.json", "profile_id":"factory-a",
+            "schema_version":"2.0", "content_version":"1.3.0"
+        }
+    }"#,
+    )
+    .expect("named DXF draft export")
+}
+
+#[test]
+fn session_saves_the_scoped_geometry_and_selected_format_candidate() {
+    let mut profile = named_profile();
+    let units = &mut profile.parameters[0];
+    units.state = State::Choice;
+    units.domain.reverse();
+    units.default = None;
+    units.resolve = None;
+    let mut file = profile
+        .to_value()
+        .as_object()
+        .expect("profile object")
+        .clone();
+    let mut parameters = file["parameters"]
+        .as_list()
+        .expect("profile parameters")
+        .to_vec();
+    parameters.push(
+        parse(r#"{"name":"max_cutting_width_mm","type":"f32","state":"choice","domain":[1,1520]}"#)
+            .expect("width choice"),
+    );
+    file.insert("parameters".to_owned(), Value::List(parameters));
+    let profile = Profile::from_value(&Value::Object(file)).expect("format and width choices");
+    let mut repository = with_saved_profile(&profile);
+    let digest;
+    {
+        let mut running = drafted_skirt(&mut repository);
+        let revision = running.revision();
+        let exported = running
+            .step(&draft_export_step())
+            .expect("profile draft checked and written");
+        digest = exported.as_object().expect("transcript")["result"]
+            .as_text()
+            .expect("digest")
+            .to_owned();
+        assert_eq!(running.revision(), revision);
+        assert!(running.has_file("exports/factory.dxf"));
+        assert!(running.has_file("exports/factory.dxf.record.json"));
+        running
+            .step(&parse(r#"{"do":"save"}"#).expect("save step"))
+            .expect("save both files");
+    }
+    let (mut store, _) = ProjectStore::open(repository).expect("reopen store");
+    let project = store.load().expect("saved project").project;
+    let file = |path| {
+        project
+            .file(&FilePath::new(path).expect("export path"))
+            .expect("saved file")
+    };
+    assert_eq!(sc_store::sha256_hex(file("exports/factory.dxf")), digest);
+    let record =
+        parse(std::str::from_utf8(file("exports/factory.dxf.record.json")).expect("record text"))
+            .expect("saved record");
+    let record = record.as_object().expect("record object");
+    let format = record["factory_format"]
+        .as_object()
+        .expect("recorded format");
+    let fields = format["fields"].as_object().expect("format fields");
+    let units = fields["units"].as_object().expect("selected unit");
+    assert_eq!(units["value"].as_text(), Some("mm"));
+    assert_eq!(units["disposition"].as_text(), Some("permit"));
+    let candidate = record["factory_candidate_fields"]
+        .as_object()
+        .expect("geometry fields");
+    assert_eq!(
+        candidate.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["max_cutting_width_mm"]
+    );
+    let width = candidate["max_cutting_width_mm"]
+        .as_object()
+        .expect("checked width");
+    assert_eq!(width["value"].as_text(), Some("1520"));
+    assert_eq!(width["disposition"].as_text(), Some("permit"));
+}
+
+#[test]
+fn session_writes_neither_file_when_profile_units_are_open() {
+    let mut running = drafted_skirt(with_saved_profile(&named_profile()));
+    let refusal = running
+        .step(&draft_export_step())
+        .expect_err("units need observation")
+        .to_value();
+    let diagnostic = refusal.as_object().expect("profile diagnostic");
+    assert_eq!(
+        diagnostic["failed"].as_text(),
+        Some("release_unknown_blocking")
+    );
+    assert!(diagnostic["message"]
+        .as_text()
+        .expect("field and resolution")
+        .contains("parameters[units] needs a recorded human observation"));
+    assert!(!running.has_file("exports/factory.dxf"));
+    assert!(!running.has_file("exports/factory.dxf.record.json"));
+}
+
+#[test]
+fn an_invalid_record_path_never_stages_the_dxf_alone() {
+    let mut running = drafted_skirt(MemoryRepository::new());
+    let path = "a".repeat(1024);
+    let step = parse(&format!(
+        r#"{{"do":"export_pattern","format":"dxf","semantics":"cut_as_1","path":"{path}"}}"#
+    ))
+    .expect("legacy DXF export");
+    let refusal = running
+        .step(&step)
+        .expect_err("record path exceeds the project limit");
+    assert!(
+        refusal.to_value().as_object().expect("diagnostic")["message"]
+            .as_text()
+            .expect("message")
+            .contains("longer than 1024 bytes")
+    );
+    assert!(!running.has_file(&path));
 }

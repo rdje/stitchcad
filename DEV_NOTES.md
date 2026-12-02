@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Named Factory Profile drafts in sessions
+
+The session loads exact profile labels and ledger citations, retries scoped geometry and format
+candidates, and records the selections. DXF and companion paths are validated before staging,
+so D427's oversized suffix cannot leave a lone export after failure.
+
 ## Artifact-specific candidate fields
 
 The scoped candidate search uses the requested fields and inputs of profile-wide and target

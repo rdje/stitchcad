@@ -268,8 +268,9 @@ field. Open units block under the matrix. The writer also needs a concrete diale
 layer mapping. For example, an unobserved dialect asks for a human answer, and a selectable
 mapping waits for the solver. A recorded assumption requires a badge, and an authored preference
 retains its provenance. The [named R12 draft writer](dxf-output.md) enforces these three format
-decisions and carries their qualifiers both in the artifact and in its record. Profile geometry
-dependencies and command-source checks remain open in G4.
+decisions and carries their qualifiers in the artifact and record. The session checks the scoped
+scalar candidate before writing. Profile-driven notch and allowance handling and production release
+policy remain open in G4.
 
 | API token | Meaning |
 | --- | --- |

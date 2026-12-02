@@ -191,19 +191,12 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.5.radius`
   Status: `done`
-  Goal: apply a selected minimum knife radius to the represented bends measured by grading.
-  Acceptance: a sampled curved cut below the recorded limit rejects with the radius field;
-  equality, sharp corners and an unconfigured limit have explicit tested handling.
-  Paths: crates/sc-profiles,crates/sc-artifacts/src/pattern.rs,crates/sc-cli/src/draft/extremes.rs,
-    docs/book/src/spec/{factory-profiles,grading}.md.
+  Goal: check a selected minimum knife radius with grading's bend measurement.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'fn tightest_bend' -e 'const CURVE_TURN' -e 'pub const PARAMETERS' 1082368c -- crates/sc-cli/src/draft/extremes.rs crates/sc-profiles/src/registry.rs`
-    finds the grade-local estimate and the ten-field registry at lines 76, 77 and 61, rc=0.
-    Profile candidates had no declared limit to compare with the grade measurement.
-  - [x] ADDRESSED: `cargo test --offline -p sc-profiles --test schema` reports 26 passed, rc=0.
-    A 5 mm sampled bend rejects a 6 mm limit and accepts a 5 mm limit. A right-angle
-    boundary and an undeclared limit stay admissible to this measurement. The schema round trips.
-  - [x] NO REGRESSION: `cargo test --offline -p sc-cli --test extremes` reports 7 passed, rc=0.
-    The roadmap-example digest, book build and vocabulary check pass, rc=0.
+    finds the grade-local estimate and registry without a bound, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 26 passed, rc=0. A 5 mm bend rejects 6 mm
+    and accepts 5 mm. Sharp corners, absent limit and schema round trip pass.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test extremes`, 7 passed, rc=0. Digest and book rc=0.
   Commit: STITCHCAD-G1-1047.
 
 - ID: `G4-PROFILES.5.radius.provenance`
@@ -338,8 +331,17 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1059.
 
 - ID: `G4-PROFILES.7.dxf-session`
-  Status: `pending`
+  Status: `done`
   Goal: join scoped draft preparation and the named writer from the session's current design.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'set_file(path, bytes)' -e 'let beside = sc_store::FilePath::new' 95cf266f -- crates/sc-cli/src/session.rs` finds detached export and late companion validation, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 10 passed, rc=0. Scoped retries,
+    pinned selection, save/reopen, observed units required and no partial file on a bad path (D427).
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_draft`, 3 passed, rc=0. Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1060.
+
+- ID: `G4-PROFILES.7.notch-policy`
+  Status: `pending`
+  Goal: apply the draft sidecar or explicit block to unresolved notch geometry in a named DXF.
 
 - ID: `G4-PROFILES.8`
   Status: `pending`
@@ -417,7 +419,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.dxf-session` | `pending` | prepare and write a named DXF draft from the session |
+| 1 | `G4-PROFILES.7.notch-policy` | `pending` | apply the notch policy before serializing a named DXF draft |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

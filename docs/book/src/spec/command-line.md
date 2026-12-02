@@ -49,7 +49,7 @@ $ stitchcad replay session.json project-directory
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
 | `reopen` | Rebuilds the Design from the saved project |
 | `draft` | Draws the pattern's pieces from the evaluated lengths, below. It changes nothing in the Design, and any later change clears the drawing. With no `pieces`, it draws what the project saved |
-| `export_pattern` | Adds the drafted pattern to the project at `path` in `canonical`, `dxf` or `pdf`, with a record beside it, and reports the digest. The next `save` writes them |
+| `export_pattern` | Adds the drafted pattern to the project and reports its digest. It supports canonical, DXF, PDF and a named Factory Profile DXF draft. The next `save` writes the files |
 
 ## An edit, an undo, and a saved project
 
@@ -247,9 +247,10 @@ joins put the cut line, so it moves onto that line. More than `NOTCH_REACH` away
 
 | Export field | What it holds |
 | --- | --- |
-| `format` | `canonical`, `dxf` or `pdf` |
+| `format` | `canonical`, `dxf`, `pdf` or `profile_dxf_draft` |
 | `semantics` | For `dxf`, which line is on the cut layer: `cut_as_1` or `sew_as_1`. There is no default, because the wrong one cuts a whole order short |
 | `layout` | For `pdf`: `a0`, `a0_tiled`, `a3_tiled` or `a4_tiled` |
+| `factory_profile` | For `profile_dxf_draft`, the project file and its exact Factory Profile pin |
 
 ```rust
 use sc_cli::replay;
@@ -302,6 +303,36 @@ For example, the reference skirt can reject a 1 mm cutting width and accept a se
 of 1520 mm. The check leaves the Design and the session drawing in place and creates no files.
 See [Factory profiles](factory-profiles.md#checking-alternate-candidates) for the diagnostic fields.
 
+### Exporting a Factory Profile DXF draft
+
+After drafting, use the saved Factory Profile's project path and its exact identity and versions.
+
+```json
+{
+  "do": "export_pattern",
+  "format": "profile_dxf_draft",
+  "path": "exports/factory.dxf",
+  "factory_profile": {
+    "path": "profiles/factory-a.json",
+    "profile_id": "factory-a",
+    "schema_version": "2.0",
+    "content_version": "1.3.0"
+  }
+}
+```
+
+The session reads the saved profile and its evidence ledger. It reruns the current drawing and
+tries up to 16 candidates within the solver's default work budget. It uses the selected format
+values and checks any declared cutting width and knife radius. For example, it can select
+millimetres for the named writer after trying a centimetre choice that the writer cannot serialize.
+An open unit instead returns its field and asks for an observation. Plotter pens are outside
+the DXF input scope.
+
+The draft is unapproved and carries the checked fields in its companion record. The current mode
+uses the session's authored notch and allowance geometry. Profile-driven transformations have their
+own G4 work. The next `save` persists both export files together. A failed path or profile check
+stages neither file.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -327,6 +358,8 @@ See [Factory profiles](factory-profiles.md#checking-alternate-candidates) for th
 | `draft` | The step that draws the pieces |
 | `export_pattern` | The step that writes the drafted pattern |
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
+| `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
+| `factory_profile` | Exact profile pin and source file for the draft |
 | `style` | The drafted style's name |
 | `size` | The drafted size's name |
 | `pieces` | A `draft` step's pieces |

@@ -32,12 +32,12 @@ pub struct Flattening {
     pub achieved: i64,
 }
 
-/// Factory format qualifications to show on each piece of an unapproved DXF draft.
+/// Factory Profile qualifications to show on each piece of an unapproved DXF draft.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct DxfDraftNotices {
-    /// At least one format setting rests on a human assumption.
+    /// At least one dependency rests on a human assumption.
     pub assumptions: bool,
-    /// At least one format setting captures an authored preference.
+    /// At least one dependency captures an authored preference.
     pub preferences: bool,
 }
 
@@ -269,10 +269,10 @@ fn write_block(
             LineSemantics::SewAsCut => "Cut layer carries the sew boundary".to_owned(),
         });
         if notices.assumptions {
-            metadata.push("Factory profile format includes assumptions".to_owned());
+            metadata.push("Factory profile includes assumptions".to_owned());
         }
         if notices.preferences {
-            metadata.push("Factory profile format includes preferences".to_owned());
+            metadata.push("Factory profile includes preferences".to_owned());
         }
     }
     for (index, value) in metadata.iter().enumerate() {

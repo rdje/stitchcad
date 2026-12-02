@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1060 — export a named Factory Profile draft from a session
+
+The session loads the pinned profile, checks scoped candidates and stages the DXF with its record.
+Both output paths are checked before staging. Save and reopen preserve the chosen settings.
+
 ## STITCHCAD-G1-1059 — scope profile candidate solving per artifact
 
 Candidates use the requested fields and the fields read by applicable conditions. Irrelevant

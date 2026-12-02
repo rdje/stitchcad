@@ -1,11 +1,12 @@
 //! Replays a session: every change goes through the command bus, with revision checks and undo.
+use crate::artifact_profile::DxfProfileInputs;
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
 use core::cell::RefCell;
 use core::fmt;
 use sc_constraints::{
-    Binding, Catalog, Domain, Expr, Limits, Outcome, Problem, Rule, TemplatePart, Value as Fact,
-    Variable, AST_VERSION,
+    Binding, Catalog, Domain, Expr, Limits, Outcome, Problem, Rule, Solution, TemplatePart,
+    Value as Fact, Variable, AST_VERSION,
 };
 use sc_core::{
     command::{
@@ -17,15 +18,15 @@ use sc_core::{
         DesignRevision, MutationPayload,
     },
     design::{DesignInputs, DesignResourceLimits},
-    ontology::EntityId,
+    ontology::{EntityId, SelectedProfilePin, SelectedProfilePinDefinition},
     recipe::{
         FormulaCheckedStatementKind, FormulaRecipeExecutionLimits, FormulaScalarExecutionContext,
         FormulaSizeContext, FormulaToleranceContext,
     },
 };
 use sc_measure::DesignSources;
-use sc_profiles::{CandidateOutcome, GeometryRejection, Profile};
-use sc_store::{Project, ProjectError, ProjectStore, Repository, Value};
+use sc_profiles::{CandidateOutcome, EvidenceLedger, GeometryRejection, Profile, Refusal};
+use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
 use std::collections::BTreeMap;
 use std::num::{NonZeroU64, NonZeroUsize};
@@ -68,6 +69,14 @@ impl Failure {
             code,
             message: message.into(),
         }
+    }
+
+    fn profile(step: usize, refusal: &Refusal) -> Self {
+        Self::at(
+            step,
+            refusal.code,
+            format!("{}: {}", refusal.field, refusal.message),
+        )
     }
 
     /// The structured diagnostic.
@@ -1534,6 +1543,10 @@ impl<R: Repository> Session<R> {
                     .map_err(|error| fail(error.to_string()))?;
                 (artifact.text.into_bytes(), Some(artifact.record))
             }
+            "profile_dxf_draft" => {
+                let artifact = self.export_profile_dxf_draft(step, fields, target)?;
+                (artifact.text.into_bytes(), Some(artifact.record))
+            }
             "pdf" => {
                 let layout = match fields.get("layout").and_then(Value::as_text) {
                     Some("a0") => sc_artifacts::PageLayout::Single(sc_artifacts::Sheet::A0),
@@ -1563,18 +1576,193 @@ impl<R: Repository> Session<R> {
             other => return Err(fail(format!("no format is named {other}"))),
         };
         let digest = sc_store::sha256_hex(&bytes);
-        let path = sc_store::FilePath::new(target).map_err(|error| fail(error.to_string()))?;
+        let path = FilePath::new(target).map_err(|error| fail(error.to_string()))?;
+        let companion = record
+            .map(|record| {
+                FilePath::new(&format!("{target}.record.json")).map(|path| (path, record))
+            })
+            .transpose()
+            .map_err(|error| fail(error.to_string()))?;
         self.base
             .set_file(path, bytes)
             .map_err(|error| fail(error.to_string()))?;
-        if let Some(record) = record {
-            let beside = sc_store::FilePath::new(&format!("{target}.record.json"))
-                .map_err(|error| fail(error.to_string()))?;
+        if let Some((beside, record)) = companion {
             self.base
                 .set_file(beside, record)
                 .map_err(|error| fail(error.to_string()))?;
         }
         Ok(Value::Text(digest))
+    }
+
+    fn export_profile_dxf_draft(
+        &self,
+        step: usize,
+        fields: &BTreeMap<String, Value>,
+        output: &str,
+    ) -> Result<sc_artifacts::DxfArtifact, Failure> {
+        let fail = |message: String| Failure::at(step, "profile_dxf_draft", message);
+        let request = fields
+            .get("factory_profile")
+            .and_then(Value::as_object)
+            .ok_or_else(|| fail("a profile DXF draft needs a factory_profile object".to_owned()))?;
+        let text = |name| {
+            request
+                .get(name)
+                .and_then(Value::as_text)
+                .ok_or_else(|| fail(format!("factory_profile.{name} must be text")))
+        };
+        let source = FilePath::new(text("path")?).map_err(|error| fail(error.to_string()))?;
+        let companion = format!("{output}.record.json");
+        for protected in [source.as_str(), sc_profiles::EVIDENCE_LEDGER_PATH] {
+            if [output, companion.as_str()].contains(&protected) {
+                return Err(fail(
+                    "the draft cannot replace its Factory Profile or evidence ledger".to_owned(),
+                ));
+            }
+        }
+        let pin = SelectedProfilePin::new(SelectedProfilePinDefinition {
+            profile_id: text("profile_id")?.to_owned(),
+            schema_version: text("schema_version")?.to_owned(),
+            content_version: text("content_version")?.to_owned(),
+        })
+        .map_err(|error| fail(error.to_string()))?;
+        let bytes = self.base.file(&source).ok_or_else(|| {
+            fail(format!(
+                "the project contains no Factory Profile at {source}"
+            ))
+        })?;
+        let contents = std::str::from_utf8(bytes).map_err(|error| fail(error.to_string()))?;
+        let contents = sc_store::parse(contents).map_err(|error| fail(error.to_string()))?;
+        let refusals = |errors: Vec<Refusal>| {
+            fail(
+                errors
+                    .iter()
+                    .map(ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            )
+        };
+        let ledger = EvidenceLedger::load(&self.base).map_err(refusals)?;
+        let profile = Profile::read_with_ledger(&contents, &ledger).map_err(refusals)?;
+        let binding = DxfProfileInputs::bind_named(&pin, &profile)
+            .map_err(|error| Failure::profile(step, &error))?;
+        self.write_profile_dxf_candidate(step, &profile, &binding)
+    }
+
+    fn write_profile_dxf_candidate(
+        &self,
+        step: usize,
+        profile: &Profile,
+        binding: &DxfProfileInputs<'_>,
+    ) -> Result<sc_artifacts::DxfArtifact, Failure> {
+        const MAX_CANDIDATES: usize = 16;
+        let fail = |message: String| Failure::at(step, "profile_dxf_draft", message);
+        let description = self.document().ok_or_else(|| {
+            fail("a profile DXF draft needs a current drawing description".to_owned())
+        })?;
+        let revision = self.revision_text();
+        let mut roots = vec![
+            binding.units().name.as_str(),
+            binding.version().name.as_str(),
+            binding.cut_sew_swap().name.as_str(),
+        ];
+        for field in ["max_cutting_width_mm", "min_knife_radius_mm"] {
+            if profile
+                .parameters
+                .iter()
+                .any(|parameter| parameter.name == field)
+            {
+                roots.push(field);
+            }
+        }
+        let flattening = sc_artifacts::Flattening {
+            bound: 100,
+            achieved: crate::draft::TOLERANCE + 1,
+        };
+        let mut artifact = None;
+        let mut writer_failure = None;
+        let outcome = profile
+            .check_artifact_candidates(
+                sc_artifacts::TARGET,
+                &roots,
+                Limits::default(),
+                MAX_CANDIDATES,
+                |solution| {
+                    writer_failure = None;
+                    let drawing =
+                        self.check_profile_candidate(step, &description, &revision, solution)?;
+                    match binding.write_draft(&drawing, flattening, Some(solution)) {
+                        Ok(written) => artifact = Some(written),
+                        Err(error) => {
+                            let rejection = GeometryRejection {
+                                fields: vec![error.field.clone()],
+                                message: error.message.clone(),
+                            };
+                            writer_failure = Some(error);
+                            return Err(rejection);
+                        }
+                    }
+                    Ok(())
+                },
+            )
+            .map_err(|error| fail(error.to_string()))?;
+        match outcome {
+            CandidateOutcome::Accepted { .. } => {
+                artifact.ok_or_else(|| fail("the checked candidate produced no drawing".to_owned()))
+            }
+            CandidateOutcome::Discrete(resolution) => {
+                if let Outcome::Satisfied(solution) = &resolution.outcome {
+                    if let Some(open) = solution.open_facts.first() {
+                        return Err(Failure::at(
+                            step,
+                            "release_unknown_blocking",
+                            format!("{} needs a recorded human observation", open.field),
+                        ));
+                    }
+                    if let Some(open) = resolution.unresolved_unbounded_fields.first() {
+                        return Err(Failure::at(
+                            step,
+                            "release_unknown_blocking",
+                            format!("{open} needs a recorded human observation"),
+                        ));
+                    }
+                }
+                Err(fail(resolution.explanations.join("\n")))
+            }
+            CandidateOutcome::Stopped {
+                rejected, reason, ..
+            } => {
+                if let Some(error) = writer_failure {
+                    return Err(Failure::profile(step, &error));
+                }
+                let message = rejected
+                    .iter()
+                    .map(|rejection| {
+                        format!("{}: {}", rejection.fields.join(", "), rejection.message)
+                    })
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                Err(fail(format!(
+                    "candidate search stopped ({reason:?})\n{message}"
+                )))
+            }
+        }
+    }
+
+    fn check_profile_candidate(
+        &self,
+        step: usize,
+        description: &BTreeMap<String, Value>,
+        revision: &str,
+        solution: &Solution,
+    ) -> Result<sc_artifacts::Pattern, GeometryRejection> {
+        let lengths =
+            self.lengths_for(step, Some(description))
+                .map_err(|error| GeometryRejection {
+                    fields: vec![],
+                    message: error.message,
+                })?;
+        crate::draft::profile_draft(&lengths, description, &self.design_text, revision, solution)
     }
 
     // Each point names two lengths, a recipe binding or an input, or `zero`.
@@ -2328,17 +2516,9 @@ impl<R: Repository> Running<R> {
         let mut drawing = None;
         let outcome = profile
             .check_candidates(Some(target), limits, max_candidates, |solution| {
-                let lengths =
-                    state
-                        .lengths_for(self.next, Some(&description))
-                        .map_err(|error| GeometryRejection {
-                            fields: vec![],
-                            message: error.message,
-                        })?;
-                drawing = Some(crate::draft::profile_draft(
-                    &lengths,
+                drawing = Some(state.check_profile_candidate(
+                    self.next,
                     &description,
-                    &state.design_text,
                     &revision,
                     solution,
                 )?);

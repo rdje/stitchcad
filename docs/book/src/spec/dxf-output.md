@@ -87,9 +87,12 @@ serializes in millimetres.
 
 A profile that records millimetres as an assumption and selects sew-as-cut as a preference produces
 a draft with the sew boundary on `CUT`. Its piece labels mark it as unapproved, say which boundary is
-on `CUT` and show that the format uses assumptions and preferences. The record's `factory_format`
+on `CUT` and show when the profile uses assumptions and preferences. The record's `factory_format`
 section preserves the profile ID and versions, the three values, their dispositions and provenance.
-Drawing preparation, including profile geometry and command-source checks, is a separate step.
+The [session command](command-line.md) prepares the drawing before calling the writer. It also
+records the remaining scoped scalar selections in `factory_candidate_fields`, such as the cutting
+width that passed, with their policy and provenance. The draft carries authored notch and
+allowance geometry while profile-driven transformations are in progress.
 
 ## The record
 
@@ -127,6 +130,7 @@ Run `cargo test -p sc-artifacts --test dxf`. A reader written in the test, shari
 | `write_dxf` | Writes a pattern as this target, with its record |
 | `DxfProfileInputs::write_named_draft` | Writes an unapproved R12 draft with bound format settings |
 | `factory_format` | The selected profile and the format fields used by the draft |
+| `factory_candidate_fields` | Other scalar fields and values used to check the session's candidate |
 | `dxf-aama-named` | The target's name in the registry |
 | `CUT` | The layer holding the cut boundary |
 | `DRAW` | The layer holding the sew line and grainline |
