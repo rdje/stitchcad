@@ -176,6 +176,13 @@ Owner:G1-SLICE.5f.2.prepush-400.stale-contracts. ci_environment last ran whole a
 without an inventory row,stale ledger,ordered-name and recipe populations,and a lost MEMORY line. One was a real fault of mine:0974
 read a chapter before activation,which the producer contract forbids. Fixed0980 with every check kept;the count is pinned and checked.
 
+## D424 — coarse cut sampling can hide a tight curve
+
+The grade estimate treats turns of 0.5 radians and above as corners. Six evenly spaced vertices
+on a circle turn by about 1.047 radians each and are indistinguishable from an authored hexagon
+in the finished polyline. Owner: `G4-PROFILES.5.radius.provenance`. Keep that leaf ahead of overall
+topology acceptance and verify a source curve and a matching line-only boundary separately.
+
 ## D423 — geometry recipe drafting status
 
 The geometry chapter still listed recipe drawing as absent although the headless draft uses

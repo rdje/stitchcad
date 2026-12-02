@@ -35,6 +35,7 @@ pub(super) fn label(name: &str) -> Option<&'static str> {
         "piece_block_required" => "piece blocks required",
         "cut_sew_swap" => "cut and sew line swap",
         "hpgl_pens" => "plotter pen assignment",
+        "min_knife_radius_mm" => "minimum knife radius",
         _ => return None,
     })
 }
@@ -45,7 +46,12 @@ fn value_label(parameter: &Parameter) -> Option<String> {
         (State::Choice | State::Preference, None) => Some("not selected".to_owned()),
         (_, Some(ParamValue::Bool(value))) => Some(if *value { "yes" } else { "no" }.to_owned()),
         (_, Some(ParamValue::Symbol(token))) => symbol_label(token).map(str::to_owned),
-        (_, Some(ParamValue::Number(value))) if parameter.name == "max_cutting_width_mm" => {
+        (_, Some(ParamValue::Number(value)))
+            if matches!(
+                parameter.name.as_str(),
+                "max_cutting_width_mm" | "min_knife_radius_mm"
+            ) =>
+        {
             let value = decimal_text(*value).unwrap_or_else(|| value.to_string());
             Some(format!("{value} mm"))
         }

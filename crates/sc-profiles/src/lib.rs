@@ -14,4 +14,6 @@ pub use schema::{
     Layer, NotchSpec, ParamValue, Parameter, Profile, ProfileResolution, ProfileSolveError,
     Refusal, Resolve, Stage, State, TargetSystem, SCHEMA_VERSION,
 };
-pub use topology::{check_curve_continuity, check_cut_intersections, check_cutting_width};
+pub use topology::{
+    check_curve_continuity, check_cut_intersections, check_cutting_width, check_knife_radius,
+};

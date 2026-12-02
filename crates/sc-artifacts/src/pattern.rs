@@ -126,6 +126,43 @@ impl DrawnPiece {
         let width = (high - low) as f64 / pure::hypot(dx as f64, dy as f64);
         Some(width.round() as i64)
     }
+
+    /// Smallest sampled bend radius of the cut boundary, in micrometres.
+    ///
+    /// This estimates bends from three consecutive polyline points. Turns of half a radian
+    /// or more are treated as corners. Returns `None` if there is no measurable sampled bend.
+    #[must_use]
+    #[allow(clippy::cast_precision_loss)]
+    pub fn sampled_cut_radius(&self) -> Option<f64> {
+        const CORNER_TURN: f64 = 0.5;
+        const STRAIGHT_TURN: f64 = 1e-6;
+        let vector =
+            |from: &Point, to: &Point| ((to.x() - from.x()) as f64, (to.y() - from.y()) as f64);
+        let cut = &self.cut;
+        let mut least: Option<f64> = None;
+        for index in 0..cut.len() {
+            let (a, b, c) = (
+                cut.get(index)?,
+                cut.get((index + 1) % cut.len())?,
+                cut.get((index + 2) % cut.len())?,
+            );
+            let (ux, uy) = vector(a, b);
+            let (vx, vy) = vector(b, c);
+            let (lu, lv) = (pure::hypot(ux, uy), pure::hypot(vx, vy));
+            if lu == 0.0 || lv == 0.0 {
+                continue;
+            }
+            let cross = (ux * vy - uy * vx).abs();
+            let turn = pure::atan2(cross, ux * vx + uy * vy);
+            if turn <= STRAIGHT_TURN || turn >= CORNER_TURN {
+                continue;
+            }
+            let (wx, wy) = vector(a, c);
+            let radius = lu * lv * pure::hypot(wx, wy) / (2.0 * cross);
+            least = Some(least.map_or(radius, |current| current.min(radius)));
+        }
+        least
+    }
 }
 
 /// A named point on a piece's sew line, which a grade rule moves.

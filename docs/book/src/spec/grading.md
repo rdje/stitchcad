@@ -145,7 +145,7 @@ A size five breaks from a valid sample can still be wrong, so `check_extremes` r
 | --- | --- | --- | --- |
 | `declared_domain` | numerical | A coordinate past 1 km or a piece past 10 m, which means a unit went wrong | The units chapter's |
 | `offset_validity` | geometric | An allowance that crosses itself, or a size that cannot be drawn at all | None needed |
-| `minimum_curvature_radius` | geometric | A bend too tight for a knife, on a curve and not at a corner | `min_radius` |
+| `minimum_curvature_radius` | geometric | A sampled bend too tight for a knife | `min_radius` |
 | `bounding_box_against_fabric` | physical | A piece wider across its grain than the cloth | `fabric_width` |
 | `seam_differential_against_ease` | geometric | A seam with more or less than it declares | The walk's own |
 | `notch_spacing` | physical | Two marks too close to tell apart | `notch_spacing` |
@@ -153,6 +153,10 @@ A size five breaks from a valid sample can still be wrong, so `check_extremes` r
 | `finished_dimension` | exact | A dimension read from the drawing that is not what the recipe says | The walk's own, for each thing added up |
 
 A verdict is `holds`, `fails`, or `no_limit`. Each reference garment's draft supplies limits under `grading` as assumptions: 5 mm, 1.5 m, 3 mm and 50 mm. With none declared, the verdict says so. The width check shares its across-grain measurement with [Factory profile candidate checks](factory-profiles.md#checking-alternate-candidates). `finished` lists what to read off the drawing: each has a `name`, says what it `equals`, and adds up `seams`, on `side` A or B, or measures the `widest` of pieces, `times` as often as the garment has them.
+
+The radius check shares the profile candidate check's polyline estimate. It fits a circle through
+three consecutive vertices at each shallow turn and reports the smallest radius. Turns of half a
+radian or more are treated as corners.
 
 **What it found.** On all three garments, at both ends, everything holds except the seams, which do not walk to what they declare, for the reason the table above gives. That is a bounded difference and not a clamped one: the bodice's cap is 2.6 mm out at its worst, and it says which seam by how much. A size too far to draw is refused by name when regenerating it, before anything is rebuilt.
 

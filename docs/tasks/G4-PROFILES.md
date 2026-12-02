@@ -224,53 +224,47 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.5.width`
   Status: `done`
-  Goal: share the across-grain cut boundary measurement with grading and reject discrete profile
-  candidates whose drawn piece exceeds the selected maximum cutting width.
-  Acceptance: a rotated piece with an allowance rejects a narrow candidate and accepts the next;
-  equality holds, unknown width remains open, and non-measurable geometry names the implicated field.
-  D422: the grading and feature-matrix chapters claimed the profile implementation was absent or
-  unused. Reproduce in the previous book with “no factory profile exists” and “nothing reads a
-  profile yet”. Update the chapters to distinguish grading assumptions, candidate checks and
-  pending release integration.
-  Verification: 24 profile schema tests and 7 grade-extreme replay tests passed. The rotated
-  offset fixture measures 1520 mm, rejects 1000 mm, and accepts 1520 mm. The exact bound
-  1519.9999 mm rejects, as does a zero-length grainline. The solver's unresolved-fact case
-  stays out of the checker. Focused Clippy, the published book and its censuses return rc=0.
-  Commit: STITCHCAD-G1-1045.
-
+  Goal: share across-grain cut width with grading. D422 in PLANNING-evidence.md.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'fn across_grain' -e 'mut check: impl FnMut' 38c595be -- crates/sc-cli/src/draft/extremes.rs crates/sc-profiles/src/schema/candidates.rs`
-    finds the grading measurement and caller-supplied profile check at lines 106 and 68, rc=0.
-    No path shared the actual drawn boundary measurement between them.
-  - [x] ADDRESSED: `cargo test --offline -p sc-profiles --test schema` reports 24 passed, rc=0.
-    The offset of a rotated outline rejects 1000 mm, accepts exactly 1520 mm and reports a missing grain direction.
-  - [x] NO REGRESSION: `cargo test --offline -p sc-cli --test extremes` reports 7 passed, rc=0.
-    Focused Clippy, `bash scripts/run_make.sh book` and `bash scripts/check_book_censuses.sh` return rc=0.
+    finds isolated measurement and caller check at lines 106 and 68, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 24 passed, rc=0. A rotated offset rejects 1000 and 1519.9999 mm,
+    accepts 1520 mm and names missing grain direction. Unknown facts stay open.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test extremes`, 7 passed, rc=0. Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1045.
 
 - ID: `G4-PROFILES.5.boundaries`
   Status: `done`
-  Goal: carry source curve continuity and cut offset intersection failures into profile candidate
-  diagnostics without inventing parameter values.
-  Acceptance: broken joins and intersecting cut boundaries are distinct field-linked rejections.
-  Paths: crates/sc-geometry/src/{outline,offset,lib}.rs,crates/sc-profiles/src/{topology,lib}.rs,
-    crates/sc-profiles/tests/schema.rs,docs/book/src/spec/{geometry,factory-profiles}.md.
-  D423: the geometry chapter reported that recipe drawing was absent. Compare its old
-  introduction with the CLI draft implementation and the command-line book chapter.
-  Repair the coverage statement in this slice.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn new(curves' -e 'fn crossings_of' 43e1fb31 -- crates/sc-geometry/src/outline.rs crates/sc-geometry/src/offset.rs`
-    reports the owned curve constructor and private polyline checker at lines 77 and 466, rc=0.
-    Profile callers could not check the borrowed geometry and name the implicated fields.
-  - [x] ADDRESSED: `cargo test --offline -p sc-profiles --test schema` reports 25 passed, rc=0.
-    The added case checks a gap at a join and at closure, a proper crossing, an overlap and
-    a non-neighbour touch, preserving the supplied profile field in each rejection.
+  Goal: field-linked continuity and offset intersection diagnostics. D423 in PLANNING-evidence.md.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn new(curves' -e 'fn crossings_of' 43e1fb31 -- crates/sc-geometry`
+    found the owned constructor and private intersection check, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 25 passed, rc=0. Joins, closure, crossings, overlaps and
+    non-neighbour touches retain the supplied profile field.
   - [x] NO REGRESSION: `cargo test --offline -p sc-geometry --test offset a_curve_tighter_than_its_allowance_folds_and_the_loop_is_removed`
-    reports the targeted loop-recovery case passed, rc=0. Book and vocabulary checks return rc=0.
+    passed, rc=0. Clippy and book rc=0.
   Commit: STITCHCAD-G1-1046.
 
 - ID: `G4-PROFILES.5.radius`
+  Status: `done`
+  Goal: apply a selected minimum knife radius to the represented bends measured by grading.
+  Acceptance: a sampled curved cut below the recorded limit rejects with the radius field;
+  equality, sharp corners and an unconfigured limit have explicit tested handling.
+  Paths: crates/sc-profiles,crates/sc-artifacts/src/pattern.rs,crates/sc-cli/src/draft/extremes.rs,
+    docs/book/src/spec/{factory-profiles,grading}.md.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'fn tightest_bend' -e 'const CURVE_TURN' -e 'pub const PARAMETERS' 1082368c -- crates/sc-cli/src/draft/extremes.rs crates/sc-profiles/src/registry.rs`
+    finds the grade-local estimate and the ten-field registry at lines 76, 77 and 61, rc=0.
+    Profile candidates had no declared limit to compare with the grade measurement.
+  - [x] ADDRESSED: `cargo test --offline -p sc-profiles --test schema` reports 26 passed, rc=0.
+    A 5 mm sampled bend rejects a 6 mm limit and accepts a 5 mm limit. A right-angle
+    boundary and an undeclared limit stay admissible to this measurement. The schema round trips.
+  - [x] NO REGRESSION: `cargo test --offline -p sc-cli --test extremes` reports 7 passed, rc=0.
+    The roadmap-example digest, book build and vocabulary check pass, rc=0.
+  Commit: STITCHCAD-G1-1047.
+
+- ID: `G4-PROFILES.5.radius.provenance`
   Status: `pending`
-  Goal: enforce the selected minimum knife curvature radius and distinguish bends from corners.
-  Acceptance: a curved cut below the recorded limit rejects with the radius field; a corner and an
-  unconfigured limit have explicit tested handling.
+  Goal: preserve curve provenance after offsetting (D424 in PLANNING-evidence.md).
+  Acceptance: an undersampled tight curve and a matching line-only outline get distinct verdicts.
+  Priority: P1, prerequisite to overall topology acceptance.
 
 - ID: `G4-PROFILES.5.pipeline`
   Status: `pending`
@@ -379,7 +373,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.5.radius` | `pending` | selected knife radius on curved cuts |
+| 1 | `G4-PROFILES.5.radius.provenance` | `pending` | distinguish coarse curve samples from corners |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

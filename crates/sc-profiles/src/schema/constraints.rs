@@ -444,7 +444,7 @@ impl<'p> RuleReader<'_, 'p> {
             self.reader.refuse(
                 "profile_constraint_units",
                 &unit_at,
-                "a nonzero constant added to cutting width must be in mm".to_owned(),
+                "a nonzero constant added to a profile length must be in mm".to_owned(),
             );
         }
         Some(Linear {

@@ -241,7 +241,13 @@ A one-micrometre gap reports the two endpoints and the position of the curve tha
 `check_cut_intersections` checks the final offset boundary. A bow-tie cut reports the positions of
 the intersecting segments. A visit to the same point by non-neighbours and an overlap also reject.
 Pass the profile fields used to produce each geometry input. The rejection retains those fields.
-The knife-radius check and release integration are tracked in `G4-PROFILES.5`.
+
+`check_knife_radius` compares the smallest sampled bend of each finished cut to the selected
+`min_knife_radius_mm`. A sampled radius of 5 mm passes a 5 mm minimum and rejects a 6 mm minimum
+with `parameters[min_knife_radius_mm]`. The estimate uses three consecutive vertices and
+treats turns of at least half a radian as corners. A coarse polyline can lose evidence of a tight
+curve, so the sampled check alone provides limited coverage. A profile that omits the radius
+supplies no limit. Cut-curve provenance and release integration remain tracked in `G4-PROFILES.5`.
 
 ## A parameter
 
@@ -273,8 +279,10 @@ The knife-radius check and release integration are tracked in `G4-PROFILES.5`.
 | `piece_block_required` | `bool` | Yes or no |
 | `cut_sew_swap` | `bool` | Yes or no |
 | `hpgl_pens` | `pen_map` | A pen number from 1 for each of `cut`, `draw`, `notch`, `drill`, and not all four are needed |
+| `min_knife_radius_mm` | `f32` | An optional positive length for bends a knife has to follow |
 
-These are the ten in the roadmap's example. **Nothing on this list is read by an export yet,** so `r2000`, which no writer here produces, is accepted as a token and promises nothing. `sample_mm` is in the roadmap's example with no definition: it is kept exactly and nothing uses it.
+The first ten fields come from the roadmap's example. `r2000` is a profile token for a DXF version
+the current writers cannot produce. The profile preserves `sample_mm` for later interpretation.
 
 ### The types say no floating point
 
@@ -443,7 +451,9 @@ $ cargo test -p sc-profiles --test schema
 | `check_curve_continuity` | Validates the joins of a candidate's source curve chain |
 | `check_cut_intersections` | Checks a candidate's final cut boundary for intersecting segments |
 | `check_cutting_width` | Checks each drawn cut boundary against the selected cutting width |
+| `check_knife_radius` | Compares the sampled cut bend against the selected minimum knife radius |
 | `parameters[max_cutting_width_mm]` | Field implicated when a piece exceeds the selected width |
+| `parameters[min_knife_radius_mm]` | Field implicated when a piece has a bend tighter than the selected radius |
 | `GeometryRejection` | The geometry check's reason and the profile fields it implicates |
 | `unresolved_unbounded_fields` | Unknown scalar facts that have no finite domain and are unused by the active conditions |
 | `MissingFiniteDomain` | The active conditions require a numeric fact with no observed value or finite domain |

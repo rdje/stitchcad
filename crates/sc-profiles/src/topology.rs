@@ -5,6 +5,7 @@ use sc_geometry::{first_polyline_crossing, Curve, Outline, Point};
 use std::cmp::Ordering;
 
 const CUTTING_WIDTH: &str = "max_cutting_width_mm";
+const KNIFE_RADIUS: &str = "min_knife_radius_mm";
 
 /// Checks the source curve chain of a candidate piece.
 ///
@@ -59,45 +60,115 @@ pub fn check_cutting_width(
     solution: &Solution,
     pattern: &Pattern,
 ) -> Result<(), GeometryRejection> {
-    let Some(selection) = solution
-        .selections
-        .iter()
-        .find(|selection| selection.name == CUTTING_WIDTH)
-    else {
+    let Some((limit, field)) = selected_length(solution, CUTTING_WIDTH)? else {
         return Ok(());
     };
-    let reject = |message| GeometryRejection {
-        fields: vec![selection.field.clone()],
-        message,
-    };
-    let Value::Number(limit) = selection.value else {
-        return Err(reject(
-            "The maximum cutting width must be a length.".to_owned(),
-        ));
-    };
+
     for piece in &pattern.pieces {
         let width_um = piece.across_grain_width().ok_or_else(|| {
-            reject(format!(
-                "{} needs both a cut boundary and a directed grainline to check its cutting width.",
-                piece.name
-            ))
+            field_rejection(
+                field,
+                format!(
+                    "{} needs both a cut boundary and a directed grainline to check its cutting width.",
+                    piece.name
+                ),
+            )
         })?;
-        let comparison_error = || {
-            reject(format!(
-                "The cutting width of {} could not be compared exactly.",
-                piece.name
-            ))
-        };
-        let width_mm = Rational::new(width_um, 1_000).ok_or_else(comparison_error)?;
-        let ordering = width_mm.checked_cmp(limit).ok_or_else(comparison_error)?;
+        let (width_mm, ordering) = compare_length(width_um, limit, field, &piece.name)?;
         if ordering == Ordering::Greater {
-            let width = decimal_text(width_mm).unwrap_or_else(|| width_mm.to_string());
-            let limit = decimal_text(limit).unwrap_or_else(|| limit.to_string());
-            return Err(reject(format!(
-                "{} spans {width} mm across its grain. The maximum cutting width is {limit} mm.",
-                piece.name
-            )));
+            return Err(field_rejection(
+                field,
+                format!(
+                    "{} spans {} across its grain. The maximum cutting width is {}.",
+                    piece.name,
+                    length_label(width_mm),
+                    length_label(limit)
+                ),
+            ));
         }
     }
     Ok(())
+}
+
+/// Checks measured bends in the drawn cut boundary against the selected minimum knife radius.
+///
+/// The measurement uses the same polyline estimate as the grading check, rounded to a
+/// micrometre. A profile with no selected limit supplies no radius check.
+///
+/// # Errors
+/// Rejects the first piece whose sampled bend is tighter than the selected radius.
+#[allow(clippy::cast_possible_truncation)]
+pub fn check_knife_radius(solution: &Solution, pattern: &Pattern) -> Result<(), GeometryRejection> {
+    let Some((limit, field)) = selected_length(solution, KNIFE_RADIUS)? else {
+        return Ok(());
+    };
+
+    for piece in &pattern.pieces {
+        let Some(radius_um) = piece.sampled_cut_radius() else {
+            continue;
+        };
+        let (radius_mm, ordering) =
+            compare_length(radius_um.round() as i64, limit, field, &piece.name)?;
+        if ordering == Ordering::Less {
+            return Err(field_rejection(
+                field,
+                format!(
+                    "{} has a sampled cut bend of radius {}. The minimum knife radius is {}.",
+                    piece.name,
+                    length_label(radius_mm),
+                    length_label(limit)
+                ),
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn selected_length<'a>(
+    solution: &'a Solution,
+    name: &str,
+) -> Result<Option<(Rational, &'a str)>, GeometryRejection> {
+    let Some(selection) = solution.selections.iter().find(|value| value.name == name) else {
+        return Ok(None);
+    };
+    match selection.value {
+        Value::Number(value) if value.sign() == Ordering::Greater => {
+            Ok(Some((value, &selection.field)))
+        }
+        _ => Err(field_rejection(
+            &selection.field,
+            "The selected limit must be a positive length.".to_owned(),
+        )),
+    }
+}
+
+fn compare_length(
+    measured_um: i64,
+    limit_mm: Rational,
+    field: &str,
+    piece: &str,
+) -> Result<(Rational, Ordering), GeometryRejection> {
+    let comparison_error = || {
+        field_rejection(
+            field,
+            format!("The measured length of {piece} could not be compared exactly."),
+        )
+    };
+    let measured_mm = Rational::new(measured_um, 1_000).ok_or_else(comparison_error)?;
+    let ordering = measured_mm
+        .checked_cmp(limit_mm)
+        .ok_or_else(comparison_error)?;
+    Ok((measured_mm, ordering))
+}
+
+fn length_label(value: Rational) -> String {
+    let number = decimal_text(value).unwrap_or_else(|| value.to_string());
+    format!("{number} mm")
+}
+
+fn field_rejection(field: &str, message: String) -> GeometryRejection {
+    GeometryRejection {
+        fields: vec![field.to_owned()],
+        message,
+    }
 }

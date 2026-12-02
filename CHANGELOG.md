@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1047 — check the sampled knife radius of profile candidates
+
+Profiles can declare an exact minimum knife radius. Candidate and grading checks share the
+sampled bend measurement, and a narrow radius rejection names the piece and profile field.
+
 ## STITCHCAD-G1-1046 — check candidate curve joins and cut intersections
 
 Factory Profile candidates can report a disconnected source curve or an intersecting cut

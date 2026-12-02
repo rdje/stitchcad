@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Sampled knife radius
+
+The Factory Profile registry accepts a positive minimum knife radius in millimetres. Grading and
+profile candidates share a three-point bend estimate. The profile compares the measured whole
+micrometres to the exact declared limit. D424 owns the loss of curve provenance at coarse samples.
+
 ## Candidate boundary diagnostics
 
 The curve-chain constructor shares its endpoint validation with a borrowed checker. Final cut

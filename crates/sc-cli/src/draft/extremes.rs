@@ -72,37 +72,6 @@ fn crosses(line: &[Point]) -> bool {
     false
 }
 
-// The tightest bend on a line, leaving out what is a corner rather than a curve: three points turning by less than a third of a right angle are on a curve, and a circle through them has a radius.
-fn tightest_bend(line: &[Point]) -> Option<f64> {
-    const CURVE_TURN: f64 = 0.5;
-    let mut least: Option<f64> = None;
-    let count = line.len();
-    for index in 0..count {
-        let (Some(a), Some(b), Some(c)) = (
-            line.get(index),
-            line.get((index + 1) % count),
-            line.get((index + 2) % count),
-        ) else {
-            continue;
-        };
-        let (ux, uy) = (ratio(b.x() - a.x()), ratio(b.y() - a.y()));
-        let (vx, vy) = (ratio(c.x() - b.x()), ratio(c.y() - b.y()));
-        let (lu, lv) = (pure::hypot(ux, uy), pure::hypot(vx, vy));
-        if lu == 0.0 || lv == 0.0 {
-            continue;
-        }
-        let (cross, dot) = (ux * vy - uy * vx, ux * vx + uy * vy);
-        let turn = pure::atan2(cross.abs(), dot);
-        if turn <= 1e-6 || turn >= CURVE_TURN {
-            continue;
-        }
-        let (wx, wy) = (ratio(c.x() - a.x()), ratio(c.y() - a.y()));
-        let radius = lu * lv * pure::hypot(wx, wy) / (2.0 * cross.abs());
-        least = Some(least.map_or(radius, |was: f64| was.min(radius)));
-    }
-    least
-}
-
 fn verdict_against(found: i64, most: Option<i64>) -> (&'static str, String) {
     match most {
         None => (
@@ -246,11 +215,12 @@ pub fn checks_on(
     let tightest = pattern
         .pieces
         .iter()
-        .filter_map(|piece| tightest_bend(&piece.cut).map(|radius| (radius, piece.name.as_str())))
-        .fold(None, |best: Option<(f64, &str)>, here| match best {
-            Some(best) if best.0 <= here.0 => Some(best),
-            _ => Some(here),
-        });
+        .filter_map(|piece| {
+            piece
+                .sampled_cut_radius()
+                .map(|radius| (radius, piece.name.as_str()))
+        })
+        .min_by(|(left, _), (right, _)| left.total_cmp(right));
     let least = limit(at_size, description, "min_radius")?;
     let (verdict, detail) = match (tightest, least) {
         (None, _) => ("holds", "no piece has a curve".to_owned()),

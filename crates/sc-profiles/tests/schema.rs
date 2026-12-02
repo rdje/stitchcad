@@ -6,8 +6,8 @@ use sc_constraints::{
 };
 use sc_geometry::{Allowance, Corner, Curve, Outline, Point};
 use sc_profiles::{
-    check_curve_continuity, check_cut_intersections, check_cutting_width, check_succession,
-    decimal_text, parse_decimal, CandidateOutcome, CandidateStop, ContentVersion,
+    check_curve_continuity, check_cut_intersections, check_cutting_width, check_knife_radius,
+    check_succession, decimal_text, parse_decimal, CandidateOutcome, CandidateStop, ContentVersion,
     GeometryRejection, ParamValue, Profile, ProfileSolveError, Refusal, State,
 };
 use sc_store::{parse, Value};
@@ -807,6 +807,33 @@ fn geometry_can_reject_one_assignment_and_accept_the_next() {
     assert_eq!(rejected, [width_rejection()]);
 }
 
+fn drawn_pattern(name: &str, cut: Vec<Point>, sew: Vec<Point>, grain: Line) -> Pattern {
+    let piece = DrawnPiece {
+        name: name.to_owned(),
+        size: "M".to_owned(),
+        quantity: 1,
+        cut,
+        sew,
+        grain,
+        internal: vec![],
+        marks: vec![],
+        labels: vec![],
+        closures: vec![],
+        grade_points: vec![],
+    };
+    Pattern {
+        style: "Example".to_owned(),
+        design: "Panel".to_owned(),
+        revision: "1".to_owned(),
+        pieces: vec![piece],
+        seams: vec![],
+        repairs: vec![],
+        fits: vec![],
+        pockets: vec![],
+        buttons: vec![],
+    }
+}
+
 #[test]
 fn factory_width_checks_the_offset_boundary_across_the_grain() {
     let point = |x, y| Point::new(x, y).expect("fixture point");
@@ -834,34 +861,16 @@ fn factory_width_checks_the_offset_boundary_across_the_grain() {
             1,
         )
         .expect("cut boundary");
-    let piece = DrawnPiece {
-        name: "Rotated panel".to_owned(),
-        size: "M".to_owned(),
-        quantity: 1,
-        cut: cut.points().to_vec(),
-        sew: net.polyline(1),
-        grain: Line {
+    let mut pattern = drawn_pattern(
+        "Rotated panel",
+        cut.points().to_vec(),
+        net.polyline(1),
+        Line {
             from: corners[0],
             to: corners[1],
         },
-        internal: vec![],
-        marks: vec![],
-        labels: vec![],
-        closures: vec![],
-        grade_points: vec![],
-    };
-    assert_eq!(piece.across_grain_width(), Some(1_520_000));
-    let mut pattern = Pattern {
-        style: "Example".to_owned(),
-        design: "Panel".to_owned(),
-        revision: "1".to_owned(),
-        pieces: vec![piece],
-        seams: vec![],
-        repairs: vec![],
-        fits: vec![],
-        pockets: vec![],
-        buttons: vec![],
-    };
+    );
+    assert_eq!(pattern.pieces[0].across_grain_width(), Some(1_520_000));
     let profile = profile_with_width_choice();
     let result = profile
         .check_candidates(None, Limits::default(), 2, |solution| {
@@ -898,6 +907,72 @@ fn factory_width_checks_the_offset_boundary_across_the_grain() {
     let unmeasurable = check_cutting_width(&solution, &pattern).expect_err("no grain direction");
     assert_eq!(unmeasurable.fields, ["parameters[max_cutting_width_mm]"]);
     assert!(unmeasurable.message.contains("directed grainline"));
+}
+
+#[test]
+fn factory_knife_radius_checks_sampled_bends_and_keeps_corners() {
+    let point = |x, y| Point::new(x, y).expect("fixture point");
+    // Three exact points on a 5 mm circle. The turn at the middle point is under half a radian.
+    let round = vec![point(5_000, 0), point(4_800, 1_400), point(4_000, 3_000)];
+    let grain = Line {
+        from: point(0, 0),
+        to: point(0, 1_000),
+    };
+    let mut pattern = drawn_pattern("Curved panel", round.clone(), round, grain);
+    let file = parse(
+        r#"{
+          "profile_id":"knife-example","schema_version":"2.0","content_version":"1.0.0",
+          "system":{"vendor":"example","product":"cutter","version_range":["1.x"]},
+          "accepts":["dxf-aama-named"],
+          "parameters":[{"name":"min_knife_radius_mm","type":"f32","domain":[6,5],"state":"choice"}],
+          "constraints_ast":[],
+          "composition":{"precedence":["hard_restriction","factory_override","preference","default"]}
+        }"#,
+    )
+    .expect("profile input");
+    let profile = Profile::from_value(&file).expect("profile with knife radius choices");
+    assert_eq!(
+        Profile::from_value(&profile.to_value()),
+        Ok(profile.clone())
+    );
+    let result = profile
+        .check_candidates(None, Limits::default(), 2, |solution| {
+            check_knife_radius(solution, &pattern)
+        })
+        .expect("candidate search");
+    let CandidateOutcome::Accepted { rejected, .. } = result else {
+        panic!("{result:?}");
+    };
+    assert_eq!(
+        rejected,
+        [GeometryRejection {
+            fields: vec!["parameters[min_knife_radius_mm]".to_owned()],
+            message: "Curved panel has a sampled cut bend of radius 5 mm. The minimum knife radius is 6 mm."
+                .to_owned(),
+        }]
+    );
+
+    let without_limit = profile_with_width_choice()
+        .check_candidates(None, Limits::default(), 1, |solution| {
+            check_knife_radius(solution, &pattern)
+        })
+        .expect("no limit");
+    assert!(matches!(without_limit, CandidateOutcome::Accepted { .. }));
+    pattern.pieces[0].cut = vec![
+        point(0, 0),
+        point(5_000, 0),
+        point(5_000, 5_000),
+        point(0, 5_000),
+    ];
+    let square = profile
+        .check_candidates(None, Limits::default(), 1, |solution| {
+            check_knife_radius(solution, &pattern)
+        })
+        .expect("square");
+    assert!(matches!(
+        square,
+        CandidateOutcome::Accepted { rejected, .. } if rejected.is_empty()
+    ));
 }
 
 #[test]
