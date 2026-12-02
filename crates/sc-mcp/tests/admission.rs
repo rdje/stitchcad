@@ -740,6 +740,96 @@ fn profile_hpgl_export_compensates_before_cutting_checks_and_qualifies_open_mate
 }
 
 #[test]
+fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
+    let directory = project("profile-plotter-open-cut");
+    let mut server = Server::start(&directory, &[]);
+    server.call("start_design", &opening()).expect("opens");
+    let Value::Object(mut draft) = parse(&drawing()).expect("skirt draft") else {
+        unreachable!("draft fields");
+    };
+    let Some(Value::List(pieces)) = draft.get_mut("pieces") else {
+        unreachable!("draft pieces");
+    };
+    let Some(Value::Object(front)) = pieces.first_mut() else {
+        unreachable!("skirt front");
+    };
+    let Some(Value::List(notches)) = front.get_mut("notches") else {
+        unreachable!("front marks");
+    };
+    notches.push(parse(r#"{"name":"drill","type":"drill","edge":"side_lower","at":"1/2","inset":"notch_depth"}"#)
+        .expect("an independent drill"));
+    server
+        .call("draft_pattern", &compact(&Value::Object(draft)))
+        .expect("drafts the skirt and its drill");
+    for (edition, effect) in [("1.0.0", "blocks_release"), ("1.0.1", "blocks_all")] {
+        let fields = format!(
+            r#"{{"name":"hpgl_pens","type":"pen_map","state":"known","value":{{"draw":9,"drill":4}}}},
+               {{"name":"seam_allowance_policy","type":"enum","state":"unknown","domain":["included","excluded"],
+                 "default":"included","resolve":"ask_human","artifact_effect":"{effect}"}},
+               {{"name":"max_cutting_width_mm","type":"f32","state":"known","value":1}},
+               {{"name":"notch_geometry","type":"notch_spec","state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all"}}"#,
+        );
+        server
+            .call("stage_profile", &plotter_profile(edition, &fields))
+            .expect("stages open allowance");
+    }
+    let path = "exports/review.plt";
+    server
+        .call("export_pattern", &plotter_request(path, "1.0.0", false))
+        .expect("plots the open-allowance review");
+    let (code, message) = server
+        .call(
+            "export_pattern",
+            &plotter_request("exports/blocked.plt", "1.0.1", false),
+        )
+        .expect_err("blocks_all refuses the review");
+    assert_eq!(code, "release_unknown_blocking");
+    assert!(message.contains("parameters[seam_allowance_policy].value"));
+    server.call("save_project", "{}").expect("saves the plot");
+    server.close();
+    assert!(!directory.join("exports/blocked.plt").exists());
+    assert!(!directory.join("exports/blocked.plt.record.json").exists());
+    let text = std::fs::read_to_string(directory.join(path)).expect("review plot");
+    assert!(text.contains("SP9;"));
+    assert!(text.contains("SP4;"));
+    assert!(text.contains("LBCUT CONTOUR OPEN\u{3};"));
+    let record = parse(
+        &std::fs::read_to_string(directory.join(format!("{path}.record.json"))).expect("record"),
+    )
+    .expect("canonical record");
+    let record = record.as_object().expect("record object");
+    let pens = record["pens"].as_object().expect("written pens");
+    assert_eq!(
+        pens.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["draw", "drill"]
+    );
+    assert!(record["factory_candidate_fields"]
+        .as_object()
+        .expect("scalar scope")
+        .is_empty());
+    let fields = record["factory_unresolved_fields"]
+        .as_list()
+        .expect("unresolved");
+    assert_eq!(fields.len(), 1);
+    let allowance = fields[0].as_object().expect("allowance field");
+    assert_eq!(
+        allowance["field"].as_text(),
+        Some("parameters[seam_allowance_policy]")
+    );
+    assert_eq!(allowance["resolve"].as_text(), Some("ask_human"));
+    assert!(!allowance.contains_key("value"));
+    assert!(allowance["affected_pieces"]
+        .as_list()
+        .expect("pieces")
+        .iter()
+        .any(|piece| {
+            piece.as_object().expect("piece")["marks_omitted"]
+                .as_int()
+                .is_some_and(|count| count > 0)
+        }));
+}
+
+#[test]
 fn a_scoped_caller_cannot_exceed_its_authority() {
     let directory = project("scoped");
     // First a design to act on, made by a caller who may.

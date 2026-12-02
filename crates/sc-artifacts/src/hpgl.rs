@@ -11,7 +11,8 @@ mod labels;
 
 pub use drawing::{
     write_hpgl_boundaries, write_hpgl_draft, write_hpgl_draft_with_notices, write_hpgl_paths,
-    HpglBoundarySettings, HpglDraftSettings, HpglPathSettings,
+    write_hpgl_review, HpglBoundarySettings, HpglDraftSettings, HpglPathSettings,
+    HpglReviewSettings,
 };
 
 /// The registered HPGL/PLT target.
@@ -34,6 +35,8 @@ pub struct HpglArtifact {
 /// A qualification to plot beside each piece and retain in the companion.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HpglDraftNotice {
+    /// The cut contours and their notches are open and omitted.
+    OpenCutContours,
     /// The profile still needs a material observation. The plot is uncompensated.
     UncompensatedShrinkage,
     /// The applied material compensation rests on an assumption.
@@ -45,6 +48,7 @@ pub enum HpglDraftNotice {
 impl HpglDraftNotice {
     fn label(self) -> &'static str {
         match self {
+            Self::OpenCutContours => "CUT CONTOUR OPEN",
             Self::UncompensatedShrinkage => "UNCOMPENSATED MATERIAL",
             Self::AssumedShrinkage => "ASSUMED SHRINKAGE",
             Self::PreferredShrinkage => "PREFERRED SHRINKAGE",

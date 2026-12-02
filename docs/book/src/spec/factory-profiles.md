@@ -379,6 +379,10 @@ A recorded pair such as `[2, -1]` compensates for two percent X shrinkage and on
 expansion at that stage. The canonical profile retains the original pair and the draft
 record shows the applied field. [DXF output](dxf-output.md) · [HPGL output](interchange-dialects.md)
 
+An open `seam_allowance_policy` that permits drafting leaves the cut contour and
+its notches out of an HPGL review. The plot shows that the cut contour is open,
+and the record retains the resolution request. [HPGL output](interchange-dialects.md)
+
 ### The types say no floating point
 
 The roadmap calls two types `f32` and `vec2f`, and those names are kept so that a file matches it. What is behind them is exact. A whole number is written as a number, anything else as decimal text such as `"1520.5"`, up to 18 digits, because this project's text files have [no floating point](project-store.md). `1520`, `"1520"` and `"1520.0"` are one value with one spelling, so they cannot look like a change in content.

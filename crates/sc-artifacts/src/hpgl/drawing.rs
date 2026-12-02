@@ -47,6 +47,33 @@ pub struct HpglDraftSettings {
     pub assumed_pens: bool,
 }
 
+/// Settings for a plotted review of the sew lines without cut contours or notches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HpglReviewSettings {
+    /// Available roll width, in whole micrometres.
+    pub roll_width_um: i64,
+    /// The pen carrying the sew lines, grain, internal lines and labels.
+    pub draw: NonZeroU8,
+    /// Pen needed only when there are drill symbols.
+    pub drill: Option<NonZeroU8>,
+    /// Whether the pen assignments rest on an assumption.
+    pub assumed_pens: bool,
+}
+
+struct MarkPens {
+    notch: Option<NonZeroU8>,
+    drill: Option<NonZeroU8>,
+}
+
+impl From<HpglPathSettings> for MarkPens {
+    fn from(paths: HpglPathSettings) -> Self {
+        Self {
+            notch: paths.notch,
+            drill: paths.drill,
+        }
+    }
+}
+
 type PlotLine = [[i64; 2]; 2];
 
 struct AnnotationPaths<T> {
@@ -56,7 +83,7 @@ struct AnnotationPaths<T> {
 }
 
 impl AnnotationPaths<Line> {
-    fn for_piece(piece: &DrawnPiece) -> Result<Self, HpglError> {
+    fn for_piece(piece: &DrawnPiece, plot_notches: bool) -> Result<Self, HpglError> {
         let mut paths = Self {
             draw: piece.internal.clone(),
             notch: Vec::new(),
@@ -68,12 +95,11 @@ impl AnnotationPaths<Line> {
         marks.sort_unstable();
         for mark in marks {
             match mark.kind {
-                MarkKind::SlitNotch | MarkKind::VNotch => {
-                    paths.notch.push(Line {
-                        from: mark.at,
-                        to: mark.toward,
-                    });
-                }
+                MarkKind::SlitNotch | MarkKind::VNotch if plot_notches => paths.notch.push(Line {
+                    from: mark.at,
+                    to: mark.toward,
+                }),
+                MarkKind::SlitNotch | MarkKind::VNotch => {}
                 MarkKind::Drill => {
                     let [x, y] = [mark.at.x(), mark.at.y()];
                     let point =
@@ -186,7 +212,15 @@ pub fn write_hpgl_boundaries(
     flattening: Flattening,
     settings: HpglBoundarySettings,
 ) -> Result<HpglArtifact, HpglError> {
-    write_pattern_paths(pattern, flattening, settings, None, LabelMode::Omit)
+    write_pattern_paths(
+        pattern,
+        flattening,
+        settings.roll_width_um,
+        settings.draw,
+        Some(settings.cut),
+        None,
+        LabelMode::Omit,
+    )
 }
 
 /// Lay out the boundaries and the drawing's grain, internal lines, notches and drill marks.
@@ -205,8 +239,10 @@ pub fn write_hpgl_paths(
     write_pattern_paths(
         pattern,
         flattening,
-        settings.boundaries,
-        Some(settings),
+        settings.boundaries.roll_width_um,
+        settings.boundaries.draw,
+        Some(settings.boundaries.cut),
+        Some(settings.into()),
         LabelMode::Omit,
     )
 }
@@ -241,8 +277,37 @@ pub fn write_hpgl_draft_with_notices(
     write_pattern_paths(
         pattern,
         flattening,
-        settings.paths.boundaries,
-        Some(settings.paths),
+        settings.paths.boundaries.roll_width_um,
+        settings.paths.boundaries.draw,
+        Some(settings.paths.boundaries.cut),
+        Some(settings.paths.into()),
+        LabelMode::Draft {
+            assumed_pens: settings.assumed_pens,
+            notices,
+        },
+    )
+}
+
+/// Plots sew lines, independent marks and labels without cut contours or cut-anchored notches.
+///
+/// # Errors
+/// Refuses invalid plotted paths, missing used pens, invalid labels or overwide placement.
+pub fn write_hpgl_review(
+    pattern: &Pattern,
+    flattening: Flattening,
+    settings: HpglReviewSettings,
+    notices: &[HpglDraftNotice],
+) -> Result<HpglArtifact, HpglError> {
+    write_pattern_paths(
+        pattern,
+        flattening,
+        settings.roll_width_um,
+        settings.draw,
+        None,
+        Some(MarkPens {
+            notch: None,
+            drill: settings.drill,
+        }),
         LabelMode::Draft {
             assumed_pens: settings.assumed_pens,
             notices,
@@ -262,14 +327,16 @@ enum LabelMode<'a> {
 fn write_pattern_paths(
     pattern: &Pattern,
     flattening: Flattening,
-    settings: HpglBoundarySettings,
-    annotations: Option<HpglPathSettings>,
+    roll_width_um: i64,
+    draw_pen: NonZeroU8,
+    cut_pen: Option<NonZeroU8>,
+    annotations: Option<MarkPens>,
     label_mode: LabelMode<'_>,
 ) -> Result<HpglArtifact, HpglError> {
     if flattening.achieved < 0 || flattening.achieved > flattening.bound {
         return Err(HpglError::TessellationBound);
     }
-    let roll_width = settings.roll_width_um / PLOTTER_UNIT_UM;
+    let roll_width = roll_width_um / PLOTTER_UNIT_UM;
     if !(1..=MAX_PLOTTER_COORDINATE).contains(&roll_width) {
         return Err(HpglError::InvalidRollWidth);
     }
@@ -301,7 +368,7 @@ fn write_pattern_paths(
     let (mut frame_width, mut frame_height, mut achieved) = (0, 0, 0);
     for piece in pieces {
         let paths = if annotations.is_some() {
-            AnnotationPaths::for_piece(piece)?
+            AnnotationPaths::for_piece(piece, cut_pen.is_some())?
         } else {
             AnnotationPaths {
                 draw: Vec::new(),
@@ -309,8 +376,9 @@ fn write_pattern_paths(
                 drill: Vec::new(),
             }
         };
+        let cut_points = cut_pen.map_or(&[][..], |_| piece.cut.as_slice());
         let (mut origin, mut high) =
-            bounds(piece.cut.iter().chain(&piece.sew).chain(paths.vertices()))?;
+            bounds(cut_points.iter().chain(&piece.sew).chain(paths.vertices()))?;
         let labels = if let LabelMode::Draft {
             assumed_pens,
             notices,
@@ -327,7 +395,7 @@ fn write_pattern_paths(
         let [high_x, high_y] = high;
         let [low_x, low_y] = origin;
         let width_um = high_x - low_x;
-        if width_um > settings.roll_width_um {
+        if width_um > roll_width_um {
             return Err(HpglError::PieceTooWide(piece.name.clone()));
         }
         let width = quantize(width_um)?;
@@ -341,9 +409,15 @@ fn write_pattern_paths(
             row_height = 0;
         }
         let placement = [x, y];
-        let (cut, cut_error) = project_boundary(piece, "cut", &piece.cut, origin, placement)?;
+        let cut = if cut_pen.is_some() {
+            let (cut, error) = project_boundary(piece, "cut", cut_points, origin, placement)?;
+            achieved = achieved.max(error);
+            cut
+        } else {
+            Vec::new()
+        };
         let (sew, sew_error) = project_boundary(piece, "sew", &piece.sew, origin, placement)?;
-        achieved = achieved.max(cut_error).max(sew_error);
+        achieved = achieved.max(sew_error);
         let annotations = paths.project(piece, origin, placement, &mut achieved)?;
         let labels = labels
             .map(|labels| labels.project(origin, placement, &mut achieved))
@@ -367,7 +441,7 @@ fn write_pattern_paths(
     }
 
     let frame = [frame_width, frame_height];
-    let mut text = start_plot(frame, settings.draw);
+    let mut text = start_plot(frame, draw_pen);
     if matches!(label_mode, LabelMode::Draft { .. }) {
         text.push_str(LABEL_SETUP);
     }
@@ -378,16 +452,10 @@ fn write_pattern_paths(
             label.append_to(&mut text);
         }
     }
-    let mut current = settings.draw;
-    let mut pens = BTreeMap::from([
-        ("cut".to_owned(), Value::Int(i64::from(settings.cut.get()))),
-        (
-            "draw".to_owned(),
-            Value::Int(i64::from(settings.draw.get())),
-        ),
-    ]);
+    let mut current = draw_pen;
+    let mut pens = BTreeMap::from([("draw".to_owned(), Value::Int(i64::from(draw_pen.get())))]);
     let mut mark_encodings = BTreeMap::new();
-    if let Some(annotations) = annotations {
+    if let Some(annotations) = &annotations {
         for (role, pen, encoding) in [
             ("notch", annotations.notch, "authored_strokes"),
             ("drill", annotations.drill, "crosses"),
@@ -408,9 +476,12 @@ fn write_pattern_paths(
             }
         }
     }
-    select_pen(&mut text, &mut current, settings.cut);
-    for piece in &plots {
-        append_closed_path(&mut text, &piece.cut)?;
+    if let Some(cut_pen) = cut_pen {
+        select_pen(&mut text, &mut current, cut_pen);
+        for piece in &plots {
+            append_closed_path(&mut text, &piece.cut)?;
+        }
+        pens.insert("cut".to_owned(), Value::Int(i64::from(cut_pen.get())));
     }
     text.push_str("SP0;\n");
 
@@ -422,10 +493,7 @@ fn write_pattern_paths(
             Value::Text(pattern.revision.clone()),
         ),
         ("size".to_owned(), Value::Text(size.clone())),
-        (
-            "roll_width_um".to_owned(),
-            Value::Int(settings.roll_width_um),
-        ),
+        ("roll_width_um".to_owned(), Value::Int(roll_width_um)),
         (
             "piece_gap_um".to_owned(),
             Value::Int(PIECE_GAP * PLOTTER_UNIT_UM),
@@ -441,7 +509,7 @@ fn write_pattern_paths(
         ),
         ("pens".to_owned(), Value::Object(pens)),
     ]);
-    let losses = match label_mode {
+    let mut losses = match label_mode {
         LabelMode::Draft {
             assumed_pens,
             notices,
@@ -467,6 +535,9 @@ fn write_pattern_paths(
         LabelMode::Omit if annotations.is_some() => vec![Value::Text("labels_omitted".to_owned())],
         LabelMode::Omit => vec![Value::Text("boundaries_only".to_owned())],
     };
+    if cut_pen.is_none() {
+        losses.push(Value::Text("cut_boundaries_and_notches_omitted".to_owned()));
+    }
     record.insert("losses".to_owned(), Value::List(losses));
     if !mark_encodings.is_empty() {
         record.insert("mark_encodings".to_owned(), Value::Object(mark_encodings));

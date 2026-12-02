@@ -395,8 +395,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1086.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance`
-  Status: `pending`
+  Status: `in_progress`
   Goal: select the plotted contour from the seam-allowance policy and qualify any omission.
+
+- ID: `G4-PROFILES.10.profile.geometry.allowance-open`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n seam_allowance_policy d518ff2d -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0. Open allowance refused.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 5 passed, rc=0. Draw and drill preserved; cut and notches omitted; hard block still refuses.
+  - [x] NO REGRESSION: 9 HPGL writer tests, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1087.
+
+- ID: `G4-PROFILES.10.profile.geometry.allowance-downstream`
+  Status: `pending`
+  Goal: select the allowance-bearing or net contour, check the selected geometry and retain the mode.
 
 - ID: `G4-PROFILES.10.receiver`
   Status: `pending`
@@ -437,12 +448,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.13.allowance`
   Status: `done`
-  Goal: apply the selected resolved allowance policy to named draft output.
-  - [x] ROOT CAUSE (WHY + WHERE): D428, `cargo test -p sc-cli --test artifact_profile a_profile_can_leave_allowance_generation_downstream` reported `included_in_contour` for saved `excluded`, rc=101 before the fix. Reader input had no resolved writer mode.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 17 passed, rc=0. The draft uses the
-    selected mode and reports a hard mapping conflict or retried preference. Unused notches stay open.
-  - [x] NO REGRESSION: 8 named writer tests, Clippy, book and vocabularies pass, rc=0.
-  Commit: STITCHCAD-G1-1063.
+  Result: 17 named DXF tests cover selecting the downstream contour and detecting an invalid mapping (D428).
+  Evidence: `git show 90b8fbf4 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.notch`
   Status: `done`
@@ -502,7 +509,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.profile.geometry.allowance` | `pending` | apply seam-allowance policy to HPGL |
+| 1 | `G4-PROFILES.10.profile.geometry.allowance-downstream` | `pending` | apply resolved allowance to HPGL |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

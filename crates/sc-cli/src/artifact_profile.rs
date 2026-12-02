@@ -329,7 +329,7 @@ impl<'a> DxfProfileInputs<'a> {
                             message: "checking compensated bends needs the source cut curves from the session".to_owned(),
                         });
                     }
-                    Some(scale.drawing(drawing, flattening)?)
+                    Some(scale.drawing(drawing, flattening, true)?)
                 };
                 (None, DxfShrinkagePolicy::Compensated, compensated)
             }

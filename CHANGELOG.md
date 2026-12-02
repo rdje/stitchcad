@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1087 — plot review paths while seam allowance is open
+
+When drafting is permitted, HPGL keeps sew lines, labels and independent drills. The plot qualifies
+the omitted cut contours, and its record names the unresolved allowance and omitted cut notches.
+
 ## STITCHCAD-G1-1086 — apply saved material compensation to HPGL drafts
 
 Width and knife checks use compensated geometry. An open material value can plot an uncompensated

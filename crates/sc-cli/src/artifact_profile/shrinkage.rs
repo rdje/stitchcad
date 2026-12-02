@@ -1,4 +1,4 @@
-use sc_artifacts::{DrawnPiece, Flattening, Line, Pattern};
+use sc_artifacts::{DrawnPiece, Flattening, Line, MarkKind, Pattern};
 use sc_constraints::Rational;
 use sc_geometry::{first_polyline_crossing, Point};
 use sc_profiles::Refusal;
@@ -122,6 +122,7 @@ impl Shrinkage {
         self,
         drawing: &Pattern,
         mut flattening: Flattening,
+        include_cut: bool,
     ) -> Result<(Pattern, Flattening), Refusal> {
         let achieved = || {
             if !(0..=flattening.bound).contains(&flattening.achieved) {
@@ -140,12 +141,12 @@ impl Shrinkage {
             })?;
         let mut compensated = drawing.clone();
         for piece in &mut compensated.pieces {
-            self.piece(piece)?;
+            self.piece(piece, include_cut)?;
         }
         Ok((compensated, flattening))
     }
 
-    fn piece(self, piece: &mut DrawnPiece) -> Result<(), Refusal> {
+    fn piece(self, piece: &mut DrawnPiece, include_cut: bool) -> Result<(), Refusal> {
         let outside_range = || {
             refuse(&format!(
                 "{} exceeds the compensated drawing range.",
@@ -163,6 +164,9 @@ impl Shrinkage {
             Ok(())
         };
         for (boundary, role) in [(&mut piece.cut, "cut"), (&mut piece.sew, "sew")] {
+            if role == "cut" && !include_cut {
+                continue;
+            }
             for vertex in boundary.iter_mut() {
                 *vertex = point(*vertex)?;
             }
@@ -191,6 +195,9 @@ impl Shrinkage {
             line(item)?;
         }
         for mark in &mut piece.marks {
+            if !include_cut && mark.kind != MarkKind::Drill {
+                continue;
+            }
             mark.at = point(mark.at)?;
             mark.toward = point(mark.toward)?;
         }

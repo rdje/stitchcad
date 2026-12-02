@@ -271,6 +271,11 @@ and labels. A minimum knife radius checks the retained source bends before plott
 The settings apply to the exported geometry, including any material compensation. The plot marks
 assumed and preferred material values. An open value that permits drafting gets an
 **UNCOMPENSATED MATERIAL** label and a companion entry naming the unresolved field.
+
+An open seam-allowance policy can limit the output to review paths. The plot marks
+**CUT CONTOUR OPEN** and retains the sew boundary, grain, internal lines, labels and
+independent drill crosses. Cut-bound notches and their pen are omitted along with the
+cut contour. The companion lists the affected pieces and each piece's omitted notch count.
 A physical receiver comparison remains.
 
 | Name | Meaning |
@@ -280,6 +285,7 @@ A physical receiver comparison remains.
 | `write_hpgl_paths` | Plot boundaries, grain, internal lines, notches and drill crosses by pen |
 | `write_hpgl_draft` | Add labels and visible draft qualifications to those paths |
 | `write_hpgl_draft_with_notices` | Add named qualifications to both the plot and its companion |
+| `write_hpgl_review` | Plot a labelled review of sew lines and independent marks |
 | `LB` | Plot printable label text at the current position |
 
 ## 10. What every export records

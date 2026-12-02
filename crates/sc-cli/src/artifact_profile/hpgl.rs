@@ -1,21 +1,23 @@
 //! Factory Profile settings used by the HPGL draft writer.
 
 use super::{
-    field_decision, format_record, format_refusal, require_profile_pin, required_field,
-    scalar_candidate_fields, unresolved_record, DraftShrinkage,
+    field_decision, format_record, format_refusal, geometry_resolution, notch_count,
+    optional_field, require_profile_pin, required_field, scalar_candidate_fields,
+    unresolved_record, DraftShrinkage, DxfFieldDecision,
 };
 use sc_artifacts::{
-    write_hpgl_draft_with_notices, Flattening, HpglArtifact, HpglBoundarySettings, HpglDraftNotice,
-    HpglDraftSettings, HpglPathSettings, MarkKind, Pattern, HPGL_TARGET,
+    write_hpgl_draft_with_notices, write_hpgl_review, Flattening, HpglArtifact,
+    HpglBoundarySettings, HpglDraftNotice, HpglDraftSettings, HpglPathSettings, HpglReviewSettings,
+    MarkKind, Pattern, HPGL_TARGET,
 };
 use sc_constraints::{Limits, Outcome, Solution};
 use sc_core::{
-    command::{ArtifactDisposition, ArtifactStage},
+    command::{ArtifactDisposition, ArtifactImpact, ArtifactStage},
     ontology::SelectedProfilePin,
 };
 use sc_profiles::{
     check_cutting_width, CandidateOutcome, GeometryRejection, Kind, ParamValue, Profile, Refusal,
-    State, SCHEMA_VERSION,
+    Resolve, State, SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -28,7 +30,7 @@ pub(crate) fn write_profile_hpgl_draft(
     profile: &Profile,
     roll_width_um: i64,
     flattening: Flattening,
-    redraw: impl FnMut(&Solution, &DraftShrinkage<'_>) -> Result<Pattern, GeometryRejection>,
+    redraw: impl FnMut(&Solution, &DraftShrinkage<'_>, bool) -> Result<Pattern, GeometryRejection>,
 ) -> Result<HpglArtifact, Refusal> {
     require_profile_pin(pin, profile, HPGL_TARGET)?;
     let parameter = required_field(profile, PEN_FIELD, Kind::PenMap)?;
@@ -55,18 +57,28 @@ pub(crate) fn write_profile_hpgl_draft(
         ));
     };
 
+    let open_allowance = open_allowance(profile)?;
+    let plot_cut = open_allowance.is_none();
     let shrinkage = DraftShrinkage::bind(profile)?;
-    let (drawing, flattening, solution) = check_candidate(profile, flattening, &shrinkage, redraw)?;
-    let (settings, used_pens) = plot_settings(
-        profile,
-        &drawing,
-        assignments,
-        roll_width_um,
-        decision.policy.disposition() == ArtifactDisposition::Badge,
-    )?;
+    let (drawing, flattening, solution) =
+        check_candidate(profile, flattening, &shrinkage, plot_cut, redraw)?;
+    let (pens, used_pens) = plot_pens(profile, &drawing, assignments, plot_cut)?;
     let mut fields = BTreeMap::from([(PEN_FIELD.to_owned(), format_record(&decision, used_pens))]);
     let mut notices = Vec::new();
     let mut unresolved = Vec::new();
+    if let Some((field, resolve)) = open_allowance {
+        notices.push(HpglDraftNotice::OpenCutContours);
+        unresolved.push(unresolved_record(
+            &field,
+            resolve,
+            "cut_boundary_and_notch_strokes_omitted",
+            drawing
+                .pieces
+                .iter()
+                .map(|piece| (piece, Some(notch_count(piece))))
+                .collect(),
+        ));
+    }
     match shrinkage {
         DraftShrinkage::Undeclared => {}
         DraftShrinkage::Open(field, resolve) => {
@@ -96,7 +108,14 @@ pub(crate) fn write_profile_hpgl_draft(
         field: field.to_owned(),
         message,
     };
-    let mut artifact = write_hpgl_draft_with_notices(&drawing, flattening, settings, &notices)
+    let mut artifact = pens
+        .write(
+            &drawing,
+            flattening,
+            roll_width_um,
+            decision.policy.disposition() == ArtifactDisposition::Badge,
+            &notices,
+        )
         .map_err(|error| refused("drawing", error.to_string()))?;
     let Value::Object(mut record) =
         sc_store::parse(&artifact.record).map_err(|error| refused("record", error.to_string()))?
@@ -140,13 +159,78 @@ pub(crate) fn write_profile_hpgl_draft(
     Ok(artifact)
 }
 
-fn plot_settings(
+fn open_allowance(profile: &Profile) -> Result<Option<(DxfFieldDecision<'_>, Resolve)>, Refusal> {
+    let Some(parameter) = optional_field(profile, "seam_allowance_policy", Kind::Enum)? else {
+        return Ok(None);
+    };
+    if parameter.state != State::Unknown {
+        return Err(unsupported_field(&parameter.name));
+    }
+    let field = field_decision(
+        parameter,
+        ArtifactStage::Draft,
+        Some(ArtifactImpact::Allowance),
+    );
+    let resolve = geometry_resolution(&field, "seam allowance policy")?;
+    Ok(Some((field, resolve)))
+}
+
+fn unsupported_field(field: &str) -> Refusal {
+    Refusal {
+        code: "hpgl_profile_field_unsupported",
+        field: format!("parameters[{field}]"),
+        message: "the plotter draft does not yet apply this setting".to_owned(),
+    }
+}
+
+struct PlotPens {
+    draw: NonZeroU8,
+    cut: Option<NonZeroU8>,
+    notch: Option<NonZeroU8>,
+    drill: Option<NonZeroU8>,
+}
+
+impl PlotPens {
+    fn write(
+        self,
+        drawing: &Pattern,
+        flattening: Flattening,
+        roll_width_um: i64,
+        assumed_pens: bool,
+        notices: &[HpglDraftNotice],
+    ) -> Result<HpglArtifact, sc_artifacts::HpglError> {
+        if let Some(cut) = self.cut {
+            let settings = HpglDraftSettings {
+                paths: HpglPathSettings {
+                    boundaries: HpglBoundarySettings {
+                        roll_width_um,
+                        cut,
+                        draw: self.draw,
+                    },
+                    notch: self.notch,
+                    drill: self.drill,
+                },
+                assumed_pens,
+            };
+            write_hpgl_draft_with_notices(drawing, flattening, settings, notices)
+        } else {
+            let settings = HpglReviewSettings {
+                roll_width_um,
+                draw: self.draw,
+                drill: self.drill,
+                assumed_pens,
+            };
+            write_hpgl_review(drawing, flattening, settings, notices)
+        }
+    }
+}
+
+fn plot_pens(
     profile: &Profile,
     drawing: &Pattern,
     assignments: &BTreeMap<String, i64>,
-    roll_width_um: i64,
-    assumed_pens: bool,
-) -> Result<(HpglDraftSettings, Value), Refusal> {
+    plot_cut: bool,
+) -> Result<(PlotPens, Value), Refusal> {
     let mut used = BTreeMap::new();
     let mut pen = |role: &str| {
         let value = assignments
@@ -161,47 +245,38 @@ fn plot_settings(
         used.insert(role.to_owned(), Value::Int(i64::from(value.get())));
         Ok(value)
     };
-    let cut = pen("cut")?;
+    let cut = plot_cut.then(|| pen("cut")).transpose()?;
     let draw = pen("draw")?;
     let marks = || drawing.pieces.iter().flat_map(|piece| &piece.marks);
-    let has_notch = marks().any(|mark| matches!(mark.kind, MarkKind::SlitNotch | MarkKind::VNotch));
+    let has_notch = plot_cut && drawing.pieces.iter().any(|piece| notch_count(piece) > 0);
     let has_drill = marks().any(|mark| mark.kind == MarkKind::Drill);
     let notch = has_notch.then(|| pen("notch")).transpose()?;
     let drill = has_drill.then(|| pen("drill")).transpose()?;
-    for field in ["seam_allowance_policy", "notch_geometry"] {
-        if (field != "notch_geometry" || has_notch)
-            && profile
-                .parameters
-                .iter()
-                .any(|parameter| parameter.name == field)
-        {
-            return Err(Refusal {
-                code: "hpgl_profile_field_unsupported",
-                field: format!("parameters[{field}]"),
-                message: "the plotter draft does not yet apply this setting".to_owned(),
-            });
-        }
+    if has_notch
+        && profile
+            .parameters
+            .iter()
+            .any(|parameter| parameter.name == "notch_geometry")
+    {
+        return Err(unsupported_field("notch_geometry"));
     }
-    let settings = HpglDraftSettings {
-        paths: HpglPathSettings {
-            boundaries: HpglBoundarySettings {
-                roll_width_um,
-                cut,
-                draw,
-            },
+    Ok((
+        PlotPens {
+            cut,
+            draw,
             notch,
             drill,
         },
-        assumed_pens,
-    };
-    Ok((settings, Value::Object(used)))
+        Value::Object(used),
+    ))
 }
 
 fn check_candidate(
     profile: &Profile,
     flattening: Flattening,
     shrinkage: &DraftShrinkage<'_>,
-    mut redraw: impl FnMut(&Solution, &DraftShrinkage<'_>) -> Result<Pattern, GeometryRejection>,
+    plot_cut: bool,
+    mut redraw: impl FnMut(&Solution, &DraftShrinkage<'_>, bool) -> Result<Pattern, GeometryRejection>,
 ) -> Result<(Pattern, Flattening, Solution), Refusal> {
     let refuse = |code, field: String, message: String| Refusal {
         code,
@@ -218,10 +293,11 @@ fn check_candidate(
     let roots: Vec<_> = ["max_cutting_width_mm", "min_knife_radius_mm"]
         .into_iter()
         .filter(|field| {
-            profile
-                .parameters
-                .iter()
-                .any(|parameter| parameter.name == *field)
+            plot_cut
+                && profile
+                    .parameters
+                    .iter()
+                    .any(|parameter| parameter.name == *field)
         })
         .collect();
     let mut checked = None;
@@ -229,21 +305,23 @@ fn check_candidate(
     let outcome = profile
         .check_artifact_candidates(HPGL_TARGET, &roots, Limits::default(), 16, |solution| {
             transform_failure = None;
-            let drawing = redraw(solution, shrinkage)?;
+            let drawing = redraw(solution, shrinkage, plot_cut)?;
             let (drawing, flattening) = match *shrinkage {
-                DraftShrinkage::Resolved(_, _, scale) if !scale.is_identity() => {
-                    scale.drawing(&drawing, flattening).map_err(|error| {
+                DraftShrinkage::Resolved(_, _, scale) if !scale.is_identity() => scale
+                    .drawing(&drawing, flattening, plot_cut)
+                    .map_err(|error| {
                         let rejection = GeometryRejection {
                             fields: vec![error.field.clone()],
                             message: error.message.clone(),
                         };
                         transform_failure = Some(error);
                         rejection
-                    })?
-                }
+                    })?,
                 _ => (drawing, flattening),
             };
-            check_cutting_width(solution, &drawing)?;
+            if plot_cut {
+                check_cutting_width(solution, &drawing)?;
+            }
             checked = Some((drawing, flattening, solution.clone()));
             Ok(())
         })

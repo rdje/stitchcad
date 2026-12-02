@@ -17,9 +17,9 @@ uses the saved design identity, and replay checks it before reopening that proje
 
 ## Pinned HPGL export
 
-Plotter drafts use pinned pens and protect both output paths (D437, `36ddd3d3`). Scoped
-candidate checks measure across-grain width and retained source bends after material compensation.
-Open material stays uncompensated and visibly qualified when its policy permits drafting.
+Plotter drafts use pinned pens and protect both output paths (D437, `36ddd3d3`). Cutting checks
+follow material compensation (`d518ff2d`). An open allowance review keeps sew lines and drills,
+qualifies omitted cut contours and notches, and scopes its solver and pen map to the remaining paths.
 
 ## Scoped layers for named DXF
 

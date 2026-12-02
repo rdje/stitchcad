@@ -1592,12 +1592,18 @@ impl<R: Repository> Session<R> {
                     &request.profile,
                     roll_width,
                     flattening,
-                    |solution, shrinkage| {
+                    |solution, shrinkage, plot_cut| {
                         self.check_profile_candidate(
                             step,
                             &description,
                             &revision,
-                            &|piece, offset| shrinkage.check_cut_bends(solution, piece, offset),
+                            &|piece, offset| {
+                                if plot_cut {
+                                    shrinkage.check_cut_bends(solution, piece, offset)
+                                } else {
+                                    Ok(())
+                                }
+                            },
                         )
                     },
                 )

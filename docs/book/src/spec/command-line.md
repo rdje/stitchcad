@@ -457,7 +457,12 @@ compensates the exported geometry before these checks. For example, 20% shrinkag
 on both axes turns a 10 mm span into 12.5 mm and a retained 5 mm bend into 6.25 mm.
 The draft labels an assumed pair. An open pair that permits drafting plots the
 uncompensated geometry with a visible notice and retains the observation request.
-HPGL allowance and notch settings remain in G4.
+
+If an unresolved allowance policy permits drafting, the plot keeps the sew lines,
+grain, labels and independent drills and shows **CUT CONTOUR OPEN**. The cut contours
+and their notches are omitted. Only the pens used for the retained paths are required.
+An allowance policy that blocks all artifacts refuses both files. Resolved HPGL
+allowance and notch settings remain in G4.
 [HPGL output](interchange-dialects.md)
 
 ## Names used in this chapter
