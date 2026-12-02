@@ -169,14 +169,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.5.pipeline`
   Status: `done`
-  Goal: rerun the session drawing per candidate. Export follows in .7 and .13.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn draft' -e 'pub fn check_candidates' a79638d2 -- crates/sc-cli/src/draft.rs crates/sc-profiles/src/schema/candidates.rs`
-    finds the then-separate draft and solver entry points, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_draft`, 2 passed, rc=0. The skirt rejects 1 mm,
-    accepts 1520 mm and preserves the session. Generate required.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test extremes what_holds_at_the_extremes_and_what_does_not_is_what_the_book_says`, 1 passed, rc=0.
-    Book, vocabulary and focused Clippy checks pass, rc=0.
-  Commit: STITCHCAD-G1-1049.
+  Result: session preparation reruns the reference skirt, rejects 1 mm and accepts 1520 mm.
+  Evidence: `git show b7ecc9f9 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.6`
   Status: `done`
@@ -184,13 +178,9 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.6.records`
   Status: `done`
-  Goal: exact immutable observation records.
+  Result: 31 tests cover exact observation scope, immutability and predecessor links.
+  Evidence: `git show 7b627ba6 -- docs/tasks/G4-PROFILES.md`.
   ROUTING EVIDENCE: M7 rejected the rendered anchor as a file, D425 under G0-CONTRACT.4.link-fragments.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'evidence: &BTreeSet' 8cf028b6 -- crates/sc-profiles/src/schema.rs` returns the ID-only interface, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test evidence --test schema`, 31 passed, rc=0.
-    Exact scope, immutability and predecessor link tested.
-  - [x] NO REGRESSION: schema examples, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1051.
 
 - ID: `G4-PROFILES.6.ledger`
   Status: `done`
@@ -316,8 +306,17 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1069.
 
 - ID: `G4-PROFILES.8.session`
+  Status: `done`
+  Goal: compose the named draft's mandatory format fields through the pinned session export.
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile named_draft_composes_the_pinned_format_and_records_the_selected_source`, baseline rc=101. The request's additional layers never reached the candidate.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 30 passed, rc=0. The saved
+    pair reports the job selection, design restriction and excluded factory preference.
+  - [x] NO REGRESSION: exact saved profile bytes, unknown and fixed-conflict refusals, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1070.
+
+- ID: `G4-PROFILES.8.scope`
   Status: `pending`
-  Goal: apply composed fields through a pinned session export and record observed provenance.
+  Goal: extend composition to used geometry and target-rule fields without resolving unused dependencies.
 
 - ID: `G4-PROFILES.9`
   Status: `pending`
@@ -445,7 +444,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.8.session` | `pending` | apply composition at the pinned session export |
+| 1 | `G4-PROFILES.8.scope` | `pending` | extend composition to used geometry and target rules |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

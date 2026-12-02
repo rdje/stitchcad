@@ -7,8 +7,9 @@ the file in one canonical form. Changes to parameters or rules require a higher 
 Rule templates render readable factory field labels and current values. The finite-domain solver
 uses the recorded scalar parameters and applicable rules. The project evidence ledger records
 observations and withdrawals, and the profile reader can check citations against it.
-The field composer resolves compatible layer declarations and reports their sources. Session
-composition and the guided editor remain in G4.
+The field composer resolves compatible layer declarations and reports their sources. Named DXF
+session exports apply layers to their mandatory format settings. Geometry layers and the guided
+editor remain in G4.
 
 ```rust
 use sc_profiles::{Profile, State};
@@ -294,8 +295,10 @@ default is excluded, the effective declaration omits that offer and the original
 For example, a design that limits units to millimetres still needs a human observation when
 the factory lists units as unknown.
 
-The field result can supply an effective declaration to a caller. The session export still
-uses its single pinned Factory Profile.
+The named DXF session accepts additional layers in `factory_profile.layers` for `units`,
+`dxf_version_target` and `cut_sew_swap`. Its saved profile supplies the factory override and
+its validated evidence. The effective declarations feed the existing solver. The draft's
+companion records the layer decisions and the source profile remains unchanged. See [Command line](command-line.md).
 
 ## A parameter
 
@@ -501,6 +504,7 @@ $ cargo test -p sc-profiles --test schema
 | `compose_parameter` | Composes one field from explicitly ranked declarations with named sources |
 | `LayerDeclaration` | A declaration, its precedence layer and the source that supplied it |
 | `ComposedParameter` | The chosen declaration, permitted domain and decisions for the other declarations |
+| `Parameter::from_value` | Reads one declaration using the profile registry and state rules |
 | `EvidenceRecord::read` | Reads an immutable observation scoped to one exact profile claim |
 | `EvidenceLedger::load` | Reads and validates the project's observation and withdrawal history |
 | `EvidenceLedger::stage` | Stages the append-only history for the project's next save |

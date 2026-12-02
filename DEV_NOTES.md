@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Composed format in named DXF export
+
+The session reads the exact saved profile and its evidence first. The format composer applies
+job declarations to an export-only copy and the solver consumes the effective declarations.
+The source record preserves the factory, restriction and preference decisions.
+
 ## Factory Profile field composition
 
 Hard and declared factory domains constrain every candidate. A preferred factory setting can

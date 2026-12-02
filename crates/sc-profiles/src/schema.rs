@@ -992,6 +992,20 @@ fn entry(name: &str, value: Value) -> (String, Value) {
 }
 
 impl Parameter {
+    /// Reads a standalone declaration with the same checks as a profile's parameters.
+    ///
+    /// # Errors
+    /// Returns field-linked refusals for malformed or unregistered declarations.
+    pub fn from_value(value: &Value) -> Result<Self, Vec<Refusal>> {
+        let mut reader = Reader {
+            refusals: Vec::new(),
+        };
+        match reader.parameter(value, 0, &mut BTreeSet::new()) {
+            Some(parameter) if reader.refusals.is_empty() => Ok(parameter),
+            _ => Err(reader.refusals),
+        }
+    }
+
     /// The one way this parameter is written. A field with nothing to say is left out.
     #[must_use]
     pub fn to_value(&self) -> Value {

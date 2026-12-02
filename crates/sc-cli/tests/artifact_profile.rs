@@ -659,13 +659,15 @@ fn an_explicit_allowance_block_refuses_the_named_draft_pair() {
 }
 
 fn saved_profile_draft(profile: &Profile) -> DxfArtifact {
+    saved_profile_export(profile, &draft_export_step())
+}
+
+fn saved_profile_export(profile: &Profile, export: &Value) -> DxfArtifact {
     let mut repository = with_saved_profile(profile);
     {
         let mut running = drafted_skirt(&mut repository);
         let before = running.pattern().expect("session drawing").clone();
-        running
-            .step(&draft_export_step())
-            .expect("named profile draft");
+        running.step(export).expect("named profile draft");
         assert_eq!(running.pattern(), Some(&before));
         running
             .step(&parse(r#"{"do":"save"}"#).expect("save step"))
@@ -678,6 +680,10 @@ fn saved_profile_draft(profile: &Profile) -> DxfArtifact {
         let bytes = project.file(&path).expect("saved draft file");
         std::str::from_utf8(bytes).expect("draft text").to_owned()
     };
+    assert_eq!(
+        read("profiles/factory-a.json"),
+        profile.to_value().to_text()
+    );
     DxfArtifact {
         text: read("exports/factory.dxf"),
         record: read("exports/factory.dxf.record.json"),
@@ -1241,5 +1247,92 @@ fn shrinkage_checks_retained_bends_at_the_exported_scale() {
             running.has_file("exports/factory.dxf.record.json"),
             refusal.is_none()
         );
+    }
+}
+
+fn draft_format_layers() -> Value {
+    let Value::Object(mut step) = draft_export_step() else {
+        unreachable!("export object")
+    };
+    let Some(Value::Object(request)) = step.get_mut("factory_profile") else {
+        unreachable!("profile request")
+    };
+    request.insert(
+        "layers".to_owned(),
+        parse(
+            r#"[
+              {"layer":"preference","source":"job format",
+               "parameter":{"name":"units","type":"enum","state":"preference",
+                            "domain":["mm","cm"],"value":"mm","provenance":"Job setting"}},
+              {"layer":"hard_restriction","source":"design unit requirement",
+               "parameter":{"name":"units","type":"enum","state":"choice","domain":["mm"]}}
+            ]"#,
+        )
+        .expect("format layers"),
+    );
+    Value::Object(step)
+}
+
+#[test]
+fn named_draft_composes_the_pinned_format_and_records_the_selected_source() {
+    let mut profile = resolved_notch_profile("slit", "6.25");
+    let units = &mut profile.parameters[0];
+    units.state = State::Preference;
+    units.value = Some(ParamValue::Symbol("cm".to_owned()));
+    units.provenance = Some("Factory unit setting".to_owned());
+    let artifact = saved_profile_export(&profile, &draft_format_layers());
+    let record = parse(&artifact.record).expect("record");
+    let root = record.as_object().expect("record object");
+    let format = root["factory_format"].as_object().expect("format");
+    let fields = format["fields"].as_object().expect("format fields");
+    assert_eq!(
+        fields["units"].as_object().expect("units")["value"].as_text(),
+        Some("mm")
+    );
+    let composition = root["factory_composition"]
+        .as_object()
+        .expect("layer decisions");
+    let decisions = composition["units"].as_object().expect("unit decisions");
+    let selected = decisions["selected"].as_object().expect("selected source");
+    assert_eq!(selected["layer"].as_text(), Some("preference"));
+    assert_eq!(selected["source"].as_text(), Some("job format"));
+    let excluded = decisions["excluded"].as_list().expect("excluded source");
+    let excluded = excluded[0].as_object().expect("excluded factory");
+    assert_eq!(excluded["source"].as_text(), Some("factory-a@1.3.0"));
+    let restrictions = decisions["restrictions"]
+        .as_list()
+        .expect("hard restrictions");
+    let hard = restrictions[0]
+        .as_object()
+        .expect("hard design requirement");
+    assert_eq!(hard["source"].as_text(), Some("design unit requirement"));
+    assert!(artifact
+        .text
+        .contains("Factory profile includes preferences"));
+}
+
+#[test]
+fn format_layers_preserve_unknowns_and_refuse_fixed_conflicts() {
+    let mut fixed = resolved_notch_profile("slit", "6.25");
+    fixed.parameters[0].value = Some(ParamValue::Symbol("cm".to_owned()));
+    for (profile, code) in [
+        (named_profile(), "release_unknown_blocking"),
+        (fixed, "profile_layer_conflict"),
+    ] {
+        let mut running = drafted_skirt(with_saved_profile(&profile));
+        let failure = running
+            .step(&draft_format_layers())
+            .expect_err("unavailable units")
+            .to_value();
+        let diagnostic = failure.as_object().expect("diagnostic");
+        assert_eq!(diagnostic["failed"].as_text(), Some(code));
+        let message = diagnostic["message"].as_text().expect("diagnostic text");
+        assert!(message.contains("parameters[units]"));
+        if code == "profile_layer_conflict" {
+            assert!(message.contains("factory-a@1.3.0"));
+            assert!(message.contains("design unit requirement"));
+        }
+        assert!(!running.has_file("exports/factory.dxf"));
+        assert!(!running.has_file("exports/factory.dxf.record.json"));
     }
 }

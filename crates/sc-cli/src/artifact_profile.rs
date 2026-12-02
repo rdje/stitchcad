@@ -18,7 +18,9 @@ use sc_profiles::{
 use sc_store::Value;
 use std::collections::BTreeMap;
 
+mod composition;
 mod shrinkage;
+pub(crate) use composition::{compose_named_format, record_named_composition};
 use shrinkage::Shrinkage;
 
 /// The three Factory Profile fields selecting the DXF unit, dialect and boundary layer mapping.

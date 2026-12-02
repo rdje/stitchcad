@@ -1,5 +1,7 @@
 //! Replays a session: every change goes through the command bus, with revision checks and undo.
-use crate::artifact_profile::{DraftShrinkage, DxfProfileInputs};
+use crate::artifact_profile::{
+    compose_named_format, record_named_composition, DraftShrinkage, DxfProfileInputs,
+};
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
 use core::cell::RefCell;
@@ -1646,10 +1648,23 @@ impl<R: Repository> Session<R> {
             )
         };
         let ledger = EvidenceLedger::load(&self.base).map_err(refusals)?;
-        let profile = Profile::read_with_ledger(&contents, &ledger).map_err(refusals)?;
+        let mut profile = Profile::read_with_ledger(&contents, &ledger).map_err(refusals)?;
+        let composition = if let Some(layers) = request.get("layers") {
+            DxfProfileInputs::bind_named(&pin, &profile)
+                .map_err(|error| Failure::profile(step, &error))?;
+            compose_named_format(&mut profile, layers)
+                .map_err(|error| Failure::profile(step, &error))?
+        } else {
+            None
+        };
         let binding = DxfProfileInputs::bind_named(&pin, &profile)
             .map_err(|error| Failure::profile(step, &error))?;
-        self.write_profile_dxf_candidate(step, &profile, &binding)
+        let mut artifact = self.write_profile_dxf_candidate(step, &profile, &binding)?;
+        if let Some(record) = composition {
+            record_named_composition(&mut artifact, record)
+                .map_err(|error| Failure::profile(step, &error))?;
+        }
+        Ok(artifact)
     }
 
     fn write_profile_dxf_candidate(

@@ -328,6 +328,35 @@ millimetres for the named writer after trying a centimetre choice that the write
 An open unit instead returns its field and asks for an observation. Plotter pens are outside
 the DXF input scope.
 
+For named DXF format composition, add `layers` inside the same `factory_profile` object.
+Each entry identifies its source and supplies a typed declaration for `units`,
+`dxf_version_target` or `cut_sew_swap`. Use `hard_restriction`, `preference` or `default`.
+The pinned profile supplies the factory override.
+For example, these layers express a millimetre requirement and a job preference.
+
+```json
+{
+  "layers": [
+    {
+      "layer": "hard_restriction",
+      "source": "design unit requirement",
+      "parameter": {"name": "units", "type": "enum", "state": "choice", "domain": ["mm"]}
+    },
+    {
+      "layer": "preference",
+      "source": "job format",
+      "parameter": {"name": "units", "type": "enum", "state": "preference", "domain": ["mm", "cm"],
+                    "value": "mm", "provenance": "Job setting"}
+    }
+  ]
+}
+```
+
+For a factory that supports both units and prefers centimetres, this example uses the job's
+millimetre preference. The `factory_composition` record names the selected, restricting,
+overridden and excluded sources. A fixed conflicting value names both sources and stages
+neither file. A factory with open units still needs an observation. See [Factory Profiles](factory-profiles.md).
+
 The draft is unapproved and carries the checked fields in its companion record. When the drawing
 uses notches and the profile leaves their geometry open, the draft omits the notch strokes and names
 the affected pieces in the record. An open allowance policy also omits the cut boundary and its
@@ -369,6 +398,7 @@ neither file. See [DXF output](dxf-output.md).
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `factory_profile` | Exact profile pin and source file for the draft |
+| `layers` | Optional sourced declarations for the pinned draft's format fields |
 | `blocks_all` | A Factory Profile effect requiring resolution before any artifact that uses the field |
 | `style` | The drafted style's name |
 | `size` | The drafted size's name |

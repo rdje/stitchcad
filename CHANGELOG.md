@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1070 — apply pinned profile format layers in named DXF export
+
+The export accepts hard restrictions, preferences and defaults for its three mandatory
+format fields. The saved companion records the sources and keeps the original profile intact.
+
 ## STITCHCAD-G1-1069 — compose profile field layers with source provenance
 
 The field composer retains the effective declaration, source order and hard limits. It
