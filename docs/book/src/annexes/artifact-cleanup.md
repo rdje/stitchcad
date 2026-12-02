@@ -23,6 +23,10 @@ are created exclusively, with sorted keys, two-space indentation and one termina
 existing plan is never overwritten. An already applied run refuses. Any change to HEAD, producer,
 tracked content, candidates or skipped entries refuses with plan drift; create a fresh plan.
 
+When a selected log supports historical evidence, copy it to a protected `target/history-proof-*`
+directory on the same volume and verify the copy byte for byte before applying the plan. Preserve
+the original path relative to `target/` beneath that directory so the copy can be found later.
+
 The entry validates its own source, local profile and strict process checker sources before use.
 It checks the selected audit directory and plan/result file before metadata delegation, then
 validates every Git-listed tracked input before creating stores or audit directories. Apply also

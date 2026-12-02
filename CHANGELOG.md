@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1037 — complete guarded daily artifact cleanup
+
+The frozen cleanup plan removed three output trees and misplaced logs. Its residue check passed
+and byte-verified copies of the logs remain under the protected local history directory.
+
 ## STITCHCAD-G1-1032 — the dev shell's check fails on the hosted Linux runner,and the gauge now shows why a check failed
 
 G2-02 had passed on this Mac only. On Linux two of its checks fail. A failing check's last lines now reach the gauge's output,so the next run says which. The book says the check has passed on macOS only.

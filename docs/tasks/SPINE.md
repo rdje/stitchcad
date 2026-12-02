@@ -313,6 +313,17 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
   make targets green afterwards with the book and the incremental caches regenerated.
   Commit: `STITCHCAD-SPINE-0021`
 
+- ID: `SPINE.21.20261202`
+  Status: `done`
+  Goal: discharge the daily cleanup and retain source-era logs for historical claims.
+  Paths: docs/ARTIFACT_CLEANUP.md,docs/book/src/annexes/artifact-cleanup.md.
+  - [x] ROOT CAUSE (WHY + WHERE): the latest record was 2026-11-07. The guarded plan selected 2,269 paths, rc=0.
+  - [x] ADDRESSED: `cleanup.py apply target/artifact_cleanup_audit/daily-20261202 --idle-cua` exited 0.
+    Three output trees and 2,266 logs were removed. All 4,601,799 log bytes matched the local copies before removal.
+  - [x] NO REGRESSION: independent path census found 0 of 2,269 selected paths present before rebuilding.
+    `git diff --exit-code` returned 0 before documentation edits. The mdBook regenerated through the normal build.
+  Commit: STITCHCAD-G1-1037.
+
 - ID: `SPINE.21a`
   Status: `done`
   Goal:completed;[whole scope/proofs](../history/stitchcad-devnotes-part1095.md).

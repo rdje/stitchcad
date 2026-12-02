@@ -32,10 +32,4 @@ Full guide:docs/book/src/annexes/artifact-cleanup.md. Probe controls never apply
 
 ## Latest cleanup
 
-- Run:2026-11-07 04:14 UTC;owner G1-SLICE.5f.2.cleanup-20261107.
-- Removed3 reviewed regenerable trees and1167 strays:42795 files,1431802334B;all1170 selected paths absent.
-- Evidence:target/artifact_cleanup_audit/daily-20261107/ plan.json and result.json.
-- OS-visible idle admission passed;independent residue census after apply:0 of1170 selected present,
-  0 of2969 skipped missing,tracked delta only this leaf.
-- Stores,numerical/native and retained-proof roots excluded;no whole-store byte-hash claim.
-  Later scratch/book regeneration is expected;cleanup/handoff guards unchanged.
+- 2026-12-02 UTC, SPINE.21.20261202. Removed 3 trees and 2,266 stray logs. All 2,269 selected paths were absent. Byte-verified log copies are under `target/history-proof-cleanup-20261202/`.
