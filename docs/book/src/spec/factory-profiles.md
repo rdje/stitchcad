@@ -385,6 +385,10 @@ and the record retains the resolution request. A resolved `included` policy plot
 the allowance-bearing boundary. A resolved `excluded` policy plots the net boundary
 with a downstream notice. [HPGL output](interchange-dialects.md)
 
+When HPGL uses an open `notch_geometry` that permits drafting, the plot keeps the
+cut contour and qualifies the omitted strokes. A plot with no cut notches has no
+notch-geometry dependency unless an active profile rule reads it. [HPGL output](interchange-dialects.md)
+
 ### The types say no floating point
 
 The roadmap calls two types `f32` and `vec2f`, and those names are kept so that a file matches it. What is behind them is exact. A whole number is written as a number, anything else as decimal text such as `"1520.5"`, up to 18 digits, because this project's text files have [no floating point](project-store.md). `1520`, `"1520"` and `"1520.0"` are one value with one spelling, so they cannot look like a change in content.

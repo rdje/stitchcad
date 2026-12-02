@@ -37,6 +37,8 @@ pub struct HpglArtifact {
 pub enum HpglDraftNotice {
     /// The cut contours and their notches are open and omitted.
     OpenCutContours,
+    /// The cut contours remain and their open notch strokes are omitted.
+    OpenNotches,
     /// The cut pen plots the net contour for allowance to be added downstream.
     DownstreamAllowance,
     /// The plotted allowance mode rests on an assumption.
@@ -55,6 +57,7 @@ impl HpglDraftNotice {
     fn label(self) -> &'static str {
         match self {
             Self::OpenCutContours => "CUT CONTOUR OPEN",
+            Self::OpenNotches => "UNRESOLVED NOTCHES OMITTED",
             Self::DownstreamAllowance => "ALLOWANCE ADDED DOWNSTREAM",
             Self::AssumedAllowance => "ASSUMED ALLOWANCE POLICY",
             Self::PreferredAllowance => "PREFERRED ALLOWANCE POLICY",

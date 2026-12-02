@@ -744,10 +744,7 @@ fn profile_hpgl_export_compensates_before_cutting_checks_and_qualifies_open_mate
     }
 }
 
-#[test]
-fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
-    let directory = project("profile-plotter-open-cut");
-    let mut server = Server::start(&directory, &[]);
+fn draft_skirt_with_plotter_drill(server: &mut Server) {
     server.call("start_design", &opening()).expect("opens");
     let Value::Object(mut draft) = parse(&drawing()).expect("skirt draft") else {
         unreachable!("draft fields");
@@ -766,6 +763,13 @@ fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
     server
         .call("draft_pattern", &compact(&Value::Object(draft)))
         .expect("drafts the skirt and its drill");
+}
+
+#[test]
+fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
+    let directory = project("profile-plotter-open-cut");
+    let mut server = Server::start(&directory, &[]);
+    draft_skirt_with_plotter_drill(&mut server);
     for (edition, effect) in [("1.0.0", "blocks_release"), ("1.0.1", "blocks_all")] {
         let fields = format!(
             r#"{{"name":"hpgl_pens","type":"pen_map","state":"known","value":{{"draw":9,"drill":4}}}},
@@ -832,6 +836,76 @@ fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
                 .as_int()
                 .is_some_and(|count| count > 0)
         }));
+}
+
+#[test]
+fn profile_hpgl_export_qualifies_and_scopes_open_notches() {
+    let directory = project("profile-plotter-open-notch");
+    let mut server = Server::start(&directory, &[]);
+    draft_skirt_with_plotter_drill(&mut server);
+    for (edition, effect) in [("1.0.0", "blocks_release"), ("1.0.1", "blocks_all")] {
+        let fields = format!(
+            r#"{{"name":"hpgl_pens","type":"pen_map","state":"known","value":{{"cut":7,"draw":9,"drill":4}}}},
+               {{"name":"notch_geometry","type":"notch_spec","state":"unknown",
+                 "default":{{"code":"V","depth_mm":5,"width_mm":4,"sample_mm":3}},
+                 "resolve":"ask_human","artifact_effect":"{effect}"}}"#,
+        );
+        server
+            .call("stage_profile", &plotter_profile(edition, &fields))
+            .expect("stages open notches");
+    }
+    let path = "exports/notch-review.plt";
+    server
+        .call("export_pattern", &plotter_request(path, "1.0.0", false))
+        .expect("plots the allowed geometry without notch strokes");
+    let (code, message) = server
+        .call(
+            "export_pattern",
+            &plotter_request("exports/blocked.plt", "1.0.1", false),
+        )
+        .expect_err("blocks_all refuses a draft with cut-bound marks");
+    assert_eq!(code, "release_unknown_blocking");
+    assert!(message.contains("parameters[notch_geometry].value"));
+    server
+        .call("save_project", "{}")
+        .expect("saves the permitted plot");
+    server.close();
+    assert!(!directory.join("exports/blocked.plt").exists());
+    assert!(!directory.join("exports/blocked.plt.record.json").exists());
+    let text = std::fs::read_to_string(directory.join(path)).expect("review plot");
+    for token in ["SP9;", "SP4;", "SP7;", "LBUNRESOLVED NOTCHES OMITTED\u{3};"] {
+        assert!(text.contains(token), "missing {token}");
+    }
+    let record = parse(
+        &std::fs::read_to_string(directory.join(format!("{path}.record.json"))).expect("record"),
+    )
+    .expect("canonical record");
+    let record = record.as_object().expect("record object");
+    let pens = record["pens"].as_object().expect("written pens");
+    assert_eq!(
+        pens.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["cut", "draw", "drill"]
+    );
+    let fields = record["factory_unresolved_fields"]
+        .as_list()
+        .expect("unresolved");
+    assert_eq!(fields.len(), 1);
+    let notches = fields[0].as_object().expect("notch geometry field");
+    assert_eq!(
+        notches["field"].as_text(),
+        Some("parameters[notch_geometry]")
+    );
+    assert_eq!(notches["effect"].as_text(), Some("notch_strokes_omitted"));
+    assert_eq!(notches["resolve"].as_text(), Some("ask_human"));
+    assert!(!notches.contains_key("value"));
+    let affected = notches["affected_pieces"]
+        .as_list()
+        .expect("affected pieces");
+    assert!(affected.iter().any(|piece| {
+        let piece = piece.as_object().expect("piece record");
+        piece["piece"].as_text() == Some("skirt_front")
+            && piece["marks_omitted"].as_int() == Some(1)
+    }));
 }
 
 #[test]

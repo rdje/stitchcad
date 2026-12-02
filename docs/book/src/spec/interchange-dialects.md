@@ -282,6 +282,11 @@ with the cut pen and leaves the authored cut notches out. The plot is marked **A
 DOWNSTREAM**, and the companion records the selected mode and omissions. For example, an 11 mm
 width limit can accept a 10 mm net panel and refuse its 11.99 mm allowance-bearing contour. The
 minimum knife radius checks the corresponding net or offset source curve.
+
+When a complete cut contour carries open notch geometry, the permitted draft keeps that contour
+and its anchors. The plot marks **UNRESOLVED NOTCHES OMITTED** and still shows its independent
+drills. The companion names the open field, the resolution request and the omission count per
+affected piece. A blocking effect applies when the draft uses the notch geometry.
 A physical receiver comparison remains.
 
 | Name | Meaning |

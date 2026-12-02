@@ -415,8 +415,15 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1088.
 
 - ID: `G4-PROFILES.10.profile.geometry.notch-open`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'unsupported_field("notch_geometry")' 316339cb -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0. The draft refused open notches.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 7 passed, rc=0. The permitted review retains cuts and drills and records omitted marks. Explicit blocking refuses.
+  - [x] NO REGRESSION: six existing native HPGL cases, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1089.
+
+- ID: `G4-PROFILES.10.profile.geometry.notch-shapes`
   Status: `pending`
-  Goal: qualify open notch geometry while retaining the other permitted HPGL paths.
+  Goal: plot the saved slit depth or V depth and width as geometry.
 
 - ID: `G4-PROFILES.10.receiver`
   Status: `pending`
@@ -472,13 +479,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.13.shrinkage-policy`
   Status: `done`
-  Goal: make unavailable shrinkage visible or refuse the draft according to its declared effect.
-  - [x] ROOT CAUSE (WHY + WHERE): D430, `cargo test -p sc-cli --test artifact_profile shrinkage`
-    before the writer binding, rc=101. The draft ignored an open observation and a mandatory block.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 24 passed, rc=0. Open drawings
-    retain the original coordinates and gain a badge and record. A mandatory block stages nothing.
-  - [x] NO REGRESSION: legacy DXF tests, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1066.
+  Result: 24 named DXF tests cover open material badges and hard blocking (D430).
+  Evidence: `git show d9d97998 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.shrinkage`
   Status: `done`
@@ -510,7 +512,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.profile.geometry.notch-open` | `pending` | qualify open plotter notches |
+| 1 | `G4-PROFILES.10.profile.geometry.notch-shapes` | `pending` | plot the saved slit and V dimensions |
 | 2 | `G4-PROFILES.7.cut-scope` | `pending` | repair DXF cutting checks after the HPGL profile slices |
 | 3 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 

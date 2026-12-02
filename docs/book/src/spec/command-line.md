@@ -465,7 +465,13 @@ An allowance policy that blocks all artifacts refuses both files. Resolved HPGL
 allowance selects the cut pen's contour. With `included`, it plots the boundary
 with the drafted allowance and its cut notches. With `excluded`, it plots the net
 boundary, leaves cut notches out, and shows **ALLOWANCE ADDED DOWNSTREAM**. Width
-and knife limits test the selected contour. Profile-controlled notch shapes remain in G4.
+and knife limits test the selected contour.
+
+When a full cut contour carries notches and their profile geometry is open, a
+permitted draft keeps the cut contour and independent drills. It shows **UNRESOLVED
+NOTCHES OMITTED**. The companion lists the affected pieces and observation request.
+A policy that blocks all artifacts refuses both files. Resolved profile-controlled
+notch shapes remain in G4.
 [HPGL output](interchange-dialects.md)
 
 ## Names used in this chapter
