@@ -172,18 +172,14 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.4.control`
   Status: `done`
-  Goal: watch an actual propagation mutation in an isolated kernel build.
-  Acceptance: the unmodified enumeration campaign passes and the weakened predicate fails by seed.
-    CI runs the same control and continues to run the signed-package Z3 oracle.
-  Paths: docs/tasks/artifacts/constraint_oracle/,docs/tasks/artifacts/ci_environment/producer_entries.tsv,
-    .github/workflows/rust.yml,docs/book/src/spec/constraints.md.
+  Goal: isolate a propagation mutation and watch the enumeration campaign fail in CI.
   - [x] ROOT CAUSE (WHY + WHERE): `rg -n 'Tri::False => return Ok\(false\)' crates/sc-constraints/src/solve.rs`
-    finds the unique propagation refusal at line 422, rc=0. The comparison needed a watched failing control.
+    finds the mutation point at line 422, rc=0.
   - [x] ADDRESSED: `python3 -I -B docs/tasks/artifacts/constraint_oracle/prove_propagation_control.py`
-    passed the 4,000-seed unmodified campaign and caught false feasibility at seed 3, mutant rc=101, probe rc=0.
-    The unchanged Z3 corpus passed at 6be42a2f in hosted run 42477163231. The current workflow adds the control.
-  - [x] NO REGRESSION: both feature modes return only sc-constraints from `cargo tree -e all`, rc=0.
-    The control confirms the original source bytes are unchanged. mdBook and vocabulary checks pass, rc=0.
+    baseline 4,000 seeds pass; mutant false feasibility seed 3, mutant rc=101, probe rc=0.
+    Existing Z3 corpus passed at 6be42a2f in hosted run 42477163231.
+  - [x] NO REGRESSION: both modes list only sc-constraints in `cargo tree -e all`, rc=0.
+    The original source stays byte-identical. Book rc=0.
   Commit: STITCHCAD-G1-1044.
 
 - ID: `G4-PROFILES.4.hosted`
@@ -299,8 +295,17 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1051.
 
 - ID: `G4-PROFILES.6.ledger`
-  Status: `pending`
+  Status: `done`
   Goal: append observations, retain supersession and revocation, and derive scoped badges.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn supersedes' -e 'pub fn to_value' 7b627ba6 -- crates/sc-profiles/src/schema/evidence.rs` returns the standalone codec, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test evidence --test schema`, 34 passed, rc=0.
+    Save/reopen preserves records and the revoked badge. Different scopes remain unsupported.
+  - [x] NO REGRESSION: rejected rewrites leave saved history intact. Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1052.
+
+- ID: `G4-PROFILES.6.links`
+  Status: `pending`
+  Goal: validate profile references against the saved ledger and exact claim.
 
 - ID: `G4-PROFILES.7`
   Status: `pending`
@@ -392,7 +397,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.6.ledger` | `pending` | append records and derive badges per claim |
+| 1 | `G4-PROFILES.6.links` | `pending` | validate citations against exact claims |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

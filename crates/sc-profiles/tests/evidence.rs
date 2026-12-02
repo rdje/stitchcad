@@ -2,8 +2,10 @@
 #![allow(clippy::expect_used, clippy::panic)]
 
 use sc_constraints::Rational;
-use sc_profiles::{EvidenceRecord, ObservationResult, ParamValue};
-use sc_store::{parse, Value};
+use sc_profiles::{
+    EvidenceBadge, EvidenceLedger, EvidenceRecord, ObservationResult, ParamValue, RevocationRecord,
+};
+use sc_store::{parse, MemoryRepository, Project, ProjectStore, Value};
 
 const OBSERVATION: &str = r#"{
   "schema_version": 1,
@@ -99,4 +101,126 @@ fn an_observation_can_cite_an_earlier_record_without_editing_it() {
     assert_eq!(update.scope(), original.scope());
     assert_eq!(update.result(), ObservationResult::Rejected);
     assert_eq!(original.result(), ObservationResult::Accepted);
+}
+
+fn second_observation(id: &str, result: &str, supersedes: Option<&str>) -> EvidenceRecord {
+    let Value::Object(mut text) = read(OBSERVATION).to_value() else {
+        panic!("canonical object");
+    };
+    text.insert("id".to_owned(), Value::Text(id.to_owned()));
+    text.insert("result".to_owned(), Value::Text(result.to_owned()));
+    if let Some(previous) = supersedes {
+        text.insert("supersedes".to_owned(), Value::Text(previous.to_owned()));
+    }
+    EvidenceRecord::read(&Value::Object(text)).expect("observation")
+}
+
+fn withdrawal(id: &str, subject: &str) -> RevocationRecord {
+    let text = format!(
+        r#"{{"id":"{id}","revokes":"{subject}","observer":"Review operator","date":"2024-03-01","reason":"Receiver run withdrawn"}}"#
+    );
+    RevocationRecord::read(&parse(&text).expect("withdrawal text")).expect("withdrawal")
+}
+
+#[test]
+fn scoped_badges_follow_supersession_and_withdrawal_after_reopen() {
+    let original = read(OBSERVATION);
+    let other_run = read(&OBSERVATION.replace("\"13.2\"", "\"13.3\""));
+    let other_claim = read(&OBSERVATION.replace("max_cutting_width_mm", "min_knife_radius_mm"));
+    let corrected = second_observation("ev:corrected", "rejected", Some(original.id()));
+    let revoked = withdrawal("ev:withdrawn", corrected.id());
+    let mut ledger = EvidenceLedger::default();
+    assert_eq!(ledger.badge(original.scope()), EvidenceBadge::NoEvidence);
+    ledger.append(original.clone()).expect("first observation");
+    assert_eq!(ledger.badge(original.scope()), EvidenceBadge::Accepted);
+    assert_eq!(ledger.badge(other_run.scope()), EvidenceBadge::NoEvidence);
+    assert_eq!(ledger.badge(other_claim.scope()), EvidenceBadge::NoEvidence);
+    ledger.append(corrected.clone()).expect("replacement");
+    assert_eq!(ledger.badge(original.scope()), EvidenceBadge::Rejected);
+    ledger.revoke(revoked.clone()).expect("withdrawal");
+    assert_eq!(ledger.badge(original.scope()), EvidenceBadge::Revoked);
+
+    let mut repository = MemoryRepository::new();
+    let (mut store, _) = ProjectStore::open(&mut repository).expect("open store");
+    let mut project = Project::new();
+    ledger.stage(&mut project).expect("stage evidence");
+    store.save(&project).expect("save");
+    let reopened = store.load().expect("reopen project");
+    let evidence = EvidenceLedger::load(&reopened.project).expect("reopen ledger");
+    assert_eq!(evidence, ledger);
+    assert_eq!(evidence.badge(original.scope()), EvidenceBadge::Revoked);
+    assert_eq!(evidence.observation(original.id()), Some(&original));
+    assert_eq!(evidence.observation(corrected.id()), Some(&corrected));
+    assert_eq!(evidence.revocation(revoked.id()), Some(&revoked));
+}
+
+#[test]
+fn failed_changes_leave_the_ledger_and_saved_history_intact() {
+    let original = read(OBSERVATION);
+    let mut ledger = EvidenceLedger::default();
+    let mut project = Project::new();
+    ledger.append(original.clone()).expect("first observation");
+    ledger.stage(&mut project).expect("stage original");
+    let before = ledger.to_value();
+    assert_eq!(
+        ledger.append(original.clone()).expect_err("duplicate").code,
+        "evidence_id_used"
+    );
+    let bad_replacement = second_observation("ev:wrong", "rejected", Some(original.id()));
+    let text = bad_replacement
+        .to_value()
+        .to_text()
+        .replace("\"13.2\"", "\"13.3\"");
+    let refusal = ledger.append(read(&text)).expect_err("different scope");
+    assert_eq!(
+        (refusal.code, refusal.field.as_str()),
+        ("evidence_scope_mismatch", "supersedes")
+    );
+    let refusal = ledger
+        .revoke(withdrawal("ev:lost", "ev:missing"))
+        .expect_err("missing subject");
+    assert_eq!(
+        (refusal.code, refusal.field.as_str()),
+        ("evidence_link_missing", "revokes")
+    );
+    assert_eq!(ledger.to_value(), before);
+    let unlinked = format!(
+        r#"{{"schema_version":1,"events":[{{"observation":{}}}]}}"#,
+        bad_replacement.to_value().to_text()
+    );
+    let parsed = parse(&unlinked).expect("an unreadable ledger");
+    let errors = EvidenceLedger::read(&parsed).expect_err("no predecessor in event stream");
+    assert!(errors
+        .iter()
+        .any(|error| error.field == "events[0].observation.supersedes"));
+    let refusals = EvidenceLedger::default()
+        .stage(&mut project)
+        .expect_err("history removal");
+    assert!(refusals
+        .iter()
+        .any(|refusal| refusal.code == "evidence_history_changed"));
+    let mut divergent = EvidenceLedger::default();
+    divergent
+        .append(second_observation(original.id(), "rejected", None))
+        .expect("divergent event");
+    assert!(divergent.stage(&mut project).is_err());
+    assert_eq!(EvidenceLedger::load(&project).expect("untouched"), ledger);
+}
+
+#[test]
+fn independent_observations_can_conflict_without_overwriting_a_result() {
+    let original = read(OBSERVATION);
+    let opposite = second_observation("ev:opposite", "rejected", None);
+    let undecided = second_observation("ev:inconclusive", "inconclusive", None);
+    let mut ledger = EvidenceLedger::default();
+    ledger.append(undecided).expect("inconclusive");
+    assert_eq!(ledger.badge(original.scope()), EvidenceBadge::Inconclusive);
+    ledger.append(original.clone()).expect("acceptance");
+    ledger.append(opposite.clone()).expect("rejection");
+    assert_eq!(ledger.badge(original.scope()), EvidenceBadge::Conflicting);
+    ledger
+        .revoke(withdrawal("ev:withdrawn", opposite.id()))
+        .expect("withdraw rejection");
+    assert_eq!(ledger.badge(original.scope()), EvidenceBadge::Accepted);
+    assert_eq!(ledger.observation(opposite.id()), Some(&opposite));
 }

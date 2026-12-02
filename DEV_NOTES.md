@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Append-only evidence history
+
+Observation and withdrawal IDs share one uniqueness check. A replacement keeps the exact scope
+of its active predecessor. A withdrawal leaves both the previous bytes and the reason available.
+Project staging requires the existing event prefix, and the scoped badge derives from current events.
+
 ## Factory Profile observation records
 
 Evidence binds one registered parameter, profile version and exact target scope. A replacement

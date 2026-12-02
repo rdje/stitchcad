@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1052 — preserve Factory Profile evidence history
+
+The project ledger retains observations, supersession links and withdrawals. The badge for an
+exact claim derives from the active records, and staging rejects changed history.
+
 ## STITCHCAD-G1-1051 — record exact Factory Profile observations
 
 Each observation records one typed parameter value, receiver version, import settings, artifact

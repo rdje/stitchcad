@@ -13,7 +13,10 @@ mod explanations;
 mod solver;
 
 pub use candidates::{CandidateOutcome, CandidateStop, GeometryRejection};
-pub use evidence::{ClaimScope, EvidenceRecord, ObservationResult};
+pub use evidence::{
+    ClaimScope, EvidenceBadge, EvidenceLedger, EvidenceRecord, ObservationResult, RevocationRecord,
+    EVIDENCE_LEDGER_PATH,
+};
 pub use solver::{ProfileResolution, ProfileSolveError};
 
 /// The schema this crate reads. A content change never changes it.

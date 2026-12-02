@@ -404,8 +404,19 @@ and bytes. A new receiver version, import setting or digest changes the scope.
 
 Artifact paths are relative to the project and SHA-256 digests are lowercase. The date uses
 YYYY-MM-DD and the outcome is accepted, rejected or inconclusive. A replacement observation has
-its own identifier and may cite the earlier record in `supersedes`. Store-level links, revocation
-and scoped badges follow in `G4-PROFILES.6`.
+its own identifier and may cite an active predecessor of the same scope in `supersedes`.
+
+Load the project ledger with `EvidenceLedger::load`. Append observations and withdrawals, then
+use `EvidenceLedger::stage` on the loaded project before its atomic save. Staging preserves the
+existing event sequence as a prefix and refuses a changed or removed event. The file lives at
+`profiles/evidence.json`. An observation and a withdrawal each have their own identifier.
+
+A withdrawal names the observation in `revokes` and records its observer, date and reason.
+For example, the badge for the exact run above can start as accepted, become rejected when a
+corrected observation supersedes it, then become revoked when the corrected observation is
+withdrawn. Both observations are still available by ID. Independent active observations that
+disagree give a conflicting badge. A query with different settings, receiver version, parameter
+or artifact bytes gets its own view.
 
 ## A profile on the shelf
 
@@ -430,7 +441,11 @@ $ cargo test -p sc-profiles --test schema
 | `G4-PROFILES.9` | The leaf for an editor |
 | `Profile::read` | Reads a file and follows its evidence references |
 | `EvidenceRecord::read` | Reads an immutable observation scoped to one exact profile claim |
+| `EvidenceLedger::load` | Reads and validates the project's observation and withdrawal history |
+| `EvidenceLedger::stage` | Stages the append-only history for the project's next save |
+| `profiles/evidence.json` | Project-relative evidence ledger |
 | `supersedes` | The earlier observation that a new one cites for replacement |
+| `revokes` | The active observation that a withdrawal ends |
 | `2.0` | The schema this reads |
 | `vendor` | Who makes a target system |
 | `product` | What that system is |

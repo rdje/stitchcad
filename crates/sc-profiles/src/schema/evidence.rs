@@ -6,6 +6,10 @@ use crate::registry::{spec_of, ACCEPTS};
 use sc_store::{FilePath, Value};
 use std::collections::BTreeMap;
 
+mod ledger;
+
+pub use ledger::{EvidenceBadge, EvidenceLedger, RevocationRecord, EVIDENCE_LEDGER_PATH};
+
 /// One observation's verdict on its exact claim.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ObservationResult {
