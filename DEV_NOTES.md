@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Versioned profile staging
+
+The shared session and API command validates claims against the project's evidence ledger.
+Current and earlier editions remain addressable by version. D435 exposed a stale session
+overwriting a completed save. G4-PROFILES.9.stale-save owns the repair before the interview.
+
 ## Candidate-scoped notch composition
 
 The writer resolves notch layers after selecting the allowance. Open and downstream allowance

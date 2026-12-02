@@ -28,8 +28,8 @@ use sc_core::{
 };
 use sc_measure::DesignSources;
 use sc_profiles::{
-    check_cutting_width, check_offset_knife_radius, CandidateOutcome, EvidenceLedger,
-    GeometryRejection, Profile, Refusal,
+    check_cutting_width, check_offset_knife_radius, check_succession, CandidateOutcome,
+    EvidenceLedger, GeometryRejection, Profile, Refusal,
 };
 use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
@@ -1863,6 +1863,74 @@ impl<R: Repository> Session<R> {
         Ok(Value::Text(digest))
     }
 
+    fn stage_profile(
+        &mut self,
+        step: usize,
+        item: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        let fail = |message: String| Failure::at(step, "stage_profile", message);
+        let refused = |errors: Vec<Refusal>| {
+            errors.first().map_or_else(
+                || fail("the profile could not be read".to_owned()),
+                |error| Failure::profile(step, error),
+            )
+        };
+        let contents = item
+            .get("profile")
+            .ok_or_else(|| fail("supply the Factory Profile to stage".to_owned()))?;
+        let ledger = EvidenceLedger::load(&self.base).map_err(refused)?;
+        let profile = Profile::read_with_ledger(contents, &ledger).map_err(refused)?;
+        let prefix = format!("profiles/{}/", profile.profile_id);
+        let path = FilePath::new(&format!("{prefix}{}.json", profile.content_version))
+            .map_err(|error| fail(error.to_string()))?;
+        let text = profile.to_value().to_text();
+        if let Some(bytes) = self.base.file(&path) {
+            if bytes != text.as_bytes() {
+                return Err(Failure::at(
+                    step,
+                    "profile_change_without_version",
+                    "content_version: this version already holds different content",
+                ));
+            }
+            return Ok(Value::Text(path.to_string()));
+        }
+
+        let mut latest: Option<Profile> = None;
+        for (stored_path, bytes) in self.base.files() {
+            let Some(name) = stored_path.as_str().strip_prefix(&prefix) else {
+                continue;
+            };
+            if !name.ends_with(".json") || name.contains('/') {
+                continue;
+            }
+            let stored = std::str::from_utf8(bytes).map_err(|error| fail(error.to_string()))?;
+            let stored = sc_store::parse(stored).map_err(|error| fail(error.to_string()))?;
+            let edition = Profile::from_value(&stored).map_err(refused)?;
+            if name != format!("{}.json", edition.content_version)
+                || edition.profile_id != profile.profile_id
+            {
+                return Err(fail(format!(
+                    "the profile identity does not match {stored_path}"
+                )));
+            }
+            if latest
+                .as_ref()
+                .is_none_or(|old| old.content_version < edition.content_version)
+            {
+                latest = Some(edition);
+            }
+        }
+        if let Some(previous) = latest {
+            check_succession(&previous, &profile)
+                .map_err(|error| Failure::profile(step, &error))?;
+        }
+        let result = Value::Text(path.to_string());
+        self.base
+            .set_file(path, text)
+            .map_err(|error| fail(error.to_string()))?;
+        Ok(result)
+    }
+
     fn save(&mut self, step: usize) -> Result<Value, Failure> {
         let project = self
             .project()
@@ -2202,7 +2270,7 @@ fn solve(
 }
 
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 23] = [
+pub const STEPS: [&str; 24] = [
     "evaluate",
     "preview",
     "closures",
@@ -2224,6 +2292,7 @@ pub const STEPS: [&str; 23] = [
     "draft",
     "export_pattern",
     "export",
+    "stage_profile",
     "save",
     "reopen",
 ];
@@ -2298,7 +2367,7 @@ fn required(step: &str) -> Option<CommandAuthority> {
             Some(CommandAuthority::Inspect)
         }
         "preview" => Some(CommandAuthority::Propose),
-        "save" => Some(CommandAuthority::Commit),
+        "save" | "stage_profile" => Some(CommandAuthority::Commit),
         "draft" | "export_pattern" | "render" | "export" | "regenerate" | "grade"
         | "check_extremes" => Some(CommandAuthority::Generate),
         _ => None,
@@ -2490,6 +2559,7 @@ impl<R: Repository> Running<R> {
             "draft" => state.draft(step, item)?,
             "export_pattern" => state.export_pattern(step, item)?,
             "export" => state.export(step, item)?,
+            "stage_profile" => state.stage_profile(step, item)?,
             "save" => state.save(step)?,
             "reopen" => state.reopen(step)?,
             other => {
@@ -2511,7 +2581,14 @@ impl<R: Repository> Running<R> {
         self.next += 1;
         if matches!(
             what,
-            "change" | "undo" | "redo" | "save" | "reopen" | "draft" | "export_pattern"
+            "change"
+                | "undo"
+                | "redo"
+                | "save"
+                | "reopen"
+                | "draft"
+                | "export_pattern"
+                | "stage_profile"
         ) {
             self.state.record_trace(what, step);
         }

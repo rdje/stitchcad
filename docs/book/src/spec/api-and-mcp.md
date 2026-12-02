@@ -6,7 +6,7 @@ An agent can now do what the command line and [the dev shell](dev-shell.md) do, 
 $ stitchcad-mcp --project DIR --book docs/book/src
 ```
 
-**What works today.** The `local-stdio` profile, where a host launches this program and speaks over its pipes: 29 tools, four authorities a caller can hold, an actor trace, and its admission tests. **What does not exist yet:** the `local-http`, `remote-http` and `private-bridge` profiles, each of which waits for its own threat model; resources and prompts, since tools alone cover this; and a release to approve.
+**What works today.** The `local-stdio` profile, where a host launches this program and speaks over its pipes: 30 tools, four authorities a caller can hold, an actor trace, and its admission tests. **What does not exist yet:** the `local-http`, `remote-http` and `private-bridge` profiles, each of which waits for its own threat model; resources and prompts, since tools alone cover this; and a release to approve.
 
 **The roadmap names `jsonrpsee` and `rmcp` for this.** Neither is used. The stdio transport is one JSON message to a line, which needs no library, and a network profile is where they would earn their place. This contract is experimental, and its semver commitment comes at G7.
 
@@ -39,6 +39,7 @@ $ stitchcad-mcp --project DIR --book docs/book/src
 | `repair_reference` | `commit` | Says where an orphaned reference goes, as one edit |
 | `true_seam` | `commit` | Makes a seam's sides match, as one edit, within a stated limit |
 | `export_pattern` | `generate` | Writes canonical text, DXF or PDF into the project |
+| `stage_profile` | `commit` | Validates and stages a Factory Profile edition. Returns its path for a later `save_project` |
 | `save_project` | `commit` | One crash-consistent commit |
 | `reopen_project` | `commit` | Returns to what was saved |
 | `trace` | `inspect` | Every step that changed anything, and who took it |
@@ -135,6 +136,7 @@ Those three are every session run. **The first failed, and that was the book's f
 | `replace` | Says an export may write over an existing file |
 | `render` | The step that draws the old schematic |
 | `export` | The step that writes the old schematic |
+| `stage_profile` | The shared command to stage a validated Factory Profile version |
 | `a_disconnect_loses_only_what_was_not_saved_and_a_retry_carries_on` | A test in `sc-mcp` |
 | `a_scoped_caller_cannot_exceed_its_authority` | A test in `sc-mcp` |
 | `an_agent_cannot_be_given_approval_at_all` | A test in `sc-mcp` |

@@ -264,21 +264,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.layers`
   Status: `done`
-  Goal: compose typed declarations for one field, preserving restrictions and both sources.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub enum Layer' -e 'fn composition' 7e339fdb -- crates/sc-profiles/src/schema.rs` shows rank and syntax only, rc=0. D431's focused test initially selected R12 outside factory support, rc=101.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test composition`, 7 passed, rc=0. All 16 layer
-    subsets in both orders, sourced conflicts, open facts and factory-capability fallback.
-  - [x] NO REGRESSION: schema 31 including the original digest, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1069.
+  Result: 7 tests cover all 16 subsets, source conflicts and factory-capability fallback (D431).
+  Evidence: `git show 17337647 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.session`
   Status: `done`
-  Goal: compose the named draft's mandatory format fields through the pinned session export.
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile named_draft_composes_the_pinned_format_and_records_the_selected_source`, baseline rc=101. The request's additional layers never reached the candidate.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 30 passed, rc=0. The saved
-    pair reports the job selection, design restriction and excluded factory preference.
-  - [x] NO REGRESSION: exact saved profile bytes, unknown and fixed-conflict refusals, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1070.
+  Result: 30 export tests cover the pinned format selections, decisions and exact stored profile bytes.
+  Evidence: `git show 27045491 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.scope`
   Status: `done`
@@ -299,12 +291,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.scope.material`
   Status: `done`
-  Goal: apply a composed shrinkage pair to an actual drawing and retain the original profile bytes.
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile named_draft_compensates_with_the_composed_material_pair`, baseline rc=101. The layer adapter refused the pair before drafting.
-  - [x] ADDRESSED: artifact profile 36 passed, rc=0. The sourced 1% X pair scales the export and
-    keeps the draft shape label and record. An open factory pair stays uncompensated.
-  - [x] NO REGRESSION: composition 8 and schema 32 including structured round trip, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1074.
+  Result: 36 export tests cover sourced X/Y scaling, the original profile bytes and open pairs.
+  Evidence: `git show db9003f1 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.scope.notches`
   Status: `done`
@@ -332,7 +320,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1072.
 
 - ID: `G4-PROFILES.9`
-  Status: `pending`
+  Status: `in_progress`
   Goal: the minimal guided Profile Editor (§2.8, G4 exit) — a CLI interview or a single-page form over
   `sc-api` that produces the typed AST; plain-language questions; machine tokens never rendered raw;
   strings externalised per the i18n architecture chosen at G0.
@@ -341,6 +329,27 @@ HPGL joins DXF and PDF with a real-plotter reference.
   mutation path).
   Verification: `pending`
   Commit: `pending`
+
+- ID: `G4-PROFILES.9.command`
+  Status: `done`
+  Goal: stage validated profile versions through one replay and API command, then save them through the project store.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n stage_profile bdee2097 -- crates/sc-cli/src/session.rs crates/sc-api/src/lib.rs`, rc=1. There was no shared write command.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_staging_`, 2 passed, rc=0. Version succession, exact retries, evidence validation, save/reopen and caller authority.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission every_step_of_the_bus_is_reachable_or_named_as_not`, 1 passed, rc=0. Clippy, book and census rc=0.
+  Commit: STITCHCAD-G1-1076.
+
+- ID: `G4-PROFILES.9.stale-save`
+  Status: `pending`
+  Goal: prevent stale sessions from overwriting a completed save before the interview uses project save.
+  D435: start two local MCP sessions in the same project. Let both open the saved design with a
+  100-micrometre input. Save 200 in the first, then save from the second without reopening.
+  A native probe read 200 after the first save and 100 after the second. The second session
+  offered its cached project to `ProjectStore::save`, which replaced newer files. Own the guard
+  here before the interview. Verify stale refusal and reopening normally.
+
+- ID: `G4-PROFILES.9.interview`
+  Status: `pending`
+  Goal: use that command from a Fluent-guided CLI. Collect receiver facts and generate typed rules and explanations.
 
 - ID: `G4-PROFILES.10`
   Status: `pending`
@@ -457,7 +466,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.9` | `pending` | build the guided profile interview |
+| 1 | `G4-PROFILES.9.stale-save` | `pending` | prevent a stale session from overwriting a newer save |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

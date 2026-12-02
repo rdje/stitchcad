@@ -9,7 +9,12 @@ uses the recorded scalar parameters and applicable rules. The project evidence l
 observations and withdrawals, and the profile reader can check citations against it.
 The field composer resolves compatible layer declarations and reports their sources. Named DXF
 session exports apply layers to format, cutting settings, material shrinkage, emitted notch
-geometry and active rule fields. The guided editor remains in G4.
+geometry and active rule fields.
+
+The [session command](command-line.md#saving-a-factory-profile-from-a-session) and
+[API tool](api-and-mcp.md#the-tools-and-what-each-needs) stage validated private
+project editions at their versioned paths. A normal project save persists the new
+edition and preserves prior editions. The guided interview remains in G4.
 
 ```rust
 use sc_profiles::{Profile, State};

@@ -224,6 +224,109 @@ fn every_step_of_the_bus_is_reachable_or_named_as_not() {
     }
 }
 
+fn factory_profile(version: &str, units: &str) -> String {
+    let arguments = format!(
+        r#"{{"profile":{{
+            "profile_id":"cutting-room", "schema_version":"2.0", "content_version":"{version}",
+            "system":{{"vendor":"Sample", "product":"Cutter", "version_range":["13.x"]}},
+            "accepts":["dxf-aama-named"],
+            "parameters":[{{"name":"units","type":"enum","state":"known","value":"{units}",
+                            "domain":["mm","cm"]}}],
+            "constraints_ast":[],
+            "composition":{{"precedence":["hard_restriction","factory_override","preference","default"]}}
+        }}}}"#
+    );
+    compact(&parse(&arguments).expect("profile arguments"))
+}
+
+#[test]
+fn profile_staging_preserves_versions_across_save_and_reopen() {
+    let directory = project("profile-versions");
+    let first = directory.join("profiles/cutting-room/1.0.0.json");
+    let second = directory.join("profiles/cutting-room/1.1.0.json");
+    let initial = factory_profile("1.0.0", "mm");
+    let update = factory_profile("1.1.0", "cm");
+    let mut server = Server::start(&directory, &[]);
+    server.call("start_design", &opening()).expect("opens");
+    let staged = server.call("stage_profile", &initial).expect("stages");
+    let record = staged.as_object().expect("a record");
+    assert_eq!(
+        record["result"].as_text(),
+        Some("profiles/cutting-room/1.0.0.json")
+    );
+    assert_eq!(record["revision"].as_text(), Some("0"));
+    assert!(!first.exists());
+    server.call("save_project", "{}").expect("saves");
+    let original = std::fs::read(&first).expect("saved");
+    let (code, message) = server
+        .call("stage_profile", &factory_profile("1.0.0", "cm"))
+        .expect_err("same version, different content");
+    assert_eq!(code, "profile_change_without_version");
+    assert!(message.contains("content_version"));
+    let (code, _) = server
+        .call("stage_profile", &factory_profile("1.1.0", "mm"))
+        .expect_err("different version, same content");
+    assert_eq!(code, "profile_version_without_change");
+    server.call("stage_profile", &update).expect("new version");
+    assert!(!second.exists());
+    server
+        .call("reopen_project", "{}")
+        .expect("discard staging");
+    server
+        .call("save_project", "{}")
+        .expect("save after reopen");
+    assert!(!second.exists());
+    server.call("stage_profile", &update).expect("restage");
+    server
+        .call("save_project", "{}")
+        .expect("save both editions");
+    let updated = std::fs::read(&second).expect("saved");
+    assert_ne!(original, updated);
+    assert_eq!(std::fs::read(&first).expect("old edition"), original);
+    server.call("reopen_project", "{}").expect("reopens");
+    server.call("stage_profile", &initial).expect("exact retry");
+    let (code, _) = server
+        .call("stage_profile", &factory_profile("1.0.1", "mm"))
+        .expect_err("stale content version");
+    assert_eq!(code, "profile_change_without_version");
+    let save = server.call("save_project", "{}").expect("saves");
+    assert_eq!(
+        save.as_object().expect("record")["result"].as_text(),
+        Some("unchanged")
+    );
+    server.close();
+}
+
+#[test]
+fn profile_staging_refuses_invalid_claims_and_inspect_only_callers() {
+    let directory = project("profile-admission");
+    let mut server = Server::start(&directory, &[]);
+    server.call("start_design", &opening()).expect("opens");
+    let (code, message) = server
+        .call("stage_profile", &factory_profile("1.0.0", "inch"))
+        .expect_err("units outside the domain");
+    assert_eq!(code, "profile_value_outside_domain");
+    assert!(message.contains("parameters[units].value"));
+    let unobserved = factory_profile("1.0.0", "mm").replace(
+        r#""domain":["mm","cm"]"#,
+        r#""domain":["mm","cm"],"evidence":["ev:absent"]"#,
+    );
+    let (code, _) = server
+        .call("stage_profile", &unobserved)
+        .expect_err("missing ledger observation");
+    assert_eq!(code, "profile_evidence_dangling");
+    server.call("save_project", "{}").expect("save design only");
+    server.close();
+    assert!(!directory.join("profiles").exists());
+    let mut inspector = Server::start(&directory, &["--authority", "inspect"]);
+    inspector.call("open_project", "{}").expect("may open");
+    let (code, _) = inspector
+        .call("stage_profile", &factory_profile("1.0.0", "mm"))
+        .expect_err("needs commit");
+    assert_eq!(code, "unauthorized");
+    inspector.close();
+}
+
 #[test]
 fn a_scoped_caller_cannot_exceed_its_authority() {
     let directory = project("scoped");

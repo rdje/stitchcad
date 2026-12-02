@@ -48,7 +48,7 @@ G4 is the earliest open gate that software can close. [G3](#distance-to-the-g3-e
 | Clause | What it asks | State | Today | Leaf |
 | --- | --- | --- | --- | --- |
 | `G4-01` | Typed constraints and solving, with explained failures and a differential oracle | not met | [Profiles](spec/factory-profiles.md) solve scalar rules and check session geometry. The differential control passes locally. The current hosted run and production export remain open | `G4-PROFILES.3` |
-| `G4-02` | A minimal guided profile editor | not met | Not started | `G4-PROFILES.9` |
+| `G4-02` | A minimal guided profile editor | not met | The shared command stages and validates versions. The interview is pending. [Factory Profiles](spec/factory-profiles.md) | `G4-PROFILES.9` |
 | `G4-03` | The artifact policy matrix, enforced | not met | Named drafts apply format, allowance, slit/V and material compensation with source bend checks. Other targets, symbolic bindings and production policy remain open. [DXF output](spec/dxf-output.md) | `G4-PROFILES.7` |
 | `G4-04` | A per-claim evidence store | met | [Project evidence](spec/factory-profiles.md) retains exact claims, supersession, withdrawals and citation checks | `G4-PROFILES.6` |
 | `G4-05` | Profile composition | met | Layer precedence and source conflicts are tested through named DXF export. The draft composes the fields it uses, including notch geometry when it emits cut marks. [Factory Profiles](spec/factory-profiles.md) | `G4-PROFILES.8` |

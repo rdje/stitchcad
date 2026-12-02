@@ -8,8 +8,8 @@ other front end will use. The same session always prints the same bytes and save
 **What works today.** A session supplies named lengths and a scalar recipe. The program builds a real Design from
 them, runs the steps below, and prints a transcript. It drafts a real garment: `conformance/reference-skirt/session.json`
 is the whole [reference skirt](reference-skirt.md), and it exports the same canonical form, DXF and PDF on every run.
-[The dev shell](dev-shell.md) drives these same steps from a page. **What does not exist yet:** any edit but a measurement change; a piece named by anything but evaluated
-lengths and curves written in the session, which is G3; `sc-api` and MCP, leaf `.9`.
+[The dev shell](dev-shell.md) drives session steps from a page.
+[The API and MCP tools](api-and-mcp.md) use the same session commands.
 
 ```text
 $ stitchcad replay session.json project-directory
@@ -46,6 +46,7 @@ $ stitchcad replay session.json project-directory
 | `solve` | Checks one constraint: the input named by `token` may be at most `at_most_um`, using [the constraint kernel](constraints.md) |
 | `render` | Draws an outline as SVG. `outline` lists points, each naming two lengths: a binding, an input, or `zero` |
 | `export` | Adds the last drawing to the project at `path`, and reports its digest. The next `save` writes it |
+| `stage_profile` | Validates and stages a complete Factory Profile, returns its project path, and leaves the design revision as it was |
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
 | `reopen` | Rebuilds the Design from the saved project |
 | `draft` | Draws the pattern's pieces from the evaluated lengths, below. It changes nothing in the Design, and any later change clears the drawing. With no `pieces`, it draws what the project saved |
@@ -92,6 +93,18 @@ assert_eq!(again.to_text(), transcript.to_text());
 ```
 
 A binding's `value` is in the internal unit of its kind: micrometres for a length.
+
+## Saving a Factory Profile from a session
+
+Pass a complete [Factory Profile](factory-profiles.md) as the `profile` object of a
+`stage_profile` step, then run `save`. For example, a profile named `cutting-room` with
+content version `1.0.0` stages at `profiles/cutting-room/1.0.0.json`. Use that path
+and content version when asking for a named DXF draft. A later edition receives a
+different path, so the earlier edition remains available to requests pinned to it.
+
+Staging checks cited observations against the project's evidence ledger. A change to an
+existing profile needs a higher content version. Repeating an exact edition returns
+the same path. Reopening before saving discards the staged edition.
 
 ## A stale edit is refused
 

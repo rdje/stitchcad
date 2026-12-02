@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1076 — stage validated Factory Profile versions through the shared command
+
+The replay and API command validate claims, preserve earlier editions and return the new path.
+A normal project save writes the staged edition inside the project.
+
 ## STITCHCAD-G1-1075 — compose notch geometry for the candidates that emit cut marks
 
 The named draft applies sourced notch settings after selecting the allowance. Candidates
