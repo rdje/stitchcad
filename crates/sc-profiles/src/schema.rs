@@ -2,9 +2,11 @@
 use crate::exact::{decimal_text, parse_decimal};
 use crate::registry::{spec_of, Kind, ParameterSpec, ACCEPTS, NOTCH_CODES, PEN_FUNCTIONS};
 use core::fmt;
-use sc_constraints::Rational;
+use sc_constraints::{Rational, Rule};
 use sc_store::{sha256_hex, Value};
 use std::collections::{BTreeMap, BTreeSet};
+
+mod constraints;
 
 /// The schema this crate reads. A content change never changes it.
 pub const SCHEMA_VERSION: &str = "2.0";
@@ -274,6 +276,8 @@ pub struct Profile {
     pub accepts: Vec<String>,
     /// Its parameters, in order.
     pub parameters: Vec<Parameter>,
+    /// Its typed rules, in declaration order.
+    pub rules: Vec<Rule>,
 }
 
 struct Reader {
@@ -1050,16 +1054,10 @@ impl Profile {
                 None => reader.malformed("parameters", "a list"),
             }
         }
-        if let Some(rules) = reader.required(fields, "constraints_ast", "constraints_ast") {
-            if rules.as_list().is_none_or(|rules| !rules.is_empty()) {
-                reader.refuse(
-                    "profile_constraints_unread",
-                    "constraints_ast",
-                    "this reads an empty list so far: the typed rules are leaf G4-PROFILES.2"
-                        .to_owned(),
-                );
-            }
-        }
+        let rules = reader
+            .required(fields, "constraints_ast", "constraints_ast")
+            .map(|value| constraints::read(&mut reader, value, &parameters, &accepts))
+            .unwrap_or_default();
         match (profile_id, version, system, reader.refusals.is_empty()) {
             (Some(profile_id), Some(content_version), Some(system), true) => Ok(Self {
                 profile_id,
@@ -1067,6 +1065,7 @@ impl Profile {
                 system,
                 accepts,
                 parameters,
+                rules,
             }),
             _ => Err(reader.refusals),
         }
@@ -1146,7 +1145,10 @@ impl Profile {
                 "parameters",
                 Value::List(self.parameters.iter().map(Parameter::to_value).collect()),
             ),
-            entry("constraints_ast", Value::List(Vec::new())),
+            entry(
+                "constraints_ast",
+                Value::List(self.rules.iter().map(constraints::to_value).collect()),
+            ),
             entry(
                 "composition",
                 Value::Object(BTreeMap::from([entry(

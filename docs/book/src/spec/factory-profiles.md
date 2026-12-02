@@ -2,7 +2,11 @@
 
 A factory's cutter takes centimetres or millimetres, wants the allowance in the outline or not, and reads one DXF version and not another. Get any of those wrong and the pattern looks fine until it is cut. A Factory Profile is where those facts live, with what is known about each one, including that nobody knows yet.
 
-**What works today.** The file: read, checked and written back in one form, with every mistake in it reported at once by the field to fix. The rule that a content version moves when the content does, and only then. **What does not exist yet:** rules in a profile (`G4-PROFILES.2`) and solving over them (`G4-PROFILES.3`). The evidence records a reference points at (`G4-PROFILES.6`), so a caller passes the identifiers that exist. What an unknown does to an export (`G4-PROFILES.7`). Layering one profile over another (`G4-PROFILES.8`). An editor, so for now a profile is written by hand (`G4-PROFILES.9`). **Nothing reads a profile yet:** no export changes because of one.
+The profile reader validates parameters and typed rules, reports errors at their fields, and writes
+the file in one canonical form. Changes to parameters or rules require a higher content version.
+Rule explanations in the profile and solving over profiles are assigned to `G4-PROFILES.2` and
+`G4-PROFILES.3` respectively. Callers provide existing evidence identifiers until the evidence store
+is implemented. Artifact policy, profile composition, and the guided editor remain in G4.
 
 ```rust
 use sc_profiles::{Profile, State};
@@ -103,7 +107,7 @@ assert_eq!(refusals[0].field, "parameters[cut_sew_swap].evidence[0]");
 | `system` | The system it is for: `vendor`, `product`, `version_range` |
 | `accepts` | The artifact targets it takes |
 | `parameters` | What is known about this factory, in order |
-| `constraints_ast` | Its rules. An empty list until `G4-PROFILES.2`, and rules are refused until then rather than ignored |
+| `constraints_ast` | The ordered list of typed rules. Use an empty list for a profile without rules |
 | `composition` | Its `precedence`, which has one permitted order: `hard_restriction`, `factory_override`, `preference`, `default` |
 
 A field this schema does not have is refused. A field that does nothing should not look as if it did something.
@@ -123,6 +127,74 @@ A field this schema does not have is refused. A field that does nothing should n
 | `13.2` | `13.2` | `13`, `13.2.1` |
 
 A list covers whatever any of its entries covers. An `x` can only be last, and only after at least one number. Parts compare as written, so `13.0` and `13` are different versions unless a range covers both.
+
+## Typed rules
+
+Each rule names its AST version, stable ID, scope, status, provenance, template and condition.
+Version `1` uses the expression types defined in [Constraints](constraints.md).
+An ID starts with a lowercase letter and uses lowercase letters, digits and dashes. IDs are
+unique within a profile. Scope is `"profile"` or an object naming one target from `accepts`.
+Use `"hard"` for a requirement and `"soft"` for a preference.
+
+Put this object in `constraints_ast` to record a requirement on an existing `units` field.
+
+```json
+{
+  "ast_version": 1,
+  "id": "metric-dxf",
+  "scope": {"artifact": "dxf-astm-num-r13"},
+  "status": "hard",
+  "provenance": ["Factory DXF acceptance notes"],
+  "template": [
+    {"label": "units"},
+    {"text": " must be centimetres."}
+  ],
+  "condition": {"op": "is", "parameter": "units", "value": "cm"}
+}
+```
+
+Template parts can contain fixed `text`, the `label` of a declared field, or `value_of` a scalar
+field. The reader preserves them for the explanation renderer. A rule about an unknown field
+leaves its value unknown.
+
+| Operator | Other fields | Meaning |
+| --- | --- | --- |
+| `is` | `parameter`, `value` | The scalar parameter has the specified value |
+| `one_of` | `parameter`, `values` | The scalar parameter has one of the listed values |
+| `same` | `left`, `right` | Two scalar parameters of the same kind are equal |
+| `compare` | `relation`, `left`, `right` | Compare two linear sums |
+| `not` | `condition` | The condition is false |
+| `all` | `conditions` | Every listed condition holds |
+| `any` | `conditions` | At least one listed condition holds |
+| `implies` | `if`, `then` | When the first condition holds, so does the second |
+
+A linear sum has `terms`, `constant`, and an optional `unit`. Each term has a numeric
+`parameter` and a dimensionless `coefficient`. For example, to express a width allowance, a sum
+can have a term with coefficient `1` and parameter `max_cutting_width_mm`, a constant of `25`,
+and unit `"mm"`. Use matching units on both sides. Relations are `eq`, `ne`, `lt`, `le`, `gt`
+and `ge`. Scalar numeric operands support whole numbers, exact decimal text and fractions such as
+`"1/3"`. The writer uses reduced fractions for non-integral rule values. Conditions support up to
+28 levels below the outer condition.
+
+| Rule field or token | Meaning |
+| --- | --- |
+| `condition` | One typed expression |
+| `conditions` | The ordered expressions in an `all` or `any` node |
+| `left` | The first operand |
+| `right` | The second operand |
+| `relation` | How the two sums are compared |
+| `eq` | Equal |
+| `ne` | Unequal |
+| `lt` | Less than |
+| `le` | Less than or equal |
+| `gt` | Greater than |
+| `ge` | Greater than or equal |
+| `terms` | The scaled parameters in a sum |
+| `coefficient` | The exact factor applied to a parameter |
+| `unit` | The unit carried by a constant |
+| `then` | The expression required when the premise holds |
+| `values` | The allowed values in a `one_of` node |
+| `value_of` | The current scalar value shown in a template |
 
 ## A parameter
 
@@ -226,12 +298,20 @@ assert_eq!(code(at("1.3.0", true)), "profile_change_without_version");
 | `profile_state_unavailable` | The state `derived`, which a profile cannot hold |
 | `profile_stage_wrong` | A transformation's stage is missing or wrong, or a stage on what is not one |
 | `profile_precedence_wrong` | The layers are not in their one order |
-| `profile_constraints_unread` | Rules, which are not read until `G4-PROFILES.2` |
+| `profile_constraint_version` | The rule uses an unsupported AST version |
+| `profile_constraint_duplicate` | A rule ID is already declared |
+| `profile_constraint_scope` | An artifact rule names a target outside `accepts` |
+| `profile_constraint_parameter` | An expression or template names an undeclared parameter |
+| `profile_constraint_type` | An expression needs a different parameter kind or operand |
+| `profile_constraint_operator` | A condition names an unknown operator |
+| `profile_constraint_units` | Terms or sums disagree on their units |
+| `profile_constraint_depth` | The condition exceeds the nesting limit |
 | `profile_evidence_dangling` | An evidence reference points at nothing |
 
 ## A profile on the shelf
 
-`conformance/profiles/acme-cmt-pt/profile.json` is the roadmap's example in this form. The test reads the example out of the roadmap itself and compares it with those bytes, so the roadmap and this schema cannot drift apart without a test failing.
+The test reads the roadmap example and checks the canonical output against the recorded digest.
+It also round-trips typed rules and checks the field paths returned for malformed rules.
 
 ```text
 $ cargo test -p sc-profiles --test schema
@@ -311,4 +391,3 @@ $ cargo test -p sc-profiles --test schema
 | `known_without_evidence` | What says it is known and cites nothing |
 | `content_digest` | The digest of what a profile says |
 | `check_succession` | Compares two versions of a profile |
-| `conformance/profiles/acme-cmt-pt/profile.json` | The roadmap's example |

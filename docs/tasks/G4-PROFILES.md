@@ -97,7 +97,7 @@ a known-good real-plotter fixture.
   Known evidence and LabelMapping vectors. Native scoped source schema output0456 rc=0.
 
 - ID: `G4-PROFILES.2`
-  Status: `pending`
+  Status: `in_progress`
   Goal: the typed constraint AST (§6.2) — versioned, stable rule ids, units, scope, hard/soft status,
   provenance, diagnostic templates, and the pretty-printer that renders explanations as sentences.
   Acceptance: no free-string constraints exist in the schema; each AST node round-trips through
@@ -105,6 +105,29 @@ a known-good real-plotter fixture.
   internal symbol.
   Verification: `pending`
   Commit: `pending`
+
+- ID: `G4-PROFILES.2.syntax`
+  Status: `done`
+  Goal: round-trip versioned kernel rules through Factory Profile files.
+  Acceptance: preserve the empty-list format and digest. Check all AST node kinds, rule identity,
+    scope, status, provenance, templates, typed operands and declared field references.
+  D421: the schema tests consume a generated copy of the roadmap example. Retire that file after
+    proving the canonical digest and keep the roadmap and its test reader as the source.
+  Paths: crates/sc-profiles/src/,crates/sc-profiles/tests/schema.rs,docs/book/src/spec/factory-profiles.md,
+    conformance/profiles/acme-cmt-pt/profile.json,.gitignore.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile_constraints_unread e25c28e4 -- crates/sc-profiles/src/schema.rs`
+    identifies the old blanket refusal, rc=0. The output path for the roadmap example was tracked.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema` passed 15 tests, rc=0.
+    All eight expression kinds serialize to the expected canonical objects. Eight malformed rules
+    identify their fields, and the 28/29-level boundary is checked.
+  - [x] NO REGRESSION: the roadmap example still matches its recorded SHA-256 without a generated
+    fixture. Clippy with warnings denied and the mdBook build both passed, rc=0.
+  Commit: STITCHCAD-G1-1040.
+
+- ID: `G4-PROFILES.2.explanations`
+  Status: `pending`
+  Goal: render profile rule templates with factory field labels and values.
+  Acceptance: preserve unknown facts and scope the explanation to the profile fields it names.
 
 - ID: `G4-PROFILES.3`
   Status: `pending`

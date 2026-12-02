@@ -1,5 +1,6 @@
 //! The Factory Profile file: the roadmap's own example, and what a mistake in one is told.
 #![allow(clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
+use sc_constraints::{Expr, Scope, Status, TemplatePart};
 use sc_profiles::{
     check_succession, decimal_text, parse_decimal, ContentVersion, ParamValue, Profile, Refusal,
     State,
@@ -13,13 +14,10 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn fixture_text() -> String {
-    fs::read_to_string(root().join("conformance/profiles/acme-cmt-pt/profile.json"))
-        .expect("the fixture is there")
-}
-
 fn fixture() -> Value {
-    parse(&fixture_text()).expect("the fixture parses")
+    Profile::from_value(&roadmap_example())
+        .expect("the roadmap example validates")
+        .to_value()
 }
 
 fn evidence() -> BTreeSet<String> {
@@ -66,9 +64,12 @@ fn roadmap_example() -> Value {
 }
 
 #[test]
-fn the_roadmaps_example_validates_and_is_the_fixture_byte_for_byte() {
+fn the_roadmaps_example_keeps_its_frozen_bytes() {
     let profile = Profile::read(&roadmap_example(), &evidence()).expect("it validates");
-    assert_eq!(profile.to_value().to_text(), fixture_text());
+    assert_eq!(
+        sc_store::sha256_hex(profile.to_value().to_text().as_bytes()),
+        "335529dbef5ed84cddefe8d4190af73126fe3e3494b129e296b7696b166ddb0b"
+    );
     assert_eq!(profile.profile_id, "acme-cmt-pt");
     assert_eq!(profile.content_version, ContentVersion(1, 3, 0));
     assert_eq!(profile.parameters.len(), 10);
@@ -76,10 +77,11 @@ fn the_roadmaps_example_validates_and_is_the_fixture_byte_for_byte() {
 
 #[test]
 fn a_profile_written_and_read_again_is_the_same_bytes() {
-    let profile = Profile::read(&fixture(), &evidence()).expect("it validates");
+    let file = fixture();
+    let profile = Profile::read(&file, &evidence()).expect("it validates");
     let again = Profile::read(&profile.to_value(), &evidence()).expect("it validates again");
     assert_eq!(profile, again);
-    assert_eq!(again.to_value().to_text(), fixture_text());
+    assert_eq!(again.to_value().to_text(), file.to_text());
 }
 
 fn parameter<'v>(file: &'v mut Value, name: &str) -> &'v mut BTreeMap<String, Value> {
@@ -328,17 +330,202 @@ const MISTAKES: [(&str, Mutation, &str, &str); 25] = [
         "composition.precedence",
     ),
     (
-        "rules, which the next leaf reads",
+        "a free-form constraint",
         |file| {
             top(file).insert(
                 "constraints_ast".to_owned(),
                 Value::List(vec![text("a < b")]),
             );
         },
-        "profile_constraints_unread",
-        "constraints_ast",
+        "profile_field_malformed",
+        "constraints_ast[0]",
     ),
 ];
+
+const RULES: &str = r#"
+[
+  {
+    "ast_version": 1,
+    "id": "prepare-cut",
+    "scope": {"artifact": "dxf-astm-num-r13"},
+    "status": "hard",
+    "provenance": ["factory drawing notes"],
+    "template": [
+      {"text": "Check "},
+      {"label": "max_cutting_width_mm"},
+      {"text": " against "},
+      {"value_of": "units"}
+    ],
+    "condition": {
+      "op": "implies",
+      "if": {
+        "op": "all",
+        "conditions": [
+          {"op": "is", "parameter": "units", "value": "cm"},
+          {"op": "one_of", "parameter": "dxf_version_target", "values": ["r13", "r2000"]},
+          {"op": "same", "left": "piece_block_required", "right": "cut_sew_swap"}
+        ]
+      },
+      "then": {
+        "op": "any",
+        "conditions": [
+          {"op": "not", "condition": {"op": "is", "parameter": "cut_sew_swap", "value": true}},
+          {
+            "op": "compare",
+            "relation": "le",
+            "left": {
+              "terms": [{"coefficient": "1/3", "parameter": "max_cutting_width_mm"}],
+              "constant": "0.5",
+              "unit": "mm"
+            },
+            "right": {"terms": [], "constant": "9223372036854775807/10", "unit": "mm"}
+          }
+        ]
+      }
+    }
+  },
+  {
+    "ast_version": 1,
+    "id": "prefer-wide-cut",
+    "scope": "profile",
+    "status": "soft",
+    "provenance": [],
+    "template": [{"text": "Aim for a cutting width of 1,520 mm."}],
+    "condition": {"op": "is", "parameter": "max_cutting_width_mm", "value": 1520}
+  }
+]
+"#;
+
+fn with_rules(rules: &str) -> Value {
+    let mut file = fixture();
+    top(&mut file).insert(
+        "constraints_ast".to_owned(),
+        parse(rules).expect("rule JSON"),
+    );
+    file
+}
+
+#[test]
+fn typed_profile_rules_round_trip_and_participate_in_the_content_digest() {
+    let profile = Profile::read(&with_rules(RULES), &evidence()).expect("typed rules");
+    let first = &profile.rules[0];
+    assert_eq!(first.id, "prepare-cut");
+    assert_eq!(first.status, Status::Hard);
+    assert_eq!(first.scope, Scope::Artifact("dxf-astm-num-r13".to_owned()));
+    assert_eq!(first.provenance, ["factory drawing notes"]);
+    assert_eq!(
+        first.template[1],
+        TemplatePart::Label("max_cutting_width_mm".to_owned())
+    );
+    assert!(matches!(first.condition, Expr::Implies(_, _)));
+    assert_eq!(profile.rules[1].status, Status::Soft);
+    assert_eq!(profile.rules[1].scope, Scope::Profile);
+    let units = profile
+        .parameters
+        .iter()
+        .find(|field| field.name == "units")
+        .expect("units");
+    assert_eq!(units.state, State::Unknown);
+    assert!(units.value.is_none());
+
+    let canonical = profile.to_value().to_text();
+    assert_eq!(
+        profile.to_value(),
+        with_rules(&RULES.replace("\"0.5\"", "\"1/2\""))
+    );
+    assert!(canonical.contains("\"constant\": \"1/2\""));
+    assert!(canonical.contains("\"constant\": \"9223372036854775807/10\""));
+    let again = Profile::read(&parse(&canonical).expect("canonical JSON"), &evidence())
+        .expect("round trip");
+    assert_eq!(again, profile);
+    assert_eq!(again.to_value().to_text(), canonical);
+
+    let earlier = Profile::from_value(&fixture()).expect("legacy profile");
+    assert!(earlier.rules.is_empty());
+    assert_ne!(profile.content_digest(), earlier.content_digest());
+    assert!(check_succession(&earlier, &profile).is_err());
+}
+
+#[test]
+fn rule_refusals_point_to_each_invalid_field() {
+    for (before, after, code, field) in [
+        (
+            "\"ast_version\": 1,",
+            "\"ast_version\": 2,",
+            "profile_constraint_version",
+            "constraints_ast[0].ast_version",
+        ),
+        (
+            "\"prefer-wide-cut\"",
+            "\"prepare-cut\"",
+            "profile_constraint_duplicate",
+            "constraints_ast[1].id",
+        ),
+        (
+            "\"artifact\": \"dxf-astm-num-r13\"",
+            "\"artifact\": \"dxf-r99\"",
+            "profile_constraint_scope",
+            "constraints_ast[0].scope.artifact",
+        ),
+        (
+            "\"label\": \"max_cutting_width_mm\"",
+            "\"label\": \"width\"",
+            "profile_constraint_parameter",
+            "constraints_ast[0].template[1].label",
+        ),
+        (
+            "\"parameter\": \"units\", \"value\": \"cm\"",
+            "\"parameter\": \"units\", \"value\": true",
+            "profile_constraint_type",
+            "constraints_ast[0].condition.if.conditions[0].value",
+        ),
+        (
+            "\"r13\", \"r2000\"",
+            "\"r13\", \"r99\"",
+            "profile_constraint_type",
+            "constraints_ast[0].condition.if.conditions[1].values[1]",
+        ),
+        (
+            "\"op\": \"compare\"",
+            "\"op\": \"guess\"",
+            "profile_constraint_operator",
+            "constraints_ast[0].condition.then.conditions[1].op",
+        ),
+        (
+            "\"9223372036854775807/10\", \"unit\": \"mm\"",
+            "\"9223372036854775807/10\", \"unit\": \"cm\"",
+            "profile_constraint_units",
+            "constraints_ast[0].condition.then.conditions[1]",
+        ),
+    ] {
+        let changed = RULES.replacen(before, after, 1);
+        assert_ne!(changed, RULES, "{before}");
+        let errors = refused(&with_rules(&changed));
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.code == code && error.field == field),
+            "{errors:?}"
+        );
+    }
+}
+
+#[test]
+fn nested_rules_are_checked_before_recursing_beyond_the_profile_limit() {
+    let rule = r#"{"op": "is", "parameter": "max_cutting_width_mm", "value": 1520}"#;
+    let nested = |levels| {
+        let condition = (0..levels).fold(rule.to_owned(), |inner, _| {
+            format!(r#"{{"op": "not", "condition": {inner}}}"#)
+        });
+        with_rules(&RULES.replace(rule, &condition))
+    };
+    assert!(Profile::from_value(&nested(28)).is_ok());
+    let errors = refused(&nested(29));
+    assert!(errors.iter().any(|error| {
+        error.code == "profile_constraint_depth"
+            && error.field.starts_with("constraints_ast[1].condition")
+    }));
+}
 
 fn refused(file: &Value) -> Vec<Refusal> {
     Profile::read(file, &evidence()).expect_err("this is refused")

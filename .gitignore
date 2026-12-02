@@ -8,6 +8,7 @@ git_message_brief.txt
 # Generated artifacts are regenerated locally, never tracked (see COMMIT.md)
 /generated
 /KNOWLEDGE_MAP.md
+/conformance/profiles/acme-cmt-pt/profile.json
 __pycache__/
 *.py[cod]
 *.pack

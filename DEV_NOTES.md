@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Factory Profile rule syntax
+
+The former profile reader refused every nonempty rule list. Schema 2.0 now stores AST version 1
+rules with field-specific errors. Reduced fractions give exact round trips across the authored
+numeric range. The roadmap example remains the authored source for the empty-rule profile.
+
 ## Numbered DXF handles
 
 The earlier R13 writer omitted handles entirely. The writer now assigns them in serialization

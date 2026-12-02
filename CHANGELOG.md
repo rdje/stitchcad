@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1040 — persist typed Factory Profile rules
+
+Factory Profile files now read and write versioned kernel rules. Validation resolves declared
+fields and checks scope, operands, units and templates. The legacy example retains its canonical
+digest and is derived from the roadmap in the tests.
+
 ## STITCHCAD-G1-1039 — assign deterministic handles to numbered DXF records
 
 Numbered grading modes emit R13 handles and the next available handle. Local tests validate
