@@ -166,6 +166,8 @@ A verdict is `holds`, `fails`, or `no_limit`. **A limit belongs to a factory,** 
 | `embedded_rules` | `dxf-astm-num-r13`, R13 | The sample on numbered layers, with style text and an identifier at each point, and a `.rul` file with the deltas |
 | `all_contours` | `dxf-astm-num-r13`, R13 | A block for each piece at each size, in size order, each with a grade reference line. No rules |
 
+Both numbered modes assign handles in file order using [the R13 export contract](dxf-output.md).
+
 **Only `sew_as_1` exists,** because a rule moves a net corner, so a graded file puts the net line on the layer a receiver reads, and generates its allowances downstream. Asked for `cut_as_1` it refuses and says why. A mirror is not a block of its own: a pair is told by the piece's `Quantity:`, as right and left, because the file's convention has that and a receiver flips a rule's X for the left.
 
 **"Embedded" does not mean what the roadmap's words suggest.** The standard's pages hold no place in a DXF for a delta. A file holds `# ` identifiers, and "the grade rules associated with" them "may optionally be defined in a separate" table file. So a receiver of `embedded_rules` still needs the table its style text names, and the mode's first loss says so. This chapter calls that out because [the dialects chapter](interchange-dialects.md) described it otherwise.
@@ -186,7 +188,7 @@ Each record states what that mode loses, in these words:
 | `only_the_sample_carries_notches_and_labels` | `all_contours` |
 | `the_cut_line_is_only_on_the_sample_since_its_vertices_differ_by_size` | `all_contours` |
 
-Each record also says `receiver`, which is that none has read it. A test reads each file with a small reader of its own, finds every identifier on a point on its own layer, and moves each corner by the `.rul` file's rule to where the nest has that corner at each size, so two files that were not written from each other agree. Each mode's files are frozen by digest for three garments, in `conformance/goldens/grading/digests.tsv`, and two of the skirt's in full.
+Each record also says `receiver`, which is that none has read it. A test reads each file with a small reader of its own, finds every identifier on a point on its own layer, and moves each corner by the `.rul` file's rule to where the nest has that corner at each size, so two files that were not written from each other agree. The tests compare the files for three garments with `conformance/goldens/grading/digests.tsv`. They validate the numbered DXF handle groups separately and compare the remaining bytes with the frozen digest.
 
 ## Frozen, and what that catches
 

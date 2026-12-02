@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A; overwrite-only)
 
 - Derive HEAD/ahead from Git;push cadence400 per COMMIT.md.
-- Next G2-2D.4.third-party-reader. Add D416's R13 handles and regenerate its test exports under target, then take G4-PROFILES.2. SPINE.24 owns remaining tracked artifacts before the next push.
+- Next G4-PROFILES.2. D416's local fix is complete, with hosted verification owned by G2-2D.4.third-party-reader.hosted. SPINE.24 owns the remaining tracked artifacts before the next push.
 - PNT active by director request2026-11-06. Director ruling2026-11-06:input checks on hold,all in on features (decision_product-work-takes-the-frontier.md). Stay on the roadmap through G6,commercial CAD parked:same decision. Pushed224a9805;hosted green.
 - Held,not cancelled:.5f.2 dependency/check/verify leaves are blocked;target/record-draft keeps the uncompiled .references.record drafts.
 - RAM:observe the trend,flag only a sustained rise above90%;no percentage stops work (docs/decisions/decision_ram-trend.md).

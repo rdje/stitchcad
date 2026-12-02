@@ -11,6 +11,9 @@ use sc_grading::{from_rul, GradeTable};
 use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
 use std::collections::BTreeMap;
 
+#[path = "../../sc-artifacts/tests/support/numbered_dxf.rs"]
+mod numbered_dxf;
+
 const SKIRT: &str = include_str!("../../../conformance/reference-skirt/session.json");
 const BODICE: &str = include_str!("../../../conformance/reference-bodice/session.json");
 const TROUSERS: &str = include_str!("../../../conformance/reference-trousers/session.json");
@@ -102,6 +105,14 @@ struct Read {
     entities: Vec<(String, (i64, i64), String)>,
 }
 
+fn record_field<'a>(pairs: &[(i32, &'a str)], record: usize, code: i32) -> &'a str {
+    pairs[record + 1..]
+        .iter()
+        .take_while(|(code, _)| *code != 0)
+        .find_map(|(found, value)| (*found == code).then_some(*value))
+        .unwrap_or_else(|| panic!("no group code {code} at record {record}"))
+}
+
 fn read(text: &str) -> Read {
     let lines: Vec<&str> = text.lines().collect();
     let pairs: Vec<(i32, &str)> = lines
@@ -132,10 +143,10 @@ fn read(text: &str) -> Read {
             out.version = pairs[index + 1].1.to_owned();
         }
         if section == "TABLES" && code == 0 && value == "LAYER" {
-            out.layers.push(pairs[index + 1].1.to_owned());
+            out.layers.push(record_field(&pairs, index, 2).to_owned());
         }
         if code == 0 && value == "BLOCK" {
-            let name = pairs[index + 2].1.to_owned();
+            let name = record_field(&pairs, index, 2).to_owned();
             out.blocks.push((name, Block::default()));
         }
         if code == 0 && value == "POINT" {
@@ -165,7 +176,7 @@ fn read(text: &str) -> Read {
             let kind = value;
             let mut vertices = Vec::new();
             if kind == "POLYLINE" {
-                let layer = pairs[cursor].1;
+                let layer = record_field(&pairs, index, 8);
                 loop {
                     let (code, value) = pairs[cursor];
                     if code == 0 && value == "SEQEND" {
@@ -667,7 +678,8 @@ fn a_mode_that_cannot_be_written_is_refused_by_name() {
     assert!(said.contains("need repair"), "{said}");
 }
 
-// Each mode is frozen for each garment, by digest, and the skirt's in full so that a change can be read.
+// Each mode is frozen for each garment. Numbered DXF compares the bytes apart from R13 handles,
+// which the projection checks independently.
 #[test]
 fn every_file_of_every_mode_is_what_was_frozen() {
     let frozen: BTreeMap<&str, &str> = DIGESTS
@@ -685,8 +697,14 @@ fn every_file_of_every_mode_is_what_was_frozen() {
                 files.push(format!("{mode}.rul.record.json"));
             }
             for part in files {
-                let digest =
-                    sc_store::sha256_hex(file(&disk, &format!("exports/{part}")).as_bytes());
+                let text = file(&disk, &format!("exports/{part}"));
+                let projection = match part.as_str() {
+                    "embedded_rules.dxf" | "all_contours.dxf" => {
+                        numbered_dxf::without_handles(&text)
+                    }
+                    _ => text,
+                };
+                let digest = sc_store::sha256_hex(projection.as_bytes());
                 let key = format!("{name}/{part}");
                 assert_eq!(
                     frozen.get(key.as_str()).copied(),
@@ -703,8 +721,13 @@ fn every_file_of_every_mode_is_what_was_frozen() {
         file(&disk, "exports/base_plus_rules.rul"),
         include_str!("../../../conformance/goldens/grading/reference-skirt/base_plus_rules.rul")
     );
-    assert_eq!(
-        file(&disk, "exports/embedded_rules.dxf"),
-        include_str!("../../../conformance/goldens/grading/reference-skirt/embedded_rules.dxf")
-    );
+}
+
+#[test]
+#[ignore = "generates fresh inputs for the third-party DXF reader"]
+fn generate_dxf_oracle_inputs() {
+    let disk = exported(SKIRT);
+    for name in ["embedded_rules.dxf", "all_contours.dxf"] {
+        numbered_dxf::write_oracle_input(name, &file(&disk, &format!("exports/{name}")));
+    }
 }

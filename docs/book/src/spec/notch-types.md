@@ -65,7 +65,7 @@ assert!(coded.record.contains("\"notch_encoding\": \"coded\""));
 
 A coded notch's `POINT` is on the boundary, with its depth as group code 30 and its angle as group code 50, counter-clockwise from X and pointing into the piece. It has no width, so it reads as a slit: a V needs a width, and that is a profile's to give.
 
-**The default is drawn,** and that is a decision with a reason. The guide this was read from says that when the import system is unknown, drawn geometry "is a good alternative" to the coded form, and no import system here is known. So `notch_encoding` on [`export_graded`](grading.md) takes `drawn` or `coded`, with `drawn` when nothing is named, and a Factory Profile is what should choose it once one exists. A named file has no notch layer in that sense, so it takes only `drawn`. The record says which was used. The layer table in [the dialects chapter](interchange-dialects.md) is the map, and three small files in `conformance/goldens/notches/` hold each of these exactly.
+**The default is drawn,** and that is a decision with a reason. The guide this was read from says that when the import system is unknown, drawn geometry "is a good alternative" to the coded form, and no import system here is known. So `notch_encoding` on [`export_graded`](grading.md) takes `drawn` or `coded`, with `drawn` when nothing is named, and a Factory Profile is what should choose it once one exists. A named file has no notch layer in that sense, so it takes only `drawn`. The record says which was used. The layer table in [the dialects chapter](interchange-dialects.md) is the map. Tests regenerate each representation and check exact bytes, with separate handle checks for the numbered files.
 
 ```text
 $ cargo test -p sc-artifacts --test notch_types
@@ -93,5 +93,4 @@ $ cargo test -p sc-artifacts --test notch_types
 | `export_graded` | The step that writes a grading mode |
 | `drawn` | As a line |
 | `coded` | As a point |
-| `conformance/goldens/notches/` | Each representation, frozen |
 | `cargo test -p sc-artifacts --test notch_types` | What holds this chapter |

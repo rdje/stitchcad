@@ -177,19 +177,19 @@ fn record(
 }
 
 // A point's identifier, as text at its location, on the layer the point is on. A rule of zeros is written like any other, because a point that does not move still has to say so.
-fn identifier(out: &mut String, layer: &str, at: Point, id: i64, numeric: bool) {
-    pair(out, 0, "TEXT");
-    pair(out, 8, layer);
-    if numeric {
-        pair(out, 10, &millimetres_to_two(at.x()));
-        pair(out, 20, &millimetres_to_two(at.y()));
+fn identifier(out: &mut GradedDxf, layer: &str, at: Point, id: i64) {
+    out.record("TEXT");
+    out.pair(8, layer);
+    if out.numbered() {
+        out.pair(10, &millimetres_to_two(at.x()));
+        out.pair(20, &millimetres_to_two(at.y()));
     } else {
-        pair(out, 10, &millimetres(at.x()));
-        pair(out, 20, &millimetres(at.y()));
+        out.pair(10, &millimetres(at.x()));
+        out.pair(20, &millimetres(at.y()));
     }
-    pair(out, 30, "0.0");
-    pair(out, 40, "0.100");
-    pair(out, 1, &format!("# {id}"));
+    out.pair(30, "0.0");
+    out.pair(40, "0.100");
+    out.pair(1, &format!("# {id}"));
 }
 
 fn quantity(piece: &DrawnPiece, paired: &[Paired]) -> String {
@@ -200,59 +200,115 @@ fn quantity(piece: &DrawnPiece, paired: &[Paired]) -> String {
     format!("Quantity: {},{left}", piece.quantity)
 }
 
-fn header(out: &mut String, version: &str, layers: &[(&str, &str)], comment: &str) {
-    pair(out, 999, comment);
-    pair(out, 0, "SECTION");
-    pair(out, 2, "HEADER");
-    pair(out, 9, "$ACADVER");
-    pair(out, 1, version);
-    pair(out, 0, "ENDSEC");
-    pair(out, 0, "SECTION");
-    pair(out, 2, "TABLES");
-    pair(out, 0, "TABLE");
-    pair(out, 2, "LAYER");
-    pair(out, 70, &layers.len().to_string());
-    for (layer, colour) in layers {
-        pair(out, 0, "LAYER");
-        pair(out, 2, layer);
-        pair(out, 70, "0");
-        pair(out, 62, colour);
-        pair(out, 6, "CONTINUOUS");
+struct GradedDxf {
+    body: String,
+    mode: GradingMode,
+    next_handle: u64,
+}
+
+impl GradedDxf {
+    fn new(mode: GradingMode) -> Self {
+        Self {
+            body: String::new(),
+            mode,
+            next_handle: 0x100,
+        }
     }
-    pair(out, 0, "ENDTAB");
-    pair(out, 0, "ENDSEC");
+
+    fn numbered(&self) -> bool {
+        self.mode != GradingMode::BasePlusRules
+    }
+
+    fn pair(&mut self, code: i32, value: &str) {
+        pair(&mut self.body, code, value);
+    }
+
+    fn handle(&mut self) {
+        if self.numbered() {
+            self.pair(5, &format!("{:X}", self.next_handle));
+            self.next_handle += 1;
+        }
+    }
+
+    fn record(&mut self, kind: &str) {
+        self.pair(0, kind);
+        self.handle();
+    }
+
+    fn finish(self) -> String {
+        let mut out = String::new();
+        pair(
+            &mut out,
+            999,
+            &format!(
+                "{} {} unit=millimetre writer={WRITER}",
+                self.mode.target(),
+                self.mode.token()
+            ),
+        );
+        pair(&mut out, 0, "SECTION");
+        pair(&mut out, 2, "HEADER");
+        pair(&mut out, 9, "$ACADVER");
+        let version = if self.numbered() { "AC1012" } else { "AC1009" };
+        pair(&mut out, 1, version);
+        if self.numbered() {
+            pair(&mut out, 9, "$HANDSEED");
+            pair(&mut out, 5, &format!("{:X}", self.next_handle));
+        }
+        pair(&mut out, 0, "ENDSEC");
+        out.push_str(&self.body);
+        out
+    }
 }
 
-fn block_start(out: &mut String, name: &str) {
-    pair(out, 0, "BLOCK");
-    pair(out, 8, "0");
-    pair(out, 2, name);
-    pair(out, 70, "0");
-    pair(out, 10, "0.0");
-    pair(out, 20, "0.0");
-    pair(out, 30, "0.0");
-    pair(out, 3, name);
+fn layer_table(out: &mut GradedDxf, layers: &[(&str, &str)]) {
+    out.pair(0, "SECTION");
+    out.pair(2, "TABLES");
+    out.pair(0, "TABLE");
+    out.pair(2, "LAYER");
+    out.handle();
+    out.pair(70, &layers.len().to_string());
+    for (layer, colour) in layers {
+        out.record("LAYER");
+        out.pair(2, layer);
+        out.pair(70, "0");
+        out.pair(62, colour);
+        out.pair(6, "CONTINUOUS");
+    }
+    out.pair(0, "ENDTAB");
+    out.pair(0, "ENDSEC");
 }
 
-fn block_end(out: &mut String) {
-    pair(out, 0, "ENDBLK");
-    pair(out, 8, "0");
+fn block_start(out: &mut GradedDxf, name: &str) {
+    out.record("BLOCK");
+    out.pair(8, "0");
+    out.pair(2, name);
+    out.pair(70, "0");
+    out.pair(10, "0.0");
+    out.pair(20, "0.0");
+    out.pair(30, "0.0");
+    out.pair(3, name);
 }
 
-fn entities(out: &mut String, names: &[String], before: &dyn Fn(&mut String)) {
-    pair(out, 0, "SECTION");
-    pair(out, 2, "ENTITIES");
+fn block_end(out: &mut GradedDxf) {
+    out.record("ENDBLK");
+    out.pair(8, "0");
+}
+
+fn entities(out: &mut GradedDxf, names: &[String], before: &dyn Fn(&mut GradedDxf)) {
+    out.pair(0, "SECTION");
+    out.pair(2, "ENTITIES");
     before(out);
     for name in names {
-        pair(out, 0, "INSERT");
-        pair(out, 8, "0");
-        pair(out, 2, name);
-        pair(out, 10, "0.0");
-        pair(out, 20, "0.0");
-        pair(out, 30, "0.0");
+        out.record("INSERT");
+        out.pair(8, "0");
+        out.pair(2, name);
+        out.pair(10, "0.0");
+        out.pair(20, "0.0");
+        out.pair(30, "0.0");
     }
-    pair(out, 0, "ENDSEC");
-    pair(out, 0, "EOF");
+    out.pair(0, "ENDSEC");
+    out.pair(0, "EOF");
 }
 
 fn on_named_layer(on: &str) -> &'static str {
@@ -308,10 +364,9 @@ pub fn write_base_plus_rules(
 ) -> Result<GradedArtifact, DxfError> {
     let mut pieces: Vec<&DrawnPiece> = pattern.pieces.iter().collect();
     pieces.sort_by(|a, b| a.name.cmp(&b.name));
-    let mut out = String::new();
-    header(
+    let mut out = GradedDxf::new(GradingMode::BasePlusRules);
+    layer_table(
         &mut out,
-        "AC1009",
         &[
             ("CUT", "1"),
             ("DRAW", "7"),
@@ -320,14 +375,9 @@ pub fn write_base_plus_rules(
             ("NOTCH", "3"),
             ("TEXT", "2"),
         ],
-        &format!(
-            "{} {} unit=millimetre writer={WRITER}",
-            GradingMode::BasePlusRules.target(),
-            GradingMode::BasePlusRules.token()
-        ),
     );
-    pair(&mut out, 0, "SECTION");
-    pair(&mut out, 2, "BLOCKS");
+    out.pair(0, "SECTION");
+    out.pair(2, "BLOCKS");
     let mut names = Vec::with_capacity(pieces.len());
     for piece in pieces {
         let name = block_name(piece)?;
@@ -335,27 +385,27 @@ pub fn write_base_plus_rules(
         check_block(&name, &piece.cut, "cut")?;
         block_start(&mut out, &name);
         polyline(
-            &mut out,
+            &mut out.body,
             "CUT",
             &crate::canonical::from_lowest(&piece.sew),
             true,
         );
         polyline(
-            &mut out,
+            &mut out.body,
             "DRAW",
             &crate::canonical::from_lowest(&piece.cut),
             true,
         );
-        line(&mut out, "DRAW", piece.grain.from, piece.grain.to);
+        line(&mut out.body, "DRAW", piece.grain.from, piece.grain.to);
         for item in sorted_lines(piece) {
-            polyline(&mut out, "INTCUT", &[item.from, item.to], false);
+            polyline(&mut out.body, "INTCUT", &[item.from, item.to], false);
         }
         for mark in sorted_marks(piece) {
             match mark.kind {
                 MarkKind::VNotch | MarkKind::SlitNotch => {
-                    line(&mut out, "NOTCH", mark.at, mark.toward);
+                    line(&mut out.body, "NOTCH", mark.at, mark.toward);
                 }
-                MarkKind::Drill => drill(&mut out, mark.at),
+                MarkKind::Drill => drill(&mut out.body, mark.at),
             }
         }
         for (index, value) in [
@@ -369,7 +419,7 @@ pub fn write_base_plus_rules(
         {
             let y = piece.grain.from.y() - i64::try_from(index).unwrap_or(0) * 5_000;
             text_on(
-                &mut out,
+                &mut out.body,
                 "TEXT",
                 Point::new(piece.grain.from.x(), y).unwrap_or(piece.grain.from),
                 value,
@@ -378,7 +428,7 @@ pub fn write_base_plus_rules(
         let mut labels = piece.labels.clone();
         labels.sort();
         for label in &labels {
-            text_on(&mut out, "TEXT", label.at, &label.text);
+            text_on(&mut out.body, "TEXT", label.at, &label.text);
         }
         let mut here: Vec<&RulePoint> = points
             .iter()
@@ -386,21 +436,15 @@ pub fn write_base_plus_rules(
             .collect();
         here.sort_by_key(|point| point.id);
         for point in here {
-            identifier(
-                &mut out,
-                on_named_layer(point.on),
-                point.at,
-                point.id,
-                false,
-            );
+            identifier(&mut out, on_named_layer(point.on), point.at, point.id);
         }
         block_end(&mut out);
         names.push(name);
     }
-    pair(&mut out, 0, "ENDSEC");
+    out.pair(0, "ENDSEC");
     entities(&mut out, &names, &|_| {});
     Ok(GradedArtifact {
-        text: out,
+        text: out.finish(),
         record: record(
             GradingMode::BasePlusRules,
             pattern,
@@ -425,7 +469,7 @@ const NUMBERED: [(&str, &str); 11] = [
     ("15", "2"),
 ];
 
-fn style_text(out: &mut String, pattern: &Pattern, sample: &str, table: &str) {
+fn style_text(out: &mut GradedDxf, pattern: &Pattern, sample: &str, table: &str) {
     for (index, value) in [
         format!("Style Name: {}", pattern.style),
         "Creation Date:".to_owned(),
@@ -446,59 +490,59 @@ fn style_text(out: &mut String, pattern: &Pattern, sample: &str, table: &str) {
     }
 }
 
-fn text_numbered(out: &mut String, layer: &str, at: Point, value: &str) {
-    pair(out, 0, "TEXT");
-    pair(out, 8, layer);
-    pair(out, 10, &millimetres_to_two(at.x()));
-    pair(out, 20, &millimetres_to_two(at.y()));
-    pair(out, 30, "0.0");
-    pair(out, 40, "3.000");
-    pair(out, 1, value);
+fn text_numbered(out: &mut GradedDxf, layer: &str, at: Point, value: &str) {
+    out.record("TEXT");
+    out.pair(8, layer);
+    out.pair(10, &millimetres_to_two(at.x()));
+    out.pair(20, &millimetres_to_two(at.y()));
+    out.pair(30, "0.0");
+    out.pair(40, "3.000");
+    out.pair(1, value);
 }
 
-fn polyline_numbered(out: &mut String, layer: &str, points: &[Point], closed: bool) {
-    pair(out, 0, "POLYLINE");
-    pair(out, 8, layer);
-    pair(out, 66, "1");
-    pair(out, 70, if closed { "1" } else { "0" });
+fn polyline_numbered(out: &mut GradedDxf, layer: &str, points: &[Point], closed: bool) {
+    out.record("POLYLINE");
+    out.pair(8, layer);
+    out.pair(66, "1");
+    out.pair(70, if closed { "1" } else { "0" });
     for point in points {
-        pair(out, 0, "VERTEX");
-        pair(out, 8, layer);
-        pair(out, 10, &millimetres_to_two(point.x()));
-        pair(out, 20, &millimetres_to_two(point.y()));
-        pair(out, 30, "0.0");
+        out.record("VERTEX");
+        out.pair(8, layer);
+        out.pair(10, &millimetres_to_two(point.x()));
+        out.pair(20, &millimetres_to_two(point.y()));
+        out.pair(30, "0.0");
     }
-    pair(out, 0, "SEQEND");
-    pair(out, 8, layer);
+    out.record("SEQEND");
+    out.pair(8, layer);
 }
 
-fn line_numbered(out: &mut String, layer: &str, from: Point, to: Point) {
-    pair(out, 0, "LINE");
-    pair(out, 8, layer);
-    pair(out, 10, &millimetres_to_two(from.x()));
-    pair(out, 20, &millimetres_to_two(from.y()));
-    pair(out, 30, "0.0");
-    pair(out, 11, &millimetres_to_two(to.x()));
-    pair(out, 21, &millimetres_to_two(to.y()));
-    pair(out, 31, "0.0");
+fn line_numbered(out: &mut GradedDxf, layer: &str, from: Point, to: Point) {
+    out.record("LINE");
+    out.pair(8, layer);
+    out.pair(10, &millimetres_to_two(from.x()));
+    out.pair(20, &millimetres_to_two(from.y()));
+    out.pair(30, "0.0");
+    out.pair(11, &millimetres_to_two(to.x()));
+    out.pair(21, &millimetres_to_two(to.y()));
+    out.pair(31, "0.0");
 }
 
-fn point_numbered(out: &mut String, layer: &str, at: Point) {
-    pair(out, 0, "POINT");
-    pair(out, 8, layer);
-    pair(out, 10, &millimetres_to_two(at.x()));
-    pair(out, 20, &millimetres_to_two(at.y()));
-    pair(out, 30, "0.0");
+fn point_numbered(out: &mut GradedDxf, layer: &str, at: Point) {
+    out.record("POINT");
+    out.pair(8, layer);
+    out.pair(10, &millimetres_to_two(at.x()));
+    out.pair(20, &millimetres_to_two(at.y()));
+    out.pair(30, "0.0");
 }
 
 // The convention says a drill hole's coordinates are a point: its layer cannot hold a polyline.
-fn drill_numbered(out: &mut String, at: Point) {
+fn drill_numbered(out: &mut GradedDxf, at: Point) {
     point_numbered(out, "13", at);
 }
 
 // A coded notch is a point on the boundary, with its depth as Z and its angle counter-clockwise from X. It has no width, so it is a slit, and a V needs a width only a profile can give.
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-fn coded_notch(out: &mut String, mark: &Mark) {
+fn coded_notch(out: &mut GradedDxf, mark: &Mark) {
     let (dx, dy) = (
         (mark.toward.x() - mark.at.x()) as f64,
         (mark.toward.y() - mark.at.y()) as f64,
@@ -508,16 +552,16 @@ fn coded_notch(out: &mut String, mark: &Mark) {
     if angle < 0.0 {
         angle += 360.0;
     }
-    pair(out, 0, "POINT");
-    pair(out, 8, "4");
-    pair(out, 10, &millimetres_to_two(mark.at.x()));
-    pair(out, 20, &millimetres_to_two(mark.at.y()));
-    pair(out, 30, &millimetres_to_two(depth));
-    pair(out, 50, &format!("{angle:.3}"));
+    out.record("POINT");
+    out.pair(8, "4");
+    out.pair(10, &millimetres_to_two(mark.at.x()));
+    out.pair(20, &millimetres_to_two(mark.at.y()));
+    out.pair(30, &millimetres_to_two(depth));
+    out.pair(50, &format!("{angle:.3}"));
 }
 
 // A notch in a numbered file, as it was asked for: drawn on the internal layer, or coded as a point on its own.
-fn notch_numbered(out: &mut String, mark: &Mark, notches: NotchEncoding) {
+fn notch_numbered(out: &mut GradedDxf, mark: &Mark, notches: NotchEncoding) {
     match notches {
         NotchEncoding::Drawn => line_numbered(out, "8", mark.at, mark.toward),
         NotchEncoding::Coded => coded_notch(out, mark),
@@ -526,7 +570,7 @@ fn notch_numbered(out: &mut String, mark: &Mark, notches: NotchEncoding) {
 
 // The convention's layers 2 and 3 hold every turn point and curve point of the lines on layers 1, 8 and 14. A vertex that turns by more than this is a turn, and a line's two ends are too.
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-fn turn_and_curve_points(out: &mut String, closed: &[&[Point]], open: &[Line]) {
+fn turn_and_curve_points(out: &mut GradedDxf, closed: &[&[Point]], open: &[Line]) {
     const TURNS_FROM: f64 = 0.5;
     let mut turn = BTreeSet::new();
     let mut curve = BTreeSet::new();
@@ -578,19 +622,10 @@ pub fn write_embedded_rules(
 ) -> Result<GradedArtifact, DxfError> {
     let mut pieces: Vec<&DrawnPiece> = pattern.pieces.iter().collect();
     pieces.sort_by(|a, b| a.name.cmp(&b.name));
-    let mut out = String::new();
-    header(
-        &mut out,
-        "AC1012",
-        &NUMBERED,
-        &format!(
-            "{} {} unit=millimetre writer={WRITER}",
-            GradingMode::EmbeddedRules.target(),
-            GradingMode::EmbeddedRules.token()
-        ),
-    );
-    pair(&mut out, 0, "SECTION");
-    pair(&mut out, 2, "BLOCKS");
+    let mut out = GradedDxf::new(GradingMode::EmbeddedRules);
+    layer_table(&mut out, &NUMBERED);
+    out.pair(0, "SECTION");
+    out.pair(2, "BLOCKS");
     let mut names = Vec::with_capacity(pieces.len());
     for piece in pieces {
         let name = block_name(piece)?;
@@ -648,18 +683,12 @@ pub fn write_embedded_rules(
             .collect();
         here.sort_by_key(|point| point.id);
         for point in here {
-            identifier(
-                &mut out,
-                on_numbered_layer(point.on),
-                point.at,
-                point.id,
-                true,
-            );
+            identifier(&mut out, on_numbered_layer(point.on), point.at, point.id);
         }
         block_end(&mut out);
         names.push(name);
     }
-    pair(&mut out, 0, "ENDSEC");
+    out.pair(0, "ENDSEC");
     let style = pattern.clone();
     let sample = sample.to_owned();
     let table = table.to_owned();
@@ -667,7 +696,7 @@ pub fn write_embedded_rules(
         style_text(out, &style, &sample, &table)
     });
     Ok(GradedArtifact {
-        text: out,
+        text: out.finish(),
         record: record(
             GradingMode::EmbeddedRules,
             pattern,
@@ -705,19 +734,10 @@ pub fn write_all_contours(
     flattening: Flattening,
     notches: NotchEncoding,
 ) -> Result<GradedArtifact, DxfError> {
-    let mut out = String::new();
-    header(
-        &mut out,
-        "AC1012",
-        &NUMBERED,
-        &format!(
-            "{} {} unit=millimetre writer={WRITER}",
-            GradingMode::AllContours.target(),
-            GradingMode::AllContours.token()
-        ),
-    );
-    pair(&mut out, 0, "SECTION");
-    pair(&mut out, 2, "BLOCKS");
+    let mut out = GradedDxf::new(GradingMode::AllContours);
+    layer_table(&mut out, &NUMBERED);
+    out.pair(0, "SECTION");
+    out.pair(2, "BLOCKS");
     let mut names = Vec::new();
     let sample_name = sample
         .pieces
@@ -794,14 +814,14 @@ pub fn write_all_contours(
             names.push(name);
         }
     }
-    pair(&mut out, 0, "ENDSEC");
+    out.pair(0, "ENDSEC");
     let style = sample.clone();
     let sample_size = sample_name.to_owned();
     entities(&mut out, &names, &|out| {
         style_text(out, &style, &sample_size, "")
     });
     Ok(GradedArtifact {
-        text: out,
+        text: out.finish(),
         record: record(
             GradingMode::AllContours,
             sample,

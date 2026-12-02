@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1039 — assign deterministic handles to numbered DXF records
+
+Numbered grading modes emit R13 handles and the next available handle. Local tests validate
+the handles and the existing export bytes. The oracle regenerates the notch and numbered examples
+for each run. Its post-fix ezdxf audit is pending.
+
 ## STITCHCAD-G1-1038 — enforce the generated-artifact policy in the Git index
 
 The Knowledge Map now renders on demand. The hook and CI reject forced additions to ignored

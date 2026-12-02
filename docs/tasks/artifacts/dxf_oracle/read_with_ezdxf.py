@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""G2-2D.4.third-party-reader: every committed DXF read by ezdxf, a library nobody in this repository wrote.
+"""G2-2D.4.third-party-reader: read example exports with the independent ezdxf library.
 
 WHY: until now each DXF here was read only by readers written in this repository, so a mistake shared by the
 writer and its readers could not show. ezdxf is a widely used DXF library (MIT). It runs on the hosted runner
 from the operating system's signed package, `python3-ezdxf`, and it is never shipped or linked.
 
-WHAT IT CHECKS, for each file under conformance/ ending in .dxf:
+WHAT IT CHECKS, for the remaining tracked references and fresh grading and notch exports:
   1. ezdxf opens it.
   2. ezdxf's auditor finds no error, and makes no repair unless known_repairs.tsv names the open defect that owns it.
   3. Every entity ezdxf reads, in each block and in model space, equals what a plain reading of the group codes
@@ -18,12 +18,14 @@ FALSIFIED ON EVERY RUN, with two controls written under target/dxf_oracle/:
       plain reading, which proves the comparison is not empty.
 
 Usage:  python3 -I -B docs/tasks/artifacts/dxf_oracle/read_with_ezdxf.py [--plain-only]
-Exit:   0 every file passes and both controls fail as they should; 1 a failure; 2 ezdxf is not installed, which
-        is never a pass. --plain-only runs the plain reading alone, as a self-test where ezdxf is absent.
+Exit:   0 every file passes and both controls fail as expected; 1 a failed check; 2 unavailable prerequisites.
+        --plain-only regenerates the same inputs and runs the group-code reader.
 """
 import pathlib
+import runpy
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
                                    check=True).stdout.strip())
@@ -32,6 +34,10 @@ KNOWN = ("LINE", "POINT", "TEXT", "POLYLINE", "LWPOLYLINE", "INSERT", "CIRCLE", 
 # A repair ezdxf makes is a defect in our file. One may pass only while this list names the open defect that owns it,
 # and a listed repair that no longer happens fails too, so the list cannot outlive its defect.
 KNOWN_REPAIRS = pathlib.Path(__file__).with_name("known_repairs.tsv")
+GENERATED_NAMES = (
+    "named_notches.dxf", "numbered_drawn.dxf", "numbered_coded.dxf",
+    "embedded_rules.dxf", "all_contours.dxf",
+)
 
 
 def known_repairs():
@@ -47,6 +53,21 @@ def committed():
     listed = subprocess.run(["git", "ls-files", "conformance"], cwd=ROOT, capture_output=True, text=True,
                             check=True).stdout.split()
     return [ROOT / name for name in listed if name.lower().endswith(".dxf")]
+
+
+def generate(directory, environment):
+    child_env = dict(environment, STITCHCAD_DXF_ORACLE_INPUT_DIR=str(directory))
+    for package, test in (("sc-artifacts", "notch_types"), ("sc-cli", "modes")):
+        subprocess.run(
+            ["cargo", "test", "--offline", "-j", "2", "-p", package, "--test", test,
+             "generate_dxf_oracle_inputs", "--", "--ignored", "--exact"],
+            cwd=ROOT, env=child_env, check=True,
+        )
+    files = [directory / name for name in GENERATED_NAMES]
+    for path in files:
+        if not path.is_file():
+            raise FileNotFoundError(f"DXF producer did not write {path.relative_to(ROOT)}")
+    return files
 
 
 def pairs_of(text):
@@ -225,35 +246,26 @@ def differences(ours, theirs):
     return out
 
 
-def main():
-    plain_only = "--plain-only" in sys.argv[1:]
-    files = committed()
-    if not files:
-        print("dxf-oracle: no DXF is committed under conformance/")
-        return 1
-    STORE.mkdir(parents=True, exist_ok=True)
-    if plain_only:
-        for path in files:
-            reading = plain_reading(path.read_text(encoding="ascii"))
-            count = sum(len(items) for items in reading.values())
-            unread = sum(1 for items in reading.values() for item in items if item[0] == "UNREAD")
-            print("plain\t%s\t%d containers\t%d entities\t%d unread" % (path.relative_to(ROOT), len(reading), count,
-                                                                         unread))
-            if count == 0 or unread:
-                return 1
-        print("dxf-oracle: plain reading only; ezdxf was not run, so nothing here is a third-party verdict")
-        return 0
-    try:
-        import ezdxf
-    except ImportError:
-        print("dxf-oracle: ezdxf is not installed, so nothing was checked. This is never a pass.")
-        return 2
+def check_plain(files):
+    for path in files:
+        reading = plain_reading(path.read_text(encoding="ascii"))
+        count = sum(len(items) for items in reading.values())
+        unread = sum(1 for items in reading.values() for item in items if item[0] == "UNREAD")
+        print("plain\t%s\t%d containers\t%d entities\t%d unread" % (path.relative_to(ROOT), len(reading), count,
+                                                                     unread))
+        if count == 0 or unread:
+            return 1
+    print("dxf-oracle: plain reading passed; third-party verification requires ezdxf")
+    return 0
+
+
+def check_ezdxf(ezdxf, files, directory):
     print("dxf-oracle: ezdxf %s" % ezdxf.__version__)
     failed = 0
     listed = known_repairs()
     seen = set()
     for path in files:
-        name = path.relative_to(ROOT)
+        name = path.name if path.parent == directory else path.relative_to(ROOT).as_posix()
         text = path.read_text(encoding="ascii")
         ours = plain_reading(text)
         try:
@@ -299,7 +311,7 @@ def main():
         "%s\n%s\n" % (first_code if at == 0 and first_code else "%3d" % code, value)
         for at, (code, value) in enumerate(items))
     section = next(at for at, pair in enumerate(pairs) if pair == (0, "SECTION"))
-    garbled = STORE / "c1_garbled.dxf"
+    garbled = directory / "c1_garbled.dxf"
     garbled.write_text(written(pairs[:section]) + written(pairs[section:], "zero"), encoding="ascii")
     try:
         ezdxf.readfile(str(garbled))
@@ -310,7 +322,7 @@ def main():
     vertex = next(at for at, pair in enumerate(pairs) if pair[0] == 0 and pair[1] in ("VERTEX", "POINT", "LINE"))
     moved = next(at for at in range(vertex + 1, len(pairs)) if pairs[at][0] == 10)
     pairs[moved] = (10, "%.6f" % (float(pairs[moved][1]) + 1.0))
-    shifted = STORE / "c2_shifted.dxf"
+    shifted = directory / "c2_shifted.dxf"
     shifted.write_text(written(pairs), encoding="ascii")
     try:
         theirs, _ = ezdxf_reading(ezdxf, shifted)
@@ -326,6 +338,33 @@ def main():
         failed += 1
     print("dxf-oracle: %d of %d files failed or a control did not" % (failed, len(files)))
     return 1 if failed else 0
+
+
+def main():
+    if sys.argv[1:] not in ([], ["--plain-only"]):
+        print("usage: read_with_ezdxf.py [--plain-only]", file=sys.stderr)
+        return 2
+    ezdxf = None
+    if not sys.argv[1:]:
+        try:
+            import ezdxf
+        except ImportError:
+            print("dxf-oracle: ezdxf is required for third-party verification")
+            return 2
+    profile = runpy.run_path(str(ROOT / "scripts/local_environment.py"))
+    try:
+        environment = profile["prepare_producer"](
+            ROOT, sources=(pathlib.Path(__file__), KNOWN_REPAIRS), directories=(STORE,),
+        )
+        with tempfile.TemporaryDirectory(dir=STORE, prefix="run-") as work:
+            directory = pathlib.Path(work)
+            files = committed() + generate(directory, environment)
+            if ezdxf is None:
+                return check_plain(files)
+            return check_ezdxf(ezdxf, files, directory)
+    except (OSError, ValueError, subprocess.SubprocessError, profile["Refusal"]) as error:
+        print(f"dxf-oracle: {error}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

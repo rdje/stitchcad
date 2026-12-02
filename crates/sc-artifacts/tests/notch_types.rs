@@ -6,13 +6,18 @@ use sc_artifacts::{
 };
 use sc_geometry::Point;
 
+#[path = "support/numbered_dxf.rs"]
+mod numbered_dxf;
+
 const FLAT: Flattening = Flattening {
     bound: 100,
     achieved: 11,
 };
-const GOLDEN_NAMED: &str = include_str!("../../../conformance/goldens/notches/named.dxf");
-const GOLDEN_DRAWN: &str = include_str!("../../../conformance/goldens/notches/numbered_drawn.dxf");
-const GOLDEN_CODED: &str = include_str!("../../../conformance/goldens/notches/numbered_coded.dxf");
+const NAMED_SHA256: &str = "240f1135ef8d42a8225c4d6198b183212356aa54f3480340941ea6345f6e80de";
+const DRAWN_WITHOUT_HANDLES_SHA256: &str =
+    "1ce31a00481872ec1e64b0f64a9b5261bd095798a348fb429497987cbcab92b7";
+const CODED_WITHOUT_HANDLES_SHA256: &str =
+    "a1b8a9723c14e6357f295ed27d4d10233dfce1421c2a33369d00f8733da653d6";
 
 fn at(x: i64, y: i64) -> Point {
     Point::new(x, y).expect("in range")
@@ -136,7 +141,7 @@ fn a_named_file_draws_each_notch_on_its_own_layer_and_a_single_and_a_double_are_
         entities(&text, "POINT", "NOTCH").is_empty(),
         "a named file has no coded form"
     );
-    assert_eq!(text, GOLDEN_NAMED);
+    assert_eq!(sc_store::sha256_hex(text.as_bytes()), NAMED_SHA256);
 }
 
 #[test]
@@ -151,7 +156,11 @@ fn a_numbered_file_draws_a_notch_on_the_internal_layer_by_default() {
         entities(&text, "POLYLINE", "13").is_empty(),
         "layer 13 cannot hold a polyline"
     );
-    assert_eq!(text, GOLDEN_DRAWN);
+    let projection = numbered_dxf::without_handles(&text);
+    assert_eq!(
+        sc_store::sha256_hex(projection.as_bytes()),
+        DRAWN_WITHOUT_HANDLES_SHA256
+    );
 }
 
 #[test]
@@ -187,7 +196,20 @@ fn a_coded_notch_is_a_point_with_its_depth_and_its_angle() {
         "the right's points left"
     );
     assert_eq!(value(at_of("100.00", "54.00"), "50"), "180.000");
-    assert_eq!(text, GOLDEN_CODED);
+    let projection = numbered_dxf::without_handles(&text);
+    assert_eq!(
+        sc_store::sha256_hex(projection.as_bytes()),
+        CODED_WITHOUT_HANDLES_SHA256
+    );
+}
+
+#[test]
+#[ignore = "generates fresh inputs for the third-party DXF reader"]
+fn generate_dxf_oracle_inputs() {
+    let named = write_base_plus_rules(&pattern(), &[], &[], FLAT).expect("writes named DXF");
+    numbered_dxf::write_oracle_input("named_notches.dxf", &named.text);
+    numbered_dxf::write_oracle_input("numbered_drawn.dxf", &written(NotchEncoding::Drawn));
+    numbered_dxf::write_oracle_input("numbered_coded.dxf", &written(NotchEncoding::Coded));
 }
 
 #[test]

@@ -176,6 +176,13 @@ Owner:G1-SLICE.5f.2.prepush-400.stale-contracts. ci_environment last ran whole a
 without an inventory row,stale ledger,ordered-name and recipe populations,and a lost MEMORY line. One was a real fault of mine:0974
 read a chapter before activation,which the producer contract forbids. Fixed0980 with every check kept;the count is pinned and checked.
 
+## D420 — unsupported live status
+
+The G3 area in `LIVE_STATUS.md` used `In Review`, outside the file's four allowed states.
+Owner: `G2-2D.4.third-party-reader.handles` during export status sync. Corrected to `Mostly Done`
+with the existing progress count. The task index and availability chapter now reflect the existing
+FreeSewing decision and the typed-rule frontier. The G2-02 row cites the hosted pass recorded in 88a6a1cb.
+
 ## D419 — generated files are indexed
 
 The map generator produced the bytes that pre-commit staged as `KNOWLEDGE_MAP.md`.
@@ -198,7 +205,8 @@ Fixed1031:Windows turns on Git's long paths before checkout. Determinism passed 
 ## D416 — numbered files without handles
 
 ezdxf's first hosted reading repaired "invalid table head handle in table LAYER" in each of the three numbered files,release 13. They carry no handles at all,which release 13 expects on every table,record and entity;the named release 12 files need none and read clean. Owner:G2-2D.4.third-party-reader.
-Open. known_repairs.tsv lists the three repairs against D416,so the oracle passes only while D416 owns them,and fails on any other repair or once these stop.
+The R13 writer now emits deterministic handles. The oracle regenerates grade and notch examples and
+its known-repair table is empty. Remains open for the post-fix ezdxf run under `G2-2D.4.third-party-reader.hosted`.
 
 ## D415 — a chapter position written as a number
 

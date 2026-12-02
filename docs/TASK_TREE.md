@@ -53,11 +53,11 @@ the owning leaf (`PLANNING.1`, then `PLANNING.3`'s coverage map).
 | Tree | Lane (roadmap source) | Status | Frontier (next leaf) | Owner |
 | --- | --- | --- | --- | --- |
 | [`PLANNING`](tasks/PLANNING.md) | roadmap → tree mapping (all lanes) | `active` | `.5` — derive the index↔tree frontier agreement (D34, which recurred on `2026-09-30`) | repo-local |
-| [`SPINE`](tasks/SPINE.md) | repository identity, hygiene, adopted policy | `active` | `.24` tracks generated artifact migrations before the next push. Product frontier remains G2. | repo-local |
+| [`SPINE`](tasks/SPINE.md) | repository identity, hygiene, adopted policy | `active` | `.24` tracks generated artifact migrations before the next push | repo-local |
 | [`G0-CONTRACT`](tasks/G0-CONTRACT.md) | §11 gate **G0** — product & semantic contract | `active` | `.15f` pendingP2 behind G1; normal review18/1, human closure unapproved (§6.1) | repo-local |
 | [`G1-SLICE`](tasks/G1-SLICE.md) | §11 gate **G1** — executable architecture slice | `active` | exit reviewed,7 of7 clauses,closure unapproved;`.9` and `.14` open for G2;input-check leaves held by director2026-11-06 | repo-local |
-| [`G2-2D`](tasks/G2-2D.md) | §11 gate **G2** — correct 2D slice (vertical proof) | `active` | `.4.third-party-reader` — D416's release-13 handles;`.7` waits on a ruler | repo-local |
-| [`G3-GRADING`](tasks/G3-GRADING.md) | §11 gate **G3** — construction & grading | `in_review` | exit review `.14`:10 of 11;G3-05 parked,`.16` waits on a book | repo-local |
+| [`G2-2D`](tasks/G2-2D.md) | §11 gate **G2** — correct 2D slice (vertical proof) | `active` | `.4.third-party-reader.hosted` waits for CI. `.7` waits on a ruler. Next product leaf is G4-PROFILES.2. | repo-local |
+| [`G3-GRADING`](tasks/G3-GRADING.md) | §11 gate **G3** — construction & grading | `in_review` | exit review `.14`:10 of 11;G3-05 parked. FreeSewing blocks in `.16` follow G6 | repo-local |
 | [`G4-PROFILES`](tasks/G4-PROFILES.md) | §11 gate **G4** — profiles & uncertainty workflow | `active` | `.2` — typed rules in a profile;gauge42 of66 | repo-local |
 | [`G5-SHELLS`](tasks/G5-SHELLS.md) | §11 gate **G5** — application shells & validated 2D UX | `proposed` | `.1` — Tauri native shell (Win/macOS/Linux) | repo-local |
 | [`G6-CONFORMANCE`](tasks/G6-CONFORMANCE.md) | §11 gate **G6** — conformance lab & reliability | `proposed` | `.1` — DXF importer + honest loss report | repo-local |

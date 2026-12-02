@@ -3,8 +3,24 @@
 A factory's cutter reads DXF. The `write_dxf` function writes the one target G2 names, `dxf-aama-named`: AAMA named layers on release R12, polylines only, one size.
 [The interchange chapter](interchange-dialects.md) says why interchange is a closed list of targets rather than one format with options.
 
-**What works today.** The writer, its record, and a reader in the tests. **What does not exist yet:** the other targets and grading. The reference skirt's file is frozen, byte for byte, at
-`conformance/goldens/reference-skirt/`. **Nobody has opened these files in a CAD system.** They have been read by readers written in this repository. On the hosted runner, ezdxf, a DXF library nobody here wrote, reads every committed one. Its first reading, on 2026-11-08, found every entity where the file says it is. The files on named layers needed no repair. The three numbered ones needed one: a numbered file carries no handles, which release 13 expects on every table and entity, and ezdxf repaired the layer table's. That is an open defect, and until it is fixed nothing here claims those files are well formed. Whether a real receiver accepts them is G6's question, and until then no claim of acceptance is made.
+The reference skirt's named file is checked byte for byte against its reference under
+`conformance/goldens/reference-skirt/`. [Graded exports](grading.md#the-three-modes) also produce
+numbered R13 files. Those files assign hexadecimal handles in serialization order to the layer
+table, its entries, and all drawing records, including vertices and block delimiters.
+`$HANDSEED` records the next unused handle. See Autodesk's [symbol table group codes](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-8427DD38-7B1F-4B7F-BF66-21ADD1F41295.htm)
+and [entity group codes](https://help.autodesk.com/cloudhelp/2023/ENU/AutoCAD-DXF/files/GUID-3610039E-27D1-4E23-B6D3-7E60B22BB5BD.htm).
+
+On 2026-11-08 the hosted ezdxf reader found matching entities in the examples and repaired the
+layer-table handle in three numbered files. Tests now check every emitted handle and compare the
+remaining groups to their frozen references. The reader regenerates the notch and numbered grading
+examples under `target/dxf_oracle/` for each run. Its post-fix hosted verdict is pending. G6 owns
+acceptance by a CAD receiver.
+
+```bash
+python3 -I -B docs/tasks/artifacts/dxf_oracle/read_with_ezdxf.py --plain-only
+```
+
+Omit `--plain-only` on a runner with ezdxf to audit the regenerated files with the independent library.
 
 ```rust
 use sc_artifacts::{write_dxf, DrawnPiece, Flattening, Line, LineSemantics, Pattern};

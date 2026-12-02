@@ -2,6 +2,13 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Numbered DXF handles
+
+The earlier R13 writer omitted handles entirely. The writer now assigns them in serialization
+order. Four grading tests initially failed because their reader used field positions for LAYER,
+BLOCK and POLYLINE. It now resolves those fields by group code. The byte projection and field
+checks cover both numbered modes across the three reference garments.
+
 ## Generated artifact staging
 
 The Knowledge Map had a producer and a hook that staged its output. The doctrine now checks
