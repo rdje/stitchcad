@@ -7,6 +7,7 @@ mod closures;
 mod compare;
 mod dxf;
 mod graded_dxf;
+mod hpgl;
 mod judge;
 
 #[doc = include_str!("../../../docs/book/src/spec/mutation-tests.md")]
@@ -32,6 +33,7 @@ pub use graded_dxf::{
     write_all_contours, write_base_plus_rules, write_embedded_rules, GradedArtifact, GradingMode,
     NestPiece, NotchEncoding, Paired, RulePoint,
 };
+pub use hpgl::{write_hpgl_outline, HpglArtifact, HpglError, HPGL_TARGET, HPGL_WRITER};
 pub use judge::{
     judge_dxf, judge_inputs, judge_pattern, judge_pdf_square, Expectations, Finding,
     PieceExpectation, Span, SpanSide,

@@ -162,7 +162,7 @@ callee-before-argument precedence. Requests from other interfaces retain their o
 | cut-as-1 and sew-as-1 as separate modes | supported | roadmap ADR-0004: the swap is a profile mapping, never an inversion of meaning | G4 | — |
 | grading modes: base and rules, embedded, all-contours | supported | roadmap ADR-0004 keeps them separate and validated receiver by receiver | G3 | — |
 | a single universal interchange package | rejected | roadmap ADR-0004's disposition log refuses it: modes are separately validated | G2 | `env_universal_package` |
-| HPGL/PLT with pen mapping and plotter scale | supported | roadmap §7.5; a known-good real-plotter fixture enters `conformance/` | G3 writer, G4 fixture | — |
+| HPGL/PLT with pen mapping and plotter scale | supported | [One outline at fixed scale](interchange-dialects.md). Whole-pattern mapping and real-plotter comparison remain | G4 | — |
 | PDF, A0 and tiled A3/A4 with a scale square | supported | roadmap §7.5: a piece that does not fit is tiled or errors, never rescaled | G2 | — |
 | SVG output | rejected | roadmap §7.5 demotes it: promoted only when a named consumer exists | G7 or later | `env_svg_output` |
 | DXF import with an honest loss report | supported | roadmap §7.5: preserved, approximated, omitted or unsupported | G6 | — |

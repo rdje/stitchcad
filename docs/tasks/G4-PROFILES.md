@@ -43,7 +43,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 | artifact policy matrix (§8.2) enforced | `.7` |
 | per-claim evidence store with supersession | `.6` |
 | profile composition precedence | `.8` |
-| HPGL writer + known-good real-plotter fixture in `conformance/` | `.10` |
+| HPGL writer and known-good real-plotter comparison | `.10` |
 | private-vs-public profile paths working | `.11` |
 | usability gate: a non-programmer sewing expert creates a profile unaided in one session | `.12` |
 
@@ -278,12 +278,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.scope.scalars`
   Status: `done`
-  Goal: compose cutting limits, allowance policy and fields read by applicable conditions.
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile named_draft_composes_`, baseline rc=101 for both scope tests. The adapter admitted only format fields.
-  - [x] ADDRESSED: artifact profile 34 passed, rc=0. A width limit applies throughout retries.
-    A PDF-only field is ignored and a named-rule conflict names both sources.
-  - [x] NO REGRESSION: schema 32 including scoped solving and original digest, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1073.
+  Result: 34 export tests cover targeted field layers, cutting limits and source conflicts.
+  Evidence: `git show 4c8d7ec4 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.scope.geometry`
   Status: `done`
@@ -296,12 +292,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.scope.notches`
   Status: `done`
-  Goal: compose notch geometry only for a candidate that emits the affected marks.
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test artifact_profile named_draft_composes_notch_shape_when_it_emits_the_marks` refused the layer, rc=101. D434's open-allowance test returned an unused notch block, rc=101.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 38 passed, rc=0. A sourced V
-    measures 4 mm. A fixed emitted conflict names both sources. A retry omitting the marks passes.
-  - [x] NO REGRESSION: 8 composition tests, Clippy, book and gauge rc=0. G4 now reports 2 of 8.
-  Commit: STITCHCAD-G1-1075.
+  Result: 38 export tests cover sourced V width, conflicts and downstream retries (D434).
+  Evidence: `git show bdee2097 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.boolean-domain`
   Status: `done`
@@ -331,11 +323,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.9.stale-save`
   Status: `done`
-  Goal: prevent stale sessions from overwriting a completed save before the interview uses project save.
-  - [x] ROOT CAUSE (WHY + WHERE): D435, `cargo test -p sc-mcp --test admission a_stale_profile_save_leaves_the_newer_project_intact`, rc=101. A stale snapshot overwrote the latest input and returned applied(3).
-  - [x] ADDRESSED: same test passed, rc=0. The stale save changes no files. Reopen, restage and save keep the newer measurement.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test save_load`, 12 passed, rc=0. Book and census rc=0. The store assumes one writer at a time.
-  Commit: STITCHCAD-G1-1077.
+  Result: D435 refuses stale saves. Reopen and restage preserve newer measurements. Single-writer store.
+  Evidence: `git show 21265fa5 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.9.open-project`
   Status: `done`
@@ -354,15 +343,35 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1079.
 
 - ID: `G4-PROFILES.10`
-  Status: `pending`
+  Status: `in_progress`
   Goal: the HPGL/PLT writer (§7.5) — plotter-unit scale (1016 units/inch), `IP`/`SC` calibration,
   pen-per-function mapping, `LB` labels with size/qty, path optimization, notch-as-geometry vs tool
-  commands — plus a known-good real-plotter `.plt` fixture committed to `conformance/`.
+  commands — plus real-plotter reference evidence. Keep generated plot files in ignored storage.
   Acceptance: the fixture's provenance (plotter model, settings, who produced it) is recorded; our
   output is compared against it semantically and byte-wise where the format allows; pen mapping comes
   from the profile, and an `assumed` pen map is badged as such.
   Verification: `pending`
   Commit: `pending`
+
+- ID: `G4-PROFILES.10.outline`
+  Status: `done`
+  Goal: write a single outline with exact plotter scale, an explicit frame, pen selection and a record.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_hpgl_outline 31273cc4 -- crates/sc-artifacts/src/lib.rs`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-artifacts --test hpgl`, 3 passed, rc=0. One inch spans 1016 units. Bad rings and range overflow refuse.
+  - [x] NO REGRESSION: 102-point readback retains every vertex in one pen-down path. Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1080.
+
+- ID: `G4-PROFILES.10.drawing`
+  Status: `pending`
+  Goal: lay out pieces and add per-function paths, labels, marks and travel reduction.
+
+- ID: `G4-PROFILES.10.profile`
+  Status: `pending`
+  Goal: bind actual use to the pinned profile, emit a draft through session/API and preserve uncertainty.
+
+- ID: `G4-PROFILES.10.receiver`
+  Status: `pending`
+  Goal: compare a known-good physical receiver sample, retaining its provenance and reproducible recipe.
 
 - ID: `G4-PROFILES.11`
   Status: `pending`
@@ -468,7 +477,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10` | `pending` | build the HPGL writer |
+| 1 | `G4-PROFILES.10.drawing` | `pending` | lay out and plot whole drawings |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

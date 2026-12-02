@@ -427,9 +427,9 @@ Artifacts pass through a canonicalizer before comparison (gate G2). The numerica
 Per the claim-verification standard, each external fact is labelled with how it was established.
 
 - **1 in = 25 400 µm; 1 cm = 10 000 µm; 1 mm = 1 000 µm** — exact by definition — arithmetic
-- **HPGL default plotter unit = 25 µm, from 1 016 units per inch** — arithmetic on the roadmap's
-  stated 1 016 units/inch; the plotter-unit default is **cited from the roadmap**, to be
-  confirmed against a plotter manual when the HPGL writer lands (gate G4)
+- **HPGL/2 plotter unit = 25 µm, from 1 016 units per inch** — `read-external`, documented in
+  chapter 17. The contour writer's one-inch square test separately checks the exported units.
+  [HP PCL 5 Technical Reference](https://www.hp.com/ctg/Manual/bpl13211.pdf#page=22)
 - **1 PostScript/PDF point = 1/72 in ≈ 352.78 µm** — arithmetic on the definition of the point;
   the PDF coordinate-space behaviour is **to be confirmed** against the PDF reference during the
   writer evaluation (gate G2)

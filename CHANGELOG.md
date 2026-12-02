@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1080 — write a fixed-scale HPGL outline
+
+A plotter outline keeps a one-inch side at 1,016 units. Its record carries the pen,
+frame, translation and quantization. The writer refuses a crossing or collapsed contour.
+
 ## STITCHCAD-G1-1079 — add the guided Factory Profile interview
 
 `stitchcad profile` collects receiver settings, shows a plain-language review and saves a

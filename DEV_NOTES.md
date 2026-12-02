@@ -15,11 +15,11 @@ Current and earlier editions remain addressable by version. The save guard check
 project digest, so a stale session cannot overwrite a completed save (D435). An API recording
 uses the saved design identity, and replay checks it before reopening that project (D436).
 
-## Candidate-scoped notch composition
+## Fixed-scale HPGL outline
 
-The writer resolves notch layers after selecting the allowance. Open and downstream allowance
-omit the mark strokes, so their candidates bypass notch composition. An emitted conflict names
-both sources and can lead to a subsequent candidate with downstream allowance.
+The writer translates one contour and quantizes each axis once to 25 µm. Point-factor scaling
+keeps both axes at one plotter unit. A quantized overlap refuses the outline. The receiver
+check remains open. Named notch composition's original result remains in `bdee2097`.
 
 ## Scoped layers for named DXF
 

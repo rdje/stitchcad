@@ -50,7 +50,7 @@ Two rules make the space honest rather than merely large:
 | --- | --- | --- | --- | --- | --- |
 | `dxf-aama-named` | AAMA named | R12 | single size, then base plus rules | polyline only | G2 (the one mode its exit names), G6 receivers |
 | `dxf-astm-num-r13` | ASTM numbered | R13 | single size, then embedded rules | polyline only | G2, G6 receivers |
-| `plt` | not applicable — a pen map (§9) | not applicable | single size | polyline only | G3 writer, G4 real-plotter fixture |
+| `plt` | not applicable — a pen map (§9) | not applicable | single size | polyline only | G4 outline writer, drawing and receiver validation pending |
 | `pdf-a0` | not applicable — pages (§9) | not applicable | single size | curve preserving | G2 print check |
 
 The two DXF targets differ on more than layer names, and the difference is the reason both exist: the
@@ -221,6 +221,25 @@ all-contours file that one importer reads is evidence about that importer, and n
   overlap, registration marks and page order, plus a printed **scale square** of declared size. A piece
   that does not fit is tiled or the export fails; it is **never rescaled**, because a rescaled print is
   a pattern nobody drafted and the scale square exists to prove it with a ruler (a T5 check, units §3).
+
+### A fixed-scale plotter outline
+
+`write_hpgl_outline` in `sc-artifacts` writes one closed contour with an explicit positive pen
+number. It moves the contour's lower bounds to plotter coordinate `(0, 0)`. It rounds each
+translated coordinate to the nearest 25 µm, removes consecutive repetitions and
+refuses a collapsed or crossing contour. Long paths retain pen contact between coordinate batches.
+
+For example, the frame for a one-inch square is `IP0,0,1016,1016;`. The following
+`SC0,1,0,1,2;` makes one drawing unit equal one plotter unit on both axes. The
+canonical companion records the translation, frame, pen and measured quantization. This is
+a command stream for a receiver already in HPGL/2 mode. [HP PCL 5 Technical Reference, chapters 17 and 19](https://www.hp.com/ctg/Manual/bpl13211.pdf#page=91)
+
+The outline check runs with `cargo test -p sc-artifacts --test hpgl`. Whole-pattern layout,
+labels, marks, profile binding and a physical receiver comparison remain in G4.
+
+| Name | Meaning |
+| --- | --- |
+| `write_hpgl_outline` | Low-level writer for a single closed plotter contour |
 
 ## 10. What every export records
 
