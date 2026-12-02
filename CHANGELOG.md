@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1083 — print size, quantity and draft status on HPGL labels
+
+The draw pen plots piece labels and preserves authored label anchors. The layout reserves text
+space and refuses unsupported label characters. An assumed pen map is visible on each piece.
+
 ## STITCHCAD-G1-1082 — plot HPGL drawing marks by pen
 
 The path writer plots grain and internal lines, directional notch strokes and drill crosses

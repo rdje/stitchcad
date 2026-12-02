@@ -7,9 +7,11 @@ use std::fmt::{self, Write as _};
 use std::num::NonZeroU8;
 
 mod drawing;
+mod labels;
 
 pub use drawing::{
-    write_hpgl_boundaries, write_hpgl_paths, HpglBoundarySettings, HpglPathSettings,
+    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_paths, HpglBoundarySettings,
+    HpglDraftSettings, HpglPathSettings,
 };
 
 /// The registered HPGL/PLT target.
@@ -62,6 +64,8 @@ pub enum HpglError {
         /// Its annotation role.
         role: &'static str,
     },
+    /// The piece has label text outside the writer's printable ASCII range.
+    LabelEncoding(String),
 }
 
 impl fmt::Display for HpglError {
@@ -93,6 +97,10 @@ impl fmt::Display for HpglError {
             Self::InvalidStroke { piece, role } => write!(
                 formatter,
                 "piece {piece} has a {role} stroke that cannot be plotted at this resolution"
+            ),
+            Self::LabelEncoding(piece) => write!(
+                formatter,
+                "piece {piece} has a label outside the printable ASCII range"
             ),
         }
     }

@@ -1,5 +1,6 @@
 //! Placement and pen assignment for plotter drawings.
 
+use super::labels::{Labels, PlotLabel, LABEL_SETUP};
 use super::{
     append_closed_path, bounds, frame_record, pair, project_outline, project_point, quantize,
     start_plot, HpglArtifact, HpglError, MAX_PLOTTER_COORDINATE, PLOTTER_UNIT_UM,
@@ -35,6 +36,15 @@ pub struct HpglPathSettings {
     pub notch: Option<NonZeroU8>,
     /// Pen needed only when there are drill symbols.
     pub drill: Option<NonZeroU8>,
+}
+
+/// Path settings and the pen-map qualification to show on a plotter draft.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HpglDraftSettings {
+    /// Settings for the written geometry and assigned pens.
+    pub paths: HpglPathSettings,
+    /// Whether the pen assignments rest on an assumption.
+    pub assumed_pens: bool,
 }
 
 type PlotLine = [[i64; 2]; 2];
@@ -128,6 +138,7 @@ struct PlacedPiece {
     cut: Vec<[i64; 2]>,
     sew: Vec<[i64; 2]>,
     annotations: AnnotationPaths<PlotLine>,
+    labels: Vec<PlotLabel>,
 }
 
 fn append_lines(out: &mut String, lines: &[PlotLine]) {
@@ -175,7 +186,7 @@ pub fn write_hpgl_boundaries(
     flattening: Flattening,
     settings: HpglBoundarySettings,
 ) -> Result<HpglArtifact, HpglError> {
-    write_pattern_paths(pattern, flattening, settings, None)
+    write_pattern_paths(pattern, flattening, settings, None, LabelMode::Omit)
 }
 
 /// Lay out the boundaries and the drawing's grain, internal lines, notches and drill marks.
@@ -191,7 +202,44 @@ pub fn write_hpgl_paths(
     flattening: Flattening,
     settings: HpglPathSettings,
 ) -> Result<HpglArtifact, HpglError> {
-    write_pattern_paths(pattern, flattening, settings.boundaries, Some(settings))
+    write_pattern_paths(
+        pattern,
+        flattening,
+        settings.boundaries,
+        Some(settings),
+        LabelMode::Omit,
+    )
+}
+
+/// Write a review draft with the placed drawing paths, piece labels and visible qualifications.
+///
+/// The draw pen writes each piece's name, size, cut quantity and unapproved status. It also
+/// writes authored labels at their placed anchors. Printable ASCII labels are terminated
+/// by the standard HPGL end-of-text character.
+///
+/// # Errors
+/// Refuses any invalidity of [`write_hpgl_paths`], a label outside printable ASCII or a
+/// complete labelled piece that does not fit the requested roll width.
+pub fn write_hpgl_draft(
+    pattern: &Pattern,
+    flattening: Flattening,
+    settings: HpglDraftSettings,
+) -> Result<HpglArtifact, HpglError> {
+    write_pattern_paths(
+        pattern,
+        flattening,
+        settings.paths.boundaries,
+        Some(settings.paths),
+        LabelMode::Draft {
+            assumed_pens: settings.assumed_pens,
+        },
+    )
+}
+
+#[derive(Clone, Copy)]
+enum LabelMode {
+    Omit,
+    Draft { assumed_pens: bool },
 }
 
 fn write_pattern_paths(
@@ -199,6 +247,7 @@ fn write_pattern_paths(
     flattening: Flattening,
     settings: HpglBoundarySettings,
     annotations: Option<HpglPathSettings>,
+    label_mode: LabelMode,
 ) -> Result<HpglArtifact, HpglError> {
     if flattening.achieved < 0 || flattening.achieved > flattening.bound {
         return Err(HpglError::TessellationBound);
@@ -243,8 +292,18 @@ fn write_pattern_paths(
                 drill: Vec::new(),
             }
         };
-        let (origin, [high_x, high_y]) =
+        let (mut origin, mut high) =
             bounds(piece.cut.iter().chain(&piece.sew).chain(paths.vertices()))?;
+        let labels = if let LabelMode::Draft { assumed_pens } = label_mode {
+            let [left, _] = origin;
+            let [_, top] = high;
+            let labels = Labels::for_piece(piece, [left, top], assumed_pens)?;
+            (origin, high) = labels.include_in_bounds(origin, high)?;
+            Some(labels)
+        } else {
+            None
+        };
+        let [high_x, high_y] = high;
         let [low_x, low_y] = origin;
         let width_um = high_x - low_x;
         if width_um > settings.roll_width_um {
@@ -265,6 +324,10 @@ fn write_pattern_paths(
         let (sew, sew_error) = project_boundary(piece, "sew", &piece.sew, origin, placement)?;
         achieved = achieved.max(cut_error).max(sew_error);
         let annotations = paths.project(piece, origin, placement, &mut achieved)?;
+        let labels = labels
+            .map(|labels| labels.project(origin, placement, &mut achieved))
+            .transpose()?
+            .unwrap_or_default();
         frame_width = frame_width.max(x + width);
         frame_height = frame_height.max(y + height);
         row_height = row_height.max(height);
@@ -273,6 +336,7 @@ fn write_pattern_paths(
             cut,
             sew,
             annotations,
+            labels,
         });
         placement_records.push(Value::Object(BTreeMap::from([
             ("piece".to_owned(), Value::Text(piece.name.clone())),
@@ -283,9 +347,15 @@ fn write_pattern_paths(
 
     let frame = [frame_width, frame_height];
     let mut text = start_plot(frame, settings.draw);
+    if matches!(label_mode, LabelMode::Draft { .. }) {
+        text.push_str(LABEL_SETUP);
+    }
     for piece in &plots {
         append_closed_path(&mut text, &piece.sew)?;
         append_lines(&mut text, &piece.annotations.draw);
+        for label in &piece.labels {
+            label.append_to(&mut text);
+        }
     }
     let mut current = settings.draw;
     let mut pens = BTreeMap::from([
@@ -349,15 +419,20 @@ fn write_pattern_paths(
             Value::Int(flattening.achieved),
         ),
         ("pens".to_owned(), Value::Object(pens)),
-        (
-            "losses".to_owned(),
-            Value::List(vec![Value::Text(if annotations.is_some() {
-                "labels_omitted".to_owned()
-            } else {
-                "boundaries_only".to_owned()
-            })]),
-        ),
     ]);
+    let losses = match label_mode {
+        LabelMode::Draft { assumed_pens } => {
+            record.insert("assumed_pens".to_owned(), Value::Bool(assumed_pens));
+            if mark_encodings.is_empty() {
+                Vec::new()
+            } else {
+                vec![Value::Text("device_tool_commands_omitted".to_owned())]
+            }
+        }
+        LabelMode::Omit if annotations.is_some() => vec![Value::Text("labels_omitted".to_owned())],
+        LabelMode::Omit => vec![Value::Text("boundaries_only".to_owned())],
+    };
+    record.insert("losses".to_owned(), Value::List(losses));
     if !mark_encodings.is_empty() {
         record.insert("mark_encodings".to_owned(), Value::Object(mark_encodings));
     }

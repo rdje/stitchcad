@@ -353,7 +353,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Evidence: `git show e2847438 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.drawing`
-  Status: `in_progress`
+  Status: `done`
   Goal: lay out pieces and add per-function paths, labels, marks and travel reduction.
 
 - ID: `G4-PROFILES.10.drawing.boundaries`
@@ -362,7 +362,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Evidence: `git show ec05d63a -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.drawing.marks`
-  Status: `in_progress`
+  Status: `done`
   Goal: add semantic paths, marks and labels to the placed pieces.
 
 - ID: `G4-PROFILES.10.drawing.paths`
@@ -374,8 +374,12 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1082.
 
 - ID: `G4-PROFILES.10.drawing.labels`
-  Status: `pending`
+  Status: `done`
   Goal: plot safe piece labels with size, quantity and visible draft qualifications.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_hpgl_draft ee49d163 -- crates/sc-artifacts/src/lib.rs`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-artifacts --test hpgl`, 9 passed, rc=0. Draw-pen labels include size, quantity, unapproved status and assumed pen status.
+  - [x] NO REGRESSION: control labels refuse, text reserves space and existing paths still pass. Clippy, book and census rc=0.
+  Commit: STITCHCAD-G1-1083.
 
 - ID: `G4-PROFILES.10.profile`
   Status: `pending`
@@ -489,7 +493,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.drawing.labels` | `pending` | plot piece labels and draft qualifications |
+| 1 | `G4-PROFILES.10.profile` | `pending` | bind the pinned profile to the HPGL export |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

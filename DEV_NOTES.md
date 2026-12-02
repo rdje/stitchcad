@@ -17,9 +17,9 @@ uses the saved design identity, and replay checks it before reopening that proje
 
 ## Fixed-scale HPGL layout
 
-Plotter translation and 25 µm quantization are shared by outlines and drawing paths.
-Layout wraps at the usable roll width. Draw, notch and drill strokes precede cuts, and
-the record includes every used pen. Earlier checks are in `e2847438` and `ec05d63a`.
+Plotter translation and 25 µm quantization are shared by paths and label anchors. The
+layout wraps at the usable roll width with reserved label space. Labels use end-of-text
+termination and qualify assumed pens. Path and layout checks are in `ee49d163` and `ec05d63a`.
 
 ## Scoped layers for named DXF
 

@@ -252,14 +252,27 @@ boundaries. It requires a notch or drill pen only when that function occurs in
 the drawing. The companion names the pens used and how each mark is represented.
 
 The path writer emits geometry for review. These crosses and notch strokes carry
-no receiver-specific drill or notch instruction. The label and profile checks
-remain in G4. The tests run with `cargo test -p sc-artifacts --test hpgl`.
+no receiver-specific drill or notch instruction.
+
+`write_hpgl_draft` adds a label with each piece's name, size and cut quantity.
+It plots the authored labels at their placed anchors. Each piece carries **DRAFT -
+UNAPPROVED** and a draft with assumed pens also shows **ASSUMED PEN MAP**. The
+writer reserves space for the labels before placing pieces and refuses a labelled
+piece that cannot fit. A label uses printable ASCII. The `LB` command ends with
+ASCII end-of-text, so punctuation such as a semicolon stays in the label.
+Labels use 2 by 3 mm nominal characters and plot on the draw pen before cutting.
+[HP PCL 5 Technical Reference, chapter 23](https://www.hp.com/ctg/Manual/bpl13211.pdf)
+
+The tests run with `cargo test -p sc-artifacts --test hpgl`. Profile binding and
+a physical receiver comparison remain in G4.
 
 | Name | Meaning |
 | --- | --- |
 | `write_hpgl_outline` | Low-level writer for a single closed plotter contour |
 | `write_hpgl_boundaries` | Lay out the cut and sew boundaries of a drawing on a roll |
 | `write_hpgl_paths` | Plot boundaries, grain, internal lines, notches and drill crosses by pen |
+| `write_hpgl_draft` | Add labels and visible draft qualifications to those paths |
+| `LB` | Plot printable label text at the current position |
 
 ## 10. What every export records
 

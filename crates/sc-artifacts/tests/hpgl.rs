@@ -2,8 +2,9 @@
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
 
 use sc_artifacts::{
-    write_hpgl_boundaries, write_hpgl_outline, write_hpgl_paths, DrawnPiece, Flattening,
-    HpglBoundarySettings, HpglError, HpglPathSettings, Line, Mark, MarkKind, Pattern,
+    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_outline, write_hpgl_paths, DrawnPiece,
+    Flattening, HpglBoundarySettings, HpglDraftSettings, HpglError, HpglPathSettings, Line, Mark,
+    MarkKind, Pattern, Text,
 };
 use sc_geometry::Point;
 use sc_store::parse;
@@ -281,5 +282,77 @@ fn hpgl_checks_a_pen_only_when_it_would_emit_its_marks() {
     assert_eq!(
         write_hpgl_paths(&pattern(vec![piece]), FLAT, settings),
         Err(HpglError::MissingPen("notch"))
+    );
+}
+
+fn draft_settings(roll_width_um: i64, assumed_pens: bool) -> HpglDraftSettings {
+    HpglDraftSettings {
+        paths: HpglPathSettings {
+            boundaries: settings(roll_width_um),
+            notch: None,
+            drill: None,
+        },
+        assumed_pens,
+    }
+}
+
+#[test]
+fn hpgl_draft_plots_piece_size_quantity_and_approval_labels_on_the_draw_pen() {
+    let mut piece = square("panel");
+    piece.quantity = 3;
+    piece.labels.push(Text {
+        at: at(6100, 8000),
+        text: "Fold;SP55".to_owned(),
+    });
+    let drawing = pattern(vec![piece]);
+    let plot =
+        write_hpgl_draft(&drawing, FLAT, draft_settings(100_000, true)).expect("labelled draft");
+    let (draw, cut) = plot.text.split_once("SP7;").expect("cut sequence last");
+    assert!(draw.contains("SP9;LO1;SI0.2,0.3;DT;"));
+    assert!(draw.contains("PU248,332;LBFold;SP55\u{3};"));
+    let labels: Vec<_> = draw
+        .split("LB")
+        .skip(1)
+        .map(|part| part.split_once('\u{3}').expect("label terminator").0)
+        .collect();
+    assert_eq!(
+        labels,
+        [
+            "Fold;SP55",
+            "panel  SIZE M  QTY 3",
+            "DRAFT - UNAPPROVED",
+            "ASSUMED PEN MAP"
+        ]
+    );
+    assert!(cut.starts_with("PU0,0;PD1016,0,1016,1016,0,1016;"));
+    let record = parse(&plot.record).expect("canonical record");
+    let record = record.as_object().expect("record object");
+    assert_eq!(record["approval"].as_text(), Some("unapproved"));
+    assert_eq!(record["assumed_pens"], sc_store::Value::Bool(true));
+
+    let recorded =
+        write_hpgl_draft(&drawing, FLAT, draft_settings(100_000, false)).expect("recorded pens");
+    assert!(!recorded.text.contains("ASSUMED PEN MAP"));
+    assert!(recorded.text.contains("LBDRAFT - UNAPPROVED\u{3};"));
+}
+
+#[test]
+fn hpgl_draft_refuses_label_control_bytes_and_labels_too_wide_for_the_roll() {
+    let mut piece = square("panel");
+    assert_eq!(
+        write_hpgl_draft(
+            &pattern(vec![piece.clone()]),
+            FLAT,
+            draft_settings(25_400, false)
+        ),
+        Err(HpglError::PieceTooWide("panel".to_owned()))
+    );
+    piece.labels.push(Text {
+        at: at(1000, 2000),
+        text: "Fold\u{3}SP55".to_owned(),
+    });
+    assert_eq!(
+        write_hpgl_draft(&pattern(vec![piece]), FLAT, draft_settings(100_000, false)),
+        Err(HpglError::LabelEncoding("panel".to_owned()))
     );
 }
