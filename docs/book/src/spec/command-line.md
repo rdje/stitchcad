@@ -462,7 +462,10 @@ If an unresolved allowance policy permits drafting, the plot keeps the sew lines
 grain, labels and independent drills and shows **CUT CONTOUR OPEN**. The cut contours
 and their notches are omitted. Only the pens used for the retained paths are required.
 An allowance policy that blocks all artifacts refuses both files. Resolved HPGL
-allowance and notch settings remain in G4.
+allowance selects the cut pen's contour. With `included`, it plots the boundary
+with the drafted allowance and its cut notches. With `excluded`, it plots the net
+boundary, leaves cut notches out, and shows **ALLOWANCE ADDED DOWNSTREAM**. Width
+and knife limits test the selected contour. Profile-controlled notch shapes remain in G4.
 [HPGL output](interchange-dialects.md)
 
 ## Names used in this chapter

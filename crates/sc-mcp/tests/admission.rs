@@ -555,28 +555,33 @@ fn profile_hpgl_export_refuses_an_open_pen_map_with_an_offered_default() {
     server.close();
 }
 
-fn draft_plotter_arc_panel(server: &mut Server) {
+fn draft_plotter_arc_panel(server: &mut Server, allowance_mm: i64) {
     server
         .call(
             "start_design",
-            r#"{"inputs":[],"recipe":"let r: length = 5 mm\nlet h: length = 10 mm\n"}"#,
+            &format!(r#"{{"inputs":[],"recipe":"let r: length = 5 mm\nlet h: length = 10 mm\nlet allowance: length = {allowance_mm} mm\nlet notch_x: length = r + allowance\n"}}"#),
         )
         .expect("opens an arc panel");
+    let notch = if allowance_mm == 0 {
+        ""
+    } else {
+        r#", "notches":[[["notch_x","r"],["zero","r"]]]"#
+    };
     server
         .call(
             "draft_pattern",
             &compact(
                 &parse(
-                    r#"{"style":"test","size":"M","pieces":[{
+                    &format!(r#"{{"style":"test","size":"M","pieces":[{{
                         "name":"panel","quantity":1,"start":["zero","zero"],
                         "edges":[
-                            {"through":["r","r"],"to":["zero","h"],"width":"zero","corner":"miter"},
-                            {"to":["-r","h"],"width":"zero","corner":"miter"},
-                            {"to":["-r","zero"],"width":"zero","corner":"miter"},
-                            {"to":["zero","zero"],"width":"zero","corner":"miter"}
+                            {{"through":["r","r"],"to":["zero","h"],"width":"allowance","corner":"miter"}},
+                            {{"to":["-r","h"],"width":"allowance","corner":"miter"}},
+                            {{"to":["-r","zero"],"width":"allowance","corner":"miter"}},
+                            {{"to":["zero","zero"],"width":"allowance","corner":"miter"}}
                         ],
-                        "grain":[[["-r","zero"],["-r","h"]]]
-                    }]}"#,
+                        "grain":[[["-r","zero"],["-r","h"]]]{notch}
+                    }}]}}"#),
                 )
                 .expect("arc panel drawing"),
             ),
@@ -588,7 +593,7 @@ fn draft_plotter_arc_panel(server: &mut Server) {
 fn profile_hpgl_export_checks_cutting_choices_and_retained_curve_bends() {
     let directory = project("profile-plotter-cutting");
     let mut server = Server::start(&directory, &[]);
-    draft_plotter_arc_panel(&mut server);
+    draft_plotter_arc_panel(&mut server, 0);
     for (version, radius) in [("1.0.0", 6), ("1.0.1", 5)] {
         server
             .call(
@@ -641,7 +646,7 @@ fn profile_hpgl_export_checks_cutting_choices_and_retained_curve_bends() {
 fn profile_hpgl_export_compensates_before_cutting_checks_and_qualifies_open_material() {
     let directory = project("profile-plotter-material");
     let mut server = Server::start(&directory, &[]);
-    draft_plotter_arc_panel(&mut server);
+    draft_plotter_arc_panel(&mut server, 0);
     let pens =
         r#"{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9}}"#;
     for (edition, width) in [("1.0.0", 11), ("1.0.1", 13)] {
@@ -827,6 +832,90 @@ fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
                 .as_int()
                 .is_some_and(|count| count > 0)
         }));
+}
+
+#[test]
+fn profile_hpgl_export_checks_the_selected_cut_contour() {
+    let directory = project("profile-plotter-contours");
+    let mut server = Server::start(&directory, &[]);
+    draft_plotter_arc_panel(&mut server, 1);
+    let included = r#""state":"known","value":"included""#;
+    let excluded = r#""state":"known","value":"excluded""#;
+    let choice = r#""state":"choice""#;
+    for (edition, policy, width, radius) in [
+        ("1.0.0", included, 11, "5"),
+        ("1.0.1", excluded, 11, "5.5"),
+        ("1.0.2", excluded, 11, "5"),
+        ("1.0.3", choice, 13, "5.5"),
+    ] {
+        let fields = format!(
+            r#"{{"name":"hpgl_pens","type":"pen_map","state":"known","value":{{"cut":7,"draw":9,"notch":3}}}},
+            {{"name":"seam_allowance_policy","type":"enum","domain":["excluded","included"],{policy}}},
+            {{"name":"max_cutting_width_mm","type":"f32","state":"known","value":{width}}},
+            {{"name":"min_knife_radius_mm","type":"f32","state":"known","value":"{radius}"}}"#
+        );
+        server
+            .call("stage_profile", &plotter_profile(edition, &fields))
+            .expect("stages a plotter edition");
+    }
+    for (name, edition, field) in [
+        ("too-wide", "1.0.0", "max_cutting_width_mm"),
+        ("too-tight", "1.0.1", "min_knife_radius_mm"),
+    ] {
+        let (code, message) = server
+            .call(
+                "export_pattern",
+                &plotter_request(&format!("exports/{name}.plt"), edition, false),
+            )
+            .expect_err("the selected contour misses the limit");
+        assert_eq!(code, "hpgl_profile_constraints");
+        assert!(message.contains(field), "{message}");
+    }
+    for (name, edition) in [("net", "1.0.2"), ("full", "1.0.3")] {
+        server
+            .call(
+                "export_pattern",
+                &plotter_request(&format!("exports/{name}.plt"), edition, false),
+            )
+            .expect("writes the selected contour");
+    }
+    server.call("save_project", "{}").expect("saves both plots");
+    server.close();
+    for name in ["too-wide", "too-tight"] {
+        assert!(!directory.join(format!("exports/{name}.plt")).exists());
+        assert!(!directory
+            .join(format!("exports/{name}.plt.record.json"))
+            .exists());
+    }
+    for (name, mode, choice, top) in [
+        ("net", "generated_downstream", "excluded", ",400"),
+        ("full", "included_in_contour", "included", ",480"),
+    ] {
+        let path = format!("exports/{name}.plt");
+        let text = std::fs::read_to_string(directory.join(&path)).expect("plot");
+        assert_eq!(
+            text.contains("LBALLOWANCE ADDED DOWNSTREAM\u{3};"),
+            name == "net"
+        );
+        assert_eq!(text.contains("SP3;"), name == "full");
+        assert!(
+            text.split("SP7;").nth(1).expect("cut plane").contains(top),
+            "{text}"
+        );
+        let record = parse(
+            &std::fs::read_to_string(directory.join(format!("{path}.record.json")))
+                .expect("record"),
+        )
+        .expect("canonical record");
+        let record = record.as_object().expect("record object");
+        assert_eq!(record["seam_allowance"].as_text(), Some(mode));
+        let factory = record["factory_format"].as_object().expect("profile");
+        let fields = factory["fields"].as_object().expect("used fields");
+        let allowance = fields["seam_allowance_policy"]
+            .as_object()
+            .expect("allowance");
+        assert_eq!(allowance["value"].as_text(), Some(choice));
+    }
 }
 
 #[test]

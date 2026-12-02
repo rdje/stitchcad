@@ -37,6 +37,12 @@ pub struct HpglArtifact {
 pub enum HpglDraftNotice {
     /// The cut contours and their notches are open and omitted.
     OpenCutContours,
+    /// The cut pen plots the net contour for allowance to be added downstream.
+    DownstreamAllowance,
+    /// The plotted allowance mode rests on an assumption.
+    AssumedAllowance,
+    /// The plotted allowance mode follows the selected preference.
+    PreferredAllowance,
     /// The profile still needs a material observation. The plot is uncompensated.
     UncompensatedShrinkage,
     /// The applied material compensation rests on an assumption.
@@ -49,6 +55,9 @@ impl HpglDraftNotice {
     fn label(self) -> &'static str {
         match self {
             Self::OpenCutContours => "CUT CONTOUR OPEN",
+            Self::DownstreamAllowance => "ALLOWANCE ADDED DOWNSTREAM",
+            Self::AssumedAllowance => "ASSUMED ALLOWANCE POLICY",
+            Self::PreferredAllowance => "PREFERRED ALLOWANCE POLICY",
             Self::UncompensatedShrinkage => "UNCOMPENSATED MATERIAL",
             Self::AssumedShrinkage => "ASSUMED SHRINKAGE",
             Self::PreferredShrinkage => "PREFERRED SHRINKAGE",

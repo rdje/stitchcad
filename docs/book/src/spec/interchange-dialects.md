@@ -276,6 +276,12 @@ An open seam-allowance policy can limit the output to review paths. The plot mar
 **CUT CONTOUR OPEN** and retains the sew boundary, grain, internal lines, labels and
 independent drill crosses. Cut-bound notches and their pen are omitted along with the
 cut contour. The companion lists the affected pieces and each piece's omitted notch count.
+
+A resolved included allowance keeps the full cut contour. Excluded allowance plots the net contour
+with the cut pen and leaves the authored cut notches out. The plot is marked **ALLOWANCE ADDED
+DOWNSTREAM**, and the companion records the selected mode and omissions. For example, an 11 mm
+width limit can accept a 10 mm net panel and refuse its 11.99 mm allowance-bearing contour. The
+minimum knife radius checks the corresponding net or offset source curve.
 A physical receiver comparison remains.
 
 | Name | Meaning |

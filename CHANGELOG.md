@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1088 — select the plotted contour from the saved allowance policy
+
+HPGL plots the allowance-bearing or net contour according to the resolved profile. Width and knife
+limits follow that contour. A downstream plot labels its mode and omits the original cut notches.
+
 ## STITCHCAD-G1-1087 — plot review paths while seam allowance is open
 
 When drafting is permitted, HPGL keeps sew lines, labels and independent drills. The plot qualifies

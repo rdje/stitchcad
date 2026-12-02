@@ -229,17 +229,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.notch-policy`
   Status: `done`
-  Goal: apply named-draft policy to open notches.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'MarkKind::VNotch | MarkKind::SlitNotch' -e 'factory_candidate_fields' 7cf06236 -- crates/sc-artifacts/src/dxf.rs crates/sc-cli/src/artifact_profile.rs` finds unconditional strokes and scalar-only records, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 12 passed, rc=0. Exact omission
-    counts, drills retained, blocks scoped to affected drawings.
-  - [x] NO REGRESSION: 8 writer tests, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1061.
+  Result: 12 tests cover exact notch omission counts, retained drills and explicit blocking.
+  Evidence: `git show c924ded6 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.allowance-policy`
   Status: `done`
   Result: 14 tests cover both layer mappings with open allowance, omission and explicit blocking.
   Evidence: `git show 799d33bc -- docs/tasks/G4-PROFILES.md`.
+
+- ID: `G4-PROFILES.7.cut-scope`
+  Status: `pending`
+  D438 is P1 after `.10` and before `.11`. Named DXF checks the original offset even when it emits the net contour or omits CUT.
+  Reproduce through MCP with `.10.profile.geometry.allowance-downstream`'s 10 mm panel, 5 mm arc and 1 mm allowance. Pin named R12, mm and `cut_sew_swap` true for excluded. At 11 mm, excluded and open review both refuse 11.99 mm. Excluded at width 13 mm accepts a 5.5 mm minimum on the 5 mm net bend, probe rc=0.
+  Repair in the session candidate and named writer. Test both refusals and the false acceptance with the actual written contour, including a scoped-away open width.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -395,7 +397,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1086.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance`
-  Status: `in_progress`
+  Status: `done`
   Goal: select the plotted contour from the seam-allowance policy and qualify any omission.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance-open`
@@ -406,8 +408,15 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1087.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance-downstream`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'parameter.state != State::Unknown' 57f18f00 -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0. Resolved allowance refused.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 6 passed, rc=0. Actual contour width and radius govern acceptance. Net omits cut notches.
+  - [x] NO REGRESSION: existing named DXF downstream test, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1088.
+
+- ID: `G4-PROFILES.10.profile.geometry.notch-open`
   Status: `pending`
-  Goal: select the allowance-bearing or net contour, check the selected geometry and retain the mode.
+  Goal: qualify open notch geometry while retaining the other permitted HPGL paths.
 
 - ID: `G4-PROFILES.10.receiver`
   Status: `pending`
@@ -453,21 +462,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.13.notch`
   Status: `done`
-  Goal: apply the resolved slit depth at export and refuse shapes lacking a physical representation.
-  - [x] ROOT CAUSE (WHY + WHERE): D429, `cargo test -p sc-cli --test artifact_profile a_profile_replaces_authored_slit_depth_at_export` measured ten 5 mm strokes against the profile's 6.25 mm, rc=101 before the fix. The writer received only the authored stroke.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 20 passed, rc=0. Applied depth,
-    retained profile value and refused missing directions, unsupported shapes and zero depth.
-  - [x] NO REGRESSION: 8 legacy DXF tests, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1064.
+  Result: 20 named DXF tests cover selected physical slit depth and shape refusals (D429).
+  Evidence: `git show 25b8ce1f -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.notch-width`
   Status: `done`
-  Goal: add explicit notch width and render a named V draft without inferring width from sample data.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub struct NotchSpec' -e 'notch.code !=' 25b8ce1f -- crates/sc-profiles/src/schema.rs crates/sc-cli/src/artifact_profile.rs` finds a widthless declaration and slit-only writer binding, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 22 passed, rc=0. Measured 4 mm
-    mouths and 6.25 mm tips. Legacy sample data alone refuses with the width field.
-  - [x] NO REGRESSION: schema and evidence 39 passed, legacy writer 8 passed, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1065.
+  Result: 22 named DXF tests cover explicit 4 mm V mouths and 6.25 mm tips. Legacy sample alone refuses.
+  Evidence: `git show 3dcbe63d -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.shrinkage-policy`
   Status: `done`
@@ -509,8 +510,9 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.profile.geometry.allowance-downstream` | `pending` | apply resolved allowance to HPGL |
-| 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
+| 1 | `G4-PROFILES.10.profile.geometry.notch-open` | `pending` | qualify open plotter notches |
+| 2 | `G4-PROFILES.7.cut-scope` | `pending` | repair DXF cutting checks after the HPGL profile slices |
+| 3 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
 

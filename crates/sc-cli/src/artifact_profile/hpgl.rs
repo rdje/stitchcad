@@ -1,8 +1,8 @@
 //! Factory Profile settings used by the HPGL draft writer.
 
 use super::{
-    field_decision, format_record, format_refusal, geometry_resolution, notch_count,
-    optional_field, require_profile_pin, required_field, scalar_candidate_fields,
+    concrete_value, field_decision, format_record, format_refusal, geometry_resolution,
+    notch_count, optional_field, require_profile_pin, required_field, scalar_candidate_fields,
     unresolved_record, DraftShrinkage, DxfFieldDecision,
 };
 use sc_artifacts::{
@@ -15,6 +15,7 @@ use sc_core::{
     command::{ArtifactDisposition, ArtifactImpact, ArtifactStage},
     ontology::SelectedProfilePin,
 };
+use sc_geometry::{Allowance, Corner, Offset, Outline};
 use sc_profiles::{
     check_cutting_width, CandidateOutcome, GeometryRejection, Kind, ParamValue, Profile, Refusal,
     Resolve, State, SCHEMA_VERSION,
@@ -24,13 +25,19 @@ use std::collections::BTreeMap;
 use std::num::NonZeroU8;
 
 const PEN_FIELD: &str = "hpgl_pens";
+const ALLOWANCE_FIELD: &str = "seam_allowance_policy";
+const KNIFE_FIELD: &str = "min_knife_radius_mm";
 
 pub(crate) fn write_profile_hpgl_draft(
     pin: &SelectedProfilePin,
     profile: &Profile,
     roll_width_um: i64,
     flattening: Flattening,
-    redraw: impl FnMut(&Solution, &DraftShrinkage<'_>, bool) -> Result<Pattern, GeometryRejection>,
+    redraw: impl FnMut(
+        &Solution,
+        &DraftShrinkage<'_>,
+        PlotContour,
+    ) -> Result<Pattern, GeometryRejection>,
 ) -> Result<HpglArtifact, Refusal> {
     require_profile_pin(pin, profile, HPGL_TARGET)?;
     let parameter = required_field(profile, PEN_FIELD, Kind::PenMap)?;
@@ -57,16 +64,20 @@ pub(crate) fn write_profile_hpgl_draft(
         ));
     };
 
-    let open_allowance = open_allowance(profile)?;
-    let plot_cut = open_allowance.is_none();
+    let allowance = PlotAllowance::bind(profile)?;
     let shrinkage = DraftShrinkage::bind(profile)?;
-    let (drawing, flattening, solution) =
-        check_candidate(profile, flattening, &shrinkage, plot_cut, redraw)?;
-    let (pens, used_pens) = plot_pens(profile, &drawing, assignments, plot_cut)?;
+    let PreparedPlot {
+        drawing,
+        flattening,
+        solution,
+        contour,
+        allowance_field,
+    } = check_candidate(profile, flattening, &shrinkage, allowance, redraw)?;
+    let (pens, used_pens) = plot_pens(profile, &drawing, assignments, contour.plots_cut())?;
     let mut fields = BTreeMap::from([(PEN_FIELD.to_owned(), format_record(&decision, used_pens))]);
     let mut notices = Vec::new();
     let mut unresolved = Vec::new();
-    if let Some((field, resolve)) = open_allowance {
+    if let PlotAllowance::Open(field, resolve) = allowance {
         notices.push(HpglDraftNotice::OpenCutContours);
         unresolved.push(unresolved_record(
             &field,
@@ -78,6 +89,18 @@ pub(crate) fn write_profile_hpgl_draft(
                 .map(|piece| (piece, Some(notch_count(piece))))
                 .collect(),
         ));
+    }
+    if contour == PlotContour::Net {
+        notices.push(HpglDraftNotice::DownstreamAllowance);
+    }
+    if let Some((field, value)) = allowance_field {
+        if field.policy.disposition() == ArtifactDisposition::Badge {
+            notices.push(HpglDraftNotice::AssumedAllowance);
+        }
+        if field.policy.preference_badge() {
+            notices.push(HpglDraftNotice::PreferredAllowance);
+        }
+        fields.insert(ALLOWANCE_FIELD.to_owned(), format_record(&field, value));
     }
     match shrinkage {
         DraftShrinkage::Undeclared => {}
@@ -155,24 +178,119 @@ pub(crate) fn write_profile_hpgl_draft(
             Value::List(unresolved),
         );
     }
+    if !matches!(allowance, PlotAllowance::Undeclared) {
+        let mode = match contour {
+            PlotContour::Omitted => "open",
+            PlotContour::WithAllowance => "included_in_contour",
+            PlotContour::Net => "generated_downstream",
+        };
+        record.insert("seam_allowance".to_owned(), Value::Text(mode.to_owned()));
+    }
+    if let (PlotContour::Net, Some(Value::List(losses))) = (contour, record.get_mut("losses")) {
+        losses.push(Value::Text(
+            "cut_boundary_and_cut_notch_strokes_omitted_for_downstream_allowance".to_owned(),
+        ));
+    }
     artifact.record = Value::Object(record).to_text();
     Ok(artifact)
 }
 
-fn open_allowance(profile: &Profile) -> Result<Option<(DxfFieldDecision<'_>, Resolve)>, Refusal> {
-    let Some(parameter) = optional_field(profile, "seam_allowance_policy", Kind::Enum)? else {
-        return Ok(None);
-    };
-    if parameter.state != State::Unknown {
-        return Err(unsupported_field(&parameter.name));
+#[derive(Clone, Copy)]
+enum PlotAllowance<'a> {
+    Undeclared,
+    Open(DxfFieldDecision<'a>, Resolve),
+    Declared(DxfFieldDecision<'a>),
+}
+
+impl<'a> PlotAllowance<'a> {
+    fn bind(profile: &'a Profile) -> Result<Self, Refusal> {
+        let Some(parameter) = optional_field(profile, ALLOWANCE_FIELD, Kind::Enum)? else {
+            return Ok(Self::Undeclared);
+        };
+        let field = field_decision(
+            parameter,
+            ArtifactStage::Draft,
+            Some(ArtifactImpact::Allowance),
+        );
+        if parameter.state == State::Unknown {
+            let resolve = geometry_resolution(&field, "seam allowance policy")?;
+            Ok(Self::Open(field, resolve))
+        } else {
+            Ok(Self::Declared(field))
+        }
     }
-    let field = field_decision(
-        parameter,
-        ArtifactStage::Draft,
-        Some(ArtifactImpact::Allowance),
-    );
-    let resolve = geometry_resolution(&field, "seam allowance policy")?;
-    Ok(Some((field, resolve)))
+
+    fn select(
+        self,
+        solution: &Solution,
+    ) -> Result<(PlotContour, Option<(DxfFieldDecision<'a>, Value)>), Refusal> {
+        match self {
+            Self::Undeclared => Ok((PlotContour::WithAllowance, None)),
+            Self::Open(..) => Ok((PlotContour::Omitted, None)),
+            Self::Declared(mut field) => {
+                let value = concrete_value(&mut field, Some(solution))?;
+                let contour = match value.as_text() {
+                    Some("included") => PlotContour::WithAllowance,
+                    Some("excluded") => PlotContour::Net,
+                    _ => {
+                        return Err(format_refusal(
+                            &field,
+                            "profile_type_mismatch",
+                            "choose included or excluded allowance",
+                        ))
+                    }
+                };
+                Ok((contour, Some((field, value))))
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PlotContour {
+    Omitted,
+    WithAllowance,
+    Net,
+}
+
+impl PlotContour {
+    fn plots_cut(self) -> bool {
+        self != Self::Omitted
+    }
+
+    pub(crate) fn check_bends(
+        self,
+        solution: &Solution,
+        shrinkage: &DraftShrinkage<'_>,
+        piece: &str,
+        net: &Outline,
+        offset: &Offset,
+    ) -> Result<(), GeometryRejection> {
+        match self {
+            Self::Omitted => Ok(()),
+            Self::WithAllowance => shrinkage.check_cut_bends(solution, piece, offset),
+            Self::Net => {
+                if !solution
+                    .selections
+                    .iter()
+                    .any(|field| field.name == KNIFE_FIELD)
+                {
+                    return Ok(());
+                }
+                let zero = Allowance {
+                    width: 0,
+                    corner: Corner::Miter,
+                };
+                let contour = net
+                    .offset(&vec![zero; net.curves().len()], crate::draft::TOLERANCE)
+                    .map_err(|error| GeometryRejection {
+                        fields: vec![KNIFE_FIELD.to_owned(), ALLOWANCE_FIELD.to_owned()],
+                        message: format!("{piece} has no retained net bends: {error}"),
+                    })?;
+                shrinkage.check_cut_bends(solution, piece, &contour)
+            }
+        }
+    }
 }
 
 fn unsupported_field(field: &str) -> Refusal {
@@ -271,13 +389,25 @@ fn plot_pens(
     ))
 }
 
-fn check_candidate(
+struct PreparedPlot<'a> {
+    drawing: Pattern,
+    flattening: Flattening,
+    solution: Solution,
+    contour: PlotContour,
+    allowance_field: Option<(DxfFieldDecision<'a>, Value)>,
+}
+
+fn check_candidate<'a>(
     profile: &Profile,
     flattening: Flattening,
     shrinkage: &DraftShrinkage<'_>,
-    plot_cut: bool,
-    mut redraw: impl FnMut(&Solution, &DraftShrinkage<'_>, bool) -> Result<Pattern, GeometryRejection>,
-) -> Result<(Pattern, Flattening, Solution), Refusal> {
+    allowance: PlotAllowance<'a>,
+    mut redraw: impl FnMut(
+        &Solution,
+        &DraftShrinkage<'_>,
+        PlotContour,
+    ) -> Result<Pattern, GeometryRejection>,
+) -> Result<PreparedPlot<'a>, Refusal> {
     let refuse = |code, field: String, message: String| Refusal {
         code,
         field,
@@ -290,7 +420,8 @@ fn check_candidate(
             message,
         )
     };
-    let roots: Vec<_> = ["max_cutting_width_mm", "min_knife_radius_mm"]
+    let plot_cut = !matches!(allowance, PlotAllowance::Open(..));
+    let mut roots: Vec<_> = ["max_cutting_width_mm", KNIFE_FIELD]
         .into_iter()
         .filter(|field| {
             plot_cut
@@ -300,29 +431,46 @@ fn check_candidate(
                     .any(|parameter| parameter.name == *field)
         })
         .collect();
+    if matches!(allowance, PlotAllowance::Declared(_)) {
+        roots.push(ALLOWANCE_FIELD);
+    }
     let mut checked = None;
-    let mut transform_failure = None;
+    let mut candidate_failure = None;
     let outcome = profile
         .check_artifact_candidates(HPGL_TARGET, &roots, Limits::default(), 16, |solution| {
-            transform_failure = None;
-            let drawing = redraw(solution, shrinkage, plot_cut)?;
+            candidate_failure = None;
+            let mut reject = |error: Refusal| {
+                let rejection = GeometryRejection {
+                    fields: vec![error.field.clone()],
+                    message: error.message.clone(),
+                };
+                candidate_failure = Some(error);
+                rejection
+            };
+            let (contour, allowance_field) = allowance.select(solution).map_err(&mut reject)?;
+            let mut drawing = redraw(solution, shrinkage, contour)?;
+            if contour == PlotContour::Net {
+                for piece in &mut drawing.pieces {
+                    piece.cut.clone_from(&piece.sew);
+                    piece.marks.retain(|mark| mark.kind == MarkKind::Drill);
+                }
+            }
             let (drawing, flattening) = match *shrinkage {
                 DraftShrinkage::Resolved(_, _, scale) if !scale.is_identity() => scale
                     .drawing(&drawing, flattening, plot_cut)
-                    .map_err(|error| {
-                        let rejection = GeometryRejection {
-                            fields: vec![error.field.clone()],
-                            message: error.message.clone(),
-                        };
-                        transform_failure = Some(error);
-                        rejection
-                    })?,
+                    .map_err(reject)?,
                 _ => (drawing, flattening),
             };
             if plot_cut {
                 check_cutting_width(solution, &drawing)?;
             }
-            checked = Some((drawing, flattening, solution.clone()));
+            checked = Some(PreparedPlot {
+                drawing,
+                flattening,
+                solution: solution.clone(),
+                contour,
+                allowance_field,
+            });
             Ok(())
         })
         .map_err(|error| search_failure(error.to_string()))?;
@@ -349,7 +497,7 @@ fn check_candidate(
         CandidateOutcome::Stopped {
             rejected, reason, ..
         } => {
-            if let Some(error) = transform_failure {
+            if let Some(error) = candidate_failure {
                 return Err(error);
             }
             let mut messages = vec![format!("plotter candidate search stopped ({reason:?})")];

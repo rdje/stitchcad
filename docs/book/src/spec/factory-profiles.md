@@ -381,7 +381,9 @@ record shows the applied field. [DXF output](dxf-output.md) · [HPGL output](int
 
 An open `seam_allowance_policy` that permits drafting leaves the cut contour and
 its notches out of an HPGL review. The plot shows that the cut contour is open,
-and the record retains the resolution request. [HPGL output](interchange-dialects.md)
+and the record retains the resolution request. A resolved `included` policy plots
+the allowance-bearing boundary. A resolved `excluded` policy plots the net boundary
+with a downstream notice. [HPGL output](interchange-dialects.md)
 
 ### The types say no floating point
 

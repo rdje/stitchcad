@@ -28,7 +28,8 @@ pub const NOTCH_REACH: i64 = 100;
 
 type Lengths = BTreeMap<String, i64>;
 type Fields = BTreeMap<String, Value>;
-pub(super) type KnifeCheck<'a> = dyn Fn(&str, &Offset) -> Result<(), GeometryRejection> + 'a;
+pub(super) type KnifeCheck<'a> =
+    dyn Fn(&str, &Outline, &Offset) -> Result<(), GeometryRejection> + 'a;
 
 // A length by name: a binding, an input or `zero`, with a leading `-` to negate it, so nothing in a session is a bare number.
 fn length(lengths: &Lengths, name: &str) -> Result<i64, String> {
@@ -1902,7 +1903,7 @@ fn draw(
                 .map_err(|error| format!("{name}: {error}"))?;
             if let Some(check_knife) = check_knife {
                 if radius_rejection.is_none() {
-                    radius_rejection = check_knife(&name, &offset).err();
+                    radius_rejection = check_knife(&name, &net, &offset).err();
                 }
             }
             let moved = |at: Point| {

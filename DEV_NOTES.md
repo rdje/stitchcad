@@ -18,8 +18,8 @@ uses the saved design identity, and replay checks it before reopening that proje
 ## Pinned HPGL export
 
 Plotter drafts use pinned pens and protect both output paths (D437, `36ddd3d3`). Cutting checks
-follow material compensation (`d518ff2d`). An open allowance review keeps sew lines and drills,
-qualifies omitted cut contours and notches, and scopes its solver and pen map to the remaining paths.
+follow material compensation (`d518ff2d`) and the selected cut contour. Downstream allowance
+uses the net curve for bends and drops cut notches. Open allowance retains review paths (`57f18f00`).
 
 ## Scoped layers for named DXF
 

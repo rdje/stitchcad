@@ -1592,17 +1592,13 @@ impl<R: Repository> Session<R> {
                     &request.profile,
                     roll_width,
                     flattening,
-                    |solution, shrinkage, plot_cut| {
+                    |solution, shrinkage, contour| {
                         self.check_profile_candidate(
                             step,
                             &description,
                             &revision,
-                            &|piece, offset| {
-                                if plot_cut {
-                                    shrinkage.check_cut_bends(solution, piece, offset)
-                                } else {
-                                    Ok(())
-                                }
+                            &|piece, net, offset| {
+                                contour.check_bends(solution, shrinkage, piece, net, offset)
                             },
                         )
                     },
@@ -1802,7 +1798,7 @@ impl<R: Repository> Session<R> {
                         step,
                         &description,
                         &revision,
-                        &|piece, offset| shrinkage.check_cut_bends(solution, piece, offset),
+                        &|piece, _, offset| shrinkage.check_cut_bends(solution, piece, offset),
                     )?;
                     match binding.write_draft(
                         &drawing,
@@ -2745,7 +2741,7 @@ impl<R: Repository> Running<R> {
                     self.next,
                     &description,
                     &revision,
-                    &|piece, offset| check_offset_knife_radius(solution, piece, offset),
+                    &|piece, _, offset| check_offset_knife_radius(solution, piece, offset),
                 )?;
                 check_cutting_width(solution, &candidate)?;
                 drawing = Some(candidate);
