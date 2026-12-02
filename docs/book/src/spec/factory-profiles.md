@@ -224,6 +224,15 @@ A resource limit and an exact arithmetic failure each retain their own outcome.
 The caller supplies a maximum candidate count and a single solver work budget for all attempts.
 Unknown scalar facts stay in the original discrete result until observations are available.
 
+`check_artifact_candidates` takes the target and the names of the fields it consumes. Every
+profile-wide rule and every rule scoped to that target contributes the fields its condition reads.
+Other profile fields are outside the search, even on a retry. A value mentioned only in a rule's
+explanation retains its authored state in the text.
+
+For example, a PDF asking for a cutting-width check can try 1000 mm and 1520 mm while DXF units
+remain open. If a DXF rule requires centimetres, those units re-enter the DXF search and remain
+open until someone records them. A missing field requested by an artifact is reported by name.
+
 For example, when a profile permits cutting widths of 1000 mm and 1520 mm in that order, the
 checker can reject the first and accept the second. The accepted result retains the first
 `GeometryRejection`, including the implicated cutting-width field. A stopped search retains the
@@ -520,6 +529,7 @@ $ cargo test -p sc-profiles --test schema
 | `explain_rule` | Renders one rule using its stored template and the profile's field labels and current values |
 | `solve_constraints` | Runs the finite-domain solver on a profile's applicable scalar rules |
 | `check_candidates` | Checks successive feasible candidates within a shared work budget |
+| `check_artifact_candidates` | Checks candidates using only fields read by an artifact or its active conditions |
 | `check_curve_continuity` | Validates the joins of a candidate's source curve chain |
 | `check_cut_intersections` | Checks a candidate's final cut boundary for intersecting segments |
 | `check_cutting_width` | Checks each drawn cut boundary against the selected cutting width |
@@ -530,4 +540,5 @@ $ cargo test -p sc-profiles --test schema
 | `GeometryRejection` | The geometry check's reason and the profile fields it implicates |
 | `unresolved_unbounded_fields` | Unknown scalar facts that have no finite domain and are unused by the active conditions |
 | `MissingFiniteDomain` | The active conditions require a numeric fact with no observed value or finite domain |
+| `MissingArtifactField` | The requested artifact names a field that the profile does not declare |
 | `check_succession` | Compares two versions of a profile |

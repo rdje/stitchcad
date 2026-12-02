@@ -65,9 +65,39 @@ impl Profile {
         target: Option<&str>,
         limits: Limits,
         max_candidates: usize,
+        check: impl FnMut(&Solution) -> Result<(), GeometryRejection>,
+    ) -> Result<CandidateOutcome, ProfileSolveError> {
+        self.check_scoped_candidates(target, None, limits, max_candidates, check)
+    }
+
+    /// Checks scalar candidates for the fields used by one requested artifact.
+    ///
+    /// Profile-wide conditions and conditions scoped to this target also contribute the fields
+    /// they read. A value mentioned only in an explanation retains its authored state and does
+    /// not become a solver dependency. Structured fields still belong to their consuming stage.
+    ///
+    /// # Errors
+    /// Refuses a missing required field and preserves the errors from [`Profile::check_candidates`].
+    pub fn check_artifact_candidates(
+        &self,
+        target: &str,
+        fields: &[&str],
+        limits: Limits,
+        max_candidates: usize,
+        check: impl FnMut(&Solution) -> Result<(), GeometryRejection>,
+    ) -> Result<CandidateOutcome, ProfileSolveError> {
+        self.check_scoped_candidates(Some(target), Some(fields), limits, max_candidates, check)
+    }
+
+    fn check_scoped_candidates(
+        &self,
+        target: Option<&str>,
+        fields: Option<&[&str]>,
+        limits: Limits,
+        max_candidates: usize,
         mut check: impl FnMut(&Solution) -> Result<(), GeometryRejection>,
     ) -> Result<CandidateOutcome, ProfileSolveError> {
-        let original = self.solve_constraints(target, limits)?;
+        let original = self.solve_excluding(target, fields, limits, &[])?;
         match &original.outcome {
             Outcome::Satisfied(solution)
                 if solution.open_facts.is_empty()
@@ -116,6 +146,7 @@ impl Profile {
             exclusions.push(exclusion);
             current = self.solve_excluding(
                 target,
+                fields,
                 Limits {
                     max_steps: remaining,
                 },

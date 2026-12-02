@@ -1,4 +1,4 @@
-use super::explanations::{label, symbol_label};
+use super::explanations::{label, symbol_label, value_label};
 use super::{Kind, ParamValue, Parameter, Profile, State};
 use sc_constraints::{
     Binding, Catalog, Domain, Expr, Limits, Outcome, Problem, ProblemError, Rule, Scope, Symbol,
@@ -27,6 +27,8 @@ pub enum ProfileSolveError {
     MissingFiniteDomain(String),
     /// A field's current in-memory data do not conform to the profile schema.
     InvalidField(String),
+    /// The artifact named a field that the profile does not declare.
+    MissingArtifactField(String),
     /// The kernel rejected the rule or domain representation.
     Kernel(ProblemError),
 }
@@ -47,6 +49,9 @@ impl fmt::Display for ProfileSolveError {
                 )
             }
             Self::InvalidField(field) => write!(formatter, "{field} has invalid profile data"),
+            Self::MissingArtifactField(field) => {
+                write!(formatter, "this artifact needs a declaration for {field}")
+            }
             Self::Kernel(error) => error.fmt(formatter),
         }
     }
@@ -69,12 +74,13 @@ impl Profile {
         target: Option<&str>,
         limits: Limits,
     ) -> Result<ProfileResolution, ProfileSolveError> {
-        self.solve_excluding(target, limits, &[])
+        self.solve_excluding(target, None, limits, &[])
     }
 
     pub(super) fn solve_excluding(
         &self,
         target: Option<&str>,
+        artifact_fields: Option<&[&str]>,
         limits: Limits,
         exclusions: &[Rule],
     ) -> Result<ProfileResolution, ProfileSolveError> {
@@ -95,9 +101,31 @@ impl Profile {
         for rule in &active {
             collect_parameters(&rule.condition, &mut used);
         }
+        let reachable = if let Some(fields) = artifact_fields {
+            for name in fields {
+                if !self
+                    .parameters
+                    .iter()
+                    .any(|parameter| parameter.name == *name)
+                {
+                    return Err(ProfileSolveError::MissingArtifactField(field_path(name)));
+                }
+            }
+            let mut reachable = used.clone();
+            reachable.extend(fields.iter().copied());
+            Some(reachable)
+        } else {
+            None
+        };
         let mut variables = Vec::new();
         let mut unresolved_unbounded_fields = Vec::new();
         for parameter in &self.parameters {
+            if reachable
+                .as_ref()
+                .is_some_and(|fields| !fields.contains(parameter.name.as_str()))
+            {
+                continue;
+            }
             if !matches!(parameter.kind, Kind::Bool | Kind::Enum | Kind::F32) {
                 continue;
             }
@@ -113,7 +141,7 @@ impl Profile {
         }
         let mut rules = active
             .into_iter()
-            .map(|rule| bound_rule(rule, &self.parameters))
+            .map(|rule| bound_rule(rule, &self.parameters, reachable.as_ref()))
             .collect::<Result<Vec<_>, _>>()?;
         rules.extend_from_slice(exclusions);
         let problem =
@@ -178,7 +206,11 @@ fn collect_parameters<'a>(expr: &'a Expr, names: &mut BTreeSet<&'a str>) {
     }
 }
 
-fn bound_rule(source: &Rule, parameters: &[Parameter]) -> Result<Rule, ProfileSolveError> {
+fn bound_rule(
+    source: &Rule,
+    parameters: &[Parameter],
+    reachable: Option<&BTreeSet<&str>>,
+) -> Result<Rule, ProfileSolveError> {
     let mut rule = source.clone();
     for part in &mut rule.template {
         match part {
@@ -190,12 +222,16 @@ fn bound_rule(source: &Rule, parameters: &[Parameter]) -> Result<Rule, ProfileSo
                     .ok_or_else(|| ProfileSolveError::InvalidField(field_path(name)))?;
                 *part = TemplatePart::Text(display.to_owned());
             }
-            TemplatePart::ValueOf(name)
-                if parameters
+            TemplatePart::ValueOf(name) => {
+                let display_only = reachable.is_some_and(|fields| !fields.contains(name.as_str()));
+                if let Some(parameter) = parameters
                     .iter()
-                    .any(|field| field.name == *name && unbounded_fact(field)) =>
-            {
-                *part = TemplatePart::Text("not known".to_owned());
+                    .find(|field| field.name == *name && (display_only || unbounded_fact(field)))
+                {
+                    let display = value_label(parameter)
+                        .ok_or_else(|| ProfileSolveError::InvalidField(field_path(name)))?;
+                    *part = TemplatePart::Text(display);
+                }
             }
             _ => {}
         }

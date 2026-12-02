@@ -40,7 +40,7 @@ pub(super) fn label(name: &str) -> Option<&'static str> {
     })
 }
 
-fn value_label(parameter: &Parameter) -> Option<String> {
+pub(super) fn value_label(parameter: &Parameter) -> Option<String> {
     match (parameter.state, parameter.value.as_ref()) {
         (State::Unknown, _) => Some("not known".to_owned()),
         (State::Choice | State::Preference, None) => Some("not selected".to_owned()),

@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Artifact-specific candidate fields
+
+The scoped candidate search uses the requested fields and inputs of profile-wide and target
+conditions. It keeps that scope across geometry rejections. Display-only values are rendered from
+their declarations. The original whole-profile entry point retains its existing scope.
+
 ## Profile format at the named draft writer
 
 The adapter checks the three format values before serialization. It applies the recorded boundary

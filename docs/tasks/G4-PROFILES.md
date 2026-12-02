@@ -12,12 +12,9 @@
 
 ## Current dependency alignment —0456
 
-- [x] ROOT CAUSE: python3 -I -B scope0456 prints current source-owner fields2/3/2 versus separate
-  transformation/evidence/label vectors and selected-only ResolveProfile schema rc=0; different owners.
-- [x] ADDRESSED: python3 -I -B route0456 prints pending/P1 G4-PROFILES.1.resource-admission and
-  dependency before schema/editor/transform exposure rc=0. This schedules admission before activation.
-- [x] NO REGRESSION: git diff --quiet HEAD -- crates/sc-core rc=0; native scope0456 confirms current
-  ResolveProfile schema unchanged rc=0. G4 implementation leaves remain pending; no profile policy executes.
+- [x] ROOT CAUSE: scope0456 reported separate source owners and selected-only ResolveProfile, rc=0.
+- [x] ADDRESSED: route0456 scheduled .1.resource-admission before handler exposure, rc=0.
+- [x] NO REGRESSION: native scope0456 confirmed unchanged ResolveProfile, rc=0.
 
 ## Goal
 
@@ -77,13 +74,10 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.1.resource-admission`
   Status: `pending`
-  Hold: on hold by the director's ruling of 2026-11-06 on input checks,`docs/decisions/decision_product-work-takes-the-frontier.md`. It comes back on feedback from users or at feature complete,and until then it does not gate `.1`,`.9` or `.13`.
-  Goal: before exposing profile schema/API/editor/transform handlers to untrusted variable input,
-  install explicit finite admission over actual pins, resolution-intent declarations, evidence vectors,
-  label mappings/text and candidate payloads. Derive all owned dimensions from actual contracts;
-  complement G1.9 raw transport bounds and G1 retained-model limits without guessed defaults.
-  Priority: P1 prerequisite to profile input/handler activation, including .1/.9/.13; no current G4
-  execution or resource implementation is claimed by this scheduled dependency.
+  Hold: P1 for untrusted input. The 2026-11-06 product ruling defers it until feedback or feature
+  completion. It does not gate `.1`, `.9` or `.13` in the interim.
+  Goal: bound actual pins, intents, evidence, labels and candidate payloads using their contracts.
+  Complement G1.9 transport bounds and retained-model limits.
   Acceptance: inclusive/excess and cumulative source-field/owner/index refusals precede costly decode/
   clone/validation/application; Unknown/Derived stay unread, first refusal/progress/authority/atomicity
   remain intact. All borrowed/owned payloads and logical versus allocator/time bounds are explicit.
@@ -335,8 +329,17 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1058.
 
 - ID: `G4-PROFILES.7.constraint-scope`
-  Status: `pending`
+  Status: `done`
   Goal: solve only rules and parameters that can affect the requested artifact's candidate.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'for parameter in &self.parameters' -e 'solution.open_facts.is_empty()' d90af9aa -- crates/sc-profiles/src/schema/solver.rs crates/sc-profiles/src/schema/candidates.rs` finds whole-profile admission and its stop, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 30 passed, rc=0. Scoped PDF retries,
+    target and profile rules retain their inputs, and explanation-only values stay out of solving.
+  - [x] NO REGRESSION: whole-profile cases, example digest, Clippy and book checks pass, rc=0.
+  Commit: STITCHCAD-G1-1059.
+
+- ID: `G4-PROFILES.7.dxf-session`
+  Status: `pending`
+  Goal: join scoped draft preparation and the named writer from the session's current design.
 
 - ID: `G4-PROFILES.8`
   Status: `pending`
@@ -414,7 +417,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.constraint-scope` | `pending` | scope candidate solving to the requested artifact |
+| 1 | `G4-PROFILES.7.dxf-session` | `pending` | prepare and write a named DXF draft from the session |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

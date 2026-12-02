@@ -808,6 +808,114 @@ fn geometry_can_reject_one_assignment_and_accept_the_next() {
     assert_eq!(rejected, [width_rejection()]);
 }
 
+#[test]
+fn artifact_candidate_retries_ignore_an_unknown_outside_the_selected_target() {
+    let mut file = with_rules(METRIC_RULE);
+    let width = parameter(&mut file, "max_cutting_width_mm");
+    width.insert("state".to_owned(), text("choice"));
+    width.insert(
+        "domain".to_owned(),
+        Value::List(vec![Value::Int(1000), Value::Int(1520)]),
+    );
+    width.remove("value");
+    let profile = Profile::read(&file, &evidence()).expect("scoped profile");
+    let limits = Limits::default();
+    assert!(matches!(
+        profile
+            .check_candidates(Some("pdf-a0"), limits, 2, |_| Ok(()))
+            .expect("full profile"),
+        CandidateOutcome::Discrete(_)
+    ));
+    let fields = ["max_cutting_width_mm"];
+    let mut checked = Vec::new();
+    let pdf = profile
+        .check_artifact_candidates("pdf-a0", &fields, limits, 2, |solution| {
+            assert_eq!(solution.selections.len(), 1);
+            let selection = &solution.selections[0];
+            assert_eq!(selection.name, fields[0]);
+            assert!(solution.open_facts.is_empty());
+            checked.push(selection.value.clone());
+            if selection.value == Operand::Number(Rational::int(1520)) {
+                Ok(())
+            } else {
+                Err(width_rejection())
+            }
+        })
+        .expect("scoped PDF candidates");
+    assert!(matches!(pdf, CandidateOutcome::Accepted { .. }));
+    assert_eq!(
+        checked,
+        [
+            Operand::Number(Rational::int(1000)),
+            Operand::Number(Rational::int(1520))
+        ]
+    );
+
+    let mut called = false;
+    let dxf = profile
+        .check_artifact_candidates(TARGET, &fields, limits, 2, |_| {
+            called = true;
+            Ok(())
+        })
+        .expect("scoped DXF candidates");
+    let CandidateOutcome::Discrete(result) = dxf else {
+        panic!("{dxf:?}")
+    };
+    let Outcome::Satisfied(solution) = result.outcome else {
+        panic!("{result:?}")
+    };
+    assert_eq!(solution.open_facts[0].name, "units");
+    assert!(!called);
+}
+
+#[test]
+fn profile_wide_conditions_apply_without_pulling_diagnostic_values_into_the_solve() {
+    let mut file = with_rules(
+        r#"
+    [{
+        "ast_version": 1,
+        "id": "r12-only",
+        "scope": "profile",
+        "status": "hard",
+        "provenance": [],
+        "template": [{"text": "This profile requires R12. Width is "}, {"value_of": "max_cutting_width_mm"}, {"text": " and units are "}, {"value_of": "units"}],
+        "condition": {"op": "is", "parameter": "dxf_version_target", "value": "r12"}
+    }]
+    "#,
+    );
+    let width = parameter(&mut file, "max_cutting_width_mm");
+    width.insert("state".to_owned(), text("unknown"));
+    width.insert("resolve".to_owned(), text("ask_human"));
+    width.remove("value");
+    let profile = Profile::read(&file, &evidence()).expect("profile-wide requirement");
+    let fields = ["cut_sew_swap"];
+    let limits = Limits::default();
+    let stopped = profile
+        .check_artifact_candidates("pdf-a0", &fields, limits, 1, |_| Ok(()))
+        .expect("diagnostic width has no solver domain");
+    let CandidateOutcome::Discrete(result) = stopped else {
+        panic!("{stopped:?}")
+    };
+    assert!(matches!(result.outcome, Outcome::ProvenUnsatisfiable(_)));
+    assert!(result.unresolved_unbounded_fields.is_empty());
+    assert!(result
+        .explanations
+        .iter()
+        .any(|explanation| explanation.contains("Width is not known and units are not known")));
+    assert_eq!(
+        profile.check_artifact_candidates(
+            "pdf-a0",
+            &["min_knife_radius_mm"],
+            limits,
+            1,
+            |_| Ok(())
+        ),
+        Err(ProfileSolveError::MissingArtifactField(
+            "parameters[min_knife_radius_mm]".to_owned()
+        ))
+    );
+}
+
 fn drawn_pattern(name: &str, cut: Vec<Point>, sew: Vec<Point>, grain: Line) -> Pattern {
     let piece = DrawnPiece {
         name: name.to_owned(),

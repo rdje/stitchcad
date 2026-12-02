@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1059 — scope profile candidate solving per artifact
+
+Candidates use the requested fields and the fields read by applicable conditions. Irrelevant
+facts stay outside retries, and explanation-only references use the profile's authored state.
+
 ## STITCHCAD-G1-1058 — enforce named DXF draft format settings
 
 The named writer uses selected millimetre, R12 and cut/sew settings and displays draft notices.
