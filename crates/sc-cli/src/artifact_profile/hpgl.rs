@@ -1,5 +1,6 @@
 //! Factory Profile settings used by the HPGL draft writer.
 
+use super::cut::{CutContour, ALLOWANCE_FIELD, KNIFE_FIELD};
 use super::{
     concrete_value, field_decision, format_record, format_refusal, geometry_resolution,
     notch_count, optional_field, require_profile_pin, required_field, resolved_notch_geometry,
@@ -15,7 +16,6 @@ use sc_core::{
     command::{ArtifactDisposition, ArtifactImpact, ArtifactStage},
     ontology::SelectedProfilePin,
 };
-use sc_geometry::{Allowance, Corner, Offset, Outline};
 use sc_profiles::{
     check_cutting_width, CandidateOutcome, GeometryRejection, Kind, ParamValue, Profile, Refusal,
     Resolve, State, SCHEMA_VERSION,
@@ -25,8 +25,6 @@ use std::collections::BTreeMap;
 use std::num::NonZeroU8;
 
 const PEN_FIELD: &str = "hpgl_pens";
-const ALLOWANCE_FIELD: &str = "seam_allowance_policy";
-const KNIFE_FIELD: &str = "min_knife_radius_mm";
 const NOTCH_FIELD: &str = "notch_geometry";
 
 pub(crate) fn write_profile_hpgl_draft(
@@ -34,11 +32,7 @@ pub(crate) fn write_profile_hpgl_draft(
     profile: &Profile,
     roll_width_um: i64,
     flattening: Flattening,
-    redraw: impl FnMut(
-        &Solution,
-        &DraftShrinkage<'_>,
-        PlotContour,
-    ) -> Result<Pattern, GeometryRejection>,
+    redraw: impl FnMut(&Solution, &DraftShrinkage<'_>, CutContour) -> Result<Pattern, GeometryRejection>,
 ) -> Result<HpglArtifact, Refusal> {
     require_profile_pin(pin, profile, HPGL_TARGET)?;
     let parameter = required_field(profile, PEN_FIELD, Kind::PenMap)?;
@@ -110,7 +104,7 @@ pub(crate) fn write_profile_hpgl_draft(
                 .collect(),
         ));
     }
-    if contour == PlotContour::Net {
+    if contour == CutContour::Net {
         notices.push(HpglDraftNotice::DownstreamAllowance);
     }
     if let Some((field, value)) = allowance_field {
@@ -230,13 +224,13 @@ pub(crate) fn write_profile_hpgl_draft(
     }
     if !matches!(allowance, PlotAllowance::Undeclared) {
         let mode = match contour {
-            PlotContour::Omitted => "open",
-            PlotContour::WithAllowance => "included_in_contour",
-            PlotContour::Net => "generated_downstream",
+            CutContour::Omitted => "open",
+            CutContour::WithAllowance => "included_in_contour",
+            CutContour::Net => "generated_downstream",
         };
         record.insert("seam_allowance".to_owned(), Value::Text(mode.to_owned()));
     }
-    if let (PlotContour::Net, Some(Value::List(losses))) = (contour, record.get_mut("losses")) {
+    if let (CutContour::Net, Some(Value::List(losses))) = (contour, record.get_mut("losses")) {
         losses.push(Value::Text(
             "cut_boundary_and_cut_notch_strokes_omitted_for_downstream_allowance".to_owned(),
         ));
@@ -273,15 +267,15 @@ impl<'a> PlotAllowance<'a> {
     fn select(
         self,
         solution: &Solution,
-    ) -> Result<(PlotContour, Option<(DxfFieldDecision<'a>, Value)>), Refusal> {
+    ) -> Result<(CutContour, Option<(DxfFieldDecision<'a>, Value)>), Refusal> {
         match self {
-            Self::Undeclared => Ok((PlotContour::WithAllowance, None)),
-            Self::Open(..) => Ok((PlotContour::Omitted, None)),
+            Self::Undeclared => Ok((CutContour::WithAllowance, None)),
+            Self::Open(..) => Ok((CutContour::Omitted, None)),
             Self::Declared(mut field) => {
                 let value = concrete_value(&mut field, Some(solution))?;
                 let contour = match value.as_text() {
-                    Some("included") => PlotContour::WithAllowance,
-                    Some("excluded") => PlotContour::Net,
+                    Some("included") => CutContour::WithAllowance,
+                    Some("excluded") => CutContour::Net,
                     _ => {
                         return Err(format_refusal(
                             &field,
@@ -291,53 +285,6 @@ impl<'a> PlotAllowance<'a> {
                     }
                 };
                 Ok((contour, Some((field, value))))
-            }
-        }
-    }
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum PlotContour {
-    Omitted,
-    WithAllowance,
-    Net,
-}
-
-impl PlotContour {
-    fn plots_cut(self) -> bool {
-        self != Self::Omitted
-    }
-
-    pub(crate) fn check_bends(
-        self,
-        solution: &Solution,
-        shrinkage: &DraftShrinkage<'_>,
-        piece: &str,
-        net: &Outline,
-        offset: &Offset,
-    ) -> Result<(), GeometryRejection> {
-        match self {
-            Self::Omitted => Ok(()),
-            Self::WithAllowance => shrinkage.check_cut_bends(solution, piece, offset),
-            Self::Net => {
-                if !solution
-                    .selections
-                    .iter()
-                    .any(|field| field.name == KNIFE_FIELD)
-                {
-                    return Ok(());
-                }
-                let zero = Allowance {
-                    width: 0,
-                    corner: Corner::Miter,
-                };
-                let contour = net
-                    .offset(&vec![zero; net.curves().len()], crate::draft::TOLERANCE)
-                    .map_err(|error| GeometryRejection {
-                        fields: vec![KNIFE_FIELD.to_owned(), ALLOWANCE_FIELD.to_owned()],
-                        message: format!("{piece} has no retained net bends: {error}"),
-                    })?;
-                shrinkage.check_cut_bends(solution, piece, &contour)
             }
         }
     }
@@ -477,7 +424,7 @@ struct PreparedPlot<'a> {
     drawing: Pattern,
     flattening: Flattening,
     solution: Solution,
-    contour: PlotContour,
+    contour: CutContour,
     allowance_field: Option<(DxfFieldDecision<'a>, Value)>,
     notches: DraftGeometry<'a, NotchGeometry>,
 }
@@ -490,7 +437,7 @@ fn check_candidate<'a>(
     mut redraw: impl FnMut(
         &Solution,
         &DraftShrinkage<'_>,
-        PlotContour,
+        CutContour,
     ) -> Result<Pattern, GeometryRejection>,
 ) -> Result<PreparedPlot<'a>, Refusal> {
     let refuse = |code, field: String, message: String| Refusal {
@@ -534,13 +481,13 @@ fn check_candidate<'a>(
             };
             let (contour, allowance_field) = allowance.select(solution).map_err(&mut reject)?;
             let mut drawing = redraw(solution, shrinkage, contour)?;
-            if contour == PlotContour::Net {
+            if contour == CutContour::Net {
                 for piece in &mut drawing.pieces {
                     piece.cut.clone_from(&piece.sew);
                     piece.marks.retain(|mark| mark.kind == MarkKind::Drill);
                 }
             }
-            let notches = if contour == PlotContour::WithAllowance {
+            let notches = if contour == CutContour::WithAllowance {
                 select_notches(profile, &mut drawing).map_err(&mut reject)?
             } else {
                 DraftGeometry::Authored

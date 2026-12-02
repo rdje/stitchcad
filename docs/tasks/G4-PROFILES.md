@@ -238,10 +238,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Evidence: `git show 799d33bc -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.cut-scope`
-  Status: `pending`
-  D438 is P1 after `.10.profile` and before `.11`. Named DXF checks the original offset even when it emits the net contour or omits CUT.
-  Reproduce through MCP with `.10.profile.geometry.allowance-downstream`'s 10 mm panel, 5 mm arc and 1 mm allowance. Pin named R12, mm and `cut_sew_swap` true for excluded. At 11 mm, excluded and open review both refuse 11.99 mm. Excluded at width 13 mm accepts a 5.5 mm minimum on the 5 mm net bend, probe rc=0.
-  Repair in the session candidate and named writer. Test both refusals and the false acceptance with the actual written contour, including a scoped-away open width.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): D438 native test `profile_dxf_export_checks_only_the_written_cut_contour` refused the 10 mm net panel as 11.99 mm, rc=101. See `git show 316339cb -- docs/tasks/G4-PROFILES.md` for the false bend pass.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_dxf_export_checks_only_the_written_cut_contour`, 1 passed, rc=0. Net passes width and refuses a tight bend. Open omits cut checks.
+  - [x] NO REGRESSION: 38 profile tests, 9 HPGL probes, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1092.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -406,10 +407,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance-downstream`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'parameter.state != State::Unknown' 57f18f00 -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0. Resolved allowance refused.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 6 passed, rc=0. Actual contour width and radius govern acceptance. Net omits cut notches.
-  - [x] NO REGRESSION: existing named DXF downstream test, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1088.
+  Result: 6 native tests cover full and net cut limits and downstream notch omission.
+  Evidence: `git show 316339cb -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.notch-open`
   Status: `done`
@@ -448,6 +447,10 @@ HPGL joins DXF and PDF with a real-plotter reference.
   diagnostics/telemetry path as well); contribution requires the two-step domain + maintainer review.
   Verification: `pending`
   Commit: `pending`
+
+- ID: `G4-PROFILES.11.preview`
+  Status: `pending`
+  Goal: derive and display the exact sanitized public subset from a private saved profile.
 
 - ID: `G4-PROFILES.12`
   Status: `pending`
@@ -517,7 +520,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.cut-scope` | `pending` | repair DXF cutting checks after the HPGL profile slices |
+| 1 | `G4-PROFILES.11.preview` | `pending` | preview the public subset before a share step |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

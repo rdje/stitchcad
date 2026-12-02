@@ -19,7 +19,7 @@ uses the saved design identity, and replay checks it before reopening that proje
 
 Plotter drafts protect both output paths (D437, `36ddd3d3`) and show qualifications for used fields.
 Compensated contours and slit/V geometry are tested locally. Receiver proof needs a known-good
-plot with the device and tool assignments recorded. Named DXF cut checks still need D438.
+plot with the device and tool assignments recorded. Named DXF shares the source bend check (D438).
 
 ## Scoped layers for named DXF
 

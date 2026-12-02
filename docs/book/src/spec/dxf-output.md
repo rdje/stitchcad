@@ -118,6 +118,8 @@ format record leaves the allowance axis unresolved and lists the pieces affected
 policy stays in the profile. A `blocks_all` allowance effect refuses the draft.
 The allowance record accounts for the missing cut notches. The omitted strokes have no
 notch-geometry dependency, so an open notch observation has no effect on that draft.
+Cutting width and knife radius are also outside this draft's geometry checks. An active
+profile rule can still require one of those values.
 
 A resolved `included` policy carries the authored cut boundary. With `excluded`, the receiver
 generates the allowance downstream. The file carries the sew boundary on `CUT` and omits the cut
@@ -126,6 +128,12 @@ profile field. The declared mapping must let the writer put the sew boundary on 
 the session can retry a preference for cut-as-cut and use sew-as-cut, retaining the original choice
 as `preferred_value`. A fixed conflicting mapping returns a field-linked refusal. A downstream
 draft has no dependency on the shape of the omitted cut notches.
+
+Width and knife limits check the contour selected by the allowance policy after material
+compensation. The downstream draft checks the sew contour and its source bends. For example,
+an 11 mm limit admits a 10 mm net panel even if its drafted allowance would make the panel
+11.99 mm wide. A 5.5 mm minimum still refuses a 5 mm net bend. With included allowance,
+the checks follow the allowance-bearing boundary regardless of its DXF layer.
 
 The writer applies notch layers after the candidate's allowance is selected. If the draft
 writes cut marks, the selected shape and its dimensions appear in the companion along

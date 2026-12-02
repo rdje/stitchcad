@@ -259,6 +259,9 @@ It measures each cut boundary across its directed grainline, including seam allo
 micrometre resolution. A 1520 mm panel fits a 1520 mm limit and rejects 1519.9999 mm. The rejection
 names the piece and `parameters[max_cutting_width_mm]`. A piece with no measurable boundary or no
 grain direction also rejects with that field. Omitting the width parameter supplies no width limit.
+Named DXF and HPGL drafts check the net contour when allowance is generated downstream.
+An open-allowance review applies neither cutting-width nor knife-radius checks to the omitted
+cut contour. A profile rule can independently require one of those fields.
 
 `check_curve_continuity` checks the recipe's source curves, including the join at the closure.
 A one-micrometre gap reports the two endpoints and the position of the curve that starts there.

@@ -1,5 +1,5 @@
 use crate::{decimal_text, GeometryRejection};
-use sc_artifacts::Pattern;
+use sc_artifacts::{DrawnPiece, Pattern};
 use sc_constraints::{Rational, Solution, Value};
 use sc_geometry::{first_polyline_crossing, Curve, Offset, Outline, Point};
 use std::cmp::Ordering;
@@ -60,16 +60,37 @@ pub fn check_cutting_width(
     solution: &Solution,
     pattern: &Pattern,
 ) -> Result<(), GeometryRejection> {
+    check_width(solution, pattern, DrawnPiece::across_grain_width, "cut")
+}
+
+/// Checks the net boundary against the selected cutting width when the receiver adds allowances.
+///
+/// # Errors
+/// Returns a field-linked rejection for the first piece without a measurable net boundary
+/// or whose width exceeds the limit.
+pub fn check_sew_cutting_width(
+    solution: &Solution,
+    pattern: &Pattern,
+) -> Result<(), GeometryRejection> {
+    check_width(solution, pattern, DrawnPiece::across_grain_sew_width, "sew")
+}
+
+fn check_width(
+    solution: &Solution,
+    pattern: &Pattern,
+    width_of: fn(&DrawnPiece) -> Option<i64>,
+    boundary: &str,
+) -> Result<(), GeometryRejection> {
     let Some((limit, field)) = selected_length(solution, CUTTING_WIDTH)? else {
         return Ok(());
     };
 
     for piece in &pattern.pieces {
-        let width_um = piece.across_grain_width().ok_or_else(|| {
+        let width_um = width_of(piece).ok_or_else(|| {
             field_rejection(
                 field,
                 format!(
-                    "{} needs both a cut boundary and a directed grainline to check its cutting width.",
+                    "{} needs both a {boundary} boundary and a directed grainline to check its cutting width.",
                     piece.name
                 ),
             )

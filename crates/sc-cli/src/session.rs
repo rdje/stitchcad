@@ -1751,14 +1751,15 @@ impl<R: Repository> Session<R> {
         let description = self.document().ok_or_else(|| {
             fail("a profile DXF draft needs a current drawing description".to_owned())
         })?;
-        let shrinkage = if description
-            .get("pieces")
-            .and_then(Value::as_list)
-            .is_some_and(<[Value]>::is_empty)
-        {
-            DraftShrinkage::Undeclared
-        } else {
+        let current = self
+            .pattern
+            .as_ref()
+            .ok_or_else(|| fail("a profile DXF export needs a draft first".to_owned()))?;
+        let has_pieces = !current.pieces.is_empty();
+        let shrinkage = if has_pieces {
             DraftShrinkage::bind(profile).map_err(|error| Failure::profile(step, &error))?
+        } else {
+            DraftShrinkage::Undeclared
         };
         let revision = self.revision_text();
         let mut roots = vec![
@@ -1766,19 +1767,23 @@ impl<R: Repository> Session<R> {
             binding.version().name.as_str(),
             binding.cut_sew_swap().name.as_str(),
         ];
-        for field in ["max_cutting_width_mm", "min_knife_radius_mm"] {
-            if profile
-                .parameters
-                .iter()
-                .any(|parameter| parameter.name == field)
-            {
-                roots.push(field);
+        let allowance = profile
+            .parameters
+            .iter()
+            .find(|field| field.name == "seam_allowance_policy");
+        if has_pieces && allowance.is_none_or(|field| field.state != sc_profiles::State::Unknown) {
+            for field in ["max_cutting_width_mm", "min_knife_radius_mm"] {
+                if profile
+                    .parameters
+                    .iter()
+                    .any(|parameter| parameter.name == field)
+                {
+                    roots.push(field);
+                }
             }
-        }
-        if let Some(allowance) = profile.parameters.iter().find(|field| {
-            field.name == "seam_allowance_policy" && field.state != sc_profiles::State::Unknown
-        }) {
-            roots.push(allowance.name.as_str());
+            if let Some(allowance) = allowance {
+                roots.push(allowance.name.as_str());
+            }
         }
         let flattening = sc_artifacts::Flattening {
             bound: 100,
@@ -1794,29 +1799,37 @@ impl<R: Repository> Session<R> {
                 MAX_CANDIDATES,
                 |solution| {
                     writer_failure = None;
+                    let mut refuse = |error: Refusal| {
+                        let rejection = GeometryRejection {
+                            fields: vec![error.field.clone()],
+                            message: error.message.clone(),
+                        };
+                        writer_failure = Some(error);
+                        rejection
+                    };
+                    let plan = binding
+                        .plan_draft(current, Some(solution))
+                        .map_err(&mut refuse)?;
+                    let contour = plan.contour();
                     let drawing = self.check_profile_candidate(
                         step,
                         &description,
                         &revision,
-                        &|piece, _, offset| shrinkage.check_cut_bends(solution, piece, offset),
+                        &|piece, net, offset| {
+                            contour.check_bends(solution, &shrinkage, piece, net, offset)
+                        },
                     )?;
-                    match binding.write_draft(
-                        &drawing,
-                        flattening,
-                        Some(solution),
-                        &shrinkage,
-                        composition,
-                    ) {
-                        Ok(written) => artifact = Some(written),
-                        Err(error) => {
-                            let rejection = GeometryRejection {
-                                fields: vec![error.field.clone()],
-                                message: error.message.clone(),
-                            };
-                            writer_failure = Some(error);
-                            return Err(rejection);
-                        }
-                    }
+                    let written = binding
+                        .write_draft(
+                            &drawing,
+                            flattening,
+                            Some(solution),
+                            &shrinkage,
+                            composition,
+                            plan,
+                        )
+                        .map_err(refuse)?;
+                    artifact = Some(written);
                     Ok(())
                 },
             )

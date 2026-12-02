@@ -11,17 +11,19 @@ use sc_core::command::{
 use sc_core::ontology::SelectedProfilePin;
 use sc_geometry::Offset;
 use sc_profiles::{
-    check_cutting_width, check_offset_knife_radius, check_transformed_offset_knife_radius, Effect,
-    GeometryRejection, Kind, ParamValue, Parameter, Profile, Refusal, Resolve, Stage, State,
-    SCHEMA_VERSION,
+    check_cutting_width, check_offset_knife_radius, check_sew_cutting_width,
+    check_transformed_offset_knife_radius, Effect, GeometryRejection, Kind, ParamValue, Parameter,
+    Profile, Refusal, Resolve, Stage, State, SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
 
 mod composition;
+mod cut;
 mod hpgl;
 mod shrinkage;
 pub(crate) use composition::{compose_named_fields, DraftComposition};
+use cut::CutContour;
 pub(crate) use hpgl::write_profile_hpgl_draft;
 use shrinkage::Shrinkage;
 
@@ -54,6 +56,23 @@ pub struct DxfFieldDecision<'a> {
     pub policy: ArtifactPolicy,
     /// The route to a concrete value for an open declaration.
     pub resolution: Option<DxfFieldResolution>,
+}
+
+pub(crate) struct DxfDraftPlan<'a> {
+    fields: Vec<(DxfFieldDecision<'a>, Value)>,
+    semantics: LineSemantics,
+    allowance: DxfAllowancePolicy,
+    open_allowance: Option<Value>,
+}
+
+impl DxfDraftPlan<'_> {
+    pub(crate) fn contour(&self) -> CutContour {
+        match self.allowance {
+            DxfAllowancePolicy::IncludedInContour => CutContour::WithAllowance,
+            DxfAllowancePolicy::GeneratedDownstream => CutContour::Net,
+            DxfAllowancePolicy::Open => CutContour::Omitted,
+        }
+    }
 }
 
 pub(crate) enum DraftShrinkage<'a> {
@@ -236,23 +255,22 @@ impl<'a> DxfProfileInputs<'a> {
         } else {
             DraftShrinkage::bind(self.profile)?
         };
+        let plan = self.plan_draft(drawing, None)?;
         self.write_draft(
             drawing,
             flattening,
             None,
             &shrinkage,
             &DraftComposition::default(),
+            plan,
         )
     }
 
-    pub(crate) fn write_draft(
+    pub(crate) fn plan_draft(
         &self,
         drawing: &Pattern,
-        flattening: Flattening,
         solution: Option<&Solution>,
-        shrinkage: &DraftShrinkage<'_>,
-        composition: &DraftComposition,
-    ) -> Result<DxfArtifact, Refusal> {
+    ) -> Result<DxfDraftPlan<'a>, Refusal> {
         if self.target != DxfTarget::AamaNamedR12 || !self.single_size {
             return Err(Refusal {
                 code: "dialect_unregistered",
@@ -289,6 +307,30 @@ impl<'a> DxfProfileInputs<'a> {
                 DxfAllowancePolicy::Open,
                 &mut fields,
             );
+        Ok(DxfDraftPlan {
+            fields,
+            semantics,
+            allowance,
+            open_allowance,
+        })
+    }
+
+    pub(crate) fn write_draft(
+        &self,
+        drawing: &Pattern,
+        flattening: Flattening,
+        solution: Option<&Solution>,
+        shrinkage: &DraftShrinkage<'_>,
+        composition: &DraftComposition,
+        plan: DxfDraftPlan<'a>,
+    ) -> Result<DxfArtifact, Refusal> {
+        let contour = plan.contour();
+        let DxfDraftPlan {
+            mut fields,
+            semantics,
+            allowance,
+            open_allowance,
+        } = plan;
         let composed_notch = if allowance == DxfAllowancePolicy::IncludedInContour
             && drawing.pieces.iter().any(|piece| notch_count(piece) > 0)
         {
@@ -316,7 +358,8 @@ impl<'a> DxfProfileInputs<'a> {
                 let compensated = if scale.is_identity() {
                     None
                 } else {
-                    if solution.is_none()
+                    if contour.plots_cut()
+                        && solution.is_none()
                         && self
                             .profile
                             .parameters
@@ -329,7 +372,11 @@ impl<'a> DxfProfileInputs<'a> {
                             message: "checking compensated bends needs the source cut curves from the session".to_owned(),
                         });
                     }
-                    Some(scale.drawing(drawing, flattening, true)?)
+                    Some(scale.drawing(
+                        drawing,
+                        flattening,
+                        contour == CutContour::WithAllowance,
+                    )?)
                 };
                 (None, DxfShrinkagePolicy::Compensated, compensated)
             }
@@ -340,7 +387,12 @@ impl<'a> DxfProfileInputs<'a> {
                 (drawing, *achieved)
             });
         if let Some(solution) = solution {
-            check_cutting_width(solution, drawing).map_err(|error| Refusal {
+            let width = match contour {
+                CutContour::Omitted => Ok(()),
+                CutContour::WithAllowance => check_cutting_width(solution, drawing),
+                CutContour::Net => check_sew_cutting_width(solution, drawing),
+            };
+            width.map_err(|error| Refusal {
                 code: "profile_dxf_draft",
                 field: error.fields.join(", "),
                 message: error.message,

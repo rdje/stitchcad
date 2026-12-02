@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1092 — check the contour selected for named DXF export
+
+Named DXF checks width and knife radius on the allowance-bearing or net contour selected for the
+draft. An open-allowance review keeps the sew lines without applying cutting limits (D438).
+
 ## STITCHCAD-G1-1091 — show used pen and scalar qualifications on HPGL drafts
 
 Plots show preferred pens, assumed scalar values and candidate preferences. The record keeps

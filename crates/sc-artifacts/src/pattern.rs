@@ -106,15 +106,26 @@ impl DrawnPiece {
     ///
     /// Returns `None` if fewer than three cut vertices are available or the grainline has no direction.
     #[must_use]
-    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
     pub fn across_grain_width(&self) -> Option<i64> {
+        self.across_grain_width_of(&self.cut)
+    }
+
+    /// Full span of the sew boundary across the grain when that contour is sent for downstream allowance.
+    /// Returns `None` if the sew boundary or grain direction is unavailable.
+    #[must_use]
+    pub fn across_grain_sew_width(&self) -> Option<i64> {
+        self.across_grain_width_of(&self.sew)
+    }
+
+    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+    fn across_grain_width_of(&self, boundary: &[Point]) -> Option<i64> {
         let dx = self.grain.to.x() - self.grain.from.x();
         let dy = self.grain.to.y() - self.grain.from.y();
-        if self.cut.len() < 3 || (dx == 0 && dy == 0) {
+        if boundary.len() < 3 || (dx == 0 && dy == 0) {
             return None;
         }
 
-        let mut projections = self.cut.iter().map(|point| {
+        let mut projections = boundary.iter().map(|point| {
             let x = point.x() - self.grain.from.x();
             let y = point.y() - self.grain.from.y();
             i128::from(dx) * i128::from(y) - i128::from(dy) * i128::from(x)

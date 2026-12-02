@@ -1144,6 +1144,115 @@ fn profile_hpgl_export_checks_the_selected_cut_contour() {
 }
 
 #[test]
+fn profile_dxf_export_checks_only_the_written_cut_contour() {
+    let directory = project("profile-dxf-cut-scope");
+    let mut server = Server::start(&directory, &[]);
+    draft_plotter_arc_panel(&mut server, 1);
+    let open = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_release""#;
+    let included = r#""state":"known","value":"included""#;
+    let excluded = r#""state":"known","value":"excluded""#;
+    for (edition, name, allowance, swap, limits) in [
+        (
+            "1.0.0",
+            "net",
+            excluded,
+            true,
+            r#"{"name":"max_cutting_width_mm","type":"f32","state":"known","value":11},{"name":"min_knife_radius_mm","type":"f32","state":"known","value":5}"#,
+        ),
+        (
+            "1.0.1",
+            "tight-net",
+            excluded,
+            true,
+            r#"{"name":"max_cutting_width_mm","type":"f32","state":"known","value":13},{"name":"min_knife_radius_mm","type":"f32","state":"known","value":"5.5"}"#,
+        ),
+        (
+            "1.0.2",
+            "open",
+            open,
+            false,
+            r#"{"name":"max_cutting_width_mm","type":"f32","state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all"},{"name":"min_knife_radius_mm","type":"f32","state":"known","value":9}"#,
+        ),
+        (
+            "1.0.3",
+            "wide-full",
+            included,
+            false,
+            r#"{"name":"max_cutting_width_mm","type":"f32","state":"known","value":11}"#,
+        ),
+    ] {
+        let arguments = format!(
+            r#"{{"profile":{{"profile_id":"cut-scope","schema_version":"2.0","content_version":"{edition}",
+                "system":{{"vendor":"Example","product":"CAD","version_range":["12.x"]}},
+                "accepts":["dxf-aama-named"],
+                "parameters":[
+                    {{"name":"units","type":"enum","state":"known","domain":["mm"],"value":"mm"}},
+                    {{"name":"dxf_version_target","type":"enum","state":"known","domain":["r12"],"value":"r12"}},
+                    {{"name":"cut_sew_swap","type":"bool","state":"known","value":{swap}}},
+                    {{"name":"seam_allowance_policy","type":"enum","domain":["included","excluded"],{allowance}}},
+                    {limits}
+                ],"constraints_ast":[],"composition":{{"precedence":["hard_restriction","factory_override","preference","default"]}}
+            }}}}"#,
+        );
+        server
+            .call(
+                "stage_profile",
+                &compact(&parse(&arguments).expect("profile")),
+            )
+            .expect("stages named DXF profile");
+        let request = format!(
+            r#"{{"format":"profile_dxf_draft","path":"exports/{name}.dxf",
+                "factory_profile":{{"path":"profiles/cut-scope/{edition}.json","profile_id":"cut-scope",
+                                     "schema_version":"2.0","content_version":"{edition}"}}}}"#,
+        );
+        let outcome = server.call(
+            "export_pattern",
+            &compact(&parse(&request).expect("export request")),
+        );
+        match name {
+            "tight-net" | "wide-full" => {
+                let expected_field = if name == "tight-net" {
+                    "min_knife_radius_mm"
+                } else {
+                    "max_cutting_width_mm"
+                };
+                let (code, message) = outcome.expect_err("the written contour misses a limit");
+                assert_eq!(code, "profile_dxf_draft");
+                assert!(message.contains(expected_field), "{message}");
+            }
+            _ => {
+                outcome.expect("the written geometry meets the used limits");
+            }
+        }
+    }
+    server
+        .call("save_project", "{}")
+        .expect("saves the permitted pair of drafts");
+    server.close();
+    for refused in ["tight-net", "wide-full"] {
+        assert!(!directory.join(format!("exports/{refused}.dxf")).exists());
+        assert!(!directory
+            .join(format!("exports/{refused}.dxf.record.json"))
+            .exists());
+    }
+    let cut = "\n  0\nPOLYLINE\n  8\nCUT\n";
+    let net = std::fs::read_to_string(directory.join("exports/net.dxf")).expect("net drawing");
+    assert!(net.contains(cut));
+    assert!(net.contains("Seam allowance generated downstream"));
+    let open = std::fs::read_to_string(directory.join("exports/open.dxf")).expect("review drawing");
+    assert!(!open.contains(cut));
+    assert!(open.contains("\n  0\nPOLYLINE\n  8\nDRAW\n"));
+    let companion = std::fs::read_to_string(directory.join("exports/open.dxf.record.json"))
+        .expect("open record");
+    let record = parse(&companion).expect("canonical record");
+    let fields = record.as_object().expect("record object")["factory_candidate_fields"]
+        .as_object()
+        .expect("used scalars");
+    assert!(!fields.contains_key("max_cutting_width_mm"));
+    assert!(!fields.contains_key("min_knife_radius_mm"));
+}
+
+#[test]
 fn a_scoped_caller_cannot_exceed_its_authority() {
     let directory = project("scoped");
     // First a design to act on, made by a caller who may.
