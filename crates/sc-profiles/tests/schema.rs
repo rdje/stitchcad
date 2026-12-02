@@ -1,9 +1,11 @@
 //! The Factory Profile file: the roadmap's own example, and what a mistake in one is told.
 #![allow(clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
-use sc_constraints::{Expr, Scope, Status, TemplatePart};
+use sc_constraints::{
+    CoreItem, Expr, Limits, Outcome, Scope, Status, TemplatePart, Value as Operand,
+};
 use sc_profiles::{
-    check_succession, decimal_text, parse_decimal, ContentVersion, ParamValue, Profile, Refusal,
-    State,
+    check_succession, decimal_text, parse_decimal, ContentVersion, ParamValue, Profile,
+    ProfileSolveError, Refusal, State,
 };
 use sc_store::{parse, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -571,6 +573,173 @@ fn explanations_show_factory_labels_and_only_current_values() {
         .parameters
         .retain(|parameter| parameter.name != "units");
     assert_eq!(known.explain_rule("export-settings"), None);
+}
+
+const TARGET: &str = "dxf-astm-num-r13";
+const METRIC_RULE: &str = r#"
+[{
+    "ast_version": 1,
+    "id": "metric-dxf",
+    "scope": {"artifact": "dxf-astm-num-r13"},
+    "status": "hard",
+    "provenance": [],
+    "template": [{"label": "units"}, {"text": " must be centimetres."}],
+    "condition": {"op": "is", "parameter": "units", "value": "cm"}
+}]
+"#;
+
+#[test]
+fn profile_solving_scopes_rules_and_keeps_unknown_facts_open() {
+    let profile = Profile::read(&with_rules(METRIC_RULE), &evidence()).expect("profile");
+    let digest = profile.content_digest();
+    let solved = profile
+        .solve_constraints(Some(TARGET), Limits::default())
+        .expect("solve");
+    let Outcome::Satisfied(result) = &solved.outcome else {
+        panic!("{solved:?}")
+    };
+    let units = result
+        .open_facts
+        .iter()
+        .find(|fact| fact.name == "units")
+        .expect("open export units");
+    assert_eq!(units.field, "parameters[units]");
+    assert_eq!(units.feasible, [Operand::Symbol("cm".to_owned())]);
+    assert!(result
+        .selections
+        .iter()
+        .all(|selection| selection.name != "units"));
+    assert_eq!(
+        solved.explanations,
+        ["The value for export units is not known. Feasible answers are centimetres."]
+    );
+    assert_eq!(
+        profile
+            .solve_constraints(Some(TARGET), Limits::default())
+            .expect("repeat"),
+        solved
+    );
+    assert_eq!(profile.content_digest(), digest);
+
+    let other = profile
+        .solve_constraints(Some("pdf-a0"), Limits::default())
+        .expect("PDF has no unit rule");
+    let Outcome::Satisfied(result) = other.outcome else {
+        panic!("{other:?}")
+    };
+    assert_eq!(
+        result.open_facts[0].feasible,
+        [
+            Operand::Symbol("mm".to_owned()),
+            Operand::Symbol("cm".to_owned())
+        ]
+    );
+    assert!(matches!(
+        profile
+            .solve_constraints(Some(TARGET), Limits { max_steps: 0 })
+            .expect("reached solver")
+            .outcome,
+        Outcome::Unknown { .. }
+    ));
+    assert_eq!(
+        profile.solve_constraints(Some("dxf-r99"), Limits::default()),
+        Err(ProfileSolveError::TargetNotAccepted("dxf-r99".to_owned()))
+    );
+}
+
+#[test]
+fn a_profile_conflict_names_the_field_and_rule() {
+    let mut file = with_rules(METRIC_RULE);
+    let units = parameter(&mut file, "units");
+    units.insert("state".to_owned(), text("known"));
+    units.insert("value".to_owned(), text("mm"));
+    units.remove("default");
+    units.remove("resolve");
+    units.remove("artifact_effect");
+    let profile = Profile::read(&file, &evidence()).expect("profile");
+    let solved = profile
+        .solve_constraints(Some(TARGET), Limits::default())
+        .expect("run constraint solver");
+    let Outcome::ProvenUnsatisfiable(conflict) = solved.outcome else {
+        panic!("{solved:?}")
+    };
+    assert!(conflict.core.iter().any(
+        |entry| matches!(entry, CoreItem::Fact { field, .. } if field == "parameters[units]")
+    ));
+    assert!(conflict.core.iter().any(|entry| matches!(entry, CoreItem::Rule { id, fields } if id == "metric-dxf" && fields == &["parameters[units]"])));
+    assert!(solved
+        .explanations
+        .iter()
+        .any(|line| line == "The recorded value for export units is millimetres."));
+    assert!(solved
+        .explanations
+        .iter()
+        .any(|line| line == "export units must be centimetres."));
+}
+
+#[test]
+fn unbounded_unknowns_remain_open_until_their_domain_is_needed() {
+    let rules = METRIC_RULE.replace(
+        r#""parameter": "units", "value": "cm""#,
+        r#""parameter": "max_cutting_width_mm", "value": 1520"#,
+    );
+    let mut file = with_rules(&rules);
+    let width = parameter(&mut file, "max_cutting_width_mm");
+    width.insert("state".to_owned(), text("unknown"));
+    width.insert("resolve".to_owned(), text("ask_human"));
+    width.remove("value");
+    let profile = Profile::read(&file, &evidence()).expect("profile");
+    let for_pdf = profile
+        .solve_constraints(Some("pdf-a0"), Limits::default())
+        .expect("width rule is outside this scope");
+    assert_eq!(
+        for_pdf.unresolved_unbounded_fields,
+        ["parameters[max_cutting_width_mm]"]
+    );
+    assert_eq!(
+        profile.solve_constraints(Some(TARGET), Limits::default()),
+        Err(ProfileSolveError::MissingFiniteDomain(
+            "parameters[max_cutting_width_mm]".to_owned()
+        ))
+    );
+}
+
+#[test]
+fn profile_solver_preserves_arithmetic_failure_as_its_own_outcome() {
+    let mut file = with_rules(
+        r#"
+    [{
+        "ast_version": 1,
+        "id": "width-overflow",
+        "scope": "profile",
+        "status": "hard",
+        "provenance": [],
+        "template": [{"label": "max_cutting_width_mm"}],
+        "condition": {
+            "op": "compare",
+            "relation": "gt",
+            "left": {"terms": [
+                {"parameter": "max_cutting_width_mm", "coefficient": 9223372036854775807},
+                {"parameter": "max_cutting_width_mm", "coefficient": 9223372036854775807},
+                {"parameter": "max_cutting_width_mm", "coefficient": 9223372036854775807}
+            ], "constant": 0},
+            "right": {"terms": [], "constant": 0}
+        }
+    }]
+    "#,
+    );
+    parameter(&mut file, "max_cutting_width_mm").insert("value".to_owned(), Value::Int(i64::MAX));
+    let profile = Profile::read(&file, &evidence()).expect("profile");
+    let result = profile
+        .solve_constraints(None, Limits::default())
+        .expect("reached solver");
+    assert_eq!(
+        result.outcome,
+        Outcome::NumericallyFailed {
+            rule: "width-overflow".to_owned(),
+            fields: vec!["parameters[max_cutting_width_mm]".to_owned()],
+        }
+    );
 }
 
 fn refused(file: &Value) -> Vec<Refusal> {

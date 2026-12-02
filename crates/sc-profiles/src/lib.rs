@@ -10,5 +10,6 @@ pub use exact::{decimal_text, parse_decimal};
 pub use registry::{Kind, ParameterSpec, ACCEPTS, NOTCH_CODES, PARAMETERS, PEN_FUNCTIONS};
 pub use schema::{
     check_succession, ContentVersion, Effect, Layer, NotchSpec, ParamValue, Parameter, Profile,
-    Refusal, Resolve, Stage, State, TargetSystem, SCHEMA_VERSION,
+    ProfileResolution, ProfileSolveError, Refusal, Resolve, Stage, State, TargetSystem,
+    SCHEMA_VERSION,
 };

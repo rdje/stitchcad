@@ -139,7 +139,7 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1041.
 
 - ID: `G4-PROFILES.3`
-  Status: `pending`
+  Status: `in_progress`
   Goal: production CSP solving over profiles (§6.1) — deterministic finite-domain propagation and
   search resolving profile parameters, with the four distinguished outcomes and unsat cores mapped
   to profile fields; bounded backtracking when a discrete-feasible candidate fails geometric
@@ -149,6 +149,26 @@ a known-good real-plotter fixture.
   whole-space infeasibility in the diagnostic type.
   Verification: `pending`
   Commit: `pending`
+
+- ID: `G4-PROFILES.3.solve`
+  Status: `done`
+  Goal: bind the profile's applicable typed rules and scalar domains to the existing solver.
+  Acceptance: preserve the four kernel outcomes, field paths and human-readable explanations.
+    Keep unknown facts unassigned and scope artifact rules to the requested target.
+  Paths: crates/sc-profiles/src/,crates/sc-profiles/tests/schema.rs,docs/book/src/spec/factory-profiles.md.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'pub fn solve' 810aa940 -- crates/sc-constraints/src/solve.rs`
+    locates the kernel's solve entry, rc=0. The profile had typed rules and no binding to that entry.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema` passed 20 tests, rc=0.
+    Profile calls exercise all four outcomes, DXF and PDF scope, field-linked conflict cores, exact
+    numeric overflow, and unknown width with and without a condition that needs it.
+  - [x] NO REGRESSION: repeat calls agree and the profile digest stays fixed. Focused Clippy,
+    book build and vocabulary check pass, rc=0. The pre-existing profile file grammar is unchanged.
+  Commit: STITCHCAD-G1-1042.
+
+- ID: `G4-PROFILES.3.candidates`
+  Status: `pending`
+  Goal: separate geometry rejection from proven infeasibility and bound attempts at alternate candidates.
+  Acceptance: rejection carries the implicated profile fields and never changes the finite-domain verdict.
 
 - ID: `G4-PROFILES.4`
   Status: `pending`
@@ -272,7 +292,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.3` | `pending` | solving over a profile, which closes `G4-01` with `.4` |
+| 1 | `G4-PROFILES.3.candidates` | `pending` | bounded retries after a geometry rejection |
 | 2 | `G4-PROFILES.4` | `pending` | differential campaign over the supported fragment |
 
 ## Decisions

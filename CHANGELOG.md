@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1042 — solve applicable Factory Profile constraints
+
+The profile solver uses recorded scalar domains, evidence and artifact scope. It retains all four
+kernel outcomes, reports conflicts by rule and profile field, and leaves unknown facts open.
+
 ## STITCHCAD-G1-1041 — render Factory Profile rule explanations
 
 Rule templates display factory field labels and current values. Unknown facts and unselected

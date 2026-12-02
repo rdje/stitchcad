@@ -8,6 +8,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod constraints;
 mod explanations;
+mod solver;
+
+pub use solver::{ProfileResolution, ProfileSolveError};
 
 /// The schema this crate reads. A content change never changes it.
 pub const SCHEMA_VERSION: &str = "2.0";

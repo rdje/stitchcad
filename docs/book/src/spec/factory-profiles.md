@@ -4,9 +4,10 @@ A factory's cutter takes centimetres or millimetres, wants the allowance in the 
 
 The profile reader validates parameters and typed rules, reports errors at their fields, and writes
 the file in one canonical form. Changes to parameters or rules require a higher content version.
-Rule templates render readable factory field labels and current values. Solving over profiles is
-assigned to `G4-PROFILES.3`. Callers provide existing evidence identifiers until the evidence store
-is implemented. Artifact policy, profile composition, and the guided editor remain in G4.
+Rule templates render readable factory field labels and current values. The finite-domain solver
+uses the recorded scalar parameters and applicable rules. Callers provide existing evidence
+identifiers until the evidence store is implemented. Artifact policy, profile composition, and
+the guided editor remain in G4.
 
 ```rust
 use sc_profiles::{Profile, State};
@@ -197,6 +198,28 @@ and `ge`. Scalar numeric operands support whole numbers, exact decimal text and 
 | `then` | The expression required when the premise holds |
 | `values` | The allowed values in a `one_of` node |
 | `value_of` | The current scalar value shown in a template |
+
+## Solving the scalar rules
+
+Call `solve_constraints` with a target and the solver's work limit. A call for
+`dxf-astm-num-r13` applies profile-wide rules and rules scoped to that DXF target. A call with
+`None` applies profile-wide rules. Requesting a target outside `accepts` returns a typed error.
+
+The solver uses the authored order of parameters and of enum or numeric domain values.
+Unconstrained Boolean choices try false first. A numeric field with a held value and no declared
+domain has just that value in the search. An unknown number with no finite domain remains on
+the result's `unresolved_unbounded_fields` list. When an active condition reads that field,
+the caller gets a `MissingFiniteDomain` error naming the field. Structured profile values
+such as notch geometry remain in the profile for the stages that consume them.
+
+The result contains the kernel's four outcomes and readable explanations. For the rule above,
+an unknown export unit remains open, with centimetres as its feasible answer. A profile that
+records millimetres gives a proven conflict. Its core names the rule and
+`parameters[units]`, and the sentences describe the recorded millimetres and required centimetres.
+A resource limit and an exact arithmetic failure each retain their own outcome.
+
+This result describes discrete feasibility. Geometric checks and retrying an alternate candidate
+are tracked in `G4-PROFILES.3`.
 
 ## A parameter
 
@@ -393,4 +416,7 @@ $ cargo test -p sc-profiles --test schema
 | `known_without_evidence` | What says it is known and cites nothing |
 | `content_digest` | The digest of what a profile says |
 | `explain_rule` | Renders one rule using its stored template and the profile's field labels and current values |
+| `solve_constraints` | Runs the finite-domain solver on a profile's applicable scalar rules |
+| `unresolved_unbounded_fields` | Unknown scalar facts that have no finite domain and are unused by the active conditions |
+| `MissingFiniteDomain` | The active conditions require a numeric fact with no observed value or finite domain |
 | `check_succession` | Compares two versions of a profile |

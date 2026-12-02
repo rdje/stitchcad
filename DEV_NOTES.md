@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Solving Factory Profile constraints
+
+Profiles bind authored scalar fields to the finite-domain engine. A target selects applicable
+rules. The solver receives human field labels and evidence, and unknown numeric fields without
+domains are held open or reported when an active condition needs them.
+
 ## Factory Profile rule explanations
 
 A profile can now render a stored rule for inspection before solving. Labels and enum values

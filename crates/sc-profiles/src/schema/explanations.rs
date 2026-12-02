@@ -23,7 +23,7 @@ impl Profile {
     }
 }
 
-fn label(name: &str) -> Option<&'static str> {
+pub(super) fn label(name: &str) -> Option<&'static str> {
     Some(match name {
         "seam_allowance_policy" => "seam allowance policy",
         "notch_geometry" => "notch geometry",
@@ -53,7 +53,7 @@ fn value_label(parameter: &Parameter) -> Option<String> {
     }
 }
 
-fn symbol_label(token: &str) -> Option<&'static str> {
+pub(super) fn symbol_label(token: &str) -> Option<&'static str> {
     Some(match token {
         "mm" => "millimetres",
         "cm" => "centimetres",
