@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1062 — apply unresolved allowance policy in named DXF drafts
+
+Open ownership leaves the sew boundary in its selected layer and records the missing cut and
+dependent notch strokes. Explicit blocks prevent both draft files.
+
 ## STITCHCAD-G1-1061 — apply unresolved notch policy in named DXF drafts
 
 When unresolved profile geometry affects a drawing, the draft omits the notch strokes and records

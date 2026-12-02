@@ -96,10 +96,15 @@ width that passed, with their policy and provenance.
 If the drawing has notches and the profile's `notch_geometry` is open, the draft omits their
 strokes and labels the omission. The companion's `factory_unresolved_fields` section names the
 field, the human resolution path, and the affected piece and size counts. An offered V shape or
-depth stays in the profile. Drill holes and cut boundaries remain, including the notch anchor
-vertices. An explicit `blocks_all` effect with affected notches refuses the draft; the same unknown
-has no effect on a drawing without notches. Profile-driven geometry for resolved notches and
-allowances remains in progress.
+depth stays in the profile. This omission leaves the cut boundary and its notch anchor vertices
+in place. An explicit `blocks_all` effect with affected notches refuses the draft. A drawing without
+notches has no dependency on that field.
+
+When `seam_allowance_policy` is open, the draft omits the cut boundary and the notch strokes
+anchored to it. It keeps the sew boundary on its selected layer and retains drills. The draft's
+format record leaves the allowance axis unresolved and lists the pieces affected. An offered
+policy stays in the profile. A `blocks_all` allowance effect refuses the draft. Applying a resolved
+allowance policy or transforming resolved notches remains in progress.
 
 ## The record
 
@@ -140,6 +145,7 @@ Run `cargo test -p sc-artifacts --test dxf`. A reader written in the test, shari
 | `factory_candidate_fields` | Other scalar fields and values used to check the session's candidate |
 | `factory_unresolved_fields` | Open dependencies and their visible effect on the draft |
 | `notch_geometry` | The profile field for a notch's physical shape |
+| `seam_allowance_policy` | The profile field selecting who adds the allowance |
 | `blocks_all` | A profile effect that refuses any artifact using the open field |
 | `dxf-aama-named` | The target's name in the registry |
 | `CUT` | The layer holding the cut boundary |

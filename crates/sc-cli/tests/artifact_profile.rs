@@ -559,3 +559,101 @@ fn a_profile_can_block_open_notches_only_when_this_drawing_uses_them() {
     assert!(!artifact.record.contains("factory_unresolved_fields"));
     assert!(!artifact.text.contains("Unresolved notches omitted"));
 }
+
+fn with_open_allowance(profile: &Profile, effect: &str) -> Profile {
+    with_parameter(
+        profile,
+        parse(&format!(
+            r#"{{
+        "name":"seam_allowance_policy", "type":"enum", "domain":["included", "excluded"],
+        "state":"unknown", "default":"included", "resolve":"ask_human", "artifact_effect":"{effect}"
+    }}"#
+        ))
+        .expect("open allowance declaration"),
+    )
+}
+
+#[test]
+fn an_open_allowance_keeps_only_the_sew_boundary_in_its_selected_layer() {
+    let mut profile = with_open_allowance(&open_notch_profile("blocks_release"), "blocks_release");
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    running
+        .step(&draft_export_step())
+        .expect("session draft with both sidecars");
+    assert!(running.has_file("exports/factory.dxf"));
+    assert!(running.has_file("exports/factory.dxf.record.json"));
+
+    let drawing = running.pattern().expect("current drawing");
+    profile
+        .parameters
+        .retain(|field| field.name != "notch_geometry");
+    let request = request(DxfTarget::AamaNamedR12, "factory-a", "2.0", "1.3.0");
+    for (swap, sew_layer, omitted_layer) in [(false, "DRAW", "CUT"), (true, "CUT", "DRAW")] {
+        profile.parameters[2].value = Some(ParamValue::Bool(swap));
+        let artifact = DxfProfileInputs::bind(&request, &profile)
+            .expect("bound draft")
+            .write_named_draft(drawing, FLATTENING)
+            .expect("allowance sidecar");
+        assert!(artifact
+            .text
+            .contains(&format!("\n  0\nPOLYLINE\n  8\n{sew_layer}\n")));
+        assert!(!artifact
+            .text
+            .contains(&format!("\n  0\nPOLYLINE\n  8\n{omitted_layer}\n")));
+        assert!(!artifact.text.contains("\n  0\nLINE\n  8\nNOTCH\n"));
+        assert!(artifact
+            .text
+            .contains("Cut boundary omitted - allowance ownership is open"));
+
+        let record = parse(&artifact.record).expect("draft record");
+        let root = record.as_object().expect("object");
+        assert_eq!(
+            root["axes"].as_object().expect("axes")["seam_allowance_policy"],
+            Value::Null
+        );
+        let fields = root["factory_unresolved_fields"]
+            .as_list()
+            .expect("open fields");
+        assert_eq!(fields.len(), 1);
+        let allowance = fields[0].as_object().expect("allowance effect");
+        assert_eq!(
+            allowance["field"].as_text(),
+            Some("parameters[seam_allowance_policy]")
+        );
+        assert_eq!(allowance["resolve"].as_text(), Some("ask_human"));
+        assert_eq!(allowance["disposition"].as_text(), Some("sidecar"));
+        assert_eq!(
+            allowance["effect"].as_text(),
+            Some("cut_boundary_and_notch_strokes_omitted")
+        );
+        assert_eq!(
+            allowance["affected_pieces"]
+                .as_list()
+                .expect("affected pieces")
+                .len(),
+            drawing.pieces.len()
+        );
+        assert!(!allowance.contains_key("default"));
+    }
+}
+
+#[test]
+fn an_explicit_allowance_block_refuses_the_named_draft_pair() {
+    let profile = with_open_allowance(&open_notch_profile("blocks_release"), "blocks_all");
+    let mut running = drafted_skirt(with_saved_profile(&profile));
+    let refusal = running
+        .step(&draft_export_step())
+        .expect_err("allowance blocks")
+        .to_value();
+    let diagnostic = refusal.as_object().expect("diagnostic");
+    assert_eq!(
+        diagnostic["failed"].as_text(),
+        Some("release_unknown_blocking")
+    );
+    assert!(diagnostic["message"]
+        .as_text()
+        .expect("field and resolution")
+        .contains("parameters[seam_allowance_policy].value"));
+    assert!(!running.has_file("exports/factory.dxf"));
+    assert!(!running.has_file("exports/factory.dxf.record.json"));
+}

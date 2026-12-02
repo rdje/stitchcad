@@ -18,11 +18,9 @@
 
 ## Goal
 
-The signoff loop becomes the product: a **Factory Profile** is a versioned, typed, evidence-bearing
-object that a sewing expert can create without writing JSON; unknown facts stay unknown and visibly
-govern what may be exported; the custom CSP solver resolves profile parameters with explanations
-mapped to fields, and a differential-oracle campaign backs its verdicts; and HPGL joins DXF/PDF with
-a known-good real-plotter fixture.
+A sewing expert can create a versioned, typed Factory Profile without writing JSON. Unresolved facts
+govern exports visibly. The CSP solver explains its decisions by field and has an independent oracle.
+HPGL joins DXF and PDF with a real-plotter reference.
 
 ## Entry criteria
 
@@ -170,23 +168,22 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.5.width`
   Status: `done`
-  Goal: share across-grain cut width with grading. D422 in PLANNING-evidence.md.
+  Goal: share across-grain width with grading (D422).
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'fn across_grain' -e 'mut check: impl FnMut' 38c595be -- crates/sc-cli/src/draft/extremes.rs crates/sc-profiles/src/schema/candidates.rs`
-    finds isolated measurement and caller check at lines 106 and 68, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 24 passed, rc=0. A rotated offset rejects 1000 and 1519.9999 mm,
-    accepts 1520 mm and names missing grain direction. Unknown facts stay open.
+    finds isolated width measurement and candidate callback, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 24 passed, rc=0. Rotated 1520 mm offset
+    rejects limits of 1000 and 1519.9999 mm. Missing grain names its field.
   - [x] NO REGRESSION: `cargo test -p sc-cli --test extremes`, 7 passed, rc=0. Clippy and book rc=0.
   Commit: STITCHCAD-G1-1045.
 
 - ID: `G4-PROFILES.5.boundaries`
   Status: `done`
-  Goal: field-linked continuity and offset intersection diagnostics. D423 in PLANNING-evidence.md.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn new(curves' -e 'fn crossings_of' 43e1fb31 -- crates/sc-geometry`
-    found the owned constructor and private intersection check, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 25 passed, rc=0. Joins, closure, crossings, overlaps and
-    non-neighbour touches retain the supplied profile field.
-  - [x] NO REGRESSION: `cargo test --offline -p sc-geometry --test offset a_curve_tighter_than_its_allowance_folds_and_the_loop_is_removed`
-    passed, rc=0. Clippy and book rc=0.
+  Goal: field-linked continuity and intersection diagnostics (D423).
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'fn crossings_of' 43e1fb31 -- crates/sc-geometry`
+    finds the private crossing test, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 25 passed, rc=0. Gaps, crossings,
+    overlaps and non-neighbour touches retain the profile field.
+  - [x] NO REGRESSION: offset tight-scoop recovery, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1046.
 
 - ID: `G4-PROFILES.5.radius`
@@ -232,36 +229,34 @@ a known-good real-plotter fixture.
 
 - ID: `G4-PROFILES.6`
   Status: `done`
-  Goal: §8.1 immutable observations, append-only replacement and revocation, and exact claim badges.
-  Verification and commits: .6.records, .6.ledger and .6.links.
+  Goal: §8.1 immutable evidence history and exact claim badges.
 
 - ID: `G4-PROFILES.6.records`
   Status: `done`
-  Goal: canonical immutable observations for an exact profile parameter claim.
-  ROUTING EVIDENCE: M7 rejected the rendered evidence heading anchor as a missing file.
-  D425 belongs to G0-CONTRACT.4.link-fragments. This slice uses a chapter link.
+  Goal: exact immutable observation records.
+  ROUTING EVIDENCE: M7 rejected the rendered anchor as a file, D425 under G0-CONTRACT.4.link-fragments.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'evidence: &BTreeSet' 8cf028b6 -- crates/sc-profiles/src/schema.rs` returns the ID-only interface, rc=0.
   - [x] ADDRESSED: `cargo test -p sc-profiles --test evidence --test schema`, 31 passed, rc=0.
-    Scope changes, invalid fields, immutability and the predecessor link are tested.
-  - [x] NO REGRESSION: schema examples, focused Clippy, book and vocabulary check pass, rc=0.
+    Exact scope, immutability and predecessor link tested.
+  - [x] NO REGRESSION: schema examples, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1051.
 
 - ID: `G4-PROFILES.6.ledger`
   Status: `done`
-  Goal: append observations, retain supersession and revocation, and derive scoped badges.
+  Goal: append observations, replacements and withdrawals.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn supersedes' -e 'pub fn to_value' 7b627ba6 -- crates/sc-profiles/src/schema/evidence.rs` returns the standalone codec, rc=0.
   - [x] ADDRESSED: `cargo test -p sc-profiles --test evidence --test schema`, 34 passed, rc=0.
-    Save/reopen preserves records and the revoked badge. Different scopes remain unsupported.
-  - [x] NO REGRESSION: rejected rewrites leave saved history intact. Clippy and book rc=0.
+    Save/reopen preserves records and scope-specific badges.
+  - [x] NO REGRESSION: rewrite refusal, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1052.
 
 - ID: `G4-PROFILES.6.links`
   Status: `done`
-  Goal: validate profile references against the saved ledger and exact claim.
+  Goal: validate profile references against exact ledger claims.
   - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn read(' -e 'pub fn observation' b9fed5c5 -- crates/sc-profiles/src/schema.rs crates/sc-profiles/src/schema/evidence/ledger.rs` returns the separate ID reader and ledger lookup, rc=0.
   - [x] ADDRESSED: `cargo test -p sc-profiles --test evidence --test schema`, 36 passed, rc=0.
-    Historical claims retain their version. Other fields, invalid receivers and values remain unsupported.
-  - [x] NO REGRESSION: legacy schema fixtures, Clippy, book and vocabulary check pass, rc=0.
+    Historical claims preserve the observed version; scope mismatches refuse.
+  - [x] NO REGRESSION: schema fixtures, Clippy and book rc=0.
   Commit: STITCHCAD-G1-1053.
 
 - ID: `G4-PROFILES.7`
@@ -343,8 +338,13 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1061.
 
 - ID: `G4-PROFILES.7.allowance-policy`
-  Status: `pending`
+  Status: `done`
   Goal: apply the draft policy to open allowance ownership and retain the available semantic line.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'included_in_contour' -e 'polyline(out, "CUT"' c924ded6 -- crates/sc-artifacts/src/dxf.rs` finds a fixed allowance axis and unconditional boundary output, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 14 passed, rc=0. Both mappings
+    retain the sew boundary, record the missing cut and dependent notches, and honor explicit block.
+  - [x] NO REGRESSION: 8 named writer tests, Clippy and book pass, rc=0.
+  Commit: STITCHCAD-G1-1062.
 
 - ID: `G4-PROFILES.8`
   Status: `pending`
@@ -410,6 +410,12 @@ a known-good real-plotter fixture.
   Verification: `pending`
   Commit: `pending`
 
+- ID: `G4-PROFILES.13.allowance`
+  Status: `pending`
+  Goal: apply the selected resolved allowance policy to named draft output.
+  D428: a profile holding `excluded` still writes an allowance contour and `included_in_contour`.
+  Reproduce with the named profile DXF step and inspect the companion's allowance axis.
+
 - ID: `G4-PROFILES.14`
   Status: `pending`
   Goal: G4 exit review — every clause cited against evidence, the profile schema and policy matrix
@@ -422,7 +428,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.allowance-policy` | `pending` | handle open allowance ownership in a named draft |
+| 1 | `G4-PROFILES.13.allowance` | `pending` | apply resolved allowance ownership to named drafts |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -1,5 +1,7 @@
 //! Factory Profile declarations consumed by artifact writers.
-use sc_artifacts::{DxfArtifact, DxfDraftNotices, Flattening, LineSemantics, MarkKind, Pattern};
+use sc_artifacts::{
+    DrawnPiece, DxfArtifact, DxfDraftNotices, Flattening, LineSemantics, MarkKind, Pattern,
+};
 use sc_constraints::{Origin, Solution, Value as Operand};
 use sc_core::command::{
     ArtifactDisposition, ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage,
@@ -156,8 +158,8 @@ impl<'a> DxfProfileInputs<'a> {
     /// Writes a single-size, named R12 draft using these profile format settings.
     ///
     /// The caller supplies the drawing and its flattening result. This checks serialization
-    /// settings and records their uncertainty. Open profile notch geometry is omitted with a
-    /// sidecar or refused. Resolved geometry and command sources come from the caller.
+    /// settings and records their uncertainty. Open profile geometry is omitted with a sidecar
+    /// or refused. Resolved geometry and command sources come from the caller.
     ///
     /// # Errors
     /// Refuses an unsupported target, carriage, unit or version, an unresolved format field,
@@ -206,6 +208,7 @@ impl<'a> DxfProfileInputs<'a> {
             (swap, Value::Bool(swap_value)),
         ];
         let open_notches = self.open_notch_record(drawing)?;
+        let open_allowance = self.open_allowance_record(drawing)?;
         let notices = DxfDraftNotices {
             assumptions: fields
                 .iter()
@@ -228,10 +231,15 @@ impl<'a> DxfProfileInputs<'a> {
                     })
                 }),
             omit_unresolved_notches: open_notches.is_some(),
+            omit_cut_boundary: open_allowance.is_some(),
         };
         let mut artifact = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices)
             .map_err(|error| draft_refusal("drawing", error.to_string()))?;
-        self.add_profile_record(&mut artifact, fields, solution, open_notches)?;
+        let unresolved_fields = [open_notches, open_allowance]
+            .into_iter()
+            .flatten()
+            .collect();
+        self.add_profile_record(&mut artifact, fields, solution, unresolved_fields)?;
         Ok(artifact)
     }
 
@@ -240,7 +248,7 @@ impl<'a> DxfProfileInputs<'a> {
         artifact: &mut DxfArtifact,
         fields: [(DxfFieldDecision<'_>, Value); 3],
         solution: Option<&Solution>,
-        open_notches: Option<Value>,
+        unresolved_fields: Vec<Value>,
     ) -> Result<(), Refusal> {
         let policy_map: BTreeMap<String, Value> = fields
             .into_iter()
@@ -298,10 +306,10 @@ impl<'a> DxfProfileInputs<'a> {
         if let Some(fields) = candidate_fields {
             record.insert("factory_candidate_fields".to_owned(), Value::Object(fields));
         }
-        if let Some(notches) = open_notches {
+        if !unresolved_fields.is_empty() {
             record.insert(
                 "factory_unresolved_fields".to_owned(),
-                Value::List(vec![notches]),
+                Value::List(unresolved_fields),
             );
         }
         artifact.record = Value::Object(record).to_text();
@@ -309,36 +317,77 @@ impl<'a> DxfProfileInputs<'a> {
     }
 
     fn open_notch_record(&self, drawing: &Pattern) -> Result<Option<Value>, Refusal> {
-        if !self
-            .profile
-            .parameters
-            .iter()
-            .any(|field| field.name == "notch_geometry")
-        {
-            return Ok(None);
-        }
-        let mut affected: Vec<_> = drawing
+        let affected: Vec<_> = drawing
             .pieces
             .iter()
             .filter_map(|piece| {
-                let count = piece
-                    .marks
-                    .iter()
-                    .filter(|mark| matches!(mark.kind, MarkKind::VNotch | MarkKind::SlitNotch))
-                    .count();
-                (count > 0).then_some((piece.name.as_str(), piece.size.as_str(), count))
+                let count = notch_count(piece);
+                (count > 0).then_some((piece, count))
             })
             .collect();
         if affected.is_empty() {
             return Ok(None);
         }
-        let parameter = required_field(self.profile, "notch_geometry", Kind::NotchSpec)?;
-        let decision = field_decision(parameter, ArtifactStage::Draft, Some(ArtifactImpact::Notch));
+        Ok(self
+            .open_geometry_field(
+                "notch_geometry",
+                Kind::NotchSpec,
+                ArtifactImpact::Notch,
+                "notch geometry",
+            )?
+            .map(|(field, resolve)| {
+                unresolved_record(&field, resolve, "notch_strokes_omitted", affected)
+            }))
+    }
+
+    fn open_allowance_record(&self, drawing: &Pattern) -> Result<Option<Value>, Refusal> {
+        if drawing.pieces.is_empty() {
+            return Ok(None);
+        }
+        Ok(self
+            .open_geometry_field(
+                "seam_allowance_policy",
+                Kind::Enum,
+                ArtifactImpact::Allowance,
+                "seam allowance policy",
+            )?
+            .map(|(field, resolve)| {
+                let affected = drawing
+                    .pieces
+                    .iter()
+                    .map(|piece| (piece, notch_count(piece)))
+                    .collect();
+                unresolved_record(
+                    &field,
+                    resolve,
+                    "cut_boundary_and_notch_strokes_omitted",
+                    affected,
+                )
+            }))
+    }
+
+    fn open_geometry_field(
+        &self,
+        name: &str,
+        kind: Kind,
+        impact: ArtifactImpact,
+        label: &str,
+    ) -> Result<Option<(DxfFieldDecision<'a>, Resolve)>, Refusal> {
+        if !self
+            .profile
+            .parameters
+            .iter()
+            .any(|field| field.name == name)
+        {
+            return Ok(None);
+        }
+        let parameter = required_field(self.profile, name, kind)?;
+        let decision = field_decision(parameter, ArtifactStage::Draft, Some(impact));
         if parameter.state == State::Choice {
             return Err(format_refusal(
                 &decision,
                 "profile_choice_unresolved",
-                "select concrete notch geometry before writing it",
+                &format!("select a concrete {label} before writing it"),
             ));
         }
         if parameter.state != State::Unknown {
@@ -348,54 +397,70 @@ impl<'a> DxfProfileInputs<'a> {
             format_refusal(
                 &decision,
                 "profile_state_conflict",
-                "record how to resolve the notch geometry",
+                &format!("record how to resolve the {label}"),
             )
         })?;
         if decision.policy.disposition() == ArtifactDisposition::Block {
             return Err(format_refusal(
                 &decision,
                 "release_unknown_blocking",
-                "ask a person to record the notch geometry",
+                &format!("ask a person to record the {label}"),
             ));
         }
-        affected.sort_unstable();
-        let pieces = affected
-            .into_iter()
-            .map(|(name, size, count)| {
-                Value::Object(BTreeMap::from([
-                    ("piece".to_owned(), Value::Text(name.to_owned())),
-                    ("size".to_owned(), Value::Text(size.to_owned())),
-                    (
-                        "marks_omitted".to_owned(),
-                        Value::Int(i64::try_from(count).unwrap_or(i64::MAX)),
-                    ),
-                ]))
-            })
-            .collect();
-        Ok(Some(Value::Object(BTreeMap::from([
-            (
-                "field".to_owned(),
-                Value::Text("parameters[notch_geometry]".to_owned()),
-            ),
-            (
-                "state".to_owned(),
-                Value::Text(parameter.state.token().to_owned()),
-            ),
-            (
-                "resolve".to_owned(),
-                Value::Text(resolve.token().to_owned()),
-            ),
-            (
-                "disposition".to_owned(),
-                Value::Text(decision.policy.disposition().token().to_owned()),
-            ),
-            (
-                "effect".to_owned(),
-                Value::Text("notch_strokes_omitted".to_owned()),
-            ),
-            ("affected_pieces".to_owned(), Value::List(pieces)),
-        ]))))
+        Ok(Some((decision, resolve)))
     }
+}
+
+fn notch_count(piece: &DrawnPiece) -> usize {
+    piece
+        .marks
+        .iter()
+        .filter(|mark| matches!(mark.kind, MarkKind::VNotch | MarkKind::SlitNotch))
+        .count()
+}
+
+fn unresolved_record(
+    decision: &DxfFieldDecision<'_>,
+    resolve: Resolve,
+    effect: &str,
+    mut affected: Vec<(&DrawnPiece, usize)>,
+) -> Value {
+    affected.sort_unstable_by(|(left, _), (right, _)| {
+        (&left.name, &left.size).cmp(&(&right.name, &right.size))
+    });
+    let pieces = affected
+        .into_iter()
+        .map(|(piece, count)| {
+            Value::Object(BTreeMap::from([
+                ("piece".to_owned(), Value::Text(piece.name.clone())),
+                ("size".to_owned(), Value::Text(piece.size.clone())),
+                (
+                    "marks_omitted".to_owned(),
+                    Value::Int(i64::try_from(count).unwrap_or(i64::MAX)),
+                ),
+            ]))
+        })
+        .collect();
+    Value::Object(BTreeMap::from([
+        (
+            "field".to_owned(),
+            Value::Text(format!("parameters[{}]", decision.parameter.name)),
+        ),
+        (
+            "state".to_owned(),
+            Value::Text(decision.parameter.state.token().to_owned()),
+        ),
+        (
+            "resolve".to_owned(),
+            Value::Text(resolve.token().to_owned()),
+        ),
+        (
+            "disposition".to_owned(),
+            Value::Text(decision.policy.disposition().token().to_owned()),
+        ),
+        ("effect".to_owned(), Value::Text(effect.to_owned())),
+        ("affected_pieces".to_owned(), Value::List(pieces)),
+    ]))
 }
 
 fn draft_refusal(field: &str, message: String) -> Refusal {

@@ -269,10 +269,10 @@ layer mapping. For example, an unobserved dialect asks for a human answer, and a
 mapping waits for the solver. A recorded assumption requires a badge, and an authored preference
 retains its provenance. The [named R12 draft writer](dxf-output.md) enforces these three format
 decisions and carries their qualifiers in the artifact and record. The session checks the scoped
-scalar candidate before writing. Open notch geometry with affected marks produces a sidecar and
-omits the strokes. A profile's stronger `blocks_all` effect refuses the same request. The named
-writer ignores the notch field when the drawing has none. Resolved transformations and production
-release policy remain open in G4.
+scalar candidate before writing. Open notch geometry omits affected strokes. Open allowance
+ownership omits the cut boundary and its dependent notch strokes, preserving the sew boundary.
+The companion records each omission. A profile's stronger `blocks_all` effect refuses a request
+that uses the open field. Resolved transformations and production release policy remain open in G4.
 
 | API token | Meaning |
 | --- | --- |

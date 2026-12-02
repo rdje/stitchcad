@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Unresolved allowance ownership in named DXF drafts
+
+The writer leaves the allowance axis unresolved, omits the cut boundary and its notch strokes,
+and writes the sew boundary on the selected layer. The sidecar names each affected piece.
+The existing resolved-policy mismatch is D428, owned by G4-PROFILES.13.allowance.
+
 ## Unresolved notch geometry in named DXF drafts
 
 Only drawings with notch strokes reach the profile notch field. The draft matrix omits those

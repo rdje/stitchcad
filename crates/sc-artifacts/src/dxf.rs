@@ -41,6 +41,8 @@ pub struct DxfDraftNotices {
     pub preferences: bool,
     /// Omit notch strokes whose geometry is open and recorded in the draft's companion.
     pub omit_unresolved_notches: bool,
+    /// Omit the cut boundary and its notch strokes while the allowance policy is open.
+    pub omit_cut_boundary: bool,
 }
 
 /// Why a file was not written. Nothing is written in that case.
@@ -217,8 +219,9 @@ fn write_block(
     semantics: LineSemantics,
     notices: Option<DxfDraftNotices>,
 ) -> Result<(), DxfError> {
-    for (points, which) in [(&piece.cut, "cut"), (&piece.sew, "sew")] {
-        if points.len() < 3 {
+    let omit_cut = notices.is_some_and(|draft| draft.omit_cut_boundary);
+    for (points, which, emitted) in [(&piece.cut, "cut", !omit_cut), (&piece.sew, "sew", true)] {
+        if emitted && points.len() < 3 {
             return Err(DxfError::NotClosed {
                 block: name.to_owned(),
                 line: which,
@@ -226,10 +229,11 @@ fn write_block(
         }
     }
     // A closed line has no first point of its own, so the file uses the canonical one: one pattern, one file, however it was reached.
-    let (cut, sew) = (from_lowest(&piece.cut), from_lowest(&piece.sew));
+    let cut = (!omit_cut).then(|| from_lowest(&piece.cut));
+    let sew = from_lowest(&piece.sew);
     let (on_cut, on_draw) = match semantics {
-        LineSemantics::CutAsCut => (&cut, &sew),
-        LineSemantics::SewAsCut => (&sew, &cut),
+        LineSemantics::CutAsCut => (cut.as_deref(), Some(sew.as_slice())),
+        LineSemantics::SewAsCut => (Some(sew.as_slice()), cut.as_deref()),
     };
     pair(out, 0, "BLOCK");
     pair(out, 8, "0");
@@ -239,8 +243,11 @@ fn write_block(
     pair(out, 20, "0.0");
     pair(out, 30, "0.0");
     pair(out, 3, name);
-    polyline(out, "CUT", on_cut, true);
-    polyline(out, "DRAW", on_draw, true);
+    for (layer, boundary) in [("CUT", on_cut), ("DRAW", on_draw)] {
+        if let Some(points) = boundary {
+            polyline(out, layer, points, true);
+        }
+    }
     line(out, "DRAW", piece.grain.from, piece.grain.to);
     let mut internal: Vec<Line> = piece.internal.clone();
     internal.sort();
@@ -252,7 +259,7 @@ fn write_block(
     for mark in &marks {
         match mark.kind {
             MarkKind::VNotch | MarkKind::SlitNotch => {
-                if !notices.is_some_and(|draft| draft.omit_unresolved_notches) {
+                if !omit_cut && !notices.is_some_and(|draft| draft.omit_unresolved_notches) {
                     line(out, "NOTCH", mark.at, mark.toward);
                 }
             }
@@ -270,10 +277,17 @@ fn write_block(
     ];
     if let Some(notices) = notices {
         metadata.push("DRAFT - UNAPPROVED".to_owned());
-        metadata.push(match semantics {
-            LineSemantics::CutAsCut => "Cut layer carries the cut boundary".to_owned(),
-            LineSemantics::SewAsCut => "Cut layer carries the sew boundary".to_owned(),
-        });
+        metadata.push(
+            match (semantics, omit_cut) {
+                (LineSemantics::CutAsCut, false) => "Cut layer carries the cut boundary",
+                (LineSemantics::CutAsCut, true) => "Draw layer carries the sew boundary",
+                (LineSemantics::SewAsCut, _) => "Cut layer carries the sew boundary",
+            }
+            .to_owned(),
+        );
+        if omit_cut {
+            metadata.push("Cut boundary omitted - allowance ownership is open".to_owned());
+        }
         if notices.assumptions {
             metadata.push("Factory profile includes assumptions".to_owned());
         }
@@ -302,7 +316,12 @@ fn write_block(
     Ok(())
 }
 
-fn record(pattern: &Pattern, semantics: LineSemantics, flattening: Flattening) -> String {
+fn record(
+    pattern: &Pattern,
+    semantics: LineSemantics,
+    flattening: Flattening,
+    omit_cut_boundary: bool,
+) -> String {
     let text_value = |value: &str| Value::Text(value.to_owned());
     let mut axes = BTreeMap::new();
     axes.insert("layer_naming".to_owned(), text_value("aama_named"));
@@ -314,10 +333,12 @@ fn record(pattern: &Pattern, semantics: LineSemantics, flattening: Flattening) -
             LineSemantics::SewAsCut => "sew_as_1",
         }),
     );
-    axes.insert(
-        "seam_allowance_policy".to_owned(),
-        text_value("included_in_contour"),
-    );
+    let allowance = if omit_cut_boundary {
+        Value::Null
+    } else {
+        text_value("included_in_contour")
+    };
+    axes.insert("seam_allowance_policy".to_owned(), allowance);
     axes.insert("grading_mode".to_owned(), text_value("single_size"));
     axes.insert("entity_policy".to_owned(), text_value("polyline_only"));
     let mut fields = BTreeMap::new();
@@ -446,6 +467,11 @@ fn write_named_dxf(
     pair(&mut out, 0, "EOF");
     Ok(DxfArtifact {
         text: out,
-        record: record(pattern, semantics, flattening),
+        record: record(
+            pattern,
+            semantics,
+            flattening,
+            notices.is_some_and(|draft| draft.omit_cut_boundary),
+        ),
     })
 }
