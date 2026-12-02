@@ -67,7 +67,9 @@ assert!(artifact.record.contains("\"target\": \"dxf-aama-named\""));
 | `DRILL` | Drill holes, as closed polylines of two half circles, so a circle is carried exactly |
 | `TEXT` | Label lines, one entity each, including the piece's name, size, quantity and style |
 
-Each piece is one `BLOCK` named `[piece]_[size]`, with no nested `INSERT`. Only `POLYLINE`, `VERTEX`, `SEQEND`, `LINE`, `TEXT`, `BLOCK` and `INSERT` appear. A layer that nothing uses is left out rather than written empty.
+Each piece is one `BLOCK` named `[piece]_[size]` with an `ENDBLK` delimiter. The top-level `INSERT`
+places it. A piece can hold `POLYLINE`, `VERTEX`, `SEQEND`, `LINE` and `TEXT` entities. The writer
+declares all six layers in its layer table, even when a drawing has no entities on one of them.
 
 The file holds millimetres to three places, so each value reads back to the exact micrometre. DXF has no unit of its own, so the unit is in a comment at the top and in the record.
 
@@ -75,11 +77,27 @@ The file holds millimetres to three places, so each value reads back to the exac
 
 `LineSemantics` chooses, with no default, because a receiver reading the wrong line is a top cause of rejection. `SewAsCut` puts the sew line on `CUT` and the cut boundary on `DRAW`, for receivers that expect that. Only the layers change: each line stays what it is.
 
+## Drafts with Factory Profile format settings
+
+`DxfProfileInputs::write_named_draft` uses a drawing and flattening result supplied by the caller.
+It requires the single-size named R12 request, a millimetre unit, an R12 dialect and a concrete
+cut/sew mapping. A profile that offers centimetres for an open unit is refused with the exact field
+and a request for a human observation. A recorded centimetre value also refuses because this writer
+serializes in millimetres.
+
+A profile that records millimetres as an assumption and selects sew-as-cut as a preference produces
+a draft with the sew boundary on `CUT`. Its piece labels mark it as unapproved, say which boundary is
+on `CUT` and show that the format uses assumptions and preferences. The record's `factory_format`
+section preserves the profile ID and versions, the three values, their dispositions and provenance.
+Drawing preparation, including profile geometry and command-source checks, is a separate step.
+
 ## The record
 
 Every file comes with a record, as canonical text: the target, all six axes, the unit, the flattening bound and what was reached, the writer, the Design and its revision, and the approval state. Without it, a dispute over a file is about memory.
 
-It also states what these layers lose. Seven named layers cover what seventeen numbered ones separate, so `CUT` cannot tell turn points from curve points, and `DRAW` holds both the sew line and the grainline. A receiver should learn that here and not by finding out.
+It also states what these layers lose. `CUT` cannot tell turn points from curve points, and `DRAW`
+merges the alternate boundary and grainline. The interchange registry includes additional layer
+names for other carriages, such as `REF` for base-plus-rules.
 
 The file and the record hold no date, machine name or time.
 
@@ -107,9 +125,12 @@ Run `cargo test -p sc-artifacts --test dxf`. A reader written in the test, shari
 | Name | Meaning |
 | --- | --- |
 | `write_dxf` | Writes a pattern as this target, with its record |
+| `DxfProfileInputs::write_named_draft` | Writes an unapproved R12 draft with bound format settings |
+| `factory_format` | The selected profile and the format fields used by the draft |
 | `dxf-aama-named` | The target's name in the registry |
 | `CUT` | The layer holding the cut boundary |
 | `DRAW` | The layer holding the sew line and grainline |
+| `REF` | The base-plus-rules layer for grade references |
 | `INTCUT` | The layer holding internal lines |
 | `NOTCH` | The layer holding notches |
 | `DRILL` | The layer holding drill holes |
@@ -119,6 +140,7 @@ Run `cargo test -p sc-artifacts --test dxf`. A reader written in the test, shari
 | `SEQEND` | A DXF entity closing a `POLYLINE` |
 | `LINE` | A DXF entity: one straight segment |
 | `BLOCK` | A DXF container for one piece |
+| `ENDBLK` | Delimits the end of a block |
 | `INSERT` | A DXF entity placing a `BLOCK` |
 | `LineSemantics` | Which line goes on the `CUT` layer |
 | `SewAsCut` | The sew line on `CUT`, and the cut boundary on `DRAW` |

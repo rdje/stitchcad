@@ -325,10 +325,18 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1057.
 
 - ID: `G4-PROFILES.7.dxf-writer`
-  Status: `pending`
+  Status: `done`
   Goal: apply resolved format settings and the policy record at the named R12 draft writer.
-  D426: compare `dxf-output.md` to the layer table in `dxf.rs` and `tests/dxf.rs` of `sc-artifacts`.
-  The single-size writer declares six layers even when unused. Correct the misleading book text.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub fn format_decisions' -e 'pub fn write_dxf(' d0ed38c8 -- crates/sc-cli/src/artifact_profile.rs crates/sc-artifacts/src/dxf.rs` locates detached policy and writer entry points, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile`, 7 passed, rc=0. R12 notices,
+    exact provenance, field-linked refusal for unresolved units, centimetres or a different dialect.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test dxf`, 8 passed, rc=0. Book and Clippy rc=0.
+  D426 resolved in the DXF chapter. The single-size writer declares all six layers.
+  Commit: STITCHCAD-G1-1058.
+
+- ID: `G4-PROFILES.7.constraint-scope`
+  Status: `pending`
+  Goal: solve only rules and parameters that can affect the requested artifact's candidate.
 
 - ID: `G4-PROFILES.8`
   Status: `pending`
@@ -406,7 +414,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.dxf-writer` | `pending` | enforce and record named R12 draft format decisions |
+| 1 | `G4-PROFILES.7.constraint-scope` | `pending` | scope candidate solving to the requested artifact |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -1,11 +1,12 @@
 //! DXF requests bind only the declarations that select their output format.
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
 
-use sc_cli::{DxfFieldResolution, DxfProfileInputs};
+use sc_artifacts::{Flattening, Pattern};
+use sc_cli::{DxfFieldResolution, DxfProfileInputs, Running};
 use sc_core::command::{ArtifactDisposition, ArtifactStage, DxfTarget, ExportDxf};
 use sc_core::ontology::{EntityId, SelectedProfilePin, SelectedProfilePinDefinition};
 use sc_profiles::{Kind, ParamValue, Profile, Resolve, State};
-use sc_store::parse;
+use sc_store::{parse, MemoryRepository, Value};
 
 fn profile() -> Profile {
     let file = parse(
@@ -167,4 +168,128 @@ fn known_assumed_and_preference_fields_keep_their_own_policy() {
     assert!([units, version, swap]
         .iter()
         .all(|field| field.resolution.is_none()));
+}
+
+const FLATTENING: Flattening = Flattening {
+    bound: 100,
+    achieved: 11,
+};
+
+fn skirt_drawing() -> Pattern {
+    let session = parse(include_str!(
+        "../../../conformance/reference-skirt/session.json"
+    ))
+    .expect("authored skirt session");
+    let mut running = Running::open(&session, MemoryRepository::new()).expect("open session");
+    let draft = session.as_object().expect("session object")["steps"]
+        .as_list()
+        .expect("session steps")
+        .iter()
+        .find(|step| {
+            step.as_object()
+                .and_then(|fields| fields.get("do"))
+                .and_then(Value::as_text)
+                == Some("draft")
+        })
+        .expect("draft step");
+    running.step(draft).expect("draft skirt");
+    running.pattern().expect("skirt drawing").clone()
+}
+
+fn named_profile() -> Profile {
+    let mut profile = profile();
+    profile.accepts.push("dxf-aama-named".into());
+    let version = &mut profile.parameters[1];
+    version.value = Some(ParamValue::Symbol("r12".into()));
+    version.domain = vec![
+        ParamValue::Symbol("r12".into()),
+        ParamValue::Symbol("r13".into()),
+    ];
+    profile
+}
+
+#[test]
+fn named_draft_uses_the_authored_mapping_and_records_visible_qualifiers() {
+    let mut profile = named_profile();
+    let units = &mut profile.parameters[0];
+    units.state = State::Assumed;
+    units.value = Some(ParamValue::Symbol("mm".into()));
+    units.default = None;
+    units.resolve = None;
+    let swap = &mut profile.parameters[2];
+    swap.state = State::Preference;
+    swap.value = Some(ParamValue::Bool(true));
+    swap.provenance = Some("Workshop mapping".into());
+    let drawing = skirt_drawing();
+    let request = request(DxfTarget::AamaNamedR12, "factory-a", "2.0", "1.3.0");
+    let artifact = DxfProfileInputs::bind(&request, &profile)
+        .expect("profile fields")
+        .write_named_draft(&drawing, FLATTENING)
+        .expect("format-checked named draft");
+
+    for text in [
+        "DRAFT - UNAPPROVED",
+        "Cut layer carries the sew boundary",
+        "Factory profile format includes assumptions",
+        "Factory profile format includes preferences",
+    ] {
+        assert!(artifact.text.contains(&format!("\n  1\n{text}\n")));
+    }
+    assert!(artifact.text.contains("\nAC1009\n"));
+    let record = parse(&artifact.record).expect("canonical record");
+    let root = record.as_object().expect("record object");
+    assert_eq!(root["approval"].as_text(), Some("unapproved"));
+    assert_eq!(
+        root["axes"].as_object().expect("axes")["cut_sew_swap"].as_text(),
+        Some("sew_as_1")
+    );
+    let format = root["factory_format"]
+        .as_object()
+        .expect("format provenance");
+    assert_eq!(format["profile_id"].as_text(), Some("factory-a"));
+    assert_eq!(format["content_version"].as_text(), Some("1.3.0"));
+    let fields = format["fields"].as_object().expect("format closure");
+    assert_eq!(
+        fields.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["cut_sew_swap", "dxf_version_target", "units"]
+    );
+    assert_eq!(
+        fields["units"].as_object().expect("unit policy")["disposition"].as_text(),
+        Some("badge")
+    );
+    let swap = fields["cut_sew_swap"].as_object().expect("mapping policy");
+    assert_eq!(swap["preference_badge"], Value::Bool(true));
+    assert_eq!(swap["provenance"].as_text(), Some("Workshop mapping"));
+    assert_eq!(swap["value"], Value::Bool(true));
+}
+
+#[test]
+fn named_draft_refuses_unknown_units_and_incompatible_concrete_settings() {
+    let drawing = skirt_drawing();
+    let mut profile = named_profile();
+    let request = request(DxfTarget::AamaNamedR12, "factory-a", "2.0", "1.3.0");
+    let write = |profile: &Profile| {
+        DxfProfileInputs::bind(&request, profile)
+            .expect("profile fields")
+            .write_named_draft(&drawing, FLATTENING)
+    };
+    let refusal = write(&profile).expect_err("an offered unit does not resolve it");
+    assert_eq!(refusal.code, "release_unknown_blocking");
+    assert_eq!(refusal.field, "parameters[units].value");
+    assert!(refusal.message.contains("ask a person"));
+
+    let units = &mut profile.parameters[0];
+    units.state = State::Known;
+    units.default = None;
+    units.resolve = None;
+    units.value = Some(ParamValue::Symbol("cm".into()));
+    let refusal = write(&profile).expect_err("centimetres are outside this writer");
+    assert_eq!(refusal.code, "dialect_unregistered");
+    assert_eq!(refusal.field, "parameters[units].value");
+
+    profile.parameters[0].value = Some(ParamValue::Symbol("mm".into()));
+    profile.parameters[1].value = Some(ParamValue::Symbol("r13".into()));
+    let refusal = write(&profile).expect_err("R13 on an R12 request");
+    assert_eq!(refusal.code, "dialect_unregistered");
+    assert_eq!(refusal.field, "parameters[dxf_version_target].value");
 }

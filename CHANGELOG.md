@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1058 — enforce named DXF draft format settings
+
+The named writer uses selected millimetre, R12 and cut/sew settings and displays draft notices.
+Its record retains each format field's policy and provenance. The book now describes its six layers.
+
 ## STITCHCAD-G1-1057 — evaluate bound DXF format decisions
 
 Open units, dialect and boundary mapping have field-specific resolution paths. Assumptions

@@ -32,6 +32,15 @@ pub struct Flattening {
     pub achieved: i64,
 }
 
+/// Factory format qualifications to show on each piece of an unapproved DXF draft.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DxfDraftNotices {
+    /// At least one format setting rests on a human assumption.
+    pub assumptions: bool,
+    /// At least one format setting captures an authored preference.
+    pub preferences: bool,
+}
+
 /// Why a file was not written. Nothing is written in that case.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DxfError {
@@ -204,6 +213,7 @@ fn write_block(
     name: &str,
     pattern: &Pattern,
     semantics: LineSemantics,
+    notices: Option<DxfDraftNotices>,
 ) -> Result<(), DxfError> {
     for (points, which) in [(&piece.cut, "cut"), (&piece.sew, "sew")] {
         if points.len() < 3 {
@@ -246,12 +256,25 @@ fn write_block(
     let mut labels = piece.labels.clone();
     labels.sort();
     let base = piece.grain.from;
-    let metadata = [
+    let mut metadata = vec![
         format!("Piece Name: {}", piece.name),
         format!("Size: {}", piece.size),
         format!("Quantity: {}", piece.quantity),
         format!("Style Name: {}", pattern.style),
     ];
+    if let Some(notices) = notices {
+        metadata.push("DRAFT - UNAPPROVED".to_owned());
+        metadata.push(match semantics {
+            LineSemantics::CutAsCut => "Cut layer carries the cut boundary".to_owned(),
+            LineSemantics::SewAsCut => "Cut layer carries the sew boundary".to_owned(),
+        });
+        if notices.assumptions {
+            metadata.push("Factory profile format includes assumptions".to_owned());
+        }
+        if notices.preferences {
+            metadata.push("Factory profile format includes preferences".to_owned());
+        }
+    }
     for (index, value) in metadata.iter().enumerate() {
         let y = base.y() - i64::try_from(index).unwrap_or(0) * 5_000;
         text(out, Point::new(base.x(), y).unwrap_or(base), value);
@@ -324,6 +347,28 @@ pub fn write_dxf(
     semantics: LineSemantics,
     flattening: Flattening,
 ) -> Result<DxfArtifact, DxfError> {
+    write_named_dxf(pattern, semantics, flattening, None)
+}
+
+/// Writes the single-size named R12 carrier with visible draft and profile format notices.
+///
+/// # Errors
+/// See [`DxfError`]. Nothing is returned on a refusal.
+pub fn write_dxf_draft(
+    pattern: &Pattern,
+    semantics: LineSemantics,
+    flattening: Flattening,
+    notices: DxfDraftNotices,
+) -> Result<DxfArtifact, DxfError> {
+    write_named_dxf(pattern, semantics, flattening, Some(notices))
+}
+
+fn write_named_dxf(
+    pattern: &Pattern,
+    semantics: LineSemantics,
+    flattening: Flattening,
+    notices: Option<DxfDraftNotices>,
+) -> Result<DxfArtifact, DxfError> {
     if flattening.achieved > flattening.bound {
         return Err(DxfError::TessellationBound {
             bound: flattening.bound,
@@ -375,7 +420,7 @@ pub fn write_dxf(
     pair(&mut out, 0, "SECTION");
     pair(&mut out, 2, "BLOCKS");
     for (piece, name) in pieces.iter().zip(&names) {
-        write_block(&mut out, piece, name, pattern, semantics)?;
+        write_block(&mut out, piece, name, pattern, semantics, notices)?;
     }
     pair(&mut out, 0, "ENDSEC");
     pair(&mut out, 0, "SECTION");

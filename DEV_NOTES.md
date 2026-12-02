@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Profile format at the named draft writer
+
+The adapter checks the three format values before serialization. It applies the recorded boundary
+mapping, shows draft qualifiers on each piece and adds the field decisions to the receiver record.
+The same serializer still serves ordinary exports. The adapter takes already prepared geometry.
+
 ## DXF format dispositions
 
 Each bound declaration produces a disposition and, if open, its observation or solver route.
