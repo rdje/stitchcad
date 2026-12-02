@@ -265,7 +265,10 @@ Labels use 2 by 3 mm nominal characters and plot on the draw pen before cutting.
 
 The tests run with `cargo test -p sc-artifacts --test hpgl`. The [profile export
 command](command-line.md#exporting-a-factory-profile-hpgl-draft) binds the used pen roles to the
-saved profile and writes their provenance beside the plot. A physical receiver comparison remains.
+saved profile and writes their provenance beside the plot. The profile's cutting width limits the
+cut boundary across its grain. The receiver roll width limits the placed footprint of cuts, marks
+and labels. A minimum knife radius checks the retained source bends before plotter quantization.
+A physical receiver comparison remains.
 
 | Name | Meaning |
 | --- | --- |

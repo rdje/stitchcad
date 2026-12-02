@@ -448,8 +448,12 @@ Save to write the plot and its companion. The profile supplies known or assumed
 cut and draw pens from 1 through 255. The draft needs a notch or drill pen when
 it plots that mark. Assumed pens remain visible on each piece and in the record.
 An open pen map needs a human observation before the file can be written. The
-current draft applies the saved map and active plotter conditions. HPGL allowance,
-notch, material and cutting-limit settings remain in G4.
+draft checks the selected cutting width across each piece's grain and the
+minimum knife radius on retained source bends. For example, a 5 mm source bend
+can meet a 5 mm minimum. A 6 mm minimum refuses the same piece. A bounded
+width choice can try another value if its first candidate is too narrow.
+The companion records the actual scalar selections. HPGL allowance, notch and
+material settings remain in G4.
 [HPGL output](interchange-dialects.md)
 
 ## Names used in this chapter
@@ -480,6 +484,7 @@ notch, material and cutting-limit settings remain in G4.
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |
 | `roll_width_um` | Usable plotter roll width in whole micrometres |
+| `factory_candidate_fields` | The resolved scalar values and field policies used for the written candidate |
 | `factory_profile` | Exact profile pin and source file for the draft |
 | `layers` | Optional sourced declarations for fields the pinned draft uses |
 | `blocks_all` | A Factory Profile effect requiring resolution before any artifact that uses the field |

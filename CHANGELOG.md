@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1085 — check material width and knife bends before plotting
+
+Pinned HPGL drafts check width across the grain and retain the source bend check. The plot's
+companion records the scalar settings that passed, including a wider choice selected after a retry.
+
 ## STITCHCAD-G1-1084 — export HPGL drafts with saved Factory Profile pens
 
 The shared export command checks the exact profile pin and uses only the required pen roles.

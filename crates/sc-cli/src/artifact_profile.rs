@@ -405,29 +405,7 @@ impl<'a> DxfProfileInputs<'a> {
             .map(|(field, value)| (field.parameter.name.clone(), format_record(&field, value)))
             .collect();
         let candidate_fields = solution.map(|solution| {
-            solution
-                .selections
-                .iter()
-                .filter(|selection| !policy_map.contains_key(&selection.name))
-                .filter_map(|selection| {
-                    let parameter = self
-                        .profile
-                        .parameters
-                        .iter()
-                        .find(|parameter| parameter.name == selection.name)?;
-                    let mut decision = field_decision(parameter, ArtifactStage::Draft, None);
-                    if selection.origin == Origin::Selected {
-                        decision.policy = ArtifactPolicy::evaluate(
-                            ArtifactStage::Draft,
-                            ArtifactInputState::Known,
-                        );
-                    }
-                    Some((
-                        selection.name.clone(),
-                        format_record(&decision, operand_value(&selection.value)),
-                    ))
-                })
-                .collect()
+            scalar_candidate_fields(self.profile, solution, |name| policy_map.contains_key(name))
         });
         let format_record = Value::Object(BTreeMap::from([
             (
@@ -840,6 +818,33 @@ fn scalar_parameter_value(value: &ParamValue) -> Option<Value> {
         ParamValue::Number(value) => Some(Value::Text(value.to_string())),
         _ => None,
     }
+}
+
+fn scalar_candidate_fields(
+    profile: &Profile,
+    solution: &Solution,
+    already_recorded: impl Fn(&str) -> bool,
+) -> BTreeMap<String, Value> {
+    solution
+        .selections
+        .iter()
+        .filter(|selection| !already_recorded(&selection.name))
+        .filter_map(|selection| {
+            let parameter = profile
+                .parameters
+                .iter()
+                .find(|parameter| parameter.name == selection.name)?;
+            let mut decision = field_decision(parameter, ArtifactStage::Draft, None);
+            if selection.origin == Origin::Selected {
+                decision.policy =
+                    ArtifactPolicy::evaluate(ArtifactStage::Draft, ArtifactInputState::Known);
+            }
+            Some((
+                selection.name.clone(),
+                format_record(&decision, operand_value(&selection.value)),
+            ))
+        })
+        .collect()
 }
 
 fn operand_value(value: &Operand) -> Value {

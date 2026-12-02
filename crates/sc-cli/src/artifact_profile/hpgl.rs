@@ -1,16 +1,22 @@
 //! Factory pen assignments used by the HPGL draft writer.
 
-use super::{field_decision, format_record, format_refusal, require_profile_pin, required_field};
+use super::{
+    field_decision, format_record, format_refusal, require_profile_pin, required_field,
+    scalar_candidate_fields,
+};
 use sc_artifacts::{
     write_hpgl_draft, Flattening, HpglArtifact, HpglBoundarySettings, HpglDraftSettings,
     HpglPathSettings, MarkKind, Pattern, HPGL_TARGET,
 };
-use sc_constraints::{Limits, Outcome};
+use sc_constraints::{Limits, Outcome, Solution};
 use sc_core::{
     command::{ArtifactDisposition, ArtifactStage},
     ontology::SelectedProfilePin,
 };
-use sc_profiles::{CandidateOutcome, Kind, ParamValue, Profile, Refusal, State, SCHEMA_VERSION};
+use sc_profiles::{
+    check_cutting_width, CandidateOutcome, GeometryRejection, Kind, ParamValue, Profile, Refusal,
+    State, SCHEMA_VERSION,
+};
 use sc_store::Value;
 use std::collections::BTreeMap;
 use std::num::NonZeroU8;
@@ -20,9 +26,9 @@ const PEN_FIELD: &str = "hpgl_pens";
 pub(crate) fn write_profile_hpgl_draft(
     pin: &SelectedProfilePin,
     profile: &Profile,
-    drawing: &Pattern,
     roll_width_um: i64,
     flattening: Flattening,
+    redraw: impl FnMut(&Solution) -> Result<Pattern, GeometryRejection>,
 ) -> Result<HpglArtifact, Refusal> {
     require_profile_pin(pin, profile, HPGL_TARGET)?;
     let parameter = required_field(profile, PEN_FIELD, Kind::PenMap)?;
@@ -49,6 +55,7 @@ pub(crate) fn write_profile_hpgl_draft(
         ));
     };
 
+    let (drawing, solution) = check_candidate(profile, redraw)?;
     let mut used = BTreeMap::new();
     let mut pen = |role: &str| {
         let value = assignments
@@ -73,8 +80,6 @@ pub(crate) fn write_profile_hpgl_draft(
     for field in [
         "seam_allowance_policy",
         "shrinkage_xy_pct",
-        "max_cutting_width_mm",
-        "min_knife_radius_mm",
         "notch_geometry",
     ] {
         if (field != "notch_geometry" || has_notch)
@@ -90,7 +95,6 @@ pub(crate) fn write_profile_hpgl_draft(
             });
         }
     }
-    check_rules(profile)?;
     let settings = HpglDraftSettings {
         paths: HpglPathSettings {
             boundaries: HpglBoundarySettings {
@@ -108,7 +112,7 @@ pub(crate) fn write_profile_hpgl_draft(
         field: field.to_owned(),
         message,
     };
-    let mut artifact = write_hpgl_draft(drawing, flattening, settings)
+    let mut artifact = write_hpgl_draft(&drawing, flattening, settings)
         .map_err(|error| refused("drawing", error.to_string()))?;
     let Value::Object(mut record) =
         sc_store::parse(&artifact.record).map_err(|error| refused("record", error.to_string()))?
@@ -140,47 +144,82 @@ pub(crate) fn write_profile_hpgl_draft(
             ),
         ])),
     );
+    record.insert(
+        "factory_candidate_fields".to_owned(),
+        Value::Object(scalar_candidate_fields(profile, &solution, |name| {
+            name == PEN_FIELD
+        })),
+    );
     artifact.record = Value::Object(record).to_text();
     Ok(artifact)
 }
 
-fn check_rules(profile: &Profile) -> Result<(), Refusal> {
+fn check_candidate(
+    profile: &Profile,
+    mut redraw: impl FnMut(&Solution) -> Result<Pattern, GeometryRejection>,
+) -> Result<(Pattern, Solution), Refusal> {
     let refuse = |code, field: String, message: String| Refusal {
         code,
         field,
         message,
     };
+    let search_failure = |message| {
+        refuse(
+            "hpgl_profile_constraints",
+            "constraints_ast".to_owned(),
+            message,
+        )
+    };
+    let roots: Vec<_> = ["max_cutting_width_mm", "min_knife_radius_mm"]
+        .into_iter()
+        .filter(|field| {
+            profile
+                .parameters
+                .iter()
+                .any(|parameter| parameter.name == *field)
+        })
+        .collect();
+    let mut checked = None;
     let outcome = profile
-        .check_artifact_candidates(HPGL_TARGET, &[], Limits::default(), 1, |_| Ok(()))
-        .map_err(|error| {
-            refuse(
-                "hpgl_profile_constraints",
-                "constraints_ast".to_owned(),
-                error.to_string(),
-            )
-        })?;
+        .check_artifact_candidates(HPGL_TARGET, &roots, Limits::default(), 16, |solution| {
+            let drawing = redraw(solution)?;
+            check_cutting_width(solution, &drawing)?;
+            checked = Some((drawing, solution.clone()));
+            Ok(())
+        })
+        .map_err(|error| search_failure(error.to_string()))?;
     match outcome {
-        CandidateOutcome::Accepted { .. } => Ok(()),
+        CandidateOutcome::Accepted { .. } => checked
+            .ok_or_else(|| search_failure("the checked candidate produced no drawing".to_owned())),
         CandidateOutcome::Discrete(resolution) => {
             if let Outcome::Satisfied(solution) = &resolution.outcome {
-                if let Some(open) = solution.open_facts.first() {
+                let open = solution
+                    .open_facts
+                    .first()
+                    .map(|fact| &fact.field)
+                    .or_else(|| resolution.unresolved_unbounded_fields.first());
+                if let Some(open) = open {
                     return Err(refuse(
                         "release_unknown_blocking",
-                        open.field.clone(),
-                        "ask a person to record the value for this plotter rule".to_owned(),
+                        open.clone(),
+                        "ask a person to record the value for this plotter draft".to_owned(),
                     ));
                 }
             }
-            Err(refuse(
-                "hpgl_profile_constraints",
-                "constraints_ast".to_owned(),
-                resolution.explanations.join("\n"),
-            ))
+            Err(search_failure(resolution.explanations.join("\n")))
         }
-        CandidateOutcome::Stopped { reason, .. } => Err(refuse(
-            "hpgl_profile_constraints",
-            "constraints_ast".to_owned(),
-            format!("plotter candidate search stopped ({reason:?})"),
-        )),
+        CandidateOutcome::Stopped {
+            rejected, reason, ..
+        } => {
+            let mut messages = vec![format!("plotter candidate search stopped ({reason:?})")];
+            messages.extend(rejected.iter().map(|rejection| {
+                if rejection.fields.is_empty() {
+                    rejection.message.clone()
+                } else {
+                    format!("{}: {}", rejection.fields.join(", "), rejection.message)
+                }
+            }));
+            Err(search_failure(messages.join("\n")))
+        }
     }
 }

@@ -122,15 +122,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.4.control`
   Status: `done`
-  Goal: isolate a propagation mutation and watch the enumeration campaign fail in CI.
-  - [x] ROOT CAUSE (WHY + WHERE): `rg -n 'Tri::False => return Ok\(false\)' crates/sc-constraints/src/solve.rs`
-    finds the mutation point at line 422, rc=0.
-  - [x] ADDRESSED: `python3 -I -B docs/tasks/artifacts/constraint_oracle/prove_propagation_control.py`
-    baseline 4,000 seeds pass; mutant false feasibility seed 3, mutant rc=101, probe rc=0.
-    Existing Z3 corpus passed at 6be42a2f in hosted run 42477163231.
-  - [x] NO REGRESSION: both modes list only sc-constraints in `cargo tree -e all`, rc=0.
-    The original source stays byte-identical. Book rc=0.
-  Commit: STITCHCAD-G1-1044.
+  Result: 4,000 baseline seeds pass; the mutation falsely accepts seed 3 and fails as intended.
+  Evidence: `git show 38c595be -- docs/tasks/G4-PROFILES.md`. Hosted Z3 run 42477163231 covers 6be42a2f.
 
 - ID: `G4-PROFILES.4.hosted`
   Status: `pending`
@@ -384,8 +377,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1084.
 
 - ID: `G4-PROFILES.10.profile.geometry`
-  Status: `pending`
+  Status: `in_progress`
   Goal: apply linked geometry and material fields, and show any pen preference.
+
+- ID: `G4-PROFILES.10.profile.geometry.cutting`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n max_cutting_width_mm 36ddd3d3 -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=0. The draft refused these fields.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export_`, 3 passed, rc=0. Width retries from 1 to 20 mm. A 5 mm bend meets 5 mm and refuses 6 mm.
+  - [x] NO REGRESSION: named DXF candidate test, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1085.
+
+- ID: `G4-PROFILES.10.profile.geometry.material`
+  Status: `pending`
+  Goal: apply saved material compensation and check the exported width and retained bends.
 
 - ID: `G4-PROFILES.10.receiver`
   Status: `pending`
@@ -495,7 +499,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.profile.geometry` | `pending` | apply geometry and material settings to HPGL |
+| 1 | `G4-PROFILES.10.profile.geometry.material` | `pending` | apply the material transform to HPGL |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

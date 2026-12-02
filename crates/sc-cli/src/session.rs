@@ -1583,12 +1583,23 @@ impl<R: Repository> Session<R> {
                     bound: 100,
                     achieved: crate::draft::TOLERANCE + 1,
                 };
+                let description = self
+                    .document()
+                    .ok_or_else(|| fail("a profile plot needs a current drawing description"))?;
+                let revision = self.revision_text();
                 let artifact = write_profile_hpgl_draft(
                     &request.pin,
                     &request.profile,
-                    pattern,
                     roll_width,
                     flattening,
+                    |solution| {
+                        self.check_profile_candidate(
+                            step,
+                            &description,
+                            &revision,
+                            &|piece, offset| check_offset_knife_radius(solution, piece, offset),
+                        )
+                    },
                 )
                 .map_err(|error| Failure::profile(step, &error))?;
                 (artifact.text.into_bytes(), Some(artifact.record))

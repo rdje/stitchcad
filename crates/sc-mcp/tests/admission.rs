@@ -556,6 +556,84 @@ fn profile_hpgl_export_refuses_an_open_pen_map_with_an_offered_default() {
 }
 
 #[test]
+fn profile_hpgl_export_checks_cutting_choices_and_retained_curve_bends() {
+    let directory = project("profile-plotter-cutting");
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call(
+            "start_design",
+            r#"{"inputs":[],"recipe":"let r: length = 5 mm\nlet h: length = 10 mm\n"}"#,
+        )
+        .expect("opens an arc panel");
+    server
+        .call(
+            "draft_pattern",
+            &compact(
+                &parse(
+                    r#"{"style":"test","size":"M","pieces":[{
+                        "name":"panel","quantity":1,"start":["zero","zero"],
+                        "edges":[
+                            {"through":["r","r"],"to":["zero","h"],"width":"zero","corner":"miter"},
+                            {"to":["-r","h"],"width":"zero","corner":"miter"},
+                            {"to":["-r","zero"],"width":"zero","corner":"miter"},
+                            {"to":["zero","zero"],"width":"zero","corner":"miter"}
+                        ],
+                        "grain":[[["-r","zero"],["-r","h"]]]
+                    }]}"#,
+                )
+                .expect("arc panel drawing"),
+            ),
+        )
+        .expect("drafts the 5 mm bend");
+    for (version, radius) in [("1.0.0", 6), ("1.0.1", 5)] {
+        server
+            .call(
+                "stage_profile",
+                &plotter_profile(
+                    version,
+                    &format!(
+                        r#"{{"name":"hpgl_pens","type":"pen_map","state":"known","value":{{"cut":7,"draw":9}}}},
+                           {{"name":"max_cutting_width_mm","type":"f32","state":"choice","domain":[1,20]}},
+                           {{"name":"min_knife_radius_mm","type":"f32","state":"known","value":{radius}}}"#,
+                    ),
+                ),
+            )
+            .expect("stages the exact cutting profile");
+    }
+    let (code, message) = server
+        .call(
+            "export_pattern",
+            &plotter_request("exports/rejected.plt", "1.0.0", false),
+        )
+        .expect_err("a 6 mm limit refuses the retained 5 mm bend");
+    assert_eq!(code, "hpgl_profile_constraints");
+    assert!(message.contains("min_knife_radius_mm"), "{message}");
+    assert!(message.contains("circular cut bend"), "{message}");
+
+    let accepted = "exports/cutting.plt";
+    let companion = "exports/cutting.plt.record.json";
+    server
+        .call("export_pattern", &plotter_request(accepted, "1.0.1", false))
+        .expect("tries 1 mm, then accepts the 20 mm width and 5 mm bend");
+    server.call("save_project", "{}").expect("saves the plot");
+    server.close();
+    assert!(directory.join(accepted).is_file());
+    assert!(!directory.join("exports/rejected.plt").exists());
+    assert!(!directory.join("exports/rejected.plt.record.json").exists());
+    let record = parse(&std::fs::read_to_string(directory.join(companion)).expect("saved record"))
+        .expect("canonical record");
+    let fields = record.as_object().expect("record object")["factory_candidate_fields"]
+        .as_object()
+        .expect("scoped scalar values");
+    assert_eq!(fields.len(), 2);
+    for (field, expected) in [("max_cutting_width_mm", "20"), ("min_knife_radius_mm", "5")] {
+        let selected = fields[field].as_object().expect("checked limit");
+        assert_eq!(selected["value"].as_text(), Some(expected));
+        assert_eq!(selected["disposition"].as_text(), Some("permit"));
+    }
+}
+
+#[test]
 fn a_scoped_caller_cannot_exceed_its_authority() {
     let directory = project("scoped");
     // First a design to act on, made by a caller who may.

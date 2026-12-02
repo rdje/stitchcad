@@ -17,9 +17,9 @@ uses the saved design identity, and replay checks it before reopening that proje
 
 ## Pinned HPGL export
 
-Plotter drafts use the pinned, evidence-checked pen map. Unknown used pens refuse, and
-assumed pens are visible. The API checks both output paths against replacement permission
-(D437). Fixed-scale layout and labels are recorded in `ec05d63a` and `3002766e`.
+Plotter drafts use pinned pens and protect both output paths (D437, `36ddd3d3`). Scoped
+candidate checks measure across-grain width and retained source bends. The companion
+records the passing scalar selections; roll width separately limits the plotted footprint.
 
 ## Scoped layers for named DXF
 
