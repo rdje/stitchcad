@@ -1,7 +1,7 @@
 use crate::{decimal_text, GeometryRejection};
 use sc_artifacts::Pattern;
 use sc_constraints::{Rational, Solution, Value};
-use sc_geometry::{first_polyline_crossing, Curve, Outline, Point};
+use sc_geometry::{first_polyline_crossing, Curve, Offset, Outline, Point};
 use std::cmp::Ordering;
 
 const CUTTING_WIDTH: &str = "max_cutting_width_mm";
@@ -107,19 +107,54 @@ pub fn check_knife_radius(solution: &Solution, pattern: &Pattern) -> Result<(), 
         let Some(radius_um) = piece.sampled_cut_radius() else {
             continue;
         };
-        let (radius_mm, ordering) =
-            compare_length(radius_um.round() as i64, limit, field, &piece.name)?;
-        if ordering == Ordering::Less {
-            return Err(field_rejection(
-                field,
-                format!(
-                    "{} has a sampled cut bend of radius {}. The minimum knife radius is {}.",
-                    piece.name,
-                    length_label(radius_mm),
-                    length_label(limit)
-                ),
-            ));
+        check_radius(
+            radius_um.round() as i64,
+            limit,
+            field,
+            &piece.name,
+            "sampled",
+        )?;
+    }
+    Ok(())
+}
+
+/// Checks a piece's retained circular offset bends against the selected minimum knife radius.
+///
+/// The radius comes from the source arc and allowance. It remains available for a cut
+/// polyline which is too coarse to show the bend between its vertices.
+///
+/// # Errors
+/// Rejects a retained circular bend tighter than the selected radius.
+pub fn check_offset_knife_radius(
+    solution: &Solution,
+    piece: &str,
+    offset: &Offset,
+) -> Result<(), GeometryRejection> {
+    if let Some((limit, field)) = selected_length(solution, KNIFE_RADIUS)? {
+        if let Some(radius_um) = offset.minimum_circular_radius() {
+            check_radius(radius_um, limit, field, piece, "circular")?;
         }
+    }
+    Ok(())
+}
+
+fn check_radius(
+    radius_um: i64,
+    limit: Rational,
+    field: &str,
+    piece: &str,
+    kind: &str,
+) -> Result<(), GeometryRejection> {
+    let (radius_mm, ordering) = compare_length(radius_um, limit, field, piece)?;
+    if ordering == Ordering::Less {
+        return Err(field_rejection(
+            field,
+            format!(
+                "{piece} has a {kind} cut bend of radius {}. The minimum knife radius is {}.",
+                length_label(radius_mm),
+                length_label(limit)
+            ),
+        ));
     }
     Ok(())
 }

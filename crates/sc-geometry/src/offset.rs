@@ -108,6 +108,7 @@ impl std::error::Error for OffsetError {}
 pub struct Offset {
     points: Vec<Point>,
     swallowed: Vec<usize>,
+    circular_radius: Option<i64>,
 }
 
 impl Offset {
@@ -123,6 +124,15 @@ impl Offset {
     #[must_use]
     pub fn swallowed_edges(&self) -> &[usize] {
         &self.swallowed
+    }
+
+    /// Smallest radius in micrometres of a retained circular offset bend.
+    ///
+    /// This uses the source arc's radius and allowance, even if the polyline was
+    /// sampled too coarsely to recover that radius from the vertices.
+    #[must_use]
+    pub const fn minimum_circular_radius(&self) -> Option<i64> {
+        self.circular_radius
     }
 
     /// Its length, rounded to a micrometre per chord.
@@ -793,11 +803,35 @@ impl Outline {
         }
         let points = outer_boundary(&raw).ok_or(OffsetError::Tangled)?;
         let swallowed = check(&edges, &points, tolerance)?;
+        let circular_radius = min_circular_radius(self.curves(), allowances, &swallowed);
         Ok(Offset {
             points: canonical_start(points),
             swallowed,
+            circular_radius,
         })
     }
+}
+
+#[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+fn min_circular_radius(
+    curves: &[Curve],
+    allowances: &[Allowance],
+    swallowed: &[usize],
+) -> Option<i64> {
+    curves
+        .iter()
+        .zip(allowances)
+        .enumerate()
+        .filter_map(|(index, (curve, allowance))| {
+            if swallowed.binary_search(&index).is_ok() {
+                return None;
+            }
+            let signed = curve.signed_circular_radius()?;
+            // An outward convex offset grows the arc. A concave offset can consume it.
+            let remaining = signed.abs() + signed.signum() * allowance.width as f64;
+            (remaining > 0.0).then_some(remaining.round() as i64)
+        })
+        .min()
 }
 
 fn edge_of(curve: Curve, allowance: Allowance, flat: i64) -> Edge {

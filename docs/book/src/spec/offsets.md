@@ -94,6 +94,12 @@ check then judges the result.
 A slot narrower than two allowances gets filled, and so does a concave curve tighter than one. The true offset does this too, and the piece has the
 cloth it needs. But the cut boundary no longer follows that edge, so `swallowed_edges` reports it, and a caller can refuse.
 
+The offset also reports its `minimum_circular_radius` in whole micrometres when a source
+circular bend survives. A convex arc of radius 5 mm with 1 mm allowance has a 6 mm offset radius.
+A concave arc of radius 10 mm with 2 mm allowance has an 8 mm offset radius. If the allowance
+fills the concave arc, it contributes no circular radius. The value comes from the source
+geometry and remains available when the exported chords are coarse.
+
 ## How it is checked
 
 `conformance/offsets/cases.json` is the pathology corpus the G2 exit names. It holds 37 cases, each stating what it exercises and what a pass means:
@@ -144,6 +150,7 @@ back has to fit one. Its loop search compares every pair of segments, so its wor
 | --- | --- |
 | `offset` | The method that adds a boundary's allowances |
 | `swallowed_edges` | Edges whose own line vanished because a neighbour's allowance covers them |
+| `minimum_circular_radius` | The smallest radius retained by a circular source bend after offsetting |
 | `MITER_LIMIT` | How many allowance widths a corner join may reach from its net corner: 4 |
 | `acute` | Corpus cases with sharp tips |
 | `loops` | Corpus cases whose raw offset folds over itself |

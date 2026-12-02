@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1048 — retain circular knife radius through offsetting
+
+Factory Profile checks distinguish a coarsely sampled arc from straight corners with identical
+vertices. The allowance adjusts the retained circular radius.
+
 ## STITCHCAD-G1-1047 — check the sampled knife radius of profile candidates
 
 Profiles can declare an exact minimum knife radius. Candidate and grading checks share the

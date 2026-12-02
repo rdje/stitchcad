@@ -316,6 +316,9 @@ fn a_circle_offset_measures_true_and_accumulates_little_error() {
     let offset = net
         .offset(&all(width, Corner::Miter, 4), TOLERANCE)
         .expect("offsets");
+    let measured_radius = offset.minimum_circular_radius().expect("circular offset");
+    // The source arc's diagonal control point is rounded to the micrometre grid.
+    assert!(measured_radius.abs_diff(radius + width) <= 1);
     assert_valid(&net, &offset, width, "circle");
     let true_length = core::f64::consts::TAU * (radius + width) as f64;
     let error = (offset.length() as f64 - true_length).abs();
@@ -347,9 +350,14 @@ fn a_curve_tighter_than_its_allowance_folds_and_the_loop_is_removed() {
         line((0, 100_000), (0, 0)),
     ])
     .expect("closed");
+    let open_scoop = net
+        .offset(&all(2_000, Corner::Miter, 6), TOLERANCE)
+        .expect("small allowance");
+    assert_eq!(open_scoop.minimum_circular_radius(), Some(8_000));
     let offset = net
         .offset(&all(20_000, Corner::Miter, 6), TOLERANCE)
         .expect("offsets");
+    assert_eq!(offset.minimum_circular_radius(), None);
     assert_valid(&net, &offset, 20_000, "scoop");
 }
 

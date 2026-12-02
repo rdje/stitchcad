@@ -7,8 +7,9 @@ use sc_constraints::{
 use sc_geometry::{Allowance, Corner, Curve, Outline, Point};
 use sc_profiles::{
     check_curve_continuity, check_cut_intersections, check_cutting_width, check_knife_radius,
-    check_succession, decimal_text, parse_decimal, CandidateOutcome, CandidateStop, ContentVersion,
-    GeometryRejection, ParamValue, Profile, ProfileSolveError, Refusal, State,
+    check_offset_knife_radius, check_succession, decimal_text, parse_decimal, CandidateOutcome,
+    CandidateStop, ContentVersion, GeometryRejection, ParamValue, Profile, ProfileSolveError,
+    Refusal, State,
 };
 use sc_store::{parse, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -909,16 +910,7 @@ fn factory_width_checks_the_offset_boundary_across_the_grain() {
     assert!(unmeasurable.message.contains("directed grainline"));
 }
 
-#[test]
-fn factory_knife_radius_checks_sampled_bends_and_keeps_corners() {
-    let point = |x, y| Point::new(x, y).expect("fixture point");
-    // Three exact points on a 5 mm circle. The turn at the middle point is under half a radian.
-    let round = vec![point(5_000, 0), point(4_800, 1_400), point(4_000, 3_000)];
-    let grain = Line {
-        from: point(0, 0),
-        to: point(0, 1_000),
-    };
-    let mut pattern = drawn_pattern("Curved panel", round.clone(), round, grain);
+fn profile_with_knife_choices() -> Profile {
     let file = parse(
         r#"{
           "profile_id":"knife-example","schema_version":"2.0","content_version":"1.0.0",
@@ -930,7 +922,20 @@ fn factory_knife_radius_checks_sampled_bends_and_keeps_corners() {
         }"#,
     )
     .expect("profile input");
-    let profile = Profile::from_value(&file).expect("profile with knife radius choices");
+    Profile::from_value(&file).expect("profile with knife radius choices")
+}
+
+#[test]
+fn factory_knife_radius_checks_sampled_bends_and_keeps_corners() {
+    let point = |x, y| Point::new(x, y).expect("fixture point");
+    // Three exact points on a 5 mm circle. The turn at the middle point is under half a radian.
+    let round = vec![point(5_000, 0), point(4_800, 1_400), point(4_000, 3_000)];
+    let grain = Line {
+        from: point(0, 0),
+        to: point(0, 1_000),
+    };
+    let mut pattern = drawn_pattern("Curved panel", round.clone(), round, grain);
+    let profile = profile_with_knife_choices();
     assert_eq!(
         Profile::from_value(&profile.to_value()),
         Ok(profile.clone())
@@ -973,6 +978,62 @@ fn factory_knife_radius_checks_sampled_bends_and_keeps_corners() {
         square,
         CandidateOutcome::Accepted { rejected, .. } if rejected.is_empty()
     ));
+}
+
+#[test]
+fn factory_knife_radius_distinguishes_same_vertices_from_a_curve_or_lines() {
+    let point = |x, y| Point::new(x, y).expect("fixture point");
+    let from = point(5_000, 0);
+    let to = point(-5_000, 0);
+    let curved = Outline::new(vec![
+        Curve::Arc {
+            from,
+            through: point(0, 5_000),
+            to,
+        },
+        Curve::Line { from: to, to: from },
+    ])
+    .expect("closed semicircle");
+    let tolerance = 1_000;
+    let vertices = curved.polyline(tolerance);
+    let angled = Outline::new(
+        vertices
+            .iter()
+            .copied()
+            .zip(vertices.iter().copied().cycle().skip(1))
+            .map(|(from, to)| Curve::Line { from, to })
+            .collect(),
+    )
+    .expect("same vertices drawn with lines");
+    let allowance = Allowance {
+        width: 0,
+        corner: Corner::Miter,
+    };
+    let curved_cut = curved
+        .offset(&[allowance; 2], tolerance)
+        .expect("curved cut");
+    let angled_cut = angled
+        .offset(&vec![allowance; vertices.len()], tolerance)
+        .expect("angled cut");
+    assert_eq!(curved_cut.points(), angled_cut.points());
+    assert_eq!(curved_cut.minimum_circular_radius(), Some(5_000));
+    assert_eq!(angled_cut.minimum_circular_radius(), None);
+    let solution = profile_with_knife_choices()
+        .solve_constraints(None, Limits::default())
+        .expect("a solvable profile");
+    let Outcome::Satisfied(solution) = solution.outcome else {
+        panic!("{solution:?}");
+    };
+    let rejection =
+        check_offset_knife_radius(&solution, "Arc", &curved_cut).expect_err("5 mm under 6 mm");
+    assert_eq!(rejection.fields, ["parameters[min_knife_radius_mm]"]);
+    assert!(rejection
+        .message
+        .contains("circular cut bend of radius 5 mm"));
+    assert_eq!(
+        check_offset_knife_radius(&solution, "Polygon", &angled_cut),
+        Ok(())
+    );
 }
 
 #[test]

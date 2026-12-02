@@ -16,4 +16,5 @@ pub use schema::{
 };
 pub use topology::{
     check_curve_continuity, check_cut_intersections, check_cutting_width, check_knife_radius,
+    check_offset_knife_radius,
 };

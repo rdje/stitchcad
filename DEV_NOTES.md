@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Circular offset radius
+
+The offset records the smallest surviving source arc radius after adding convex or subtracting
+concave allowances. Profile candidates can check it before source geometry is discarded.
+The same-vertices control exercises both the curved and straight inputs.
+
 ## Sampled knife radius
 
 The Factory Profile registry accepts a positive minimum knife radius in millimetres. Grading and

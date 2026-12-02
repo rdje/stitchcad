@@ -261,10 +261,21 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1047.
 
 - ID: `G4-PROFILES.5.radius.provenance`
-  Status: `pending`
-  Goal: preserve curve provenance after offsetting (D424 in PLANNING-evidence.md).
+  Status: `done`
+  Goal: preserve circular bend radii after offsetting (D424 in PLANNING-evidence.md).
   Acceptance: an undersampled tight curve and a matching line-only outline get distinct verdicts.
-  Priority: P1, prerequisite to overall topology acceptance.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'const CORNER_TURN' -e 'pub fn swallowed_edges' 90099217 -- crates/sc-artifacts/src/pattern.rs crates/sc-geometry/src/offset.rs`
+    finds the angular cutoff and the offset evidence without a radius, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 27 passed, rc=0.
+    Identical cut vertices reject at 5 mm for the arc and pass for the line-only source.
+  - [x] NO REGRESSION: `cargo test -p sc-geometry --test offset` filtered to the circle and
+    tight-scoop cases, both pass, rc=0. Clippy, book and vocabulary check pass, rc=0.
+  Commit: STITCHCAD-G1-1048.
+
+- ID: `G4-PROFILES.5.radius.cubic`
+  Status: `pending`
+  Goal: carry source-aware radius verification to cubic curves. Require a reproducible tight
+  bend case missed by the grade estimate before declaring complete topology coverage.
 
 - ID: `G4-PROFILES.5.pipeline`
   Status: `pending`
@@ -373,7 +384,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.5.radius.provenance` | `pending` | distinguish coarse curve samples from corners |
+| 1 | `G4-PROFILES.5.pipeline` | `pending` | carry checked drawings to release preparation |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -148,6 +148,19 @@ fn within_chord(a: Point, b: Point, point: Point, tolerance: i64) -> bool {
 }
 
 impl Curve {
+    // Positive when the circular arc turns to the left along the boundary.
+    pub(crate) fn signed_circular_radius(self) -> Option<f64> {
+        let Self::Arc { from, through, to } = self else {
+            return None;
+        };
+        let (_, _, radius) = circle(from, through, to)?;
+        Some(if crate::predicate::cross(from, through, to) > 0 {
+            radius
+        } else {
+            -radius
+        })
+    }
+
     /// A curve from its kind's name and its points, as a file or an agent would state it.
     ///
     /// # Errors

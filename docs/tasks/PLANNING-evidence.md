@@ -180,8 +180,8 @@ read a chapter before activation,which the producer contract forbids. Fixed0980 
 
 The grade estimate treats turns of 0.5 radians and above as corners. Six evenly spaced vertices
 on a circle turn by about 1.047 radians each and are indistinguishable from an authored hexagon
-in the finished polyline. Owner: `G4-PROFILES.5.radius.provenance`. Keep that leaf ahead of overall
-topology acceptance and verify a source curve and a matching line-only boundary separately.
+in the finished polyline. `G4-PROFILES.5.radius.provenance` verified both sources with the same
+cut vertices. Cubic curvature coverage remains in `G4-PROFILES.5.radius.cubic`.
 
 ## D423 — geometry recipe drafting status
 

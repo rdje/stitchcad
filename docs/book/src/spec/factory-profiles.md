@@ -247,7 +247,12 @@ Pass the profile fields used to produce each geometry input. The rejection retai
 with `parameters[min_knife_radius_mm]`. The estimate uses three consecutive vertices and
 treats turns of at least half a radian as corners. A coarse polyline can lose evidence of a tight
 curve, so the sampled check alone provides limited coverage. A profile that omits the radius
-supplies no limit. Cut-curve provenance and release integration remain tracked in `G4-PROFILES.5`.
+supplies no limit.
+
+Use `check_offset_knife_radius` while the source [offset](offsets.md) is available. It checks
+retained circular bends using the source radius and the actual allowance. A coarse 5 mm circular
+bend can have the same vertices as a polygon and still reject a 6 mm knife limit.
+Checks on cubic bends and release integration remain tracked in `G4-PROFILES.5`.
 
 ## A parameter
 
@@ -452,6 +457,7 @@ $ cargo test -p sc-profiles --test schema
 | `check_cut_intersections` | Checks a candidate's final cut boundary for intersecting segments |
 | `check_cutting_width` | Checks each drawn cut boundary against the selected cutting width |
 | `check_knife_radius` | Compares the sampled cut bend against the selected minimum knife radius |
+| `check_offset_knife_radius` | Compares retained circular offset bends against the selected minimum knife radius |
 | `parameters[max_cutting_width_mm]` | Field implicated when a piece exceeds the selected width |
 | `parameters[min_knife_radius_mm]` | Field implicated when a piece has a bend tighter than the selected radius |
 | `GeometryRejection` | The geometry check's reason and the profile fields it implicates |
