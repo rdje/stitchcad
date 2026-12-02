@@ -34,8 +34,8 @@ pub use graded_dxf::{
     NestPiece, NotchEncoding, Paired, RulePoint,
 };
 pub use hpgl::{
-    write_hpgl_boundaries, write_hpgl_outline, HpglArtifact, HpglBoundarySettings, HpglError,
-    HPGL_TARGET, HPGL_WRITER,
+    write_hpgl_boundaries, write_hpgl_outline, write_hpgl_paths, HpglArtifact,
+    HpglBoundarySettings, HpglError, HpglPathSettings, HPGL_TARGET, HPGL_WRITER,
 };
 pub use judge::{
     judge_dxf, judge_inputs, judge_pattern, judge_pdf_square, Expectations, Finding,

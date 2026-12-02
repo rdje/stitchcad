@@ -1,12 +1,16 @@
 //! Absolute, fixed-scale HPGL/2 plot paths.
-use crate::canonical::from_lowest;
-use crate::{DrawnPiece, Flattening, Pattern};
 use sc_geometry::{first_polyline_crossing, Point};
 use sc_store::Value;
 use sc_units::{round::div_round_half_away_from_zero, Unit};
 use std::collections::BTreeMap;
 use std::fmt::{self, Write as _};
 use std::num::NonZeroU8;
+
+mod drawing;
+
+pub use drawing::{
+    write_hpgl_boundaries, write_hpgl_paths, HpglBoundarySettings, HpglPathSettings,
+};
 
 /// The registered HPGL/PLT target.
 pub const HPGL_TARGET: &str = "plt";
@@ -16,19 +20,6 @@ pub const HPGL_WRITER: &str = "stitchcad-hpgl-1";
 const PLOTTER_UNIT_UM: i64 = Unit::HpglPlotterUnit.ratio_to_micrometres().0;
 const MAX_PLOTTER_COORDINATE: i64 = (1 << 30) - 1;
 const POINTS_PER_COMMAND: usize = 32;
-const PIECE_GAP: i64 = 5_000 / PLOTTER_UNIT_UM;
-
-/// Roll width and pens for the two boundary roles in a plotter draft.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct HpglBoundarySettings {
-    /// Available roll width, in whole micrometres.
-    pub roll_width_um: i64,
-    /// The pen carrying the cut boundaries.
-    pub cut: NonZeroU8,
-    /// The pen carrying the sew boundaries.
-    pub draw: NonZeroU8,
-}
-
 /// A plot file with its canonical settings record.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HpglArtifact {
@@ -62,6 +53,15 @@ pub enum HpglError {
     },
     /// The source polyline is outside its stated flattening bound.
     TessellationBound,
+    /// A mark uses a pen without a declared assignment.
+    MissingPen(&'static str),
+    /// A piece's line or mark cannot be represented.
+    InvalidStroke {
+        /// The piece with the invalid line.
+        piece: String,
+        /// Its annotation role.
+        role: &'static str,
+    },
 }
 
 impl fmt::Display for HpglError {
@@ -89,6 +89,11 @@ impl fmt::Display for HpglError {
             Self::TessellationBound => {
                 formatter.write_str("the outline is outside its stated flattening bound")
             }
+            Self::MissingPen(role) => write!(formatter, "choose a pen for {role} marks"),
+            Self::InvalidStroke { piece, role } => write!(
+                formatter,
+                "piece {piece} has a {role} stroke that cannot be plotted at this resolution"
+            ),
         }
     }
 }
@@ -141,26 +146,14 @@ fn bounds<'a>(
 
 fn project_outline(
     outline: &[Point],
-    [low_x, low_y]: [i64; 2],
-    [placed_x, placed_y]: [i64; 2],
+    origin: [i64; 2],
+    placement: [i64; 2],
 ) -> Result<(Vec<[i64; 2]>, i64), HpglError> {
     let mut points = Vec::with_capacity(outline.len());
     let mut achieved = 0;
     for point in outline {
-        let dx = point.x() - low_x;
-        let dy = point.y() - low_y;
-        let x = quantize(dx)?;
-        let y = quantize(dy)?;
-        achieved = achieved
-            .max((dx - x * PLOTTER_UNIT_UM).abs())
-            .max((dy - y * PLOTTER_UNIT_UM).abs());
-        let placed = [x + placed_x, y + placed_y];
-        if placed
-            .into_iter()
-            .any(|coordinate| coordinate > MAX_PLOTTER_COORDINATE)
-        {
-            return Err(HpglError::CoordinateRange);
-        }
+        let (placed, error) = project_point(*point, origin, placement)?;
+        achieved = achieved.max(error);
         points.push(placed);
     }
     points.dedup();
@@ -176,6 +169,28 @@ fn project_outline(
         return Err(HpglError::InvalidOutline);
     }
     Ok((points, achieved))
+}
+
+fn project_point(
+    point: Point,
+    [low_x, low_y]: [i64; 2],
+    [placed_x, placed_y]: [i64; 2],
+) -> Result<([i64; 2], i64), HpglError> {
+    let dx = point.x() - low_x;
+    let dy = point.y() - low_y;
+    let x = quantize(dx)?;
+    let y = quantize(dy)?;
+    let placed = [x + placed_x, y + placed_y];
+    if placed
+        .into_iter()
+        .any(|coordinate| coordinate > MAX_PLOTTER_COORDINATE)
+    {
+        return Err(HpglError::CoordinateRange);
+    }
+    let error = (dx - x * PLOTTER_UNIT_UM)
+        .abs()
+        .max((dy - y * PLOTTER_UNIT_UM).abs());
+    Ok((placed, error))
 }
 
 fn pair([x, y]: [i64; 2]) -> Value {
@@ -219,168 +234,6 @@ pub fn write_hpgl_outline(
     let mut record = frame_record(frame, achieved);
     record.insert("cut_pen".to_owned(), Value::Int(i64::from(cut_pen.get())));
     record.insert("source_origin_um".to_owned(), pair(origin));
-    Ok(HpglArtifact {
-        text,
-        record: Value::Object(record).to_text(),
-    })
-}
-
-struct PlacedBoundaries {
-    cut: Vec<[i64; 2]>,
-    sew: Vec<[i64; 2]>,
-}
-
-fn project_boundary(
-    piece: &DrawnPiece,
-    role: &'static str,
-    points: &[Point],
-    origin: [i64; 2],
-    placement: [i64; 2],
-) -> Result<(Vec<[i64; 2]>, i64), HpglError> {
-    project_outline(&from_lowest(points), origin, placement).map_err(|error| {
-        if error == HpglError::InvalidOutline {
-            HpglError::InvalidBoundary {
-                piece: piece.name.clone(),
-                boundary: role,
-            }
-        } else {
-            error
-        }
-    })
-}
-
-/// Lay out the cut and sew boundaries of a single-size drawing on a plotter roll.
-///
-/// Pieces are placed in name order, without rotation or scaling, with a 5 mm gap between
-/// their bounding rectangles. Sew boundaries are plotted before cut boundaries.
-///
-/// # Errors
-/// Refuses an invalid drawing, invalid boundary, unsupported flattening or a piece
-/// that does not fit the roll at full scale.
-pub fn write_hpgl_boundaries(
-    pattern: &Pattern,
-    flattening: Flattening,
-    settings: HpglBoundarySettings,
-) -> Result<HpglArtifact, HpglError> {
-    if flattening.achieved < 0 || flattening.achieved > flattening.bound {
-        return Err(HpglError::TessellationBound);
-    }
-    let roll_width = settings.roll_width_um / PLOTTER_UNIT_UM;
-    if !(1..=MAX_PLOTTER_COORDINATE).contains(&roll_width) {
-        return Err(HpglError::InvalidRollWidth);
-    }
-    let size = &pattern
-        .pieces
-        .first()
-        .ok_or(HpglError::InvalidDrawing)?
-        .size;
-    let mut pieces: Vec<_> = pattern.pieces.iter().collect();
-    pieces.sort_by(|left, right| left.name.cmp(&right.name));
-    if size.is_empty()
-        || pieces
-            .iter()
-            .any(|piece| &piece.size != size || piece.name.is_empty())
-    {
-        return Err(HpglError::InvalidDrawing);
-    }
-    for window in pieces.windows(2) {
-        if let [left, right] = window {
-            if left.name == right.name {
-                return Err(HpglError::DuplicatePiece(left.name.clone()));
-            }
-        }
-    }
-
-    let mut plots = Vec::with_capacity(pieces.len());
-    let mut placement_records = Vec::with_capacity(pieces.len());
-    let (mut x, mut y, mut row_height) = (0, 0, 0);
-    let (mut frame_width, mut frame_height, mut achieved) = (0, 0, 0);
-    for piece in pieces {
-        let (origin, [high_x, high_y]) = bounds(piece.cut.iter().chain(&piece.sew))?;
-        let [low_x, low_y] = origin;
-        let width_um = high_x - low_x;
-        if width_um > settings.roll_width_um {
-            return Err(HpglError::PieceTooWide(piece.name.clone()));
-        }
-        let width = quantize(width_um)?;
-        let height = quantize(high_y - low_y)?;
-        if width > roll_width {
-            return Err(HpglError::PieceTooWide(piece.name.clone()));
-        }
-        if x + width > roll_width {
-            x = 0;
-            y += row_height + PIECE_GAP;
-            row_height = 0;
-        }
-        let placement = [x, y];
-        let (cut, cut_error) = project_boundary(piece, "cut", &piece.cut, origin, placement)?;
-        let (sew, sew_error) = project_boundary(piece, "sew", &piece.sew, origin, placement)?;
-        achieved = achieved.max(cut_error).max(sew_error);
-        frame_width = frame_width.max(x + width);
-        frame_height = frame_height.max(y + height);
-        row_height = row_height.max(height);
-        x += width + PIECE_GAP;
-        plots.push(PlacedBoundaries { cut, sew });
-        placement_records.push(Value::Object(BTreeMap::from([
-            ("piece".to_owned(), Value::Text(piece.name.clone())),
-            ("source_origin_um".to_owned(), pair(origin)),
-            ("placement_plotter_units".to_owned(), pair(placement)),
-        ])));
-    }
-
-    let frame = [frame_width, frame_height];
-    let mut text = start_plot(frame, settings.draw);
-    for piece in &plots {
-        append_closed_path(&mut text, &piece.sew)?;
-    }
-    if settings.cut != settings.draw {
-        let _ = write!(text, "SP{};", settings.cut);
-    }
-    for piece in &plots {
-        append_closed_path(&mut text, &piece.cut)?;
-    }
-    text.push_str("SP0;\n");
-
-    let mut record = frame_record(frame, achieved);
-    record.extend([
-        ("design".to_owned(), Value::Text(pattern.design.clone())),
-        (
-            "design_revision".to_owned(),
-            Value::Text(pattern.revision.clone()),
-        ),
-        ("size".to_owned(), Value::Text(size.clone())),
-        (
-            "roll_width_um".to_owned(),
-            Value::Int(settings.roll_width_um),
-        ),
-        (
-            "piece_gap_um".to_owned(),
-            Value::Int(PIECE_GAP * PLOTTER_UNIT_UM),
-        ),
-        ("placements".to_owned(), Value::List(placement_records)),
-        (
-            "tessellation_bound_um".to_owned(),
-            Value::Int(flattening.bound),
-        ),
-        (
-            "tessellation_achieved_um".to_owned(),
-            Value::Int(flattening.achieved),
-        ),
-        (
-            "pens".to_owned(),
-            Value::Object(BTreeMap::from([
-                ("cut".to_owned(), Value::Int(i64::from(settings.cut.get()))),
-                (
-                    "draw".to_owned(),
-                    Value::Int(i64::from(settings.draw.get())),
-                ),
-            ])),
-        ),
-        (
-            "losses".to_owned(),
-            Value::List(vec![Value::Text("boundaries_only".to_owned())]),
-        ),
-    ]);
     Ok(HpglArtifact {
         text,
         record: Value::Object(record).to_text(),

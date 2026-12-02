@@ -1,0 +1,368 @@
+//! Placement and pen assignment for plotter drawings.
+
+use super::{
+    append_closed_path, bounds, frame_record, pair, project_outline, project_point, quantize,
+    start_plot, HpglArtifact, HpglError, MAX_PLOTTER_COORDINATE, PLOTTER_UNIT_UM,
+};
+use crate::canonical::from_lowest;
+use crate::{DrawnPiece, Flattening, Line, MarkKind, Pattern};
+use sc_geometry::Point;
+use sc_store::Value;
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::num::NonZeroU8;
+
+const PIECE_GAP: i64 = 5_000 / PLOTTER_UNIT_UM;
+const DRILL_ARM_UM: i64 = 1_000;
+
+/// Roll width and pens for the two boundary roles in a plotter draft.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HpglBoundarySettings {
+    /// Available roll width, in whole micrometres.
+    pub roll_width_um: i64,
+    /// The pen carrying the cut boundaries.
+    pub cut: NonZeroU8,
+    /// The pen carrying the sew boundaries.
+    pub draw: NonZeroU8,
+}
+
+/// Pens and roll settings for boundary and annotation paths.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HpglPathSettings {
+    /// Settings for the underlying cut and draw paths.
+    pub boundaries: HpglBoundarySettings,
+    /// Pen needed only when there are notch strokes.
+    pub notch: Option<NonZeroU8>,
+    /// Pen needed only when there are drill symbols.
+    pub drill: Option<NonZeroU8>,
+}
+
+type PlotLine = [[i64; 2]; 2];
+
+struct AnnotationPaths<T> {
+    draw: Vec<T>,
+    notch: Vec<T>,
+    drill: Vec<T>,
+}
+
+impl AnnotationPaths<Line> {
+    fn for_piece(piece: &DrawnPiece) -> Result<Self, HpglError> {
+        let mut paths = Self {
+            draw: piece.internal.clone(),
+            notch: Vec::new(),
+            drill: Vec::new(),
+        };
+        paths.draw.push(piece.grain);
+        paths.draw.sort_unstable();
+        let mut marks = piece.marks.clone();
+        marks.sort_unstable();
+        for mark in marks {
+            match mark.kind {
+                MarkKind::SlitNotch | MarkKind::VNotch => {
+                    paths.notch.push(Line {
+                        from: mark.at,
+                        to: mark.toward,
+                    });
+                }
+                MarkKind::Drill => {
+                    let [x, y] = [mark.at.x(), mark.at.y()];
+                    let point =
+                        |dx, dy| Point::new(x + dx, y + dy).map_err(|_| HpglError::CoordinateRange);
+                    paths.drill.extend([
+                        Line {
+                            from: point(-DRILL_ARM_UM, 0)?,
+                            to: point(DRILL_ARM_UM, 0)?,
+                        },
+                        Line {
+                            from: point(0, -DRILL_ARM_UM)?,
+                            to: point(0, DRILL_ARM_UM)?,
+                        },
+                    ]);
+                }
+            }
+        }
+        Ok(paths)
+    }
+
+    fn vertices(&self) -> impl Iterator<Item = &Point> {
+        self.draw
+            .iter()
+            .chain(&self.notch)
+            .chain(&self.drill)
+            .flat_map(|line| [&line.from, &line.to])
+    }
+
+    fn project(
+        &self,
+        piece: &DrawnPiece,
+        origin: [i64; 2],
+        placement: [i64; 2],
+        achieved: &mut i64,
+    ) -> Result<AnnotationPaths<PlotLine>, HpglError> {
+        let mut project_role = |role, source: &[Line]| {
+            source
+                .iter()
+                .map(|line| {
+                    let (from, first_error) = project_point(line.from, origin, placement)?;
+                    let (to, last_error) = project_point(line.to, origin, placement)?;
+                    if from == to {
+                        return Err(HpglError::InvalidStroke {
+                            piece: piece.name.clone(),
+                            role,
+                        });
+                    }
+                    *achieved = (*achieved).max(first_error).max(last_error);
+                    Ok([from, to])
+                })
+                .collect::<Result<Vec<_>, _>>()
+        };
+        Ok(AnnotationPaths {
+            draw: project_role("draw", &self.draw)?,
+            notch: project_role("notch", &self.notch)?,
+            drill: project_role("drill", &self.drill)?,
+        })
+    }
+}
+
+struct PlacedPiece {
+    cut: Vec<[i64; 2]>,
+    sew: Vec<[i64; 2]>,
+    annotations: AnnotationPaths<PlotLine>,
+}
+
+fn append_lines(out: &mut String, lines: &[PlotLine]) {
+    for [[x1, y1], [x2, y2]] in lines {
+        let _ = write!(out, "PU{x1},{y1};PD{x2},{y2};PU;");
+    }
+}
+
+fn select_pen(out: &mut String, current: &mut NonZeroU8, next: NonZeroU8) {
+    if *current != next {
+        let _ = write!(out, "SP{next};");
+        *current = next;
+    }
+}
+
+fn project_boundary(
+    piece: &DrawnPiece,
+    role: &'static str,
+    points: &[Point],
+    origin: [i64; 2],
+    placement: [i64; 2],
+) -> Result<(Vec<[i64; 2]>, i64), HpglError> {
+    project_outline(&from_lowest(points), origin, placement).map_err(|error| {
+        if error == HpglError::InvalidOutline {
+            HpglError::InvalidBoundary {
+                piece: piece.name.clone(),
+                boundary: role,
+            }
+        } else {
+            error
+        }
+    })
+}
+
+/// Lay out the cut and sew boundaries of a single-size drawing on a plotter roll.
+///
+/// Pieces are placed in name order, without rotation or scaling, with a 5 mm gap between
+/// their bounding rectangles. Sew boundaries are plotted before cut boundaries.
+///
+/// # Errors
+/// Refuses an invalid drawing, invalid boundary, unsupported flattening or a piece
+/// that does not fit the roll at full scale.
+pub fn write_hpgl_boundaries(
+    pattern: &Pattern,
+    flattening: Flattening,
+    settings: HpglBoundarySettings,
+) -> Result<HpglArtifact, HpglError> {
+    write_pattern_paths(pattern, flattening, settings, None)
+}
+
+/// Lay out the boundaries and the drawing's grain, internal lines, notches and drill marks.
+///
+/// Notches follow their authored strokes. A drill is shown as a centred two-millimetre
+/// cross. The prepared drawing is for review and its labels are omitted.
+///
+/// # Errors
+/// Refuses the same invalid geometry as [`write_hpgl_boundaries`], a missing pen for an
+/// emitted mark or a stroke that cannot be plotted at the available resolution.
+pub fn write_hpgl_paths(
+    pattern: &Pattern,
+    flattening: Flattening,
+    settings: HpglPathSettings,
+) -> Result<HpglArtifact, HpglError> {
+    write_pattern_paths(pattern, flattening, settings.boundaries, Some(settings))
+}
+
+fn write_pattern_paths(
+    pattern: &Pattern,
+    flattening: Flattening,
+    settings: HpglBoundarySettings,
+    annotations: Option<HpglPathSettings>,
+) -> Result<HpglArtifact, HpglError> {
+    if flattening.achieved < 0 || flattening.achieved > flattening.bound {
+        return Err(HpglError::TessellationBound);
+    }
+    let roll_width = settings.roll_width_um / PLOTTER_UNIT_UM;
+    if !(1..=MAX_PLOTTER_COORDINATE).contains(&roll_width) {
+        return Err(HpglError::InvalidRollWidth);
+    }
+    let size = &pattern
+        .pieces
+        .first()
+        .ok_or(HpglError::InvalidDrawing)?
+        .size;
+    let mut pieces: Vec<_> = pattern.pieces.iter().collect();
+    pieces.sort_by(|left, right| left.name.cmp(&right.name));
+    if size.is_empty()
+        || pieces
+            .iter()
+            .any(|piece| &piece.size != size || piece.name.is_empty())
+    {
+        return Err(HpglError::InvalidDrawing);
+    }
+    for window in pieces.windows(2) {
+        if let [left, right] = window {
+            if left.name == right.name {
+                return Err(HpglError::DuplicatePiece(left.name.clone()));
+            }
+        }
+    }
+
+    let mut plots = Vec::with_capacity(pieces.len());
+    let mut placement_records = Vec::with_capacity(pieces.len());
+    let (mut x, mut y, mut row_height) = (0, 0, 0);
+    let (mut frame_width, mut frame_height, mut achieved) = (0, 0, 0);
+    for piece in pieces {
+        let paths = if annotations.is_some() {
+            AnnotationPaths::for_piece(piece)?
+        } else {
+            AnnotationPaths {
+                draw: Vec::new(),
+                notch: Vec::new(),
+                drill: Vec::new(),
+            }
+        };
+        let (origin, [high_x, high_y]) =
+            bounds(piece.cut.iter().chain(&piece.sew).chain(paths.vertices()))?;
+        let [low_x, low_y] = origin;
+        let width_um = high_x - low_x;
+        if width_um > settings.roll_width_um {
+            return Err(HpglError::PieceTooWide(piece.name.clone()));
+        }
+        let width = quantize(width_um)?;
+        let height = quantize(high_y - low_y)?;
+        if width > roll_width {
+            return Err(HpglError::PieceTooWide(piece.name.clone()));
+        }
+        if x + width > roll_width {
+            x = 0;
+            y += row_height + PIECE_GAP;
+            row_height = 0;
+        }
+        let placement = [x, y];
+        let (cut, cut_error) = project_boundary(piece, "cut", &piece.cut, origin, placement)?;
+        let (sew, sew_error) = project_boundary(piece, "sew", &piece.sew, origin, placement)?;
+        achieved = achieved.max(cut_error).max(sew_error);
+        let annotations = paths.project(piece, origin, placement, &mut achieved)?;
+        frame_width = frame_width.max(x + width);
+        frame_height = frame_height.max(y + height);
+        row_height = row_height.max(height);
+        x += width + PIECE_GAP;
+        plots.push(PlacedPiece {
+            cut,
+            sew,
+            annotations,
+        });
+        placement_records.push(Value::Object(BTreeMap::from([
+            ("piece".to_owned(), Value::Text(piece.name.clone())),
+            ("source_origin_um".to_owned(), pair(origin)),
+            ("placement_plotter_units".to_owned(), pair(placement)),
+        ])));
+    }
+
+    let frame = [frame_width, frame_height];
+    let mut text = start_plot(frame, settings.draw);
+    for piece in &plots {
+        append_closed_path(&mut text, &piece.sew)?;
+        append_lines(&mut text, &piece.annotations.draw);
+    }
+    let mut current = settings.draw;
+    let mut pens = BTreeMap::from([
+        ("cut".to_owned(), Value::Int(i64::from(settings.cut.get()))),
+        (
+            "draw".to_owned(),
+            Value::Int(i64::from(settings.draw.get())),
+        ),
+    ]);
+    let mut mark_encodings = BTreeMap::new();
+    if let Some(annotations) = annotations {
+        for (role, pen, encoding) in [
+            ("notch", annotations.notch, "authored_strokes"),
+            ("drill", annotations.drill, "crosses"),
+        ] {
+            let lines: fn(&PlacedPiece) -> &[PlotLine] = if role == "notch" {
+                |piece| &piece.annotations.notch
+            } else {
+                |piece| &piece.annotations.drill
+            };
+            if plots.iter().any(|piece| !lines(piece).is_empty()) {
+                let pen = pen.ok_or(HpglError::MissingPen(role))?;
+                select_pen(&mut text, &mut current, pen);
+                for piece in &plots {
+                    append_lines(&mut text, lines(piece));
+                }
+                pens.insert(role.to_owned(), Value::Int(i64::from(pen.get())));
+                mark_encodings.insert(role.to_owned(), Value::Text(encoding.to_owned()));
+            }
+        }
+    }
+    select_pen(&mut text, &mut current, settings.cut);
+    for piece in &plots {
+        append_closed_path(&mut text, &piece.cut)?;
+    }
+    text.push_str("SP0;\n");
+
+    let mut record = frame_record(frame, achieved);
+    record.extend([
+        ("design".to_owned(), Value::Text(pattern.design.clone())),
+        (
+            "design_revision".to_owned(),
+            Value::Text(pattern.revision.clone()),
+        ),
+        ("size".to_owned(), Value::Text(size.clone())),
+        (
+            "roll_width_um".to_owned(),
+            Value::Int(settings.roll_width_um),
+        ),
+        (
+            "piece_gap_um".to_owned(),
+            Value::Int(PIECE_GAP * PLOTTER_UNIT_UM),
+        ),
+        ("placements".to_owned(), Value::List(placement_records)),
+        (
+            "tessellation_bound_um".to_owned(),
+            Value::Int(flattening.bound),
+        ),
+        (
+            "tessellation_achieved_um".to_owned(),
+            Value::Int(flattening.achieved),
+        ),
+        ("pens".to_owned(), Value::Object(pens)),
+        (
+            "losses".to_owned(),
+            Value::List(vec![Value::Text(if annotations.is_some() {
+                "labels_omitted".to_owned()
+            } else {
+                "boundaries_only".to_owned()
+            })]),
+        ),
+    ]);
+    if !mark_encodings.is_empty() {
+        record.insert("mark_encodings".to_owned(), Value::Object(mark_encodings));
+    }
+    Ok(HpglArtifact {
+        text,
+        record: Value::Object(record).to_text(),
+    })
+}

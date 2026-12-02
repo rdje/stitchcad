@@ -2,8 +2,8 @@
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
 
 use sc_artifacts::{
-    write_hpgl_boundaries, write_hpgl_outline, DrawnPiece, Flattening, HpglBoundarySettings,
-    HpglError, Line, Pattern,
+    write_hpgl_boundaries, write_hpgl_outline, write_hpgl_paths, DrawnPiece, Flattening,
+    HpglBoundarySettings, HpglError, HpglPathSettings, Line, Mark, MarkKind, Pattern,
 };
 use sc_geometry::Point;
 use sc_store::parse;
@@ -215,5 +215,71 @@ fn hpgl_refuses_an_overwide_piece_and_reports_a_collapsed_sew_boundary() {
             piece: "panel".to_owned(),
             boundary: "sew"
         })
+    );
+}
+
+#[test]
+fn hpgl_marks_use_their_pens_before_cutting_with_no_joining_strokes() {
+    let mut piece = square("panel");
+    piece.internal.push(Line {
+        from: at(1500, 2000),
+        to: at(3500, 2000),
+    });
+    piece.marks = vec![
+        Mark {
+            kind: MarkKind::SlitNotch,
+            at: at(-100, 1234),
+            toward: at(1900, 1234),
+        },
+        Mark {
+            kind: MarkKind::Drill,
+            at: at(5000, 6000),
+            toward: at(5000, 6000),
+        },
+    ];
+    let settings = HpglPathSettings {
+        boundaries: settings(25_400),
+        notch: NonZeroU8::new(3),
+        drill: NonZeroU8::new(4),
+    };
+    let plot = write_hpgl_paths(&pattern(vec![piece]), FLAT, settings).expect("plots the marks");
+    let (draw, rest) = plot.text.split_once("SP3;").expect("notch pen");
+    let (notch, rest) = rest.split_once("SP4;").expect("drill pen");
+    let (drill, cut) = rest.split_once("SP7;").expect("cut pen");
+    assert!(draw.contains("PU4,12;PD4,20;PU;"), "{draw}");
+    assert!(draw.contains("PU64,92;PD144,92;PU;"), "{draw}");
+    assert_eq!(notch, "PU0,61;PD80,61;PU;");
+    assert_eq!(drill, "PU164,252;PD244,252;PU;PU204,212;PD204,292;PU;");
+    assert!(cut.starts_with("PU0,0;PD1016,0,1016,1016,0,1016;"));
+    let record = parse(&plot.record).expect("canonical record");
+    let record = record.as_object().expect("record object");
+    let encodings = record["mark_encodings"].as_object().expect("encodings");
+    assert_eq!(encodings["notch"].as_text(), Some("authored_strokes"));
+    assert_eq!(encodings["drill"].as_text(), Some("crosses"));
+}
+
+#[test]
+fn hpgl_checks_a_pen_only_when_it_would_emit_its_marks() {
+    let settings = HpglPathSettings {
+        boundaries: settings(25_400),
+        notch: None,
+        drill: None,
+    };
+    let mut piece = square("panel");
+    let plot =
+        write_hpgl_paths(&pattern(vec![piece.clone()]), FLAT, settings).expect("unused pens");
+    let record = parse(&plot.record).expect("canonical record");
+    let record = record.as_object().expect("record object");
+    let pens = record["pens"].as_object().expect("used pens");
+    assert!(!pens.contains_key("notch"));
+    assert!(!pens.contains_key("drill"));
+    piece.marks.push(Mark {
+        kind: MarkKind::SlitNotch,
+        at: at(-100, 1234),
+        toward: at(1900, 1234),
+    });
+    assert_eq!(
+        write_hpgl_paths(&pattern(vec![piece]), FLAT, settings),
+        Err(HpglError::MissingPen("notch"))
     );
 }

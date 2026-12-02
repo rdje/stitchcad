@@ -242,13 +242,24 @@ starts a new row when it cannot fit beside the first two. Each cut contour retai
 original scale. The sew contours plot first, then the cut contours.
 
 The drawing record retains the roll width, placement of each piece, pen choices and
-flattening result. The layout refuses a piece that cannot fit. This boundary file omits
-labels and marks. The tests run with `cargo test -p sc-artifacts --test hpgl`.
+flattening result. The layout refuses a piece that cannot fit.
+
+`write_hpgl_paths` adds grainlines and internal lines to the draw pen. It adds
+authored notch strokes and two-millimetre crosses centred on drill marks to their
+own pens. The layout includes the ends of those strokes. It groups marks by pen
+and lifts between disconnected strokes. It plots these functions before the cut
+boundaries. It requires a notch or drill pen only when that function occurs in
+the drawing. The companion names the pens used and how each mark is represented.
+
+The path writer emits geometry for review. These crosses and notch strokes carry
+no receiver-specific drill or notch instruction. The label and profile checks
+remain in G4. The tests run with `cargo test -p sc-artifacts --test hpgl`.
 
 | Name | Meaning |
 | --- | --- |
 | `write_hpgl_outline` | Low-level writer for a single closed plotter contour |
 | `write_hpgl_boundaries` | Lay out the cut and sew boundaries of a drawing on a roll |
+| `write_hpgl_paths` | Plot boundaries, grain, internal lines, notches and drill crosses by pen |
 
 ## 10. What every export records
 

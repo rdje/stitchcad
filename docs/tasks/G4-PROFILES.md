@@ -333,12 +333,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.9.interview`
   Status: `done`
-  Goal: guide named DXF profile authoring through the shared commands. Externalize questions, answers
-  and refusals in Fluent. Review known facts and open observations, then save typed rules on confirmation.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile_interview 7294e0ca -- crates/sc-cli/src/main.rs`, rc=1. The native command could only replay.
-  - [x] ADDRESSED: `cargo test --offline -j 2 -p sc-cli --test profile_interview`, 2 passed, rc=0. Native review generated named DXF rules, retained open answers and cancelled without writing.
-  - [x] NO REGRESSION: the design manifest stayed byte-identical and the named export emitted unapproved R12, rc=0. Clippy, book and gauge rc=0.
-  Commit: STITCHCAD-G1-1079.
+  Result: Fluent interview, typed rules, unknowns, cancellation and a saved R12 export.
+  Evidence: `git show 31273cc4 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10`
   Status: `in_progress`
@@ -362,15 +358,24 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.drawing.boundaries`
   Status: `done`
-  Goal: fixed-scale row layout of cut and sew boundaries with separate pens and recorded placements.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_hpgl_boundaries e2847438 -- crates/sc-artifacts/src/lib.rs`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-artifacts --test hpgl`, 5 passed, rc=0. Three one-inch contours wrap on a 55.8 mm roll with separate pens. Overwidth and bad sew rings refuse.
-  - [x] NO REGRESSION: the three outline cases and reordered drawing bytes stayed exact, rc=0. Clippy, book and census rc=0.
-  Commit: STITCHCAD-G1-1081.
+  Result: 5 tests cover fixed-scale row layout, both pens, overwidth and bad sew rings.
+  Evidence: `git show ec05d63a -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.drawing.marks`
-  Status: `pending`
+  Status: `in_progress`
   Goal: add semantic paths, marks and labels to the placed pieces.
+
+- ID: `G4-PROFILES.10.drawing.paths`
+  Status: `done`
+  Goal: group grain, internal lines and drawn notch and drill marks by pen before plotting cut boundaries.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_hpgl_paths ec05d63a -- crates/sc-artifacts/src/lib.rs`, rc=1. The writer exposed boundary paths only.
+  - [x] ADDRESSED: `cargo test -p sc-artifacts --test hpgl`, 7 passed, rc=0. Readback checks all four roles, disconnected strokes, used pens and missing-pen refusal.
+  - [x] NO REGRESSION: the 5 contour and layout checks still pass. Clippy, book and census rc=0.
+  Commit: STITCHCAD-G1-1082.
+
+- ID: `G4-PROFILES.10.drawing.labels`
+  Status: `pending`
+  Goal: plot safe piece labels with size, quantity and visible draft qualifications.
 
 - ID: `G4-PROFILES.10.profile`
   Status: `pending`
@@ -484,7 +489,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.10.drawing.marks` | `pending` | plot drawing marks and labels |
+| 1 | `G4-PROFILES.10.drawing.labels` | `pending` | plot piece labels and draft qualifications |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

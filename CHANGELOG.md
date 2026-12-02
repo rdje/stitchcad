@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1082 — plot HPGL drawing marks by pen
+
+The path writer plots grain and internal lines, directional notch strokes and drill crosses
+before the cut contours. Its record includes the pen roles used and each mark representation.
+
 ## STITCHCAD-G1-1081 — lay out HPGL cut and sew boundaries across a roll
 
 The boundary writer places one copy of each piece with a 5 mm gap, wraps to the next

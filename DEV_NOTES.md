@@ -17,9 +17,9 @@ uses the saved design identity, and replay checks it before reopening that proje
 
 ## Fixed-scale HPGL layout
 
-Plotter translation and 25 µm quantization are shared by outline and drawing paths. The
-layout wraps at the usable roll width and records piece placements. Sew paths precede
-cut paths. The one-outline proof is in `e2847438` and the notch proof is in `bdee2097`.
+Plotter translation and 25 µm quantization are shared by outlines and drawing paths.
+Layout wraps at the usable roll width. Draw, notch and drill strokes precede cuts, and
+the record includes every used pen. Earlier checks are in `e2847438` and `ec05d63a`.
 
 ## Scoped layers for named DXF
 
