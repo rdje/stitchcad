@@ -104,3 +104,54 @@ fn an_inspection_only_caller_cannot_prepare_a_profile_draft() {
         Some("unauthorized")
     );
 }
+
+#[test]
+fn profile_preparation_keeps_authored_shallow_corners() {
+    let session = parse(
+        r#"{
+          "format":1,"design":"01ARZ3NDEKTSV4RRFFQ69G5FAV","inputs":[],
+          "recipe":"let x1: length = 5 mm\nlet x2: length = 4.8 mm\nlet x3: length = 4 mm\nlet y2: length = 1.4 mm\nlet y3: length = 3 mm\n"
+        }"#,
+    )
+    .expect("session");
+    let draft = parse(
+        r#"{
+          "do":"draft","style":"test","size":"M","pieces":[{
+            "name":"panel","quantity":1,"start":["x1","zero"],
+            "edges":[
+              {"to":["x2","y2"],"width":"zero","corner":"miter"},
+              {"to":["x3","y3"],"width":"zero","corner":"miter"},
+              {"to":["zero","y3"],"width":"zero","corner":"miter"},
+              {"to":["zero","zero"],"width":"zero","corner":"miter"},
+              {"to":["x1","zero"],"width":"zero","corner":"miter"}
+            ],
+            "grain":[[["zero","zero"],["zero","y3"]]]
+          }]
+        }"#,
+    )
+    .expect("line-only draft");
+    let mut running = Running::open(&session, MemoryRepository::new()).expect("open");
+    running.step(&draft).expect("draw corners");
+    let pattern = running.pattern().expect("pattern");
+    let piece = pattern.pieces.first().expect("panel");
+    let misleading_radius = piece.sampled_cut_radius().expect("polyline estimate");
+    assert!((4_999.0..5_001.0).contains(&misleading_radius));
+
+    let Value::Object(mut profile) = cutting_profile().to_value() else {
+        panic!("profile object");
+    };
+    profile.insert(
+        "parameters".to_owned(),
+        parse(r#"[{"name":"min_knife_radius_mm","type":"f32","value":6,"state":"known"}]"#)
+            .expect("radius parameter"),
+    );
+    let profile = Profile::from_value(&Value::Object(profile)).expect("knife profile");
+    let checked = running
+        .prepare_profile_draft(&profile, "dxf-aama-named", Limits::default(), 1)
+        .expect("source-aware check");
+    assert!(matches!(
+        checked.outcome(),
+        CandidateOutcome::Accepted { .. }
+    ));
+    assert_eq!(checked.into_drawing().as_ref(), Some(pattern));
+}

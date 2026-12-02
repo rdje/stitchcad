@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Cubic offset radius
+
+A bounded root search considers endpoints, stationary curvature and stationary speed of a source
+cubic. The profile uses the offset radius at each evaluated bend. This retains a tight bend on a
+coarse export, while authored shallow corners remain corners in the source-aware session check.
+
 ## Factory Profile session preparation
 
 The session evaluates the current recipe inside each concrete candidate attempt. Continuity

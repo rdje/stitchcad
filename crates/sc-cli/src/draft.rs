@@ -7,8 +7,7 @@ use sc_artifacts::{
 use sc_constraints::Solution;
 use sc_geometry::{Corner, Curve, Outline, Point};
 use sc_profiles::{
-    check_cut_intersections, check_cutting_width, check_knife_radius, check_offset_knife_radius,
-    GeometryRejection,
+    check_cut_intersections, check_cutting_width, check_offset_knife_radius, GeometryRejection,
 };
 use sc_store::Value;
 use sc_units::pure;
@@ -1034,10 +1033,9 @@ pub(super) fn profile_draft(
     for piece in &drawn.pattern.pieces {
         check_cut_intersections(&piece.name, &piece.cut, &[])?;
     }
-    if let Some(rejection) = drawn.circular_rejection {
+    if let Some(rejection) = drawn.radius_rejection {
         return Err(rejection);
     }
-    check_knife_radius(solution, &drawn.pattern)?;
     check_cutting_width(solution, &drawn.pattern)?;
     Ok(drawn.pattern)
 }
@@ -1849,7 +1847,7 @@ struct Drawing {
     pattern: Pattern,
     references: Vec<Value>,
     open_seams: Vec<String>,
-    circular_rejection: Option<GeometryRejection>,
+    radius_rejection: Option<GeometryRejection>,
 }
 
 fn draw(
@@ -1874,7 +1872,7 @@ fn draw(
     let mut pieces: Vec<DrawnPiece> = Vec::with_capacity(listed.len());
     let mut tables: Tables = BTreeMap::new();
     let mut book = Book::default();
-    let mut circular_rejection = None;
+    let mut radius_rejection = None;
     for item in listed {
         let fields = item.as_object().ok_or("a piece must be an object")?;
         let name = text_of(fields, "name")?;
@@ -1906,8 +1904,8 @@ fn draw(
                 .offset(&edges.allowances, TOLERANCE)
                 .map_err(|error| format!("{name}: {error}"))?;
             if let Some(solution) = solution {
-                if circular_rejection.is_none() {
-                    circular_rejection = check_offset_knife_radius(solution, &name, &offset).err();
+                if radius_rejection.is_none() {
+                    radius_rejection = check_offset_knife_radius(solution, &name, &offset).err();
                 }
             }
             let moved = |at: Point| {
@@ -1982,6 +1980,6 @@ fn draw(
         },
         references: book.references,
         open_seams,
-        circular_rejection,
+        radius_rejection,
     })
 }

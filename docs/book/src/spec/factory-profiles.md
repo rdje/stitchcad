@@ -250,11 +250,13 @@ curve, so the sampled check alone provides limited coverage. A profile that omit
 supplies no limit.
 
 Use `check_offset_knife_radius` while the source [offset](offsets.md) is available. It checks
-retained circular bends using the source radius and the actual allowance. A coarse 5 mm circular
-bend can have the same vertices as a polygon and still reject a 6 mm knife limit.
+retained circular and cubic bends using the source geometry and the actual allowance. A coarse
+5 mm circular bend can have the same vertices as a polygon and still reject a 6 mm knife limit.
+The cubic check also examines the interior of a curve, where the minimum can be tighter than
+at either endpoint.
 The [session runner](command-line.md#preparing-a-drawing-for-a-factory-profile) can rerun the current
-draft for each candidate and return the drawing that passed. Export policy and source-aware
-cubic radius checks remain staged work.
+draft for each candidate and return the drawing that passed. It uses source curvature, so a series
+of straight edges with shallow corners keeps its authored shape. Export policy remains staged work.
 
 ## A parameter
 
@@ -459,7 +461,7 @@ $ cargo test -p sc-profiles --test schema
 | `check_cut_intersections` | Checks a candidate's final cut boundary for intersecting segments |
 | `check_cutting_width` | Checks each drawn cut boundary against the selected cutting width |
 | `check_knife_radius` | Compares the sampled cut bend against the selected minimum knife radius |
-| `check_offset_knife_radius` | Compares retained circular offset bends against the selected minimum knife radius |
+| `check_offset_knife_radius` | Compares retained circular and cubic bends against the selected minimum knife radius |
 | `parameters[max_cutting_width_mm]` | Field implicated when a piece exceeds the selected width |
 | `parameters[min_knife_radius_mm]` | Field implicated when a piece has a bend tighter than the selected radius |
 | `GeometryRejection` | The geometry check's reason and the profile fields it implicates |

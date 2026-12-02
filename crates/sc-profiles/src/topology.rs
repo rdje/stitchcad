@@ -118,13 +118,13 @@ pub fn check_knife_radius(solution: &Solution, pattern: &Pattern) -> Result<(), 
     Ok(())
 }
 
-/// Checks a piece's retained circular offset bends against the selected minimum knife radius.
+/// Checks a piece's retained source-curve offset bends against the selected minimum knife radius.
 ///
-/// The radius comes from the source arc and allowance. It remains available for a cut
+/// The radius comes from the source curve and allowance. It remains available for a cut
 /// polyline which is too coarse to show the bend between its vertices.
 ///
 /// # Errors
-/// Rejects a retained circular bend tighter than the selected radius.
+/// Rejects a retained circular or cubic bend tighter than the selected radius.
 pub fn check_offset_knife_radius(
     solution: &Solution,
     piece: &str,
@@ -133,6 +133,9 @@ pub fn check_offset_knife_radius(
     if let Some((limit, field)) = selected_length(solution, KNIFE_RADIUS)? {
         if let Some(radius_um) = offset.minimum_circular_radius() {
             check_radius(radius_um, limit, field, piece, "circular")?;
+        }
+        if let Some(radius_um) = offset.minimum_cubic_radius() {
+            check_radius(radius_um, limit, field, piece, "cubic")?;
         }
     }
     Ok(())

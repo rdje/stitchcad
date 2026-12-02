@@ -264,9 +264,16 @@ a known-good real-plotter fixture.
   Commit: STITCHCAD-G1-1048.
 
 - ID: `G4-PROFILES.5.radius.cubic`
-  Status: `pending`
-  Goal: carry source-aware radius verification to cubic curves. Require a reproducible tight
-  bend case missed by the grade estimate before declaring complete topology coverage.
+  Status: `done`
+  Goal: check retained cubic bends from source derivatives. Prove a coarse cut misses a
+  tight bend that the profile rejects.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'check_knife_radius(solution' -e 'minimum_circular_radius' b7ecc9f9 -- crates/sc-cli/src/draft.rs crates/sc-geometry/src/offset.rs` returns the sampled and arc paths, rc=0.
+    A shallow corner and a sampled curve can share vertices (D424).
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 28 passed, rc=0.
+    A coarse parabola retains its 3 mm interior bend and a 2 mm allowance grows it to 5 mm.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_draft`, 3 passed, rc=0.
+    Shallow line-only corners pass. Focused Clippy, book and vocabulary check pass, rc=0.
+  Commit: STITCHCAD-G1-1050.
 
 - ID: `G4-PROFILES.5.pipeline`
   Status: `done`
@@ -382,7 +389,7 @@ a known-good real-plotter fixture.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.5.radius.cubic` | `pending` | verify tight cubic bends from source geometry |
+| 1 | `G4-PROFILES.6` | `pending` | persist evidence per claim |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

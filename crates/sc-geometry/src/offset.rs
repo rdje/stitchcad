@@ -4,6 +4,7 @@
 //! curve. The raw offset can fold back on itself at a concave corner or a tight curve. Those loops are removed by tracing the
 //! outer boundary, and the result is checked against the net boundary before it is returned: an allowance that cannot be
 //! produced within the bound is refused, naming the edge, rather than exported wrong.
+use crate::cubic_radius;
 use crate::curve::{distance, Curve};
 use crate::outline::{Crossing, Outline, Winding};
 use crate::predicate::{segment_crossing, Point, SegmentCrossing};
@@ -109,6 +110,7 @@ pub struct Offset {
     points: Vec<Point>,
     swallowed: Vec<usize>,
     circular_radius: Option<i64>,
+    cubic_radius: Option<i64>,
 }
 
 impl Offset {
@@ -133,6 +135,15 @@ impl Offset {
     #[must_use]
     pub const fn minimum_circular_radius(&self) -> Option<i64> {
         self.circular_radius
+    }
+
+    /// Smallest source-derived radius of retained cubic offset bends, in whole micrometres.
+    ///
+    /// The calculation uses derivative extrema of the source cubic and its allowance.
+    /// It omits portions whose parallel curve collapses under the allowance.
+    #[must_use]
+    pub const fn minimum_cubic_radius(&self) -> Option<i64> {
+        self.cubic_radius
     }
 
     /// Its length, rounded to a micrometre per chord.
@@ -803,35 +814,55 @@ impl Outline {
         }
         let points = outer_boundary(&raw).ok_or(OffsetError::Tangled)?;
         let swallowed = check(&edges, &points, tolerance)?;
-        let circular_radius = min_circular_radius(self.curves(), allowances, &swallowed);
+        let (circular_radius, cubic_radius) = min_radii(self.curves(), allowances, &swallowed);
         Ok(Offset {
             points: canonical_start(points),
             swallowed,
             circular_radius,
+            cubic_radius,
         })
     }
 }
 
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-fn min_circular_radius(
+fn min_radii(
     curves: &[Curve],
     allowances: &[Allowance],
     swallowed: &[usize],
-) -> Option<i64> {
-    curves
-        .iter()
-        .zip(allowances)
-        .enumerate()
-        .filter_map(|(index, (curve, allowance))| {
-            if swallowed.binary_search(&index).is_ok() {
-                return None;
+) -> (Option<i64>, Option<i64>) {
+    let (mut circular, mut cubic) = (None, None);
+    for (index, (curve, allowance)) in curves.iter().zip(allowances).enumerate() {
+        if swallowed.binary_search(&index).is_ok() {
+            continue;
+        }
+        match *curve {
+            Curve::Line { .. } => {}
+            Curve::Arc { .. } => {
+                if let Some(signed) = curve.signed_circular_radius() {
+                    // Outward offset grows a convex arc and can consume a concave one.
+                    let remaining = signed.abs() + signed.signum() * allowance.width as f64;
+                    if remaining > 0.0 {
+                        let radius = remaining.round() as i64;
+                        circular =
+                            Some(circular.map_or(radius, |smallest: i64| smallest.min(radius)));
+                    }
+                }
             }
-            let signed = curve.signed_circular_radius()?;
-            // An outward convex offset grows the arc. A concave offset can consume it.
-            let remaining = signed.abs() + signed.signum() * allowance.width as f64;
-            (remaining > 0.0).then_some(remaining.round() as i64)
-        })
-        .min()
+            Curve::Cubic {
+                from,
+                first,
+                second,
+                to,
+            } => {
+                if let Some(radius) =
+                    cubic_radius::minimum_offset_radius([from, first, second, to], allowance.width)
+                {
+                    cubic = Some(cubic.map_or(radius, |smallest: i64| smallest.min(radius)));
+                }
+            }
+        }
+    }
+    (circular, cubic)
 }
 
 fn edge_of(curve: Curve, allowance: Allowance, flat: i64) -> Edge {

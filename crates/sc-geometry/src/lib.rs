@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+mod cubic_radius;
 mod curve;
 #[doc = include_str!("../../../docs/book/src/spec/offsets.md")]
 mod offset_examples {}

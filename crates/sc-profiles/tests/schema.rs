@@ -1037,6 +1037,64 @@ fn factory_knife_radius_distinguishes_same_vertices_from_a_curve_or_lines() {
 }
 
 #[test]
+fn factory_knife_radius_checks_the_cubic_interior_even_after_coarse_flattening() {
+    let point = |x, y| Point::new(x, y).expect("fixture point");
+    let line = |from, to| Curve::Line { from, to };
+    let a = point(-3_000, 0);
+    let b = point(3_000, 0);
+    let c = point(3_000, 9_000);
+    let d = point(-3_000, 9_000);
+    // This cubic is a degree-elevated parabola with a radius of 3 mm at its midpoint.
+    let curved = Outline::new(vec![
+        Curve::Cubic {
+            from: a,
+            first: point(-1_000, -2_000),
+            second: point(1_000, -2_000),
+            to: b,
+        },
+        line(b, c),
+        line(c, d),
+        line(d, a),
+    ])
+    .expect("closed curved boundary");
+    let straight = Outline::new(vec![line(a, b), line(b, c), line(c, d), line(d, a)])
+        .expect("closed rectangle");
+    let allowance = |width| {
+        [Allowance {
+            width,
+            corner: Corner::Miter,
+        }; 4]
+    };
+    let tolerance = 2_500;
+    let cut = curved.offset(&allowance(0), tolerance).expect("cubic cut");
+    let corners = straight
+        .offset(&allowance(0), tolerance)
+        .expect("rectangular cut");
+    assert_eq!(cut.points(), corners.points());
+    assert_eq!(cut.minimum_cubic_radius(), Some(3_000));
+    assert_eq!(corners.minimum_cubic_radius(), None);
+    let grown = curved
+        .offset(&allowance(2_000), tolerance)
+        .expect("cubic allowance");
+    assert_eq!(grown.minimum_cubic_radius(), Some(5_000));
+
+    let profile = profile_with_knife_choices();
+    let result = profile
+        .check_candidates(None, Limits::default(), 2, |solution| {
+            check_offset_knife_radius(solution, "Parabolic cut", &grown)
+        })
+        .expect("radius candidate search");
+    let CandidateOutcome::Accepted { rejected, .. } = result else {
+        panic!("{result:?}");
+    };
+    let [rejection] = rejected.as_slice() else {
+        panic!("{rejected:?}");
+    };
+    assert_eq!(rejection.fields, ["parameters[min_knife_radius_mm]"]);
+    assert!(rejection.message.contains("cubic cut bend of radius 5 mm"));
+}
+
+#[test]
 fn factory_boundary_checks_distinguish_gaps_crossings_and_overlaps() {
     let point = |x, y| Point::new(x, y).expect("fixture point");
     let line = |from, to| Curve::Line { from, to };

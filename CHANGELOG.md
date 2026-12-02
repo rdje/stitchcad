@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1050 — check cubic knife radius before flattening
+
+Factory Profile preparation checks the interior radius of source cubics and keeps shallow
+corners on line-only pieces. Allowance adjusts the radius of a surviving bend.
+
 ## STITCHCAD-G1-1049 — prepare checked Factory Profile drafts in a session
 
 The session runner checks actual recipe output for each candidate and retains the drawing that
