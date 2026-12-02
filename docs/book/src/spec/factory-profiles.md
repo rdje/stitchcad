@@ -6,8 +6,9 @@ The profile reader validates parameters and typed rules, reports errors at their
 the file in one canonical form. Changes to parameters or rules require a higher content version.
 Rule templates render readable factory field labels and current values. The finite-domain solver
 uses the recorded scalar parameters and applicable rules. The project evidence ledger records
-observations and withdrawals, and the profile reader can check citations against it. Artifact
-policy, profile composition and the guided editor remain in G4.
+observations and withdrawals, and the profile reader can check citations against it.
+The field composer resolves compatible layer declarations and reports their sources. Session
+composition and the guided editor remain in G4.
 
 ```rust
 use sc_profiles::{Profile, State};
@@ -272,6 +273,30 @@ The [session runner](command-line.md#preparing-a-drawing-for-a-factory-profile) 
 draft for each candidate and return the drawing that passed. It uses source curvature, so a series
 of straight edges with shallow corners keeps its authored shape.
 
+## Composing declarations for a field
+
+`compose_parameter` takes declarations of a single registered parameter. Each
+`LayerDeclaration` identifies its source, such as a design restriction or a factory revision.
+Hard restrictions narrow the allowed values. A factory override supplies its authored state and
+its domain remains a capability limit. A preference can take effect when the stronger layers
+leave it available. A default is the weakest preference and retains its origin.
+
+For example, a design can limit DXF to R12 or R13 while a factory declares support for R13 and
+R2000. If the factory prefers R2000, the intersection leaves R13. A job preference for R12 is
+also excluded. A house default for R13 can then supply the effective preference. The result
+carries the factory and job declarations that were excluded, along with the source of the
+selected value.
+
+A fixed factory value outside the permitted domain returns the involved sources. Conflicting
+declarations at the winning precedence require a choice between their sources. An open
+factory observation stays open even when the allowed domain has one value. If its offered
+default is excluded, the effective declaration omits that offer and the original source retains it.
+For example, a design that limits units to millimetres still needs a human observation when
+the factory lists units as unknown.
+
+The field result can supply an effective declaration to a caller. The session export still
+uses its single pinned Factory Profile.
+
 ## A parameter
 
 | Field | What it holds |
@@ -473,6 +498,9 @@ $ cargo test -p sc-profiles --test schema
 | `G4-PROFILES.9` | The leaf for an editor |
 | `Profile::read` | Reads a file and follows its evidence references |
 | `Profile::read_with_ledger` | Checks each profile citation against the saved observation and its scope |
+| `compose_parameter` | Composes one field from explicitly ranked declarations with named sources |
+| `LayerDeclaration` | A declaration, its precedence layer and the source that supplied it |
+| `ComposedParameter` | The chosen declaration, permitted domain and decisions for the other declarations |
 | `EvidenceRecord::read` | Reads an immutable observation scoped to one exact profile claim |
 | `EvidenceLedger::load` | Reads and validates the project's observation and withdrawal history |
 | `EvidenceLedger::stage` | Stages the append-only history for the project's next save |

@@ -7,10 +7,15 @@ use sc_store::{sha256_hex, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod candidates;
+mod composition;
 mod constraints;
 mod evidence;
 mod explanations;
 mod solver;
+
+pub use composition::{
+    compose_parameter, ComposedParameter, CompositionConflict, CompositionError, LayerDeclaration,
+};
 
 pub use candidates::{CandidateOutcome, CandidateStop, GeometryRejection};
 pub use evidence::{

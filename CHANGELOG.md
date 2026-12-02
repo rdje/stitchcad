@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1069 — compose profile field layers with source provenance
+
+The field composer retains the effective declaration, source order and hard limits. It
+reports conflicts and keeps factory observations open while narrowing their domains.
+
 ## STITCHCAD-G1-1068 — check compensated knife bends in named DXF session exports
 
 The session checks source bends after shrinkage compensation. For unequal axis factors it

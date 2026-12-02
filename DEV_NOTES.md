@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Factory Profile field composition
+
+Hard and declared factory domains constrain every candidate. A preferred factory setting can
+lose its place while the receiver's declared capabilities still apply. The effective field
+keeps its selected state, provenance and any still-permitted observation offer.
+
 ## Knife radius under compensation
 
 Equal factors multiply the retained radius. For unequal factors the radius scales by the

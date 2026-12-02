@@ -164,12 +164,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.5.radius.cubic`
   Status: `done`
-  Goal: check source cubic bends before coarse flattening (D424).
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'check_knife_radius(solution' -e 'minimum_circular_radius' b7ecc9f9 -- crates/sc-cli/src/draft.rs crates/sc-geometry/src/offset.rs` returns the sampled and arc paths, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 28 passed, rc=0.
-    A 3 mm interior radius grows to 5 mm with allowance. Line-only corners pass.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_draft`, 3 passed, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1050.
+  Result: 28 tests cover a 3 mm source cubic interior radius and 5 mm after offset (D424).
+  Evidence: `git show 8cf028b6 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.5.pipeline`
   Status: `done`
@@ -302,13 +298,26 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1062.
 
 - ID: `G4-PROFILES.8`
-  Status: `pending`
+  Status: `in_progress`
   Goal: profile composition and precedence (§8.1) — hard restrictions > factory overrides >
   preferences > defaults, with conflicts visible rather than silently resolved.
   Acceptance: a conflict between two layers is reported with both sources; precedence is a tested
   property over generated layer combinations; the resolved value carries its provenance layer.
   Verification: `pending`
   Commit: `pending`
+
+- ID: `G4-PROFILES.8.layers`
+  Status: `done`
+  Goal: compose typed declarations for one field, preserving restrictions and both sources.
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -e 'pub enum Layer' -e 'fn composition' 7e339fdb -- crates/sc-profiles/src/schema.rs` shows rank and syntax only, rc=0. D431's focused test initially selected R12 outside factory support, rc=101.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test composition`, 7 passed, rc=0. All 16 layer
+    subsets in both orders, sourced conflicts, open facts and factory-capability fallback.
+  - [x] NO REGRESSION: schema 31 including the original digest, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1069.
+
+- ID: `G4-PROFILES.8.session`
+  Status: `pending`
+  Goal: apply composed fields through a pinned session export and record observed provenance.
 
 - ID: `G4-PROFILES.9`
   Status: `pending`
@@ -436,7 +445,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.8` | `pending` | compose factory and job settings with explicit precedence |
+| 1 | `G4-PROFILES.8.session` | `pending` | apply composition at the pinned session export |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
