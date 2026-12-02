@@ -152,13 +152,32 @@ fn expand(variable: &Variable) -> Result<(Vec<Value>, Option<String>), ProblemEr
     let name = || variable.name.clone();
     let (values, unit) = match &variable.domain {
         Domain::Bool { first, .. } => (vec![Value::Bool(*first), Value::Bool(!*first)], None),
-        Domain::Enum(symbols) => (
-            symbols
-                .iter()
-                .map(|symbol| Value::Symbol(symbol.token.clone()))
-                .collect(),
-            None,
-        ),
+        Domain::Enum(symbols)
+        | Domain::RestrictedEnum {
+            allowed: symbols, ..
+        } => {
+            if let Domain::RestrictedEnum { excluded, .. } = &variable.domain {
+                let count = symbols.len().saturating_add(excluded.len());
+                if u64::try_from(count).map_or(true, |count| count > MAX_DOMAIN_VALUES) {
+                    return Err(ProblemError::DomainTooLarge(name()));
+                }
+                let mut vocabulary: HashSet<_> =
+                    symbols.iter().map(|symbol| symbol.token.as_str()).collect();
+                if !excluded
+                    .iter()
+                    .all(|token| vocabulary.insert(token.as_str()))
+                {
+                    return Err(ProblemError::DuplicateValue(name()));
+                }
+            }
+            (
+                symbols
+                    .iter()
+                    .map(|symbol| Value::Symbol(symbol.token.clone()))
+                    .collect(),
+                None,
+            )
+        }
         Domain::Numbers { values, unit } => (
             values.iter().map(|value| Value::Number(*value)).collect(),
             unit.clone(),
@@ -245,14 +264,16 @@ impl Names<'_> {
         if !slot.values.iter().any(kind) {
             return Err(self.mismatch(name));
         }
-        if let (Value::Symbol(_), Domain::Enum(_)) = (value, &slot.source.domain) {
-            // A symbol outside an enum is an unresolved identifier, not a false fact.
-            return match slot.values.iter().position(|candidate| candidate == value) {
-                Some(position) => Ok(Some(position)),
-                None => Err(self.mismatch(name)),
-            };
+        let position = slot.values.iter().position(|candidate| candidate == value);
+        if let (None, Value::Symbol(token)) = (position, value) {
+            if !matches!(
+                &slot.source.domain,
+                Domain::RestrictedEnum { excluded, .. } if excluded.contains(token)
+            ) {
+                return Err(self.mismatch(name));
+            }
         }
-        Ok(slot.values.iter().position(|candidate| candidate == value))
+        Ok(position)
     }
 
     fn linear(

@@ -38,6 +38,13 @@ pub enum Domain {
     },
     /// Enumerated symbols, in declared order.
     Enum(Vec<Symbol>),
+    /// Enumerated symbols with a known vocabulary outside the candidate domain.
+    RestrictedEnum {
+        /// Selectable symbols, in declared order.
+        allowed: Vec<Symbol>,
+        /// Recognized rule literals that cannot be selected.
+        excluded: Vec<String>,
+    },
     /// Exact numbers, in declared order.
     Numbers {
         /// The values.

@@ -266,6 +266,9 @@ fn variable(parameter: &Parameter) -> Result<Variable, ProfileSolveError> {
             }
         }
         Kind::Enum => {
+            let spec = super::spec_of(&parameter.name)
+                .filter(|spec| spec.kind == Kind::Enum)
+                .ok_or_else(invalid)?;
             let values = parameter
                 .domain
                 .iter()
@@ -273,6 +276,9 @@ fn variable(parameter: &Parameter) -> Result<Variable, ProfileSolveError> {
                     let ParamValue::Symbol(token) = value else {
                         return Err(invalid());
                     };
+                    if !spec.tokens.contains(&token.as_str()) {
+                        return Err(invalid());
+                    }
                     let label = symbol_label(token).ok_or_else(invalid)?;
                     Ok(Symbol {
                         token: token.clone(),
@@ -280,7 +286,21 @@ fn variable(parameter: &Parameter) -> Result<Variable, ProfileSolveError> {
                     })
                 })
                 .collect::<Result<Vec<_>, _>>()?;
-            Domain::Enum(values)
+            let excluded: Vec<_> = spec
+                .tokens
+                .iter()
+                .copied()
+                .filter(|token| !values.iter().any(|value| value.token.as_str() == *token))
+                .map(str::to_owned)
+                .collect();
+            if excluded.is_empty() {
+                Domain::Enum(values)
+            } else {
+                Domain::RestrictedEnum {
+                    allowed: values,
+                    excluded,
+                }
+            }
         }
         Kind::F32 => {
             let values = if parameter.domain.is_empty() {

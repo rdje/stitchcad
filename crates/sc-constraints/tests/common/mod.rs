@@ -90,7 +90,10 @@ fn domain(random: &mut Random) -> Domain {
 pub fn values_of(domain: &Domain) -> Vec<Value> {
     match domain {
         Domain::Bool { first, .. } => vec![Value::Bool(*first), Value::Bool(!*first)],
-        Domain::Enum(symbols) => symbols
+        Domain::Enum(symbols)
+        | Domain::RestrictedEnum {
+            allowed: symbols, ..
+        } => symbols
             .iter()
             .map(|symbol| Value::Symbol(symbol.token.clone()))
             .collect(),

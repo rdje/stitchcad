@@ -62,7 +62,13 @@ fn label_of(slot: &Slot, value: &Value) -> String {
     match (value, &slot.source.domain) {
         (Value::Bool(true), Domain::Bool { yes, .. }) => yes.clone(),
         (Value::Bool(false), Domain::Bool { no, .. }) => no.clone(),
-        (Value::Symbol(token), Domain::Enum(symbols)) => symbols
+        (
+            Value::Symbol(token),
+            Domain::Enum(symbols)
+            | Domain::RestrictedEnum {
+                allowed: symbols, ..
+            },
+        ) => symbols
             .iter()
             .find(|symbol| symbol.token == *token)
             .map_or_else(String::new, |symbol| symbol.label.clone()),

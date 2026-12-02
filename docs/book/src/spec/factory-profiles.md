@@ -300,6 +300,11 @@ For example, a hard requirement for `cut_sew_swap` with `domain: [false]` keeps 
 cut boundary on the cut layer through every retry. A factory observation with a one-value
 Boolean domain stays open until observed.
 
+The solver can still evaluate a rule mentioning a registered symbol that an additional layer
+excludes. For example, if composition leaves only millimetres, a negated test for centimetres
+passes and a hard requirement for centimetres reports a conflict. The saved rule keeps its
+original spelling and evidence.
+
 The named DXF session accepts additional layers in `factory_profile.layers` for `units`,
 `dxf_version_target` and `cut_sew_swap`. Its saved profile supplies the factory override and
 its validated evidence. The effective declarations feed the existing solver. The draft's

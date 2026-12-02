@@ -7,7 +7,7 @@
 )]
 use sc_constraints::{
     Binding, Catalog, Comparison, CoreItem, Domain, Expr, Limits, Linear, Origin, Outcome, Problem,
-    ProblemError, Rational, Rule, TemplatePart, Value, Variable, AST_VERSION,
+    ProblemError, Rational, Rule, Symbol, TemplatePart, Value, Variable, AST_VERSION,
 };
 
 fn symbol(token: &str) -> Value {
@@ -66,6 +66,49 @@ fn satisfied(outcome: &Outcome) -> &sc_constraints::Solution {
         Outcome::Satisfied(solution) => solution,
         other => panic!("expected a solution, got {other:?}"),
     }
+}
+
+#[test]
+fn a_restricted_enum_distinguishes_excluded_symbols_from_unknown_symbols() {
+    let variable = Variable::new(
+        "units",
+        "Pattern units",
+        Domain::RestrictedEnum {
+            allowed: vec![Symbol {
+                token: "mm".to_owned(),
+                label: "millimetres".to_owned(),
+            }],
+            excluded: vec!["cm".to_owned()],
+        },
+        Binding::Choice,
+    );
+    let is = |token| Expr::Is("units".to_owned(), symbol(token));
+    let (_, outcome) = solve(
+        vec![variable.clone()],
+        vec![Rule::hard(
+            "metric",
+            text("The omitted value is forbidden."),
+            Expr::Not(Box::new(is("cm"))),
+        )],
+    );
+    assert_eq!(satisfied(&outcome).selections[0].value, symbol("mm"));
+    let error = Problem::new(
+        AST_VERSION,
+        vec![variable],
+        vec![Rule::hard(
+            "unregistered",
+            text("The symbol must exist."),
+            is("in"),
+        )],
+    )
+    .expect_err("the symbol is outside the vocabulary");
+    assert_eq!(
+        error,
+        ProblemError::TypeMismatch {
+            rule: "unregistered".to_owned(),
+            name: "units".to_owned(),
+        }
+    );
 }
 
 #[test]

@@ -17,6 +17,7 @@ this kernel is what they will call.
 | `Problem` | A validated set of parameters and rules. `Problem::new` refuses anything malformed |
 | `Variable` | One parameter: name, profile field, label, domain, and what is known about it |
 | `Domain` | The values a parameter can take, in the order the search tries them |
+| `RestrictedEnum` | An enum with selectable values and recognized literals outside the domain |
 | `Binding` | What is known about a parameter |
 | `Known` | A known fact. The solver cannot change it |
 | `Assumed` | A recorded assumption. Held like a fact, and reported as an assumption |
@@ -46,6 +47,10 @@ A result of `Unknown` is not a soft "no", and it is never reported as one.
 
 The search walks parameters in the order they are declared, and each one's values in its domain's order. So
 the first declared value that fits is the one selected, and the same problem always gives the same answer.
+
+For a `RestrictedEnum`, a rule can mention a recognized symbol outside the candidate domain.
+Equality with that symbol is false. For example, when `mm` is allowed and `cm` is excluded,
+a rule can require that the units differ from `cm`. An unregistered symbol is a type error.
 
 ```rust
 use sc_constraints::{Binding, Domain, Expr, Limits, Outcome, Problem, Rule, TemplatePart, Value, Variable, AST_VERSION};

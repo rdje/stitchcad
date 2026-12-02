@@ -200,20 +200,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.effects`
   Status: `done`
-  Goal: implement release §8 dispositions.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'A handler must traverse' 26a160fa -- crates/sc-core/src/command/query.rs`, declarative query, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-core --test artifact_policy`, 2 passed, all 24 cells and states, rc=0.
-  - [x] NO REGRESSION: Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1054.
+  Result: 2 artifact-policy tests cover all 24 cells and state-derived provenance.
+  Evidence: `git show 6ad4ec99 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.closure`
   Status: `done`
-  Goal: evaluate one artifact's dependency closure.
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'A handler must traverse' 6ad4ec99 -- crates/sc-core/src/command/query.rs` returns the query contract, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-core --test artifact_policy`, 4 passed, rc=0.
-    Unrelated units, cycles and missing inputs stay scoped.
-  - [x] NO REGRESSION: matrix, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1055.
+  Result: 4 artifact-policy tests cover closure scope, unrelated fields and reached cycles.
+  Evidence: `git show 3547d55e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.bindings`
   Status: `done`
@@ -319,10 +312,12 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1071.
 
 - ID: `G4-PROFILES.8.rule-vocabulary`
-  Status: `pending`
-  Goal: D433, keep valid rule symbols recognizable after narrowing an enum domain.
-  Cause: the kernel uses the candidate domain to recognize rule symbols. Test an
-  applicable rule that refers to a value excluded only by a job restriction.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): D433, `cargo test -p sc-cli --test artifact_profile composed_enum_limits_keep_the_original_rule_executable`, baseline rc=101. The solver treated a valid excluded symbol as the wrong type.
+  - [x] ADDRESSED: artifact profile 32 and kernel 15 passed, rc=0. Excluded symbols can satisfy a
+    negated condition or yield a real conflict. Unregistered symbols still refuse.
+  - [x] NO REGRESSION: schema 32 including the original digest, Clippy and book rc=0.
+  Commit: STITCHCAD-G1-1072.
 
 - ID: `G4-PROFILES.9`
   Status: `pending`
@@ -450,7 +445,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.8.rule-vocabulary` | `pending` | retain rule symbols beyond a narrowed enum domain |
+| 1 | `G4-PROFILES.8.scope` | `pending` | extend composition to used geometry and target rules |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

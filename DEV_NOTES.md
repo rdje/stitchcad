@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Rule symbols after domain narrowing
+
+The kernel retains the declared vocabulary for restricted enums. It builds the search from
+selectable values and evaluates equality against a known excluded symbol as false. The saved
+profile's rule syntax still validates literals against the authored domain.
+
 ## Boolean domains in profile export
 
 The profile keeps ordered Boolean domains. A singleton becomes a hard solver constraint

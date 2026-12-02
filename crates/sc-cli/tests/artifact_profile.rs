@@ -1373,3 +1373,47 @@ fn named_draft_retries_never_escape_a_composed_boolean_domain() {
     assert!(!running.has_file("exports/factory.dxf"));
     assert!(!running.has_file("exports/factory.dxf.record.json"));
 }
+
+#[test]
+fn composed_enum_limits_keep_the_original_rule_executable() {
+    let metric_rule = r#"{"op":"is","parameter":"units","value":"cm"}"#;
+    for (condition, feasible) in [
+        (format!(r#"{{"op":"not","condition":{metric_rule}}}"#), true),
+        (metric_rule.to_owned(), false),
+    ] {
+        let profile = resolved_notch_profile("slit", "6.25");
+        let Value::Object(mut file) = profile.to_value() else {
+            unreachable!("profile object");
+        };
+        let rules = parse(&format!(
+            r#"[{{"ast_version":1,"id":"receiver-unit-rule",
+              "scope":{{"artifact":"dxf-aama-named"}},"status":"hard","provenance":[],
+              "template":[{{"text":"The receiver unit rule must hold."}}],"condition":{condition}
+            }}]"#
+        ))
+        .expect("rule");
+        file.insert("constraints_ast".to_owned(), rules);
+        let profile = Profile::from_value(&Value::Object(file))
+            .expect("rule uses a symbol in the saved domain");
+        let mut running = drafted_skirt(with_saved_profile(&profile));
+        let output = running.step(&draft_format_layers());
+        if feasible {
+            output.expect("the excluded symbol makes the negated condition true");
+        } else {
+            let failure = output
+                .expect_err("the rule and restricted domain conflict")
+                .to_value();
+            let diagnostic = failure.as_object().expect("diagnostic");
+            let message = diagnostic["message"].as_text().expect("rule verdict");
+            assert!(
+                message.contains("receiver unit rule must hold"),
+                "{message}"
+            );
+        }
+        assert_eq!(running.has_file("exports/factory.dxf"), feasible);
+        assert_eq!(
+            running.has_file("exports/factory.dxf.record.json"),
+            feasible
+        );
+    }
+}

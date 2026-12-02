@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1072 — keep rule symbols valid when a profile layer excludes them
+
+The solver distinguishes a registered symbol excluded from the candidate domain from an
+unregistered symbol. Composed drafts evaluate the original rules against the narrowed domain.
+
 ## STITCHCAD-G1-1071 — enforce Boolean profile domains during export retries
 
 The solver keeps the allowed Boolean values and their order. A restricted cut/sew mapping
