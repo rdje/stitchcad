@@ -17,7 +17,7 @@ R04	check_readme_stability.sh routing_hint	ROADMAP.md	roadmap	reader_navigation	
 R05	check_readme_stability.sh routing_hint	CHANGELOG.md	changelog	author_overflow	rolling_ledger	bounded window + rollover to history_archive (SPINE.14)	release history; the inherited bedrock segment is what makes it a ledger with an archive transition
 R06	check_readme_stability.sh routing_hint	git history	git_history	reader_navigation	external_terminal	query-first, never a mandatory read	the audit trail (layer D)
 R07	check_readme_stability.sh routing_hint	docs/decisions/	decisions_collection	author_overflow	partitioned_canonical	per-part + file-count + aggregate ceilings	design rationale, one record per decision, indexed
-R08	check_readme_stability.sh routing_hint	KNOWLEDGE_MAP.md	knowledge_map	reader_navigation	generated_projection	regenerated + freshness-checked by the hook	the "generated index" destination; holds no unique facts
+R08	check_readme_stability.sh routing_hint	knowledge-map/subsystems.md	subsystems_input	reader_navigation	maintained_reference	combined with indexed task and decision links by the map generator	the authored input to the generated orientation map
 R09	check_readme_stability.sh routing_hint	TOOLBOX.md	doctrine_docs	reader_navigation	maintained_reference	per-part limits in the doctrine_docs row	diagnostics and procedure
 R10	README.md canonical-home table	LIVE_STATUS.md	live_status	author_overflow	bounded_snapshot	overwrite semantics + line/byte/maxline ceilings	progress state; rows are overwritten, never appended
 R11	README.md canonical-home table	MEMORY.md	memory_pointer	author_overflow	bounded_snapshot	overwrite semantics + the spine's dual caps	the resume pointer; §6 forbids history and standing warnings here

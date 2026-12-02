@@ -34,6 +34,8 @@ human is working. Follow it exactly.
 - **Commit per `COMMIT.md`** after each completed leaf, with the work-unit id in the
   subject. A code change must pass the `TOOLBOX.md` / `DOCTRINE_ENFORCEMENT.md` acceptance
   checklist (root cause + addressed + no regression) in its task leaf.
+- **Generated artifacts stay out of Git.** Keep authored inputs and reproducible producers.
+  Follow [the artifact policy](COMMIT.md#generated-artifacts) and inspect the staged diff before committing.
 - **Activate the hooks once per clone:** `git config core.hooksPath .githooks`. The
   pre-commit hook runs `scripts/check_doctrines.sh` (the general enforcer); CI runs the
   same. These are git-level and harness-agnostic.

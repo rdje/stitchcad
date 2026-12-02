@@ -2,6 +2,12 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Generated artifact staging
+
+The Knowledge Map had a producer and a hook that staged its output. The doctrine now checks
+a fresh render against the indexed task and decision sources. The artifact gate reads staged
+ignore rules and the complete index, including entries created by a forced addition.
+
 ## _(2026-11-06 UTC)_ — D391: the census looked once
 
 Probes failed on a process that was gone when I went to look,and the line had no command in it. I guessed a Chrome helper;eight

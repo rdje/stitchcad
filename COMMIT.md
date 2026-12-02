@@ -40,8 +40,7 @@ apply to code changes.
 - `docs/book/` (mdBook) — update when a user-facing surface it already covers changes.
 - `git_message_brief.txt` — MUST stay untracked; used with `git commit -F`; cleared to 0
   bytes after commit.
-- Generated artifacts (`generated/`, `target/`) — NOT tracked; regenerate locally, never
-  `git add` them.
+- Generated artifacts follow the policy below.
 - Markdown path policy — repo-internal references are repo-root-relative, never
   checkout-specific absolute paths (the DOCPATH doctrine gate enforces this).
 - Live-document size containment — before growing a live document, check its row in the surface
@@ -80,7 +79,7 @@ apply to code changes.
    required. Hooks check complete working/staged Markdown indexing and regular local sources;
    the book has no part,index,aggregate,file-count,line-width or navigation-depth ceiling.
 4. Write a concise message to `git_message_brief.txt`.
-5. Stage only the intended tracked files (`git add <files>`).
+5. Stage only the intended authored files (`git add <files>`) and review the complete staged diff.
 6. Commit: `git commit -F git_message_brief.txt` (the pre-commit hook runs the doctrine
    enforcer; the commit-msg hook checks the subject shape).
 7. Clear the message file: `: > git_message_brief.txt`.
@@ -103,6 +102,26 @@ Every commit message carries `Clause: <row>` naming the exit clause it advances,
 `Depends: <open earlier row>`. `Clause: none` needs `Repair: Dnnn` or `Director: <date>`. When `crates/*/src`
 changes without the book, add `Book: none — <why>`. The `commit-msg` hook refuses anything else and hosted CI
 replays it; rules and examples are in `scripts/check_roadmap_lock.sh` and the book's build chapter.
+
+## Generated artifacts
+
+The director's 2026-11-18 policy prohibits Git tracking generated code, build products, caches,
+snapshots, logs, traces, reports, diagnostic captures, proof archives, recovery payloads, Git
+packs and derived indexes. Renaming, encoding or previous tracking does not change provenance.
+Keep authored sources, generators, build and test recipes, dependency declarations, hand-authored
+inputs and canonical documentation. Declare output destinations in `.gitignore` and keep needed
+outputs in ignored repository-derived storage on the same volume.
+
+Pre-commit and CI run `scripts/check_artifact_index.sh` against the Git index. Forced additions
+of ignored paths are refused. SPINE.24 owns migration of the existing tracked output families.
+The transition check holds each existing legacy artifact to its recorded path and blob until
+its replacement workflow can regenerate outputs and preserve unique source data.
+
+Before any push, inspect unpublished history with
+`git log --name-status --no-renames --diff-filter=AMT @{u}..HEAD` as well as the final index.
+Artifacts removed in a later commit can still be present in outgoing history. Coordinate any
+published-history rewrite explicitly. Record concise outcomes and regeneration commands, and
+disclose when historical replay is unavailable.
 
 ## Pre-commit safety rules
 

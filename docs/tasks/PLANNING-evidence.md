@@ -176,6 +176,14 @@ Owner:G1-SLICE.5f.2.prepush-400.stale-contracts. ci_environment last ran whole a
 without an inventory row,stale ledger,ordered-name and recipe populations,and a lost MEMORY line. One was a real fault of mine:0974
 read a chapter before activation,which the producer contract forbids. Fixed0980 with every check kept;the count is pinned and checked.
 
+## D419 — generated files are indexed
+
+The map generator produced the bytes that pre-commit staged as `KNOWLEDGE_MAP.md`.
+The index also holds generated conformance exports, renderer reports, archival payloads and derived metadata.
+Reproduce with `git ls-files KNOWLEDGE_MAP.md conformance/goldens .doctrine/history_archive docs/history/payloads`.
+Owner: `SPINE.24`. The current slice fixes the recurring map staging and gates new additions.
+The conformance, archive, and history leaves own the remaining repairs and their verification.
+
 ## D418 — a clause met on one machine
 
 G2-02's check drives the dev shell in Chrome. 1004 marked it met from runs on this Mac,after the last push,so the hosted runner first ran it at 69fbdcf0,on Linux,and two of its checks failed. The gauge printed only the last line. Owner:G2-2D.9.hosted.

@@ -47,7 +47,39 @@ mechanically-enforced form:
 - ID: `SPINE`
   Status: `active`
   Goal: the repository's own surfaces are project-shaped, bounded and enforced.
-  Children: `.1` … `.22` (sub-leaves remain in their owning parent contracts)
+  Children: `.1` … `.24` (sub-leaves remain in their owning parent contracts)
+
+- ID: `SPINE.24`
+  Status: `done`
+  Goal: adopt the 2026-11-18 generated-artifact policy and stop the hook from staging the derived Knowledge Map. Owns D419.
+  Acceptance: clean staged inputs pass, a forced addition fails, and the map renders from tracked sources.
+  Paths: .gitignore,.githooks/pre-commit,.github/workflows/doctrines.yml,.doctrine/live_document_size/,knowledge-map/scripts/,scripts/check_artifact_index.sh,
+    scripts/check_doctrines.project.sh,scripts/update_scaffold.sh,docs/tasks/artifacts/ci_environment/producer_entries.tsv,
+    CLAUDE.md,AGENTS.md,COMMIT.md,CLAIM_VERIFICATION.md,DOCTRINE_ENFORCEMENT.md,TOOLBOX.md,docs/book/src/build-and-checks.md.
+  - [x] ROOT CAUSE (WHY + WHERE): `git show 37748599:.githooks/pre-commit` returns the generator redirect and `git add` for the derived map, rc=0.
+  - [x] ADDRESSED: `bash scripts/check_artifact_index.sh` reported 63 existing legacy entries and no new artifacts, rc=0.
+    In an isolated index, actual `git add -f` of an ignored output and replacement of a legacy DXF both refused, rc=1.
+    Removal of that legacy path passed in the same index, with 62 entries.
+    `bash scripts/check_artifact_index.sh --self-test` prints clean index passed and forced entry refused, rc=0.
+  - [x] NO REGRESSION: `bash knowledge-map/scripts/check_knowledge_map.sh` passed against the staged inputs, rc=0.
+    The D153 generator contract passed all five header forms and the complete curated body, rc=0. The map path is ignored and absent from the index.
+  Commit: STITCHCAD-G1-1038.
+
+- ID: `SPINE.24.conformance`
+  Status: `pending`
+  Goal: migrate the remaining generated conformance exports, reports, and book screenshot before the next push.
+  Order: first D416's numbered DXF fixtures, then other outputs. Keep hand-authored inputs and independent assertions.
+
+- ID: `SPINE.24.archive`
+  Status: `pending`
+  Goal: replace tracked archive payloads and derived manifests with local regeneration while preserving unique authored records.
+  Order: before the next archive rollover or push, whichever comes first. Verify exact authored data and normal readers.
+
+- ID: `SPINE.24.history`
+  Status: `pending`
+  Goal: inspect unpublished Git history before the next push and inventory remaining generated artifacts.
+  Acceptance: account for artifacts added and later removed, record any unavailable historical replay,
+    and coordinate any published-history rewrite explicitly. Remove the transitional index exceptions when migration is complete.
 
 - ID: `SPINE.6`
   Status: `done`

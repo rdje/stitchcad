@@ -1,20 +1,18 @@
 #!/usr/bin/env bash
-# knowledge-map/scripts/check_knowledge_map.sh — KNOWLEDGE-MAP doctrine.
-# Verify the committed KNOWLEDGE_MAP.md equals a fresh render of its sources. The pre-commit
-# hook regenerates+stages the map, so this always passes locally; it catches drift where the
-# hook did not run (CI, a hand edit, a --no-verify commit).
-set -uo pipefail
-ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
-gen="$ROOT/knowledge-map/scripts/gen_knowledge_map.sh"
-MAP="$("$gen" --print-map-path)"
+# Check that a fresh orientation map covers the task and decision sources in the index.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
 
-if [ ! -f "$MAP" ]; then
-  echo "KNOWLEDGE-MAP: $MAP is missing — run knowledge-map/scripts/gen_knowledge_map.sh > \"\$($gen --print-map-path)\"" >&2
+map="$(knowledge-map/scripts/gen_knowledge_map.sh)"
+links="$(printf '%s\n' "$map" |
+  sed -nE '/^## Active task-trees$/,$s@^.*\]\((docs/(tasks|decisions)/[^()]*)\)$@\1@p' |
+  LC_ALL=C sort)"
+expected="$(git ls-files -- docs/tasks docs/decisions |
+  awk '/^docs\/(tasks|decisions)\/[^\/]+\.md$/ && $0 !~ /\/TEMPLATE\.md$/ && $0 != "docs/decisions/INDEX.md"' |
+  LC_ALL=C sort)"
+if [ "$links" != "$expected" ]; then
+  echo 'KNOWLEDGE-MAP: the freshly generated task and decision links differ from the index' >&2
+  diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$links") >&2 || true
   exit 1
 fi
-if ! diff -q <("$gen") "$MAP" >/dev/null 2>&1; then
-  echo "KNOWLEDGE-MAP: KNOWLEDGE_MAP.md is out of sync with its sources — regenerate it:" >&2
-  echo "  knowledge-map/scripts/gen_knowledge_map.sh > \"\$(knowledge-map/scripts/gen_knowledge_map.sh --print-map-path)\"" >&2
-  exit 1
-fi
-exit 0

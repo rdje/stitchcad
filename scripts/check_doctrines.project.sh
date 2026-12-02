@@ -21,6 +21,7 @@
 #
 # | `ARCHIVE-RETENTION` | complete self-contained retained bytes, stable logical identities, immutable windows and independent resident/decoded pressure | `scripts/check_archive_retention.sh` |
 # | `BOOK-CENSUSES` | the glossary and formula-language censuses pass, every chapter has a topic-index row and no chapter links outside the book source | `scripts/check_book_censuses.sh` |
+# | `ARTIFACT-INDEX` | the index rejects ignored outputs, including forced additions | `scripts/check_artifact_index.sh` |
 #
 # Adding a doctrine: write `scripts/check_<name>.sh` (cheap, deterministic, self-describing, with
 # `--self-test` arms including a control seen RED), append its row above, and register it in
@@ -30,6 +31,7 @@ ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT" || exit 1
 
 # Each entry: "ID|relative/path/to/check.sh"
 PROJECT_DOCTRINES=(
+  "ARTIFACT-INDEX|scripts/check_artifact_index.sh"
   "FRESH-ACCEPTANCE-EVIDENCE|scripts/check_fresh_acceptance_evidence.sh"
   "LIVE-DOC-SIZE|scripts/check_live_doc_size.sh"
   "TABLE-CODE-PIPE|scripts/check_table_code_pipes.sh"

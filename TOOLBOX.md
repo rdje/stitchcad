@@ -77,7 +77,8 @@ because predicate P is false" before writing a single line of fix.
 | G0 exit-review probe suite | does that review still NOTICE a dropped clause, a row keyed on words the roadmap does not contain, a clause the roadmap grows, a missing deliverable, a failing check, an unowned human act, a malformed row — and stay green on an unrelated edit? | `bash docs/tasks/artifacts/g0_exit/run_g0_exit_review_probes.sh` → `probes: N pass / M fail` |
 | book publication probes | are chapter/index coverage, progressive routes, source/rendered links and scoped API/status owners aligned? | `bash docs/tasks/artifacts/book_publication/run_book_publication_probes.sh` → chapter/API/link counts, then named refusal probes; semantic/runtime proof stays in canonical tests |
 | all probe suites | does every diagnostic probe in the repository still discriminate? (scratch pinned to this volume) | `make probes` → per-suite `probes: N pass / M fail`, then `N suite(s) green` — the count is the command's, never a number kept by hand |
-| Knowledge Map | is the derived orientation map in sync with its sources? | `knowledge-map/scripts/check_knowledge_map.sh`; regenerate with `knowledge-map/scripts/gen_knowledge_map.sh > "$(knowledge-map/scripts/gen_knowledge_map.sh --print-map-path)"` |
+| Knowledge Map | does the live render link to the indexed sources? | `knowledge-map/scripts/check_knowledge_map.sh`; read with `knowledge-map/scripts/gen_knowledge_map.sh` |
+| artifact index | would Git store an ignored output, including a forced addition? | `bash scripts/check_artifact_index.sh` |
 
 ⚠ Run probe suites through `make probes`, which pins `TMPDIR` to `target/scratch` on the repository
 volume: the inherited suites call `mktemp -d`, which otherwise lands on the system volume (defect

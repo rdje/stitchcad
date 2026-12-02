@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1038 — enforce the generated-artifact policy in the Git index
+
+The Knowledge Map now renders on demand. The hook and CI reject forced additions to ignored
+paths. The remaining legacy artifacts are frozen at their existing bytes while owned migrations proceed.
+
 ## STITCHCAD-G1-1037 — complete guarded daily artifact cleanup
 
 The frozen cleanup plan removed three output trees and misplaced logs. Its residue check passed

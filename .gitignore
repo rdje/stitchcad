@@ -7,9 +7,23 @@ git_message_brief.txt
 
 # Generated artifacts are regenerated locally, never tracked (see COMMIT.md)
 /generated
+/KNOWLEDGE_MAP.md
+__pycache__/
+*.py[cod]
+*.pack
 
 # mdBook output (`make book`): a build artifact, regenerated from docs/book/src/
 /docs/book/book/
+
+# Legacy generated destinations. Existing tracked entries have owned migrations in SPINE.24.
+/.doctrine/history_archive/
+/conformance/goldens/
+/conformance/agent-gate*/**/canonical.json
+/conformance/agent-gate*/**/run.json
+/conformance/agent-gate*/**/transcript.txt
+/conformance/printed-square/renderer-measurements.tsv
+/docs/book/src/spec/dev-shell-skirt.png
+/docs/history/payloads/
 
 # Logs & OS cruft
 *.log

@@ -11,3 +11,5 @@ The discipline this repo enforces (durable memory, task-tree ownership, strict c
 mechanical doctrine gates) is defined in `MEMORY_ARCHITECTURE.md`, `TOOLBOX.md`,
 `DOCTRINE_ENFORCEMENT.md`, and `COMMIT.md`, and is enforced by git hooks + CI — so it
 binds you regardless of which harness you are.
+
+The generated-artifact policy in [`COMMIT.md`](COMMIT.md#generated-artifacts) applies to every change.

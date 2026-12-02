@@ -33,13 +33,13 @@ every human, identically.
 | `ROUTING-EVIDENCE` | a task leaf that routes a finding **out to another tree** carries a `ROUTING EVIDENCE` section: does the finding reproduce OUTSIDE the family it is sent to, what was measured, what would make the routing wrong. Keyed on the semantics of leaving the tree (the first cut upstream, keyed on a tree-ID spelling, missed its own founding incident); intra-tree routing is not flagged | `scripts/check_routing_evidence.sh` |
 | `GAP-CLAIM-CENSUS` | a task leaf that **ADDS** a *"nothing checks X"* claim records the CENSUS it rests on in the same heading section (a command that enumerates a population, or `census: not run (<why>)`). Such a sentence is a universally quantified claim over the whole tree, false the moment one reader exists; staged-diff-scoped (81 pre-existing claims upstream would otherwise teach bypass); `--all` reports the backlog, advisory | `scripts/check_gap_claims.sh` |
 | `TABLE-ARITY-RATCHET` | a staged `.md` may not RAISE the number of table rows whose cell count disagrees with their header — GFM silently DROPS extra cells and PADS missing ones, so the page looks fine and the reader loses the rightmost column (26 of 197 rows of a shipped contract upstream, every enforcer green). Per-file ratchet against HEAD; code spans and escaped pipes respected; a fresh minimal implementation with an 8-arm `--self-test` | `scripts/check_table_arity.sh` |
-| `KNOWLEDGE-MAP` | the derived Knowledge Map is in sync (if the subsystem exists) | `knowledge-map/scripts/check_knowledge_map.sh` |
+| `KNOWLEDGE-MAP` | a fresh Knowledge Map covers the indexed task and decision sources | `knowledge-map/scripts/check_knowledge_map.sh` |
 | `PROJECT-SPECIFIC` | this project's own doctrines | `scripts/check_doctrines.project.sh` |
 
 New staged task text is limited to 400 UTF-8 bytes per physical line by the fresh-evidence check;
 this matches the public archive boundary. Wrap long bullets with indented continuations (D209).
 
-The project slot currently registers five: `FRESH-ACCEPTANCE-EVIDENCE` (a staged code change adds its own
+The project slot includes `FRESH-ACCEPTANCE-EVIDENCE` (a staged code change adds its own
 ticked, evidence-backed acceptance boxes), `LIVE-DOC-SIZE` (classified documents respect their bounds;the director-exempt book has structural checks only) and `TABLE-CODE-PIPE` (no raw pipe inside a code span in a staged table row — a renderer splits the
 cell there and drops the rightmost one silently, which the inherited `TABLE-ARITY-RATCHET` cannot see because
 it treats a code span as protective; settled against a rendered page by `SPINE.15`, defect D22/D47).
@@ -48,6 +48,8 @@ it treats a code span as protective; settled against a rendered page by `SPINE.1
 `ARCHIVE-RETENTION` additionally verifies retained window bytes, complete logical membership and
 independent resident/decoded bounds; committed windows cannot change or disappear. The
 authoritative list is the registry inside `scripts/check_doctrines.project.sh`.
+`ARTIFACT-INDEX` reads the staged ignore rules and rejects generated outputs in the index,
+including forced additions. SPINE.24 owns the remaining migrations from the frozen baseline.
 
 **Project-specific doctrines go in `scripts/check_doctrines.project.sh`** (the pluggable
 slot) — never in the universal driver. That is where a project adds the equivalent of its

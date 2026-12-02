@@ -105,8 +105,11 @@ preserves tracked data/stores. Check selected paths absent before launcher activ
 scratch; then rebuild native/WASM/book and run controls. Concurrent creators must remain local
 directories; link/type/volume/Git checks precede descent. Latest record: docs/ARTIFACT_CLEANUP.md.
 
-The generated Knowledge Map lists task and decision links with concise labels. Their complete
-repository-relative filenames remain in each link destination; freshness checks verify regeneration.
+Read the current Knowledge Map with `knowledge-map/scripts/gen_knowledge_map.sh`. Its complete
+repository-relative link destinations are checked against the Git index. A saved copy at
+`KNOWLEDGE_MAP.md` is ignored. Hooks and CI run the artifact index check, which refuses forced
+additions to ignored output paths. Existing artifact families are frozen while their regeneration
+workflows are migrated. Authored inputs and producer commands remain in Git.
 Map fixtures plan all ten header/log files before writes and Bash dispatch. Handoff fixtures stay
 read-only by default; their explicit live mode plans sources, child stores and the held-file output.
 

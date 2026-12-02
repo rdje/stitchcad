@@ -80,6 +80,8 @@ project_content_reason() {
     DOCTRINE_ENFORCEMENT.md)  echo "its 'Adding a doctrine' step invites project rows in the registry mirror" ;;
     COMMIT.md)                echo "MEMORY_ARCHITECTURE names the commit-workflow doc a per-project knob" ;;
     AGENTS.md)                echo "a bootstrap pointer the project may extend with harness notes" ;;
+    .githooks/pre-commit)      echo "runs the project doctrine without staging derived output" ;;
+    knowledge-map/scripts/*) echo "renders and checks the orientation map without versioning it" ;;
     docs/tasks/TEMPLATE.md)   echo "the leaf form a project may extend with its own conventions" ;;
     docs/decisions/TEMPLATE.md) echo "the record form a project may extend (e.g. an answers: line)" ;;
     *)                        echo "" ;;
@@ -89,7 +91,6 @@ project_content_reason() {
 NEUTRAL=(
   MEMORY_ARCHITECTURE.md
   docs/TASK_TREE_README.md
-  .githooks/pre-commit
   .githooks/commit-msg
   scripts/check_doctrines.sh
   scripts/check_memory_architecture.sh
@@ -105,11 +106,12 @@ NEUTRAL=(
   scripts/check_docpaths.sh
   scripts/check_task_tree_ownership.sh
   .doctrine/README.md
-  knowledge-map/scripts/gen_knowledge_map.sh
-  knowledge-map/scripts/check_knowledge_map.sh
   DOCTRINE_VERSION
 )
 PROJECT_CONTENT=(
+  .githooks/pre-commit
+  knowledge-map/scripts/gen_knowledge_map.sh
+  knowledge-map/scripts/check_knowledge_map.sh
   docs/TASK_TREE.md
   TOOLBOX.md
   README_POLICY.md
