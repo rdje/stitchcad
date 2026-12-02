@@ -18,7 +18,7 @@ $ stitchcad-mcp --project DIR --book docs/book/src
 | `list_book` | `inspect` | The chapters of this book |
 | `read_book` | `inspect` | One chapter |
 | `start_design` | `commit` | A new design from named lengths and a recipe |
-| `open_project` | `inspect` | Loads the design saved in this project |
+| `open_project` | `inspect` | Loads the saved design, including its identity and revision |
 | `evaluate` | `inspect` | Every binding, by name, kind and value |
 | `preview_change` | `propose` | What a change would change, changing nothing |
 | `change_measurement` | `commit` | Changes one input through the bus |
@@ -70,6 +70,9 @@ std::fs::remove_dir_all(&project).expect("removes");
 ```
 
 `render` and `export` are the two steps with no tool, because they draw the schematic that predates drafting. A test compares every tool's step with [the bus's own list](command-line.md), so a new step must either gain a tool or be named here.
+
+An API recording from an opened project keeps the saved design identity. Replay it
+against that project. A replay directed at a different design refuses the reopen.
 
 ## Authority
 

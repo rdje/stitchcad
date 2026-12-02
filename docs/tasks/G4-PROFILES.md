@@ -341,12 +341,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Commit: STITCHCAD-G1-1077.
 
 - ID: `G4-PROFILES.9.open-project`
-  Status: `pending`
-  Goal: use the saved design identity when the API and guided CLI open a project.
-  D436: save a project through replay with a design id ending in FAW. Open and save it from
-  an MCP client. The manifest now ends in FAV because the API uses its new-design id for
-  opening too. The change invalidates identity-based references. Fix and replay the recorded
-  API steps with the actual saved identity before enabling the interview.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): D436, `cargo test -p sc-mcp --test admission opening_a_replayed_design_preserves_its_saved_identity`, rc=101. API open used its new-design id and save replaced the manifest identity.
+  - [x] ADDRESSED: same test passed, rc=0. Open, save and replay preserve the manifest. A different design refuses reopen.
+  - [x] NO REGRESSION: MCP disconnect/retry test, book and census rc=0.
+  Commit: STITCHCAD-G1-1078.
 
 - ID: `G4-PROFILES.9.interview`
   Status: `pending`
@@ -467,7 +466,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.9.open-project` | `pending` | use the saved design identity when the API and interview open a project |
+| 1 | `G4-PROFILES.9.interview` | `pending` | build the guided Factory Profile CLI |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1078 — preserve saved design identities when opening projects
+
+The API reads the saved design identity and keeps it in its recording. The recorded
+session reopens the same saved design and refuses a different one.
+
 ## STITCHCAD-G1-1077 — refuse saves from stale project sessions
 
 The session preserves the newer project when another session saves a different state first.

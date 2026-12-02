@@ -48,7 +48,7 @@ $ stitchcad replay session.json project-directory
 | `export` | Adds the last drawing to the project at `path`, and reports its digest. The next `save` writes it |
 | `stage_profile` | Validates and stages a complete Factory Profile, returns its project path, and leaves the design revision as it was |
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
-| `reopen` | Rebuilds the Design from the saved project |
+| `reopen` | Rebuilds the Design from the saved project, checking that its identity matches the session |
 | `draft` | Draws the pattern's pieces from the evaluated lengths, below. It changes nothing in the Design, and any later change clears the drawing. With no `pieces`, it draws what the project saved |
 | `export_pattern` | Adds the drafted pattern to the project and reports its digest. It supports canonical, DXF, PDF and a named Factory Profile DXF draft. The next `save` writes the files |
 

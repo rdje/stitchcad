@@ -368,6 +368,69 @@ fn a_stale_profile_save_leaves_the_newer_project_intact() {
 }
 
 #[test]
+fn opening_a_replayed_design_preserves_its_saved_identity() {
+    let directory = project("saved-design-identity");
+    let mut session = skirt().as_object().expect("a session").clone();
+    let design = "01ARZ3NDEKTSV4RRFFQ69G5FAW";
+    session.insert("design".to_owned(), Value::Text(design.to_owned()));
+    session.insert(
+        "steps".to_owned(),
+        parse(r#"[{"do":"save"}]"#).expect("a save step"),
+    );
+    replay(
+        &Value::Object(session),
+        DirectoryRepository::new(&directory).expect("repository"),
+    )
+    .expect("saves the original identity");
+    let manifest = directory.join("project.json");
+    let original = std::fs::read(&manifest).expect("manifest");
+    let recording = directory
+        .parent()
+        .expect("a parent")
+        .join("saved-design-identity-recording.json");
+    let mut server = Server::start(
+        &directory,
+        &["--recording", recording.to_str().expect("recording path")],
+    );
+    server.call("open_project", "{}").expect("opens");
+    let saved = server.call("save_project", "{}").expect("saves");
+    assert_eq!(
+        saved.as_object().expect("save receipt")["result"].as_text(),
+        Some("unchanged")
+    );
+    server.close();
+
+    let recorded = parse(&std::fs::read_to_string(recording).expect("records")).expect("session");
+    assert_eq!(
+        recorded.as_object().expect("a session")["design"].as_text(),
+        Some(design)
+    );
+    replay(
+        &recorded,
+        DirectoryRepository::new(&directory).expect("repository"),
+    )
+    .expect("recorded steps replay");
+    assert_eq!(std::fs::read(manifest).expect("manifest"), original);
+
+    let wrong = parse(
+        &recorded
+            .to_text()
+            .replace(design, "01ARZ3NDEKTSV4RRFFQ69G5FAV"),
+    )
+    .expect("a session for another design");
+    let failure = replay(
+        &wrong,
+        DirectoryRepository::new(&directory).expect("repository"),
+    )
+    .expect_err("reopen cannot change a different design");
+    let diagnostic = failure.to_value();
+    assert!(diagnostic.as_object().expect("a diagnostic")["message"]
+        .as_text()
+        .expect("the message")
+        .contains("different design"));
+}
+
+#[test]
 fn a_scoped_caller_cannot_exceed_its_authority() {
     let directory = project("scoped");
     // First a design to act on, made by a caller who may.

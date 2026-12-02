@@ -6,8 +6,8 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-use sc_cli::{Caller, CommandAuthority, Failure, Running};
-use sc_store::{parse, DirectoryRepository, FilePath, Value};
+use sc_cli::{saved_session_opening, Caller, CommandAuthority, Failure, Running};
+use sc_store::{DirectoryRepository, FilePath, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -241,28 +241,16 @@ impl Api {
         if self.running.is_some() {
             return Err(ApiError::new("design_open", "a design is already open"));
         }
-        let read = |name: &str| -> Result<String, ApiError> {
-            std::fs::read_to_string(self.project.join(name)).map_err(|_| {
-                ApiError::new(
-                    "no_project",
-                    format!("this project has no {name}: start_design makes one"),
-                )
-            })
-        };
-        let inputs = parse(&read("inputs.json")?)
-            .map_err(|error| ApiError::new("project", error.to_string()))?;
-        let recipe = read("recipe.formula")?;
-        let mut opening = BTreeMap::new();
-        opening.insert("format".to_owned(), Value::Int(1));
-        opening.insert("design".to_owned(), Value::Text(DESIGN.to_owned()));
-        opening.insert("inputs".to_owned(), inputs);
-        opening.insert("recipe".to_owned(), Value::Text(recipe));
-        let mut session = opening.clone();
-        session.insert("steps".to_owned(), Value::List(Vec::new()));
-        let running = Running::open_as(&Value::Object(session), self.repository()?, &self.caller)?;
+        let mut repository = self.repository()?;
+        let opening = saved_session_opening(&mut repository)?;
+        let mut running =
+            Running::open_as(&Value::Object(opening.clone()), repository, &self.caller)?;
+        let reopen = with_verb("reopen", &Value::Object(BTreeMap::new()));
+        let record = running.step(&reopen)?;
         self.running = Some(running);
         self.opening = Some(opening);
-        self.issue(&with_verb("reopen", &Value::Object(BTreeMap::new())))
+        self.recorded.push(reopen);
+        Ok(record)
     }
 
     fn describe_pattern(&mut self) -> Result<Value, ApiError> {

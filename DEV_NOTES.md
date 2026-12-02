@@ -6,8 +6,8 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 The shared session and API command validates claims against the project's evidence ledger.
 Current and earlier editions remain addressable by version. The save guard checks the opened
-project digest, so a stale session cannot overwrite a completed save (D435). D436 is assigned
-to G4-PROFILES.9.open-project to preserve the saved design identity through API and CLI opens.
+project digest, so a stale session cannot overwrite a completed save (D435). An API recording
+uses the saved design identity, and replay checks it before reopening that project (D436).
 
 ## Candidate-scoped notch composition
 

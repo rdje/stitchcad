@@ -1994,6 +1994,16 @@ impl<R: Repository> Session<R> {
     fn reopen(&mut self, step: usize) -> Result<Value, Failure> {
         let fail = |message: String| Failure::at(step, "reopen", message);
         let saved = self.store.load().map_err(|error| fail(error.to_string()))?;
+        let saved_design = saved
+            .project
+            .field("design")
+            .and_then(Value::as_text)
+            .and_then(|identity| identity.parse().ok());
+        if saved_design != Some(self.design) {
+            return Err(fail(
+                "the saved project belongs to a different design".to_owned(),
+            ));
+        }
         self.pattern = None;
         let path = |text: &str| sc_store::FilePath::new(text).map_err(|error| error.to_string());
         let inputs = saved
@@ -2698,6 +2708,50 @@ impl<R: Repository> Running<R> {
     pub fn can_redo(&self) -> bool {
         !self.state.redo.is_empty()
     }
+}
+
+/// Reads the replay opening of a saved project through the project store.
+///
+/// Pass the opening to [`Running::open_as`] and issue a reopen step to restore the
+/// saved revision, drawing recipe and command counters.
+///
+/// # Errors
+/// The project does not exist, or its opening is unreadable.
+pub fn saved_session_opening<R: Repository>(
+    repository: R,
+) -> Result<BTreeMap<String, Value>, Failure> {
+    let failure = |error: ProjectError| match error {
+        ProjectError::NoProject => Failure {
+            step: None,
+            code: "no_project",
+            message: error.to_string(),
+        },
+        _ => Failure::session(error.to_string()),
+    };
+    let (mut store, _) = ProjectStore::open(repository).map_err(failure)?;
+    let saved = store.load().map_err(failure)?.project;
+    let design = saved
+        .field("design")
+        .and_then(Value::as_text)
+        .ok_or_else(|| Failure::session("the project has no design identity"))?;
+    let read = |name| {
+        let path = FilePath::new(name).map_err(|error| Failure::session(error.to_string()))?;
+        let bytes = saved
+            .file(&path)
+            .ok_or_else(|| Failure::session(format!("the project has no {name}")))?;
+        std::str::from_utf8(bytes).map_err(|error| Failure::session(format!("{name}: {error}")))
+    };
+    let inputs = sc_store::parse(read("inputs.json")?)
+        .map_err(|error| Failure::session(format!("inputs.json: {error}")))?;
+    Ok(BTreeMap::from([
+        ("format".to_owned(), Value::Int(FORMAT)),
+        ("design".to_owned(), Value::Text(design.to_owned())),
+        ("inputs".to_owned(), inputs),
+        (
+            "recipe".to_owned(),
+            Value::Text(read("recipe.formula")?.to_owned()),
+        ),
+    ]))
 }
 
 /// Run a session against a project directory, and return the transcript.
