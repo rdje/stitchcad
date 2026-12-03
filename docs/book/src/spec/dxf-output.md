@@ -112,6 +112,17 @@ For example, 4 mm width and 6.25 mm depth give a 4 mm opening and a tip 6.25 mm 
 The companion retains both dimensions. A profile containing only the legacy sample value needs a
 width observation before it can draw a V.
 
+A [bound cut notch](command-line.md#drafting-a-garment) uses the declarations named by its
+logical roles. Set `factory_profile.notch_context` to `sample` or `production` when the
+draft includes that cut contour. A single draft can carry a V with 5 mm depth and
+4 mm width for an authored mark and a 2 mm depth and 3 mm width for a bound sample mark.
+The named `NOTCH` layer carries both strokes at true size.
+
+Each bound mark's used fields and affected pieces appear in `factory_logical_notches`.
+The draft omits an open bound mark with an on-piece notice and retains other marks whose
+settings are ready. A blocking field refuses both files. The existing job-level notch layers
+apply to authored marks. Bound marks use the declarations from the pinned edition.
+
 When `seam_allowance_policy` is open, the draft omits the cut boundary and the notch strokes
 anchored to it. It keeps the sew boundary on its selected layer and retains drills. The draft's
 format record leaves the allowance axis unresolved and lists the pieces affected. An offered
@@ -206,6 +217,7 @@ Run `cargo test -p sc-artifacts --test dxf`. A reader written in the test, shari
 | `factory_composition` | Layer decisions for the fields composed for this named draft |
 | `factory_candidate_fields` | Other scalar fields and values used to check the session's candidate |
 | `factory_unresolved_fields` | Open dependencies and their visible effect on the draft |
+| `factory_logical_notches` | Used roles, decisions and affected pieces for bound marks |
 | `shrinkage_xy_pct` | The profile's pair of X and Y material shrinkage percentages |
 | `notch_geometry` | The profile field for a notch's physical shape |
 | `slit` | A straight notch stroke along the authored direction |

@@ -1,6 +1,6 @@
 use super::composition::NOTCH_FIELD;
 use super::cut::{select_cut_notches, CutContour, ProfileAllowance, ALLOWANCE_FIELD};
-use super::logical_notches::prepare_logical_notches;
+use super::logical_notches::{prepare_logical_notches, requested_notch_context};
 use super::{
     concrete_value, factory_format_record, field_decision, format_record, format_refusal,
     notch_count, require_profile_pin, required_field, scalar_candidate_fields, unresolved_record,
@@ -112,7 +112,12 @@ pub(crate) fn write_profile_pdf_preview(
     let (authored, logical) = if contour == CutContour::WithAllowance {
         (
             select_cut_notches(profile, pattern, ArtifactStage::Preview, "PDF preview")?,
-            prepare_logical_notches(profile, pattern, notch_context, ArtifactStage::Preview)?,
+            prepare_logical_notches(
+                profile,
+                pattern,
+                requested_notch_context(notch_context),
+                ArtifactStage::Preview,
+            )?,
         )
     } else {
         (DraftGeometry::Authored, None)
@@ -198,8 +203,7 @@ pub(crate) fn write_profile_pdf_preview(
                             |kind| match kind {
                                 MarkKind::ProfileNotch(bindings) => logical
                                     .as_ref()
-                                    .and_then(|notches| notches.geometry.get(&bindings))
-                                    .is_some_and(|&geometry| geometry != NotchGeometry::Open),
+                                    .is_some_and(|notches| notches.draws(bindings)),
                                 _ => notch_geometry != NotchGeometry::Open,
                             },
                         )?

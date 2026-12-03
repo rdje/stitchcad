@@ -1,8 +1,9 @@
 //! The DXF writer for the one target G2 names: `dxf-aama-named`, AAMA named layers on release R12, polylines only, one size.
 use crate::canonical::from_lowest;
-use crate::notch::notch_strokes;
+use crate::notch::{notch_strokes, profile_notch_strokes};
 use crate::pattern::{DrawnPiece, Line, Mark, MarkKind, Pattern};
 use core::fmt;
+use sc_core::ontology::NotchProfileBindings;
 use sc_geometry::Point;
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -113,6 +114,13 @@ pub enum DxfError {
         /// The reason the notch cannot be drawn.
         reason: &'static str,
     },
+    /// A logical notch has missing or invalid prepared settings.
+    BadLogicalNotch {
+        /// The piece block containing the notch.
+        block: String,
+        /// The reason the notch cannot be drawn.
+        reason: &'static str,
+    },
 }
 
 impl fmt::Display for DxfError {
@@ -133,7 +141,7 @@ impl fmt::Display for DxfError {
                 f,
                 "block {block}'s label {text:?} is not a single line of plain text"
             ),
-            Self::BadNotch { block, reason } => {
+            Self::BadNotch { block, reason } | Self::BadLogicalNotch { block, reason } => {
                 write!(f, "block {block} cannot draw its notch. {reason}")
             }
         }
@@ -255,6 +263,7 @@ fn write_block(
     pattern: &Pattern,
     semantics: LineSemantics,
     notices: Option<DxfDraftNotices>,
+    logical_notches: Option<&BTreeMap<NotchProfileBindings, DxfNotchPolicy>>,
 ) -> Result<(), DxfError> {
     let omit_cut =
         notices.is_some_and(|draft| draft.allowance != DxfAllowancePolicy::IncludedInContour);
@@ -295,16 +304,32 @@ fn write_block(
     let mut marks: Vec<Mark> = piece.marks.clone();
     marks.sort();
     let notches = notices.map_or(DxfNotchPolicy::Authored, |draft| draft.notches);
+    let mut logical_omission = false;
     for mark in &marks {
-        match mark.kind {
-            MarkKind::VNotch | MarkKind::SlitNotch | MarkKind::ProfileNotch(_) if !omit_cut => {
-                write_notch(out, mark, notches).map_err(|reason| DxfError::BadNotch {
-                    block: name.to_owned(),
-                    reason,
-                })?;
+        let strokes = match mark.kind {
+            MarkKind::Drill => {
+                drill(out, mark.at);
+                continue;
             }
-            MarkKind::VNotch | MarkKind::SlitNotch | MarkKind::ProfileNotch(_) => {}
-            MarkKind::Drill => drill(out, mark.at),
+            _ if omit_cut => continue,
+            MarkKind::ProfileNotch(bindings) => {
+                let strokes =
+                    profile_notch_strokes(mark, bindings, logical_notches).map_err(|reason| {
+                        DxfError::BadLogicalNotch {
+                            block: name.to_owned(),
+                            reason,
+                        }
+                    })?;
+                logical_omission |= strokes.iter().all(Option::is_none);
+                strokes
+            }
+            _ => notch_strokes(mark, notches).map_err(|reason| DxfError::BadNotch {
+                block: name.to_owned(),
+                reason,
+            })?,
+        };
+        for stroke in strokes.into_iter().flatten() {
+            line(out, "NOTCH", stroke.from, stroke.to);
         }
     }
     let mut labels = piece.labels.clone();
@@ -341,7 +366,7 @@ fn write_block(
         if notices.preferences {
             metadata.push("Factory profile includes preferences".to_owned());
         }
-        if notches == DxfNotchPolicy::Open {
+        if notches == DxfNotchPolicy::Open || logical_omission {
             metadata.push("Unresolved notches omitted - see draft record".to_owned());
         }
         match notices.shrinkage {
@@ -369,13 +394,6 @@ fn write_block(
     }
     pair(out, 0, "ENDBLK");
     pair(out, 8, "0");
-    Ok(())
-}
-
-fn write_notch(out: &mut String, mark: &Mark, policy: DxfNotchPolicy) -> Result<(), &'static str> {
-    for stroke in notch_strokes(mark, policy)?.into_iter().flatten() {
-        line(out, "NOTCH", stroke.from, stroke.to);
-    }
     Ok(())
 }
 
@@ -443,7 +461,7 @@ pub fn write_dxf(
     semantics: LineSemantics,
     flattening: Flattening,
 ) -> Result<DxfArtifact, DxfError> {
-    write_named_dxf(pattern, semantics, flattening, None)
+    write_named_dxf(pattern, semantics, flattening, None, None)
 }
 
 /// Writes the single-size named R12 carrier with visible draft and profile format notices.
@@ -456,7 +474,27 @@ pub fn write_dxf_draft(
     flattening: Flattening,
     notices: DxfDraftNotices,
 ) -> Result<DxfArtifact, DxfError> {
-    write_named_dxf(pattern, semantics, flattening, Some(notices))
+    write_named_dxf(pattern, semantics, flattening, Some(notices), None)
+}
+
+/// Writes an unapproved named R12 draft using prepared settings for each bound cut notch.
+///
+/// # Errors
+/// Refuses missing settings for an emitted logical notch or invalid drawing geometry.
+pub fn write_dxf_draft_with_logical_notches(
+    pattern: &Pattern,
+    semantics: LineSemantics,
+    flattening: Flattening,
+    notices: DxfDraftNotices,
+    logical_notches: &BTreeMap<NotchProfileBindings, DxfNotchPolicy>,
+) -> Result<DxfArtifact, DxfError> {
+    write_named_dxf(
+        pattern,
+        semantics,
+        flattening,
+        Some(notices),
+        Some(logical_notches),
+    )
 }
 
 fn write_named_dxf(
@@ -464,6 +502,7 @@ fn write_named_dxf(
     semantics: LineSemantics,
     flattening: Flattening,
     notices: Option<DxfDraftNotices>,
+    logical_notches: Option<&BTreeMap<NotchProfileBindings, DxfNotchPolicy>>,
 ) -> Result<DxfArtifact, DxfError> {
     if flattening.achieved > flattening.bound {
         return Err(DxfError::TessellationBound {
@@ -516,7 +555,15 @@ fn write_named_dxf(
     pair(&mut out, 0, "SECTION");
     pair(&mut out, 2, "BLOCKS");
     for (piece, name) in pieces.iter().zip(&names) {
-        write_block(&mut out, piece, name, pattern, semantics, notices)?;
+        write_block(
+            &mut out,
+            piece,
+            name,
+            pattern,
+            semantics,
+            notices,
+            logical_notches,
+        )?;
     }
     pair(&mut out, 0, "ENDSEC");
     pair(&mut out, 0, "SECTION");

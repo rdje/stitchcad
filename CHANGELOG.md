@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1114 — prepare bound cut notches in named DXF drafts
+
+Named DXF draws bound sample or production geometry alongside authored notches. The draft
+keeps resolved marks when a bound observation remains open and records the omitted mark.
+
 ## STITCHCAD-G1-1113 — prepare bound cut notches in Factory Profile PDF previews
 
 Pinned PDF previews use the requested sample or production dimensions and record each

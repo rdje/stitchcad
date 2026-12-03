@@ -221,13 +221,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.allowance-policy`
   Status: `done`
-  Result: 14 tests cover both layer mappings with open allowance, omission and explicit blocking.
-  Evidence: `git show 799d33bc -- docs/tasks/G4-PROFILES.md`.
+  Result: open allowance and layer mappings. `git show 799d33bc -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.cut-scope`
   Status: `done`
-  Result: D438 fixed. Width and knife radius check the selected contour. Open cuts omit both checks.
-  Evidence: `git show 489b4d2f -- docs/tasks/G4-PROFILES.md`.
+  Result: D438 scoped cutting checks. `git show 489b4d2f -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.pdf`
   Status: `done`
@@ -287,15 +285,18 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.symbols.pdf`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): D443 `cargo test -p sc-profiles --test schema logical_notch_policy_follows_scope_stage_and_physical_style`, rc=101 before fix. Eager lookup refused the unused slit width.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 5 passed, rc=0. Sample V 2 × 3 mm and production V 5 × 4 mm, open/net omission and two refusals. Xpdf rendered the A4 vectors and notices.
-  - [x] NO REGRESSION: `cargo test -p sc-profiles --test schema`, 37 passed, rc=0. Open style skips later roles; required V dimensions still checked.
-  Writer checks: canonical/PDF/HPGL 9/10/9, native HPGL 9 passed.
-  Commit: STITCHCAD-G1-1113.
+  Result: PDF dimension contexts, omissions and D443 fixed. `git show f4365c93 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.dxf`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_dxf_draft_with_logical_notches f4365c93 -- crates/sc-artifacts/src/dxf.rs`, rc=1. The writer lacked bound notch settings.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile notch`, 9 passed, rc=0. Mixed marks keep physical dimensions, open sample omits one mark, and missing context refuses.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test dxf`, 8 passed, rc=0. Named layers and legacy geometry remain exact.
+  Commit: STITCHCAD-G1-1114.
+
+- ID: `G4-PROFILES.7.symbols.dxf.layers`
   Status: `pending`
-  Goal: use selected logical dimensions and scoped omission in named DXF drafts.
+  Goal: compose job declarations only for roles used by named DXF's bound marks.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -590,7 +591,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.symbols.dxf` | `pending` | write bound cut marks in named drafts |
+| 1 | `G4-PROFILES.7.symbols.dxf.layers` | `pending` | apply sourced DXF layers to used bound roles |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

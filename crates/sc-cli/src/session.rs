@@ -1764,7 +1764,13 @@ impl<R: Repository> Session<R> {
         };
         let binding = DxfProfileInputs::bind_named(&pin, &profile)
             .map_err(|error| Failure::profile(step, &error))?;
-        self.write_profile_dxf_candidate(step, &profile, &binding, &composition)
+        self.write_profile_dxf_candidate(
+            step,
+            &profile,
+            &binding,
+            &composition,
+            request.get("notch_context"),
+        )
     }
 
     fn write_profile_dxf_candidate(
@@ -1773,6 +1779,7 @@ impl<R: Repository> Session<R> {
         profile: &Profile,
         binding: &DxfProfileInputs<'_>,
         composition: &DraftComposition,
+        notch_context: Option<&Value>,
     ) -> Result<sc_artifacts::DxfArtifact, Failure> {
         const MAX_CANDIDATES: usize = 16;
         let fail = |message: String| Failure::at(step, "profile_dxf_draft", message);
@@ -1837,7 +1844,7 @@ impl<R: Repository> Session<R> {
                         rejection
                     };
                     let plan = binding
-                        .plan_draft(current, Some(solution))
+                        .plan_draft(current, Some(solution), notch_context)
                         .map_err(&mut refuse)?;
                     let contour = plan.contour();
                     let drawing = self.check_profile_candidate(

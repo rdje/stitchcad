@@ -4,9 +4,9 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Physical settings for logical notches
 
-Pinned previews prepare bound notches in an explicit dimension context and record the used roles.
-D443 resolved. A slit leaves width outside scope. An open style needs only its own observation.
-Canonical drawings retain the identities, anchor and direction for each named mark.
+Pinned PDF and DXF use an explicit dimension context for bound cut marks and record their roles.
+Named DXF can draw resolved authored and bound marks side by side or qualify an open omission.
+D443 resolved. Slits skip width, and an open style needs its own observation.
 
 ## Versioned profile staging
 

@@ -4,7 +4,9 @@
 use sc_artifacts::{DxfArtifact, Flattening, Mark, MarkKind, Pattern};
 use sc_cli::{DxfFieldResolution, DxfProfileInputs, Running};
 use sc_core::command::{ArtifactDisposition, ArtifactStage, DxfTarget, ExportDxf};
-use sc_core::ontology::{EntityId, SelectedProfilePin, SelectedProfilePinDefinition};
+use sc_core::ontology::{
+    EntityId, ProfileParameterRef, SelectedProfilePin, SelectedProfilePinDefinition,
+};
 use sc_profiles::{Kind, ParamValue, Profile, Resolve, State};
 use sc_store::{parse, FilePath, MemoryRepository, Project, ProjectStore, Repository, Value};
 
@@ -820,6 +822,147 @@ fn notch_strokes_mm(dxf: &str) -> Vec<[[f64; 2]; 2]> {
             ]
         })
         .collect()
+}
+
+#[test]
+fn named_draft_prepares_bound_notches_without_replacing_authored_marks() {
+    let session = parse(
+        r#"{"format":1,"design":"01ARZ3NDEKTSV4RRFFQ69G5FAV","inputs":[],
+      "recipe":"let w: length = 90 mm\nlet h: length = 60 mm\nlet a: length = 10 mm\n"}"#,
+    )
+    .expect("panel session");
+    let draft = parse(
+        r#"{"do":"draft","style":"panel","size":"M","pieces":[{
+      "name":"panel","quantity":1,"start":["zero","zero"],
+      "edges":[{"name":"bottom","to":["w","zero"],"width":"a","corner":"miter"},
+               {"to":["w","h"],"width":"a","corner":"miter"},
+               {"to":["zero","h"],"width":"a","corner":"miter"},
+               {"to":["zero","zero"],"width":"a","corner":"miter"}],
+      "grain":[[["a","a"],["a","h"]]],
+      "notches":[{"name":"legacy","edge":"bottom","at":"1/4","depth":"a"},
+        {"name":"bound","edge":"bottom","at":"1/2","profile_bindings":{
+          "style":"00000000000000000000000001",
+          "sample":{"depth":"00000000000000000000000002","width":"00000000000000000000000002"},
+          "production":{"depth":"00000000000000000000000001","width":"00000000000000000000000001"},
+          "encoding":"00000000000000000000000003"
+        }}]
+    }]}"#,
+    )
+    .expect("drawing with one mark of each kind");
+    let mut base = resolved_notch_profile("V", "5");
+    let profile_geometry = base
+        .parameters
+        .iter_mut()
+        .find(|field| field.name == "notch_geometry")
+        .expect("production field");
+    let Some(ParamValue::Notch(geometry)) = &mut profile_geometry.value else {
+        unreachable!("compound geometry");
+    };
+    geometry.width_mm = Some(sc_constraints::Rational::int(4));
+    let base = with_parameter(&base, parse(r#"{"name":"notch_encoding","type":"enum","domain":["drawn_geometry"],"state":"known","value":"drawn_geometry"}"#).expect("encoding"));
+    for (context, open, dimensions, refusal) in [
+        (Some("sample"), false, &[(5.0, 4.0), (2.0, 3.0)][..], None),
+        (
+            Some("production"),
+            true,
+            &[(5.0, 4.0), (5.0, 4.0)][..],
+            None,
+        ),
+        (Some("sample"), true, &[(5.0, 4.0)][..], None),
+        (None, false, &[][..], Some("profile_notch_context_required")),
+    ] {
+        let sample = if open {
+            r#"{"name":"sample_notch_geometry","type":"notch_spec","state":"unknown","resolve":"ask_human"}"#
+        } else {
+            r#"{"name":"sample_notch_geometry","type":"notch_spec","state":"known","value":{"code":"V","depth_mm":2,"width_mm":3,"sample_mm":2}}"#
+        };
+        let mut profile = with_parameter(&base, parse(sample).expect("sample geometry"));
+        profile.logical_bindings = [
+            (1, "notch_geometry"),
+            (2, "sample_notch_geometry"),
+            (3, "notch_encoding"),
+        ]
+        .into_iter()
+        .map(|(bits, name)| {
+            (
+                ProfileParameterRef::new(EntityId::from_bits(bits)),
+                name.to_owned(),
+            )
+        })
+        .collect();
+        let mut repository = with_saved_profile(&profile);
+        let Value::Object(mut export) = draft_export_step() else {
+            unreachable!("export object")
+        };
+        if let Some(context) = context {
+            let Some(Value::Object(pin)) = export.get_mut("factory_profile") else {
+                unreachable!("profile pin")
+            };
+            pin.insert("notch_context".to_owned(), Value::Text(context.to_owned()));
+        }
+        let mut running = Running::open(&session, &mut repository).expect("open");
+        running.step(&draft).expect("drafts the two marks");
+        let result = running.step(&Value::Object(export));
+        if let Some(code) = refusal {
+            let failure = result.expect_err("requires explicit dimensions").to_value();
+            assert_eq!(
+                failure.as_object().expect("refusal")["failed"].as_text(),
+                Some(code)
+            );
+            assert!(!running.has_file("exports/factory.dxf"));
+            assert!(!running.has_file("exports/factory.dxf.record.json"));
+            continue;
+        }
+        result.expect("draft exports");
+        running
+            .step(&parse(r#"{"do":"save"}"#).expect("save step"))
+            .expect("save both files");
+        drop(running);
+        let (mut store, _) = ProjectStore::open(repository).expect("reopen store");
+        let project = store.load().expect("saved project").project;
+        let file = |path| {
+            std::str::from_utf8(
+                project
+                    .file(&FilePath::new(path).expect("path"))
+                    .expect("artifact"),
+            )
+            .expect("text")
+        };
+        let dxf = file("exports/factory.dxf");
+        let strokes = notch_strokes_mm(dxf);
+        let (pairs, remainder) = strokes.as_chunks::<2>();
+        assert!(remainder.is_empty());
+        assert_eq!(pairs.len(), dimensions.len());
+        for (pair, &(depth, width)) in pairs.iter().zip(dimensions) {
+            let [left, tip] = pair[0];
+            let [right, same_tip] = pair[1];
+            assert_eq!(tip, same_tip);
+            assert!((tip[1] - left[1] - depth).abs() <= 0.001);
+            assert!(((left[0] - right[0]).abs() - width).abs() <= 0.001);
+        }
+        let omitted = open && context == Some("sample");
+        assert_eq!(dxf.contains("Unresolved notches omitted"), omitted);
+        assert!(dxf.contains("DRAFT - UNAPPROVED"));
+        let record = parse(file("exports/factory.dxf.record.json")).expect("companion");
+        let logical = record.as_object().expect("record")["factory_logical_notches"]
+            .as_object()
+            .expect("bound record");
+        assert_eq!(logical["context"].as_text(), context);
+        let item = logical["entries"].as_list().expect("bindings")[0]
+            .as_object()
+            .expect("bound mark");
+        assert_eq!(item["drawn"], Value::Bool(!omitted));
+        if omitted {
+            let fields = item["fields"].as_object().expect("used roles");
+            let depth = fields["notch.sample.depth"]
+                .as_object()
+                .expect("sample depth");
+            assert_eq!(
+                depth["decision"].as_object().expect("decision")["disposition"].as_text(),
+                Some("sidecar")
+            );
+        }
+    }
 }
 
 #[test]

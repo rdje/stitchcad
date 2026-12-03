@@ -13,10 +13,26 @@ pub(super) struct LogicalNotches {
     pub(super) preferred: bool,
 }
 
+impl LogicalNotches {
+    pub(super) fn draws(&self, bindings: NotchProfileBindings) -> bool {
+        self.geometry
+            .get(&bindings)
+            .is_some_and(|&geometry| geometry != NotchGeometry::Open)
+    }
+}
+
+pub(super) fn requested_notch_context(value: Option<&Value>) -> Option<NotchContext> {
+    match value.and_then(Value::as_text)? {
+        "sample" => Some(NotchContext::Sample),
+        "production" => Some(NotchContext::Production),
+        _ => None,
+    }
+}
+
 pub(super) fn prepare_logical_notches(
     profile: &Profile,
     drawing: &Pattern,
-    context: Option<&Value>,
+    context: Option<NotchContext>,
     stage: ArtifactStage,
 ) -> Result<Option<LogicalNotches>, Refusal> {
     let mut groups = BTreeMap::<_, BTreeMap<_, usize>>::new();
@@ -34,17 +50,14 @@ pub(super) fn prepare_logical_notches(
     if groups.is_empty() {
         return Ok(None);
     }
-    let (context, token) = match context.and_then(Value::as_text) {
-        Some("sample") => (NotchContext::Sample, "sample"),
-        Some("production") => (NotchContext::Production, "production"),
-        _ => {
-            return Err(Refusal {
-                code: "profile_notch_context_required",
-                field: "factory_profile.notch_context".to_owned(),
-                message: "choose sample or production dimensions for the bound cut notches"
-                    .to_owned(),
-            });
-        }
+    let context = context.ok_or_else(|| Refusal {
+        code: "profile_notch_context_required",
+        field: "factory_profile.notch_context".to_owned(),
+        message: "choose sample or production dimensions for the bound cut notches".to_owned(),
+    })?;
+    let token = match context {
+        NotchContext::Sample => "sample",
+        NotchContext::Production => "production",
     };
 
     let mut geometry = BTreeMap::new();

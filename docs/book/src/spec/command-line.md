@@ -570,6 +570,10 @@ on the cut layer and leaves the allowance to the receiver.
 A resolved slit uses the profile depth along the authored mark direction. A V also uses the
 profile's explicit width. A notch layer applies when the draft writes these marks. A downstream
 allowance or an open allowance that omits its cut boundary leaves that notch layer unused.
+If the included cut contour contains a named notch with logical bindings, add
+`"notch_context": "sample"` or `"notch_context": "production"` inside `factory_profile`.
+The field selects the pinned dimensional declarations for bound marks. The companion
+records these roles and the draft shows an omission if a mark remains open.
 Open shrinkage badges the uncompensated drawing and names the
 required observation. A recorded pair compensates the exported coordinates after drafting.
 For example, positive X shrinkage enlarges the X dimensions before the final width check.
@@ -697,7 +701,7 @@ its unapproved notice in either case. [Bound notch settings](pdf-output.md#facto
 | `roll_width_um` | Usable plotter roll width in whole micrometres |
 | `factory_candidate_fields` | The resolved scalar values and field policies used for the written candidate |
 | `factory_profile` | Exact profile pin and source file for the draft |
-| `notch_context` | Sample or production dimensions for bound notches in the profile PDF preview |
+| `notch_context` | Sample or production dimensions for bound notches in a pinned PDF preview or named DXF draft |
 | `production` | Selects production notch dimensions within the same unapproved preview |
 | `preview_profile_share` | The replay step that shows the public subset of an exact saved edition |
 | `prepare_profile_share` | The replay step that stages the exact preview for local review |

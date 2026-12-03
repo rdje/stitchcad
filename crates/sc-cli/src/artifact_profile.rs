@@ -1,7 +1,7 @@
 //! Factory Profile declarations consumed by artifact writers.
 use sc_artifacts::{
     DrawnPiece, DxfAllowancePolicy, DxfArtifact, DxfDraftNotices, DxfError, DxfNotchPolicy,
-    DxfShrinkagePolicy, Flattening, LineSemantics, Pattern,
+    DxfShrinkagePolicy, Flattening, LineSemantics, MarkKind, Pattern,
 };
 use sc_constraints::{Origin, Solution, Value as Operand};
 use sc_core::command::{
@@ -12,8 +12,8 @@ use sc_core::ontology::SelectedProfilePin;
 use sc_geometry::Offset;
 use sc_profiles::{
     check_cutting_width, check_offset_knife_radius, check_sew_cutting_width,
-    check_transformed_offset_knife_radius, notch_dimension_um, GeometryRejection, Kind, ParamValue,
-    Parameter, Profile, Refusal, Resolve, Stage, State, SCHEMA_VERSION,
+    check_transformed_offset_knife_radius, notch_dimension_um, GeometryRejection, Kind,
+    NotchContext, ParamValue, Parameter, Profile, Refusal, Resolve, Stage, State, SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -27,6 +27,7 @@ mod shrinkage;
 pub(crate) use composition::{compose_named_fields, DraftComposition};
 use cut::CutContour;
 pub(crate) use hpgl::write_profile_hpgl_draft;
+use logical_notches::{prepare_logical_notches, requested_notch_context};
 pub(crate) use pdf::write_profile_pdf_preview;
 use shrinkage::Shrinkage;
 
@@ -66,6 +67,7 @@ pub(crate) struct DxfDraftPlan<'a> {
     semantics: LineSemantics,
     allowance: DxfAllowancePolicy,
     open_allowance: Option<Value>,
+    notch_context: Option<NotchContext>,
 }
 
 impl DxfDraftPlan<'_> {
@@ -254,7 +256,7 @@ impl<'a> DxfProfileInputs<'a> {
         } else {
             DraftShrinkage::bind(self.profile, ArtifactStage::Draft)?
         };
-        let plan = self.plan_draft(drawing, None)?;
+        let plan = self.plan_draft(drawing, None, None)?;
         self.write_draft(
             drawing,
             flattening,
@@ -269,6 +271,7 @@ impl<'a> DxfProfileInputs<'a> {
         &self,
         drawing: &Pattern,
         solution: Option<&Solution>,
+        notch_context: Option<&Value>,
     ) -> Result<DxfDraftPlan<'a>, Refusal> {
         if self.target != DxfTarget::AamaNamedR12 || !self.single_size {
             return Err(Refusal {
@@ -311,6 +314,7 @@ impl<'a> DxfProfileInputs<'a> {
             semantics,
             allowance,
             open_allowance,
+            notch_context: requested_notch_context(notch_context),
         })
     }
 
@@ -329,9 +333,13 @@ impl<'a> DxfProfileInputs<'a> {
             semantics,
             allowance,
             open_allowance,
+            notch_context,
         } = plan;
         let composed_notch = if allowance == DxfAllowancePolicy::IncludedInContour
-            && drawing.pieces.iter().any(|piece| notch_count(piece) > 0)
+            && drawing
+                .pieces
+                .iter()
+                .any(|piece| authored_notch_count(piece) > 0)
         {
             composition.compose_notch(self.profile)?
         } else {
@@ -341,6 +349,11 @@ impl<'a> DxfProfileInputs<'a> {
         let (notches, open_notches) = self
             .bind_notches(drawing, allowance, notch_parameter)?
             .for_writer(DxfNotchPolicy::Authored, DxfNotchPolicy::Open, &mut fields);
+        let logical = if contour == CutContour::WithAllowance {
+            prepare_logical_notches(self.profile, drawing, notch_context, ArtifactStage::Draft)?
+        } else {
+            None
+        };
         let (open_shrinkage, shrinkage_policy, compensated) = match *shrinkage {
             DraftShrinkage::Undeclared => (None, DxfShrinkagePolicy::Undeclared, None),
             DraftShrinkage::Open(field, resolve) => {
@@ -375,7 +388,14 @@ impl<'a> DxfProfileInputs<'a> {
                         drawing,
                         flattening,
                         contour == CutContour::WithAllowance,
-                        |_| true,
+                        |kind| {
+                            match kind {
+                                MarkKind::ProfileNotch(bindings) => logical
+                                    .as_ref()
+                                    .is_some_and(|notches| notches.draws(bindings)),
+                                _ => notches != DxfNotchPolicy::Open,
+                            }
+                        },
                     )?)
                 };
                 (None, DxfShrinkagePolicy::Compensated, compensated)
@@ -399,18 +419,20 @@ impl<'a> DxfProfileInputs<'a> {
             })?;
         }
         let notices = DxfDraftNotices {
-            assumptions: fields
-                .iter()
-                .any(|(field, _)| field.policy.disposition() == ArtifactDisposition::Badge)
+            assumptions: logical.as_ref().is_some_and(|notches| notches.assumed)
+                || fields
+                    .iter()
+                    .any(|(field, _)| field.policy.disposition() == ArtifactDisposition::Badge)
                 || solution.is_some_and(|solved| {
                     solved
                         .selections
                         .iter()
                         .any(|field| field.origin == Origin::Assumed)
                 }),
-            preferences: fields
-                .iter()
-                .any(|(field, _)| field.policy.preference_badge())
+            preferences: logical.as_ref().is_some_and(|notches| notches.preferred)
+                || fields
+                    .iter()
+                    .any(|(field, _)| field.policy.preference_badge())
                 || solution.is_some_and(|solved| {
                     solved.selections.iter().any(|field| {
                         matches!(
@@ -423,12 +445,22 @@ impl<'a> DxfProfileInputs<'a> {
             allowance,
             shrinkage: shrinkage_policy,
         };
-        let written = sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices);
+        let written = if let Some(notches) = &logical {
+            sc_artifacts::write_dxf_draft_with_logical_notches(
+                drawing,
+                semantics,
+                flattening,
+                notices,
+                &notches.geometry,
+            )
+        } else {
+            sc_artifacts::write_dxf_draft(drawing, semantics, flattening, notices)
+        };
         let mut artifact = written.map_err(|error| {
-            let field = if matches!(error, DxfError::BadNotch { .. }) {
-                "parameters[notch_geometry]"
-            } else {
-                "drawing"
+            let field = match error {
+                DxfError::BadNotch { .. } => "parameters[notch_geometry]",
+                DxfError::BadLogicalNotch { .. } => "notch",
+                _ => "drawing",
             };
             draft_refusal(field, error.to_string())
         })?;
@@ -436,7 +468,13 @@ impl<'a> DxfProfileInputs<'a> {
             .into_iter()
             .flatten()
             .collect();
-        self.add_profile_record(&mut artifact, fields, solution, unresolved_fields)?;
+        self.add_profile_record(
+            &mut artifact,
+            fields,
+            solution,
+            unresolved_fields,
+            logical.map(|notches| notches.record),
+        )?;
         composition.add_to(&mut artifact, composed_notch.map(|(_, record)| record))?;
         Ok(artifact)
     }
@@ -447,6 +485,7 @@ impl<'a> DxfProfileInputs<'a> {
         fields: Vec<(DxfFieldDecision<'_>, Value)>,
         solution: Option<&Solution>,
         unresolved_fields: Vec<Value>,
+        logical_notches: Option<Value>,
     ) -> Result<(), Refusal> {
         let policy_map: BTreeMap<String, Value> = fields
             .into_iter()
@@ -474,6 +513,9 @@ impl<'a> DxfProfileInputs<'a> {
                 Value::List(unresolved_fields),
             );
         }
+        if let Some(notches) = logical_notches {
+            record.insert("factory_logical_notches".to_owned(), notches);
+        }
         artifact.record = Value::Object(record).to_text();
         Ok(())
     }
@@ -491,7 +533,7 @@ impl<'a> DxfProfileInputs<'a> {
             .pieces
             .iter()
             .filter_map(|piece| {
-                let count = notch_count(piece);
+                let count = authored_notch_count(piece);
                 (count > 0).then_some((piece, Some(count)))
             })
             .collect();
@@ -713,6 +755,14 @@ fn notch_count(piece: &DrawnPiece) -> usize {
         .marks
         .iter()
         .filter(|mark| mark.kind.is_cut_notch())
+        .count()
+}
+
+fn authored_notch_count(piece: &DrawnPiece) -> usize {
+    piece
+        .marks
+        .iter()
+        .filter(|mark| matches!(mark.kind, MarkKind::VNotch | MarkKind::SlitNotch))
         .count()
 }
 
