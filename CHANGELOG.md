@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1149 — draw a saved pattern in the macOS window
+
+Tauri controls sit above the native wgpu canvas. The reference skirt's five pieces refit when the window changes size. The native graph excludes the unreviewed parser (D469), and the profiles chapter describes the actual build paths (D470).
+
 ## STITCHCAD-G1-1148 — share the exact drawing data for the native viewport
 
 Rust clients can borrow the current draft through the API. The development viewer uses the shared pattern arrangement, checks row offsets for overflow (D467) and lists six previously omitted G4 commands (D468).
@@ -699,8 +703,7 @@ Building it found a crossing boundary named as a wrong direction,one pattern wri
 
 ## STITCHCAD-G1-1005 — a project holds how to draw the garment,and reopens to the same bytes
 
-A project now saves how each piece is drawn,and never the drawing. Save,load,save leaves every byte on a real directory,and two designs with identical contours stay distinct.
-Every corpus case is moved,turned and mirrored against a derived bound. The mirror test found D397 on its first run. Undo history does not cross a reopen. G2-06 met,30 of 66.
+The saved definition reopens to byte-identical geometry and preserves design identity. `git show a427c79f -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1004 — a viewer and editor over the same commands
 
@@ -708,14 +711,11 @@ WebGPU viewer gestures and edits replayed through the CLI to the exact export by
 
 ## STITCHCAD-G1-1003 — the PDF measured by renderers nobody here wrote
 
-xpdf 4.06 and macOS CoreGraphics render the skirt's PDF. 34 measurements are within a pixel on A0,A3 and A4,including 800 mm on A0 and both tiled overlaps. A 0.1% scale error and a 0.3 mm tile shift each fail it.
-This measures pixels,not paper:a person with a ruler is still G2-04. The DXF has still only been read by readers here. G2-03 met,28 of 66.
+Xpdf and CoreGraphics measured 34 PDF distances within a pixel. `git show 46341644 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1002 — the reference skirt drafts through the command line
 
-`conformance/reference-skirt/session.json` drafts all five pieces,with the book's numbers,and exports canonical text,DXF and PDF on A0,A3 and A4. Two runs of the real program give identical bytes,and the goldens are frozen.
-Drawing it found a collapse in the offset,a notch off the cut line,and a conflict in the book (D395).
-The waist curve,band corners and notch depth are an engineer's,and nobody who sews has reviewed them. G2-01 met,27 of 66.
+The reference skirt drafts five pieces and produces byte-identical exports. `git show ce6da343 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1001 — the PDF writer:true scale,with a scale square,never rescaled
 

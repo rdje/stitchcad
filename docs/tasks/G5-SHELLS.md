@@ -64,19 +64,22 @@ Prove UI↔API↔MCP parity with a coverage table, agent runs on every target an
   Evidence: `git show 489f8a59 -- docs/tasks/G5-SHELLS.md`. macOS opened revision 0 and refused invalid paths. D465 corrected the runtime license graph. D466 proved rejection of forced schema entries.
 
 - ID: `G5-SHELLS.1.canvas`
-  Status: `in_progress`
+  Status: `done`
   Goal: compose native wgpu with Tauri chrome and display a saved draft using the shared Rust geometry and viewport.
 
 - ID: `G5-SHELLS.1.canvas.scene`
   Status: `done`
-  Goal: share the Rust pattern arrangement and give native clients typed access to drawn geometry through `sc-api`.
-  - [x] ROOT CAUSE (WHY + WHERE): `git show 489f8a59:crates/sc-viewer/src/shell.rs` locates private arrangement with unchecked row offsets (D467). Baseline census found only 23 of 29 bus steps in coverage (D468).
-  - [x] ADDRESSED: `cargo test -p sc-api --test drawn_pattern -p sc-viewer --test shell` passed 1 + 14. The saved skirt gave exact CLI geometry and identical repository bytes. All six steps are listed.
-  - [x] NO REGRESSION: `cargo test -p sc-viewport` passed 8 + 2 doc tests, including refusal of four stacked contours spanning ±2^60 µm. API docs passed 2. `cargo tree -e normal` found zero Z3 in both product paths (G4-01). Clippy and book censuses passed. STITCHCAD-G1-1148.
+  Evidence: `git show 0e6c84cd -- docs/tasks/G5-SHELLS.md`. Rust geometry matched the CLI. D467 rejects overflow. D468 restores all 29 viewer coverage entries.
 
 - ID: `G5-SHELLS.1.canvas.surface`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git ls-tree -r 0e6c84cd -- apps/desktop/src/canvas.rs apps/desktop/src/canvas`, 0 files, rc=0. D469: wgpu 27 enabled CC0 `hexf-parse`. D470: profile census overstated coverage.
+  - [x] ADDRESSED: `scripts/run_desktop.py --offline --build-only`, rc=0. macOS 27.2.1 displayed all five skirt pieces at revision 0 before and after Window Zoom. D471: ambiguous test bundle IDs impeded discovery. Both startup variants worked in the registered bundle.
+  - [x] NO REGRESSION: invalid path preserved the open design, undrafted input cleared the drawing, and the skirt reopened. `diff -rq` matched 13 + 3 saved files, rc=0. wgpu 30.0.2 brought 189 accepted runtime declarations, zero Z3 (G4-01). Book censuses passed. STITCHCAD-G1-1149.
+
+- ID: `G5-SHELLS.1.targets`
   Status: `pending`
-  Goal: open the saved draft in the composed macOS surface and check the controls, drawing and resize.
+  Goal: extend the native surface to Windows and Linux and wire platform build checks.
 
 - ID: `G5-SHELLS.2`
   Status: `pending`
@@ -177,7 +180,7 @@ Prove UI↔API↔MCP parity with a coverage table, agent runs on every target an
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.1.canvas.surface` | `pending` | display the shared drawing in the native wgpu surface |
+| 1 | `G5-SHELLS.1.targets` | `pending` | extend the compositor and check the three desktop builds |
 
 ## Decisions
 

@@ -7,8 +7,8 @@
 # asks its host for nothing, so it needs no JavaScript glue.
 #
 # HONEST LIMITS: compiling proves it compiles. The browser run, `docs/tasks/artifacts/browser_run/run_browser_run.py`,
-# is what executes the wasm-viewer profile in a real browser. `native-full` holds what exists today: the roadmap's
-# SQLite, wgpu viewport and Tauri parts do not exist yet, and the matrix names their owners.
+# executes the wasm-viewer profile in a real browser. The desktop launcher builds its own
+# workspace. This script checks the shared Rust workspace and its headless and WASM targets.
 #
 # Usage:  bash scripts/check_profiles.sh
 # Output: one line per profile, then `profiles: 3 built`. Exit 0 when all three hold.
@@ -30,7 +30,7 @@ for name in native-full native-headless wasm-viewer; do
 done
 
 if cargo build --workspace > target/profile-native-full.log 2>&1; then
-  echo "native-full: every crate that exists today builds natively"
+  echo "native-full: the root Rust workspace builds natively"
 else
   fail "native-full does not build; see target/profile-native-full.log"
 fi
@@ -89,7 +89,7 @@ wanted = {"sc_input_clear", "sc_input_push", "sc_run", "sc_output_len", "sc_outp
 missing = wanted - set(exports)
 if missing:
     sys.exit("profiles: wasm-viewer does not export %s" % sorted(missing))
-print("wasm-viewer: %s builds, with no host imports and the five exports" % path)
+print("wasm-viewer: %s builds, with no host imports and all five required replay exports" % path)
 PY
   [ "$?" -eq 0 ] || status=1
 else

@@ -65,7 +65,9 @@ has to confirm it in a real viewport.
 - **WKWebView's timer.** Its clock moves in 1 ms steps, so its two rows moved between 3 and 6 ms across runs. Chrome's clock
   and the native timer are finer, and those rows held steady.
 - **The composition seam under use.** The toolbar was composed over the surface and not interacted with.
-- **A real product.** The renderers are experiments in `spikes/canvas-host` and the spike's page. The product has no viewport yet.
+- **The production measurement.** The spike's numbers came from experimental
+  renderers. The [native desktop](native-desktop.md) applies that topology to a
+  saved project. Product interaction and timing have their own G5 checks.
 
 ## Reproducing it
 

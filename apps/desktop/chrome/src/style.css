@@ -1,7 +1,7 @@
 :root {
   font-family: system-ui, sans-serif;
   color: #242927;
-  background: #f3f2ed;
+  background: #fffefa;
   color-scheme: light;
 }
 
@@ -9,7 +9,7 @@
 body { margin: 0; }
 
 .bar {
-  padding: 18px 28px;
+  padding: 10px 24px;
   color: #f6f7f3;
   background: #25332e;
   font-weight: 650;
@@ -18,34 +18,28 @@ body { margin: 0; }
 
 main {
   display: grid;
-  justify-items: center;
-  padding: clamp(44px, 12vh, 108px) 28px 36px;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 24px;
+  padding: 12px 24px;
 }
 
-section {
-  width: min(100%, 590px);
-  padding: 32px;
-  border: 1px solid #d5dad4;
-  border-radius: 12px;
-  background: #fffefa;
-}
-
-h1 { margin: 0 0 25px; font-size: 30px; letter-spacing: -0.035em; }
-label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 650; }
+h1 { margin: 0 0 6px; font-size: 19px; letter-spacing: -0.02em; }
+label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 650; }
 .open-row { display: flex; gap: 8px; }
 
 input, button {
   border: 1px solid #b1bdb5;
   border-radius: 6px;
-  min-height: 42px;
+  min-height: 36px;
   font: inherit;
 }
 
-input { width: 100%; min-width: 0; padding: 8px 11px; background: #fff; }
+input { width: 100%; min-width: 0; padding: 5px 9px; background: #fff; }
 input::placeholder { color: #646d68; opacity: 1; }
 
 button {
-  padding: 8px 17px;
+  padding: 5px 14px;
   color: #fff;
   background: #1b5b4b;
   border-color: #1b5b4b;
@@ -55,20 +49,27 @@ button {
 button:hover:enabled { background: #124434; }
 button:disabled { background: #e2e8e3; border-color: #d3dbd4; color: #505c55; }
 input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-offset: 3px; }
-.hint { margin: 9px 0 0; color: #515c56; font-size: 13px; }
-.status { color: #254238; }
+.hint { margin: 7px 0 0; color: #515c56; font-size: 12px; }
+.status { color: #254238; font-size: 13px; }
+.status p { margin: 0 0 8px; }
 
 .project {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px 16px;
-  margin: 22px 0 0;
-  padding: 14px;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 8px 12px;
   border-radius: 6px;
   background: #eaf2ed;
-  font-size: 14px;
 }
 
 .project dt { font-weight: 650; }
 .project dd { margin: 0; overflow-wrap: anywhere; }
-.error { margin: 20px 0 0; color: #8c2525; }
+.error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }
+.status .error { margin-top: 8px; }
+
+.legend { display: flex; gap: 14px; margin: 8px 0 0; list-style: none; padding: 0; }
+.legend li { display: flex; align-items: center; gap: 5px; }
+.legend li::before { content: ""; width: 16px; border-top: 2px solid #2e443e; }
+.legend li:nth-child(2)::before { border-color: #849b91; border-top-style: dashed; }
+.legend li:nth-child(3)::before { border-color: #bd6f2e; }

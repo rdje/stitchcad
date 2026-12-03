@@ -19,6 +19,12 @@ sc-store = { path = "../../crates/sc-store" }
 serde = { version = "1", features = ["derive"] }
 tauri = "=2.13.0"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+pollster = "=0.4.0"
+sc-viewport = { path = "../../crates/sc-viewport" }
+tauri = { version = "=2.13.0", features = ["unstable"] }
+wgpu = { version = "=30.0.2", default-features = false, features = ["metal", "std", "wgsl"] }
+
 # dirs-sys 0.5.0 uses only OptionExt::contains. Keep that contract without
 # pulling its MPL-2.0 extension crate into the shipped dependency graph.
 [patch.crates-io]

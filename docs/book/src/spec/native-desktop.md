@@ -1,9 +1,9 @@
 # Native desktop shell
 
 StitchCAD's macOS desktop shell opens a saved project through the same Rust
-API as the [command line and MCP server](api-and-mcp.md). Its first workflow
-shows the selected project folder and the saved design revision in a native
-window. The desktop uses Tauri for the window and React for the controls.
+API as the [command line and MCP server](api-and-mcp.md). The Tauri window
+shows the project folder, saved revision and piece count. React supplies the
+project controls and a native wgpu surface draws the draft.
 
 ## Open a saved project
 
@@ -26,8 +26,10 @@ data live under `target/`. Tauri generates its ignored capability schemas under
 The desktop workspace supplies the small comparison used by `dirs-sys` to
 keep the runtime dependency tree within StitchCAD's license policy. The
 macOS runtime census checks normal dependencies with procedural macros
-excluded. Tauri stays in the desktop workspace and neither Rust lockfile
-contains the Z3 oracle.
+excluded. The platform build uses wgpu 30.0.2, whose Naga dependency removed
+the CC0 `hexf-parse` crate. Tauri and wgpu stay in the desktop workspace, and
+the dependency graphs exclude the Z3 oracle.
+[Naga 30.0.2 dependency declaration](https://github.com/gfx-rs/wgpu/blob/v30.0.2/naga/Cargo.toml)
 
 For example, prepare the saved reference skirt in a fresh local directory.
 
@@ -39,22 +41,32 @@ python3 -I -B scripts/local_environment.py -- \
 ```
 
 Enter `target/projects/skirt` in **Project folder**, then choose **Open**.
-The window reports the revision returned by the saved project. A nonexistent
-folder or unreadable project produces a visible error. Paths are relative to
-the checkout. The shell checks that the folder uses real directories inside
-the repository and is on the workspace volume on macOS.
+The canvas fits the five pieces beneath the controls. Solid dark lines are
+cut edges, dashed lines are sew edges, and orange marks are notches. The
+viewport also draws grain and internal construction lines. Resize the window
+to fit the pattern into the new canvas area. The drawing is arranged for
+inspection. For a print at actual size, use the [PDF export](pdf-output.md).
 
-On macOS 27.2.1, the native window showed revision `0` for that saved skirt and
-refused a missing folder and `../outside`. All 13 saved files matched a fresh CLI replay after the
-window closed. The window check used a temporary app bundle with the exact
-executable produced by the launcher.
+Paths are relative to the checkout. The shell checks real directories inside
+the repository and on the workspace volume on macOS. A missing folder or
+unreadable project produces a visible error and leaves the previous view
+available. A readable project saved before its first draft opens with a
+revision and a drawing diagnostic, and clears the previous pattern.
 
-The [development viewer](dev-shell.md) remains available for drawing and
-editing. Its [pattern arrangement](viewport.md#arrange-a-draft-for-inspection)
-is shared Rust code, and the [Rust API](api-and-mcp.md) can return the exact
-draft geometry of a saved project. The G5 desktop canvas will use the
-[measured native wgpu topology](canvas-hosting.md). Windows and Linux native
-execution, installer behavior and UI parity have their own G5 checks.
+On macOS 27.2.1, the reference skirt displayed all five pieces at revision `0`
+before and after choosing **Window → Zoom**. The app refused `../outside`,
+opened a saved project with no draft, and then drew the skirt again. The 13
+skirt files and three undrafted project files matched independent CLI replays
+after the app quit. The visual check ran in a local test bundle containing
+the exact executable built by the launcher.
+
+The [development viewer](dev-shell.md) offers interactive viewing and editing.
+Both viewers use the [Rust pattern arrangement](viewport.md#arrange-a-draft-for-inspection).
+The desktop draws through Metal beneath a child Tauri WebView, following the
+[measured native topology](canvas-hosting.md). The desktop's interactive
+drafting controls, text labels, other operating systems and installer paths
+have their own G5 checks.
+[Tauri child WebView API](https://docs.rs/tauri/latest/x86_64-apple-darwin/tauri/window/struct.Window.html#method.add_child)
 
 ## Names used in this chapter
 
@@ -65,5 +77,6 @@ execution, installer behavior and UI parity have their own G5 checks.
 | `--offline` | Uses the checkout's existing dependency caches |
 | `apps/desktop/gen/` | Ignored directory where Tauri generates capability schemas |
 | `target/projects/skirt` | Example local directory holding the saved reference skirt |
-| `inspect_project` | Desktop command that opens the saved project and reads its revision through `sc-api` |
+| `inspect_project` | Desktop command that opens the saved project through `sc-api` and prepares its view |
 | `dirs-sys` | Transitive native library that resolves OS user directories |
+| `hexf-parse` | Hexadecimal number parser removed from the native shader dependency graph |

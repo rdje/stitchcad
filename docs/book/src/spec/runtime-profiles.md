@@ -1,22 +1,23 @@
 # Runtime profiles
 
-StitchCAD builds three ways, as roadmap §7.3 lays out. Each has one command, and this table says what it holds and
-what it leaves out.
+StitchCAD has three runtime profiles under roadmap §7.3. The commands below
+build the current entry points from a checkout.
 
 | Profile | Command | Holds today | Leaves out, and why |
 | --- | --- | --- | --- |
-| `native-full` | `make profile-native-full` | Every crate that exists: units, the garment model, measurements, the constraint kernel, the project store, the command line and the viewer's entry | SQLite, the wgpu viewport and Tauri do not exist yet. They belong to G4, leaf `.13` and G5 |
+| `native-full` | `python3 -I -B scripts/run_desktop.py --build-only` | Tauri and React controls, wgpu on macOS, and the shared Rust drafting API. See [the desktop chapter](native-desktop.md) for running it | The SQLite catalog and complete native UX are roadmap work |
 | `native-headless` | `make profile-native-headless` | The `stitchcad` command line, for agents and CI | Any viewport, GUI or database, because a headless machine has no display |
-| `wasm-viewer` | `make profile-wasm-viewer` | The garment model, measurements, the constraint kernel, the project store and session replay, as `sc_viewer.wasm` | Geometry, artifacts and the viewport do not exist yet, and direct file access, because a browser has none. Its project lives in IndexedDB as one image |
+| `wasm-viewer` | `make profile-wasm-viewer` | The Rust model, constraints, store, viewport math, drafting and artifacts as `sc_viewer.wasm` | Browser storage uses project images. The [browser capabilities chapter](browser-capabilities.md) shows the tested storage workflow |
 
-`bash scripts/check_profiles.sh` builds all three and checks those limits: the headless program pulls in no viewport,
-GUI or database, and the browser artifact asks its host for nothing, so it needs no JavaScript glue beyond loading it.
+`make profile-native-full` builds the root Rust workspace. `bash scripts/check_profiles.sh`
+checks that build, the headless CLI and the WebAssembly module. The desktop has a separate
+dependency declaration and build command.
 
 ```text
 $ bash scripts/check_profiles.sh
-native-full: every crate that exists today builds natively
+native-full: the root Rust workspace builds natively
 native-headless: target/debug/stitchcad builds, with no viewport, GUI or database dependency
-wasm-viewer: target/wasm32-unknown-unknown/debug/sc_viewer.wasm builds, with no host imports and the five exports
+wasm-viewer: target/wasm32-unknown-unknown/debug/sc_viewer.wasm builds, with no host imports and all five required replay exports
 profiles: 3 built
 ```
 
@@ -25,9 +26,9 @@ which browser, and what has not.
 
 ## How the browser side talks to Rust
 
-`sc_viewer.wasm` exports five functions, and bytes cross one at a time, so no raw pointers are involved. That is slow
-for a large project, and a later front end will replace it. It is the one place in the workspace allowed the
-`no_mangle` attribute, and it holds no unsafe block.
+Five replay functions pass bytes one at a time without raw pointers. The
+module also exports functions for the development viewer and canvas spike.
+The workspace allows `no_mangle` for these WebAssembly entry points.
 
 | Name | What it does |
 | --- | --- |

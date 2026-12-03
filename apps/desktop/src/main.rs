@@ -9,7 +9,10 @@ use std::error::Error;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use tauri::{State, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, State};
+
+#[cfg(target_os = "macos")]
+mod canvas;
 
 struct Workspace(PathBuf);
 
@@ -38,6 +41,16 @@ impl From<ApiError> for ProjectError {
 struct ProjectSummary {
     path: String,
     revision: String,
+    drawing: Option<DrawingStatus>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+enum DrawingStatus {
+    #[cfg(target_os = "macos")]
+    Ready { piece_count: usize },
+    #[cfg(target_os = "macos")]
+    Unavailable { message: String },
 }
 
 fn project_directory(root: &Path, path: &str) -> Result<PathBuf, ProjectError> {
@@ -92,7 +105,7 @@ fn project_directory(root: &Path, path: &str) -> Result<PathBuf, ProjectError> {
     Ok(directory)
 }
 
-fn open_saved_project(root: &Path, path: &str) -> Result<ProjectSummary, ProjectError> {
+fn open_saved_project(root: &Path, path: &str) -> Result<(ProjectSummary, Api), ProjectError> {
     let directory = project_directory(root, path)?;
     let mut api = Api::new(Caller::local_human(), &directory, None)?;
     let args = Value::Object(BTreeMap::new());
@@ -108,21 +121,36 @@ fn open_saved_project(root: &Path, path: &str) -> Result<ProjectSummary, Project
                 "The opened design did not report its revision.",
             )
         })?;
-    Ok(ProjectSummary {
-        path: path.to_owned(),
-        revision: revision.to_owned(),
-    })
+    Ok((
+        ProjectSummary {
+            path: path.to_owned(),
+            revision: revision.to_owned(),
+            drawing: None,
+        },
+        api,
+    ))
 }
 
 #[tauri::command]
 async fn inspect_project(
     path: String,
     workspace: State<'_, Workspace>,
+    app: AppHandle,
 ) -> Result<ProjectSummary, ProjectError> {
     let root = workspace.inner().0.clone();
-    tauri::async_runtime::spawn_blocking(move || open_saved_project(&root, &path))
+    #[cfg(target_os = "macos")]
+    {
+        canvas::open(app, root, path).await
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = app;
+        tauri::async_runtime::spawn_blocking(move || {
+            open_saved_project(&root, &path).map(|(summary, _)| summary)
+        })
         .await
         .map_err(|error| ProjectError::new("project_load", error.to_string()))?
+    }
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -138,13 +166,20 @@ fn main() -> Result<(), Box<dyn Error>> {
         .manage(Workspace(root))
         .invoke_handler(tauri::generate_handler![inspect_project])
         .setup(move |app| {
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("StitchCAD")
-                .inner_size(1000.0, 680.0)
-                .min_inner_size(640.0, 460.0)
-                .incognito(true)
-                .data_directory(runtime)
-                .build()?;
+            #[cfg(target_os = "macos")]
+            canvas::attach(app, runtime)?;
+            #[cfg(not(target_os = "macos"))]
+            tauri::WebviewWindowBuilder::new(
+                app,
+                "main",
+                tauri::WebviewUrl::App("index.html".into()),
+            )
+            .title("StitchCAD")
+            .inner_size(1000.0, 680.0)
+            .min_inner_size(640.0, 460.0)
+            .incognito(true)
+            .data_directory(runtime)
+            .build()?;
             Ok(())
         })
         .run(tauri::generate_context!())?;

@@ -1,0 +1,299 @@
+//! Draw arranged pattern lines with a Metal-backed wgpu surface.
+
+use sc_viewport::{LineKind, PatternScene, View};
+use std::{error::Error, io};
+use tauri::{PhysicalSize, Window};
+use wgpu::{util::DeviceExt, CurrentSurfaceTexture};
+
+const CLEAR: wgpu::Color = wgpu::Color {
+    r: 0.88,
+    g: 0.90,
+    b: 0.87,
+    a: 1.0,
+};
+const VERTEX_ATTRIBUTES: [wgpu::VertexAttribute; 3] =
+    wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x3, 2 => Float32x2];
+const VERTEX_BYTES: u64 = 7 * 4;
+
+pub(super) struct Renderer {
+    surface: wgpu::Surface<'static>,
+    device: wgpu::Device,
+    queue: wgpu::Queue,
+    config: wgpu::SurfaceConfiguration,
+    pipeline: wgpu::RenderPipeline,
+    scene: Option<PatternScene>,
+    size: PhysicalSize<u32>,
+    chrome_height: u32,
+}
+
+impl Renderer {
+    pub(super) fn new(
+        window: Window,
+        size: PhysicalSize<u32>,
+        chrome_height: u32,
+    ) -> Result<Self, Box<dyn Error>> {
+        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
+            backends: wgpu::Backends::METAL,
+            ..wgpu::InstanceDescriptor::new_without_display_handle()
+        });
+        let surface = instance.create_surface(window)?;
+        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+            compatible_surface: Some(&surface),
+            ..Default::default()
+        }))?;
+        let (device, queue) =
+            pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default()))?;
+        let mut config = surface
+            .get_default_config(&adapter, size.width.max(1), size.height.max(1))
+            .ok_or_else(|| io::Error::other("The GPU cannot draw to the StitchCAD window."))?;
+        if let Some(format) = surface
+            .get_capabilities(&adapter)
+            .formats
+            .into_iter()
+            .find(wgpu::TextureFormat::is_srgb)
+        {
+            config.format = format;
+        }
+        let validation = device.push_error_scope(wgpu::ErrorFilter::Validation);
+        surface.configure(&device, &config);
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("Pattern lines"),
+            source: wgpu::ShaderSource::Wgsl(include_str!("pattern.wgsl").into()),
+        });
+        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("Pattern viewport"),
+            layout: None,
+            vertex: wgpu::VertexState {
+                module: &shader,
+                entry_point: Some("vs_main"),
+                compilation_options: Default::default(),
+                buffers: &[Some(wgpu::VertexBufferLayout {
+                    array_stride: VERTEX_BYTES,
+                    step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &VERTEX_ATTRIBUTES,
+                })],
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &shader,
+                entry_point: Some("fs_main"),
+                compilation_options: Default::default(),
+                targets: &[Some(config.format.into())],
+            }),
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(),
+            multiview_mask: None,
+            cache: None,
+        });
+        if let Some(error) = pollster::block_on(validation.pop()) {
+            return Err(error.into());
+        }
+        Ok(Self {
+            surface,
+            device,
+            queue,
+            config,
+            pipeline,
+            scene: None,
+            size,
+            chrome_height,
+        })
+    }
+
+    pub(super) fn resize(
+        &mut self,
+        size: PhysicalSize<u32>,
+        chrome_height: u32,
+    ) -> Result<(), Box<dyn Error>> {
+        self.size = size;
+        self.chrome_height = chrome_height;
+        self.render()
+    }
+
+    pub(super) fn show(&mut self, scene: Option<PatternScene>) -> Result<(), Box<dyn Error>> {
+        let previous_scene = std::mem::replace(&mut self.scene, scene);
+        if let Err(error) = self.render() {
+            self.scene = previous_scene;
+            return Err(error);
+        }
+        Ok(())
+    }
+
+    fn render(&mut self) -> Result<(), Box<dyn Error>> {
+        let size = self.size;
+        if size.width == 0 || size.height <= self.chrome_height {
+            return Ok(());
+        }
+        let limits = self.device.limits();
+        if size.width.max(size.height) > limits.max_texture_dimension_2d {
+            return Err(
+                io::Error::other("The viewport exceeds the GPU's texture dimensions.").into(),
+            );
+        }
+        if size.width != self.config.width || size.height != self.config.height {
+            self.config.width = size.width;
+            self.config.height = size.height;
+            self.surface.configure(&self.device, &self.config);
+        }
+        let mut frame = self.surface.get_current_texture();
+        if matches!(frame, CurrentSurfaceTexture::Outdated) {
+            self.surface.configure(&self.device, &self.config);
+            frame = self.surface.get_current_texture();
+        }
+        let texture = match frame {
+            CurrentSurfaceTexture::Success(texture)
+            | CurrentSurfaceTexture::Suboptimal(texture) => texture,
+            CurrentSurfaceTexture::Occluded => return Ok(()),
+            status => {
+                return Err(io::Error::other(format!(
+                    "The viewport could not acquire a frame: {status:?}"
+                ))
+                .into())
+            }
+        };
+        let vertices = if let Some(scene) = &self.scene {
+            draw_lines(scene, size, self.chrome_height, limits.max_buffer_size)?
+        } else {
+            Vec::new()
+        };
+        let vertex_count = u32::try_from(u64::try_from(vertices.len())? / VERTEX_BYTES)?;
+        let vertices = if vertex_count == 0 {
+            None
+        } else {
+            Some(
+                self.device
+                    .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                        label: Some("Pattern line vertices"),
+                        contents: &vertices,
+                        usage: wgpu::BufferUsages::VERTEX,
+                    }),
+            )
+        };
+        let view = texture
+            .texture
+            .create_view(&wgpu::TextureViewDescriptor::default());
+        let mut commands = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        {
+            let mut pass = commands.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("Draw pattern"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(CLEAR),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                ..Default::default()
+            });
+            if let Some(vertices) = &vertices {
+                pass.set_pipeline(&self.pipeline);
+                pass.set_scissor_rect(
+                    0,
+                    self.chrome_height,
+                    size.width,
+                    size.height - self.chrome_height,
+                );
+                pass.set_vertex_buffer(0, vertices.slice(..));
+                pass.draw(0..vertex_count, 0..1);
+            }
+        }
+        self.queue.submit([commands.finish()]);
+        self.queue.present(texture);
+        Ok(())
+    }
+}
+
+fn fit(
+    scene: &PatternScene,
+    size: PhysicalSize<u32>,
+    chrome_height: u32,
+) -> Result<View, sc_viewport::ViewError> {
+    const MARGIN: i64 = 48;
+    // At 1:1, one pixel represents 250 micrometres in sc-viewport.
+    let scale_x = (
+        (i64::from(size.width) - 2 * MARGIN).max(1) * 250,
+        scene.width.max(1),
+    );
+    let scale_y = (
+        (i64::from(size.height - chrome_height) - 2 * MARGIN).max(1) * 250,
+        scene.height.max(1),
+    );
+    let zoom = if i128::from(scale_x.0) * i128::from(scale_y.1)
+        <= i128::from(scale_y.0) * i128::from(scale_x.1)
+    {
+        scale_x
+    } else {
+        scale_y
+    };
+    let view = View::new(zoom)?;
+    let (width, height) = view.pixel_of(sc_viewport::Point {
+        x: scene.width,
+        y: scene.height,
+    })?;
+    let x = ((f64::from(size.width) - width) * 0.5).round() as i64;
+    let y = ((f64::from(size.height - chrome_height) - height) * 0.5).round() as i64;
+    view.pan(-x, -y - i64::from(chrome_height))
+}
+
+fn draw_lines(
+    scene: &PatternScene,
+    size: PhysicalSize<u32>,
+    chrome_height: u32,
+    max_bytes: u64,
+) -> Result<Vec<u8>, Box<dyn Error>> {
+    let view = fit(scene, size, chrome_height)?;
+    let segments: usize = scene
+        .lines
+        .iter()
+        .map(|line| line.points.len().saturating_sub(1))
+        .sum();
+    let capacity = u64::try_from(segments)?
+        .checked_mul(6 * VERTEX_BYTES)
+        .filter(|&bytes| bytes <= max_bytes)
+        .ok_or_else(|| io::Error::other("The drawing exceeds the viewport buffer size."))?;
+    let mut vertices = Vec::new();
+    vertices.try_reserve_exact(usize::try_from(capacity)?)?;
+    for line in &scene.lines {
+        let (color, radius, dash) = match line.kind {
+            LineKind::Cut => ([0.028, 0.057, 0.049], 1.65, 0.0),
+            LineKind::Sew => ([0.33, 0.43, 0.39], 1.15, 14.0),
+            LineKind::Grain => ([0.05, 0.27, 0.21], 1.1, 0.0),
+            LineKind::Internal => ([0.09, 0.18, 0.16], 1.1, 0.0),
+            LineKind::Notch => ([0.52, 0.16, 0.032], 1.45, 0.0),
+        };
+        let mut distance = 0.0;
+        for pair in line.points.windows(2) {
+            let [from, to] = pair else { continue };
+            let (x0, y0) = view.pixel_of(*from)?;
+            let (x1, y1) = view.pixel_of(*to)?;
+            let (dx, dy) = (x1 - x0, y1 - y0);
+            let length = dx.hypot(dy);
+            if length == 0.0 {
+                continue;
+            }
+            let (ox, oy) = (-dy * radius / length, dx * radius / length);
+            let a = (x0 + ox, y0 + oy, distance);
+            let b = (x0 - ox, y0 - oy, distance);
+            let c = (x1 + ox, y1 + oy, distance + length);
+            let d = (x1 - ox, y1 - oy, distance + length);
+            for (x, y, along) in [a, b, c, c, b, d] {
+                let values = [
+                    (2.0 * x / f64::from(size.width) - 1.0) as f32,
+                    (1.0 - 2.0 * y / f64::from(size.height)) as f32,
+                    color[0],
+                    color[1],
+                    color[2],
+                    along as f32,
+                    dash,
+                ];
+                vertices.extend(values.into_iter().flat_map(f32::to_le_bytes));
+            }
+            distance += length;
+        }
+    }
+    Ok(vertices)
+}

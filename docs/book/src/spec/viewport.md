@@ -4,8 +4,8 @@ The `sc-viewport` crate maps between a pattern's coordinates and the screen,
 answers what is under the pointer, and arranges a draft for inspection. The
 [development viewer](dev-shell.md) consumes that arrangement. The
 [canvas-hosting spike](canvas-hosting.md) measured the shared coordinate math,
-picking and snapping. The native app currently opens saved projects and shows
-their revision while the GPU surface is implemented.
+picking and snapping. The [macOS desktop](native-desktop.md) fits this same
+drawing in a native wgpu surface.
 
 ## Arrange a draft for inspection
 
