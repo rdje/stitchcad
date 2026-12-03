@@ -1,7 +1,7 @@
 //! Factory Profile declarations consumed by artifact writers.
 use sc_artifacts::{
     DrawnPiece, DxfAllowancePolicy, DxfArtifact, DxfDraftNotices, DxfError, DxfNotchPolicy,
-    DxfShrinkagePolicy, Flattening, LineSemantics, MarkKind, Pattern,
+    DxfShrinkagePolicy, Flattening, LineSemantics, Pattern,
 };
 use sc_constraints::{Origin, Solution, Value as Operand};
 use sc_core::command::{
@@ -711,7 +711,7 @@ fn notch_count(piece: &DrawnPiece) -> usize {
     piece
         .marks
         .iter()
-        .filter(|mark| matches!(mark.kind, MarkKind::VNotch | MarkKind::SlitNotch))
+        .filter(|mark| mark.kind.is_cut_notch())
         .count()
 }
 

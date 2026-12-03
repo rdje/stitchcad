@@ -268,29 +268,30 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.symbols.registry`
   Status: `done`
-  Result: private logical declarations round-trip, participate in the content digest, and stay out of the public packet.
-  Evidence: `git show fc720158 -- docs/tasks/G4-PROFILES.md`.
+  Result: private versioned bindings. `git show fc720158 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.roles`
   Status: `done`
-  Result: sample and production resolve separately with exact role, state, and evidence.
-  Evidence: `git show a041dc27 -- docs/tasks/G4-PROFILES.md`.
+  Result: exact role and provenance by context. `git show a041dc27 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.policy`
   Status: `done`
-  Result: independent contexts and stages, V-only width, and shared declaration policy across draft writers.
-  Evidence: `git show 7bb7030e -- docs/tasks/G4-PROFILES.md`.
+  Result: field policy by context, stage and style. `git show 7bb7030e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.geometry`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n drawn_notch_geometry 7bb7030e -- crates/sc-profiles/src`, rc=1. The checked scope had dispositions alone.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 37 passed, rc=0. Exact sample and production settings, draft omission, production refusal, and coded-point refusal.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test artifact_profile notch`, 8 passed, rc=0. The legacy named writer shares the exact micrometre conversion.
-  Commit: STITCHCAD-G1-1110.
+  Result: exact physical settings and refusal by role. `git show 8d2adad3 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.source`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n ProfileNotch 8d2adad3 -- crates/sc-artifacts/src/pattern.rs`, rc=1. Drawings kept only physical mark kinds.
+  - [x] ADDRESSED: `cargo test -p sc-artifacts --test canonical`, 9 passed, rc=0. Exact logical round-trip and refusal by all four physical writers.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test dxf --test hpgl --test pdf`, 8/9/10 passed; `cargo test -p sc-cli --test artifact_profile notch`, 8 passed, rc=0.
+  Commit: STITCHCAD-G1-1111.
+
+- ID: `G4-PROFILES.7.symbols.pdf`
   Status: `pending`
-  Goal: carry each logical notch's bindings with its anchor and direction through drawing and storage.
+  Goal: prepare native bound notches for a pinned PDF with explicit sample or production context.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -585,7 +586,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.symbols.source` | `pending` | retain each notch's bindings in the drawing |
+| 1 | `G4-PROFILES.7.symbols.pdf` | `pending` | resolve authored bindings at PDF preview |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -1,6 +1,9 @@
-use crate::{Line, Mark};
+use crate::{Line, Mark, MarkKind};
 use sc_geometry::{Point, MAX_COORDINATE};
 use sc_units::pure;
+
+pub(crate) const OPEN_PROFILE_NOTCH: &str =
+    "Prepare the logical notch with the selected profile before drawing it.";
 
 /// How a draft represents the geometry of its cut-boundary notches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,6 +31,9 @@ pub(crate) fn notch_strokes(
     mark: &Mark,
     geometry: NotchGeometry,
 ) -> Result<[Option<Line>; 2], &'static str> {
+    if matches!(mark.kind, MarkKind::ProfileNotch(_)) && geometry != NotchGeometry::Open {
+        return Err(OPEN_PROFILE_NOTCH);
+    }
     let dimension = |amount: i64| {
         (1..=MAX_COORDINATE)
             .contains(&amount)

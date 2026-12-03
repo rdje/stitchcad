@@ -10,6 +10,7 @@ description = "StitchCAD artifacts: the canonical drawn pattern, and the files m
 workspace = true
 
 [dependencies]
+sc-core = { path = "../sc-core", version = "0.1.0" }
 sc-geometry = { path = "../sc-geometry", version = "0.1.0" }
 sc-store = { path = "../sc-store", version = "0.1.0" }
 sc-units = { path = "../sc-units", version = "0.1.0" }

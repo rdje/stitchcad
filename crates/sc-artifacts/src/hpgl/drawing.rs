@@ -98,7 +98,7 @@ impl AnnotationPaths<Line> {
         marks.sort_unstable();
         for mark in marks {
             match mark.kind {
-                MarkKind::SlitNotch | MarkKind::VNotch => {
+                MarkKind::SlitNotch | MarkKind::VNotch | MarkKind::ProfileNotch(_) => {
                     let strokes = notch_strokes(&mark, notch_geometry).map_err(|reason| {
                         HpglError::InvalidNotch {
                             piece: piece.name.clone(),

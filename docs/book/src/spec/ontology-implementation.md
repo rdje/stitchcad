@@ -170,6 +170,8 @@ identity to a parameter in a saved edition. Physical consumers must still check 
 uncertainty and evidence state, and the artifact policy.
 The profile's notch role lookup checks the style and encoding and reads either sample
 or production dimensions. Each returned declaration carries its own state and evidence.
+A canonical drawing can carry the logical binding with the mark's anchor and direction.
+Physical writers require preparation before drawing that mark.
 G1 supplies no fallback dimensions, style or encoding. The normative release §8 matrix continues to
 badge an unknown notch geometry in previews, carry a sidecar in drafts and block production; none of
 those outcomes permits inventing geometry. The boundary is recorded in

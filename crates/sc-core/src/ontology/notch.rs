@@ -69,7 +69,7 @@ pub enum NotchEncoding {
 }
 
 /// Profile-owned length declarations for one notch-production context.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct NotchDimensionBindings {
     /// Notch depth, expected to resolve to a length.
     pub depth: ProfileParameterRef,
@@ -78,7 +78,7 @@ pub struct NotchDimensionBindings {
 }
 
 /// Symbolic physical representation; sample and production bindings are deliberately separate.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct NotchProfileBindings {
     /// Declaration expected to resolve to a [`NotchStyle`].
     pub style: ProfileParameterRef,

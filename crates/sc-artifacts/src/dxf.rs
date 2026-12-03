@@ -106,7 +106,7 @@ pub enum DxfError {
         /// The label.
         text: String,
     },
-    /// A resolved notch cannot be drawn from the supplied anchor and direction.
+    /// A notch cannot be drawn under the requested settings.
     BadNotch {
         /// The piece block containing the notch.
         block: String,
@@ -297,13 +297,13 @@ fn write_block(
     let notches = notices.map_or(DxfNotchPolicy::Authored, |draft| draft.notches);
     for mark in &marks {
         match mark.kind {
-            MarkKind::VNotch | MarkKind::SlitNotch if !omit_cut => {
+            MarkKind::VNotch | MarkKind::SlitNotch | MarkKind::ProfileNotch(_) if !omit_cut => {
                 write_notch(out, mark, notches).map_err(|reason| DxfError::BadNotch {
                     block: name.to_owned(),
                     reason,
                 })?;
             }
-            MarkKind::VNotch | MarkKind::SlitNotch => {}
+            MarkKind::VNotch | MarkKind::SlitNotch | MarkKind::ProfileNotch(_) => {}
             MarkKind::Drill => drill(out, mark.at),
         }
     }

@@ -4,6 +4,9 @@ use crate::pattern::{
     Pocket, Repair, Seam, SeamSide, Text,
 };
 use core::fmt;
+use sc_core::ontology::{
+    EntityId, NotchDimensionBindings, NotchProfileBindings, ProfileParameterRef,
+};
 use sc_geometry::Point;
 use sc_store::{parse, Value};
 use std::collections::BTreeMap;
@@ -36,7 +39,24 @@ fn kind_name(kind: MarkKind) -> &'static str {
         MarkKind::VNotch => "v_notch",
         MarkKind::SlitNotch => "slit_notch",
         MarkKind::Drill => "drill",
+        MarkKind::ProfileNotch(_) => "profile_notch",
     }
+}
+
+fn notch_bindings_value(bindings: NotchProfileBindings) -> Value {
+    let reference = |item: ProfileParameterRef| text(&item.id().to_string());
+    let dimensions = |items: NotchDimensionBindings| {
+        object(vec![
+            ("depth", reference(items.depth)),
+            ("width", reference(items.width)),
+        ])
+    };
+    object(vec![
+        ("style", reference(bindings.style)),
+        ("sample", dimensions(bindings.sample)),
+        ("production", dimensions(bindings.production)),
+        ("encoding", reference(bindings.encoding)),
+    ])
 }
 
 // A closed polyline has no first point of its own, so one is chosen: the lowest, then the leftmost.
@@ -78,11 +98,15 @@ fn piece_value(piece: &DrawnPiece) -> Value {
                 marks
                     .into_iter()
                     .map(|mark| {
-                        object(vec![
+                        let mut fields = vec![
                             ("kind", text(kind_name(mark.kind))),
                             ("at", point(mark.at)),
                             ("toward", point(mark.toward)),
-                        ])
+                        ];
+                        if let MarkKind::ProfileNotch(bindings) = mark.kind {
+                            fields.push(("profile_bindings", notch_bindings_value(bindings)));
+                        }
+                        object(fields)
                     })
                     .collect(),
             ),
@@ -252,6 +276,39 @@ fn read_text(fields: &BTreeMap<String, Value>, name: &str) -> Result<String, Can
         })
 }
 
+/// Reads the logical declarations held by a profile notch.
+///
+/// # Errors
+/// Refuses a missing field or invalid logical identity.
+pub fn read_notch_profile_bindings(value: &Value) -> Result<NotchProfileBindings, CanonicalError> {
+    let Some(bindings) = value.as_object() else {
+        return fail("profile_bindings must be an object");
+    };
+    let reference = |fields: &BTreeMap<String, Value>, role: &str| {
+        read_text(fields, role)?
+            .parse::<EntityId>()
+            .map(ProfileParameterRef::new)
+            .map_err(|_| CanonicalError {
+                message: format!("{role} must name a logical profile identity"),
+            })
+    };
+    let dimensions = |context: &str| {
+        let Some(fields) = field(bindings, context)?.as_object() else {
+            return fail(format!("{context} dimensions must be an object"));
+        };
+        Ok(NotchDimensionBindings {
+            depth: reference(fields, "depth")?,
+            width: reference(fields, "width")?,
+        })
+    };
+    Ok(NotchProfileBindings {
+        style: reference(bindings, "style")?,
+        sample: dimensions("sample")?,
+        production: dimensions("production")?,
+        encoding: reference(bindings, "encoding")?,
+    })
+}
+
 fn read_list<'a>(
     fields: &'a BTreeMap<String, Value>,
     name: &str,
@@ -307,6 +364,10 @@ fn read_piece(value: &Value) -> Result<DrawnPiece, CanonicalError> {
             "v_notch" => MarkKind::VNotch,
             "slit_notch" => MarkKind::SlitNotch,
             "drill" => MarkKind::Drill,
+            "profile_notch" => MarkKind::ProfileNotch(read_notch_profile_bindings(field(
+                mark,
+                "profile_bindings",
+            )?)?),
             other => return fail(format!("no mark is called {other}")),
         };
         marks.push(Mark {

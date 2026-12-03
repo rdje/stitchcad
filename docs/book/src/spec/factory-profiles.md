@@ -440,6 +440,12 @@ An observation that allows omission supplies no stroke dimensions. A blocking
 observation names the role that needs an answer. The drawn-stroke preparation
 refuses a request for coded points.
 
+The canonical drawing can carry a `profile_notch` mark with its anchor, inward
+direction and complete `profile_bindings`. The references survive saving and
+reading the drawing. A physical writer that would emit the mark requires the
+selected profile to prepare its geometry. A view whose contour excludes the cut
+mark can leave it out.
+
 | Name | Type | Values |
 | --- | --- | --- |
 | `seam_allowance_policy` | `enum` | `included`, `excluded` |
@@ -682,6 +688,8 @@ $ cargo test -p sc-profiles --test schema
 | `notch_encoding` | Registered physical representation selected by a bound encoding role |
 | `notch_artifact_scope` | Checks the used logical notch fields and returns their artifact dispositions |
 | `drawn_notch_geometry` | Prepares exact stroke dimensions or reports an omission or refusal |
+| `profile_notch` | Cut-edge mark with logical declarations for its physical geometry |
+| `profile_bindings` | The mark's style, encoding, and separate sample and production dimension identities |
 | `coded_point` | Encode the notch as a point and related attributes |
 | `drawn_geometry` | Encode the notch as explicit strokes |
 | `included` | The allowance is in the outline |

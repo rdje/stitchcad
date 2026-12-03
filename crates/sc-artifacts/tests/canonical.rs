@@ -1,10 +1,15 @@
 //! One pattern has one written form, a comparison tells meaning from formatting, and each field's change is reported as itself.
 #![allow(clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
 use sc_artifacts::{
-    compare, from_canonical_text, to_canonical_text, Comparison, DrawnPiece, Line, Mark, MarkKind,
-    Pattern, Text,
+    compare, from_canonical_text, to_canonical_text, write_base_plus_rules, write_dxf,
+    write_hpgl_paths, write_pdf, Comparison, DrawnPiece, Flattening, HpglBoundarySettings,
+    HpglPathSettings, Line, LineSemantics, Mark, MarkKind, PageLayout, Pattern, Sheet, Text,
+};
+use sc_core::ontology::{
+    EntityId, NotchDimensionBindings, NotchProfileBindings, ProfileParameterRef,
 };
 use sc_geometry::Point;
+use std::num::NonZeroU8;
 
 fn p(x: i64, y: i64) -> Point {
     Point::new(x, y).expect("in range")
@@ -82,6 +87,75 @@ fn pattern(pieces: Vec<DrawnPiece>) -> Pattern {
         design: "01ARZ3NDEKTSV4RRFFQ69G5FAV".to_owned(),
         revision: "3".to_owned(),
         pieces,
+    }
+}
+
+#[test]
+fn logical_notches_round_trip_and_refuse_unprepared_physical_strokes() {
+    let id = |number| ProfileParameterRef::new(EntityId::from_bits(number));
+    let bindings = NotchProfileBindings {
+        style: id(1),
+        sample: NotchDimensionBindings {
+            depth: id(2),
+            width: id(3),
+        },
+        production: NotchDimensionBindings {
+            depth: id(4),
+            width: id(5),
+        },
+        encoding: id(6),
+    };
+    let mut piece = front();
+    piece.marks[0].kind = MarkKind::ProfileNotch(bindings);
+    let original = pattern(vec![piece]);
+    let text = to_canonical_text(&original);
+    let restored = from_canonical_text(&text).expect("reads the complete logical notch");
+    let mark = restored.pieces[0]
+        .marks
+        .iter()
+        .find(|mark| mark.kind == MarkKind::ProfileNotch(bindings))
+        .expect("exact restored bindings");
+    assert_eq!(mark.at, original.pieces[0].marks[0].at);
+    assert_eq!(mark.toward, original.pieces[0].marks[0].toward);
+    assert_eq!(to_canonical_text(&restored), text);
+    let bad_id = text.replace(&id(5).id().to_string(), "typed-width-missing");
+    assert!(from_canonical_text(&bad_id)
+        .expect_err("invalid logical width")
+        .to_string()
+        .contains("width"));
+
+    let flattening = Flattening {
+        bound: 100,
+        achieved: 10,
+    };
+    let pen = |number| NonZeroU8::new(number).expect("valid pen");
+    for refusal in [
+        write_dxf(&restored, LineSemantics::CutAsCut, flattening)
+            .expect_err("unprepared DXF")
+            .to_string(),
+        write_pdf(&restored, PageLayout::Single(Sheet::A0))
+            .expect_err("unprepared PDF")
+            .to_string(),
+        write_base_plus_rules(&restored, &[], &[], flattening)
+            .expect_err("unprepared graded DXF")
+            .to_string(),
+        write_hpgl_paths(
+            &restored,
+            flattening,
+            HpglPathSettings {
+                boundaries: HpglBoundarySettings {
+                    roll_width_um: 1_000_000,
+                    cut: pen(1),
+                    draw: pen(2),
+                },
+                notch: Some(pen(3)),
+                drill: Some(pen(4)),
+            },
+        )
+        .expect_err("unprepared HPGL")
+        .to_string(),
+    ] {
+        assert!(refusal.contains("Prepare the logical notch"), "{refusal}");
     }
 }
 

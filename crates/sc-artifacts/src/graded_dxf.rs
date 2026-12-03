@@ -3,6 +3,7 @@ use crate::dxf::{
     block_name, drill, line, millimetres, millimetres_to_two, pair, polyline, text_on, DxfError,
     Flattening, WRITER,
 };
+use crate::notch::OPEN_PROFILE_NOTCH;
 use crate::pattern::{DrawnPiece, Line, Mark, MarkKind, Pattern};
 use sc_geometry::Point;
 use sc_store::Value;
@@ -335,6 +336,13 @@ fn sorted_marks(piece: &DrawnPiece) -> Vec<Mark> {
     marks
 }
 
+fn unresolved_notch(block: &str) -> DxfError {
+    DxfError::BadNotch {
+        block: block.to_owned(),
+        reason: OPEN_PROFILE_NOTCH,
+    }
+}
+
 fn sorted_lines(piece: &DrawnPiece) -> Vec<Line> {
     let mut lines = piece.internal.clone();
     lines.sort();
@@ -406,6 +414,7 @@ pub fn write_base_plus_rules(
                     line(&mut out.body, "NOTCH", mark.at, mark.toward);
                 }
                 MarkKind::Drill => drill(&mut out.body, mark.at),
+                MarkKind::ProfileNotch(_) => return Err(unresolved_notch(&name)),
             }
         }
         for (index, value) in [
@@ -655,6 +664,7 @@ pub fn write_embedded_rules(
                     notch_numbered(&mut out, &mark, notches);
                 }
                 MarkKind::Drill => drill_numbered(&mut out, mark.at),
+                MarkKind::ProfileNotch(_) => return Err(unresolved_notch(&name)),
             }
         }
         for (index, value) in [
@@ -800,8 +810,12 @@ pub fn write_all_contours(
                     polyline_numbered(&mut out, "8", &[item.from, item.to], false);
                 }
                 for mark in sorted_marks(drawn) {
-                    if matches!(mark.kind, MarkKind::VNotch | MarkKind::SlitNotch) {
-                        notch_numbered(&mut out, &mark, notches);
+                    match mark.kind {
+                        MarkKind::VNotch | MarkKind::SlitNotch => {
+                            notch_numbered(&mut out, &mark, notches);
+                        }
+                        MarkKind::Drill => {}
+                        MarkKind::ProfileNotch(_) => return Err(unresolved_notch(&name)),
                     }
                 }
                 let mut labels = drawn.labels.clone();

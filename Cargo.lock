@@ -144,6 +144,7 @@ dependencies = [
 name = "sc-artifacts"
 version = "0.1.0"
 dependencies = [
+ "sc-core",
  "sc-geometry",
  "sc-store",
  "sc-units",

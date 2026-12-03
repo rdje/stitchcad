@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1111 — retain logical notch bindings in canonical drawings
+
+Canonical drawings preserve the notch's identities, anchor and direction. Physical writers
+refuse to draw an unprepared logical mark. The existing physical mark records stay byte-stable.
+
 ## STITCHCAD-G1-1110 — prepare physical notch settings from logical fields
 
 The checked scope prepares exact drawn slit and V dimensions. It retains each field's

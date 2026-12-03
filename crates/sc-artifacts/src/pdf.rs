@@ -310,7 +310,7 @@ impl<'a> PreparedPiece<'a> {
         for mark in &drawing.marks {
             match mark.kind {
                 MarkKind::Drill => marks.push(PreviewMark::Drill(mark.at)),
-                MarkKind::VNotch | MarkKind::SlitNotch
+                MarkKind::VNotch | MarkKind::SlitNotch | MarkKind::ProfileNotch(_)
                     if contour == PdfPreviewContour::WithAllowance =>
                 {
                     let strokes =
@@ -320,7 +320,7 @@ impl<'a> PreparedPiece<'a> {
                         })?;
                     marks.extend(strokes.into_iter().flatten().map(PreviewMark::Notch));
                 }
-                MarkKind::VNotch | MarkKind::SlitNotch => {}
+                MarkKind::VNotch | MarkKind::SlitNotch | MarkKind::ProfileNotch(_) => {}
             }
         }
         let mut bounds = bounds(drawing, contour, geometry, &marks);

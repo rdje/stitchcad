@@ -1,4 +1,5 @@
 //! A drawn pattern: what an exporter needs, in whole micrometres, with nothing about how it was drafted.
+use sc_core::ontology::NotchProfileBindings;
 use sc_geometry::Point;
 use sc_store::Value;
 use sc_units::pure;
@@ -22,6 +23,16 @@ pub enum MarkKind {
     SlitNotch,
     /// A drilled hole.
     Drill,
+    /// A cut-edge mark whose physical shape is owned by a selected profile.
+    ProfileNotch(NotchProfileBindings),
+}
+
+impl MarkKind {
+    /// Whether this mark belongs to the cut edge.
+    #[must_use]
+    pub fn is_cut_notch(self) -> bool {
+        self != Self::Drill
+    }
 }
 
 /// A mark at a point, with the direction it faces when it has one.
@@ -31,7 +42,7 @@ pub struct Mark {
     pub kind: MarkKind,
     /// Where it is.
     pub at: Point,
-    /// A point it aims at, inward from the edge for a notch.
+    /// A point it aims at, inward from the edge for a notch. For a profile notch it supplies direction.
     pub toward: Point,
 }
 

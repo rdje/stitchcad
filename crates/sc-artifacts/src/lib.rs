@@ -23,7 +23,9 @@ mod seams;
 #[doc = include_str!("../../../docs/book/src/spec/pdf-output.md")]
 mod pdf_examples {}
 
-pub use canonical::{from_canonical_text, to_canonical_text, CanonicalError};
+pub use canonical::{
+    from_canonical_text, read_notch_profile_bindings, to_canonical_text, CanonicalError,
+};
 pub use closures::{along, closure_reports, ClosureReport};
 pub use compare::{compare, Comparison, Difference};
 pub use dxf::{
