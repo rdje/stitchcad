@@ -99,16 +99,21 @@ Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8
 
 - ID: `G5-SHELLS.2.open`
   Status: `done`
-  Goal: restore saved versions in WebAssembly and correct the sew-line descriptions (D479).
+  Evidence: `git show 0d6bbefb -- docs/tasks/G5-SHELLS.md`. Saved revision, diagnostic and refused-image controls passed.
 
 - ID: `G5-SHELLS.2.host`
+  Status: `done`
+  Goal: serve saved folders through a guarded launcher (D480) and reuse the development renderer.
+
+- ID: `G5-SHELLS.2.export`
   Status: `pending`
-  Goal: serve the browser app and let users select a saved folder. D480: `dev_shell.sh` replaces its site without guarding a linked parent. Guard the path and check a linked-parent fixture.
+  Goal: download artifacts from an open project through the shared Rust export commands.
 
 - ID: `G5-SHELLS.3`
   Status: `pending`
   Goal: the 2D drafting canvas as product UX — zoom/pan at pattern scale, snapping, picking,
   annotations, measurement feedback in the user's units, over the dev shell's command coverage.
+  D481: the skirt's printed labels overlap at the default browser fit. Place annotations legibly across zoom levels.
   Acceptance: the UX spec chapter in the book is implemented feature-for-feature; every interaction is
   a bus command; precision at micron scale is demonstrated, not asserted (ADR-0002's coordinate concern).
 
@@ -196,12 +201,7 @@ Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.2.host` | `pending` | provide the browser application's launch and file selection |
-
-## Decisions
-
-- `.9` proves agent parity and `.10` exercises the native keyboard, pointer and accessibility paths.
-- `.3`–`.8` track the UX panels separately for book review and parity checks.
+| 1 | `G5-SHELLS.2.export` | `pending` | expose browser export |
 
 ## Open Questions
 
@@ -211,17 +211,17 @@ Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8
 
 For completed desktop build and surface lanes, follow their immutable commit receipts above.
 
-### G5-SHELLS.2.open
+### G5-SHELLS.2.host
 
-- [x] Root cause — `git show dcf0e2ba:crates/sc-viewer/src/lib.rs` `rc=0` showed the session opener. `rg sc_shell_open_project` returned `rc=1`.
-- [x] Addressed — Chrome 158 `rc=0`. Revision 1, five pieces and 32 lines; refused image preserved the current project; undrafted revision 0 reported a diagnostic.
-- [x] No regression — 16 shell tests, zero failures, replay bytes matched. Release WASM build and book census `rc=0`. The module has zero host imports. Sew lines verified for D479.
+- [x] Root cause — `git show 0d6bbefb:scripts/dev_shell.sh` `rc=0` showed only the session launcher and a fixed site deletion before output-path checks (D480).
+- [x] Addressed — Chrome 158 selected a real folder through the new launcher. WebGPU and Canvas 2D each drew five pieces, refit on resize, preserved the previous project on refusal and cleared for an undrafted project (`rc=0`).
+- [x] No regression — 27 development viewer checks and five byte-matched exports, book `rc=0`. Both linked-parent fixtures refused with `rc=2` and preserved the control files.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
-| `2026-12-03` | `.2.open` | Shell, WebAssembly and book | `rc=0` |
+| `2026-12-03` | `.2.host` | Chrome, dev viewer, path controls and book | `rc=0` |
 
 ## Commit Log
 
@@ -230,7 +230,7 @@ For completed desktop build and surface lanes, follow their immutable commit rec
 | tree seed | `0e468ab0` | Original task tree and doctrine checks |
 | `.1.targets.surface.windows` | `779b502f` | DX12 and reparse refusal |
 | `.1.targets.surface.linux` | `STITCHCAD-G1-1152` | GTK composition and local caches |
-| `.2.open` | `STITCHCAD-G1-1155` | Saved-project WASM entry |
+| `.2.host` | `STITCHCAD-G1-1156` | Browser launch and folder selection |
 
 ## Changelog
 

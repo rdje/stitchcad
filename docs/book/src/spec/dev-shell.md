@@ -7,8 +7,8 @@ command line uses. **It is a tool for looking at drafts, not the product.** The 
 
 That picture is what the renderer drew, read back from the canvas in the check below: the reference skirt's five pieces with cut lines, dashed sew lines, darts, grainlines, notches and labels.
 
-The [native desktop shell](native-desktop.md) opens and draws saved projects
-on macOS. The development viewer offers interactive inspection and editing.
+The [native desktop shell](native-desktop.md) and [browser app](browser-capabilities.md#open-a-project-in-the-browser-app)
+open saved folders. The development viewer offers interactive inspection and session editing.
 
 ```text
 $ bash scripts/dev_shell.sh

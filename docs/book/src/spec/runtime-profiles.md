@@ -7,13 +7,14 @@ build the current entry points from a checkout.
 | --- | --- | --- | --- |
 | `native-full` | `python3 -I -B scripts/run_desktop.py --build-only` | Tauri and React controls, wgpu drawing and the shared Rust drafting API. The [desktop chapter](native-desktop.md) records where drawing has been verified | The SQLite catalog and complete native UX are roadmap work |
 | `native-headless` | `make profile-native-headless` | The `stitchcad` command line, for agents and CI | Any viewport, GUI or database, because a headless machine has no display |
-| `wasm-viewer` | `make profile-wasm-viewer` | The Rust model, constraints, store, viewport math, drafting and artifacts as `sc_viewer.wasm` | Browser storage uses project images. The [browser capabilities chapter](browser-capabilities.md) shows the tested storage workflow |
+| `wasm-viewer` | `python3 -I -B scripts/run_browser.py` | Opens saved folders in the [browser app](browser-capabilities.md#open-a-project-in-the-browser-app) and draws through WebGPU or Canvas 2D | Export controls and IndexedDB persistence for the app follow in G5 |
 
 `make profile-native-full` builds the root Rust workspace. `bash scripts/check_profiles.sh`
 checks that build, the headless CLI and the WebAssembly module. The desktop has a separate
 dependency declaration and build command. Its GitHub Actions build matrix calls the checkout
 launcher on each desktop system. See the [native desktop chapter](native-desktop.md) for what
 the native window has been tested to do.
+`make profile-wasm-viewer` builds the Rust module without starting the browser server.
 
 ```text
 $ bash scripts/check_profiles.sh

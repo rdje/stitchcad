@@ -3,6 +3,34 @@
 These are browser checks recorded on the development Mac. Each result names
 the browser version and what its test exercised.
 
+## Open a project in the browser app
+
+Run the checkout launcher and open the loopback address it prints.
+
+```sh
+python3 -I -B scripts/run_browser.py
+```
+
+It builds the WebAssembly module and serves a fresh site under
+`target/browser_app/`. The default address is `http://127.0.0.1:8766/`.
+`--port 0` selects a free port, and `--offline` uses the project's Cargo cache.
+Stop the server with Ctrl+C.
+
+Choose **Open project folder** and select a saved folder, for example
+`target/projects/skirt` from the [desktop chapter's example](native-desktop.md).
+The browser reads the selected files into memory. StitchCAD displays the saved
+revision, piece count and drawing backend. Resize the page to refit the pattern.
+A refused folder leaves the open project available. An undrafted project opens
+with its saved revision and a drawing diagnostic. [Directory picker contract](https://wicg.github.io/entries-api/#dom-htmlinputelement-webkitdirectory)
+
+Headless Chrome 158.0.8127.91 opened the edited skirt and kept all five pieces
+visible when the page resized from 1120 × 780 to 840 × 620. The same check passed
+with WebGPU and with Canvas 2D after disabling GPU acceleration. This opening
+workflow shows cut edges, dashed sew edges, notches, grain and internal lines.
+Interactive annotations, browser exports and IndexedDB persistence follow in G5.
+
+## The G1 browser run
+
 The G1 run was in **Google Chrome 156.0.8078.80** on **Darwin arm64**, headless, serving from `127.0.0.1` with no special
 headers. Reproduce it with:
 
@@ -30,8 +58,8 @@ The state includes the saved revision, piece count, inputs and drawing lines.
 Headless Chrome 158.0.8127.91 opened a project saved by the native CLI after a
 hip edit. It reported revision `1`, five pieces and 32 drawing lines. It refused
 invalid UTF-8 and preserved the open project. An undrafted project opened at
-revision `0` with a drawing diagnostic. The browser application will use this
-entry point to open files chosen by the user.
+revision `0` with a drawing diagnostic. The browser application calls this entry
+point for files chosen through its folder picker.
 
 ## What the run does
 
