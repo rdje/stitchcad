@@ -49,6 +49,11 @@ project also clears it. Chrome 158.0.8127.91 showed the same highlight and
 keyboard result with WebGPU and Canvas 2D. The saved project image matched
 byte for byte before and after the selection.
 
+In the browser's [Piece list](browser-capabilities.md#inspect-the-draft-pieces),
+choose `skirt_front` to highlight its full cut outline. The camera stays in its
+current position. Choose a cut edge to measure it or click open space to clear
+the outline.
+
 The [native viewport on macOS and Linux](native-desktop.md#open-a-saved-project)
 uses the same cut-edge search and marks the selected edge in amber through pan,
 zoom and fit. Select the skirt front's fold edge to see its piece name and

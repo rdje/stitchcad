@@ -51,18 +51,22 @@ it again before opening another project.
 
 Open the reference skirt and choose **Piece list**. The panel shows each
 drafted piece by name, size and cut quantity. For example, `skirt_front`
-shows size M and a cut quantity of one. Use the same button to hide the
-panel and give the canvas more room.
+shows size M and a cut quantity of one. Choose its name to highlight the
+entire cut outline in amber. The viewport names the selected piece. Tab to
+a piece name and press **Enter** or **Space** to select it with the keyboard.
+Use **Piece list** again to hide the panel and give the canvas more room.
 
-The list comes from the current drawing and is read-only. To inspect the fold
-or material text, read the [draft annotations](viewport.md#read-draft-annotations).
-Opening an undrafted project clears the list. A refused project leaves the
-previous list available.
+The outline stays highlighted as you pan, zoom or fit the pattern. Click open
+space to clear it. A cut-edge or vertex selection marks the corresponding row
+in the list. Piece selection leaves the drawing, revision and project files
+intact. For fold and material text, see the
+[draft annotations](viewport.md#read-draft-annotations). Opening an undrafted
+project clears the list. A refused project leaves the previous list available.
 
 The release WebAssembly build returned all five rows through the product
-worker for the revision `1` skirt. The focused check confirmed unchanged saved
-files and an empty list for the undrafted project. The G5 browser interaction
-check remains open.
+worker for the revision `1` skirt. The focused check exercised outline and
+edge selection through the page code and verified identical saved bytes. The
+G5 live browser interaction check remains open.
 
 ## Save and reopen a project image
 

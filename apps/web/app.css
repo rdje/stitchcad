@@ -87,6 +87,16 @@ dd { margin: 0; overflow-wrap: anywhere; }
 }
 #piece-panel thead th { color: #53665b; font-size: .82rem; }
 #piece-panel tbody th { font-weight: 550; }
+.piece-choice {
+  width: 100%;
+  background: #fff;
+  color: #174e3e;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.piece-choice:hover:enabled { background: #e6efe9; }
+.piece-choice:focus-visible { outline: 2px solid #174e3e; outline-offset: 2px; }
+.piece-choice[aria-current="true"] { background: #f9edcf; border-color: #9c671b; }
 #piece-panel tr > :last-child { text-align: end; font-variant-numeric: tabular-nums; }
 #show-piece-list[aria-expanded="true"] { background: #dce8df; }
 

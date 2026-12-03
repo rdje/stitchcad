@@ -175,6 +175,12 @@ fn export_file(path: &str, bytes: &[u8]) -> BTreeMap<String, Value> {
     ])
 }
 
+#[derive(Clone, Copy, Debug)]
+enum ShellSelection {
+    Boundary(Selection),
+    Piece(usize),
+}
+
 /// A session open in the shell.
 #[derive(Debug)]
 pub struct Shell {
@@ -188,7 +194,7 @@ pub struct Shell {
     view: View,
     rung: usize,
     size: (i64, i64),
-    selected: Option<Selection>,
+    selected: Option<ShellSelection>,
     measurement_unit: DisplayUnit,
     status: String,
     failed: bool,
@@ -423,7 +429,8 @@ impl Shell {
 
     fn pick_at(&mut self, x: i64, y: i64) -> Result<(), ViewError> {
         let (point, reach) = self.view.point_with_reach(x, y, PICK_REACH)?;
-        self.selected = pick(&self.scene.pieces, point, reach).map(Selection::Edge);
+        self.selected = pick(&self.scene.pieces, point, reach)
+            .map(|edge| ShellSelection::Boundary(Selection::Edge(edge)));
         self.say(
             if self.selected.is_some() {
                 "picked an edge".to_owned()
@@ -437,7 +444,8 @@ impl Shell {
 
     fn snap_at(&mut self, x: i64, y: i64) -> Result<(), ViewError> {
         let (point, reach) = self.view.point_with_reach(x, y, PICK_REACH)?;
-        self.selected = snap_within(&self.scene.pieces, point, reach).map(Selection::Vertex);
+        self.selected = snap_within(&self.scene.pieces, point, reach)
+            .map(|vertex| ShellSelection::Boundary(Selection::Vertex(vertex)));
         let message = if self.selected.is_some() {
             "snapped to a cut vertex"
         } else {
@@ -491,6 +499,21 @@ impl Shell {
             }),
             "pick" => self.pick_at(int("x"), int("y")),
             "snap" => self.snap_at(int("x"), int("y")),
+            "select_piece" => {
+                let piece = fields.get("piece").and_then(Value::as_text);
+                let index =
+                    piece.and_then(|name| self.scene.names.iter().position(|piece| piece == name));
+                if let Some(index) = index {
+                    self.selected = Some(ShellSelection::Piece(index));
+                    self.say(String::new(), false);
+                } else {
+                    self.say(
+                        "The current drawing has no piece by that name.".to_owned(),
+                        true,
+                    );
+                }
+                return;
+            }
             "set_measurement_unit" => {
                 let requested = fields.get("unit").and_then(Value::as_text);
                 if let Some(unit) = requested.and_then(DisplayUnit::from_symbol) {
@@ -527,7 +550,19 @@ impl Shell {
     }
 
     fn selection(&self) -> Option<Value> {
-        let selection = self.selected?;
+        let selection = match self.selected? {
+            ShellSelection::Boundary(selection) => selection,
+            ShellSelection::Piece(index) => {
+                let name = self.scene.names.get(index)?;
+                let mut outline = self.scene.pieces.get(index)?.outline.clone();
+                outline.push(*outline.first()?);
+                return Some(Value::Object(BTreeMap::from([
+                    ("piece".to_owned(), text(name)),
+                    ("kind".to_owned(), text("piece")),
+                    ("points".to_owned(), self.pixels(&outline)),
+                ])));
+            }
+        };
         let at = match selection {
             Selection::Edge(at) | Selection::Vertex(at) => at,
         };

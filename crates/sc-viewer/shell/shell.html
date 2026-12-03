@@ -80,7 +80,8 @@ async function start() {
     status.className = state.failed ? "failed" : "";
     const selected = state.selected;
     let description = "";
-    if (selected?.kind === "vertex") description = `${selected.piece}, vertex ${selected.vertex}`;
+    if (selected?.kind === "piece") description = `${selected.piece}, cut outline`;
+    else if (selected?.kind === "vertex") description = `${selected.piece}, vertex ${selected.vertex}`;
     else if (selected) {
       const measurement = selected.length_display ?? "length unavailable";
       description = `${selected.piece}, edge ${selected.edge}: ${measurement}`;

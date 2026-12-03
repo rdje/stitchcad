@@ -8,6 +8,7 @@ D489 and D490 widen exact search distances and check shell reach conversion (`a6
 D492: a floating square root rounded a valid chord one micrometre high. The readout reuses integer square-root rounding and formats the result as exact millimetres. STITCHCAD-G1-1169.
 The browser retains its unit across project workers (1170). macOS shares its exact conversion and retains the unit in the window (1174, 1175). D494 reconciles the experiment's lock. D495 gives the readout a scale-aware fitting margin.
 Labels wrap around authored anchors and reserve the measurement area (D481, D493, 1184). Project open sends the piece list once (1185, 1188). Both shells share name order with the canvas. D503 sizes the native scroll area to its WebView.
+Browser piece buttons send a view-only action. The shell projects a closed cut outline with the same transform as the canvas. The current row follows both outline and boundary picks (1189).
 
 ## Native canvas pointer input
 
@@ -359,7 +360,6 @@ strict library/test-target Clippy,formatting and book build. Whole0958 acceptanc
 verbatim to existing evidence before growth. Book/LIVE/resume align;README/G1 6/18 unchanged.
 Original sources/current references,native/cohort and .check/.verify remain pending.
 Promotion declined:existing original-member/component-work and finite cursor contracts own scope.
-
 ## _(2026-11-05 UTC)_ — original Closure placement member relations
 
 0958 freshly charges complete actual garment/Root/provider content and admits checked (E+8)^2

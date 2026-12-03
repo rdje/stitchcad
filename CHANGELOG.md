@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1189 — select the browser piece outline from the list
+
+Choosing a piece highlights its full cut outline. Focused Rust and WebAssembly worker checks passed, including unchanged saved bytes. The live browser check remains in G5.
+
 ## STITCHCAD-G1-1188 — list draft pieces in the native shell
 
 The macOS window showed all five size M pieces and their cut counts. The list scrolls within the toolbar after D503. The two saved projects matched all seven original checksums.
@@ -831,16 +835,12 @@ Repaired six stale checks found before push. `git show 471510f5 -- CHANGELOG.md`
 
 ## STITCHCAD-G1-0979 — state the input-check hold in the semantic recipe chapter (D389)
 The recipe chapter reflects the input-check hold. `git show 5f14c2b5 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0978 — return feature work to the roadmap's owners (D388)
 The director routed feature work to the roadmap owners. `git show 7ba05987 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0977 — hold input checks and open the thin executing path (D387)
 Director ruling held input checks for feature delivery. `git show 09d49e6f -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0976 — record the measured distance to the G1 exit (D387)
 Measured G1 exit progress at 6/18 clauses. `git show 8620b30b -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0975 — declare every book name and check at each commit (D386)
 Added the book census gate and 795 declarations. `git show 8f660fa2 -- CHANGELOG.md`.
 

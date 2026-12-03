@@ -47,23 +47,31 @@ function showPiecePanel(open) {
   pieceListButton.setAttribute("aria-expanded", String(open));
 }
 
-function showPieces(pieces) {
+function showPieces(pieces, selectPiece) {
   const rows = document.createDocumentFragment();
+  const choices = new Map();
   for (const piece of pieces) {
     const row = document.createElement("tr");
     const name = document.createElement("th");
     const size = document.createElement("td");
     const quantity = document.createElement("td");
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.className = "piece-choice";
+    choice.textContent = piece.name;
+    choice.addEventListener("click", () => selectPiece(piece.name));
     name.scope = "row";
-    name.textContent = piece.name;
+    name.append(choice);
     size.textContent = piece.size;
     quantity.textContent = piece.quantity;
     row.append(name, size, quantity);
     rows.append(row);
+    choices.set(piece.name, choice);
   }
   pieceRows.replaceChildren(rows);
   pieceListButton.hidden = pieces.length === 0;
   if (pieceListButton.hidden) showPiecePanel(false);
+  return choices;
 }
 
 pieceListButton.addEventListener("click", () => showPiecePanel(piecePanel.hidden));
@@ -183,6 +191,8 @@ async function start() {
   let active = null;
   let opening = null;
   let drag = null;
+  let pieceChoices = new Map();
+  let currentPieceChoice;
 
   function viewportBounds(element) {
     const stageBounds = stage.getBoundingClientRect();
@@ -198,8 +208,15 @@ async function start() {
     pieceCount.textContent = state.piece_count;
     empty.hidden = true;
     const selected = state.selected;
+    const choice = pieceChoices.get(selected?.piece);
+    if (choice !== currentPieceChoice) {
+      currentPieceChoice?.removeAttribute("aria-current");
+      choice?.setAttribute("aria-current", "true");
+      currentPieceChoice = choice;
+    }
     let description = "";
-    if (selected?.kind === "vertex") description = `${selected.piece} · Cut vertex`;
+    if (selected?.kind === "piece") description = `${selected.piece} · Cut outline`;
+    else if (selected?.kind === "vertex") description = `${selected.piece} · Cut vertex`;
     else if (selected) {
       const measurement = selected.length_display ?? "Length unavailable";
       description = `${selected.piece} · Cut edge · ${measurement}`;
@@ -240,7 +257,7 @@ async function start() {
       clearDownload(projectDownload);
       projectName.textContent = opened.name;
       project.hidden = false;
-      showPieces(opened.pieces);
+      pieceChoices = showPieces(opened.pieces, (piece) => moveView({do: "select_piece", piece}));
       paint();
       showStatus(state.failed ? state.status : "", state.failed);
       if (stage.clientWidth !== width || stage.clientHeight !== height) refit();
@@ -265,6 +282,7 @@ async function start() {
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
     cancelOpening.hidden = opening === null;
     viewportControls.disabled = busy || !state?.piece_count;
+    for (const choice of pieceChoices.values()) choice.disabled = busy;
     stage.tabIndex = viewportControls.disabled ? -1 : 0;
     stage.dataset.navigable = String(!viewportControls.disabled);
   }
@@ -362,6 +380,7 @@ async function start() {
         const description = moved.selected ? "" : missing;
         showStatus(moved.failed ? moved.status : description, moved.failed);
       }
+      if (action.do === "select_piece") showStatus(moved.status, moved.failed);
       if (action.do === "set_measurement_unit" && moved.measurement_unit !== action.unit) {
         if (measurementUnits.value === action.unit) measurementUnits.value = moved.measurement_unit;
         showStatus(moved.status, true);

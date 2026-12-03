@@ -11,9 +11,7 @@
 
 ## Goal
 
-Implement the native and web UX over the Rust bus and prove UI↔API↔MCP parity. G6 owns conformance and pilots. G7 owns release.
-
-`G4-PROFILES.14` admits G5. Reuse the `G1-SLICE.13` canvas topology and replace the dev viewer at workflow parity.
+Build native and web UX over the Rust bus with UI↔API↔MCP parity. Reuse `G1-SLICE.13` and replace the dev viewer at parity. `G4-PROFILES.14` admits G5. G6 owns conformance and pilots, G7 release.
 
 ## Acceptance Criteria
 
@@ -45,7 +43,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.targets`
   Status: `in_progress`
   Goal: extend the native surface to Windows and Linux and wire platform build checks.
-
 - ID: `G5-SHELLS.1.targets.build`
   Status: `done`
   Evidence: `git show e15383ac -- docs/tasks/G5-SHELLS.md` (build matrix, D472).
@@ -182,19 +179,22 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1185. Rust, WebAssembly worker and DOM checks passed. Live browser proof belongs to `.10`.
 - ID: `G5-SHELLS.4.list.native`
   Status: `done`
-  Evidence: STITCHCAD-G1-1188. Five macOS rows. D503 fixed the clipped last row.
+  Evidence: `de50b2c7`. On macOS 27.2.1 all five M × 1 rows are reachable after D503. Refusal retained them and undrafted cleared them. Seven saved hashes matched.
+- ID: `G5-SHELLS.4.select.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1189. Browser piece choices highlight closed cut outlines. Live browser checks stay in `.10`.
 - ID: `G5-SHELLS.5`
   Status: `pending`
-  Goal: grading panel with size sets, base size, both paths, the equivalence report and per-mode interchange options.
-  Acceptance: show path, tolerance and bounded divergence. Let users check extreme sizes.
+  Goal: grading panel with size sets, base size, both paths, equivalence report and per-mode interchange options.
+  Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects.
   Acceptance: questions map to parameters and diagnostic templates. Writes use `sc-api`.
 - ID: `G5-SHELLS.7`
   Status: `pending`
-  Goal: uncertainty dashboard with states, evidence scope and export dependencies.
-  Acceptance: trace a block to its unknown, field and policy. Derive badges from evidence.
+  Goal: dashboard for uncertainty states, evidence scope and export dependencies.
+  Acceptance: trace blocks to unknowns, fields and policy. Derive badges from evidence.
 - ID: `G5-SHELLS.8`
   Status: `pending`
   Goal: export wizard for profile artifacts, dialect, grading, cut/sew modes, policy and package preview.
@@ -208,7 +208,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: native pointer, key, focus and screen-reader tests. Run the shipped app in CI on a native target.
   D496 (P2): two first fold clicks after undrafted→drafted open focused the macOS WebView. Retry worked. Trace and fix first-click delivery.
   D499 (P3): QEMU can reorder drag events. Automated Shift-click kept the edge highlight on Xorg. Verify native input delivery.
-  D501 (P2): naming Chrome returned the regular profile after 3,889 s while managed Chrome served the fixture. Verify the piece list in a targeted test tab and bound automation waits.
+  D501 (P2): Chrome lookup took 3,889 s and returned the regular profile. Verify selection in a targeted tab with bounded waits.
 - ID: `G5-SHELLS.11`
   Status: `pending`
   Goal: platform matrix, installation, upgrades, rollback and first run.
@@ -225,25 +225,25 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Acceptance: trace each item to its object, block on missing items with an object diagnostic, and keep size-run quantities in Order.
 - ID: `G5-SHELLS.14`
   Status: `pending`
-  Goal: review G5 evidence, publish parity and platform matrix, and hand the frontier to `G6-CONFORMANCE`.
-  Acceptance: each clause `met` with a re-runnable check or `not met` with a named blocker.
+  Goal: publish G5 parity and platform evidence. Hand off to `G6-CONFORMANCE`.
+  Acceptance: each clause `met` with a runnable check or `not met` with a named blocker.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Browser piece selection. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Native piece selection. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — at `7be16c30`, native open returned only a count (`rc=0`). Fixed height hid the last row (D503).
-- [x] Addressed — native build and shared order test `rc=0`. Scrolling exposed all five rows after D503.
-- [x] No regression — refusal kept the list, undrafted cleared it, and seven saved hashes matched (`rc=0`).
+- [x] Root cause — prior Wasm refused the piece-selection action (`rc=1`).
+- [x] Addressed — Rust and worker checks `rc=0`. Two closed outlines track pan, zoom and fit.
+- [x] No regression — edge readout, refusal, blank and undrafted states, three hashes, and byte-identical save (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 macOS 27.2.1: revision 1, all size M with cut quantity one. Fit and collapse passed.
+2026-12-03 UTC: Rust, Wasm, DOM/Canvas 2D harness and book censuses pass.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.4.list.native` STITCHCAD-G1-1188.
+Seed `0e468ab0`. STITCHCAD-G1-1189.

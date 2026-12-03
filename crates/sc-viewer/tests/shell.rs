@@ -138,6 +138,60 @@ fn a_saved_project_redraws_at_its_saved_revision() {
 }
 
 #[test]
+fn a_named_piece_selects_its_closed_cut_line_without_editing_the_draft() {
+    let mut shell = open();
+    let opened = shell.opening_state();
+    let opened = opened.as_object().expect("an opening state");
+    let recording = shell.recording();
+    let front_index = opened["piece_list"]
+        .as_list()
+        .expect("pieces")
+        .iter()
+        .position(|piece| {
+            piece.as_object().expect("a piece")["name"].as_text() == Some("skirt_front")
+        })
+        .expect("a front piece");
+
+    for action in [
+        r#"{"do":"select_piece","piece":"skirt_front"}"#,
+        r#"{"do":"pan","x":35,"y":-20}"#,
+        r#"{"do":"zoom","closer":true,"x":300,"y":200}"#,
+        r#"{"do":"fit"}"#,
+    ] {
+        let state = act(&mut shell, action);
+        assert!(!failed(&state), "{action}: {}", status(&state));
+        let selected = state["selected"].as_object().expect("a selected piece");
+        let cut = state["lines"]
+            .as_list()
+            .expect("lines")
+            .iter()
+            .map(|line| line.as_object().expect("a line"))
+            .filter(|line| line["kind"].as_text() == Some("cut"))
+            .nth(front_index)
+            .expect("the front cut line");
+        assert_eq!(selected["piece"].as_text(), Some("skirt_front"));
+        assert_eq!(selected["kind"].as_text(), Some("piece"));
+        assert_eq!(selected["points"], cut["points"]);
+        let points = selected["points"].as_list().expect("points");
+        assert!(points.len() > 4);
+        assert_eq!(points[..2], points[points.len() - 2..]);
+        assert_eq!(state["revision"], opened["revision"]);
+    }
+    let before_refusal = shell.state();
+    let refused = act(&mut shell, r#"{"do":"select_piece","piece":"missing"}"#);
+    assert!(failed(&refused));
+    assert_eq!(
+        refused["selected"],
+        before_refusal.as_object().expect("state")["selected"]
+    );
+    assert_eq!(
+        act(&mut shell, r#"{"do":"pick","x":0,"y":0}"#)["selected"],
+        Value::Null
+    );
+    assert_eq!(shell.recording(), recording);
+}
+
+#[test]
 fn a_project_image_saves_the_current_revision_and_keeps_project_files() {
     let mut editor = open();
     assert!(!failed(&act(&mut editor, r#"{"do":"save"}"#)));
