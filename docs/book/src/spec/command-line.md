@@ -614,6 +614,9 @@ The result is an unapproved policy record with the selected inputs, design revis
 and the SHA-256 of the saved profile's canonical content. The operation retains the
 current project and drawing. The [release contract](release-contract.md) specifies
 the later package and approval steps.
+An unresolved drawing reference, such as a notch on a deleted edge, must be
+repaired before the production check runs. Use `list_references` to see the
+orphaned carrier, repair it and draft again.
 
 ### Exporting a Factory Profile HPGL draft
 
@@ -671,6 +674,33 @@ For a cut contour with bound notches, set `factory_profile.notch_context` to
 `sample` or `production`. The pinned profile supplies the used dimensions.
 An open sample observation can leave the production review ready. A draft whose
 bound marks are all omitted requires only the pens for its remaining geometry.
+
+### Checking HPGL inputs for production
+
+Draft the design and save a Factory Profile edition that accepts `plt`. Give the
+check the receiving plotter's usable roll width in whole micrometres.
+
+```json
+{
+  "do": "check_profile_release",
+  "target": "plt",
+  "roll_width_um": 320000,
+  "factory_profile": {
+    "path": "profiles/plotter/1.0.0.json",
+    "profile_id": "plotter",
+    "schema_version": "2.0",
+    "content_version": "1.0.0"
+  }
+}
+```
+
+The check uses production notch dimensions and the pens the plot would use.
+An unused drill needs no pen assignment. A missing notch pen blocks a plot
+that includes a notch. The accepted candidate must meet the profile cutting
+width and retained bend limits and fit its placed footprint on the given roll.
+An open material or allowance value used by production blocks the check. The
+returned unapproved record includes the roll width, used pens and saved profile
+digest. It writes no plot or companion.
 
 ### Exporting a Factory Profile PDF preview
 
@@ -730,7 +760,7 @@ its unapproved notice in either case. [Bound notch settings](pdf-output.md#facto
 | `path` | Where an `export` step puts the drawing in the project |
 | `draft` | The step that draws the pieces |
 | `export_pattern` | The step that writes the drafted pattern |
-| `check_profile_release` | Check used named DXF requirements under production policy against a saved pin |
+| `check_profile_release` | Check used named DXF or HPGL requirements under production policy against a saved pin |
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |

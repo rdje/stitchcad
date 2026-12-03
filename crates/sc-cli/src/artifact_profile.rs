@@ -27,7 +27,7 @@ mod pdf;
 mod shrinkage;
 pub(crate) use composition::{compose_named_fields, DraftComposition};
 use cut::CutContour;
-pub(crate) use hpgl::write_profile_hpgl_draft;
+pub(crate) use hpgl::write_profile_hpgl;
 use logical_notches::{prepare_logical_notches, requested_notch_context};
 pub(crate) use pdf::write_profile_pdf_preview;
 use shrinkage::Shrinkage;
@@ -268,27 +268,10 @@ impl<'a> DxfProfileInputs<'a> {
         drawing: &Pattern,
         flattening: Flattening,
     ) -> Result<Value, Refusal> {
+        require_release_references(drawing)?;
         let checked =
             self.write_named_with_policy(drawing, flattening, ArtifactStage::Production)?;
-        Self::production_policy_fields(&checked.record).map(Value::Object)
-    }
-
-    pub(crate) fn production_policy_fields(
-        record: &str,
-    ) -> Result<BTreeMap<String, Value>, Refusal> {
-        let Value::Object(mut record) =
-            sc_store::parse(record).map_err(|error| draft_refusal("record", error.to_string()))?
-        else {
-            return Err(draft_refusal(
-                "record",
-                "the DXF record must be an object".to_owned(),
-            ));
-        };
-        record.insert(
-            "artifact_policy_stage".to_owned(),
-            Value::Text("production".to_owned()),
-        );
-        Ok(record)
+        production_policy_fields(&checked.record).map(Value::Object)
     }
 
     fn write_named_with_policy(
@@ -904,6 +887,43 @@ fn draft_refusal(field: &str, message: String) -> Refusal {
         field: field.to_owned(),
         message,
     }
+}
+
+pub(crate) fn require_release_references(drawing: &Pattern) -> Result<(), Refusal> {
+    if drawing.repairs.is_empty() {
+        return Ok(());
+    }
+    let carriers: Vec<_> = drawing
+        .repairs
+        .iter()
+        .map(|repair| repair.carrier.as_str())
+        .collect();
+    Err(Refusal {
+        code: "release_reference_repair",
+        field: "drawing.repairs".to_owned(),
+        message: format!(
+            "repair these drawing references before checking production inputs: {}",
+            carriers.join("; ")
+        ),
+    })
+}
+
+pub(crate) fn production_policy_fields(record: &str) -> Result<BTreeMap<String, Value>, Refusal> {
+    let refused = |message| Refusal {
+        code: "release_policy_record_invalid",
+        field: "record".to_owned(),
+        message,
+    };
+    let Value::Object(mut record) =
+        sc_store::parse(record).map_err(|error| refused(error.to_string()))?
+    else {
+        return Err(refused("the artifact record must be an object".to_owned()));
+    };
+    record.insert(
+        "artifact_policy_stage".to_owned(),
+        Value::Text("production".to_owned()),
+    );
+    Ok(record)
 }
 
 fn format_refusal(field: &DxfFieldDecision<'_>, code: &'static str, message: &str) -> Refusal {

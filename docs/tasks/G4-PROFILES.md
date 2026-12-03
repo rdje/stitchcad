@@ -301,14 +301,18 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.dxf.session`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n check_profile_release df20a27f -- crates/sc-cli/src/session.rs crates/sc-api/src/lib.rs`, rc=1. Native callers lacked a production check.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission named_dxf_release_preflight`, 1 passed, rc=0. Saved pin, width retry to 111 mm, blocked material and unchanged project.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_share`, 2 passed, rc=0. Saved profile sharing and redaction remain exact.
-  Commit: STITCHCAD-G1-1119.
+  Result: saved DXF pin, scoped geometry and unapproved preflight. `git show 00181ead -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.hpgl`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-mcp --test admission named_dxf_release_preflight`, 1 failed, rc=101. D445: delete and bridge the notch edge and redraw. Native DXF preflight bypassed the export guard and passed with the orphaned mark missing.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission release_preflight`, 2 passed, rc=0. Production rejects reference repairs, needs used pens and width, ignores an unused sample and writes no file.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_hpgl`, 10 passed, rc=0. Draft dispositions and strokes remain verified.
+  Commit: STITCHCAD-G1-1120.
+
+- ID: `G4-PROFILES.7.release.pdf`
   Status: `pending`
-  Goal: apply production policy and current geometry checks to a pinned HPGL preflight.
+  Goal: check pinned PDF production inputs and chosen true-scale layout.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -451,28 +455,23 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance-open`
   Status: `done`
-  Result: 5 native cases cover retaining draw and drill marks while omitting an open cut.
-  Evidence: `git show 57f18f00 -- docs/tasks/G4-PROFILES.md`.
+  Result: open cut retains draw and drills. `git show 57f18f00 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance-downstream`
   Status: `done`
-  Result: 6 native tests cover full and net cut limits and downstream notch omission.
-  Evidence: `git show 316339cb -- docs/tasks/G4-PROFILES.md`.
+  Result: full/net limits and omissions. `git show 316339cb -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.notch-open`
   Status: `done`
-  Result: 7 native HPGL cases cover omitting open notch marks and rejecting a hard block.
-  Evidence: `git show f50a1e3e -- docs/tasks/G4-PROFILES.md`.
+  Result: open notch omission and refusal. `git show f50a1e3e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.notch-shapes`
   Status: `done`
-  Result: 8 native and 8 named DXF cases cover physical notch depth, V width and collapse.
-  Evidence: `git show 0a7538b0 -- docs/tasks/G4-PROFILES.md`.
+  Result: notch dimensions and V collapse. `git show 0a7538b0 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.qualifications`
   Status: `done`
-  Result: 9 native cases cover preferred pens, assumed radius and a changed width preference.
-  Evidence: `git show 8b1af7e8 -- docs/tasks/G4-PROFILES.md`.
+  Result: pen, radius and width qualifications. `git show 8b1af7e8 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.receiver`
   Status: `blocked`
@@ -489,13 +488,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.11.preview`
   Status: `done`
-  Result: native preview shows the exact allowlisted payload and digest with fixed refusals.
-  Evidence: `git show 8436c187 -- docs/tasks/G4-PROFILES.md`.
+  Result: allowlisted preview and digest. `git show 8436c187 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.packet`
   Status: `done`
-  Result: native tests cover exact saved bytes, wrong digest, retry, authority and collision.
-  Evidence: `git show 62535a3e -- docs/tasks/G4-PROFILES.md`.
+  Result: canonical packet, exact digest and retries. `git show 62535a3e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review`
   Status: `done`
@@ -503,13 +500,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.11.review.packet`
   Status: `done`
-  Result: the native reviewer accepts exact canonical packets in a separate directory and rejects invalid bytes.
-  Evidence: `git show 59428973 -- docs/tasks/G4-PROFILES.md`.
+  Result: isolated canonical verifier. `git show 59428973 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review.authorization`
   Status: `done`
-  Result: the library binds roles to one digest and refuses missing, agent or shared reviewer decisions.
-  Evidence: `git show d738d31c -- docs/tasks/G4-PROFILES.md`.
+  Result: digest-bound distinct human roles. `git show d738d31c -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review.signatures`
   Status: `done`
@@ -517,13 +512,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.11.review.signatures.statement`
   Status: `done`
-  Result: native statements match the public digest. OpenSSH independently checks each role.
-  Evidence: `git show 796f1222 -- docs/tasks/G4-PROFILES.md`.
+  Result: native signable role bytes. `git show 796f1222 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review.signatures.verify`
   Status: `done`
-  Result: OpenSSH 10.5p1 proves exact bytes, revoked and wrong signatures, and distinct reviewers.
-  Evidence: `git show 6697b63c -- docs/tasks/G4-PROFILES.md`.
+  Result: OpenSSH verifies exact bytes and roles. `git show 6697b63c -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review.handoff`
   Status: `done`
@@ -603,7 +596,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.hpgl` | `pending` | run HPGL production preflight against a saved pin |
+| 1 | `G4-PROFILES.7.release.pdf` | `pending` | run PDF production preflight against a saved pin |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

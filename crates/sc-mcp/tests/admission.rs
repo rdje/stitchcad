@@ -1918,6 +1918,131 @@ fn named_dxf_release_preflight_uses_saved_profile_and_checks_current_geometry() 
         manifest
     );
     assert!(!directory.join("exports").exists());
+    server
+        .call(
+            "edit_edge",
+            r#"{"piece":"panel","op":"delete","edge":"bottom","bridge":"stand_in"}"#,
+        )
+        .expect("deletes the edge under the notch and bridges the opening");
+    server
+        .call("draft_pattern", "{}")
+        .expect("redraws with a repair");
+    let (code, message) = server
+        .call("check_profile_release", &request("1.0.0"))
+        .expect_err("an orphaned notch blocks the production check");
+    assert_eq!(code, "release_reference_repair");
+    assert!(message.contains("notch match"), "{message}");
+    server.close();
+}
+
+#[test]
+fn hpgl_release_preflight_checks_the_used_pens_and_usable_roll() {
+    let directory = project("hpgl-release-preflight");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    let sample = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#;
+    let pens = r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9,"notch":23,"drill":42}},
+        {"name":"max_cutting_width_mm","type":"f32","state":"choice","domain":[100,111]}"#;
+    let no_notch =
+        r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9}}"#;
+    let material = format!(
+        r#"{pens},{{"name":"shrinkage_xy_pct","type":"vec2f","state":"unknown",
+        "resolve":"ask_human","transformation_stage":"post_grade_pre_export"}}"#
+    );
+    for (edition, extra) in [
+        ("1.0.0", pens),
+        ("1.1.0", no_notch),
+        ("1.2.0", material.as_str()),
+    ] {
+        stage_bound_notch_profile(&mut server, "release-plot", edition, "plt", sample, extra);
+    }
+    server
+        .call("save_project", "{}")
+        .expect("saves the drawing and profile editions");
+    let request = |edition: &str, width: Option<i64>| {
+        let arguments = format!(
+            r#"{{"target":"plt","factory_profile":{{
+            "path":"profiles/release-plot/{edition}.json","profile_id":"release-plot",
+            "schema_version":"2.0","content_version":"{edition}"}}{}}}"#,
+            width.map_or_else(String::new, |width| format!(r#","roll_width_um":{width}"#)),
+        );
+        compact(&parse(&arguments).expect("check arguments"))
+    };
+    let manifest = std::fs::read(directory.join("project.json")).expect("saved manifest");
+    let trace = server.call("trace", "{}").expect("audit before checking");
+    let output = server
+        .call("check_profile_release", &request("1.0.0", Some(320_000)))
+        .expect("checks production plotter inputs");
+    let record = output.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("policy record");
+    assert_eq!(record["target"].as_text(), Some("plt"));
+    assert_eq!(
+        record["artifact_policy_stage"].as_text(),
+        Some("production")
+    );
+    assert_eq!(record["approval"].as_text(), Some("unapproved"));
+    assert_eq!(record["roll_width_um"].as_int(), Some(320_000));
+    let used = record["pens"].as_object().expect("used pens");
+    assert_eq!(used.len(), 3);
+    assert_eq!(used["cut"].as_int(), Some(7));
+    assert_eq!(used["draw"].as_int(), Some(9));
+    assert_eq!(used["notch"].as_int(), Some(23));
+    let geometry = record["factory_candidate_fields"]
+        .as_object()
+        .expect("geometry");
+    assert_eq!(
+        geometry["max_cutting_width_mm"].as_object().expect("width")["value"].as_text(),
+        Some("111")
+    );
+    let logical = record["factory_logical_notches"]
+        .as_object()
+        .expect("used notch roles");
+    assert_eq!(logical["context"].as_text(), Some("production"));
+    for (edition, width, expected, message_part) in [
+        (
+            "1.0.0",
+            None,
+            "release_roll_width_required",
+            "roll_width_um",
+        ),
+        (
+            "1.0.0",
+            Some(0),
+            "release_roll_width_required",
+            "roll_width_um",
+        ),
+        (
+            "1.0.0",
+            Some(100_000),
+            "hpgl_draft_refused",
+            "wider than the plotter roll",
+        ),
+        (
+            "1.1.0",
+            Some(320_000),
+            "hpgl_pen_assignment",
+            "parameters[hpgl_pens].value.notch",
+        ),
+        (
+            "1.2.0",
+            Some(320_000),
+            "release_unknown_blocking",
+            "parameters[shrinkage_xy_pct]",
+        ),
+    ] {
+        let (code, message) = server
+            .call("check_profile_release", &request(edition, width))
+            .expect_err("blocks the refused plot");
+        assert_eq!(code, expected);
+        assert!(message.contains(message_part), "{message}");
+    }
+    assert_eq!(server.call("trace", "{}").expect("unchanged audit"), trace);
+    assert_eq!(
+        std::fs::read(directory.join("project.json")).expect("unchanged manifest"),
+        manifest
+    );
+    assert!(!directory.join("exports").exists());
     server.close();
 }
 

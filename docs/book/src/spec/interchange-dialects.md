@@ -308,6 +308,13 @@ affected pieces. For a 2 mm depth and 3 mm mouth, the two plotted arms reach 80 
 inward and their mouth spans 120 units. An allowed omission retains the cut outline,
 qualifies the plot, and requires a notch pen only if other strokes use it.
 
+The [HPGL production check](command-line.md#checking-hpgl-inputs-for-production)
+runs the same plot geometry and layout with production policy and an exact saved
+profile. It uses production notch dimensions, checks the available roll width
+and returns the unapproved record. A used open material value blocks production.
+For example, a piece with a 110 mm cut span can pass the profile's 111 mm
+width limit and still be refused by a 100 mm usable roll.
+
 Receiver comparison needs a known-good plot, the device model, its configuration and the
 operator's observations. The file records logical pen assignments. Receiver behavior can
 differ. The printer described in HP's PCL 5 reference maps pen numbers above 1 to pen 1.

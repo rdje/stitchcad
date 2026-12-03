@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1120 — check saved HPGL production inputs and refuse orphaned references
+
+Native HPGL preflight checks the used pens, production notch roles, profile limits and
+usable roll width. Native production checks now refuse drawings with orphaned references (D445).
+
 ## STITCHCAD-G1-1119 — check saved named DXF production inputs through native commands
 
 Native preflight checks the current candidate's geometry and production policy against a saved pin.

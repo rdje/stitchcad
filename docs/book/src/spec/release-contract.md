@@ -315,6 +315,13 @@ adds the exact saved profile pin and candidate geometry checks to this same poli
 It reads the saved evidence ledger and includes the profile content digest in the
 unapproved record. A staged edition becomes eligible for checking after save.
 
+The native [HPGL check](command-line.md#checking-hpgl-inputs-for-production)
+uses the saved pen map, the usable roll width and the geometry used by the
+plot. It applies the production column, including to material and allowance,
+and reads production notch roles for marks it emits. Both native checks refuse
+a drawing with orphaned references that still need repair. They return records
+for review and leave release package preparation to a separate operation.
+
 | API token | Meaning |
 | --- | --- |
 | `ArtifactPolicy::evaluate` | Determines one dependency's policy for an artifact stage |

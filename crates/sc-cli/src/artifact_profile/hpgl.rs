@@ -1,4 +1,4 @@
-//! Factory Profile settings used by the HPGL draft writer.
+//! Factory Profile settings used by the HPGL writer.
 
 use super::composition::NOTCH_FIELD;
 use super::cut::{select_cut_notches, CutContour, ProfileAllowance, ALLOWANCE_FIELD, KNIFE_FIELD};
@@ -28,17 +28,18 @@ use std::num::NonZeroU8;
 
 const PEN_FIELD: &str = "hpgl_pens";
 
-pub(crate) fn write_profile_hpgl_draft(
+pub(crate) fn write_profile_hpgl(
     pin: &SelectedProfilePin,
     profile: &Profile,
     roll_width_um: i64,
     flattening: Flattening,
     notch_context: Option<&Value>,
+    stage: ArtifactStage,
     redraw: impl FnMut(&Solution, &DraftShrinkage<'_>, CutContour) -> Result<Pattern, GeometryRejection>,
 ) -> Result<HpglArtifact, Refusal> {
     require_profile_pin(pin, profile, HPGL_TARGET)?;
     let parameter = required_field(profile, PEN_FIELD, Kind::PenMap)?;
-    let decision = field_decision(parameter, ArtifactStage::Draft, None);
+    let decision = field_decision(parameter, stage, None);
     if decision.policy.disposition() == ArtifactDisposition::Block {
         return Err(format_refusal(
             &decision,
@@ -54,8 +55,13 @@ pub(crate) fn write_profile_hpgl_draft(
         ));
     };
 
-    let allowance = ProfileAllowance::bind(profile, ArtifactStage::Draft)?;
-    let shrinkage = DraftShrinkage::bind(profile, ArtifactStage::Draft)?;
+    let allowance = ProfileAllowance::bind(profile, stage)?;
+    let shrinkage = DraftShrinkage::bind(profile, stage)?;
+    let notch_context = if stage == ArtifactStage::Production {
+        Some(NotchContext::Production)
+    } else {
+        requested_notch_context(notch_context)
+    };
     let PreparedPlot {
         drawing,
         flattening,
@@ -69,7 +75,8 @@ pub(crate) fn write_profile_hpgl_draft(
         flattening,
         &shrinkage,
         allowance,
-        requested_notch_context(notch_context),
+        notch_context,
+        stage,
         redraw,
     )?;
     let (pens, used_pens) = plot_pens(
@@ -372,6 +379,7 @@ fn check_candidate<'a>(
     shrinkage: &DraftShrinkage<'_>,
     allowance: ProfileAllowance<'a>,
     notch_context: Option<NotchContext>,
+    stage: ArtifactStage,
     mut redraw: impl FnMut(
         &Solution,
         &DraftShrinkage<'_>,
@@ -389,6 +397,11 @@ fn check_candidate<'a>(
             "constraints_ast".to_owned(),
             message,
         )
+    };
+    let operation = if stage == ArtifactStage::Production {
+        "plotter production check"
+    } else {
+        "plotter draft"
     };
     let plot_cut = !matches!(allowance, ProfileAllowance::Open(..));
     let mut roots: Vec<_> = ["max_cutting_width_mm", KNIFE_FIELD]
@@ -427,8 +440,7 @@ fn check_candidate<'a>(
             }
             let notches = if contour == CutContour::WithAllowance {
                 let notches =
-                    select_cut_notches(profile, &drawing, ArtifactStage::Draft, "plotter draft")
-                        .map_err(&mut reject)?;
+                    select_cut_notches(profile, &drawing, stage, operation).map_err(&mut reject)?;
                 if matches!(notches, DraftGeometry::Open(_)) {
                     for piece in &mut drawing.pieces {
                         piece.marks.retain(|mark| {
@@ -442,7 +454,7 @@ fn check_candidate<'a>(
             };
             let logical_notches = if contour == CutContour::WithAllowance {
                 prepare_logical_notches(&drawing, notch_context, |bindings, context| {
-                    profile.notch_artifact_scope(bindings, context, ArtifactStage::Draft)
+                    profile.notch_artifact_scope(bindings, context, stage)
                 })
                 .map_err(&mut reject)?
             } else {
@@ -488,7 +500,7 @@ fn check_candidate<'a>(
                     return Err(refuse(
                         "release_unknown_blocking",
                         open.clone(),
-                        "ask a person to record the value for this plotter draft".to_owned(),
+                        format!("ask a person to record the value for this {operation}"),
                     ));
                 }
             }

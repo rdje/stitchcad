@@ -1,7 +1,7 @@
 //! Replays a session: every change goes through the command bus, with revision checks and undo.
 use crate::artifact_profile::{
-    compose_named_fields, write_profile_hpgl_draft, write_profile_pdf_preview, DraftComposition,
-    DraftShrinkage, DxfProfileInputs,
+    compose_named_fields, production_policy_fields, require_release_references, write_profile_hpgl,
+    write_profile_pdf_preview, DraftComposition, DraftShrinkage, DxfProfileInputs,
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
@@ -1588,37 +1588,8 @@ impl<R: Repository> Session<R> {
                     .ok_or_else(|| fail("give the plotter roll width in whole micrometres"))?;
                 let request =
                     self.read_factory_draft(step, fields, target, "profile_hpgl_draft")?;
-                if request.fields.contains_key("layers") {
-                    return Err(fail(
-                        "plotter drafts currently use the saved factory pen map",
-                    ));
-                }
-                let flattening = sc_artifacts::Flattening {
-                    bound: 100,
-                    achieved: crate::draft::TOLERANCE + 1,
-                };
-                let description = self
-                    .document()
-                    .ok_or_else(|| fail("a profile plot needs a current drawing description"))?;
-                let revision = self.revision_text();
-                let artifact = write_profile_hpgl_draft(
-                    &request.pin,
-                    &request.profile,
-                    roll_width,
-                    flattening,
-                    request.fields.get("notch_context"),
-                    |solution, shrinkage, contour| {
-                        self.check_profile_candidate(
-                            step,
-                            &description,
-                            &revision,
-                            &|piece, net, offset| {
-                                contour.check_bends(solution, shrinkage, piece, net, offset)
-                            },
-                        )
-                    },
-                )
-                .map_err(|error| Failure::profile(step, &error))?;
+                let artifact =
+                    self.prepare_profile_hpgl(step, request, roll_width, ArtifactStage::Draft)?;
                 (artifact.text.into_bytes(), Some(artifact.record))
             }
             "pdf" | "profile_pdf_preview" => {
@@ -1790,13 +1761,16 @@ impl<R: Repository> Session<R> {
         fields: &BTreeMap<String, Value>,
     ) -> Result<Value, Failure> {
         const COMMAND: &str = "check_profile_release";
-        if fields.get("target").and_then(Value::as_text) != Some(sc_artifacts::TARGET) {
-            return Err(Failure::at(
-                step,
-                "release_target_unsupported",
-                "select dxf-aama-named for this production check",
-            ));
-        }
+        let target = match fields.get("target").and_then(Value::as_text) {
+            Some(target @ (sc_artifacts::TARGET | sc_artifacts::HPGL_TARGET)) => target,
+            _ => {
+                return Err(Failure::at(
+                    step,
+                    "release_target_unsupported",
+                    "select dxf-aama-named or plt for this production check",
+                ))
+            }
+        };
         let request = Self::select_factory_profile(step, fields, COMMAND, None)?;
         if request
             .fields
@@ -1819,19 +1793,84 @@ impl<R: Repository> Session<R> {
                 )
             })?;
         let digest = profile.content_digest();
-        let artifact = self.prepare_named_dxf(
-            step,
-            FactoryDraftRequest {
-                fields: request.fields,
-                pin: request.pin,
-                profile,
-            },
-            ArtifactStage::Production,
-        )?;
-        let mut record = DxfProfileInputs::production_policy_fields(&artifact.record)
-            .map_err(|error| Failure::profile(step, &error))?;
+        let pattern = self.pattern.as_ref().ok_or_else(|| {
+            Failure::at(step, COMMAND, "the production check needs a draft first")
+        })?;
+        require_release_references(pattern).map_err(|error| Failure::profile(step, &error))?;
+        let request = FactoryDraftRequest {
+            fields: request.fields,
+            pin: request.pin,
+            profile,
+        };
+        let stage = ArtifactStage::Production;
+        let record = if target == sc_artifacts::HPGL_TARGET {
+            let roll_width = fields
+                .get("roll_width_um")
+                .and_then(Value::as_int)
+                .filter(|width| *width > 0)
+                .ok_or_else(|| {
+                    Failure::at(
+                        step,
+                        "release_roll_width_required",
+                        "give a positive usable roll_width_um in whole micrometres",
+                    )
+                })?;
+            self.prepare_profile_hpgl(step, request, roll_width, stage)?
+                .record
+        } else {
+            self.prepare_named_dxf(step, request, stage)?.record
+        };
+        let mut record =
+            production_policy_fields(&record).map_err(|error| Failure::profile(step, &error))?;
         record.insert("profile_content_sha256".to_owned(), Value::Text(digest));
         Ok(Value::Object(record))
+    }
+
+    fn prepare_profile_hpgl(
+        &self,
+        step: usize,
+        request: FactoryDraftRequest<'_>,
+        roll_width_um: i64,
+        stage: ArtifactStage,
+    ) -> Result<sc_artifacts::HpglArtifact, Failure> {
+        let operation = if stage == ArtifactStage::Production {
+            "check_profile_release"
+        } else {
+            "profile_hpgl_draft"
+        };
+        let fail = |message| Failure::at(step, operation, message);
+        if request.fields.contains_key("layers") {
+            return Err(fail(
+                "plotter drafts currently use the saved factory pen map",
+            ));
+        }
+        let flattening = sc_artifacts::Flattening {
+            bound: 100,
+            achieved: crate::draft::TOLERANCE + 1,
+        };
+        let description = self
+            .document()
+            .ok_or_else(|| fail("a profile plot needs a current drawing description"))?;
+        let revision = self.revision_text();
+        write_profile_hpgl(
+            &request.pin,
+            &request.profile,
+            roll_width_um,
+            flattening,
+            request.fields.get("notch_context"),
+            stage,
+            |solution, shrinkage, contour| {
+                self.check_profile_candidate(
+                    step,
+                    &description,
+                    &revision,
+                    &|piece, net, offset| {
+                        contour.check_bends(solution, shrinkage, piece, net, offset)
+                    },
+                )
+            },
+        )
+        .map_err(|error| Failure::profile(step, &error))
     }
 
     fn prepare_named_dxf(
