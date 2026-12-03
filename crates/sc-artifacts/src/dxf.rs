@@ -6,7 +6,7 @@ use core::fmt;
 use sc_core::ontology::NotchProfileBindings;
 use sc_geometry::Point;
 use sc_store::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 /// The registered target this writes.
@@ -130,7 +130,10 @@ impl fmt::Display for DxfError {
                 f,
                 "{name:?} cannot name a block: use letters, digits, - and _"
             ),
-            Self::DuplicateBlock { name } => write!(f, "two pieces would both be block {name}"),
+            Self::DuplicateBlock { name } => write!(
+                f,
+                "block {name} clashes with another block when case is ignored"
+            ),
             Self::NotClosed { block, line } => {
                 write!(f, "block {block}'s {line} line has fewer than three points")
             }
@@ -253,6 +256,16 @@ pub(crate) fn block_name(piece: &DrawnPiece) -> Result<String, DxfError> {
         Ok(name)
     } else {
         Err(DxfError::BadBlockName { name })
+    }
+}
+
+pub(crate) fn reserve_block_name(used: &mut BTreeSet<String>, name: &str) -> Result<(), DxfError> {
+    if used.insert(name.to_ascii_uppercase()) {
+        Ok(())
+    } else {
+        Err(DxfError::DuplicateBlock {
+            name: name.to_owned(),
+        })
     }
 }
 
@@ -513,11 +526,10 @@ fn write_named_dxf(
     let mut pieces: Vec<&DrawnPiece> = pattern.pieces.iter().collect();
     pieces.sort_by(|a, b| (&a.name, &a.size).cmp(&(&b.name, &b.size)));
     let mut names = Vec::with_capacity(pieces.len());
+    let mut used = BTreeSet::new();
     for piece in &pieces {
         let name = block_name(piece)?;
-        if names.contains(&name) {
-            return Err(DxfError::DuplicateBlock { name });
-        }
+        reserve_block_name(&mut used, &name)?;
         names.push(name);
     }
     let mut out = String::new();

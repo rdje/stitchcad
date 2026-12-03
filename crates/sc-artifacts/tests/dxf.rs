@@ -6,7 +6,9 @@
     clippy::cast_possible_truncation
 )]
 use sc_artifacts::{
-    write_dxf, DrawnPiece, DxfError, Flattening, Line, LineSemantics, Mark, MarkKind, Pattern, Text,
+    write_all_contours, write_base_plus_rules, write_dxf, write_embedded_rules, DrawnPiece,
+    DxfError, Flattening, Line, LineSemantics, Mark, MarkKind, NestPiece, NotchEncoding, Pattern,
+    Text,
 };
 use sc_geometry::Point;
 use sc_store::parse;
@@ -431,6 +433,67 @@ fn what_cannot_be_written_properly_is_refused() {
             bound: 100,
             achieved: 101
         })
+    );
+}
+
+#[test]
+fn dxf_writers_refuse_case_colliding_block_names() {
+    let mut pattern = pattern();
+    pattern.pieces[1].name = "FRONT".to_owned();
+    let nest = pattern
+        .pieces
+        .iter()
+        .map(|piece| NestPiece {
+            piece: piece.name.clone(),
+            net: piece.sew.clone(),
+            grade_reference: piece.grain,
+            grain: piece.grain,
+            drills: Vec::new(),
+        })
+        .collect();
+    let results = [
+        (
+            "named",
+            write_dxf(&pattern, LineSemantics::CutAsCut, FLAT).map(|artifact| artifact.text),
+        ),
+        (
+            "base plus rules",
+            write_base_plus_rules(&pattern, &[], &[], FLAT).map(|artifact| artifact.text),
+        ),
+        (
+            "embedded rules",
+            write_embedded_rules(
+                &pattern,
+                &[],
+                &[],
+                ("M", "table.rul"),
+                FLAT,
+                NotchEncoding::Drawn,
+            )
+            .map(|artifact| artifact.text),
+        ),
+        (
+            "all contours",
+            write_all_contours(
+                &pattern,
+                &[],
+                &[("M".to_owned(), nest)],
+                FLAT,
+                NotchEncoding::Drawn,
+            )
+            .map(|artifact| artifact.text),
+        ),
+    ];
+    let escaped: Vec<_> = results
+        .iter()
+        .filter_map(|(writer, result)| match result {
+            Err(DxfError::DuplicateBlock { name }) if name.eq_ignore_ascii_case("front_m") => None,
+            _ => Some(*writer),
+        })
+        .collect();
+    assert!(
+        escaped.is_empty(),
+        "colliding blocks were not refused by {escaped:?}"
     );
 }
 

@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1134 — refuse case-colliding DXF block names
+
+Single-size and graded DXF writers keep unique spellings and reject two block
+names that differ only by ASCII case (D454).
+
 ## STITCHCAD-G1-1133 — seal the first complete PDF release candidate
 
 `prepare_release` stages a digest-bound manifest, PDF and companion for a flat

@@ -62,6 +62,11 @@ Adding a target is adding a row here **and** a validation at G6 with a named rec
 is never a writer flag, and a target whose validation lapses (a receiver upgrade changes its
 importer) is a finding that removes the row rather than a warning nobody reads.
 
+All DXF writers preserve a unique block's authored spelling. They refuse a
+case-only collision such as “front_M” with “FRONT_M” in one file. This applies
+to the single-size file and all three grading carriages. AutoCAD's block table
+compares symbol names without regard to case. [Autodesk symbol tables](https://help.autodesk.com/cloudhelp/2018/PLK/OARX-DevGuide/files/GUID-83ABF20A-57D4-4AB3-8A49-D91E0F70DBFF.htm)
+
 ## 3. The layer table, in both naming modes
 
 The numbered convention below is the one the roadmap's ADR-0004 records as corrected; its status is

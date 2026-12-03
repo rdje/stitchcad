@@ -360,11 +360,14 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.prepare`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -F '("package_completeness", text("pending"))' 042de873 -- crates/sc-cli/src/release_manifest.rs`, 1 match, rc=0. Preview could not seal.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- prepare_release`, 1 passed, rc=0. Exact member bytes, fold, overwrite and conflict refusal. The combined native run passed 16.
-  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, rendered preparation chapter and clean censuses, rc=0.
-  Visual QA: `pdftopng -r 120` showed both A4 tiles, cut labels, scale square and unapproved badges.
-  Commit: STITCHCAD-G1-1133.
+  Result: first sealed PDF candidate and two-tile visual check. `git show 4c01b3ce -- docs/tasks/G4-PROFILES.md`.
+
+- ID: `G4-PROFILES.7.release.package.symbols`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-artifacts --test dxf dxf_writers_refuse_case_colliding_block_names`, 1 failed, rc=101. D454: all four DXF writers accepted case-colliding blocks.
+  - [x] ADDRESSED: `cargo test -p sc-artifacts --test dxf`, 9 passed, rc=0. All four refuse the collision without changing valid authored spellings.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test modes every_file_of_every_mode_is_what_was_frozen`, 1 passed, rc=0. Frozen graded bytes match.
+  Commit: STITCHCAD-G1-1134.
 
 - ID: `G4-PROFILES.7.release.package.targets`
   Status: `pending`

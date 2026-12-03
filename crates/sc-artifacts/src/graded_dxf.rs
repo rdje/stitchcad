@@ -1,7 +1,7 @@
 //! The three ways grading travels. They are never combined, each is its own file with its own record, and none is claimed to serve every receiver.
 use crate::dxf::{
-    block_name, drill, line, millimetres, millimetres_to_two, pair, polyline, text_on, DxfError,
-    Flattening, WRITER,
+    block_name, drill, line, millimetres, millimetres_to_two, pair, polyline, reserve_block_name,
+    text_on, DxfError, Flattening, WRITER,
 };
 use crate::notch::OPEN_PROFILE_NOTCH;
 use crate::pattern::{DrawnPiece, Line, Mark, MarkKind, Pattern};
@@ -387,8 +387,10 @@ pub fn write_base_plus_rules(
     out.pair(0, "SECTION");
     out.pair(2, "BLOCKS");
     let mut names = Vec::with_capacity(pieces.len());
+    let mut used = BTreeSet::new();
     for piece in pieces {
         let name = block_name(piece)?;
+        reserve_block_name(&mut used, &name)?;
         check_block(&name, &piece.sew, "sew")?;
         check_block(&name, &piece.cut, "cut")?;
         block_start(&mut out, &name);
@@ -636,8 +638,10 @@ pub fn write_embedded_rules(
     out.pair(0, "SECTION");
     out.pair(2, "BLOCKS");
     let mut names = Vec::with_capacity(pieces.len());
+    let mut used = BTreeSet::new();
     for piece in pieces {
         let name = block_name(piece)?;
+        reserve_block_name(&mut used, &name)?;
         check_block(&name, &piece.sew, "sew")?;
         check_block(&name, &piece.cut, "cut")?;
         block_start(&mut out, &name);
@@ -749,6 +753,7 @@ pub fn write_all_contours(
     out.pair(0, "SECTION");
     out.pair(2, "BLOCKS");
     let mut names = Vec::new();
+    let mut used = BTreeSet::new();
     let sample_name = sample
         .pieces
         .first()
@@ -761,6 +766,7 @@ pub fn write_all_contours(
                 continue;
             };
             let name = format!("{}_{size}", nest.piece);
+            reserve_block_name(&mut used, &name)?;
             let at_sample = sizes
                 .iter()
                 .find(|(name, _)| name == sample_name)
