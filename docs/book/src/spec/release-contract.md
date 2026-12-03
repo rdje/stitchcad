@@ -166,6 +166,12 @@ The reference fixture states its own completeness obligation in exactly this sha
 side-seam pairs, 1 zipper, 1 hook and bar, and a notions list that matches ([reference skirt
 §12](reference-skirt.md)) — which is what makes it the right first package to check.
 
+The reference release replay produces one landscape A0 candidate for size M
+with its centre-front fold, paired zipper openings and waistband hardware.
+The profile and construction declarations are inputs to the replay, and the
+PDF, companion and manifest are generated in the project directory. [Reference
+skirt release replay](reference-skirt.md#prepare-the-complete-reference-pdf-candidate)
+
 The [native cut instructions](command-line.md#previewing-the-release-manifest)
 check the piece names and quantities, require reciprocal named pairs, and bind
 a declared fold to one live, straight, allowance-free boundary edge. The manifest

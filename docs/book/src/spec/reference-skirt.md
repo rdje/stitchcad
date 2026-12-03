@@ -407,6 +407,35 @@ naming the expert who reviews them.
 `conformance/reference-skirt/session.json` is this chapter as a session, and `cargo test -p sc-cli --test skirt` holds it to §12. Its files are frozen at
 `conformance/goldens/reference-skirt/`. Every §4 value comes from the recipe, and the drawn pieces are measured against the numbers above.
 
+### Prepare the complete reference PDF candidate
+
+From the repository root, build a release replay from the same skirt recipe
+and pieces. The release fixture declares the natural colorway in the cut plan
+and on all five labels. It binds the shell and interfacing assignments, waist
+and hip ease, the fused attachment, the back pair, and both closures. The
+fixture Factory Profile specifies millimetres and full seam allowances.
+
+```sh
+mkdir -p target/conformance/reference-skirt-pdf
+python3 -I -B conformance/reference-skirt/prepare_pdf.py \
+  > target/conformance/reference-skirt-pdf/session.json
+python3 -I -B scripts/local_environment.py -- \
+  cargo run --offline -j 2 -p sc-cli --bin stitchcad -- replay \
+  target/conformance/reference-skirt-pdf/session.json \
+  target/conformance/reference-skirt-pdf/project
+```
+
+The replay reports the manifest path under the project directory. The candidate
+contains one landscape A0 PDF of size M and its companion. Expect five pieces,
+a 660 mm centre-front fold guide, two 180 mm centre-back zipper openings, and H
+and B labels on the waistband. The hook sits at (770 mm, 30 mm) and points
+right. The bar sits at (30 mm, 30 mm) and points left. The manifest records one
+zipper, one hook-and-bar set, and the interfacing fused to the waistband.
+
+Replaying the session into a second fresh project produced the same manifest
+digest and identical PDF and companion bytes. The candidate earns
+`generated` and `internally checked` and remains unapproved.
+
 | §12 obligation | Held today by | Still open |
 | --- | --- | --- |
 | Two runs give identical bytes | The real program under two time zones and a foreign locale, all files | Windows and Linux, at the first hosted run |

@@ -102,8 +102,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.4.control`
   Status: `done`
-  Result: 4,000 baseline seeds pass; the mutation falsely accepts seed 3 and fails as intended.
-  Evidence: `git show 38c595be -- docs/tasks/G4-PROFILES.md`. Hosted Z3 run 42477163231 covers 6be42a2f.
+  Result: 4,000 seeds, mutation fails at seed 3. `git show 38c595be -- docs/tasks/G4-PROFILES.md`. Hosted 42477163231 covers 6be42a2f.
 
 - ID: `G4-PROFILES.4.hosted`
   Status: `pending`
@@ -379,8 +378,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Result: compensated fold guides and single A0 skirt preflight. `git show dbe0663e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.hardware`
-  Status: `in_progress`
-  Goal: carry placed hardware in the prepared reference PDF.
+  Status: `done`
+  Result: the reference PDF carries both declared closures.
 
 - ID: `G4-PROFILES.7.release.package.zipper-pdf`
   Status: `done`
@@ -388,14 +387,18 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.hook-bar-pdf`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'Some("centred_zipper")' 3c4262ee -- crates/sc-cli/src/release_manifest/package.rs`, 1 match, rc=0. Only zipper marks could seal.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release`, 20 passed, rc=0. Matched saved PDF hashes and compensated anchors. Caption clears the hook glyph overlap found in the initial render.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 11 passed, rc=0. Cut and marker overlap refused. Xpdf 4.06 at 120 dpi showed distinct H and B arrows beside a clear caption. Book and censuses passed.
-  Commit: STITCHCAD-G1-1140.
+  Result: printed hardware anchors, arrows and caption clearance. `git show cdbae303 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.reference`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'points(bottom_margin),' cdbae303 -- crates/sc-artifacts/src/pdf.rs`, 1 match, rc=0. D458 hems share the clip edge. D459 caption shares horizontal grain baseline.
+  - [x] ADDRESSED: `stitchcad replay` of the authored fixture in two fresh directories, rc=0. Same digest af613a91 and exact two members. Xpdf 90 dpi hem samples 255/255/255 to 0/0/0. Interfacing caption clears the grainline.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 12 passed, rc=0. Frozen skirt export test and book censuses passed.
+  Commit: STITCHCAD-G1-1141.
+
+- ID: `G4-PROFILES.7.release.package.labels`
   Status: `pending`
-  Goal: seal the full reference skirt with its authored scope, fold and hardware.
+  P1 D457: declare natural in the cut plan while the front label says colorway not specified. Native preparation seals both values. Bind authoritative printed labels to the checked plan and reject ambiguous release labels.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -648,17 +651,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.reference` | `pending` | seal the full reference skirt's PDF candidate |
+| 1 | `G4-PROFILES.7.release.package.labels` | `pending` | bind printed labels to the checked cut plan (D457) |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
 
-- `2026-09-29`: the usability gate (`.12`) is a leaf with a re-run condition, not a milestone note.
-  The roadmap calls early expert feedback on terminology "a feature, not a delay"; a feature gets a
-  deliverable and a verdict.
-- `2026-09-29`: `.4` keeps Z3 out of every shipped artifact and proves it by dependency census rather
-  than by intention, because a dev-only oracle that leaks into a release is a licensing defect
-  (ADR-0001) and a WASM-size defect (§7.3) at once.
+- `2026-09-29`: `.12` owns the rerunnable expert usability verdict.
+- `2026-09-29`: `.4` uses dependency census to keep dev-only Z3 out of shipped artifacts (ADR-0001, §7.3).
 
 ## Open Questions
 

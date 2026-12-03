@@ -289,6 +289,28 @@ fn narrow_piece_caption_clears_the_outline_and_leaves_room_for_the_next_piece() 
 }
 
 #[test]
+fn a_caption_clears_a_horizontal_grainline() {
+    let mut band = rectangle("band", 250_000, 30_000);
+    band.grain = Line {
+        from: p(5_000, 15_000),
+        to: p(245_000, 15_000),
+    };
+    let artifact = write_pdf(&pattern(vec![band]), PageLayout::Single(Sheet::A0)).expect("writes");
+    let sheets = read(&artifact.bytes);
+    let content = &sheets[0].1;
+    let baseline = content
+        .lines()
+        .find(|line| line.ends_with("(band M of skirt, cut 1) Tj ET"))
+        .and_then(|line| line.split_whitespace().nth(5))
+        .expect("the caption baseline")
+        .parse::<f64>()
+        .expect("PDF points")
+        * 25.4
+        / 72.0;
+    assert!(close((baseline - 15.0).abs(), 6.0, 0.0001));
+}
+
+#[test]
 fn previews_fit_the_retained_geometry_and_draw_the_net_boundary_once() {
     let mut panel = rectangle("front", 200_000, 300_000);
     panel.cut[1] = p(2_000_000, 0);
@@ -397,7 +419,7 @@ fn tiled_sheets_carry_their_order_registration_marks_and_overlap() {
 }
 
 #[test]
-fn a_tiled_sheet_is_clipped_to_its_printable_area() {
+fn the_clip_retains_strokes_at_the_printable_boundary() {
     let artifact = write_pdf(
         &pattern(vec![rectangle("long", 500_000, 400_000)]),
         PageLayout::Tiled {
@@ -406,11 +428,22 @@ fn a_tiled_sheet_is_clipped_to_its_printable_area() {
         },
     )
     .expect("tiles");
-    for (_, content) in read(&artifact.bytes) {
-        assert!(
-            content.lines().any(|line| line.ends_with("re W n")),
-            "a clip"
-        );
+    for ((width, height), content) in read(&artifact.bytes) {
+        let clip = content
+            .lines()
+            .find(|line| line.ends_with("re W n"))
+            .expect("a clip");
+        let clip: Vec<_> = clip
+            .split_whitespace()
+            .take(4)
+            .map(|value| value.parse::<f64>().expect("a coordinate") * 25.4 / 72.0)
+            .collect();
+        let [left, bottom, span_x, span_y] = clip.as_slice() else {
+            panic!("a rectangular clip");
+        };
+        assert!(close(*left, 9.5, 0.0001) && close(*bottom, 9.5, 0.0001));
+        assert!(close(left + span_x, width - 9.5, 0.0001));
+        assert!(close(bottom + span_y, height - 9.5, 0.0001));
     }
 }
 

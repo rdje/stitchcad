@@ -21,6 +21,7 @@ pub const PDF_WRITER: &str = "stitchcad-pdf-1";
 pub const SCALE_SQUARE: i64 = 100_000;
 
 const MARGIN: i64 = 10_000;
+const CLIP_BLEED: i64 = 500;
 const GAP: i64 = 10_000;
 const REGISTRATION: i64 = 5_000;
 const DRILL_HALF_SIDE: i64 = 1_000;
@@ -332,6 +333,7 @@ impl Caption {
                 && area.2 <= bounds.2
                 && area.3 <= bounds.3
                 && !caption_touches(contour.boundary(piece), area)
+                && !caption_touches(&[piece.grain.from, piece.grain.to], area)
                 && hooks_and_bars.iter().all(|mark| !mark.touches(area))
                 && (contour != PdfPreviewContour::WithAllowance
                     || !caption_touches(&piece.sew, area))
@@ -774,13 +776,15 @@ fn sheet_content(
     let (width, height) = sheet;
     let mut out = String::new();
     out.push_str("q\n");
+    // Keep strokes centred on the drawing boundary visible when a renderer snaps them to pixels.
+    // Registration and drawing placement still use the nominal margins.
     let _ = writeln!(
         out,
         "{} {} {} {} re W n",
-        points(MARGIN),
-        points(bottom_margin),
-        points(width - 2 * MARGIN),
-        points(height - MARGIN - bottom_margin)
+        points(MARGIN - CLIP_BLEED),
+        points(bottom_margin - CLIP_BLEED),
+        points(width - 2 * MARGIN + 2 * CLIP_BLEED),
+        points(height - MARGIN - bottom_margin + 2 * CLIP_BLEED)
     );
     let _ = writeln!(
         out,

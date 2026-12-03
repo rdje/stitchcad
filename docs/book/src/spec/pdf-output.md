@@ -42,8 +42,12 @@ assert!(tiled.sheets > 5);
 - **Each piece**, in name order: the cut boundary in a heavier line, the sew line dashed, the grainline, internal lines, notches and drill marks, with its name, size and cut quantity.
 - **On tiled sheets:** registration marks at the printable corners, the sheet's number and its row and column, and the overlap you asked for, so neighbours can be aligned and taped.
 
-The automatic piece caption can shift a short distance beside the grainline to
-clear the outline. If the caption still needs room, it moves above the piece.
+The clip extends 0.5 mm past the nominal drawing rectangle to retain the
+ink of strokes that lie at its edges. The page origin, registration marks
+and tile overlap use the nominal margins.
+
+The automatic piece caption can shift a short distance to clear the outline
+and the grainline. If the caption still needs room, it moves above the piece.
 The page layout reserves that space before placing the next piece. A narrow
 tab keeps a readable caption and its true-size outline. The fit check uses a
 conservative width for the PDF's Helvetica text.

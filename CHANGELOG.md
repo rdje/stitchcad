@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1141 — seal the reference skirt PDF candidate
+
+The replay binds five pieces, the fold and both closures in one A0 PDF. It preserves hem strokes at the page clip (D458) and separates captions from horizontal grainlines (D459).
+
 ## STITCHCAD-G1-1140 — print hook and bar placements in the prepared PDF
 
 The PDF shows both attachment marks and their directions. One inventoried
@@ -891,9 +895,6 @@ Original instance and notion joins verified. `git show efbd6856 -- CHANGELOG.md`
 
 ## STITCHCAD-G1-0957 — retain complete closed protocols before physical relations
 
-Eight exact Git intervals retain whole closed original factory/acceptance and recent relation
-protocols plus complete committed journals fromfb02c244. Independent Git/hash/base64/public-reader
-proof precedes narrative retirement. Every original live task identity/status/heading remains;
-fixed limits,old seals,protected stores and product behavior stay unchanged.
+Exact protocol and journal retention verified. `git show 79ecdbbb -- CHANGELOG.md`.
 
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.
