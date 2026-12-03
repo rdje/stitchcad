@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## PDF piece caption clearance
+## Edition-owned logical profile bindings
 
-D442 put a 10-point caption across a narrow cut line. The caption now checks
-clearance near the grainline before reserving room above the piece. The extra
-space stays local to the piece. The reference skirt still fits one A0 sheet.
+The map uses the ontology's stable identity to find a declared parameter.
+It participates in the edition digest and stays in the private profile.
+Existing editions serialize unchanged. Binding roles are the next consumer.
 
 ## Versioned profile staging
 

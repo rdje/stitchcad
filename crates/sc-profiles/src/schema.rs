@@ -3,6 +3,7 @@ use crate::exact::{decimal_text, parse_decimal};
 use crate::registry::{spec_of, Kind, ParameterSpec, ACCEPTS, NOTCH_CODES, PEN_FUNCTIONS};
 use core::fmt;
 use sc_constraints::{Rational, Rule};
+use sc_core::ontology::{EntityId, ProfileParameterRef};
 use sc_store::{sha256_hex, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -33,11 +34,12 @@ pub use solver::{ProfileResolution, ProfileSolveError};
 /// The schema this crate reads. A content change never changes it.
 pub const SCHEMA_VERSION: &str = "2.0";
 
-const TOP_FIELDS: [&str; 8] = [
+const TOP_FIELDS: [&str; 9] = [
     "accepts",
     "composition",
     "constraints_ast",
     "content_version",
+    "logical_bindings",
     "parameters",
     "profile_id",
     "schema_version",
@@ -300,6 +302,8 @@ pub struct Profile {
     pub accepts: Vec<String>,
     /// Its parameters, in order.
     pub parameters: Vec<Parameter>,
+    /// Logical declarations bound to parameter names in this edition.
+    pub logical_bindings: BTreeMap<ProfileParameterRef, String>,
     /// Its typed rules, in declaration order.
     pub rules: Vec<Rule>,
 }
@@ -716,6 +720,51 @@ impl Reader {
         })
     }
 
+    fn logical_bindings(
+        &mut self,
+        value: Option<&Value>,
+        parameters: &[Parameter],
+    ) -> BTreeMap<ProfileParameterRef, String> {
+        let mut bindings = BTreeMap::new();
+        let Some(value) = value else {
+            return bindings;
+        };
+        let Some(fields) = value.as_object() else {
+            self.malformed("logical_bindings", "an object");
+            return bindings;
+        };
+        for (index, (id, value)) in fields.iter().enumerate() {
+            let field = format!("logical_bindings[{index}]");
+            let Ok(id) = id.parse::<EntityId>() else {
+                self.malformed(&field, "a logical declaration identity");
+                continue;
+            };
+            let Some(name) = value.as_text() else {
+                self.malformed(&field, "a parameter name");
+                continue;
+            };
+            if !parameters.iter().any(|parameter| parameter.name == name) {
+                self.refuse(
+                    "profile_binding_declaration_missing",
+                    &field,
+                    "choose a parameter declared in this profile edition".to_owned(),
+                );
+                continue;
+            }
+            if bindings
+                .insert(ProfileParameterRef::new(id), name.to_owned())
+                .is_some()
+            {
+                self.refuse(
+                    "profile_binding_repeated",
+                    &field,
+                    "declare one binding for each logical identity".to_owned(),
+                );
+            }
+        }
+        bindings
+    }
+
     fn state(&mut self, fields: &BTreeMap<String, Value>, label: &str) -> Option<State> {
         let at = format!("{label}.state");
         let token = self.text(fields, "state", &at)?;
@@ -1101,6 +1150,7 @@ impl Profile {
             .required(fields, "constraints_ast", "constraints_ast")
             .map(|value| constraints::read(&mut reader, value, &parameters, &accepts))
             .unwrap_or_default();
+        let logical_bindings = reader.logical_bindings(fields.get("logical_bindings"), &parameters);
         match (profile_id, version, system, reader.refusals.is_empty()) {
             (Some(profile_id), Some(content_version), Some(system), true) => Ok(Self {
                 profile_id,
@@ -1108,6 +1158,7 @@ impl Profile {
                 system,
                 accepts,
                 parameters,
+                logical_bindings,
                 rules,
             }),
             _ => Err(reader.refusals),
@@ -1157,6 +1208,15 @@ impl Profile {
             .collect()
     }
 
+    /// Finds the actual parameter bound to this logical declaration in this edition.
+    #[must_use]
+    pub fn bound_parameter(&self, reference: ProfileParameterRef) -> Option<&Parameter> {
+        let name = self.logical_bindings.get(&reference)?;
+        self.parameters
+            .iter()
+            .find(|parameter| &parameter.name == name)
+    }
+
     /// The one way this profile is written.
     #[must_use]
     pub fn to_value(&self) -> Value {
@@ -1173,7 +1233,7 @@ impl Profile {
     }
 
     fn content(&self) -> BTreeMap<String, Value> {
-        BTreeMap::from([
+        let mut fields = BTreeMap::from([
             entry("profile_id", Value::Text(self.profile_id.clone())),
             entry(
                 "system",
@@ -1204,7 +1264,18 @@ impl Profile {
                     ),
                 )])),
             ),
-        ])
+        ]);
+        if !self.logical_bindings.is_empty() {
+            let bindings = self
+                .logical_bindings
+                .iter()
+                .map(|(id, name)| (id.id().to_string(), Value::Text(name.clone())));
+            fields.insert(
+                "logical_bindings".to_owned(),
+                Value::Object(bindings.collect()),
+            );
+        }
+        fields
     }
 
     /// The digest of what this profile says, leaving out its own version labels.

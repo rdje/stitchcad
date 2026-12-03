@@ -265,14 +265,23 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.pdf.labels`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): D442. `cargo test -p sc-artifacts --test pdf narrow_piece_caption_clears_the_outline_and_leaves_room_for_the_next_piece` reproduced the 2 mm baseline across a 20 mm piece, rc=101. The caption used the grain start regardless of clearance.
-  - [x] ADDRESSED: `cargo test -p sc-artifacts --test pdf`, 10 passed, rc=0. The caption clears the narrow piece and the next piece starts after its reserved space.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 4 passed, rc=0. `cargo test -p sc-cli --test skirt the_whole_skirt_fits_one_a0_sheet_on_its_side_and_a_longer_one_is_refused_rather_than_shrunk`, 1 passed, rc=0. `pdftopng` rendered the fixed narrow panel and the landscape A0 skirt, rc=0.
-  Commit: STITCHCAD-G1-1106.
+  Result: D442 resolved. Narrow captions clear the cut line, and the reference skirt fits one A0 sheet.
+  Evidence: `git show a875314a -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols`
-  Status: `pending`
+  Status: `in_progress`
   Goal: resolve logical parameter identities against the selected Factory Profile edition and validate the roles required by physical output.
+
+- ID: `G4-PROFILES.7.symbols.registry`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n logical_bindings a875314a -- crates/sc-profiles/src/schema.rs`, rc=1. The schema admitted registered names only.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 34 passed, rc=0. Exact lookup, canonical bytes, changed edition digest, malformed, missing and repeated identities.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_share_preview_uses_only_saved_public_values_and_redacts_refusals`, 1 passed, rc=0. `cargo test -p sc-cli --test profile_interview`, 2 passed, rc=0. Private IDs survive saving and stay out of the public packet.
+  Commit: STITCHCAD-G1-1107.
+
+- ID: `G4-PROFILES.7.symbols.roles`
+  Status: `pending`
+  Goal: resolve and kind-check the relevant notch roles, keeping sample and production dimensions separate.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -567,7 +576,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.symbols` | `pending` | resolve symbolic declarations against the pinned profile |
+| 1 | `G4-PROFILES.7.symbols.roles` | `pending` | check the bound fields against the consuming notch roles |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

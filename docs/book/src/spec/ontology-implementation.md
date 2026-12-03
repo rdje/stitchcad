@@ -164,9 +164,10 @@ production are separate fields; they may deliberately name the same declarations
 `NotchEncoding` describe possible profile values from §4.5; this slice implements no notch geometry
 or encoder and does not widen the release feature matrix's staged style set.
 
-Every notch reports `ProfileBindingValidation::DeferredToG4`. Even an unknown declaration identity
-can be retained as symbolic content; this is no claim that a profile contains or resolves it. G4 must
-check each binding's declaration, expected type, uncertainty/evidence state and artifact policy.
+Every notch reports `ProfileBindingValidation::DeferredToG4`. A symbolic identity can be retained
+before a profile supplies its declaration. The [Factory Profile](factory-profiles.md) can map the
+identity to a parameter in a saved edition. Physical consumers must still check the expected kind,
+uncertainty and evidence state, and the artifact policy.
 G1 supplies no fallback dimensions, style or encoding. The normative release §8 matrix continues to
 badge an unknown notch geometry in previews, carry a sidecar in drafts and block production; none of
 those outcomes permits inventing geometry. The boundary is recorded in

@@ -400,6 +400,24 @@ to its other fields.
 
 **The name has to be one this schema knows.** A parameter that nothing reads would change nothing while looking as if it did, which is worse than being told. A profile's domain can narrow the values the table gives, and it cannot add to them.
 
+An edition can include a private `logical_bindings` object. Each key is the
+stable logical declaration identity held by the design. Its value is the name
+of a parameter declared in this edition.
+
+```json
+{
+  "logical_bindings": {
+    "01ARZ3NDEKTSV4RRFFQ69G5FAV": "notch_geometry"
+  }
+}
+```
+
+The design keeps the same identity when a different edition supplies the
+declaration. Looking up the identity returns that edition's parameter with its
+state, value and evidence. Changing a binding advances the content version.
+An edition without bindings keeps its existing canonical bytes. The map stays
+inside the private edition when preparing a public profile packet.
+
 | Name | Type | Values |
 | --- | --- | --- |
 | `seam_allowance_policy` | `enum` | `included`, `excluded` |
@@ -635,6 +653,7 @@ $ cargo test -p sc-profiles --test schema
 | `blocks_release` | No production release until it is answered |
 | `blocks_all` | No artifact until it is answered |
 | `post_grade_pre_export` | After grading and before export |
+| `logical_bindings` | Private map from stable logical identities to this edition's declared parameters |
 | `included` | The allowance is in the outline |
 | `excluded` | The allowance is not in the outline |
 | `mm` | Millimetres |

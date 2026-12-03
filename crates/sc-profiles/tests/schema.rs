@@ -4,6 +4,7 @@ use sc_artifacts::{DrawnPiece, Line, Pattern};
 use sc_constraints::{
     CoreItem, Expr, Limits, Outcome, Rational, Scope, Status, TemplatePart, Value as Operand,
 };
+use sc_core::ontology::{EntityId, ProfileParameterRef};
 use sc_geometry::{Allowance, Corner, Curve, Outline, Point};
 use sc_profiles::{
     check_curve_continuity, check_cut_intersections, check_cutting_width, check_knife_radius,
@@ -24,6 +25,71 @@ fn fixture() -> Value {
     Profile::from_value(&roadmap_example())
         .expect("the roadmap example validates")
         .to_value()
+}
+
+#[test]
+fn logical_bindings_resolve_within_one_profile_edition() {
+    let name = "01ARZ3NDEKTSV4RRFFQ69G5FAV";
+    let reference = ProfileParameterRef::new(name.parse::<EntityId>().expect("logical identity"));
+    let mut file = fixture();
+    let original = Profile::from_value(&file).expect("legacy profile");
+    let previous_bytes = file.to_text();
+    assert_eq!(original.to_value().to_text(), previous_bytes);
+    assert!(original.bound_parameter(reference).is_none());
+    top(&mut file).insert(
+        "logical_bindings".to_owned(),
+        Value::Object(BTreeMap::from([(name.to_owned(), text("units"))])),
+    );
+    let bound = Profile::read(&file, &evidence()).expect("binding names an actual declaration");
+    assert_eq!(bound.to_value(), file);
+    let units = bound.bound_parameter(reference).expect("bound field");
+    assert_eq!(units.name, "units");
+    assert_eq!(units.state, State::Unknown);
+    assert!(
+        units.value.is_none(),
+        "binding never substitutes offered units"
+    );
+    assert_ne!(bound.content_digest(), original.content_digest());
+    assert_eq!(
+        check_succession(&original, &bound)
+            .expect_err("identity map changed")
+            .code,
+        "profile_change_without_version"
+    );
+    let mut newer = bound.clone();
+    newer.content_version = ContentVersion(1, 4, 0);
+    check_succession(&original, &newer).expect("a new edition can add the binding");
+    assert!(original.bound_parameter(reference).is_none());
+}
+
+#[test]
+fn malformed_missing_and_repeated_logical_bindings_are_refused() {
+    let id = "01ARZ3NDEKTSV4RRFFQ69G5FAV";
+    for (bindings, expected) in [
+        (
+            BTreeMap::from([("private-invalid-id".to_owned(), text("units"))]),
+            "profile_field_malformed",
+        ),
+        (
+            BTreeMap::from([(id.to_owned(), text("min_knife_radius_mm"))]),
+            "profile_binding_declaration_missing",
+        ),
+        (
+            BTreeMap::from([
+                (id.to_owned(), text("units")),
+                (id.to_ascii_lowercase(), text("units")),
+            ]),
+            "profile_binding_repeated",
+        ),
+    ] {
+        let mut file = fixture();
+        top(&mut file).insert("logical_bindings".to_owned(), Value::Object(bindings));
+        let refusals = Profile::from_value(&file).expect_err("invalid logical binding");
+        assert_eq!(refusals.len(), 1);
+        assert_eq!(refusals[0].code, expected);
+        assert!(refusals[0].field.starts_with("logical_bindings["));
+        assert!(!refusals[0].to_string().contains("private-invalid-id"));
+    }
 }
 
 fn evidence() -> BTreeSet<String> {

@@ -375,6 +375,7 @@ fn profile_share_preview_uses_only_saved_public_values_and_redacts_refusals() {
       "profile_id":"private-room", "schema_version":"2.0", "content_version":"1.0.0",
       "system":{"vendor":"private-customer-measurement","product":"private-body-scan","version_range":["81.x"]},
       "accepts":["plt","dxf-aama-named"],
+      "logical_bindings":{"01ARZ3NDEKTSV4RRFFQ69G5FAV":"units"},
       "parameters":[
         {"name":"units","type":"enum","value":"mm","state":"known","domain":["mm","cm"]},
         {"name":"cut_sew_swap","type":"bool","value":false,"state":"known"},
@@ -409,6 +410,9 @@ fn profile_share_preview_uses_only_saved_public_values_and_redacts_refusals() {
         .expect("saves the edition");
     let path = directory.join("profiles/private-room/1.0.0.json");
     let saved_profile = std::fs::read(&path).expect("saved private edition");
+    assert!(std::str::from_utf8(&saved_profile)
+        .expect("canonical private edition")
+        .contains("01ARZ3NDEKTSV4RRFFQ69G5FAV"));
     let manifest = std::fs::read(directory.join("project.json")).expect("saved design");
     let preview = server
         .call("preview_profile_share", request)

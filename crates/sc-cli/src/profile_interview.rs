@@ -282,6 +282,7 @@ impl<I: BufRead, O: Write> Interview<I, O> {
             },
             accepts: vec![sc_artifacts::TARGET.to_owned()],
             parameters,
+            logical_bindings: BTreeMap::new(),
             rules,
         })
     }

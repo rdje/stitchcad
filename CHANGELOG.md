@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1107 — persist logical bindings in Factory Profile editions
+
+A saved profile edition can map a design's logical identity to one of its declared
+parameters. The private map participates in versioning and stays out of public packets.
+
 ## STITCHCAD-G1-1106 — keep PDF piece captions clear of outlines
 
 The PDF writer checks the caption's clearance beside the grainline. Narrow pieces
