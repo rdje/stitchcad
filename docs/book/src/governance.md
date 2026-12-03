@@ -125,6 +125,11 @@ The [review command](spec/command-line.md#checking-a-packet-for-review) checks a
 packet against the expected digest. It presents only the validated public content, so
 the reviewer can inspect it without access to the private project.
 
+The [decision contract](spec/factory-profiles.md#contribution-decisions) binds contributor
+consent and each approval to that digest. The expert and maintainer must be different
+people. The library checks those conditions against a trusted host's authenticated
+decisions. An operational verifier and named review seats are still needed.
+
 Profile admission replies describe errors with schema locations and allowed choices.
 The [native checks](spec/api-and-mcp.md#what-the-local-stdio-profile-admits) verify that
 private markers stay out of these replies and that the tested flow emits no additional output.

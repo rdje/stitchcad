@@ -453,21 +453,24 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.11.review.packet`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `stitchcad verify-profile-share received.json <digest>` on c71653fd returned `usage`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_share`, 1 passed, rc=0. Detached packet round trip and negative digest, shape and encoding cases.
-  - [x] NO REGRESSION: native book example verified and `stitchcad replay` saved the reference project, rc=0.
-  Commit: STITCHCAD-G1-1096.
+  Result: the native reviewer accepts exact canonical packets in a separate directory and rejects invalid bytes.
+  Evidence: `git show 59428973 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review.authorization`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n authorize_profile_share 59428973 -- crates/sc-profiles/src`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test sharing`, 2 passed, rc=0. Trusted-source test doubles cover exact role and digest, absent and agent decisions, and distinct reviewers.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_share`, 1 passed, rc=0.
+  Commit: STITCHCAD-G1-1097.
+
+- ID: `G4-PROFILES.11.review.signatures`
   Status: `pending`
-  Goal: bind contributor consent and both role decisions to the verified digest with trusted human authority.
+  Goal: connect native review to authenticated detached decisions and a separately trusted role policy.
 
 - ID: `G4-PROFILES.11.redaction`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): D439 (P1), native `stage_profile` with a synthetic unregistered target returned `profile_token_unknown` with the raw value on stdout at `62535a3e`, rc=0 for reproduction.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_staging_diagnostics_keep_private_content_out_of_native_replies`, 1 passed, rc=0. Stable field locations, redacted values, empty trailing stdout and stderr.
-  - [x] NO REGRESSION: 29 native admission, 32 schema and 8 evidence cases passed, rc=0. Share preview and packet tests remain green.
-  Commit: STITCHCAD-G1-1095.
+  Result: D439 fixed. Native profile admission reports locations without rejected private text or extra output.
+  Evidence: `git show c71653fd -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.12`
   Status: `pending`
@@ -537,7 +540,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.11.review.authorization` | `pending` | enforce human decisions over the exact packet digest |
+| 1 | `G4-PROFILES.11.review.signatures` | `pending` | verify actual detached human decisions |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

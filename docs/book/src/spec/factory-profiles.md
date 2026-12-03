@@ -80,6 +80,20 @@ The [review command](command-line.md#checking-a-packet-for-review) takes a copy 
 packet and the expected digest, with no private project involved. It requires the
 canonical encoding, the registry order for targets and only the permitted public fields.
 
+### Contribution decisions
+
+The public profile library derives one canonical approval statement per role. For
+example, the contributor's statement names the action `consent-to-share`, the role
+`contributor` and the packet's exact SHA-256. The domain expert and maintainer each
+approve for publication under their own role. Each statement changes when the packet
+digest changes.
+
+An application supplies the trusted verifier, which authenticates the signer of each
+exact statement and checks the person's current role. The library requires three human
+decisions and different people for the domain and maintainer seats. It reports the
+missing role when a decision is unavailable. The standalone command currently checks
+the packet, and authenticated decision intake remains to be connected.
+
 ## A mistake names its field
 
 Every mistake is reported at once, in the order of the file, with a stable code. A person
@@ -578,6 +592,11 @@ $ cargo test -p sc-profiles --test schema
 | `G4-PROFILES.9` | The leaf for an editor |
 | `Profile::read` | Reads a file and follows its evidence references |
 | `Profile::read_with_ledger` | Checks each profile citation against the saved observation and its scope |
+| `ProfileShareRole` | Contributor, domain expert or maintainer for this public packet |
+| `contributor` | The person who consents to release the previewed packet |
+| `approval_statement` | Writes the exact canonical action, role and public packet digest |
+| `ProfileShareAuthority` | Supplies an application's trusted identity and role verification |
+| `authorize_profile_share` | Requires matching human decisions and different reviewers |
 | `compose_parameter` | Composes one field from explicitly ranked declarations with named sources |
 | `LayerDeclaration` | A declaration, its precedence layer and the source that supplied it |
 | `ComposedParameter` | The chosen declaration, permitted domain and decisions for the other declarations |

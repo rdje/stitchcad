@@ -53,7 +53,7 @@ G4 is the earliest open gate that software can close. [G3](#distance-to-the-g3-e
 | `G4-04` | A per-claim evidence store | met | [Project evidence](spec/factory-profiles.md) retains exact claims, supersession, withdrawals and citation checks | `G4-PROFILES.6` |
 | `G4-05` | Profile composition | met | Layer precedence and source conflicts are tested through named DXF export. The draft composes the fields it uses, including notch geometry when it emits cut marks. [Factory Profiles](spec/factory-profiles.md) | `G4-PROFILES.8` |
 | `G4-06` | An HPGL writer | not met | [Pinned HPGL drafts](spec/interchange-dialects.md) pass local checks. Receiver comparison needs a known-good plot and its provenance. | `G4-PROFILES.10` |
-| `G4-07` | Private and public profile paths | not met | Reviewers can verify detached public packets. Native diagnostic redaction passes. Contributor approval and two-step review remain open. | `G4-PROFILES.11` |
+| `G4-07` | Private and public profile paths | not met | Detached public packets, private diagnostic redaction and the library's review checks pass. Authentication and actual reviews remain open. | `G4-PROFILES.11` |
 | `G4-08` | A sewing expert creates a profile unaided | not met | Needs a person, and not yet | `G4-PROFILES.12` |
 
 ## Distance to the G3 exit

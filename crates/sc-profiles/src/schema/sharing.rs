@@ -46,6 +46,112 @@ impl ProfileSharePreview {
             ("sha256".to_owned(), Value::Text(self.digest)),
         ]))
     }
+
+    /// Canonical statement for a person to authorize publication of this exact packet.
+    #[must_use]
+    pub fn approval_statement(&self, role: ProfileShareRole) -> String {
+        Value::Object(BTreeMap::from([
+            ("action".to_owned(), Value::Text(role.action().to_owned())),
+            (
+                "format".to_owned(),
+                Value::Text("public-profile-share-decision-1".to_owned()),
+            ),
+            ("role".to_owned(), Value::Text(role.token().to_owned())),
+            ("sha256".to_owned(), Value::Text(self.digest.clone())),
+        ]))
+        .to_text()
+    }
+}
+
+/// One human decision required for a public Factory Profile contribution.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProfileShareRole {
+    /// The contributor consents to release the exact previewed content.
+    Contributor,
+    /// The sewing or factory expert approves the contribution for use.
+    DomainExpert,
+    /// The maintainer approves publishing the same contribution.
+    Maintainer,
+}
+
+impl ProfileShareRole {
+    /// The stable role name bound into the approval statement.
+    #[must_use]
+    pub const fn token(self) -> &'static str {
+        match self {
+            Self::Contributor => "contributor",
+            Self::DomainExpert => "domain-expert",
+            Self::Maintainer => "maintainer",
+        }
+    }
+
+    const fn action(self) -> &'static str {
+        match self {
+            Self::Contributor => "consent-to-share",
+            Self::DomainExpert | Self::Maintainer => "approve-for-publication",
+        }
+    }
+}
+
+/// Actor identified by the trusted contribution verifier.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProfileShareSigner<'a> {
+    /// The authenticated human's canonical principal, shared across their roles.
+    Human(&'a str),
+    /// An authenticated automated identity cannot approve.
+    Agent,
+}
+
+/// Trusted application dependency for authenticating review decisions.
+///
+/// The host verifies the exact statement, current role assignment and signer identity before
+/// returning a signer. A name, caller label or assertion supplied by the contributor grants no
+/// authority. The host supplies consistent facts across the three lookups for one packet.
+pub trait ProfileShareAuthority {
+    /// Returns the signer of the precise approval statement, when that signer holds the role.
+    fn authenticated_signer(
+        &self,
+        role: ProfileShareRole,
+        statement: &[u8],
+    ) -> Option<ProfileShareSigner<'_>>;
+}
+
+/// Checks current contributor consent and both review approvals for this packet.
+///
+/// # Errors
+/// Refuses a missing authorization, an automated signer or a shared reviewer principal.
+/// The refusal identifies the required role without exposing principal or submitted data.
+pub fn authorize_profile_share(
+    packet: &ProfileSharePreview,
+    authority: &impl ProfileShareAuthority,
+) -> Result<(), Refusal> {
+    let require_human = |role: ProfileShareRole| {
+        let statement = packet.approval_statement(role);
+        match authority.authenticated_signer(role, statement.as_bytes()) {
+            Some(ProfileShareSigner::Human(principal)) if !principal.is_empty() => Ok(principal),
+            Some(ProfileShareSigner::Agent) => Err(Refusal {
+                code: "profile_share_human_required",
+                field: role.token().to_owned(),
+                message: "only a human may make this contribution decision".to_owned(),
+            }),
+            _ => Err(Refusal {
+                code: "profile_share_approval_missing",
+                field: role.token().to_owned(),
+                message: "this role has no verified decision for the packet".to_owned(),
+            }),
+        }
+    };
+    require_human(ProfileShareRole::Contributor)?;
+    let domain = require_human(ProfileShareRole::DomainExpert)?;
+    let maintainer = require_human(ProfileShareRole::Maintainer)?;
+    if domain == maintainer {
+        return Err(Refusal {
+            code: "profile_share_reviewers_not_distinct",
+            field: "review".to_owned(),
+            message: "the domain expert and maintainer must be different people".to_owned(),
+        });
+    }
+    Ok(())
 }
 
 /// Previews the exact canonical public payload for one saved, private profile edition.

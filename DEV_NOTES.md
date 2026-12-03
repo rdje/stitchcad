@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Detached Factory Profile packets
+## Public Factory Profile review decisions
 
-The reviewer checks the byte digest, canonical encoding, target order and public values.
-The native test copies only the packet and checks matching and invalid inputs. Earlier records
-cover staging (`62535a3e`) and private admission diagnostic redaction (D439, `c71653fd`).
+The library emits exact role-specific consent or approval statements over the verified digest.
+A trusted verifier supplies current principals. Native packet checks are in `59428973`.
+Tests cover wrong digest, missing roles, agent decisions and a shared reviewer principal.
 
 ## Versioned profile staging
 

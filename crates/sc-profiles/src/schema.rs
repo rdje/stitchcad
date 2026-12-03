@@ -24,7 +24,8 @@ pub use evidence::{
     EVIDENCE_LEDGER_PATH,
 };
 pub use sharing::{
-    preview_profile_share, verify_profile_share_packet, ProfileSharePreview,
+    authorize_profile_share, preview_profile_share, verify_profile_share_packet,
+    ProfileShareAuthority, ProfileSharePreview, ProfileShareRole, ProfileShareSigner,
     MAX_PROFILE_SHARE_PACKET_BYTES,
 };
 pub use solver::{ProfileResolution, ProfileSolveError};

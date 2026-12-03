@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1097 — bind independent contribution decisions to the packet
+
+The public profile library checks contributor consent plus domain and maintainer approvals
+over the exact packet digest. A trusted host supplies the authenticated decisions.
+
 ## STITCHCAD-G1-1096 — verify detached public Factory Profile packets
 
 The standalone reviewer checks the public schema, canonical form and exact digest.
