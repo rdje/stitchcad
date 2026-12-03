@@ -1,5 +1,5 @@
 //! Material references carried by one native drawing description.
-use super::{object, text, PieceScope};
+use super::{object, text, DeclarationScope};
 use sc_artifacts::Pattern;
 use sc_core::ontology::{EntityId, MaterialAssignment};
 use sc_profiles::State;
@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) fn declared_material_scope(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
-) -> Result<Option<PieceScope>, String> {
+) -> Result<Option<DeclarationScope>, String> {
     let Some(scope) = description.get("release_materials") else {
         return Ok(None);
     };
@@ -87,14 +87,14 @@ pub(crate) fn declared_material_scope(
     } else {
         State::Unknown
     };
-    Ok(Some(PieceScope {
+    Ok(Some(DeclarationScope {
         record: object([
             ("state", text(state.token())),
             ("design_revision", text(&drawing.revision)),
             ("declarations", Value::Object(used)),
             ("assignments", Value::Object(assigned)),
         ]),
-        unresolved_pieces,
+        unresolved: unresolved_pieces,
     }))
 }
 

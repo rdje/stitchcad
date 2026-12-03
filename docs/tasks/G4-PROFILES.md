@@ -338,14 +338,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.accounts`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test mutants unregistered_attachment_cannot_account_for_an_unsewn_piece`, 1 failed, rc=101. D450: the fixture reader accepted `glued`.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 8 passed, rc=0. A 90 mm seam and saved fused attachment account for the pieces; missing and invalid accounts are visible.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test mutants -- unregistered_attachment_cannot_account_for_an_unsewn_piece the_fixture_itself_raises_nothing`, 2 passed, rc=0. The skirt passes and an invalid method cannot cover a piece.
-  Commit: STITCHCAD-G1-1127.
+  Result: walked accounts, declared fusing and D450 fixed. `git show 70f918bb -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.notions`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n '("notions", open())' 70f918bb -- crates/sc-cli/src/release_manifest.rs`, 1 match, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 9 passed, rc=0. One button matches the saved placement, two refuse, repeated copies stay open, and an explicit empty inventory passes.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 9 passed, rc=0. Existing preview and three artifact checks pass.
+  Commit: STITCHCAD-G1-1128.
+
+- ID: `G4-PROFILES.7.release.package.fasteners`
   Status: `pending`
-  Goal: validate the notions inventory against declared closures.
+  Goal: bind the skirt's centred zipper and hook-and-bar placements to its notion inventory before
+  claiming that reference package complete. Native `Pattern` currently exposes only button pairs.
 
 - ID: `G4-PROFILES.7.release.package.prepare`
   Status: `pending`
@@ -448,8 +453,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.drawing.labels`
   Status: `done`
-  Result: 9 tests cover size, quantity, draft and assumption labels, width and control-byte refusal.
-  Evidence: `git show 3002766e -- docs/tasks/G4-PROFILES.md`.
+  Result: plot labels and refusals. `git show 3002766e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile`
   Status: `done`
@@ -471,8 +475,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile.geometry.material`
   Status: `done`
-  Result: 4 native cases cover compensated geometry and open material qualification or refusal.
-  Evidence: `git show d518ff2d -- docs/tasks/G4-PROFILES.md`.
+  Result: compensated plot geometry and open material. `git show d518ff2d -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.allowance`
   Status: `done`
@@ -615,7 +618,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.notions` | `pending` | validate notions against actual closure placements |
+| 1 | `G4-PROFILES.7.release.package.fasteners` | `pending` | bind the skirt's zipper and hook-and-bar placements |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

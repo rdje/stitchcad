@@ -9,21 +9,24 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod cut;
 mod material;
+mod notions;
 mod sewing;
 pub(super) use cut::declared_cut_scope;
 pub(super) use material::declared_material_scope;
+pub(super) use notions::notion_scope;
 pub(super) use sewing::{check_attachments, sewing_scope};
 
-pub(crate) struct PieceScope {
+pub(crate) struct DeclarationScope {
     record: Value,
-    unresolved_pieces: Vec<String>,
+    unresolved: Vec<String>,
 }
 
 pub(super) struct ManifestScope {
     pub(super) size_set: Option<Value>,
-    pub(super) materials: Option<PieceScope>,
-    pub(super) cut_plan: Option<PieceScope>,
-    pub(super) sewing_accounts: Option<PieceScope>,
+    pub(super) materials: Option<DeclarationScope>,
+    pub(super) cut_plan: Option<DeclarationScope>,
+    pub(super) sewing_accounts: Option<DeclarationScope>,
+    pub(super) notions: Option<DeclarationScope>,
 }
 
 pub(super) fn declared_size_scope(
@@ -92,12 +95,13 @@ impl ProductionCheck {
             materials,
             cut_plan,
             sewing_accounts,
+            notions,
         } = scope;
-        let mut open_sources = vec!["sizes_and_pieces.notions".to_owned()];
+        let mut open_sources = Vec::new();
         if size_set.is_none() {
             open_sources.push("sizes_and_pieces.size_set".to_owned());
         }
-        for (field, child, piece_scope) in [
+        for (field, child, declaration_scope) in [
             ("inputs.materials", "assignments", &materials),
             ("sizes_and_pieces.cut_plan", "pieces", &cut_plan),
             (
@@ -105,13 +109,14 @@ impl ProductionCheck {
                 "pieces",
                 &sewing_accounts,
             ),
+            ("sizes_and_pieces.notions", "items", &notions),
         ] {
-            if let Some(scope) = piece_scope {
+            if let Some(scope) = declaration_scope {
                 open_sources.extend(
                     scope
-                        .unresolved_pieces
+                        .unresolved
                         .iter()
-                        .map(|piece| format!("{field}.{child}[{piece}]")),
+                        .map(|name| format!("{field}.{child}[{name}]")),
                 );
             } else {
                 open_sources.push(field.to_owned());
@@ -204,7 +209,7 @@ impl ProductionCheck {
                         "sewing_accounts",
                         sewing_accounts.map_or_else(open, |scope| scope.record),
                     ),
-                    ("notions", open()),
+                    ("notions", notions.map_or_else(open, |scope| scope.record)),
                 ]),
             ),
             (

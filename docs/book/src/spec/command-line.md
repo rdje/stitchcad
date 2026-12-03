@@ -780,9 +780,8 @@ The preview shows the nine [release manifest fields](release-contract.md#2-the-m
 For a size M panel with cut quantity one, the result records the panel and its
 quantity against the current design revision. It uses the file hashes from the
 same production writer and preserves an assumed shrinkage pair and its
-disposition. Native sessions currently leave notions as unresolved declarations.
-The preview leaves package completeness pending and retains the detached approval
-binding.
+disposition. The preview leaves package completeness pending and retains the
+detached approval binding.
 
 The preview validates a draft's `sizes` declaration against its current input
 names and records it at the design revision. For example, a declaration of
@@ -854,6 +853,24 @@ to declare its non-sewn attachment to the drawn waistband. A piece with neither
 account remains open. A malformed attachment or a seam that misses its declared
 ease beyond the 20 µm walk tolerance returns `release_sewing_scope_invalid`.
 
+Use `release_notions` on an explicit draft to declare hardware counts. With
+one cut copy of each participating piece, one named pair needs one button.
+This entry names the existing `waist` placement.
+
+```json
+{
+  "release_notions": [
+    { "kind": "button", "closure": "waist", "quantity": 1 }
+  ]
+}
+```
+
+The preview includes the actual placement, button size and derived hole length.
+It reports a missing count as open and refuses a count that disagrees with a
+single-copy placement. Repeated cut copies keep the count open until the
+physical copy allocation is declared. For a draft with no placed hardware,
+an explicit empty list records an empty inventory.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -884,6 +901,7 @@ ease beyond the 20 µm walk tolerance returns `release_sewing_scope_invalid`.
 | `declared_sizes` | The draft's size names and input overrides in their authored order |
 | `artifact_sizes` | The size labels carried by the checked artifacts |
 | `release_materials` | The material reference declarations and piece assignments authored with the draft |
+| `release_notions` | Hardware quantities declared against the draft's closure placements |
 | `material_id` | The ULID of a material declared in the same draft |
 | `cutting_side` | The fabric side facing up for cutting |
 | `wrong_side` | Cut with the fabric's wrong side facing up |

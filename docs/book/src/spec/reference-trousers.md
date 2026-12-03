@@ -161,6 +161,9 @@ Its place is [a reference](stable-references.md), as `pocket side_pocket_right, 
 ## 7. A button and its hole
 
 A draft's `buttons` list holds each pair.
+The [release manifest preview](command-line.md#previewing-the-release-manifest)
+joins a declared notion quantity to the pair by name and shows its button size
+and derived hole length.
 
 | Field | What it holds |
 | --- | --- |

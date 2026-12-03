@@ -2893,6 +2893,140 @@ fn release_manifest_preview_uses_walked_seams_and_fused_attachments() {
 }
 
 #[test]
+fn release_manifest_preview_checks_notion_counts_against_placed_buttons() {
+    let directory = project("release-manifest-notion-scope");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "release-notions",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let saved = parse(
+        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
+    )
+    .expect("canonical draft");
+    let mut draft = saved.as_object().expect("draft arguments").clone();
+    let Some(Value::List(pieces)) = draft.get_mut("pieces") else {
+        panic!("draft pieces")
+    };
+    pieces.push(parse(r#"{"name":"facing","mirror_of":"panel","quantity":1}"#).expect("facing"));
+    draft.insert(
+        "buttons".to_owned(),
+        parse(
+            r#"[{"name":"waist","size":"a","policy":["zero"],
+          "button":{"piece":"panel","at":["a","a"]},
+          "hole":{"piece":"facing","at":["-a","a"],"toward":["-w","a"]}}]"#,
+        )
+        .expect("button placement"),
+    );
+    let write = |server: &mut Server, draft: &std::collections::BTreeMap<String, Value>| {
+        server.call("draft_pattern", &compact(&Value::Object(draft.clone())))
+    };
+    write(&mut server, &draft).expect("draws the button and its hole");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
+              "path":"profiles/release-notions/1.0.0.json","profile_id":"release-notions",
+              "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("manifest arguments"),
+    );
+    let notions = |server: &mut Server| {
+        let output = server
+            .call("preview_release_manifest", &request)
+            .expect("scope preview");
+        output.as_object().expect("transcript")["result"]
+            .as_object()
+            .expect("manifest")["sizes_and_pieces"]
+            .as_object()
+            .expect("piece scope")["notions"]
+            .clone()
+    };
+    let pending = notions(&mut server);
+    let pending = pending.as_object().expect("scope");
+    assert_eq!(pending["state"].as_text(), Some("unknown"));
+    let expected = pending["items"].as_object().expect("items")["waist"]
+        .as_object()
+        .expect("waist");
+    assert_eq!(expected["expected_quantity"].as_int(), Some(1));
+    assert_eq!(expected["quantity"], Value::Null);
+
+    let declaration = |quantity| {
+        parse(&format!(
+            r#"[{{"kind":"button","closure":"waist","quantity":{quantity}}}]"#
+        ))
+        .expect("notion declaration")
+    };
+    draft.insert("release_notions".to_owned(), declaration(1));
+    write(&mut server, &draft).expect("matches the placed button");
+    server
+        .call("save_project", "{}")
+        .expect("saves the notion count");
+    server
+        .call("reopen_project", "{}")
+        .expect("reopens the notion count");
+    server
+        .call("draft_pattern", "{}")
+        .expect("redraws with saved notions");
+    let ready = notions(&mut server);
+    let complete = ready.as_object().expect("scope");
+    assert_eq!(complete["state"].as_text(), Some("known"));
+    let actual = complete["items"].as_object().expect("items")["waist"]
+        .as_object()
+        .expect("waist");
+    assert_eq!(actual["quantity"].as_int(), Some(1));
+    let placement = actual["placement"].as_object().expect("geometry");
+    assert_eq!(placement["button_piece"].as_text(), Some("panel"));
+    assert_eq!(placement["hole_piece"].as_text(), Some("facing"));
+    assert_eq!(placement["size"].as_int(), Some(10_000));
+
+    let trace = server.call("trace", "{}").expect("audit before refusal");
+    draft.insert("release_notions".to_owned(), declaration(2));
+    let (code, message) = write(&mut server, &draft).expect_err("one placement needs one button");
+    assert_eq!(code, "release_notions_scope_invalid");
+    assert!(message.contains("needs one button"), "{message}");
+    assert_eq!(server.call("trace", "{}").expect("unchanged audit"), trace);
+    assert_eq!(notions(&mut server), ready);
+
+    draft.insert("release_notions".to_owned(), declaration(1));
+    let Some(Value::List(pieces)) = draft.get_mut("pieces") else {
+        panic!("draft pieces")
+    };
+    let Some(Value::Object(facing)) = pieces.last_mut() else {
+        panic!("facing")
+    };
+    facing.insert("quantity".to_owned(), Value::Int(2));
+    write(&mut server, &draft).expect("the pattern remains drawable with two copies");
+    let repeated = notions(&mut server);
+    let repeated = repeated.as_object().expect("scope");
+    assert_eq!(repeated["state"].as_text(), Some("unknown"));
+    let placement = repeated["items"].as_object().expect("items")["waist"]
+        .as_object()
+        .expect("waist");
+    assert_eq!(
+        placement["reason"].as_text(),
+        Some("physical_copy_unresolved")
+    );
+    assert_eq!(placement["expected_quantity"], Value::Null);
+
+    draft.insert("buttons".to_owned(), Value::List(vec![]));
+    draft.insert("release_notions".to_owned(), Value::List(vec![]));
+    write(&mut server, &draft).expect("records the explicit empty inventory");
+    let empty = notions(&mut server);
+    let empty = empty.as_object().expect("scope");
+    assert_eq!(empty["state"].as_text(), Some("known"));
+    assert!(empty["items"].as_object().expect("items").is_empty());
+    server.close();
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

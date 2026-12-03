@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1128 — validate release notion counts against placed buttons
+
+The native preview binds button counts to actual placements, preserves explicit
+empty inventories and keeps ambiguous repeated-copy counts open.
+
 ## STITCHCAD-G1-1127 — account for release pieces through walked seams and fused attachments
 
 The manifest preview records actual seam walks and declared fused attachments.

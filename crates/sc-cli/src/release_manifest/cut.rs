@@ -1,5 +1,5 @@
 //! Cutting instructions bound to the named pieces of a native draft.
-use super::{object, text, PieceScope};
+use super::{object, text, DeclarationScope};
 use sc_artifacts::{DrawnPiece, Pattern};
 use sc_core::ontology::{CuttingSide, Handedness, LabelText};
 use sc_profiles::State;
@@ -24,7 +24,7 @@ pub(crate) fn declared_cut_scope(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
     mut check_fold: impl FnMut(&str, &str) -> Result<(), String>,
-) -> Result<Option<PieceScope>, String> {
+) -> Result<Option<DeclarationScope>, String> {
     let rows = description
         .get("pieces")
         .and_then(Value::as_list)
@@ -86,13 +86,13 @@ pub(crate) fn declared_cut_scope(
     } else {
         State::Unknown
     };
-    Ok(Some(PieceScope {
+    Ok(Some(DeclarationScope {
         record: object([
             ("state", text(state.token())),
             ("design_revision", text(&drawing.revision)),
             ("pieces", Value::Object(records)),
         ]),
-        unresolved_pieces,
+        unresolved: unresolved_pieces,
     }))
 }
 

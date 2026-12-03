@@ -1,5 +1,5 @@
 //! A construction account built from walked spans and authored attachments.
-use super::{object, text, PieceScope};
+use super::{object, text, DeclarationScope};
 use sc_artifacts::{walk, AttachmentMethod, Pattern, WALK_TOLERANCE};
 use sc_profiles::State;
 use sc_store::Value;
@@ -20,7 +20,7 @@ pub(crate) fn check_attachments(
 pub(crate) fn sewing_scope(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
-) -> Result<Option<PieceScope>, String> {
+) -> Result<Option<DeclarationScope>, String> {
     let mut attached = attachments(drawing, description)?;
     if attached.is_empty() && drawing.seams.is_empty() {
         return Ok(None);
@@ -87,7 +87,7 @@ pub(crate) fn sewing_scope(
     } else {
         State::Unknown
     };
-    Ok(Some(PieceScope {
+    Ok(Some(DeclarationScope {
         record: object([
             ("state", text(state.token())),
             ("design_revision", text(&drawing.revision)),
@@ -103,7 +103,7 @@ pub(crate) fn sewing_scope(
                 ),
             ),
         ]),
-        unresolved_pieces,
+        unresolved: unresolved_pieces,
     }))
 }
 

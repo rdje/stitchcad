@@ -158,6 +158,13 @@ production dependency. For example, the waistband interfacing can account for
 its attachment by naming the waistband and the fused method. A registered
 seam must walk with positive lengths within the declared ease and tolerance.
 
+For native buttons, the preview joins each declared quantity to the actual paired
+placement. With one cut copy on each side, one pair requires one button. A
+missing inventory entry or a repeated piece without physical copy allocation
+stays unresolved. The preview retains the placement and the declared count.
+The reference skirt's centred zipper and hook-and-bar placements have their own
+native integration work.
+
 ## 5. The graduated acceptance states
 
 Six states, in this order, each earned by evidence and none implied by another. The order is the
@@ -382,6 +389,7 @@ For example, the PDF pair uses `artifacts/pattern.pdf` and
 | `release_material_scope_invalid` | a native material declaration or assignment is malformed or names a missing piece or material | the field and the reason |
 | `release_cut_scope_invalid` | a native cut instruction is malformed or disagrees with the current piece or boundary | the field and the reason |
 | `release_sewing_scope_invalid` | a sewing span or fused attachment cannot account for the drawn pieces | the piece or span and the reason |
+| `release_notions_scope_invalid` | a notion count or kind disagrees with the available closure placements | the closure name and the reason |
 | `release_identity_changed` | an approval is offered for a candidate whose identity is not the approved one | both identities, the fields that differ |
 | `release_incomplete` | a completeness check of §4 fails | the check, what is missing, what declared it |
 | `release_state_unearned` | an acceptance state is claimed without a rung below it | the state claimed, the rung missing, the evidence owed |
