@@ -5,7 +5,7 @@ use sc_artifacts::{
     SeamSide, Text, WALK_TOLERANCE,
 };
 use sc_core::ontology::NotchProfileBindings;
-use sc_geometry::{Corner, Curve, Offset, Outline, Point};
+use sc_geometry::{segment_stays_inside, Corner, Curve, Offset, Outline, Point};
 use sc_profiles::{check_cut_intersections, GeometryRejection};
 use sc_store::Value;
 use sc_units::pure;
@@ -1728,6 +1728,11 @@ fn buttons_of(
         on(&hole_piece, pieces, hole_from, "hole")?;
         on(&hole_piece, pieces, hole_to, "hole")?;
         if let Some(drawn) = pieces.iter_mut().find(|drawn| drawn.name == hole_piece) {
+            if hole_from == hole_to || !segment_stays_inside(&drawn.sew, hole_from, hole_to) {
+                return Err(format!(
+                    "the button {name}'s full hole needs a nonzero span inside the sew line of {hole_piece}"
+                ));
+            }
             drawn.internal.push(Line {
                 from: hole_from,
                 to: hole_to,

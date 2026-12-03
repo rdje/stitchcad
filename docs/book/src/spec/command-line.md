@@ -895,6 +895,7 @@ It reports a missing count as open and refuses a count that disagrees with a
 single-copy placement. Repeated cut copies keep the count open until the
 physical copy allocation is declared. For a draft with no placed hardware,
 an explicit empty list records an empty inventory.
+The full buttonhole span must stay inside the named piece's sew boundary.
 
 For a centred zipper, declare its placement separately from its quantity. On
 the reference skirt, the `cb` seam starts at the waist on both back pieces and
@@ -983,7 +984,8 @@ After saving the Factory Profile and drafting a complete construction, use
 
 The supported PDF package draws one size with full seam allowances and
 printable ASCII drawing labels. Its hardware inventory can be empty or
-contain checked centred zippers and hook-and-bar sets. The draft must declare its size scope, ease set, material
+contain checked buttons, centred zippers and hook-and-bar sets. The draft must
+declare its size scope, ease set, material
 assignments, cutting instructions and sewing accounts. For a two-panel item,
 declare both pieces in the joining seam and give both a material and cut plan.
 
@@ -993,6 +995,26 @@ and tells the reader to place it on the fold. For a 60 mm vertical fold with
 10 mm perpendicular seam allowances at both ends, a mitered outline puts
 the guide between the outer cut endpoints, 80 mm apart before compensation.
 The PDF companion and manifest record the actual guide endpoints in `fold_guides_um`.
+
+For a button, supply the two locations in `buttons` and one matching entry in
+`release_notions`. For example, a 10 mm button with a 2 mm policy allowance
+has a 12 mm hole starting where `hole.at` specifies, along `hole.toward`.
+
+```json
+{
+  "buttons": [{
+    "name": "waist",
+    "size": "button_diameter",
+    "policy": ["hole_extra"],
+    "button": { "piece": "front", "at": ["button_x", "waist_y"] },
+    "hole": { "piece": "facing", "at": ["hole_x", "waist_y"], "toward": ["hole_aim_x", "waist_y"] }
+  }],
+  "release_notions": [{ "kind": "button", "closure": "waist", "quantity": 1 }]
+}
+```
+
+The PDF shows an X at the button centre and a capped line for the hole. Its
+companion records the centre and two hole endpoints in `button_pairs_um`.
 
 For a centred zipper, declare its seam and recipe length in `release_fasteners`
 and one matching zipper in `release_notions`. The two pieces each need one cut
@@ -1167,6 +1189,7 @@ one request gives the same candidate as that request on its own.
 | `wrong_side` | Cut with the fabric's wrong side facing up |
 | `fold_edge` | The named fold boundary edge, or null for a flat cut |
 | `fold_guides_um` | The endpoints of the prepared PDF's fold guide for each folded piece |
+| `button_pairs_um` | Button centres and directed buttonhole endpoints in the prepared PDF's drawing coordinates |
 | `zipper_openings_um` | Paired directed zipper openings in the prepared PDF's drawing coordinates |
 | `hook_and_bar_um` | Paired hook and bar attachment positions and directions in the prepared PDF's drawing coordinates |
 | `cut_labels` | The exact cut-plan line printed for each piece in the prepared PDF, named DXF or HPGL |

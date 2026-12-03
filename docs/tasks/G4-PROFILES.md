@@ -399,13 +399,13 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.labels-machine`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'let mut labels = piece.labels.clone();' 1a74962c -- crates/sc-artifacts/src/dxf.rs crates/sc-artifacts/src/hpgl/labels.rs`, 2 matches, rc=0. Both writers reused stale drafts while the manifest recorded natural (D457).
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release`, 20 passed, rc=0. All three member pairs bind checked labels and omit stale text. HPGL uses pen 9 with 8 mm header spacing after compensation.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test hpgl`, 10 passed, rc=0. Strict sc-cli and sc-artifacts lint, book build and book censuses passed. Commit STITCHCAD-G1-1143.
+  Result: named DXF and HPGL checked cut labels (D457 fixed). `git show b3fd5d6d -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.button-pdf`
-  Status: `pending`
-  Goal: print and bind each inventoried, placed button and its derived buttonhole in a prepared PDF.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): Native `draft_pattern` accepted a 60 mm hole through open space in a U-shaped piece, rc=0 (D461). `git grep -F 'on(&hole_piece, pieces, hole_to, "hole")?;' b3fd5d6d -- crates/sc-cli/src/draft.rs`, 1 match. Only endpoints were checked.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release`, 22 passed, rc=0. Crossing refuses atomically. The A0 PDF seals a 12.5 mm compensated hole and button centre. Xpdf 120 dpi showed separated marks and the legend.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 13 passed, rc=0. Strict lint for geometry, artifacts and CLI, book build and censuses passed. Commit STITCHCAD-G1-1144.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -653,7 +653,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.button-pdf` | `pending` | preserve the checked button and buttonhole placement |
+| 1 | `G4-PROFILES.7.verify` | `pending` | review the implemented policy and candidate checks across local targets |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

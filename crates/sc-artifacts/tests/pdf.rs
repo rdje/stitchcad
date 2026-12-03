@@ -57,6 +57,7 @@ fn hook_and_bar_symbols_need_clear_space() {
                 folds: &folds,
                 zippers: &[],
                 hooks_and_bars: &pair,
+                buttons: &[],
                 cut_labels: &BTreeMap::new(),
             },
         )

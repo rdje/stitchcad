@@ -192,6 +192,7 @@ pub(crate) fn check_candidate(
         })?;
     for (name, notion) in notions {
         let field = match member(notion, &["kind"]).and_then(Value::as_text) {
+            Some("button") => Some("button_pairs_um"),
             Some("centred_zipper") => Some("zipper_openings_um"),
             Some("hook_and_bar") => Some("hook_and_bar_um"),
             _ => None,

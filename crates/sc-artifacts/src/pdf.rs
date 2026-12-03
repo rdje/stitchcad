@@ -2,7 +2,7 @@
 //! a rescaled print is a pattern nobody drafted.
 use crate::canonical::from_lowest;
 use crate::notch::{notch_strokes, profile_notch_strokes, NotchGeometry};
-use crate::pattern::{DrawnPiece, Line, MarkKind, Pattern};
+use crate::pattern::{ButtonPair, DrawnPiece, Line, MarkKind, Pattern};
 use core::fmt;
 use sc_core::ontology::NotchProfileBindings;
 use sc_geometry::{orientation, segment_crossing, Orientation, Point, SegmentCrossing};
@@ -10,7 +10,9 @@ use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
+mod button;
 mod hardware;
+use button::ButtonMark;
 use hardware::HookBarMark;
 
 /// The registered target this writes.
@@ -38,6 +40,7 @@ const FOLD_AND_ZIPPER_NOTICE: &str =
     "Dash-dot fold, do not cut. Zipper from filled to open square.";
 const ZIPPER_END_HALF_SIDE: i64 = 600;
 const HOOK_AND_BAR_NOTICE: &str = "H is hook, B is bar. Arrows mark direction.";
+const BUTTON_NOTICE: &str = "X is button centre. Capped line is buttonhole.";
 
 /// The boundary shown by a profile-scoped PDF preview.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -120,6 +123,8 @@ pub struct PdfConstruction<'a> {
     pub zippers: &'a [PdfZipper],
     /// The checked hook and bar placements.
     pub hooks_and_bars: &'a [PdfHookAndBar],
+    /// The checked button and buttonhole placements in drawing coordinates.
+    pub buttons: &'a [ButtonPair],
     /// The checked cutting instructions printed beneath each piece caption.
     pub cut_labels: &'a BTreeMap<String, String>,
 }
@@ -229,6 +234,13 @@ pub enum PdfError {
         /// The failed geometry requirement.
         reason: &'static str,
     },
+    /// A button or its buttonhole cannot be represented at its declared placement.
+    InvalidButton {
+        /// The placed button pair.
+        name: String,
+        /// The failed geometry requirement.
+        reason: &'static str,
+    },
     /// A cut label cannot be printed with the declared piece.
     InvalidCutLabel {
         /// The piece receiving the checked label.
@@ -253,6 +265,7 @@ impl fmt::Display for PdfError {
             }
             Self::InvalidZipper { name, reason } => write!(f, "zipper {name}: {reason}"),
             Self::InvalidHookAndBar { name, reason } => write!(f, "hook and bar {name}: {reason}"),
+            Self::InvalidButton { name, reason } => write!(f, "button pair {name}: {reason}"),
             Self::InvalidCutLabel { piece } => write!(f, "piece {piece} needs a printable ASCII cut label"),
         }
     }
@@ -314,9 +327,9 @@ impl Caption {
         style: &str,
         contour: PdfPreviewContour,
         bounds: &mut (i64, i64, i64, i64),
-        hooks_and_bars: &[HookBarMark],
-        cut_label: Option<&str>,
+        annotations: &PieceAnnotations,
     ) -> Self {
+        let cut_label = annotations.cut_label.as_deref();
         let text = format!(
             "{} {} of {style}, cut {}",
             piece.name, piece.size, piece.quantity
@@ -358,7 +371,11 @@ impl Caption {
                         .internal
                         .iter()
                         .all(|line| !caption_touches(&[line.from, line.to], area))
-                    && hooks_and_bars.iter().all(|mark| !mark.touches(area))
+                    && annotations
+                        .hooks_and_bars
+                        .iter()
+                        .all(|mark| !mark.touches(area))
+                    && annotations.buttons.iter().all(|mark| !mark.touches(area))
                     && (contour != PdfPreviewContour::WithAllowance
                         || !caption_touches(&piece.sew, area))
             });
@@ -423,6 +440,7 @@ struct PreparedPiece<'a> {
 struct PieceAnnotations {
     zipper_openings: Vec<Line>,
     hooks_and_bars: Vec<HookBarMark>,
+    buttons: Vec<ButtonMark>,
     cut_label: Option<String>,
 }
 
@@ -554,7 +572,13 @@ impl<'a> PreparedPiece<'a> {
         let mut draws_logical_mark = false;
         for mark in &drawing.marks {
             match mark.kind {
-                MarkKind::Drill => marks.push(PreviewMark::Drill(mark.at)),
+                MarkKind::Drill => {
+                    if !annotations.buttons.iter().any(
+                        |button| matches!(button, ButtonMark::Centre { at, .. } if *at == mark.at),
+                    ) {
+                        marks.push(PreviewMark::Drill(mark.at));
+                    }
+                }
                 kind if contour == PdfPreviewContour::WithAllowance => {
                     let strokes = match kind {
                         MarkKind::ProfileNotch(bindings) => {
@@ -583,14 +607,7 @@ impl<'a> PreparedPiece<'a> {
         let folds = fold
             .map(|fold| FoldPaths::check(drawing, fold, &marks))
             .transpose()?;
-        let caption = Caption::new(
-            drawing,
-            style,
-            contour,
-            &mut bounds,
-            &annotations.hooks_and_bars,
-            annotations.cut_label.as_deref(),
-        );
+        let caption = Caption::new(drawing, style, contour, &mut bounds, &annotations);
         Ok(Self {
             drawing,
             marks,
@@ -737,7 +754,15 @@ fn drawing(placed: &[Placed<'_>], scale_label: &str, contour: PdfPreviewContour)
         }
         draw_line(&mut out, piece.grain, dx, dy);
         for line in &piece.internal {
-            draw_line(&mut out, *line, dx, dy);
+            if !item
+                .piece
+                .annotations
+                .buttons
+                .iter()
+                .any(|button| matches!(button, ButtonMark::Hole { opening, .. } if opening == line))
+            {
+                draw_line(&mut out, *line, dx, dy);
+            }
         }
         for mark in &item.piece.marks {
             match mark {
@@ -754,6 +779,9 @@ fn drawing(placed: &[Placed<'_>], scale_label: &str, contour: PdfPreviewContour)
             draw_zipper(&mut out, opening, dx, dy);
         }
         for mark in &item.piece.annotations.hooks_and_bars {
+            mark.draw(&mut out, dx, dy);
+        }
+        for mark in &item.piece.annotations.buttons {
             mark.draw(&mut out, dx, dy);
         }
         let caption = &item.piece.caption;
@@ -811,7 +839,7 @@ fn sheet_content(
     page: Option<(usize, usize, usize, usize)>,
     notice: Option<(&str, &str)>,
     bottom_margin: i64,
-    construction_notice: Option<&str>,
+    construction_notices: [Option<&str>; 2],
 ) -> String {
     let (width, height) = sheet;
     let mut out = String::new();
@@ -874,14 +902,16 @@ fn sheet_content(
         }
         label(&mut out, MARGIN + 10_000, 6_000, 8, notice);
     }
-    if let Some(notice) = construction_notice {
-        label(
-            &mut out,
-            width - MARGIN - caption_width(notice),
-            height - MARGIN + 1_000,
-            8,
-            notice,
-        );
+    for (offset, notice) in [1_000, 5_000].into_iter().zip(construction_notices) {
+        if let Some(notice) = notice {
+            label(
+                &mut out,
+                width - MARGIN - caption_width(notice),
+                height - MARGIN + offset,
+                8,
+                notice,
+            );
+        }
     }
     out
 }
@@ -955,6 +985,7 @@ fn record(
     let PdfConstruction {
         zippers,
         hooks_and_bars,
+        buttons,
         cut_labels,
         ..
     } = construction;
@@ -1048,6 +1079,30 @@ fn record(
             .collect();
         fields.insert("hook_and_bar_um".to_owned(), Value::Object(anchors));
     }
+    if !buttons.is_empty() {
+        let placements = buttons
+            .iter()
+            .map(|pair| {
+                let button = Value::Object(BTreeMap::from([
+                    ("piece".to_owned(), text(&pair.button_piece)),
+                    ("at".to_owned(), at(pair.button_at)),
+                ]));
+                let hole = Value::Object(BTreeMap::from([
+                    ("piece".to_owned(), text(&pair.hole_piece)),
+                    ("from".to_owned(), at(pair.hole_from)),
+                    ("to".to_owned(), at(pair.hole_to)),
+                ]));
+                (
+                    pair.name.clone(),
+                    Value::Object(BTreeMap::from([
+                        ("button".to_owned(), button),
+                        ("buttonhole".to_owned(), hole),
+                    ])),
+                )
+            })
+            .collect();
+        fields.insert("button_pairs_um".to_owned(), Value::Object(placements));
+    }
     if !cut_labels.is_empty() {
         fields.insert(
             "cut_labels".to_owned(),
@@ -1114,12 +1169,13 @@ pub fn write_pdf_with_folds(
             folds,
             zippers: &[],
             hooks_and_bars: &[],
+            buttons: &[],
             cut_labels: &BTreeMap::new(),
         },
     )
 }
 
-/// Writes a full-cut, true-scale PDF with declared folds and zipper sewing marks.
+/// Writes a full-cut, true-scale PDF with declared folds, sewing marks and cut labels.
 /// # Errors
 /// Refuses a declared placement that does not agree with the drawn cut and sew boundaries.
 pub fn write_pdf_with_construction(
@@ -1133,6 +1189,7 @@ pub fn write_pdf_with_construction(
         folds,
         zippers,
         hooks_and_bars,
+        buttons,
         cut_labels,
     } = construction;
     if let Some(piece) = folds.keys().find(|&name| {
@@ -1168,6 +1225,20 @@ pub fn write_pdf_with_construction(
             return Err(PdfError::InvalidHookAndBar {
                 name: hardware.name.clone(),
                 reason: "a named hook and bar needs the full cut contours of its pieces",
+            });
+        }
+    }
+    for pair in buttons {
+        if options.contour != PdfPreviewContour::WithAllowance
+            || pair.name.trim().is_empty()
+            || !names.insert(&pair.name)
+            || [&pair.button_piece, &pair.hole_piece]
+                .iter()
+                .any(|name| !pattern.pieces.iter().any(|piece| &piece.name == *name))
+        {
+            return Err(PdfError::InvalidButton {
+                name: pair.name.clone(),
+                reason: "a named button pair needs the full cut contours of its pieces",
             });
         }
     }
@@ -1257,12 +1328,14 @@ fn write_pdf_artifact(
         folds: &empty_folds,
         zippers: &[],
         hooks_and_bars: &[],
+        buttons: &[],
         cut_labels: &empty_labels,
     });
     let PdfConstruction {
         folds,
         zippers,
         hooks_and_bars,
+        buttons,
         cut_labels,
     } = construction;
     let contour = options.map_or(PdfPreviewContour::WithAllowance, |options| options.contour);
@@ -1316,6 +1389,7 @@ fn write_pdf_artifact(
                     .filter(|side| side.piece == piece.name)
                     .map(|side| side.opening)
                     .collect(),
+                buttons: ButtonMark::for_piece(piece, buttons, &marks)?,
                 hooks_and_bars: marks,
                 cut_label: cut_labels.get(&piece.name).cloned(),
             };
@@ -1381,6 +1455,10 @@ fn write_pdf_artifact(
         (true, false, true) => Some(ZIPPER_NOTICE),
         (true, true, true) => None,
     };
+    let construction_notices = [
+        construction_notice,
+        (!buttons.is_empty()).then_some(BUTTON_NOTICE),
+    ];
     let contents = match layout {
         PageLayout::Single(_) => vec![sheet_content(
             &picture,
@@ -1389,7 +1467,7 @@ fn write_pdf_artifact(
             None,
             notice,
             bottom_margin,
-            construction_notice,
+            construction_notices,
         )],
         PageLayout::Tiled { .. } => {
             if overlap < 0 || overlap >= usable_x || overlap >= usable_y {
@@ -1414,7 +1492,7 @@ fn write_pdf_artifact(
                         Some((number, total, at.0, at.1)),
                         notice,
                         bottom_margin,
-                        construction_notice,
+                        construction_notices,
                     ));
                 }
             }

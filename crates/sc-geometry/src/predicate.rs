@@ -99,6 +99,29 @@ pub const fn orientation(a: Point, b: Point, c: Point) -> Orientation {
     }
 }
 
+/// Whether the whole segment lies strictly inside a closed, simple polyline.
+/// Equal endpoints test one point. Touching the boundary returns false.
+#[must_use]
+pub fn segment_stays_inside(boundary: &[Point], from: Point, to: Point) -> bool {
+    if boundary.len() < 3 {
+        return false;
+    }
+    let mut inside = false;
+    for (&a, &b) in boundary.iter().zip(boundary.iter().cycle().skip(1)) {
+        if segment_crossing(from, to, a, b) != SegmentCrossing::Apart {
+            return false;
+        }
+        if (a.y > from.y) != (b.y > from.y) {
+            let side = orientation(a, b, from);
+            if (a.y < b.y && side == Orientation::Left) || (a.y > b.y && side == Orientation::Right)
+            {
+                inside = !inside;
+            }
+        }
+    }
+    inside
+}
+
 // Each difference fits 62 bits, so each product fits 124 and their difference fits an i128.
 pub(crate) const fn cross(a: Point, b: Point, c: Point) -> i128 {
     let (bx, by) = ((b.x as i128) - (a.x as i128), (b.y as i128) - (a.y as i128));

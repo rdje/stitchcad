@@ -1639,6 +1639,7 @@ impl<R: Repository> Session<R> {
                             folds: &BTreeMap::new(),
                             zippers: &[],
                             hooks_and_bars: &[],
+                            buttons: &[],
                             cut_labels: &BTreeMap::new(),
                         },
                     )?
@@ -1881,6 +1882,9 @@ impl<R: Repository> Session<R> {
                     hooks_and_bars: notions
                         .as_ref()
                         .map_or(&[], |scope| scope.hooks_and_bars.as_slice()),
+                    buttons: notions
+                        .as_ref()
+                        .map_or(&[], |scope| scope.buttons.as_slice()),
                     cut_labels: cut_labels.unwrap_or(&empty_labels),
                 };
                 let pdf =

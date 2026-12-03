@@ -140,6 +140,27 @@ shrinkage observation gives a 64 mm guide. The scale square stays 100 mm.
 The production check refuses a fold when the sew and cut boundaries cannot
 prove one continuous straight run, or a cut notch touches the guide.
 
+### Button and buttonhole marks
+
+The prepared PDF prints an X where the button attaches and a line with a cap
+at each buttonhole endpoint. Each page carries a legend. The complete sewing
+symbols must fit inside the sew and cut outlines, and the piece caption keeps
+clear of them. A release needs one inventoried button per checked placement
+when each participating piece has one cut copy.
+
+For example, the recipe can give a 10 mm hole along X. With a profile that
+scales X by 1.25, the printed line between the caps measures 12.5 mm. The
+notion still records one button and the original 10 mm derived hole length.
+
+| PDF companion field | Contents |
+| --- | --- |
+| `button_pairs_um` | Map from placement name to `button` and `buttonhole`. |
+| `button` | The piece and its attachment point `at`. |
+| `buttonhole` | The piece and the directed span from `from` to `to`. |
+
+Coordinates are whole micrometres after any material compensation and before
+page placement.
+
 ### Centred zipper openings
 
 The prepared PDF shows the opening on each participating piece. Follow the

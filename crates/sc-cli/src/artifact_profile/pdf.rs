@@ -161,6 +161,7 @@ pub(crate) fn write_profile_pdf(
     let mut compensated_folds = BTreeMap::new();
     let mut compensated_zippers = Vec::new();
     let mut compensated_hooks_and_bars = Vec::new();
+    let mut compensated_buttons = Vec::new();
     let compensated = match shrinkage {
         DraftShrinkage::Undeclared => None,
         DraftShrinkage::Open(field, resolve) => {
@@ -225,6 +226,25 @@ pub(crate) fn write_profile_pdf(
                     }
                     compensated_hooks_and_bars.push(moved);
                 }
+                for button in construction.buttons {
+                    let mut moved = button.clone();
+                    for point in [
+                        &mut moved.button_at,
+                        &mut moved.hole_from,
+                        &mut moved.hole_to,
+                    ] {
+                        *point = scale.point(*point).ok_or_else(|| {
+                            refusal(
+                                "buttons",
+                                format!(
+                                    "the compensated button pair {} is out of range",
+                                    button.name
+                                ),
+                            )
+                        })?;
+                    }
+                    compensated_buttons.push(moved);
+                }
                 let flattening = Flattening {
                     bound: 100,
                     achieved: crate::draft::TOLERANCE + 1,
@@ -259,6 +279,7 @@ pub(crate) fn write_profile_pdf(
             folds: &compensated_folds,
             zippers: &compensated_zippers,
             hooks_and_bars: &compensated_hooks_and_bars,
+            buttons: &compensated_buttons,
             cut_labels: construction.cut_labels,
         }
     } else {
@@ -268,6 +289,7 @@ pub(crate) fn write_profile_pdf(
         && !(construction.folds.is_empty()
             && construction.zippers.is_empty()
             && construction.hooks_and_bars.is_empty()
+            && construction.buttons.is_empty()
             && construction.cut_labels.is_empty())
     {
         write_pdf_with_construction(
@@ -290,6 +312,7 @@ pub(crate) fn write_profile_pdf(
             PdfError::InvalidZipper { .. } | PdfError::InvalidHookAndBar { .. } => {
                 "release_fasteners"
             }
+            PdfError::InvalidButton { .. } => "buttons",
             _ => "drawing",
         };
         refusal(field, error.to_string())

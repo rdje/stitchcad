@@ -4123,6 +4123,160 @@ fn release_manifest_preview_uses_walked_seams_and_fused_attachments() {
 }
 
 #[test]
+fn release_buttonhole_cannot_bridge_a_concave_piece() {
+    let directory = project("release-buttonhole-concavity");
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call(
+            "start_design",
+            r#"{"inputs":[],"recipe":"let w: length = 90 mm\nlet h: length = 60 mm\nlet inner_right: length = 60 mm\nlet inner_left: length = 30 mm\nlet inner_low: length = 20 mm\nlet a: length = 10 mm\nlet left: length = 15 mm\nlet right: length = 75 mm\nlet line_y: length = 35 mm\n"}"#,
+        )
+        .expect("starts the concave sample");
+    let draft = parse(
+        r#"{
+      "style":"concave","size":"M","pieces":[{
+        "name":"panel","quantity":1,"start":["zero","zero"],"edges":[
+          {"to":["w","zero"],"width":"zero","corner":"miter"},
+          {"to":["w","h"],"width":"zero","corner":"miter"},
+          {"to":["inner_right","h"],"width":"zero","corner":"miter"},
+          {"to":["inner_right","inner_low"],"width":"zero","corner":"miter"},
+          {"to":["inner_left","inner_low"],"width":"zero","corner":"miter"},
+          {"to":["inner_left","h"],"width":"zero","corner":"miter"},
+          {"to":["zero","h"],"width":"zero","corner":"miter"},
+          {"to":["zero","zero"],"width":"zero","corner":"miter"}],
+        "grain":[[["a","a"],["a","h"]]]}],
+      "buttons":[{"name":"bridge","size":"h","policy":[],
+        "button":{"piece":"panel","at":["a","a"]},
+        "hole":{"piece":"panel","at":["left","line_y"],"toward":["right","line_y"]}}]
+    }"#,
+    )
+    .expect("concave draft");
+    let trace = server.call("trace", "{}").expect("original audit");
+    let (code, message) = server
+        .call("draft_pattern", &compact(&draft))
+        .expect_err("rejects the span across the open space");
+    assert_eq!(code, "draft");
+    assert!(
+        message.contains("full hole needs a nonzero span inside the sew line"),
+        "{message}"
+    );
+    assert_eq!(server.call("trace", "{}").expect("unchanged audit"), trace);
+    server.close();
+}
+
+#[test]
+fn prepare_release_seals_button_and_buttonhole_at_the_compensated_positions() {
+    let directory = project("prepare-release-button-pdf");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "package-button-pdf",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        r#",{"name":"shrinkage_xy_pct","type":"vec2f","state":"known","value":[20,0],"transformation_stage":"post_grade_pre_export"}"#,
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a0","factory_profile":{
+      "path":"profiles/package-button-pdf/1.0.0.json","profile_id":"package-button-pdf",
+      "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("button release request"),
+    );
+    let mut draft = flat_release_draft(&directory);
+    draft.insert(
+        "buttons".to_owned(),
+        parse(
+            r#"[{"name":"waist","size":"a","policy":["zero"],
+      "button":{"piece":"panel","at":["h","a"]},
+      "hole":{"piece":"back","at":["-h","a"],"toward":["-w","a"]}}]"#,
+        )
+        .expect("placed pair"),
+    );
+    let write = |server: &mut Server, fields: &std::collections::BTreeMap<String, Value>| {
+        server.call("draft_pattern", &compact(&Value::Object(fields.clone())))
+    };
+    write(&mut server, &draft).expect("drafts the two marks");
+    let (code, _) = server
+        .call("prepare_release", &request)
+        .expect_err("one button is missing from inventory");
+    assert_eq!(code, "release_incomplete");
+    assert!(!directory.join("release-candidates").exists());
+
+    draft.insert(
+        "release_notions".to_owned(),
+        parse(r#"[{"kind":"button","closure":"waist","quantity":1}]"#).expect("one button"),
+    );
+    write(&mut server, &draft).expect("matches the placement to inventory");
+    let prepare = |server: &mut Server| {
+        server
+            .call("prepare_release", &request)
+            .expect("seals both sewing marks")
+            .as_object()
+            .expect("transcript")["result"]
+            .clone()
+    };
+    let candidate = prepare(&mut server);
+    assert_eq!(prepare(&mut server), candidate);
+    server
+        .call("save_project", "{}")
+        .expect("saves the candidate");
+    let path = candidate.as_object().expect("handle")["manifest_path"]
+        .as_text()
+        .expect("manifest path");
+    let manifest = directory.join(path);
+    let root = manifest.parent().expect("candidate root");
+    let companion = parse(
+        &std::fs::read_to_string(root.join("artifacts/pattern.pdf.record.json"))
+            .expect("companion"),
+    )
+    .expect("canonical record");
+    let fields = companion.as_object().expect("policy fields");
+    let placements = parse(
+        r#"{"waist":{"button":{"piece":"panel","at":[75000,10000]},
+      "buttonhole":{"piece":"back","from":[-75000,10000],"to":[-87500,10000]}}}"#,
+    )
+    .expect("compensated locations");
+    assert_eq!(fields["button_pairs_um"], placements);
+    let manifest =
+        parse(&std::fs::read_to_string(&manifest).expect("manifest")).expect("canonical manifest");
+    let exporter = manifest.as_object().expect("fields")["engine_and_exporter_config"]
+        .as_object()
+        .expect("config")["exporter"]
+        .as_object()
+        .expect("exporter");
+    assert_eq!(exporter["button_pairs_um"], placements);
+    let pdf = std::fs::read(root.join("artifacts/pattern.pdf")).expect("saved PDF");
+    let pdf = String::from_utf8_lossy(&pdf);
+    assert!(pdf.contains("X is button centre. Capped line is buttonhole."));
+    let groups: Vec<_> = pdf
+        .split("q\n0 G\n0.6 w\n")
+        .skip(1)
+        .map(|mark| {
+            mark.split_once("Q\n")
+                .expect("mark graphics group")
+                .0
+                .split_terminator("\nS\n")
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    assert_eq!(groups.iter().map(Vec::len).collect::<Vec<_>>(), [3, 2]);
+    let hole: Vec<_> = groups[0][0]
+        .split_whitespace()
+        .map(|token| token.parse::<f64>())
+        .collect();
+    let start = hole[0].as_ref().expect("start x");
+    let stop = hole[3].as_ref().expect("stop x");
+    assert!(((stop - start).abs() * 25.4 / 72.0 - 12.5).abs() < 0.0001);
+    server.close();
+}
+
+#[test]
 fn release_manifest_preview_checks_notion_counts_against_placed_buttons() {
     let directory = project("release-manifest-notion-scope");
     let mut server = Server::start(&directory, &[]);

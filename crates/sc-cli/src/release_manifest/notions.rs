@@ -1,7 +1,7 @@
 //! Notion counts matched to the physical placements represented by a native drawing.
 use super::{object, text, DeclarationScope};
 use crate::draft::Lengths;
-use sc_artifacts::{Pattern, PdfHookAndBar, PdfZipper};
+use sc_artifacts::{ButtonPair, Pattern, PdfHookAndBar, PdfZipper};
 use sc_profiles::State;
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -50,13 +50,14 @@ struct Placement<'a> {
 }
 
 enum Geometry<'a> {
-    Record(Value),
+    Button(&'a ButtonPair),
     Zipper(fasteners::Zipper<'a>),
     HookAndBar(fasteners::HookAndBar<'a>),
 }
 
 pub(crate) struct NotionScope {
     pub(crate) declaration: DeclarationScope,
+    pub(crate) buttons: Vec<ButtonPair>,
     pub(crate) zippers: Vec<PdfZipper>,
     pub(crate) hooks_and_bars: Vec<PdfHookAndBar>,
 }
@@ -96,13 +97,14 @@ pub(crate) fn notion_scope<'lengths>(
         .collect();
     let mut unresolved = Vec::new();
     let mut items = BTreeMap::new();
+    let mut placed_buttons = Vec::new();
     let mut zippers = Vec::new();
     let mut hooks_and_bars = Vec::new();
     let buttons = drawing.buttons.iter().map(|button| Placement {
         name: &button.name,
         kind: Kind::Button,
         pieces: [&button.button_piece, &button.hole_piece],
-        geometry: Geometry::Record(button.to_value()),
+        geometry: Geometry::Button(button),
     });
     for placement in buttons.chain(fasteners) {
         let Placement {
@@ -142,7 +144,12 @@ pub(crate) fn notion_scope<'lengths>(
             State::Unknown
         };
         let geometry = match geometry {
-            Geometry::Record(record) => record,
+            Geometry::Button(button) => {
+                if state == State::Known {
+                    placed_buttons.push(button.clone());
+                }
+                button.to_value()
+            }
             Geometry::Zipper(zipper) => {
                 if state == State::Known {
                     zippers.push(zipper.pdf(name));
@@ -200,6 +207,7 @@ pub(crate) fn notion_scope<'lengths>(
             ]),
             unresolved,
         },
+        buttons: placed_buttons,
         zippers,
         hooks_and_bars,
     }))

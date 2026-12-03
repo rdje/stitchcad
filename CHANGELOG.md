@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1144 — print the checked button and buttonhole on prepared PDFs
+
+Each inventoried pair binds the printed button centre and compensated hole span. Drafting rejects a buttonhole crossing a concave sew boundary (D461).
+
 ## STITCHCAD-G1-1143 — bind named DXF and HPGL labels to the checked cut plan
 
 Both machine formats and their companions use the checked material, colorway, side and pairing. Plot placement reserves the fixed-size header. D457 is closed on all three targets.
@@ -811,23 +815,19 @@ Director 2026-11-06 adopted the feature characterization and pointed it back at 
 
 ## STITCHCAD-G1-0977 — hold input checks and open the thin executing path (D387)
 
-Director ruling2026-11-06:input checks on hold,all in on feature implementation;more checks come from real need.
-16 leaves are blocked on the ruling;nothing is removed. G1-SLICE.thin-path is the new frontier after the due push.
+Director ruling held input checks for feature delivery. `git show 09d49e6f -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0976 — record the measured distance to the G1 exit (D387)
 
-Availability now states each G1 exit requirement's real state,and a tracked leaf holds the open director decision.
-654 commits at6/18 passed the drift census because it counts commits,not distance to the gate. No order changes yet.
+Measured G1 exit progress at 6/18 clauses. `git show 8620b30b -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0975 — declare every book name and check at each commit (D386)
 
-29 chapters gain a declaration table covering all795 undeclared names;glossary suite43/0 and G0 engineering clauses pass.
-A new BOOK-CENSUSES doctrine runs the book censuses at each commit,so this drift cannot wait for a push again.
+Added the book census gate and 795 declarations. `git show 8f660fa2 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0974 — re-anchor faults stranded by a refactor (D385)
 
-Nine namespace and ordered-name fault anchors follow the0836 move;every fault still fails a compiled assertion(17+18).
-The recipe contract now compiles and runs all14 book examples,not a stale4. Glossary declarations follow.
+Re-anchored the fault mutations and ran all 14 recipe examples. `git show 9c26f69c -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0973 — retire closed task leaves under the fixed ceiling
 

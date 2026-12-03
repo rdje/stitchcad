@@ -199,6 +199,10 @@ For native buttons, the preview joins each declared quantity to the actual paire
 placement. With one cut copy on each side, one pair requires one button. A
 missing inventory entry or a repeated piece without physical copy allocation
 stays unresolved. The preview retains the placement and the declared count.
+The entire hole must stay inside the sew boundary, including on a concave
+piece. The [prepared PDF](pdf-output.md#button-and-buttonhole-marks) marks the
+centre and the full buttonhole span. Its companion records their coordinates
+after any material compensation.
 
 A native centred zipper similarly needs one inventory unit for two placed
 sides when there is one copy of each piece. Its opening runs from each side's

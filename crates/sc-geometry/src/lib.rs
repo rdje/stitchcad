@@ -14,6 +14,6 @@ pub use curve::{Curve, CurveKindError, DEFAULT_TOLERANCE};
 pub use offset::{first_polyline_crossing, Allowance, Corner, Offset, OffsetError, MITER_LIMIT};
 pub use outline::{Crossing, Outline, OutlineError, Winding};
 pub use predicate::{
-    orientation, segment_crossing, Fraction, Orientation, Point, PointError, SegmentCrossing,
-    MAX_COORDINATE,
+    orientation, segment_crossing, segment_stays_inside, Fraction, Orientation, Point, PointError,
+    SegmentCrossing, MAX_COORDINATE,
 };

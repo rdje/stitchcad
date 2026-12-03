@@ -48,6 +48,12 @@ impl HookBarMark {
         left <= x1 && right >= x0 && bottom <= y1 && top >= y0
     }
 
+    pub(super) fn overlaps_strokes(&self, strokes: &[Line]) -> bool {
+        strokes
+            .iter()
+            .any(|line| caption_touches(&[line.from, line.to], self.bounds))
+    }
+
     #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
     fn new(direction: Line, role: &'static str) -> Option<Self> {
         let anchor = direction.from;

@@ -93,7 +93,7 @@ impl Shrinkage {
         self.x.is_identity() && self.y.is_identity()
     }
 
-    fn point(self, at: Point) -> Option<Point> {
+    pub(super) fn point(self, at: Point) -> Option<Point> {
         Point::new(self.x.rounded(at.x())?, self.y.rounded(at.y())?).ok()
     }
 
