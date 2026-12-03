@@ -56,15 +56,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.1`
   Status: `done`
-  Goal: `sc-profiles` reads the typed §8 schema, evidence, effects and stages, with separate versions.
-  Acceptance: the §8 example round-trips; unknown parameters and dangling citations name their
-  fields; content version follows content changes. Resource admission remains tracked below.
-  Commit: `STITCHCAD-G1-1027`
-
-  - [x] ROOT CAUSE (WHY + WHERE): `ROADMAP.md:260` names `sc-profiles/`; the crate was absent, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 12 passed, 25 field-linked refusals,
-    exact example bytes, rc=0.
-  - [x] NO REGRESSION: affected crate tests, workspace Clippy, format, doctests, book and gauge rc=0.
+  Result: the §8 typed example round-trips, schema and content versions stay separate, and refusals name their fields.
+  Evidence: `git show 1a14d78b -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.1.resource-admission`
   Status: `pending`
@@ -263,18 +256,23 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.pdf.material`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n DraftShrinkage 3062affe -- crates/sc-cli/src/artifact_profile/pdf.rs`, rc=1. The preview rendered the session geometry directly.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 4 passed, rc=0. Signed compensation, exact record, fixed square, open badge, and mandatory refusal.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 9 passed, rc=0. `cargo test -p sc-cli --test artifact_profile shrinkage`, 5 passed, rc=0. `cargo test -p sc-mcp --test admission profile_hpgl_export_compensates_before_cutting_checks_and_qualifies_open_material`, 1 passed, rc=0. Xpdf rendered both material notices, rc=0.
-  Commit: STITCHCAD-G1-1105.
+  Result: signed X/Y compensation, exact provenance, material notices and mandatory refusal. The scale square retains its dimensions.
+  Evidence: `git show 53619132 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.verify`
   Status: `pending`
   Goal: cross-target policy and release checks after implementing the agreed artifact policy.
 
 - ID: `G4-PROFILES.7.pdf.labels`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): D442. `cargo test -p sc-artifacts --test pdf narrow_piece_caption_clears_the_outline_and_leaves_room_for_the_next_piece` reproduced the 2 mm baseline across a 20 mm piece, rc=101. The caption used the grain start regardless of clearance.
+  - [x] ADDRESSED: `cargo test -p sc-artifacts --test pdf`, 10 passed, rc=0. The caption clears the narrow piece and the next piece starts after its reserved space.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 4 passed, rc=0. `cargo test -p sc-cli --test skirt the_whole_skirt_fits_one_a0_sheet_on_its_side_and_a_longer_one_is_refused_rather_than_shrunk`, 1 passed, rc=0. `pdftopng` rendered the fixed narrow panel and the landscape A0 skirt, rc=0.
+  Commit: STITCHCAD-G1-1106.
+
+- ID: `G4-PROFILES.7.symbols`
   Status: `pending`
-  D442 (P2): render the native notch probe's `v.pdf` or `open.pdf`. The fixed label by the grain start crosses the small piece's cut line. Reserve clear space beside the piece.
+  Goal: resolve logical parameter identities against the selected Factory Profile edition and validate the roles required by physical output.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -569,7 +567,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.pdf.labels` | `pending` | keep the automatic piece caption clear of the boundary (D442) |
+| 1 | `G4-PROFILES.7.symbols` | `pending` | resolve symbolic declarations against the pinned profile |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

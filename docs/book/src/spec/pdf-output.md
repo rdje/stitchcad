@@ -42,6 +42,13 @@ assert!(tiled.sheets > 5);
 - **Each piece**, in name order: the cut boundary in a heavier line, the sew line dashed, the grainline, internal lines, notches and drill marks, with its name, size and cut quantity.
 - **On tiled sheets:** registration marks at the printable corners, the sheet's number and its row and column, and the overlap you asked for, so neighbours can be aligned and taped.
 
+The automatic piece caption can shift a short distance beside the grainline to
+clear the outline. If the caption still needs room, it moves above the piece.
+The page layout reserves that space before placing the next piece. A narrow
+tab keeps a readable caption and its true-size outline. The fit check uses a
+conservative width for the PDF's Helvetica text.
+[Helvetica metrics](https://apache.googlesource.com/pdfbox/%2B/2bf3a101fdcc0e4fe23ac9fa77417cedad1f3ae8/pdfbox/src/main/resources/org/apache/pdfbox/resources/afm/Helvetica.afm)
+
 ## Factory Profile previews
 
 The [pinned preview command](command-line.md#exporting-a-factory-profile-pdf-preview)

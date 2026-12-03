@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1106 — keep PDF piece captions clear of outlines
+
+The PDF writer checks the caption's clearance beside the grainline. Narrow pieces
+get reserved caption space above the outline. The reference skirt still fits A0.
+
 ## STITCHCAD-G1-1105 — apply material compensation to PDF previews
 
 Pinned previews apply signed X/Y shrinkage to the pattern and retain the physical scale square.

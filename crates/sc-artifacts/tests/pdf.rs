@@ -197,6 +197,41 @@ fn a_drawing_that_does_not_fit_is_refused_and_never_shrunk() {
 }
 
 #[test]
+fn narrow_piece_caption_clears_the_outline_and_leaves_room_for_the_next_piece() {
+    let drawing = pattern(vec![
+        rectangle("narrow", 12_000, 20_000),
+        rectangle("next", 12_000, 20_000),
+    ]);
+    let artifact = write_pdf(&drawing, PageLayout::Single(Sheet::A0)).expect("writes");
+    let sheets = read(&artifact.bytes);
+    let content = &sheets[0].1;
+    let first = content.split_once("0.5 w\n").expect("first cut").1;
+    let second = first.split_once("0.5 w\n").expect("next cut").1;
+    let coordinate = |value: &str| value.parse::<f64>().expect("points") * 25.4 / 72.0;
+    let number =
+        |line: &str, at: usize| coordinate(line.split_whitespace().nth(at).expect("a coordinate"));
+    let top = first
+        .lines()
+        .take(4)
+        .map(|line| number(line, 1))
+        .fold(0.0, f64::max);
+    let caption = first
+        .lines()
+        .find(|line| line.contains("(narrow M of skirt, cut 1)"))
+        .expect("caption");
+    let baseline = number(caption, 5);
+    assert!(
+        baseline >= top + 2.0,
+        "caption baseline {baseline:.3} mm crosses the outline up to {top:.3} mm"
+    );
+    let next = number(second.lines().next().expect("next piece starts here"), 0);
+    assert!(
+        next >= number(caption, 4) + 52.0,
+        "next piece must leave room for the first caption"
+    );
+}
+
+#[test]
 fn previews_fit_the_retained_geometry_and_draw_the_net_boundary_once() {
     let mut panel = rectangle("front", 200_000, 300_000);
     panel.cut[1] = p(2_000_000, 0);

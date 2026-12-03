@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Profile-controlled PDF material compensation
+## PDF piece caption clearance
 
-A signed material pair transforms the retained geometry before page layout.
-The first panel test grows along X and contracts along Y. The 100 mm square is
-unchanged. A second footer line qualifies material without obscuring the pattern.
+D442 put a 10-point caption across a narrow cut line. The caption now checks
+clearance near the grainline before reserving room above the piece. The extra
+space stays local to the piece. The reference skirt still fits one A0 sheet.
 
 ## Versioned profile staging
 

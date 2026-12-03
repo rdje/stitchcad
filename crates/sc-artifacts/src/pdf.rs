@@ -4,7 +4,7 @@ use crate::canonical::from_lowest;
 use crate::notch::{notch_strokes, NotchGeometry};
 use crate::pattern::{DrawnPiece, Line, MarkKind, Pattern};
 use core::fmt;
-use sc_geometry::Point;
+use sc_geometry::{segment_crossing, Point, SegmentCrossing};
 use sc_store::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -21,6 +21,11 @@ const GAP: i64 = 10_000;
 const REGISTRATION: i64 = 5_000;
 const DRILL_HALF_SIDE: i64 = 1_000;
 const TWO_NOTICE_BOTTOM_MARGIN: i64 = 14_000;
+const CAPTION_SIZE: u32 = 10;
+const CAPTION_MARGIN: i64 = 1_000;
+const CAPTION_ASCENT: i64 = 4_000;
+const CAPTION_GAP: i64 = 3_000;
+const CAPTION_SHIFT: i64 = 6_000;
 
 /// The boundary shown by a profile-scoped PDF preview.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -195,15 +200,109 @@ enum PreviewMark {
     Drill(Point),
 }
 
+struct Caption {
+    text: String,
+    origin: (i64, i64),
+}
+
+impl Caption {
+    fn new(
+        piece: &DrawnPiece,
+        style: &str,
+        contour: PdfPreviewContour,
+        bounds: &mut (i64, i64, i64, i64),
+    ) -> Self {
+        let text = format!(
+            "{} {} of {style}, cut {}",
+            piece.name, piece.size, piece.quantity
+        );
+        let width = caption_width(&text);
+        let anchor = piece.grain.from;
+        let x = anchor.x() + 2_000;
+        // A short shift keeps a label next to the grain even when the anchor is on a boundary.
+        let y = [
+            anchor.y(),
+            anchor.y() - CAPTION_SHIFT,
+            anchor.y() + CAPTION_SHIFT,
+        ]
+        .into_iter()
+        .find(|&y| {
+            let area = (
+                x - CAPTION_MARGIN,
+                y - CAPTION_MARGIN,
+                x + width + CAPTION_MARGIN,
+                y + CAPTION_ASCENT,
+            );
+            area.0 >= bounds.0
+                && area.1 >= bounds.1
+                && area.2 <= bounds.2
+                && area.3 <= bounds.3
+                && !caption_touches(contour.boundary(piece), area)
+                && (contour != PdfPreviewContour::WithAllowance
+                    || !caption_touches(&piece.sew, area))
+        });
+        let origin = if let Some(y) = y {
+            (x, y)
+        } else {
+            let origin = (bounds.0 + CAPTION_MARGIN, bounds.3 + CAPTION_GAP);
+            bounds.2 = bounds.2.max(origin.0 + width + CAPTION_MARGIN);
+            bounds.3 = origin.1 + CAPTION_ASCENT;
+            origin
+        };
+        Self { text, origin }
+    }
+}
+
+// For the emitted Helvetica glyphs, common small letters and digits use at most
+// 0.6 em. Reserve a full em for wider glyphs. The PDF escapes do not print.
+fn caption_width(text: &str) -> i64 {
+    let tenths_of_an_em: i64 = text
+        .chars()
+        .filter(|glyph| !glyph.is_control())
+        .map(|glyph| match glyph {
+            'm' | 'w' => 10,
+            'a'..='z' | '0'..='9' | ' ' | ',' | '.' | '_' | '-' => 6,
+            _ => 10,
+        })
+        .sum();
+    // At 10 points, 353 micrometres rounds one tenth of an em upward.
+    tenths_of_an_em * 353
+}
+
+fn caption_touches(boundary: &[Point], area: (i64, i64, i64, i64)) -> bool {
+    let (left, bottom, right, top) = area;
+    let [Ok(a), Ok(b), Ok(c), Ok(d)] = [
+        Point::new(left, bottom),
+        Point::new(left, top),
+        Point::new(right, top),
+        Point::new(right, bottom),
+    ] else {
+        return true;
+    };
+    boundary
+        .iter()
+        .zip(boundary.iter().cycle().skip(1))
+        .any(|(&start, &end)| {
+            ((left..=right).contains(&start.x()) && (bottom..=top).contains(&start.y()))
+                || [(a, b), (b, c), (c, d), (d, a)]
+                    .into_iter()
+                    .any(|(from, to)| {
+                        segment_crossing(start, end, from, to) != SegmentCrossing::Apart
+                    })
+        })
+}
+
 struct PreparedPiece<'a> {
     drawing: &'a DrawnPiece,
     marks: Vec<PreviewMark>,
     bounds: (i64, i64, i64, i64),
+    caption: Caption,
 }
 
 impl<'a> PreparedPiece<'a> {
     fn new(
         drawing: &'a DrawnPiece,
+        style: &str,
         contour: PdfPreviewContour,
         geometry: NotchGeometry,
     ) -> Result<Self, PdfError> {
@@ -224,11 +323,13 @@ impl<'a> PreparedPiece<'a> {
                 MarkKind::VNotch | MarkKind::SlitNotch => {}
             }
         }
-        let bounds = bounds(drawing, contour, geometry, &marks);
+        let mut bounds = bounds(drawing, contour, geometry, &marks);
+        let caption = Caption::new(drawing, style, contour, &mut bounds);
         Ok(Self {
             drawing,
             marks,
             bounds,
+            caption,
         })
     }
 }
@@ -336,12 +437,7 @@ fn square(out: &mut String, x: i64, y: i64, side: i64) {
 }
 
 // The whole drawing, in the drawing's own coordinates. Sheets shift it into place.
-fn drawing(
-    placed: &[Placed<'_>],
-    style: &str,
-    scale_label: &str,
-    contour: PdfPreviewContour,
-) -> String {
+fn drawing(placed: &[Placed<'_>], scale_label: &str, contour: PdfPreviewContour) -> String {
     let mut out = String::new();
     out.push_str("0.25 w\n0 G\n");
     square(&mut out, 0, 0, SCALE_SQUARE);
@@ -381,16 +477,13 @@ fn drawing(
                 ),
             }
         }
-        let base = piece.grain.from;
+        let caption = &item.piece.caption;
         label(
             &mut out,
-            base.x() + dx + 2_000,
-            base.y() + dy,
-            10,
-            &format!(
-                "{} {} of {style}, cut {}",
-                piece.name, piece.size, piece.quantity
-            ),
+            caption.origin.0 + dx,
+            caption.origin.1 + dy,
+            CAPTION_SIZE,
+            &caption.text,
         );
         for text in &piece.labels {
             label(&mut out, text.at.x() + dx, text.at.y() + dy, 8, &text.text);
@@ -619,7 +712,7 @@ fn write_pdf_artifact(
     }
     let pieces = pieces
         .into_iter()
-        .map(|piece| PreparedPiece::new(piece, contour, geometry))
+        .map(|piece| PreparedPiece::new(piece, &pattern.style, contour, geometry))
         .collect::<Result<Vec<_>, _>>()?;
     let (sheet, overlap) = match layout {
         PageLayout::Single(sheet) => (sheet, 0),
@@ -655,7 +748,7 @@ fn write_pdf_artifact(
     let scale_label = options.map_or("scale square: 100 mm on each side", |options| {
         options.scale_square
     });
-    let picture = drawing(&placed, &pattern.style, scale_label, contour);
+    let picture = drawing(&placed, scale_label, contour);
     let contents = match layout {
         PageLayout::Single(_) => vec![sheet_content(
             &picture,
