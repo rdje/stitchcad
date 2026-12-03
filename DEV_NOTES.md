@@ -4,10 +4,10 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Viewport search range
 
-D489: squared cross products and squared vertex distances overflowed `i128`. Edges compare wide fractions after a reach-box check; vertices retain the carry of the exact sum. STITCHCAD-G1-1166.
-D490: converting the pixel reach could also overflow before a world search. Both shell actions now check the addition and return a coordinate diagnostic. STITCHCAD-G1-1168.
+D489 and D490 widen exact search distances and check shell reach conversion (`a605b213`, `33fab3a3`).
 D492: a floating square root rounded a valid chord one micrometre high. The readout reuses integer square-root rounding and formats the result as exact millimetres. STITCHCAD-G1-1169.
 The browser carries its display unit across project workers. The view converts the measured micrometres through `sc-units` and keeps project and recording bytes intact. STITCHCAD-G1-1170.
+Browser labels wrap around their anchors, and layout treats the measurement overlay as occupied space. Chrome verified six labels at each fitted size (D481, D493, STITCHCAD-G1-1171).
 
 ## Native canvas pointer input
 

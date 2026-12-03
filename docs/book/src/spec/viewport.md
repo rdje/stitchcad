@@ -62,6 +62,19 @@ The marker follows its vertex as you pan, zoom or fit the pattern. Chrome
 158.0.8127.91 snapped to the same skirt corner with WebGPU and Canvas 2D and
 preserved all saved project image bytes.
 
+## Read draft annotations
+
+The browser displays the draft's labels on the pattern. The reference skirt
+shows piece names, size, cut quantity, material and the **place on fold at CF**
+instruction. Long labels wrap. When labels need to shift to make room, a line
+connects the box to its authored location. Zoom or enlarge the viewport when
+the app reports that some labels need more room.
+
+Chrome 158.0.8127.91 displayed all six skirt labels at 1120 × 780 and
+840 × 620 with both renderers. The labels stayed clear of the measurement
+readout when an edge was selected. Preview placement leaves the draft labels
+and exported anchors intact.
+
 ## Arrange a draft for inspection
 
 `PatternScene::from_pattern` places pieces in name order, with a 20 mm gap.

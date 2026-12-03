@@ -112,10 +112,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.verify`
   Status: `done`
   Evidence: `git show b91325ca -- docs/tasks/G5-SHELLS.md`. Chrome profile measured.
-
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
-  Goal: pattern-scale navigation, snapping, picking, annotations and measurements in the user's units. D481 owns overlapping skirt labels at default fit and their placement across zoom levels.
+  Goal: pattern-scale navigation, snapping, picking, annotations and measurements in the user's units.
   Acceptance: implement the book's UX, route each interaction through the bus, and demonstrate micron-scale precision (ADR-0002).
 
 - ID: `G5-SHELLS.3.nav`
@@ -147,7 +146,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.pick.range`
   Status: `done`
   Evidence: STITCHCAD-G1-1166 closes D489, which could panic or misidentify an edge or vertex at wide coordinates.
-
 - ID: `G5-SHELLS.3.pick.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1167. Browser cut-edge selection, keyboard centre pick and both renderers verified.
@@ -155,18 +153,20 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.snap.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1168. Both browser renderers snapped the same corner. D490 makes out-of-range screen reach return a diagnostic.
-
 - ID: `G5-SHELLS.3.measure.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1169. Browser millimetre readout uses exact draft length. D492 fixes one-micrometre rounding errors near a half-micrometre boundary.
-
 - ID: `G5-SHELLS.3.measure.units`
   Status: `done`
   Evidence: STITCHCAD-G1-1170. Millimetres, centimetres and inches use exact ratios and survive project changes in the same tab.
 
 - ID: `G5-SHELLS.3.labels.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1171. Six skirt labels are separated at fit (D481), and all six stay clear of the measurement readout (D493).
+
+- ID: `G5-SHELLS.3.pick.mac`
   Status: `pending`
-  Goal: show draft annotations in the browser and resolve overlapping skirt labels at fit (D481).
+  Goal: pick cut edges in the native macOS viewport while preserving wheel and drag behavior.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -228,18 +228,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.labels.web` | `pending` | browser pattern annotations |
+| 1 | `G5-SHELLS.3.pick.mac` | `pending` | macOS cut-edge selection |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 0d03d92c:apps/web/app.js` (`rc=0`) showed the measurement readout always appending `mm`, with no unit choice.
-- [x] Addressed — `cargo test -p sc-viewer --test shell a_picked_edge_measures_true_at_any_zoom` (`rc=0`) accepted three units and refused `px`. Both Chrome renderers showed `660.000 mm`, `66.0000 cm` and `25.98425 in` (`rc=0`).
-- [x] No regression — both Chrome probes (`rc=0`) returned `draftUnchanged`, `unitRetainedAcrossProjectOpens`, `undraftedDiagnosticPreserved` and `savedBytesIdentical` true.
+- [x] Root cause — browser text metrics found pairs `[0,1]` and `[1,2]` overlapping at their unadjusted anchors (`rc=0`, D481). The initial narrow label layout covered the measurement once (`1 !== 0`, `rc=1`, D493).
+- [x] Addressed — Chrome 158 WebGPU and Canvas 2D each showed `initial:6`, `narrow:6`, `selected:6`, `overlap:0` and `measurementOverlap:0` (`rc=0`). The zoomed view had four visible labels.
+- [x] No regression — both Chrome runs (`rc=0`) returned `edgePickStillWorks`, `undraftedCleared` and `savedBytesIdentical` true. The text in the annotation layer matched the six authored labels.
 
 ## Verification Log
 
-2026-12-03 `.3.measure.units`: focused shell test, two Chrome renderers and book `rc=0`.
+2026-12-03 `.3.labels.web`: JS syntax, fitted and zoomed labels in two Chrome renderers, clearance from selection, mdBook `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.measure.units` STITCHCAD-G1-1170.
+Tree seed `0e468ab0`. `.3.labels.web` STITCHCAD-G1-1171.

@@ -1,7 +1,103 @@
 "use strict";
 
+function wrapAnnotation(context, text, width, maxLines) {
+  const lines = [];
+  let line = "";
+  for (const word of text.trim().split(/\s+/u)) {
+    const joined = line ? `${line} ${word}` : word;
+    if (context.measureText(joined).width <= width) {
+      line = joined;
+      continue;
+    }
+    if (line) lines.push(line);
+    if (lines.length >= maxLines) return null;
+    line = "";
+    for (const character of word) {
+      if (line && context.measureText(line + character).width > width) {
+        lines.push(line);
+        if (lines.length >= maxLines) return null;
+        line = "";
+      }
+      line += character;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawAnnotations(context, labels, units, ratio, width, height, reserved) {
+  const margin = 5 * ratio;
+  const padding = 4 * ratio;
+  const gap = 3 * ratio;
+  const lineHeight = 14 * ratio;
+  const maxTextWidth = Math.min(205 * ratio, width - 2 * (margin + padding));
+  const maxLines = Math.floor((height - 2 * (margin + padding)) / lineHeight);
+  if (maxTextWidth <= 0 || maxLines <= 0) return labels.length;
+
+  context.font = `${11 * ratio}px system-ui, sans-serif`;
+  context.textBaseline = "top";
+  context.lineWidth = ratio;
+  const placed = [];
+  const occupied = reserved.map(({left, top, right, bottom}) => ({
+    left: left * ratio, top: top * ratio, right: right * ratio, bottom: bottom * ratio,
+  }));
+  let omitted = 0;
+  for (const {at, text} of labels) {
+    const [x, y] = at.map((coordinate) => coordinate / units * ratio);
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x > width || y > height) continue;
+    const lines = wrapAnnotation(context, text, maxTextWidth, maxLines);
+    if (!lines) { omitted += 1; continue; }
+    if (!lines.length) continue;
+    const textWidth = lines.reduce((widest, line) => Math.max(widest, context.measureText(line).width), 0);
+    const labelWidth = Math.min(maxTextWidth, Math.ceil(textWidth)) + 2 * padding;
+    const labelHeight = lines.length * lineHeight + 2 * padding;
+    const maxTop = height - margin - labelHeight;
+    if (maxTop < margin) { omitted += 1; continue; }
+
+    const left = Math.max(margin, Math.min(x - labelWidth / 2, width - margin - labelWidth));
+    const right = left + labelWidth;
+    let box;
+    for (const shift of [0, -1, 1, -2, 2, -3, 3]) {
+      const top = Math.max(margin, Math.min(y - labelHeight / 2 + shift * (labelHeight + gap), maxTop));
+      const bottom = top + labelHeight;
+      if (occupied.every((other) => right + gap <= other.left || left >= other.right + gap ||
+          bottom + gap <= other.top || top >= other.bottom + gap)) {
+        box = {left, top, right, bottom};
+        break;
+      }
+    }
+    if (!box) { omitted += 1; continue; }
+    occupied.push(box);
+    placed.push({...box, x, y, lines});
+  }
+
+  for (const {left, top, right, bottom, x, y} of placed) {
+    const attachX = Math.max(left, Math.min(x, right));
+    const attachY = Math.max(top, Math.min(y, bottom));
+    if (attachX !== x || attachY !== y) {
+      context.strokeStyle = "#61796c";
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(attachX, attachY);
+      context.stroke();
+    }
+  }
+
+  for (const {left, top, right, bottom, lines} of placed) {
+    context.fillStyle = "#f6f7f3";
+    context.fillRect(left, top, right - left, bottom - top);
+    context.strokeStyle = "#c3d6c9";
+    context.strokeRect(left, top, right - left, bottom - top);
+    context.fillStyle = "#25332e";
+    lines.forEach((line, index) => {
+      context.fillText(line, left + padding, top + padding + index * lineHeight, maxTextWidth);
+    });
+  }
+  return omitted;
+}
+
 async function createPatternViewport(stage, surface, overlay, reportBackend, forceCanvas = false) {
-  // This page forwards events and draws lines. Every number on the screen comes from the WebAssembly module, and no pattern logic lives here.
+  // The Rust shell supplies the pattern geometry and annotation anchors. The renderer positions them on screen.
   const SHADER = `
   struct Size { size: vec2f }
   @group(0) @binding(0) var<uniform> viewport: Size;
@@ -211,7 +307,7 @@ async function createPatternViewport(stage, surface, overlay, reportBackend, for
     const ratio = window.devicePixelRatio || 1;
     return [ratio, Math.max(1, Math.round(stage.clientWidth * ratio)), Math.max(1, Math.round(stage.clientHeight * ratio))];
   }
-  function paint(state) {
+  function paint(state, reserved) {
     if (renderer.lost && renderer.lost.now) fallBack("its device was lost");
     const [ratio, width, height] = size();
     const lines = stretches(state, ratio);
@@ -222,15 +318,24 @@ async function createPatternViewport(stage, surface, overlay, reportBackend, for
       fallBack(String(error.message || error).slice(0, 80));
       renderer.draw(lines, width, height);
     }
-    if (labelContext) {
-      overlay.width = width; overlay.height = height;
-      labelContext.font = `${11 * ratio}px system-ui, sans-serif`;
-      labelContext.fillStyle = "#000";
-      for (const label of state.labels) labelContext.fillText(label.text, label.at[0] / state.pixel_units * ratio, label.at[1] / state.pixel_units * ratio);
+    return paintAnnotations(state, reserved);
+  }
+
+  function paintAnnotations(state, reserved = []) {
+    if (!labelContext) return 0;
+    const [ratio, width, height] = size();
+    if (overlay.width !== width || overlay.height !== height) {
+      overlay.width = width;
+      overlay.height = height;
     }
+    labelContext.clearRect(0, 0, width, height);
+    const description = ["Draft annotations", ...state.labels.map(({text}) => text)].join(". ");
+    if (overlay.getAttribute("aria-label") !== description) overlay.setAttribute("aria-label", description);
+    return drawAnnotations(labelContext, state.labels, state.pixel_units, ratio, width, height, reserved);
   }
   return {
     paint,
+    paintAnnotations,
     drawing: () => renderer.name,
     snapshot: async (state) => {
       paint(state);

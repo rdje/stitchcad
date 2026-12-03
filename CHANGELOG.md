@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1171 — show readable browser pattern labels
+
+Both Chrome renderers show six skirt labels without overlap at both tested fitted sizes, including beside the measurement readout (D481, D493). Saved project bytes match.
+
 ## STITCHCAD-G1-1170 — choose browser measurement units
 
 Both Chrome renderers showed the same cut edge in millimetres, centimetres and inches. The choice followed project opens in the tab and left the saved image identical.
@@ -329,19 +333,15 @@ The book introduction identifies the runnable headless tools.
 
 ## STITCHCAD-G1-1102 — review selected allowance contours in PDF
 
-Pinned previews draw the authored cut outline, a net outline for downstream allowance,
-or the sew drawing with the open cut contour flagged. The companion records omissions.
+Pinned PDF previews show the profile's cut or net outline and qualify omitted cut contours (`ad5261f3`).
 
 ## STITCHCAD-G1-1101 — use pinned drawing units in PDF previews
 
-Factory Profile previews show the selected units and the qualifications on each sheet.
-The square keeps its 100 mm sides. Open drawing units refuse the PDF and companion.
+Profile previews show selected units and qualifiers, preserve a 100 mm scale square and refuse open drawing units (`37e4c48a`).
 
 ## STITCHCAD-G1-1100 — authorize exact public packets for reviewer handoff
 
-The contributor's verified signature allows a reviewer to receive the exact preview.
-Publication still needs independent expert and maintainer signatures. Native tests
-exercise both steps and check private diagnostic redaction. G4-07 is met.
+Verified contributor consent authorizes exact reviewer handoff. Publication requires independent signatures, and native tests check both stages and redaction (G4-07, `51cfb536`).
 
 ## STITCHCAD-G1-1099 — verify detached Factory Profile approval signatures
 

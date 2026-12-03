@@ -53,8 +53,10 @@
     </header>
     <main id="stage" aria-label="Pattern viewport" aria-keyshortcuts="Enter Shift+Enter" tabindex="-1">
       <canvas id="surface"></canvas>
+      <canvas id="draft-annotations" role="img" aria-label="Draft annotations"></canvas>
       <p id="empty">Choose a saved StitchCAD project folder or image.</p>
       <output id="selection" aria-live="polite"></output>
+      <p id="annotation-status" role="status" hidden></p>
     </main>
     <footer>
       <p id="status" role="status">Starting StitchCAD…</p>

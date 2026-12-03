@@ -18,6 +18,8 @@ const status = document.getElementById("status");
 const backend = document.getElementById("backend");
 const empty = document.getElementById("empty");
 const selectionDetails = document.getElementById("selection");
+const annotationLayer = document.getElementById("draft-annotations");
+const annotationStatus = document.getElementById("annotation-status");
 const exportForm = document.getElementById("export-form");
 const exportControls = document.getElementById("export-controls");
 const exportFormat = document.getElementById("export-format");
@@ -144,7 +146,7 @@ async function start() {
   const response = await fetch("sc_viewer.wasm");
   if (!response.ok) throw new Error("The StitchCAD module could not be loaded.");
   const program = await WebAssembly.compileStreaming(response);
-  const viewport = await createPatternViewport(stage, document.getElementById("surface"), null,
+  const viewport = await createPatternViewport(stage, document.getElementById("surface"), annotationLayer,
     (name) => { backend.textContent = name; });
   const storageToken = new URLSearchParams(location.hash.slice(1)).get("storage");
   const browserStorage = await browserStorageAllowed(storageToken);
@@ -152,6 +154,15 @@ async function start() {
   let active = null;
   let opening = null;
   let drag = null;
+
+  function viewportBounds(element) {
+    const stageBounds = stage.getBoundingClientRect();
+    const bounds = element.getBoundingClientRect();
+    return {
+      left: bounds.left - stageBounds.left, top: bounds.top - stageBounds.top,
+      right: bounds.right - stageBounds.left, bottom: bounds.bottom - stageBounds.top,
+    };
+  }
 
   function paint() {
     revision.textContent = state.revision;
@@ -165,7 +176,12 @@ async function start() {
       description = `${selected.piece} · Cut edge · ${measurement}`;
     }
     if (selectionDetails.textContent !== description) selectionDetails.textContent = description;
-    viewport.paint(state);
+    const reserved = description ? [viewportBounds(selectionDetails)] : [];
+    const omitted = viewport.paint(state, reserved);
+    const notice = omitted ? "Zoom in or enlarge the viewport to see the remaining labels." : "";
+    if (annotationStatus.textContent !== notice) annotationStatus.textContent = notice;
+    annotationStatus.hidden = !notice;
+    if (omitted) viewport.paintAnnotations(state, [...reserved, viewportBounds(annotationStatus)]);
   }
 
   async function openProject(message, read) {

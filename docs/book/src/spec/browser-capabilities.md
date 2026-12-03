@@ -33,6 +33,9 @@ Click a cut line to highlight its edge and see its piece name and length. Use
 Shift-click near a cut corner to place a marker on its exact vertex.
 [Snap to a cut vertex](viewport.md#snap-to-a-cut-vertex)
 
+The pattern shows its authored labels, including cut quantities and fold notes.
+[Read draft annotations](viewport.md#read-draft-annotations)
+
 While a project is opening, **Cancel opening** remains available. For example,
 open the skirt and then choose a larger project. Cancel that opening to keep the
 skirt and its saved revision available for drawing, saving and export. The
