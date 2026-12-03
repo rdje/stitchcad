@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1152 — keep Linux pattern drawing and project controls visible together
+
+GTK presents Vulkan images beneath the controls. Ubuntu X11 retained the skirt and its revision when resized, and opened it with a diagnostic when Vulkan was unavailable. The launcher keeps runtime caches local (D476, D477).
+
 ## STITCHCAD-G1-1151 — connect the Windows viewport to the native renderer
 
 Windows selects Direct3D 12 and refuses redirected project paths (D473). The storage code and junction test cross-check against the Windows Rust target. The build matrix owns native Windows execution.
@@ -637,23 +641,19 @@ Embedded rules hold identifiers and not deltas,which the book had wrong. G3-07 m
 
 ## STITCHCAD-G1-1021 — the two ends of a size set,checked after coming through a written file
 
-The smallest and largest sizes are rebuilt from a .rul file written and read back,and every check runs on each,each failing in its own words. All three garments hold everywhere except their seams,by a stated amount.
-What reads the file is this project's own engine,and the report says so. The limits are assumptions. G3-06 met,39 of 66.
+The extreme sizes replay written grade rules and report the checks against assumed limits. `git show 130d733e -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1020 — the two paths compared by quantity,with each finding named and nothing reconciled
 
-Every grade now reports each quantity's two values,the difference,its class and verdict. Corners agree exactly. On the bodice the armhole is a finding at every size but the sample,and that is the report working.
-A receiver's and a factory's tolerances have no bound here,because they are theirs to declare. G3-04 met,38 of 66.
+The grade report compares both paths by quantity and flags the bodice armhole difference. `git show 611e32aa -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1019 — grade rules and the .rul file,with the difference between the two paths measured
 
-A table holds a rule for each point by a name that survives an edit,in either convention,exact. A size is rebuilt by moving points and drawing again,so allowances and seams are worked out rather than graded. Every corner lands where the recipe does. Between corners the bodice differs by up to 4.5 mm.
-The book said otherwise about that and about what a .rul file holds,and both are corrected. No receiver has read one. G3-04 advances.
+Named grade rules rebuild each size. Bodice curves differ up to 4.5 mm between the two paths. `git show 32077fae -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1018 — every size of a garment,regenerated from its recipe with what drove each point
 
-A draft names its size set,and regenerate draws each size afresh,with its own fits and closures,changing nothing in the Design. For every point of a boundary it names the formula and inputs behind each axis.
-The sample is the golden to the byte,and each size is measured from its drawing against what it asked for. G3-04 advances.
+Size regeneration records the inputs and formula driving each point. The sample matches the golden. `git show 732e4af9 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1017 — trousers,with a pocket that is an object and a buttonhole that has no length of its own
 

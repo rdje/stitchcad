@@ -1,5 +1,7 @@
 //! Compose the project controls with the native viewport.
 
+#[cfg(target_os = "linux")]
+mod gtk_viewport;
 mod renderer;
 
 use super::{open_saved_project, DrawingStatus, ProjectError, ProjectSummary};

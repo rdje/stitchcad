@@ -1,14 +1,14 @@
 # Native desktop shell
 
-StitchCAD's macOS desktop shell opens a saved project through the same Rust
+StitchCAD's desktop shell opens a saved project through the same Rust
 API as the [command line and MCP server](api-and-mcp.md). The Tauri window
 shows the project folder, saved revision and piece count. React supplies the
-project controls and a native wgpu surface draws the draft.
+project controls and wgpu draws the draft.
 
 ## Open a saved project
 
-Run the following from the checkout with Rust, Node.js, npm and the Xcode
-command-line tools installed.
+Run the following from the checkout with Rust, Node.js and npm installed.
+On macOS, install the Xcode command-line tools as well.
 
 ```sh
 python3 -I -B scripts/run_desktop.py
@@ -28,9 +28,12 @@ The desktop CI recipe runs this launcher on `macos-26`, `windows-2025` and
 Windows needs the MSVC tools, WebView2 and Python 3.12 or later. Its build
 uses the checkout's scratch directory for `TEMP` and `TMP`, and refuses
 directory junctions in the build stores. The Ubuntu runner installs the
-WebKitGTK and window-system development packages. Hosted build results and
-Windows and Linux drawing are tracked as separate G5 checks.
+WebKitGTK and window-system development packages. A Linux session also needs
+a Vulkan driver for drawing. The launcher keeps Mesa caches and XDG data,
+cache, configuration and state directories under `target/desktop/runtime/`.
+Hosted builds and window-system coverage are tracked separately in G5.
 [GitHub runner images](https://github.com/actions/runner-images)
+[Mesa cache configuration](https://docs.mesa3d.org/envvars.html#envvar-MESA_SHADER_CACHE_DIR)
 
 The desktop workspace supplies the small comparison used by `dirs-sys` to
 keep the runtime dependency tree within StitchCAD's license policy. The
@@ -72,13 +75,20 @@ the exact executable built by the launcher.
 
 The [development viewer](dev-shell.md) offers interactive viewing and editing.
 Both viewers use the [Rust pattern arrangement](viewport.md#arrange-a-draft-for-inspection).
-The desktop draws through Metal beneath a child Tauri WebView, following the
+macOS draws through Metal beneath a child Tauri WebView, following the
 [measured native topology](canvas-hosting.md). The Windows code uses the same
-compositor with Direct3D 12. If graphics initialization fails, the controls
-can still open the project and show its saved revision with a drawing diagnostic.
-Windows needs its hosted build and window checks. Interactive drafting controls,
-text labels, Linux drawing and installer behavior have their own G5 checks.
+compositor with Direct3D 12. On Linux, Vulkan renders the pattern image and
+GTK paints it below the WebView in the same window. If graphics initialization
+fails, the controls can still open the project and show its saved revision
+with a drawing diagnostic.
 [Tauri child WebView API](https://docs.rs/tauri/latest/x86_64-apple-darwin/tauri/window/struct.Window.html#method.add_child)
+
+In an Ubuntu 24.04.5 ARM64 guest with X11 and Mesa's software Vulkan driver,
+the reference skirt opened at revision `0` with five pieces. Resizing the
+window from 1080 × 740 to 840 × 620 kept the controls visible and refit the
+pattern. The 13 files in the saved project matched their pre-open checksums.
+Windows execution, Wayland coverage and hardware rendering measurements have
+their own G5 checks, along with interactive drafting and installation.
 
 ## Names used in this chapter
 

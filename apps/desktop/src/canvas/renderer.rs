@@ -1,9 +1,13 @@
 //! Draw arranged pattern lines with the platform's wgpu backend.
 
+#[cfg(target_os = "linux")]
+use super::gtk_viewport::GtkViewport;
 use sc_viewport::{LineKind, PatternScene, View};
 use std::{error::Error, io};
 use tauri::{PhysicalSize, Window};
-use wgpu::{util::DeviceExt, CurrentSurfaceTexture};
+use wgpu::util::DeviceExt;
+#[cfg(not(target_os = "linux"))]
+use wgpu::CurrentSurfaceTexture;
 
 const CLEAR: wgpu::Color = wgpu::Color {
     r: 0.88,
@@ -16,10 +20,14 @@ const VERTEX_ATTRIBUTES: [wgpu::VertexAttribute; 3] =
 const VERTEX_BYTES: u64 = 7 * 4;
 
 pub(super) struct Renderer {
+    #[cfg(target_os = "linux")]
+    viewport: GtkViewport,
+    #[cfg(not(target_os = "linux"))]
     surface: wgpu::Surface<'static>,
+    #[cfg(not(target_os = "linux"))]
+    config: wgpu::SurfaceConfiguration,
     device: wgpu::Device,
     queue: wgpu::Queue,
-    config: wgpu::SurfaceConfiguration,
     pipeline: wgpu::RenderPipeline,
     scene: Option<PatternScene>,
     size: PhysicalSize<u32>,
@@ -36,26 +44,36 @@ impl Renderer {
             backends: wgpu::Instance::enabled_backend_features(),
             ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
+        #[cfg(not(target_os = "linux"))]
         let surface = instance.create_surface(window)?;
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+            #[cfg(not(target_os = "linux"))]
             compatible_surface: Some(&surface),
             ..Default::default()
         }))?;
         let (device, queue) =
             pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default()))?;
-        let mut config = surface
-            .get_default_config(&adapter, size.width.max(1), size.height.max(1))
-            .ok_or_else(|| io::Error::other("The GPU cannot draw to the StitchCAD window."))?;
-        if let Some(format) = surface
-            .get_capabilities(&adapter)
-            .formats
-            .into_iter()
-            .find(wgpu::TextureFormat::is_srgb)
-        {
-            config.format = format;
-        }
         let validation = device.push_error_scope(wgpu::ErrorFilter::Validation);
-        surface.configure(&device, &config);
+        #[cfg(not(target_os = "linux"))]
+        let config = {
+            let mut config = surface
+                .get_default_config(&adapter, size.width.max(1), size.height.max(1))
+                .ok_or_else(|| io::Error::other("The GPU cannot draw to the StitchCAD window."))?;
+            if let Some(format) = surface
+                .get_capabilities(&adapter)
+                .formats
+                .into_iter()
+                .find(wgpu::TextureFormat::is_srgb)
+            {
+                config.format = format;
+            }
+            surface.configure(&device, &config);
+            config
+        };
+        #[cfg(not(target_os = "linux"))]
+        let format = config.format;
+        #[cfg(target_os = "linux")]
+        let format = GtkViewport::FORMAT;
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("Pattern lines"),
             source: wgpu::ShaderSource::Wgsl(include_str!("pattern.wgsl").into()),
@@ -77,7 +95,7 @@ impl Renderer {
                 module: &shader,
                 entry_point: Some("fs_main"),
                 compilation_options: Default::default(),
-                targets: &[Some(config.format.into())],
+                targets: &[Some(format.into())],
             }),
             primitive: wgpu::PrimitiveState::default(),
             depth_stencil: None,
@@ -89,10 +107,14 @@ impl Renderer {
             return Err(error.into());
         }
         Ok(Self {
+            #[cfg(target_os = "linux")]
+            viewport: GtkViewport::new(window)?,
+            #[cfg(not(target_os = "linux"))]
             surface,
+            #[cfg(not(target_os = "linux"))]
+            config,
             device,
             queue,
-            config,
             pipeline,
             scene: None,
             size,
@@ -124,12 +146,25 @@ impl Renderer {
         if size.width == 0 || size.height <= self.chrome_height {
             return Ok(());
         }
-        let limits = self.device.limits();
-        if size.width.max(size.height) > limits.max_texture_dimension_2d {
+        if size.width.max(size.height) > self.device.limits().max_texture_dimension_2d {
             return Err(
                 io::Error::other("The viewport exceeds the GPU's texture dimensions.").into(),
             );
         }
+        #[cfg(target_os = "linux")]
+        {
+            let area = PhysicalSize::new(size.width, size.height - self.chrome_height);
+            self.viewport
+                .render(&self.device, &self.queue, area, |commands, view| {
+                    self.record_draw(commands, view, area, 0)
+                })
+        }
+        #[cfg(not(target_os = "linux"))]
+        self.render_surface(size)
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    fn render_surface(&mut self, size: PhysicalSize<u32>) -> Result<(), Box<dyn Error>> {
         if size.width != self.config.width || size.height != self.config.height {
             self.config.width = size.width;
             self.config.height = size.height;
@@ -151,8 +186,32 @@ impl Renderer {
                 .into())
             }
         };
+        let view = texture
+            .texture
+            .create_view(&wgpu::TextureViewDescriptor::default());
+        let mut commands = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        self.record_draw(&mut commands, &view, size, self.chrome_height)?;
+        self.queue.submit([commands.finish()]);
+        self.queue.present(texture);
+        Ok(())
+    }
+
+    fn record_draw(
+        &self,
+        commands: &mut wgpu::CommandEncoder,
+        view: &wgpu::TextureView,
+        size: PhysicalSize<u32>,
+        chrome_height: u32,
+    ) -> Result<(), Box<dyn Error>> {
         let vertices = if let Some(scene) = &self.scene {
-            draw_lines(scene, size, self.chrome_height, limits.max_buffer_size)?
+            draw_lines(
+                scene,
+                size,
+                chrome_height,
+                self.device.limits().max_buffer_size,
+            )?
         } else {
             Vec::new()
         };
@@ -169,17 +228,11 @@ impl Renderer {
                     }),
             )
         };
-        let view = texture
-            .texture
-            .create_view(&wgpu::TextureViewDescriptor::default());
-        let mut commands = self
-            .device
-            .create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
         {
             let mut pass = commands.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("Draw pattern"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: &view,
+                    view,
                     depth_slice: None,
                     resolve_target: None,
                     ops: wgpu::Operations {
@@ -191,18 +244,11 @@ impl Renderer {
             });
             if let Some(vertices) = &vertices {
                 pass.set_pipeline(&self.pipeline);
-                pass.set_scissor_rect(
-                    0,
-                    self.chrome_height,
-                    size.width,
-                    size.height - self.chrome_height,
-                );
+                pass.set_scissor_rect(0, chrome_height, size.width, size.height - chrome_height);
                 pass.set_vertex_buffer(0, vertices.slice(..));
                 pass.draw(0..vertex_count, 0..1);
             }
         }
-        self.queue.submit([commands.finish()]);
-        self.queue.present(texture);
         Ok(())
     }
 }

@@ -19,7 +19,7 @@ sc-store = { path = "../../crates/sc-store" }
 serde = { version = "1", features = ["derive"] }
 tauri = "=2.13.0"
 
-[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
+[target.'cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))'.dependencies]
 pollster = "=0.4.0"
 sc-viewport = { path = "../../crates/sc-viewport" }
 tauri = { version = "=2.13.0", features = ["unstable"] }
@@ -29,6 +29,10 @@ wgpu = { version = "=30.0.2", default-features = false, features = ["metal", "st
 
 [target.'cfg(target_os = "windows")'.dependencies]
 wgpu = { version = "=30.0.2", default-features = false, features = ["dx12", "std", "wgsl"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "=0.19.0"
+wgpu = { version = "=30.0.2", default-features = false, features = ["vulkan", "std", "wgsl"] }
 
 # dirs-sys 0.5.0 uses only OptionExt::contains. Keep that contract without
 # pulling its MPL-2.0 extension crate into the shipped dependency graph.

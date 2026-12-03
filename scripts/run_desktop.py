@@ -7,6 +7,7 @@ import runpy
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import zlib
 
@@ -91,13 +92,24 @@ def main():
         for path in generated_schemas.iterdir():
             if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
                 parser.error(f'the generated schema must be a regular local file: {path.name}')
+    runtime = DESKTOP / 'runtime'
+    linux_stores = {}
+    if sys.platform == 'linux':
+        linux_stores = {
+            'XDG_CACHE_HOME': runtime / 'cache',
+            'XDG_CONFIG_HOME': runtime / 'config',
+            'XDG_DATA_HOME': runtime / 'data',
+            'XDG_STATE_HOME': runtime / 'state',
+            'MESA_SHADER_CACHE_DIR': runtime / 'cache',
+        }
     environment = local['enter_producer'](
         ROOT,
-        directories=(DESKTOP, DESKTOP / 'web', DESKTOP / 'npm-cache', DESKTOP / 'runtime'),
+        directories=(DESKTOP, DESKTOP / 'web', DESKTOP / 'npm-cache', runtime, *linux_stores.values()),
         output_files=tuple(DESKTOP / 'web' / name for name in WEB_FILES)
         + (DESKTOP / 'icon.png', DESKTOP / 'icon.ico'),
         sources=tuple(CHROME / name for name in CHROME_FILES),
     )
+    environment.update((name, str(ROOT / path)) for name, path in linux_stores.items())
     if os.name == 'nt':
         environment.update(TEMP=environment['TMPDIR'], TMP=environment['TMPDIR'])
     build_chrome(environment, args.offline)

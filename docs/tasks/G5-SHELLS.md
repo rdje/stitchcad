@@ -79,20 +79,20 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
   Evidence: `git show e15383ac -- docs/tasks/G5-SHELLS.md`. Three runner jobs configured. Local launcher and D472 build store controls passed.
 
 - ID: `G5-SHELLS.1.targets.surface`
-  Status: `in_progress`
+  Status: `done`
   Goal: integrate the native drawing surface on Windows and Linux.
 
 - ID: `G5-SHELLS.1.targets.surface.windows`
   Status: `done`
-  Goal: use Direct3D 12 with the shared compositor and refuse reparse points (D473).
+  Evidence: `git show 779b502f -- docs/tasks/G5-SHELLS.md`. DX12 and reparse refusal landed, with D473–D475 evidence.
 
 - ID: `G5-SHELLS.1.targets.surface.linux`
-  Status: `pending`
-  Goal: compose the Linux viewport and check the window on a Linux host or guest.
+  Status: `done`
+  Goal: compose Vulkan drawing and controls through GTK. Ubuntu ARM64 used local QEMU disks and installed read-only firmware.
 
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `pending`
-  Goal: verify platform builds and actual native drawing after implementation.
+  Goal: verify hosted builds, native Windows execution and Wayland. Record scopes separately from the macOS and Linux X11 results.
 
 - ID: `G5-SHELLS.2`
   Status: `pending`
@@ -193,7 +193,7 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.1.targets.surface.linux` | `pending` | integrate Linux drawing |
+| 1 | `G5-SHELLS.1.targets.verify` | `pending` | exercise the integrated platforms |
 
 ## Decisions
 
@@ -206,28 +206,30 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
 ## Blockers
 
-- `.1.targets.verify` owns Windows and Linux display runs and hosted builds.
+- `.1.targets.verify` owns Windows and Wayland display runs and hosted builds.
 
 ## Acceptance Checklist
 
-### G5-SHELLS.1.targets.surface.windows
+### G5-SHELLS.1.targets.surface.linux
 
-- [x] Root cause — `git show e15383ac:apps/desktop/Cargo.toml` (`rc=0`) selected native drawing only on macOS. The store used file type alone in paths where Windows junction metadata needs a reparse check (D473).
-- [x] Addressed — Windows `cargo check -p sc-store --tests` `rc=0`; DX12 runtime graph 188 declarations, zero refused, no Z3. The Windows job runs the junction fixture. D474 scopes the `?` filename fixture to Unix. D475 updates the store chapter to the saved sewing graph and authored project definition.
-- [x] No regression — macOS launcher, three directory controls and book build/census `rc=0`. A repeat window lookup failed on the previous macOS control too (D471). Full Windows cross-check stopped during dependency compilation; Windows build and display proof remain in `.1.targets.verify`.
+- [x] Root cause — X11 capture `rc=0` showed zero pattern pixels after GTK resize (D477). Late direct presentation erased the controls. Mesa and XDG needed guarded destinations (D476).
+- [x] Addressed — Ubuntu 24.04.5 ARM64 X11 with Mesa software Vulkan, launcher `rc=0`. Five pieces at revision 0. At 840×620 after resize, 10657 cut pixels and 54 notch pixels alongside the controls. Absent adapter kept opening and displayed a diagnostic.
+- [x] No regression — 13 project checksums `rc=0`, five ambient cache candidates absent. Linux runtime graph 213 declarations, no Z3. Mac launcher and book `rc=0`. Wayland and hardware proof stay pending.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-12-03` | `.1.targets.surface.windows` | Windows store target, macOS build and focused tests, book | `rc=0` |
+| `2026-12-03` | `.1.targets.surface.linux` | Linux build and resize, missing Vulkan, macOS build, book | `rc=0` |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | tree seed | `0e468ab0` | Original task tree and doctrine checks |
-| `.1.targets.surface.windows` | `STITCHCAD-G1-1151` | DX12 and reparse refusal |
+| `.1.targets.surface.windows` | `779b502f` | DX12 and reparse refusal |
+| `.1.targets.surface.linux` | `STITCHCAD-G1-1152` | GTK composition and local caches |
 
 ## Changelog
 
