@@ -2416,36 +2416,6 @@ fn prepare_release_seals_exact_pdf_members_and_preserves_a_saved_candidate() {
     let write = |server: &mut Server, fields: &std::collections::BTreeMap<String, Value>| {
         server.call("draft_pattern", &compact(&Value::Object(fields.clone())))
     };
-    let mut folded = draft.clone();
-    let Some(Value::List(pieces)) = folded.get_mut("pieces") else {
-        panic!("pieces")
-    };
-    let Some(Value::Object(panel)) = pieces.first_mut() else {
-        panic!("panel")
-    };
-    let Some(Value::List(edges)) = panel.get_mut("edges") else {
-        panic!("edges")
-    };
-    let Some(Value::Object(edge)) = edges.last_mut() else {
-        panic!("fold edge")
-    };
-    edge.insert("name".to_owned(), Value::Text("fold".to_owned()));
-    edge.insert("width".to_owned(), Value::Text("zero".to_owned()));
-    let Some(Value::Object(cut)) = panel.get_mut("cut_instructions") else {
-        panic!("cut instructions")
-    };
-    cut.insert("fold_edge".to_owned(), Value::Text("fold".to_owned()));
-    write(&mut server, &folded).expect("draws a live fold");
-    let (code, message) = server
-        .call("prepare_release", &request)
-        .expect_err("sealing must preserve the fold instruction");
-    assert_eq!(code, "release_incomplete");
-    assert!(
-        message.contains("preserves panel's fold instruction"),
-        "{message}"
-    );
-    assert!(!directory.join("release-candidates").exists());
-
     write(&mut server, &draft).expect("draws the complete construction");
     let check = server
         .call("check_profile_release", &request)
@@ -2565,6 +2535,241 @@ fn prepare_release_seals_exact_pdf_members_and_preserves_a_saved_candidate() {
         b"corrupt"
     );
     reopened.close();
+}
+
+#[test]
+fn prepare_release_seals_a_pdf_fold_guide_with_an_open_cut_path() {
+    let directory = project("prepare-release-fold");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    let sample = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#;
+    stage_bound_notch_profile(
+        &mut server,
+        "fold-pdf",
+        "1.0.0",
+        "pdf-a0",
+        sample,
+        r#",{"name":"shrinkage_xy_pct","type":"vec2f","state":"known","value":[20,-25],"transformation_stage":"post_grade_pre_export"}"#,
+    );
+    stage_bound_notch_profile(
+        &mut server,
+        "fold-plot",
+        "1.0.0",
+        "plt",
+        sample,
+        r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9,"notch":23}}"#,
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the editions");
+    let mut folded = flat_release_draft(&directory);
+    let Some(Value::List(pieces)) = folded.get_mut("pieces") else {
+        panic!("pieces")
+    };
+    let Some(Value::Object(panel)) = pieces.first_mut() else {
+        panic!("panel")
+    };
+    let Some(Value::List(edges)) = panel.get_mut("edges") else {
+        panic!("edges")
+    };
+    let Some(Value::Object(edge)) = edges.last_mut() else {
+        panic!("fold edge")
+    };
+    edge.insert("name".to_owned(), Value::Text("fold".to_owned()));
+    edge.insert("width".to_owned(), Value::Text("zero".to_owned()));
+    let Some(Value::Object(cut)) = panel.get_mut("cut_instructions") else {
+        panic!("cut instructions")
+    };
+    cut.insert("fold_edge".to_owned(), Value::Text("fold".to_owned()));
+
+    let mut on_fold = folded.clone();
+    let Some(Value::List(pieces)) = on_fold.get_mut("pieces") else {
+        panic!("pieces");
+    };
+    let Some(Value::Object(panel)) = pieces.first_mut() else {
+        panic!("panel");
+    };
+    let Some(Value::List(marks)) = panel.get_mut("notches") else {
+        panic!("notches");
+    };
+    let Some(Value::Object(mark)) = marks.first_mut() else {
+        panic!("notch");
+    };
+    mark.insert("edge".to_owned(), Value::Text("fold".to_owned()));
+    let pdf = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a0","factory_profile":{
+        "path":"profiles/fold-pdf/1.0.0.json","profile_id":"fold-pdf",
+        "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("PDF request"),
+    );
+    let plot = compact(
+        &parse(
+            r#"{"target":"plt","roll_width_um":320000,"factory_profile":{
+        "path":"profiles/fold-plot/1.0.0.json","profile_id":"fold-plot",
+        "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("plot request"),
+    );
+    server
+        .call("draft_pattern", &compact(&Value::Object(on_fold)))
+        .expect("draws a declared fold carrying a notch");
+    let (code, message) = server
+        .call("prepare_release", &pdf)
+        .expect_err("a cut notch may not touch the fold");
+    assert_eq!(code, "pdf_profile_preview_refused");
+    assert!(
+        message.contains("a cut notch touches the fold guide"),
+        "{message}"
+    );
+
+    server
+        .call("draft_pattern", &compact(&Value::Object(folded)))
+        .expect("draws the complete construction with a live fold");
+    let combined = format!(r#"{{"artifacts":[{pdf},{plot}]}}"#);
+    let (code, message) = server
+        .call("prepare_release", &combined)
+        .expect_err("the plot writer does not carry a fold guide");
+    assert_eq!(code, "release_incomplete");
+    assert!(
+        message.contains("preserves panel's fold instruction"),
+        "{message}"
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the design only");
+    assert!(!directory.join("release-candidates").exists());
+
+    let report = server
+        .call("check_profile_release", &pdf)
+        .expect("checks the fold");
+    let report = report.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("report");
+    let result = server
+        .call("prepare_release", &pdf)
+        .expect("seals the fold PDF");
+    let candidate = result.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("handle");
+    server
+        .call("save_project", "{}")
+        .expect("saves the folded candidate");
+    let path = directory.join(candidate["manifest_path"].as_text().expect("manifest path"));
+    let manifest =
+        parse(&std::fs::read_to_string(&path).expect("saved manifest")).expect("manifest");
+    let manifest = manifest.as_object().expect("manifest fields");
+    assert_eq!(manifest["artifact_hashes"], report["artifact_hashes"]);
+    let exporter = manifest["engine_and_exporter_config"]
+        .as_object()
+        .expect("config")["exporter"]
+        .as_object()
+        .expect("PDF exporter config");
+    assert_eq!(
+        exporter["fold_guides_um"],
+        parse(r#"{"panel":[[0,56000],[0,-8000]]}"#).expect("guide spanning 64 mm")
+    );
+    let package = path.parent().expect("candidate directory");
+    let bytes = std::fs::read(package.join("artifacts/pattern.pdf")).expect("saved fold PDF");
+    let members = manifest["artifact_hashes"]
+        .as_object()
+        .expect("file inventory");
+    assert_eq!(
+        members["artifacts/pattern.pdf"]
+            .as_object()
+            .expect("file record")["sha256"]
+            .as_text(),
+        Some(sc_store::sha256_hex(&bytes).as_str())
+    );
+    let pdf = String::from_utf8_lossy(&bytes);
+    assert!(pdf.contains("PLACE DASH-DOT GUIDE ON FOLD. DO NOT CUT."));
+    let cut_paths: Vec<_> = pdf
+        .split("0.5 w\n")
+        .skip(1)
+        .map(|paths| paths.split_once("0.25 w\n").expect("following sew line").0)
+        .collect();
+    assert_eq!(cut_paths.len(), 2);
+    assert!(cut_paths[0].ends_with("s\n"), "the flat piece stays closed");
+    let open: Vec<_> = cut_paths[1].lines().collect();
+    assert_eq!(open.last(), Some(&"S"));
+    let (_, guide) = pdf
+        .split_once("[8 3 2 3] 0 d\n")
+        .expect("the distinct guide stroke");
+    let mut guide = guide.lines();
+    assert_eq!(
+        guide.next().and_then(|line| line.strip_suffix(" m")),
+        open[open.len() - 2].strip_suffix(" l")
+    );
+    assert_eq!(
+        guide.next().and_then(|line| line.strip_suffix(" l")),
+        open[0].strip_suffix(" m")
+    );
+    server.close();
+}
+
+#[test]
+fn prepare_release_pdf_fold_preserves_a0_reference_layout() {
+    let directory = project("prepare-release-skirt-fold");
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call("start_design", &opening())
+        .expect("starts the skirt");
+    let mut draft = parse(&drawing()).expect("skirt draft");
+    let Value::Object(ref mut fields) = draft else {
+        panic!("skirt draft");
+    };
+    let Some(Value::List(pieces)) = fields.get_mut("pieces") else {
+        panic!("skirt pieces");
+    };
+    let front = pieces
+        .iter_mut()
+        .filter_map(|piece| match piece {
+            Value::Object(piece) => Some(piece),
+            _ => None,
+        })
+        .find(|piece| piece["name"].as_text() == Some("skirt_front"))
+        .expect("front piece");
+    front.insert(
+        "cut_instructions".to_owned(),
+        parse(r#"{"cutting_side":"face","mirroring":"single","fold_edge":"cf","fabric":"shell","colorway":"natural"}"#)
+            .expect("declaration of the skirt's centre-front fold"),
+    );
+    server
+        .call("draft_pattern", &compact(&draft))
+        .expect("draws the skirt");
+    stage_bound_notch_profile(
+        &mut server,
+        "skirt-fold",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let arguments = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a0","factory_profile":{
+        "path":"profiles/skirt-fold/1.0.0.json","profile_id":"skirt-fold",
+        "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("A0 request"),
+    );
+    let result = server
+        .call("check_profile_release", &arguments)
+        .expect("retains the single A0 layout");
+    let report = result.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("policy record");
+    assert_eq!(report["orientation"].as_text(), Some("landscape"));
+    assert_eq!(report["sheets"].as_int(), Some(1));
+    assert_eq!(
+        report["fold_guides_um"],
+        parse(r#"{"skirt_front":[[0,10000],[0,-650000]]}"#).expect("centre-front fold guide")
+    );
+    server.close();
 }
 
 #[test]

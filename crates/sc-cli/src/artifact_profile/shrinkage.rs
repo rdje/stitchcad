@@ -93,6 +93,17 @@ impl Shrinkage {
         self.x.is_identity() && self.y.is_identity()
     }
 
+    fn point(self, at: Point) -> Option<Point> {
+        Point::new(self.x.rounded(at.x())?, self.y.rounded(at.y())?).ok()
+    }
+
+    pub(super) fn line(self, line: Line) -> Option<Line> {
+        Some(Line {
+            from: self.point(line.from)?,
+            to: self.point(line.to)?,
+        })
+    }
+
     pub(super) fn radius_bounds(self, radius_um: i64) -> Option<(i64, i64)> {
         if self.x == self.y {
             let radius = self.x.rounded(radius_um)?;
@@ -159,14 +170,9 @@ impl Shrinkage {
                 piece.name
             ))
         };
-        let point = |at: Point| {
-            let x = self.x.rounded(at.x()).ok_or_else(outside_range)?;
-            let y = self.y.rounded(at.y()).ok_or_else(outside_range)?;
-            Point::new(x, y).map_err(|_| outside_range())
-        };
+        let point = |at: Point| self.point(at).ok_or_else(outside_range);
         let line = |item: &mut Line| {
-            item.from = point(item.from)?;
-            item.to = point(item.to)?;
+            *item = self.line(*item).ok_or_else(outside_range)?;
             Ok(())
         };
         for (boundary, role) in [(&mut piece.cut, "cut"), (&mut piece.sew, "sew")] {

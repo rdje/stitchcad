@@ -376,14 +376,18 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.multiple`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -F 'stage_candidate(&mut self.base, checked, &replayed, manifest)' 1673c956 -- crates/sc-cli/src/session.rs`, 1 match, rc=0. Only one render pair could seal.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- prepare_release`, 4 passed, rc=0. Six exact members and ordered sources, with duplicate and late failure refusals.
-  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, rendered list example and passed censuses, rc=0. Native run: 19 passed.
-  Commit: STITCHCAD-G1-1137.
+  Result: ordered target settings and six exact members. `git show 0aad5a85 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.construction`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'the package needs a cut path that preserves' 0aad5a85 -- crates/sc-cli/src/release_manifest/package.rs`, 1 match, rc=0. Closed paths required refusing folds.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- prepare_release`, 6 passed, rc=0. Verified open cut path, 64 mm guide, notch/plot refusals and reference skirt A0 fit. Per-piece instruction overflowed A0; moved it to the margin.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 10 passed, rc=0. Xpdf 4.06 at 120 dpi showed a distinct guide and clear legend. Book render and censuses passed.
+  Commit: STITCHCAD-G1-1138.
+
+- ID: `G4-PROFILES.7.release.package.hardware`
   Status: `pending`
-  Goal: seal reference folds and hardware marks. HPGL uses closed cuts; zipper placement leaves notches separate.
+  Goal: preserve hardware sewing placements in the first reference package. DXF and HPGL fold output await a target contract.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -637,7 +641,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.construction` | `pending` | preserve fold edges and hardware marks |
+| 1 | `G4-PROFILES.7.release.package.hardware` | `pending` | carry hardware placements in the prepared PDF |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
@@ -668,14 +672,7 @@ Filled per leaf, in a `### <leaf-id>` subsection added by the same commit as the
 mechanically required to be fresh in that commit by leaf `SPINE.8`; a tree file carries no unticked
 placeholder boxes (defect D15, measured by the `SPINE.7` probe).
 
-### `G1-SLICE.3c.3a` — dependency alignment for `.7` (D58 only)
-
-- [x] **ROOT CAUSE (WHY + WHERE)** — `.7` retained the old notch default after G0 tuning.
-  `bash docs/tasks/artifacts/release_contract/run_release_contract_census.sh`, 8 rows, rc=0.
-- [x] **ADDRESSED** — required symbolic declarations and kinds before export. The census and
-  `cargo test -p sc-core --test notch_contract` passed, 7 tests, rc=0. G1 exposed `DeferredToG4`.
-- [x] **NO REGRESSION** — `make check`, `make wasm`, `make book`, release and feature censuses
-  passed, rc=0. D58, the G1 binding decision and ontology examples record the alignment.
+G1 dependency alignment for D58: `git show 6abfac3c -- docs/tasks/G4-PROFILES.md`.
 
 ## Verification Log
 
@@ -694,5 +691,4 @@ placeholder boxes (defect D15, measured by the `SPINE.7` probe).
 
 - `2026-09-29`: Tree created by `PLANNING.2` with 14 leaves mapped to the G4 exit clauses.
 
-- `2026-10-01`: `G1-SLICE.3c.3a` corrects `.7`'s contradictory no-default acceptance (D58).
-  All G4 implementation leaves stay pending; the dependency checklist records this limited change.
+- `2026-10-01`: `G1-SLICE.3c.3a` aligns `.7` with the no-default policy (D58).

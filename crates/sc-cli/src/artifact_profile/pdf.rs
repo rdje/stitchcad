@@ -7,8 +7,9 @@ use super::{
     DraftGeometry, DraftShrinkage,
 };
 use sc_artifacts::{
-    write_pdf_preview, write_pdf_preview_with_logical_notches, Flattening, MarkKind, NotchGeometry,
-    PageLayout, Pattern, PdfArtifact, PdfError, PdfPreviewContour, PdfPreviewOptions, PDF_TARGET,
+    write_pdf_preview, write_pdf_preview_with_logical_notches, write_pdf_with_folds, Flattening,
+    Line, MarkKind, NotchGeometry, PageLayout, Pattern, PdfArtifact, PdfError, PdfPreviewContour,
+    PdfPreviewOptions, PDF_TARGET,
 };
 use sc_constraints::{Limits, Origin, Outcome, Solution};
 use sc_core::command::{ArtifactDisposition, ArtifactImpact, ArtifactStage};
@@ -26,6 +27,7 @@ pub(crate) fn write_profile_pdf(
     layout: PageLayout,
     notch_context: Option<&Value>,
     stage: ArtifactStage,
+    folds: &BTreeMap<String, Line>,
 ) -> Result<PdfArtifact, Refusal> {
     require_profile_pin(pin, profile, PDF_TARGET)?;
     let parameter = required_field(profile, UNITS, Kind::Enum)?;
@@ -156,6 +158,7 @@ pub(crate) fn write_profile_pdf(
     } else {
         DraftShrinkage::bind(profile, stage)?
     };
+    let mut compensated_folds = BTreeMap::new();
     let compensated = match shrinkage {
         DraftShrinkage::Undeclared => None,
         DraftShrinkage::Open(field, resolve) => {
@@ -184,6 +187,15 @@ pub(crate) fn write_profile_pdf(
             if scale.is_identity() {
                 None
             } else {
+                for (name, line) in folds {
+                    let line = scale.line(*line).ok_or_else(|| {
+                        refusal(
+                            "cut_instructions",
+                            format!("the compensated fold of {name} is out of range"),
+                        )
+                    })?;
+                    compensated_folds.insert(name.clone(), line);
+                }
                 let flattening = Flattening {
                     bound: 100,
                     achieved: crate::draft::TOLERANCE + 1,
@@ -213,7 +225,20 @@ pub(crate) fn write_profile_pdf(
         notice: &notice,
     };
     let drawing = compensated.as_ref().unwrap_or(pattern);
-    let output = if let Some(notches) = &logical {
+    let folds = if compensated.is_some() {
+        &compensated_folds
+    } else {
+        folds
+    };
+    let output = if contour == CutContour::WithAllowance && !folds.is_empty() {
+        write_pdf_with_folds(
+            drawing,
+            layout,
+            options,
+            logical.as_ref().map(|notches| &notches.geometry),
+            folds,
+        )
+    } else if let Some(notches) = &logical {
         write_pdf_preview_with_logical_notches(drawing, layout, options, &notches.geometry)
     } else {
         write_pdf_preview(drawing, layout, options)
@@ -222,6 +247,7 @@ pub(crate) fn write_profile_pdf(
         let field = match error {
             PdfError::InvalidNotch { .. } => "parameters[notch_geometry]",
             PdfError::InvalidLogicalNotch { .. } => "notch",
+            PdfError::InvalidFold { .. } => "cut_instructions",
             _ => "drawing",
         };
         refusal(field, error.to_string())

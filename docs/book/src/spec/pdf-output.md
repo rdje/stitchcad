@@ -118,6 +118,24 @@ and a fixed 100 mm scale square. Used allowance and material observations must
 be resolved or have a recorded assumption. The check returns an unapproved
 record for the selected layout and stages no PDF.
 
+### Fold guides for a release candidate
+
+The full-allowance production check and the prepared PDF use the same fold
+guide. The heavy cut line ends at the two outer ends of the fold. The sew
+line stops at the fold too. A separate dash-dot guide links the cut ends.
+Each page explains the dash-dot guide above the drawing, clear of the
+piece captions and the true-scale layout.
+For example, a 60 mm vertical fold with 10 mm perpendicular allowances at
+both ends can have an 80 mm guide. Compensating that drawing with a −25% Y
+shrinkage observation gives a 64 mm guide. The scale square stays 100 mm.
+
+| PDF companion field | Contents |
+| --- | --- |
+| `fold_guides_um` | Map from piece name to two `[x,y]` endpoints in compensated drawing coordinates, in whole micrometres before page placement. The manifest includes the same map. |
+
+The production check refuses a fold when the sew and cut boundaries cannot
+prove one continuous straight run, or a cut notch touches the guide.
+
 ## Precision
 
 Coordinates are written in points to four decimal places, about 0.035 micrometres, computed from whole micrometres without floating point. The record publishes that. A printer has its own error, far larger, which is what the scale square exists to catch.

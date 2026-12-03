@@ -5,7 +5,7 @@ use crate::notch::{notch_strokes, profile_notch_strokes, NotchGeometry};
 use crate::pattern::{DrawnPiece, Line, MarkKind, Pattern};
 use core::fmt;
 use sc_core::ontology::NotchProfileBindings;
-use sc_geometry::{segment_crossing, Point, SegmentCrossing};
+use sc_geometry::{orientation, segment_crossing, Orientation, Point, SegmentCrossing};
 use sc_store::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -27,6 +27,7 @@ const CAPTION_MARGIN: i64 = 1_000;
 const CAPTION_ASCENT: i64 = 4_000;
 const CAPTION_GAP: i64 = 3_000;
 const CAPTION_SHIFT: i64 = 6_000;
+const FOLD_NOTICE: &str = "PLACE DASH-DOT GUIDE ON FOLD. DO NOT CUT.";
 
 /// The boundary shown by a profile-scoped PDF preview.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -146,6 +147,13 @@ pub enum PdfError {
         /// The failed geometry requirement.
         reason: &'static str,
     },
+    /// The cut and sew boundaries cannot preserve a declared fold.
+    InvalidFold {
+        /// The piece.
+        piece: String,
+        /// The failed geometry requirement.
+        reason: &'static str,
+    },
 }
 
 impl fmt::Display for PdfError {
@@ -158,7 +166,9 @@ impl fmt::Display for PdfError {
             Self::BadOverlap { overlap } => write!(f, "an overlap of {overlap} micrometres leaves a tiled sheet nothing new"),
             Self::EmptyPiece { piece } => write!(f, "piece {piece} has no cut boundary"),
             Self::MissingSewBoundary { piece } => write!(f, "piece {piece} has no sew boundary"),
-            Self::InvalidNotch { piece, reason } | Self::InvalidLogicalNotch { piece, reason } => {
+            Self::InvalidNotch { piece, reason }
+            | Self::InvalidLogicalNotch { piece, reason }
+            | Self::InvalidFold { piece, reason } => {
                 write!(f, "piece {piece}: {reason}")
             }
         }
@@ -307,6 +317,117 @@ struct PreparedPiece<'a> {
     marks: Vec<PreviewMark>,
     bounds: (i64, i64, i64, i64),
     caption: Caption,
+    folds: Option<FoldPaths>,
+}
+
+struct FoldPath {
+    guide: Line,
+    remainder: Vec<Point>,
+}
+
+impl FoldPath {
+    fn find(boundary: &[Point], fold: Line) -> Option<Self> {
+        let mut sides = boundary
+            .iter()
+            .map(|&at| orientation(fold.from, fold.to, at));
+        let side = sides.find(|&side| side != Orientation::Collinear)?;
+        if sides.any(|other| other != Orientation::Collinear && other != side) {
+            return None;
+        }
+        let on_fold = |at| orientation(fold.from, fold.to, at) == Orientation::Collinear;
+        let count = boundary.len();
+        let first = boundary
+            .iter()
+            .cycle()
+            .skip(count - 1)
+            .zip(boundary)
+            .position(|(&previous, &at)| !on_fold(previous) && on_fold(at))?;
+        let run = boundary
+            .iter()
+            .copied()
+            .cycle()
+            .skip(first)
+            .take(count)
+            .take_while(|&at| on_fold(at))
+            .collect::<Vec<_>>();
+        if run.len() < 2 || run.len() != boundary.iter().filter(|&&at| on_fold(at)).count() {
+            return None;
+        }
+        let coordinate = |at: Point| {
+            if fold.from.x() == fold.to.x() {
+                at.y()
+            } else {
+                at.x()
+            }
+        };
+        let (from, to) = (*run.first()?, *run.last()?);
+        let increasing = coordinate(from) < coordinate(to);
+        if !run.iter().zip(run.iter().skip(1)).all(|(&a, &b)| {
+            let (a, b) = (coordinate(a), coordinate(b));
+            if increasing {
+                a < b
+            } else {
+                a > b
+            }
+        }) {
+            return None;
+        }
+        // Walk from the fold's end back to its start, keeping both corners.
+        let remainder = boundary
+            .iter()
+            .copied()
+            .cycle()
+            .skip(first + run.len() - 1)
+            .take(count - run.len() + 2)
+            .collect();
+        Some(Self {
+            guide: Line { from, to },
+            remainder,
+        })
+    }
+}
+
+struct FoldPaths {
+    cut: FoldPath,
+    sew: FoldPath,
+}
+
+impl FoldPaths {
+    fn check(drawing: &DrawnPiece, fold: Line, marks: &[PreviewMark]) -> Result<Self, PdfError> {
+        let invalid = |reason| PdfError::InvalidFold {
+            piece: drawing.name.clone(),
+            reason,
+        };
+        let sew = FoldPath::find(&drawing.sew, fold)
+            .ok_or_else(|| invalid("the fold is not one straight run on the sew boundary"))?;
+        let source = sew.guide;
+        if !((source.from == fold.from && source.to == fold.to)
+            || (source.from == fold.to && source.to == fold.from))
+        {
+            return Err(invalid(
+                "the named fold must span the whole sew boundary run",
+            ));
+        }
+        let cut = FoldPath::find(&drawing.cut, fold)
+            .ok_or_else(|| invalid("the fold is not one straight run on the cut boundary"))?;
+        let guide = cut.guide;
+        let spans = |at: Point| {
+            (guide.from.x().min(guide.to.x())..=guide.from.x().max(guide.to.x())).contains(&at.x())
+                && (guide.from.y().min(guide.to.y())..=guide.from.y().max(guide.to.y()))
+                    .contains(&at.y())
+        };
+        if !spans(fold.from) || !spans(fold.to) {
+            return Err(invalid(
+                "the cut boundary fold does not cover the named edge",
+            ));
+        }
+        if marks.iter().any(|mark| {
+            matches!(mark, PreviewMark::Notch(line) if segment_crossing(guide.from, guide.to, line.from, line.to) != SegmentCrossing::Apart)
+        }) {
+            return Err(invalid("a cut notch touches the fold guide"));
+        }
+        Ok(Self { cut, sew })
+    }
 }
 
 impl<'a> PreparedPiece<'a> {
@@ -316,6 +437,7 @@ impl<'a> PreparedPiece<'a> {
         contour: PdfPreviewContour,
         geometry: NotchGeometry,
         logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
+        fold: Option<Line>,
     ) -> Result<Self, PdfError> {
         let mut marks = Vec::new();
         let invalid = |reason| PdfError::InvalidNotch {
@@ -351,12 +473,16 @@ impl<'a> PreparedPiece<'a> {
                 NotchGeometry::Slit { .. } | NotchGeometry::V { .. }
             );
         let mut bounds = bounds(drawing, contour, include_details, &marks);
+        let folds = fold
+            .map(|fold| FoldPaths::check(drawing, fold, &marks))
+            .transpose()?;
         let caption = Caption::new(drawing, style, contour, &mut bounds);
         Ok(Self {
             drawing,
             marks,
             bounds,
             caption,
+            folds,
         })
     }
 }
@@ -469,19 +595,29 @@ fn drawing(placed: &[Placed<'_>], scale_label: &str, contour: PdfPreviewContour)
         let (dx, dy) = (item.dx, item.dy);
         if contour != PdfPreviewContour::SewOnly {
             out.push_str("0.5 w\n");
-            // The canonical first point, so the file is stable under rotation of the contour.
-            path(
-                &mut out,
-                &from_lowest(contour.boundary(piece)),
-                dx,
-                dy,
-                true,
-            );
+            if let Some(folds) = &item.piece.folds {
+                path(&mut out, &folds.cut.remainder, dx, dy, false);
+            } else {
+                // The canonical first point, so the file is stable under rotation of the contour.
+                path(
+                    &mut out,
+                    &from_lowest(contour.boundary(piece)),
+                    dx,
+                    dy,
+                    true,
+                );
+            }
         }
         out.push_str("0.25 w\n");
         if contour != PdfPreviewContour::Net {
             out.push_str("[3 2] 0 d\n");
-            path(&mut out, &from_lowest(&piece.sew), dx, dy, true);
+            if let Some(folds) = &item.piece.folds {
+                path(&mut out, &folds.sew.remainder, dx, dy, false);
+                out.push_str("[8 3 2 3] 0 d\n");
+                draw_line(&mut out, folds.cut.guide, dx, dy);
+            } else {
+                path(&mut out, &from_lowest(&piece.sew), dx, dy, true);
+            }
             out.push_str("[] 0 d\n");
         }
         draw_line(&mut out, piece.grain, dx, dy);
@@ -522,6 +658,7 @@ fn sheet_content(
     page: Option<(usize, usize, usize, usize)>,
     notice: Option<(&str, &str)>,
     bottom_margin: i64,
+    fold_notice: bool,
 ) -> String {
     let (width, height) = sheet;
     let mut out = String::new();
@@ -581,6 +718,15 @@ fn sheet_content(
             label(&mut out, MARGIN + 10_000, 10_000, 8, extra);
         }
         label(&mut out, MARGIN + 10_000, 6_000, 8, notice);
+    }
+    if fold_notice {
+        label(
+            &mut out,
+            width - MARGIN - caption_width(FOLD_NOTICE),
+            height - MARGIN + 1_000,
+            8,
+            FOLD_NOTICE,
+        );
     }
     out
 }
@@ -649,6 +795,7 @@ fn record(
     width: i64,
     height: i64,
     turned: bool,
+    pieces: &[PreparedPiece<'_>],
 ) -> String {
     let text = |value: &str| Value::Text(value.to_owned());
     let (sheet, overlap) = match layout {
@@ -677,6 +824,20 @@ fn record(
     fields.insert("design".to_owned(), text(&pattern.design));
     fields.insert("design_revision".to_owned(), text(&pattern.revision));
     fields.insert("approval".to_owned(), text("unapproved"));
+    let guides = pieces
+        .iter()
+        .filter_map(|piece| {
+            let fold = piece.folds.as_ref()?.cut.guide;
+            let at = |point: Point| Value::List(vec![Value::Int(point.x()), Value::Int(point.y())]);
+            Some((
+                piece.drawing.name.clone(),
+                Value::List(vec![at(fold.from), at(fold.to)]),
+            ))
+        })
+        .collect::<BTreeMap<_, _>>();
+    if !guides.is_empty() {
+        fields.insert("fold_guides_um".to_owned(), Value::Object(guides));
+    }
     Value::Object(fields).to_text()
 }
 
@@ -685,7 +846,7 @@ fn record(
 /// # Errors
 /// See [`PdfError`]. A drawing that fits one sheet neither upright nor on its side is refused and never shrunk.
 pub fn write_pdf(pattern: &Pattern, layout: PageLayout) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(pattern, layout, None, None)
+    write_pdf_artifact(pattern, layout, None, None, &BTreeMap::new())
 }
 
 /// Writes a true-scale review PDF with its selected contour, scale label and page notice.
@@ -697,7 +858,7 @@ pub fn write_pdf_preview(
     layout: PageLayout,
     options: PdfPreviewOptions<'_>,
 ) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(pattern, layout, Some(options), None)
+    write_pdf_artifact(pattern, layout, Some(options), None, &BTreeMap::new())
 }
 
 /// Writes a true-scale preview with prepared settings for each emitted logical notch.
@@ -710,7 +871,35 @@ pub fn write_pdf_preview_with_logical_notches(
     options: PdfPreviewOptions<'_>,
     logical_notches: &BTreeMap<NotchProfileBindings, NotchGeometry>,
 ) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(pattern, layout, Some(options), Some(logical_notches))
+    write_pdf_artifact(
+        pattern,
+        layout,
+        Some(options),
+        Some(logical_notches),
+        &BTreeMap::new(),
+    )
+}
+
+/// Writes a full-cut, true-scale PDF with open cut paths and guides at declared folds.
+/// # Errors
+/// Refuses a fold that does not agree with the drawn cut and sew boundaries.
+pub fn write_pdf_with_folds(
+    pattern: &Pattern,
+    layout: PageLayout,
+    options: PdfPreviewOptions<'_>,
+    logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
+    folds: &BTreeMap<String, Line>,
+) -> Result<PdfArtifact, PdfError> {
+    if let Some(piece) = folds.keys().find(|&name| {
+        options.contour != PdfPreviewContour::WithAllowance
+            || !pattern.pieces.iter().any(|piece| piece.name == *name)
+    }) {
+        return Err(PdfError::InvalidFold {
+            piece: piece.clone(),
+            reason: "a fold guide needs the full cut contour of a drawn piece",
+        });
+    }
+    write_pdf_artifact(pattern, layout, Some(options), logical_notches, folds)
 }
 
 fn write_pdf_artifact(
@@ -718,6 +907,7 @@ fn write_pdf_artifact(
     layout: PageLayout,
     options: Option<PdfPreviewOptions<'_>>,
     logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
+    folds: &BTreeMap<String, Line>,
 ) -> Result<PdfArtifact, PdfError> {
     let contour = options.map_or(PdfPreviewContour::WithAllowance, |options| options.contour);
     let geometry = options.map_or(NotchGeometry::Authored, |options| options.notch_geometry);
@@ -748,7 +938,16 @@ fn write_pdf_artifact(
     }
     let pieces = pieces
         .into_iter()
-        .map(|piece| PreparedPiece::new(piece, &pattern.style, contour, geometry, logical_notches))
+        .map(|piece| {
+            PreparedPiece::new(
+                piece,
+                &pattern.style,
+                contour,
+                geometry,
+                logical_notches,
+                folds.get(&piece.name).copied(),
+            )
+        })
         .collect::<Result<Vec<_>, _>>()?;
     let (sheet, overlap) = match layout {
         PageLayout::Single(sheet) => (sheet, 0),
@@ -793,6 +992,7 @@ fn write_pdf_artifact(
             None,
             notice,
             bottom_margin,
+            !folds.is_empty(),
         )],
         PageLayout::Tiled { .. } => {
             if overlap < 0 || overlap >= usable_x || overlap >= usable_y {
@@ -817,6 +1017,7 @@ fn write_pdf_artifact(
                         Some((number, total, at.0, at.1)),
                         notice,
                         bottom_margin,
+                        !folds.is_empty(),
                     ));
                 }
             }
@@ -826,7 +1027,15 @@ fn write_pdf_artifact(
     let sheets = contents.len();
     Ok(PdfArtifact {
         bytes: assemble(&contents, size),
-        record: record(pattern, layout, sheets, width, height, size.0 > size.1),
+        record: record(
+            pattern,
+            layout,
+            sheets,
+            width,
+            height,
+            size.0 > size.1,
+            &pieces,
+        ),
         sheets,
     })
 }

@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1138 — preserve fold geometry in printable release candidates
+
+The PDF opens the cut and sew paths at a verified fold, labels a separate
+guide, and records the compensated endpoints in the candidate.
+
 ## STITCHCAD-G1-1137 — seal an ordered artifact list as one candidate
 
 One manifest binds the target settings, profile decisions and exact files of
@@ -863,11 +868,7 @@ Verified clean pause after the source joins. `git show 42f9b475 -- CHANGELOG.md`
 
 ## STITCHCAD-G1-0960 — bind complete original Closure placement sources
 
-The source class borrows exact stable role/member/current-work parents and the same finite cursor.
-N+1 whole reservation precedes fresh aggregate/source work;late typed refusals retain original
-work/index/raw source witnesses without a successful prefix or refunded work. Ten focused cases,
-original association4,API3,strict library/test lint,formatting and book build pass. Current references,
-aggregate recipe/native/cohort and whole integration verification remain pending.
+Stable source and finite-work joins. `git show d539e866 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0959 — compose complete original Closure placement work
 

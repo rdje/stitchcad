@@ -1506,7 +1506,8 @@ impl<R: Repository> Session<R> {
             declared_ease_scope(&prospective, &description, &self.inputs, || Ok(&known))
                 .map_err(|error| Failure::at(step, "release_ease_scope_invalid", error))?;
             declared_cut_scope(&prospective, &description, |piece, edge| {
-                crate::draft::check_fold_edge(&known, &description, piece, edge)
+                crate::draft::check_fold_edge(&known, &description, &prospective, piece, edge)
+                    .map(|_| ())
             })
             .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
             check_attachments(&prospective, &description)
@@ -1634,6 +1635,7 @@ impl<R: Repository> Session<R> {
                         pattern,
                         layout,
                         ArtifactStage::Preview,
+                        &BTreeMap::new(),
                     )?
                 } else {
                     sc_artifacts::write_pdf(pattern, layout)
@@ -1834,7 +1836,8 @@ impl<R: Repository> Session<R> {
                         "give a PDF layout of a0, a0_tiled, a3_tiled or a4_tiled",
                     )
                 })?;
-                let pdf = Self::prepare_profile_pdf(step, request, pattern, layout, stage)?;
+                let folds = self.production_pdf_folds(step, pattern)?;
+                let pdf = Self::prepare_profile_pdf(step, request, pattern, layout, stage, &folds)?;
                 ("artifacts/pattern.pdf", pdf.bytes, pdf.record)
             }
             _ => {
@@ -1854,6 +1857,33 @@ impl<R: Repository> Session<R> {
             policy: record,
             members,
         })
+    }
+
+    fn production_pdf_folds(
+        &self,
+        step: usize,
+        pattern: &sc_artifacts::Pattern,
+    ) -> Result<BTreeMap<String, sc_artifacts::Line>, Failure> {
+        let invalid = |message| Failure::at(step, "release_cut_scope_invalid", message);
+        let description = self.document().ok_or_else(|| {
+            invalid("a production drawing needs its current cut instructions".to_owned())
+        })?;
+        let known = OnceCell::new();
+        let mut folds = BTreeMap::new();
+        declared_cut_scope(pattern, &description, |piece, edge| {
+            let lengths = known
+                .get_or_init(|| {
+                    self.lengths_for(step, Some(&description))
+                        .map_err(|error| error.message)
+                })
+                .as_ref()
+                .map_err(Clone::clone)?;
+            let fold = crate::draft::check_fold_edge(lengths, &description, pattern, piece, edge)?;
+            folds.insert(piece.to_owned(), fold);
+            Ok(())
+        })
+        .map_err(invalid)?;
+        Ok(folds)
     }
 
     fn preview_release_manifest(
@@ -1895,7 +1925,8 @@ impl<R: Repository> Session<R> {
         let ease_set = declared_ease_scope(drawing, &description, &self.inputs, evaluated_lengths)
             .map_err(|error| Failure::at(step, "release_ease_scope_invalid", error))?;
         let cut_plan = declared_cut_scope(drawing, &description, |piece, edge| {
-            crate::draft::check_fold_edge(evaluated_lengths()?, &description, piece, edge)
+            crate::draft::check_fold_edge(evaluated_lengths()?, &description, drawing, piece, edge)
+                .map(|_| ())
         })
         .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
         let sewing_accounts = sewing_scope(drawing, &description)
@@ -1958,6 +1989,7 @@ impl<R: Repository> Session<R> {
         pattern: &sc_artifacts::Pattern,
         layout: sc_artifacts::PageLayout,
         stage: ArtifactStage,
+        folds: &BTreeMap<String, sc_artifacts::Line>,
     ) -> Result<sc_artifacts::PdfArtifact, Failure> {
         if request.fields.contains_key("layers") {
             let (operation, message) = if stage == ArtifactStage::Production {
@@ -1980,6 +2012,7 @@ impl<R: Repository> Session<R> {
             layout,
             request.fields.get("notch_context"),
             stage,
+            folds,
         )
         .map_err(|error| Failure::profile(step, &error))
     }

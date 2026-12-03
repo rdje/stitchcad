@@ -127,13 +127,29 @@ fn boundary(
 pub(super) fn check_fold_edge(
     lengths: &Lengths,
     description: &Fields,
+    pattern: &Pattern,
     piece: &str,
     edge: &str,
-) -> Result<(), String> {
+) -> Result<Line, String> {
+    let listed = trues(description);
+    let moves = if listed.is_empty() {
+        Moves::new()
+    } else {
+        let first = draw(
+            lengths,
+            description,
+            &pattern.design,
+            &pattern.revision,
+            &Moves::new(),
+            None,
+        )?;
+        truing_moves(listed, &first)?.0
+    };
     let mut before = required(description, "pieces")?
         .as_list()
         .ok_or("pieces must be a list")?;
     let mut name = piece;
+    let mut mirrored = false;
     loop {
         let (index, fields) = before
             .iter()
@@ -142,13 +158,23 @@ pub(super) fn check_fold_edge(
             .find(|(_, fields)| fields.get("name").and_then(Value::as_text) == Some(name))
             .ok_or_else(|| format!("no boundary is defined for {name}"))?;
         if let Some(source) = fields.get("mirror_of").and_then(Value::as_text) {
+            mirrored = !mirrored;
             name = source;
             before = before
                 .get(..index)
                 .ok_or("the mirror needs an earlier source")?;
         } else {
-            let (edges, _) = boundary(lengths, fields, name, &[])?;
-            return edges.require_fold(edge);
+            let corners = moves.get(name).map_or(&[][..], Vec::as_slice);
+            let (edges, _) = boundary(lengths, fields, name, corners)?;
+            let line = edges.require_fold(edge)?;
+            return if mirrored {
+                Ok(Line {
+                    from: mirrored_point(line.to)?,
+                    to: mirrored_point(line.from)?,
+                })
+            } else {
+                Ok(line)
+            };
         }
     }
 }
@@ -1116,10 +1142,7 @@ fn drawing(
     revision: &str,
     check_knife: Option<&KnifeCheck<'_>>,
 ) -> Result<Drawing, String> {
-    let listed = description
-        .get("trues")
-        .and_then(Value::as_list)
-        .unwrap_or(&[]);
+    let listed = trues(description);
     let initial_check = if listed.is_empty() { check_knife } else { None };
     let first = draw(
         lengths,
@@ -1132,6 +1155,25 @@ fn drawing(
     if listed.is_empty() {
         return Ok(first);
     }
+    let (moves, waiting) = truing_moves(listed, &first)?;
+    let mut drawn = draw(lengths, description, design, revision, &moves, check_knife)?;
+    for seam in waiting {
+        let mut book = Book::default();
+        book.waiting("a true", &seam);
+        drawn.pattern.repairs.append(&mut book.repairs);
+    }
+    drawn.pattern.repairs.sort();
+    Ok(drawn)
+}
+
+fn trues(description: &Fields) -> &[Value] {
+    description
+        .get("trues")
+        .and_then(Value::as_list)
+        .unwrap_or(&[])
+}
+
+fn truing_moves(listed: &[Value], first: &Drawing) -> Result<(Moves, Vec<String>), String> {
     let mut moves: Moves = BTreeMap::new();
     let mut waiting = Vec::new();
     for item in listed {
@@ -1145,14 +1187,7 @@ fn drawing(
         let (piece, old, new) = trued_corner(item, &first.pattern)?;
         moves.entry(piece).or_default().push((old, new));
     }
-    let mut drawn = draw(lengths, description, design, revision, &moves, check_knife)?;
-    for seam in waiting {
-        let mut book = Book::default();
-        book.waiting("a true", &seam);
-        drawn.pattern.repairs.append(&mut book.repairs);
-    }
-    drawn.pattern.repairs.sort();
-    Ok(drawn)
+    Ok((moves, waiting))
 }
 
 // Which corner truing a seam moves, and where to. Side A or B is lengthened or shortened along the straight edge ending at its `to`, by what the seam's walk says it is out.

@@ -6,6 +6,7 @@
 use super::{
     corner_named, length, ratio, required, whole, Fields, Lengths, NOTCH_REACH, TOLERANCE,
 };
+use sc_artifacts::Line;
 use sc_core::ontology::{
     DeterministicIdGenerator, Direction, EdgeRef, EntityId, IdGenerator, IdentityLedger, LocalTag,
     OffsetInterval, Param, Rational, Resolution, ResolvedRef, SplitSide,
@@ -338,22 +339,29 @@ impl Edges {
             .map(|(index, _)| index)
     }
 
-    pub(super) fn require_fold(&self, name: &str) -> Result<(), String> {
+    pub(super) fn require_fold(&self, name: &str) -> Result<Line, String> {
         let mut owned = self.owned(self.live(name)?);
-        let first = owned.next();
-        let line = first.and_then(|index| self.curves.get(index));
-        if !matches!(line, Some(Curve::Line { from, to }) if from != to) || owned.next().is_some() {
-            return Err(format!(
-                "the fold edge {name} must be one straight boundary run"
-            ));
+        let straight = || format!("the fold edge {name} must be one straight boundary run");
+        let first = owned.next().ok_or_else(straight)?;
+        let Some(Curve::Line { from, to }) = self.curves.get(first) else {
+            return Err(straight());
+        };
+        if from == to || owned.next().is_some() {
+            return Err(straight());
         }
-        let allowance = first.and_then(|index| self.allowances.get(index));
-        if !allowance.is_some_and(|allowance| allowance.width == 0) {
+        if !self
+            .allowances
+            .get(first)
+            .is_some_and(|allowance| allowance.width == 0)
+        {
             return Err(format!(
                 "the fold edge {name} must have zero seam allowance"
             ));
         }
-        Ok(())
+        Ok(Line {
+            from: *from,
+            to: *to,
+        })
     }
 
     // One edge's line in boundary order: its chords, each with the allowance of the curve it came from.

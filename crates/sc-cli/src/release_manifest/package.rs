@@ -155,8 +155,20 @@ pub(crate) fn check_candidate(
                 "give the checked cut instructions for each piece".to_owned(),
             )
         })?;
+    let fold_guides = checked
+        .policy
+        .get("fold_guides_um")
+        .and_then(Value::as_object);
     for (name, instructions) in cut_pieces {
-        if member(instructions, &["cut_on_fold"]) != Some(&Value::Bool(false)) {
+        let preserved = match member(instructions, &["cut_on_fold"]) {
+            Some(Value::Bool(false)) => true,
+            Some(Value::Bool(true)) => {
+                target == Some(sc_artifacts::PDF_TARGET)
+                    && fold_guides.is_some_and(|guides| guides.contains_key(name))
+            }
+            _ => false,
+        };
+        if !preserved {
             return Err(incomplete(
                 "sizes_and_pieces.cut_plan",
                 format!("the package needs a cut path that preserves {name}'s fold instruction"),

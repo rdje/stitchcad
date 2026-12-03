@@ -90,8 +90,9 @@ the identity changes if any byte of any artifact changes. Approval binds to that
 else — not to a design, not to a style number, not to "the latest".
 
 The [native preparation command](command-line.md#combining-release-artifacts)
-seals one or more distinct full-contour PDF, named R12 DXF and HPGL targets
-with their provenance companions for a declared flat construction. The manifest
+seals one or more distinct full-allowance PDF, named R12 DXF and HPGL targets
+with their provenance companions. The printed PDF can carry a declared fold.
+The manifest
 preserves each request's exporter configuration and exact saved profile in the
 authored order. With multiple targets, each profile assumption names the target
 that used it. Preparation refuses member collisions, checks completeness and
@@ -168,8 +169,13 @@ side-seam pairs, 1 zipper, 1 hook and bar, and a notions list that matches ([ref
 The [native cut instructions](command-line.md#previewing-the-release-manifest)
 check the piece names and quantities, require reciprocal named pairs, and bind
 a declared fold to one live, straight, allowance-free boundary edge. The manifest
-preview reports this source information for review. Package preparation must
-also verify that each target preserves the cut instructions.
+preview reports this source information for review. For a full-allowance PDF,
+preparation checks the current sew boundary against that named edge and locates
+the corresponding straight run on the cut boundary. It opens both paths at the
+fold and draws a separate dash-dot guide to the outer cut endpoints. A cut
+notch touching the guide refuses preparation. The exporter record identifies
+the guide endpoints in whole micrometres after any material compensation.
+Named DXF and HPGL package preparation currently requires flat pieces.
 
 The native sewing account includes the walked spans and the authored fused
 attachments to other drawn pieces. A missing account appears as an open

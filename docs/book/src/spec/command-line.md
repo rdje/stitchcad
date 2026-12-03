@@ -981,11 +981,18 @@ After saving the Factory Profile and drafting a complete construction, use
 }
 ```
 
-The first supported package is one drawn size of flat pieces with full cut
-contours, printable ASCII drawing labels and an explicit empty hardware
+The supported PDF package draws one size with full seam allowances,
+printable ASCII drawing labels and an explicit empty hardware
 inventory. The draft must declare its size scope, ease set, material
 assignments, cutting instructions and sewing accounts. For a two-panel item,
 declare both pieces in the joining seam and give both a material and cut plan.
+
+For a piece cut on the fold, name its zero-allowance edge in
+`cut_instructions.fold_edge`. The PDF marks that run with a dash-dot guide
+and tells the reader to place it on the fold. For a 60 mm vertical fold with
+10 mm perpendicular seam allowances at both ends, a mitered outline puts
+the guide between the outer cut endpoints, 80 mm apart before compensation.
+The PDF companion and manifest record the actual guide endpoints in `fold_guides_um`.
 
 Preparation checks the production policy and completeness, compares two
 renders byte for byte, and stages the PDF, companion and canonical manifest.
@@ -997,7 +1004,7 @@ Package preparation records machine checks and leaves the approval detached.
 
 ### Preparing a named DXF release candidate
 
-For the same flat construction, select `dxf-aama-named` and a saved profile
+For a flat construction, select `dxf-aama-named` and a saved profile
 that accepts named R12 DXF. Give the profile pin without a paper layout.
 
 ```json
@@ -1136,6 +1143,7 @@ one request gives the same candidate as that request on its own.
 | `cutting_side` | The fabric side facing up for cutting |
 | `wrong_side` | Cut with the fabric's wrong side facing up |
 | `fold_edge` | The named fold boundary edge, or null for a flat cut |
+| `fold_guides_um` | The endpoints of the prepared PDF's fold guide for each folded piece |
 | `mirrored_pairs` | Cut half the declared quantity in each hand |
 | `companion` | The other named piece of a separately drawn pair |
 | `handedness` | Left or right for a paired piece |
