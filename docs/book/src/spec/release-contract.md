@@ -62,6 +62,15 @@ Two rules keep the manifest honest rather than merely long:
 - The manifest takes no generated wall-clock value. The human act's date belongs to its detached
   approval record (ontology §7's canonicalization rule).
 
+The [native manifest preview](command-line.md#previewing-the-release-manifest)
+shows these nine fields for one checked artifact and companion. It uses the current
+design revision and measurements, the recipe and drawing description digests,
+the exact saved profile decisions, and the engine and writer settings. It groups
+the drawn pieces by size and records their quantities. The material and cut
+declarations remain open in native sessions, so the preview records package
+completeness as pending. The detached binding is present for review. The preview
+keeps the file pair in memory.
+
 ## 3. Identity, approval and stale-ification
 
 **A package's identity is the digest of its canonical manifest**, which includes every artifact hash, so

@@ -75,7 +75,7 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `prepare_profile_share` | Stages a local review packet for a confirmed public preview digest |
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
 | `reopen` | Rebuilds the Design from the saved project, checking that its identity matches the session |
-| `draft` | Draws the pattern's pieces from the evaluated lengths, below. It changes nothing in the Design, and any later change clears the drawing. With no `pieces`, it draws what the project saved |
+| `draft` | Draws the pattern pieces from the evaluated lengths. Explicit pieces install or update the draft description. With no `pieces`, it redraws the current description |
 | `export_pattern` | Adds the drafted pattern to the project and reports its digest. It supports canonical, DXF, PDF and pinned Factory Profile exports. The next `save` writes the files |
 
 ## An edit, an undo, and a saved project
@@ -392,7 +392,7 @@ numbers stay in the recipe and a changed measurement moves every piece. A step t
 
 | Piece field | What it holds |
 | --- | --- |
-| `name` | The piece's name |
+| `name` | A unique name within the draft. A mirror uses its own name |
 | `quantity` | How many to cut |
 | `start` | The net boundary's first point |
 | `edges` | Each edge in turn, counterclockwise: `to`, its allowance `width` naming a length (`zero` for none), its `corner`, `first` and `second` when it is a Bézier, `through` when it is an arc, and a `name` for [what holds it](stable-references.md) |
@@ -768,6 +768,20 @@ are generated in memory. To reproduce the companion checksum from the result,
 remove `artifact_hashes` and serialize the remaining object with sorted keys,
 two-space indentation, LF line ends and a final newline.
 
+### Previewing the release manifest
+
+Use the same arguments as a production check and set the replay step or MCP
+tool to `preview_release_manifest`. For example, take the tiled A4 request
+above and change the replay step to `"do": "preview_release_manifest"`.
+
+The preview shows the nine [release manifest fields](release-contract.md#2-the-manifest-field-by-field).
+For a size M panel with cut quantity one, the result records the panel and its
+quantity against the current design revision. It uses the file hashes from the
+same production writer and preserves an assumed shrinkage pair and its
+disposition. Native sessions currently leave the material, size set, cut plan,
+sewing accounts and notions as unresolved declarations. The preview leaves
+package completeness pending and retains the detached approval binding.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -793,6 +807,7 @@ two-space indentation, LF line ends and a final newline.
 | `draft` | The step that draws the pieces |
 | `export_pattern` | The step that writes the drafted pattern |
 | `check_profile_release` | Check used named DXF, HPGL or PDF requirements under production policy against a saved pin |
+| `preview_release_manifest` | Inspect the nine release fields for the checked file pair and current source scope |
 | `artifact_hashes` | Package-relative paths, SHA-256 digests and lengths of the checked output and companion |
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |

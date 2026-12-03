@@ -2181,6 +2181,143 @@ fn pdf_release_preflight_checks_production_fields_and_true_scale_layout() {
 }
 
 #[test]
+fn release_manifest_preview_binds_exact_files_and_reports_missing_scope() {
+    let directory = project("release-manifest-preview");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "release-preview",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        r#",{"name":"shrinkage_xy_pct","type":"vec2f","state":"assumed","value":[20,-25],"transformation_stage":"post_grade_pre_export"}"#,
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
+              "path":"profiles/release-preview/1.0.0.json","profile_id":"release-preview",
+              "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("manifest arguments"),
+    );
+    let trace = server.call("trace", "{}").expect("audit before preview");
+    let project = std::fs::read(directory.join("project.json")).expect("saved manifest");
+    let preview = server
+        .call("preview_release_manifest", &request)
+        .expect("previews the checked file pair");
+    let manifest = preview.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("manifest fields");
+    assert_eq!(
+        manifest.keys().map(String::as_str).collect::<Vec<_>>(),
+        [
+            "approval_binding",
+            "artifact_hashes",
+            "design_revision",
+            "engine_and_exporter_config",
+            "inputs",
+            "resolved_profile_versions",
+            "sizes_and_pieces",
+            "unresolved_assumptions",
+            "validation_results",
+        ]
+    );
+    let preflight = server
+        .call("check_profile_release", &request)
+        .expect("same file check");
+    let policy = preflight.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("preflight record");
+    assert_eq!(manifest["artifact_hashes"], policy["artifact_hashes"]);
+    assert_eq!(
+        manifest["design_revision"].as_object().expect("design")["design"],
+        policy["design"]
+    );
+    let pieces = &manifest["sizes_and_pieces"].as_object().expect("scope")["pieces"];
+    let medium = pieces.as_object().expect("sizes")["M"]
+        .as_object()
+        .expect("medium pieces");
+    assert_eq!(
+        medium["panel"].as_object().expect("panel")["cut_quantity"].as_int(),
+        Some(1)
+    );
+    let checks = manifest["validation_results"]
+        .as_object()
+        .expect("verification");
+    assert_eq!(checks["artifact_policy"].as_text(), Some("passed"));
+    assert_eq!(checks["package_completeness"].as_text(), Some("pending"));
+    assert!(checks["earned_states"]
+        .as_list()
+        .expect("states")
+        .is_empty());
+    let binding = manifest["approval_binding"]
+        .as_object()
+        .expect("approval binding");
+    assert_eq!(binding.len(), 1);
+    assert_eq!(binding["kind"].as_text(), Some("detached"));
+    let assumptions = manifest["unresolved_assumptions"]
+        .as_list()
+        .expect("scope gaps");
+    let assumption = |name| {
+        assumptions
+            .iter()
+            .filter_map(Value::as_object)
+            .find(|fields| fields["field"].as_text() == Some(name))
+            .expect("traceable field")
+    };
+    assert_eq!(
+        assumption("inputs.materials")["disposition"].as_text(),
+        Some("block")
+    );
+    let material = assumption("factory_format.fields.shrinkage_xy_pct");
+    let decision = material["decision"].as_object().expect("used assumption");
+    assert_eq!(decision["state"].as_text(), Some("assumed"));
+    assert_eq!(decision["disposition"].as_text(), Some("badge"));
+    assert_eq!(server.call("trace", "{}").expect("unchanged audit"), trace);
+    assert_eq!(
+        std::fs::read(directory.join("project.json")).expect("unchanged manifest"),
+        project
+    );
+    assert!(!directory.join("exports").exists());
+    let mut duplicate = parse(
+        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
+    )
+    .expect("canonical draft");
+    let Value::Object(ref mut duplicate_fields) = duplicate else {
+        panic!("drawing description must be an object");
+    };
+    let Some(Value::List(pieces)) = duplicate_fields.get_mut("pieces") else {
+        panic!("drawing description must have pieces");
+    };
+    pieces.push(
+        parse(r#"{"name":"panel","mirror_of":"panel","quantity":2}"#).expect("duplicate piece"),
+    );
+    let (_, message) = server
+        .call("draft_pattern", &compact(&duplicate))
+        .expect_err("the duplicate draft name must be refused");
+    assert!(
+        message.contains("more than one piece is named panel"),
+        "{message}"
+    );
+    assert_eq!(
+        server.call("trace", "{}").expect("audit after refusal"),
+        trace
+    );
+    let unchanged = server
+        .call("preview_release_manifest", &request)
+        .expect("the previous drawing remains available");
+    assert_eq!(
+        &unchanged.as_object().expect("transcript")["result"],
+        &preview.as_object().expect("transcript")["result"]
+    );
+    server.close();
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

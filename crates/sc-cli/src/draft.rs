@@ -1901,6 +1901,9 @@ fn draw(
     for item in listed {
         let fields = item.as_object().ok_or("a piece must be an object")?;
         let name = text_of(fields, "name")?;
+        if tables.contains_key(&name) {
+            return Err(format!("more than one piece is named {name}"));
+        }
         let quantity = required(fields, "quantity")?
             .as_int()
             .and_then(|number| u32::try_from(number).ok())

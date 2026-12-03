@@ -5,6 +5,7 @@ use crate::artifact_profile::{
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
+use crate::release_manifest::ProductionCheck;
 use core::cell::RefCell;
 use core::fmt;
 use sc_constraints::{
@@ -1736,7 +1737,7 @@ impl<R: Repository> Session<R> {
         &mut self,
         step: usize,
         fields: &BTreeMap<String, Value>,
-    ) -> Result<Value, Failure> {
+    ) -> Result<ProductionCheck, Failure> {
         const COMMAND: &str = "check_profile_release";
         let target = match fields.get("target").and_then(Value::as_text) {
             Some(
@@ -1827,8 +1828,31 @@ impl<R: Repository> Session<R> {
                 release_file_record(companion.as_bytes()),
             ),
         ]);
-        record.insert("artifact_hashes".to_owned(), Value::Object(files));
-        Ok(Value::Object(record))
+        Ok(ProductionCheck {
+            policy: record,
+            files,
+        })
+    }
+
+    fn preview_release_manifest(
+        &mut self,
+        step: usize,
+        fields: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        let checked = self.check_profile_release(step, fields)?;
+        let drawing = self.pattern.as_ref().ok_or_else(|| {
+            Failure::at(
+                step,
+                "preview_release_manifest",
+                "the manifest preview needs a draft",
+            )
+        })?;
+        Ok(checked.manifest_preview(
+            drawing,
+            self.measurement_records(),
+            &self.recipe,
+            &self.bus.state().definition().drafting,
+        ))
     }
 
     fn prepare_profile_pdf(
@@ -2333,15 +2357,9 @@ impl<R: Repository> Session<R> {
             Value::Text(sequence.as_revision().to_string()),
         );
         project.set_field("identities_issued", Value::Text(self.next_id.to_string()));
-        let list = self.inputs.iter().map(|input| {
-            let mut fields = BTreeMap::new();
-            fields.insert("token".to_owned(), Value::Text(input.token.clone()));
-            fields.insert("um".to_owned(), Value::Int(input.value.as_micrometres()));
-            Value::Object(fields)
-        });
         let path = |text: &str| sc_store::FilePath::new(text).map_err(|error| error.to_string());
         project
-            .set_file(path("inputs.json")?, Value::List(list.collect()).to_text())
+            .set_file(path("inputs.json")?, self.measurement_records().to_text())
             .map_err(|error| error.to_string())?;
         project
             .set_file(path("recipe.formula")?, self.recipe.clone())
@@ -2353,6 +2371,20 @@ impl<R: Repository> Session<R> {
                 .map_err(|error| error.to_string())?;
         }
         Ok(project)
+    }
+
+    fn measurement_records(&self) -> Value {
+        Value::List(
+            self.inputs
+                .iter()
+                .map(|input| {
+                    Value::Object(BTreeMap::from([
+                        ("token".to_owned(), Value::Text(input.token.clone())),
+                        ("um".to_owned(), Value::Int(input.value.as_micrometres())),
+                    ]))
+                })
+                .collect(),
+        )
     }
 
     fn reopen(&mut self, step: usize) -> Result<Value, Failure> {
@@ -2682,7 +2714,7 @@ fn solve(
 }
 
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 27] = [
+pub const STEPS: [&str; 28] = [
     "evaluate",
     "preview",
     "closures",
@@ -2704,6 +2736,7 @@ pub const STEPS: [&str; 27] = [
     "draft",
     "export_pattern",
     "check_profile_release",
+    "preview_release_manifest",
     "export",
     "stage_profile",
     "preview_profile_share",
@@ -2794,7 +2827,8 @@ fn required(step: &str) -> Option<CommandAuthority> {
         | "regenerate"
         | "grade"
         | "check_extremes"
-        | "check_profile_release" => Some(CommandAuthority::Generate),
+        | "check_profile_release"
+        | "preview_release_manifest" => Some(CommandAuthority::Generate),
         _ => None,
     }
 }
@@ -2987,7 +3021,8 @@ impl<R: Repository> Running<R> {
             "render" => state.render(step, item)?,
             "draft" => state.draft(step, item)?,
             "export_pattern" => state.export_pattern(step, item)?,
-            "check_profile_release" => state.check_profile_release(step, item)?,
+            "check_profile_release" => state.check_profile_release(step, item)?.into_report(),
+            "preview_release_manifest" => state.preview_release_manifest(step, item)?,
             "export" => state.export(step, item)?,
             "stage_profile" => state.stage_profile(step, item)?,
             "preview_profile_share" => state.read_profile_share(step, item, &[])?.into_value(),

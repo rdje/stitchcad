@@ -77,13 +77,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.2.syntax`
   Status: `done`
-  Result: 15 schema tests cover eight AST kinds, eight refusals, depth 28/29 and the example digest.
-  Evidence: `git show 4e3992e6 -- docs/tasks/G4-PROFILES.md` (D421).
+  Result: AST admission (D421). `git show 4e3992e6 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.2.explanations`
   Status: `done`
-  Result: 16 schema tests cover labelled rules, open units and missing fields.
-  Evidence: `git show 810aa940 -- docs/tasks/G4-PROFILES.md`.
+  Result: labelled rule explanations. `git show 810aa940 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.3`
   Status: `done`
@@ -121,8 +119,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.5.width`
   Status: `done`
-  Result: 24 tests cover a 1520 mm rotated width, tighter limits and missing grain (D422).
-  Evidence: `git show 43e1fb31 -- docs/tasks/G4-PROFILES.md`.
+  Result: rotated width limits (D422). `git show 43e1fb31 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.5.boundaries`
   Status: `done`
@@ -311,18 +308,24 @@ HPGL joins DXF and PDF with a real-plotter reference.
 - ID: `G4-PROFILES.7.release.package`
   Status: `in_progress`
   Goal: prepare an immutable, complete, unapproved candidate under roadmap §9.
-  Children: `.files`, `.manifest`, `.prepare`; cross-target verification is `.7.verify`.
+  Children: `.files`, `.manifest`, `.scope`, `.prepare`; cross-target verification is `.7.verify`.
 
 - ID: `G4-PROFILES.7.release.package.files`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n artifact_hashes 82714c84 -- crates/sc-cli crates/sc-mcp`, rc=1. Preflight discarded the writer bytes.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_preflight profile_hpgl_export_resolves_native_logical_notches_by_context`, 4 passed, rc=0. Both PLT member digests and lengths match the exact bytes, all three targets report both paths.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_preflight profile_hpgl_export_resolves_native_logical_notches_by_context`, 4 passed, rc=0. Production checks stay read-only and existing plotted stroke bytes match.
-  Commit: STITCHCAD-G1-1122.
+  Result: exact in-memory file inventories. `git show 81a99e11 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.manifest`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-mcp --test admission release_manifest_preview`, 1 failed, rc=101. D447: draft accepted a same-name mirror and would overwrite name-keyed inventory.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight every_step_of_the_bus_is_reachable_or_named_as_not what_a_caller_did_replays_through_the_command_line_to_the_same_files`, 6 passed, rc=0. Nine preview fields, exact hashes, open scope and atomic duplicate refusal.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight every_step_of_the_bus_is_reachable_or_named_as_not what_a_caller_did_replays_through_the_command_line_to_the_same_files`, 6 passed, rc=0. Three checks, discovery and native replay remain verified.
+  D446: MCP book listed 32 tools with 33 live at 81a99e11; now 34/34. D448: draft edit wording from a427c79f6 corrected against `install_document` and `commit_document`.
+  Commit: STITCHCAD-G1-1123.
+
+- ID: `G4-PROFILES.7.release.package.scope`
   Status: `pending`
-  Goal: bind all nine manifest fields to checked source scope and the exact content inventory.
+  Goal: bind declared materials, cut instructions, attachments and notions to the preview's exact design.
+  Native `design.rs` builds empty material and cut inventories. Preview exposes those gaps.
 
 - ID: `G4-PROFILES.7.release.package.prepare`
   Status: `pending`
@@ -335,13 +338,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.layers`
   Status: `done`
-  Result: 7 tests cover all 16 subsets, source conflicts and factory-capability fallback (D431).
-  Evidence: `git show 17337647 -- docs/tasks/G4-PROFILES.md`.
+  Result: all 16 layer subsets and conflicts (D431). `git show 17337647 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.session`
   Status: `done`
-  Result: 30 export tests cover the pinned format selections, decisions and exact stored profile bytes.
-  Evidence: `git show 27045491 -- docs/tasks/G4-PROFILES.md`.
+  Result: exact pinned native composition. `git show 27045491 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.scope`
   Status: `done`
@@ -349,8 +350,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.scope.scalars`
   Status: `done`
-  Result: 34 export tests cover targeted field layers, cutting limits and source conflicts.
-  Evidence: `git show 4c8d7ec4 -- docs/tasks/G4-PROFILES.md`.
+  Result: scoped scalar fields and limits. `git show 4c8d7ec4 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.scope.geometry`
   Status: `done`
@@ -358,23 +358,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.scope.material`
   Status: `done`
-  Result: 36 export tests cover sourced X/Y scaling, the original profile bytes and open pairs.
-  Evidence: `git show db9003f1 -- docs/tasks/G4-PROFILES.md`.
+  Result: sourced scaling and open pairs. `git show db9003f1 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.scope.notches`
   Status: `done`
-  Result: 38 export tests cover sourced V width, conflicts and downstream retries (D434).
-  Evidence: `git show bdee2097 -- docs/tasks/G4-PROFILES.md`.
+  Result: notch layer scope (D434). `git show bdee2097 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.boolean-domain`
   Status: `done`
-  Result: 31 export and 32 schema checks cover restricted boolean retries and authored order (D432).
-  Evidence: `git show 16dd97fd -- docs/tasks/G4-PROFILES.md`.
+  Result: Boolean restrictions and retries (D432). `git show 16dd97fd -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.rule-vocabulary`
   Status: `done`
-  Result: 32 export and 15 kernel tests cover valid excluded symbols and invalid unknown symbols (D433).
-  Evidence: `git show 89d8759e -- docs/tasks/G4-PROFILES.md`.
+  Result: validated enum symbols (D433). `git show 89d8759e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.9`
   Status: `done`
@@ -383,18 +379,15 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.9.command`
   Status: `done`
-  Result: replay and API share versioned staging, with evidence, retry and authority checks.
-  Evidence: `git show 6ee539e1 -- docs/tasks/G4-PROFILES.md`.
+  Result: shared versioned staging. `git show 6ee539e1 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.9.stale-save`
   Status: `done`
-  Result: D435 refuses stale saves. Reopen and restage preserve newer measurements. Single-writer store.
-  Evidence: `git show 21265fa5 -- docs/tasks/G4-PROFILES.md`.
+  Result: stale saves refuse (D435). `git show 21265fa5 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.9.open-project`
   Status: `done`
-  Result: D436 fixed. API open, save and replay keep the saved identity. Wrong identity refuses reopen.
-  Evidence: `git show 7294e0ca -- docs/tasks/G4-PROFILES.md`.
+  Result: saved identity retained (D436). `git show 7294e0ca -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.9.interview`
   Status: `done`
@@ -604,7 +597,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.manifest` | `pending` | bind the nine required fields to checked scope and file inventory |
+| 1 | `G4-PROFILES.7.release.package.scope` | `pending` | validate authoritative construction and material scope |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

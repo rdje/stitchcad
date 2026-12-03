@@ -6,7 +6,7 @@ An agent can now do what the command line and [the dev shell](dev-shell.md) do, 
 $ stitchcad-mcp --project DIR --book docs/book/src
 ```
 
-**What works today.** The `local-stdio` profile, where a host launches this program and speaks over its pipes: 32 tools, four authorities a caller can hold, an actor trace, and its admission tests. **What does not exist yet:** the `local-http`, `remote-http` and `private-bridge` profiles, each of which waits for its own threat model; resources and prompts, since tools alone cover this; and a release to approve.
+The `local-stdio` profile offers the tools below, four caller authorities, an actor trace and admission tests. A host launches the process and communicates over its pipes. The `local-http`, `remote-http` and `private-bridge` profiles each await a threat model. The release manifest preview is available for inspection.
 
 **The roadmap names `jsonrpsee` and `rmcp` for this.** Neither is used. The stdio transport is one JSON message to a line, which needs no library, and a network profile is where they would earn their place. This contract is experimental, and its semver commitment comes at G7.
 
@@ -39,6 +39,8 @@ $ stitchcad-mcp --project DIR --book docs/book/src
 | `repair_reference` | `commit` | Says where an orphaned reference goes, as one edit |
 | `true_seam` | `commit` | Makes a seam's sides match, as one edit, within a stated limit |
 | `export_pattern` | `generate` | Writes canonical text, DXF, PDF, or a pinned Factory Profile draft for DXF, HPGL or PDF review |
+| `check_profile_release` | `generate` | Checks one saved-profile DXF, HPGL or PDF request under production policy and reports its file hashes |
+| `preview_release_manifest` | `generate` | Shows the manifest fields and any missing release scope for the same checked request |
 | `stage_profile` | `commit` | Validates and stages a Factory Profile edition. Returns its path for a later `save_project` |
 | `preview_profile_share` | `inspect` | Shows the public payload and its digest for the saved edition specified by `profile_id` and `content_version` |
 | `prepare_profile_share` | `commit` | Takes the same pin and the shown `sha256`. Stages only the matching public bytes for a later `save_project` |

@@ -7,6 +7,13 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1123 — preview the nine release manifest fields from checked sources
+
+Native preview binds a current design, saved profile decisions and exact output hashes.
+It exposes missing construction declarations and retains a pending completeness check.
+Drafting refuses repeated piece names before editing the design (D447).
+The command and MCP references now describe draft edits and list both release tools (D446, D448).
+
 ## STITCHCAD-G1-1122 — bind production preflight to exact artifact and companion bytes
 
 The preflight reports both member paths, SHA-256 digests and byte lengths from the

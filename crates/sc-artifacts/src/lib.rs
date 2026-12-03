@@ -26,6 +26,9 @@ mod pdf_examples {}
 pub use canonical::{
     from_canonical_text, read_notch_profile_bindings, to_canonical_text, CanonicalError,
 };
+
+/// Version of the crate providing the canonical pattern codec.
+pub const CANONICAL_PATTERN_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub use closures::{along, closure_reports, ClosureReport};
 pub use compare::{compare, Comparison, Difference};
 pub use dxf::{

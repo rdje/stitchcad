@@ -25,6 +25,7 @@ mod trousers_examples {}
 #[doc = include_str!("../../../docs/book/src/spec/grading.md")]
 mod grading_examples {}
 mod outline;
+mod release_manifest;
 mod session;
 
 pub use artifact_profile::{DxfFieldDecision, DxfFieldResolution, DxfProfileInputs};
