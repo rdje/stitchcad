@@ -3027,6 +3027,141 @@ fn release_manifest_preview_checks_notion_counts_against_placed_buttons() {
 }
 
 #[test]
+fn release_manifest_preview_places_the_skirt_zipper_on_both_seam_sides() {
+    let directory = project("release-manifest-zipper");
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call("start_design", &opening())
+        .expect("starts the skirt");
+    let mut draft = parse(&drawing()).expect("skirt draft");
+    let Value::Object(ref mut fields) = draft else {
+        panic!("skirt arguments")
+    };
+    let zipper = |seam, length| {
+        parse(&format!(
+            r#"[{{"name":"centre_back","kind":"centred_zipper","seam":"{seam}","length":"{length}"}}]"#
+        ))
+        .expect("zipper placement")
+    };
+    fields.insert("release_fasteners".to_owned(), zipper("cb", "zip_len"));
+    let write = |server: &mut Server, fields: &std::collections::BTreeMap<String, Value>| {
+        server.call("draft_pattern", &compact(&Value::Object(fields.clone())))
+    };
+    write(&mut server, fields).expect("places the zipper in the actual skirt");
+    stage_bound_notch_profile(
+        &mut server,
+        "release-zipper",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
+              "path":"profiles/release-zipper/1.0.0.json","profile_id":"release-zipper",
+              "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("manifest request"),
+    );
+    let item = |server: &mut Server| {
+        let output = server
+            .call("preview_release_manifest", &request)
+            .expect("manifest preview");
+        output.as_object().expect("transcript")["result"]
+            .as_object()
+            .expect("manifest")["sizes_and_pieces"]
+            .as_object()
+            .expect("pieces")["notions"]
+            .as_object()
+            .expect("notions")["items"]
+            .as_object()
+            .expect("items")["centre_back"]
+            .as_object()
+            .expect("zipper")
+            .clone()
+    };
+    let pending = item(&mut server);
+    assert_eq!(pending["state"].as_text(), Some("unknown"));
+    assert_eq!(pending["expected_quantity"].as_int(), Some(1));
+    assert_eq!(pending["quantity"], Value::Null);
+
+    let inventory = |kind, quantity| {
+        parse(&format!(
+            r#"[{{"kind":"{kind}","closure":"centre_back","quantity":{quantity}}}]"#
+        ))
+        .expect("notion declaration")
+    };
+    fields.insert("release_notions".to_owned(), inventory("centred_zipper", 1));
+    write(&mut server, fields).expect("matches the zipper quantity");
+    server
+        .call("save_project", "{}")
+        .expect("saves the placement");
+    server
+        .call("reopen_project", "{}")
+        .expect("reopens the placement");
+    server
+        .call("draft_pattern", "{}")
+        .expect("redraws the placement");
+    let ready = item(&mut server);
+    assert_eq!(ready["state"].as_text(), Some("known"));
+    assert_eq!(ready["quantity"].as_int(), Some(1));
+    let geometry = ready["placement"].as_object().expect("geometry");
+    assert_eq!(geometry["length_um"].as_int(), Some(180_000));
+    assert_eq!(geometry["length_source"].as_text(), Some("zip_len"));
+    assert_eq!(geometry["seam"].as_text(), Some("cb"));
+    for (side, piece) in [("a", "skirt_back_right"), ("b", "skirt_back_left")] {
+        let end = geometry[side].as_object().expect("opening side");
+        assert_eq!(end["piece"].as_text(), Some(piece));
+        assert_eq!(end["from"], parse("[0,0]").expect("waist"));
+        assert_eq!(end["to"], parse("[0,-180000]").expect("stop"));
+    }
+
+    let trace = server.call("trace", "{}").expect("audit before refusal");
+    let reject = |server: &mut Server,
+                  fields: &std::collections::BTreeMap<String, Value>,
+                  reason| {
+        let (code, message) = write(server, fields).expect_err("rejects the conflicting closure");
+        assert_eq!(code, "release_notions_scope_invalid");
+        assert!(message.contains(reason), "{message}");
+    };
+    fields.insert("release_notions".to_owned(), inventory("centred_zipper", 2));
+    reject(&mut server, fields, "needs one zipper");
+    fields.insert("release_notions".to_owned(), inventory("button", 1));
+    reject(&mut server, fields, "must use kind centred_zipper");
+    fields.insert("release_notions".to_owned(), inventory("centred_zipper", 1));
+    for (seam, length, reason) in [
+        ("cb", "waist_girth", "longer than its seam"),
+        ("cb", "zero", "length must be positive"),
+        ("absent", "zip_len", "no live seam"),
+        ("ss_right", "zip_len", "must be straight"),
+    ] {
+        fields.insert("release_fasteners".to_owned(), zipper(seam, length));
+        reject(&mut server, fields, reason);
+    }
+    assert_eq!(server.call("trace", "{}").expect("unchanged audit"), trace);
+    assert_eq!(item(&mut server), ready);
+
+    server
+        .call("change_measurement", r#"{"token":"zip_len","um":200000}"#)
+        .expect("changes zipper length");
+    server
+        .call("draft_pattern", "{}")
+        .expect("redraws with the changed length");
+    let changed = item(&mut server);
+    let geometry = changed["placement"].as_object().expect("geometry");
+    assert_eq!(geometry["length_um"].as_int(), Some(200_000));
+    assert_eq!(
+        geometry["b"].as_object().expect("second side")["to"],
+        parse("[0,-200000]").expect("changed stop")
+    );
+    server.close();
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

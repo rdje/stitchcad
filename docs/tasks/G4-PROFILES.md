@@ -320,9 +320,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.scope`
   Status: `in_progress`
-  Goal: bind sizes, materials, cut instructions, accounts and notions to the exact design.
-  Native `design.rs` starts with empty material and cut inventories.
-  Slices: `.sizes`, `.materials`, `.cut`, `.accounts`, `.notions` under `.package`.
+  Goal: bind construction to the design. Hook and bar pending.
 
 - ID: `G4-PROFILES.7.release.package.sizes`
   Status: `done`
@@ -342,20 +340,24 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.notions`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n '("notions", open())' 70f918bb -- crates/sc-cli/src/release_manifest.rs`, 1 match, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 9 passed, rc=0. One button matches the saved placement, two refuse, repeated copies stay open, and an explicit empty inventory passes.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 9 passed, rc=0. Existing preview and three artifact checks pass.
-  Commit: STITCHCAD-G1-1128.
+  Result: placed-button count and unresolved copies. `git show bef6f6ba -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.fasteners`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'Some("button")' bef6f6ba -- crates/sc-cli/src/release_manifest/notions.rs`, 1 match, rc=0. Button-only parser.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight the_draft_tools_schema_admits_everything_a_draft_holds what_a_caller_did_replays_through_the_command_line_to_the_same_files`, 12 passed, rc=0. CB opening 180→200 mm, invalid placements refuse atomically.
+  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, book and censuses passed, rc=0.
+  Commit: STITCHCAD-G1-1129.
+
+- ID: `G4-PROFILES.7.release.package.hook-bar`
   Status: `pending`
-  Goal: bind the skirt's centred zipper and hook-and-bar placements to its notion inventory before
-  claiming that reference package complete. Native `Pattern` currently exposes only button pairs.
+  Goal: bind hook and bar to two waistband anchors.
 
 - ID: `G4-PROFILES.7.release.package.prepare`
   Status: `pending`
   Goal: native preparation rejects incomplete scope and stages a complete candidate atomically.
-  Check target handling of fold instructions before sealing. Current HPGL cut paths are closed.
+  Check target handling of fold instructions and declared fastener marks before sealing.
+  Current HPGL cut paths are closed. Native zipper placement does not reassign authored notches.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -618,7 +620,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.fasteners` | `pending` | bind the skirt's zipper and hook-and-bar placements |
+| 1 | `G4-PROFILES.7.release.package.hook-bar` | `pending` | bind the skirt's waistband fastener anchors |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

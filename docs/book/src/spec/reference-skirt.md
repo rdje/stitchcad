@@ -281,6 +281,12 @@ bar** at the waistband, positioned on the `wb_extension`. The closure object rec
 placement references to the CB seam and the waistband, so a package-completeness check can prove the
 notions list matches the geometry.
 
+The [native manifest preview](command-line.md#previewing-the-release-manifest)
+can check this zipper by declaring `centre_back` on `cb`, with length `zip_len`
+and a notion of quantity one. It reports an opening from (0, 0) to (0, −180 mm)
+on both named back pieces. The zipper stop notches remain separate authored
+marks. The waistband hook and bar still need their own native placements.
+
 ## 10. What this fixture exercises
 
 | Fixture property | Ontology clause | Gate that depends on it |
@@ -407,7 +413,7 @@ naming the expert who reviews them.
 | Allowances included and excluded | The net line's coordinates do not move when the cut layer swaps, read out of both files | The Factory Profile that chooses is G4 |
 | Fold, label, internal line | Read out of the written DXF, not only the model | — |
 | Interfacing | No allowance on any edge, no fold, no label saying so, and in no seam | — |
-| Package completeness | 5 pieces, the side-seam and zipper notches, and [each named fault](mutation-tests.md) | Zipper, hook and bar, and the notions list have no model yet, G3 |
+| Package completeness | 5 pieces, the side-seam and zipper notches, [each named fault](mutation-tests.md), and a native check of an authored zipper placement and count | The hook-and-bar placement, complete notions inventory, and package sealing |
 
 ### The drawing, pinned
 

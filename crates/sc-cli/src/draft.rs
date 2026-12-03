@@ -35,7 +35,7 @@ pub(super) type KnifeCheck<'a> =
     dyn Fn(&str, &Outline, &Offset) -> Result<(), GeometryRejection> + 'a;
 
 // A length by name: a binding, an input or `zero`, with a leading `-` to negate it, so nothing in a session is a bare number.
-fn length(lengths: &Lengths, name: &str) -> Result<i64, String> {
+pub(super) fn length(lengths: &Lengths, name: &str) -> Result<i64, String> {
     let (sign, bare) = name.strip_prefix('-').map_or((1, name), |rest| (-1, rest));
     lengths
         .get(bare)
@@ -621,7 +621,7 @@ fn range_on(sew: &[Point], from: Point, to: Point, what: &str) -> Result<i64, St
 }
 
 #[allow(clippy::cast_precision_loss)]
-fn ratio(value: i64) -> f64 {
+pub(super) fn ratio(value: i64) -> f64 {
     value as f64
 }
 
@@ -1328,7 +1328,7 @@ fn seams_of(
 }
 
 // The point a distance along a polyline.
-fn point_along(points: &[Point], distance: f64) -> Result<Point, String> {
+pub(super) fn point_along(points: &[Point], distance: f64) -> Result<Point, String> {
     let mut walked = 0.0;
     for pair in points.windows(2) {
         let [a, b] = pair else { continue };

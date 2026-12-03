@@ -871,6 +871,29 @@ single-copy placement. Repeated cut copies keep the count open until the
 physical copy allocation is declared. For a draft with no placed hardware,
 an explicit empty list records an empty inventory.
 
+For a centred zipper, declare its placement separately from its quantity. On
+the reference skirt, the `cb` seam starts at the waist on both back pieces and
+the recipe evaluates `zip_len` to 180 mm.
+
+```json
+{
+  "release_fasteners": [
+    { "name": "centre_back", "kind": "centred_zipper", "seam": "cb", "length": "zip_len" }
+  ],
+  "release_notions": [
+    { "kind": "centred_zipper", "closure": "centre_back", "quantity": 1 }
+  ]
+}
+```
+
+A centred zipper uses one named zero-ease seam between two pieces. Both sides
+must run straight and have enough length for the opening. It starts at the
+seam's `from` point on each side. The preview records the evaluated length and
+both openings' coordinates in micrometres. A second zipper on the same seam,
+an absent seam, or a length that cannot fit returns
+`release_notions_scope_invalid`. Declare any zipper stop notches in the pieces'
+mark lists for the cut and plot exports.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -901,7 +924,10 @@ an explicit empty list records an empty inventory.
 | `declared_sizes` | The draft's size names and input overrides in their authored order |
 | `artifact_sizes` | The size labels carried by the checked artifacts |
 | `release_materials` | The material reference declarations and piece assignments authored with the draft |
+| `release_fasteners` | Fastener placement declarations authored with the draft |
 | `release_notions` | Hardware quantities declared against the draft's closure placements |
+| `centred_zipper` | A zipper placed along both sides of the same straight seam |
+| `centre_back` | The closure name used in the reference skirt zipper example |
 | `material_id` | The ULID of a material declared in the same draft |
 | `cutting_side` | The fabric side facing up for cutting |
 | `wrong_side` | Cut with the fabric's wrong side facing up |

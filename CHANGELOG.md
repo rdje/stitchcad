@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1129 — locate a centred zipper on both sides of its sewing span
+
+Release review checks the evaluated zipper length against two actual straight
+sew lines and records one hardware unit for a single-copy placement.
+
 ## STITCHCAD-G1-1128 — validate release notion counts against placed buttons
 
 The native preview binds button counts to actual placements, preserves explicit

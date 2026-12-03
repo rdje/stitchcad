@@ -162,8 +162,12 @@ For native buttons, the preview joins each declared quantity to the actual paire
 placement. With one cut copy on each side, one pair requires one button. A
 missing inventory entry or a repeated piece without physical copy allocation
 stays unresolved. The preview retains the placement and the declared count.
-The reference skirt's centred zipper and hook-and-bar placements have their own
-native integration work.
+
+A native centred zipper similarly needs one inventory unit for two placed
+sides when there is one copy of each piece. Its opening runs from each side's
+seam start along its actual straight sew line, for the same evaluated recipe
+length. The reference skirt's opening is 180 mm on both centre-back pieces.
+Its waistband hook and bar remain pending.
 
 ## 5. The graduated acceptance states
 
