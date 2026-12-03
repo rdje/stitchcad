@@ -205,6 +205,7 @@ struct ProductionPdfConstruction {
     folds: BTreeMap<String, sc_artifacts::Line>,
     zippers: Vec<sc_artifacts::PdfZipper>,
     hooks_and_bars: Vec<sc_artifacts::PdfHookAndBar>,
+    cut_labels: BTreeMap<String, String>,
 }
 
 struct FactoryProfileSelection<'a> {
@@ -1645,6 +1646,7 @@ impl<R: Repository> Session<R> {
                             folds: &BTreeMap::new(),
                             zippers: &[],
                             hooks_and_bars: &[],
+                            cut_labels: &BTreeMap::new(),
                         },
                     )?
                 } else {
@@ -1851,6 +1853,7 @@ impl<R: Repository> Session<R> {
                     folds: &annotations.folds,
                     zippers: &annotations.zippers,
                     hooks_and_bars: &annotations.hooks_and_bars,
+                    cut_labels: &annotations.cut_labels,
                 };
                 let pdf =
                     Self::prepare_profile_pdf(step, request, pattern, layout, stage, construction)?;
@@ -1895,7 +1898,7 @@ impl<R: Repository> Session<R> {
                 .map_err(Clone::clone)
         };
         let mut folds = BTreeMap::new();
-        declared_cut_scope(pattern, &description, |piece, edge| {
+        let cut_labels = declared_cut_scope(pattern, &description, |piece, edge| {
             let fold = crate::draft::check_fold_edge(
                 evaluated_lengths()?,
                 &description,
@@ -1906,7 +1909,8 @@ impl<R: Repository> Session<R> {
             folds.insert(piece.to_owned(), fold);
             Ok(())
         })
-        .map_err(invalid)?;
+        .map_err(invalid)?
+        .map_or_else(BTreeMap::new, |scope| scope.labels);
         let (zippers, hooks_and_bars) = notion_scope(pattern, &description, evaluated_lengths)
             .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?
             .map_or_else(
@@ -1917,6 +1921,7 @@ impl<R: Repository> Session<R> {
             folds,
             zippers,
             hooks_and_bars,
+            cut_labels,
         })
     }
 
@@ -1962,7 +1967,8 @@ impl<R: Repository> Session<R> {
             crate::draft::check_fold_edge(evaluated_lengths()?, &description, drawing, piece, edge)
                 .map(|_| ())
         })
-        .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
+        .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?
+        .map(|scope| scope.declaration);
         let sewing_accounts = sewing_scope(drawing, &description)
             .map_err(|error| Failure::at(step, "release_sewing_scope_invalid", error))?;
         let notions = notion_scope(drawing, &description, evaluated_lengths)

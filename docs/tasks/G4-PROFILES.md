@@ -391,14 +391,18 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.reference`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'points(bottom_margin),' cdbae303 -- crates/sc-artifacts/src/pdf.rs`, 1 match, rc=0. D458 hems share the clip edge. D459 caption shares horizontal grain baseline.
-  - [x] ADDRESSED: `stitchcad replay` of the authored fixture in two fresh directories, rc=0. Same digest af613a91 and exact two members. Xpdf 90 dpi hem samples 255/255/255 to 0/0/0. Interfacing caption clears the grainline.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 12 passed, rc=0. Frozen skirt export test and book censuses passed.
-  Commit: STITCHCAD-G1-1141.
+  Result: reproducible A0 skirt, D458 and D459 fixed. `git show baf05203 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.labels`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'for text in &piece.labels' baf05203 -- crates/sc-artifacts/src/pdf.rs`, 1 match, rc=0. PDF printed stale draft labels beside the checked plan (D457).
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release`, 20 passed, rc=0. Stale color and count absent. Two reference replays match with five checked labels on one A0 sheet.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 13 passed, rc=0. Xpdf 90 dpi showed the labels clear of the dart legs (D460). Frozen skirt export test and book censuses passed.
+  Commit: STITCHCAD-G1-1142.
+
+- ID: `G4-PROFILES.7.release.package.labels-machine`
   Status: `pending`
-  P1 D457: declare natural in the cut plan while the front label says colorway not specified. Native preparation seals both values. Bind authoritative printed labels to the checked plan and reject ambiguous release labels.
+  P1 D457 remaining targets: native named R12 DXF and HPGL both printed the stale colorway while their manifests recorded natural. Apply the checked label source to both.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -651,7 +655,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.labels` | `pending` | bind printed labels to the checked cut plan (D457) |
+| 1 | `G4-PROFILES.7.release.package.labels-machine` | `pending` | fix the named DXF and HPGL branches of D457 |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
@@ -661,9 +665,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 ## Open Questions
 
-- Who the "non-programmer sewing expert" is (`.12`) depends on the governance roles named at
-  `G0-CONTRACT.14`; if unnamed by gate entry, the leaf records the blocker instead of substituting a
-  developer.
+- A non-programmer sewing expert under `G0-CONTRACT.14` is required for the .12 verdict.
 
 ## Blockers
 

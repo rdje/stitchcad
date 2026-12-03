@@ -46,8 +46,8 @@ The clip extends 0.5 mm past the nominal drawing rectangle to retain the
 ink of strokes that lie at its edges. The page origin, registration marks
 and tile overlap use the nominal margins.
 
-The automatic piece caption can shift a short distance to clear the outline
-and the grainline. If the caption still needs room, it moves above the piece.
+The automatic piece caption looks for room clear of the outline, grainline
+and internal lines. If the caption still needs room, it moves above the piece.
 The page layout reserves that space before placing the next piece. A narrow
 tab keeps a readable caption and its true-size outline. The fit check uses a
 conservative width for the PDF's Helvetica text.
@@ -175,6 +175,21 @@ squares stay at their evaluated positions.
 | `hook`, `bar` | The piece, attachment point and direction point for each component. |
 | `at_um` | Attachment point in whole micrometres after any compensation and before page placement. |
 | `toward_um` | A second point, in the same coordinates, giving the arrow's direction. |
+
+### Checked cut labels
+
+The prepared PDF prints one cut-plan line beneath each piece caption.
+For example, the front skirt reads “shell, colorway natural, face up,
+place on fold”. Each back piece has its own handedness. A cut plan for
+four mirrored copies prints two left and two right.
+
+The caption and its cut-plan line are placed together, clear of the cut
+outline and sewing marks. The saved design retains authored
+annotations for draft and preview exports.
+
+| PDF companion field | Contents |
+| --- | --- |
+| `cut_labels` | Map from the piece name to the checked line printed beneath its caption. |
 
 ## Precision
 

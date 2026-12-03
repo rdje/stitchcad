@@ -183,6 +183,11 @@ notch touching the guide refuses preparation. The exporter record identifies
 the guide endpoints in whole micrometres after any material compensation.
 Named DXF and HPGL package preparation currently requires flat pieces.
 
+The prepared PDF takes its printed material, colorway, cutting side and
+pairing from those checked declarations. The companion records the exact
+printed cut-plan line for each piece. Named DXF and HPGL currently print
+the authored piece text. [Checked cut labels](pdf-output.md#checked-cut-labels)
+
 The native sewing account includes the walked spans and the authored fused
 attachments to other drawn pieces. A missing account appears as an open
 production dependency. For example, the waistband interfacing can account for

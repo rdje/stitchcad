@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1142 — derive printed PDF labels from the checked cut plan
+
+The prepared PDF prints the declared fabric, colorway, side and pairing. It binds those lines in the companion and resolves the PDF branch of D457.
+
 ## STITCHCAD-G1-1141 — seal the reference skirt PDF candidate
 
 The replay binds five pieces, the fold and both closures in one A0 PDF. It preserves hem strokes at the page clip (D458) and separates captions from horizontal grainlines (D459).
@@ -843,13 +847,11 @@ The live changelog links record954 again and the POINTER rule follows only that 
 
 ## STITCHCAD-G1-0969 — run the overdue daily artifact cleanup
 
-Guarded cleanup removed182 regenerable paths,374871872B,with zero residue and all2254 skipped paths intact.
-No tracked product content changed. Pre-push repairs continue from this clean point.
+Guarded cleanup removed 182 regenerable paths with zero residue. `git show 7fbfe387 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0968 — watch the RAM trend instead of stopping at a percentage
 
-Director rule2026-11-06:observe the trend and flag only a sustained rise above90%. macos_memory.py drops its
-86/88 admission verdicts and reports a flag line;book and records follow. Self-test and mutant control pass.
+The host monitor flags a sustained rise above 90%. `git show d688014b -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0967 — own the due pre-push gate
 
@@ -857,9 +859,7 @@ Pre-push gate ownership and hosted checks. `git show 87db5807 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0966 — reconcile producer inventory before push (D381)
 
-The census and effect/file plans cover all370 sources again;a42/a43/n17 own later additions and n16 groups
-regain membership. plan_sources.py now enters the producer profile,replacing ambient Cargo/Rustup stores.
-Focused census contract and real probe pass;full pre-push gate is next. No runtime locality signoff.
+Producer inventory and its local environment reconciled for 370 sources. `git show 41f2a095 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0965 — save requested handoff-ready pause
 

@@ -410,8 +410,8 @@ naming the expert who reviews them.
 ### Prepare the complete reference PDF candidate
 
 From the repository root, build a release replay from the same skirt recipe
-and pieces. The release fixture declares the natural colorway in the cut plan
-and on all five labels. It binds the shell and interfacing assignments, waist
+and pieces. The natural colorway declared in the cut plan appears on all five
+printed labels. The fixture binds the shell and interfacing assignments, waist
 and hip ease, the fused attachment, the back pair, and both closures. The
 fixture Factory Profile specifies millimetres and full seam allowances.
 

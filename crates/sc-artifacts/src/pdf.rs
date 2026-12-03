@@ -31,6 +31,7 @@ const CAPTION_MARGIN: i64 = 1_000;
 const CAPTION_ASCENT: i64 = 4_000;
 const CAPTION_GAP: i64 = 3_000;
 const CAPTION_SHIFT: i64 = 6_000;
+const CUT_LABEL_LEADING: i64 = 4_000;
 const FOLD_NOTICE: &str = "PLACE DASH-DOT GUIDE ON FOLD. DO NOT CUT.";
 const ZIPPER_NOTICE: &str = "Zipper opening from filled to open square.";
 const FOLD_AND_ZIPPER_NOTICE: &str =
@@ -119,6 +120,8 @@ pub struct PdfConstruction<'a> {
     pub zippers: &'a [PdfZipper],
     /// The checked hook and bar placements.
     pub hooks_and_bars: &'a [PdfHookAndBar],
+    /// The checked cutting instructions printed beneath each piece caption.
+    pub cut_labels: &'a BTreeMap<String, String>,
 }
 
 /// A sheet's size, in micrometres.
@@ -226,6 +229,11 @@ pub enum PdfError {
         /// The failed geometry requirement.
         reason: &'static str,
     },
+    /// A cut label cannot be printed with the declared piece.
+    InvalidCutLabel {
+        /// The piece receiving the checked label.
+        piece: String,
+    },
 }
 
 impl fmt::Display for PdfError {
@@ -245,6 +253,7 @@ impl fmt::Display for PdfError {
             }
             Self::InvalidZipper { name, reason } => write!(f, "zipper {name}: {reason}"),
             Self::InvalidHookAndBar { name, reason } => write!(f, "hook and bar {name}: {reason}"),
+            Self::InvalidCutLabel { piece } => write!(f, "piece {piece} needs a printable ASCII cut label"),
         }
     }
 }
@@ -306,46 +315,59 @@ impl Caption {
         contour: PdfPreviewContour,
         bounds: &mut (i64, i64, i64, i64),
         hooks_and_bars: &[HookBarMark],
+        cut_label: Option<&str>,
     ) -> Self {
         let text = format!(
             "{} {} of {style}, cut {}",
             piece.name, piece.size, piece.quantity
         );
-        let width = caption_width(&text);
-        let anchor = piece.grain.from;
-        let x = anchor.x() + 2_000;
-        // A short shift keeps a label next to the grain even when the anchor is on a boundary.
-        let y = [
-            anchor.y(),
-            anchor.y() - CAPTION_SHIFT,
-            anchor.y() + CAPTION_SHIFT,
-        ]
-        .into_iter()
-        .find(|&y| {
-            let area = (
-                x - CAPTION_MARGIN,
-                y - CAPTION_MARGIN,
-                x + width + CAPTION_MARGIN,
-                y + CAPTION_ASCENT,
-            );
-            area.0 >= bounds.0
-                && area.1 >= bounds.1
-                && area.2 <= bounds.2
-                && area.3 <= bounds.3
-                && !caption_touches(contour.boundary(piece), area)
-                && !caption_touches(&[piece.grain.from, piece.grain.to], area)
-                && hooks_and_bars.iter().all(|mark| !mark.touches(area))
-                && (contour != PdfPreviewContour::WithAllowance
-                    || !caption_touches(&piece.sew, area))
-        });
-        let origin = if let Some(y) = y {
-            (x, y)
+        let detail_width = cut_label.map_or(0, |label| (caption_width(label) * 8 + 9) / 10);
+        let width = caption_width(&text).max(detail_width);
+        let depth = if cut_label.is_some() {
+            CUT_LABEL_LEADING
         } else {
-            let origin = (bounds.0 + CAPTION_MARGIN, bounds.3 + CAPTION_GAP);
+            0
+        };
+        let anchor = piece.grain.from;
+        let authored_anchor = cut_label
+            .and_then(|_| piece.labels.first())
+            .map(|text| text.at);
+        let candidates = std::iter::once((anchor.x() + 2_000, anchor.y()))
+            .chain(authored_anchor.map(|at| (at.x() + 2_000, at.y())))
+            .chain(std::iter::once((
+                anchor.x() + 2_000,
+                (bounds.1 + bounds.3) / 2,
+            )));
+        // A short shift keeps a caption clear when its anchor lies on a line.
+        let origin = candidates
+            .flat_map(|(x, y)| [(x, y), (x, y - CAPTION_SHIFT), (x, y + CAPTION_SHIFT)])
+            .find(|&(x, y)| {
+                let area = (
+                    x - CAPTION_MARGIN,
+                    y - CAPTION_MARGIN - depth,
+                    x + width + CAPTION_MARGIN,
+                    y + CAPTION_ASCENT,
+                );
+                area.0 >= bounds.0
+                    && area.1 >= bounds.1
+                    && area.2 <= bounds.2
+                    && area.3 <= bounds.3
+                    && !caption_touches(contour.boundary(piece), area)
+                    && !caption_touches(&[piece.grain.from, piece.grain.to], area)
+                    && piece
+                        .internal
+                        .iter()
+                        .all(|line| !caption_touches(&[line.from, line.to], area))
+                    && hooks_and_bars.iter().all(|mark| !mark.touches(area))
+                    && (contour != PdfPreviewContour::WithAllowance
+                        || !caption_touches(&piece.sew, area))
+            });
+        let origin = origin.unwrap_or_else(|| {
+            let origin = (bounds.0 + CAPTION_MARGIN, bounds.3 + CAPTION_GAP + depth);
             bounds.2 = bounds.2.max(origin.0 + width + CAPTION_MARGIN);
             bounds.3 = origin.1 + CAPTION_ASCENT;
             origin
-        };
+        });
         Self { text, origin }
     }
 }
@@ -395,12 +417,13 @@ struct PreparedPiece<'a> {
     bounds: (i64, i64, i64, i64),
     caption: Caption,
     folds: Option<FoldPaths>,
-    sewing: SewingMarks,
+    annotations: PieceAnnotations,
 }
 
-struct SewingMarks {
+struct PieceAnnotations {
     zipper_openings: Vec<Line>,
     hooks_and_bars: Vec<HookBarMark>,
+    cut_label: Option<String>,
 }
 
 struct FoldPath {
@@ -521,7 +544,7 @@ impl<'a> PreparedPiece<'a> {
         geometry: NotchGeometry,
         logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
         fold: Option<Line>,
-        sewing: SewingMarks,
+        annotations: PieceAnnotations,
     ) -> Result<Self, PdfError> {
         let mut marks = Vec::new();
         let invalid = |reason| PdfError::InvalidNotch {
@@ -560,14 +583,21 @@ impl<'a> PreparedPiece<'a> {
         let folds = fold
             .map(|fold| FoldPaths::check(drawing, fold, &marks))
             .transpose()?;
-        let caption = Caption::new(drawing, style, contour, &mut bounds, &sewing.hooks_and_bars);
+        let caption = Caption::new(
+            drawing,
+            style,
+            contour,
+            &mut bounds,
+            &annotations.hooks_and_bars,
+            annotations.cut_label.as_deref(),
+        );
         Ok(Self {
             drawing,
             marks,
             bounds,
             caption,
             folds,
-            sewing,
+            annotations,
         })
     }
 }
@@ -720,10 +750,10 @@ fn drawing(placed: &[Placed<'_>], scale_label: &str, contour: PdfPreviewContour)
                 ),
             }
         }
-        for &opening in &item.piece.sewing.zipper_openings {
+        for &opening in &item.piece.annotations.zipper_openings {
             draw_zipper(&mut out, opening, dx, dy);
         }
-        for mark in &item.piece.sewing.hooks_and_bars {
+        for mark in &item.piece.annotations.hooks_and_bars {
             mark.draw(&mut out, dx, dy);
         }
         let caption = &item.piece.caption;
@@ -734,8 +764,18 @@ fn drawing(placed: &[Placed<'_>], scale_label: &str, contour: PdfPreviewContour)
             CAPTION_SIZE,
             &caption.text,
         );
-        for text in &piece.labels {
-            label(&mut out, text.at.x() + dx, text.at.y() + dy, 8, &text.text);
+        if let Some(cut_label) = &item.piece.annotations.cut_label {
+            label(
+                &mut out,
+                caption.origin.0 + dx,
+                caption.origin.1 + dy - CUT_LABEL_LEADING,
+                8,
+                cut_label,
+            );
+        } else {
+            for text in &piece.labels {
+                label(&mut out, text.at.x() + dx, text.at.y() + dy, 8, &text.text);
+            }
         }
     }
     out
@@ -915,6 +955,7 @@ fn record(
     let PdfConstruction {
         zippers,
         hooks_and_bars,
+        cut_labels,
         ..
     } = construction;
     let (width, height) = dimensions;
@@ -1007,6 +1048,17 @@ fn record(
             .collect();
         fields.insert("hook_and_bar_um".to_owned(), Value::Object(anchors));
     }
+    if !cut_labels.is_empty() {
+        fields.insert(
+            "cut_labels".to_owned(),
+            Value::Object(
+                cut_labels
+                    .iter()
+                    .map(|(piece, label)| (piece.clone(), text(label)))
+                    .collect(),
+            ),
+        );
+    }
     Value::Object(fields).to_text()
 }
 
@@ -1062,6 +1114,7 @@ pub fn write_pdf_with_folds(
             folds,
             zippers: &[],
             hooks_and_bars: &[],
+            cut_labels: &BTreeMap::new(),
         },
     )
 }
@@ -1080,6 +1133,7 @@ pub fn write_pdf_with_construction(
         folds,
         zippers,
         hooks_and_bars,
+        cut_labels,
     } = construction;
     if let Some(piece) = folds.keys().find(|&name| {
         options.contour != PdfPreviewContour::WithAllowance
@@ -1114,6 +1168,18 @@ pub fn write_pdf_with_construction(
             return Err(PdfError::InvalidHookAndBar {
                 name: hardware.name.clone(),
                 reason: "a named hook and bar needs the full cut contours of its pieces",
+            });
+        }
+    }
+    for (piece, label) in cut_labels {
+        if !pattern.pieces.iter().any(|drawn| drawn.name == *piece)
+            || label.trim().is_empty()
+            || !label
+                .chars()
+                .all(|character| character.is_ascii() && !character.is_control())
+        {
+            return Err(PdfError::InvalidCutLabel {
+                piece: piece.clone(),
             });
         }
     }
@@ -1186,15 +1252,18 @@ fn write_pdf_artifact(
     construction: Option<PdfConstruction<'_>>,
 ) -> Result<PdfArtifact, PdfError> {
     let empty_folds = BTreeMap::new();
+    let empty_labels = BTreeMap::new();
     let construction = construction.unwrap_or(PdfConstruction {
         folds: &empty_folds,
         zippers: &[],
         hooks_and_bars: &[],
+        cut_labels: &empty_labels,
     });
     let PdfConstruction {
         folds,
         zippers,
         hooks_and_bars,
+        cut_labels,
     } = construction;
     let contour = options.map_or(PdfPreviewContour::WithAllowance, |options| options.contour);
     let geometry = options.map_or(NotchGeometry::Authored, |options| options.notch_geometry);
@@ -1240,7 +1309,7 @@ fn write_pdf_artifact(
                     }
                 }
             }
-            let sewing = SewingMarks {
+            let annotations = PieceAnnotations {
                 zipper_openings: zippers
                     .iter()
                     .flat_map(|zipper| &zipper.sides)
@@ -1248,6 +1317,7 @@ fn write_pdf_artifact(
                     .map(|side| side.opening)
                     .collect(),
                 hooks_and_bars: marks,
+                cut_label: cut_labels.get(&piece.name).cloned(),
             };
             PreparedPiece::new(
                 piece,
@@ -1256,7 +1326,7 @@ fn write_pdf_artifact(
                 geometry,
                 logical_notches,
                 folds.get(&piece.name).copied(),
-                sewing,
+                annotations,
             )
         })
         .collect::<Result<Vec<_>, _>>()?;

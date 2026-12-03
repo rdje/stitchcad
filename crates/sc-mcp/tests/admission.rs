@@ -2413,6 +2413,17 @@ fn prepare_release_seals_exact_pdf_members_and_preserves_a_saved_candidate() {
     assert!(!directory.join("release-candidates").exists());
 
     let mut draft = flat_release_draft(&directory);
+    let Some(Value::List(pieces)) = draft.get_mut("pieces") else {
+        panic!("pieces");
+    };
+    let Some(Value::Object(panel)) = pieces.first_mut() else {
+        panic!("panel");
+    };
+    panel.insert(
+        "labels".to_owned(),
+        parse(r#"[{"text":"colorway not specified, wrong side up, cut 9","at":["a","a"]}]"#)
+            .expect("stale draft label"),
+    );
     let write = |server: &mut Server, fields: &std::collections::BTreeMap<String, Value>| {
         server.call("draft_pattern", &compact(&Value::Object(fields.clone())))
     };
@@ -2496,6 +2507,19 @@ fn prepare_release_seals_exact_pdf_members_and_preserves_a_saved_candidate() {
     let pdf_path = package_dir.join("artifacts/pattern.pdf");
     let pdf = std::fs::read(&pdf_path).expect("original PDF");
     assert!(pdf.starts_with(b"%PDF-"));
+    let printed = String::from_utf8_lossy(&pdf);
+    assert!(printed.contains("Main cloth, colorway natural, face up"));
+    assert!(!printed.contains("colorway not specified"));
+    assert!(!printed.contains("cut 9"));
+    let exporter = manifest["engine_and_exporter_config"]
+        .as_object()
+        .expect("config")["exporter"]
+        .as_object()
+        .expect("PDF config");
+    assert_eq!(
+        exporter["cut_labels"].as_object().expect("checked labels")["panel"].as_text(),
+        Some("Main cloth, colorway natural, face up")
+    );
     server
         .call("reopen_project", "{}")
         .expect("reopens the complete candidate");

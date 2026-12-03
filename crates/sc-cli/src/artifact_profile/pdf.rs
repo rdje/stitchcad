@@ -259,6 +259,7 @@ pub(crate) fn write_profile_pdf(
             folds: &compensated_folds,
             zippers: &compensated_zippers,
             hooks_and_bars: &compensated_hooks_and_bars,
+            cut_labels: construction.cut_labels,
         }
     } else {
         construction
@@ -266,7 +267,8 @@ pub(crate) fn write_profile_pdf(
     let output = if contour == CutContour::WithAllowance
         && !(construction.folds.is_empty()
             && construction.zippers.is_empty()
-            && construction.hooks_and_bars.is_empty())
+            && construction.hooks_and_bars.is_empty()
+            && construction.cut_labels.is_empty())
     {
         write_pdf_with_construction(
             drawing,
@@ -284,7 +286,7 @@ pub(crate) fn write_profile_pdf(
         let field = match error {
             PdfError::InvalidNotch { .. } => "parameters[notch_geometry]",
             PdfError::InvalidLogicalNotch { .. } => "notch",
-            PdfError::InvalidFold { .. } => "cut_instructions",
+            PdfError::InvalidFold { .. } | PdfError::InvalidCutLabel { .. } => "cut_instructions",
             PdfError::InvalidZipper { .. } | PdfError::InvalidHookAndBar { .. } => {
                 "release_fasteners"
             }

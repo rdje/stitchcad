@@ -1001,6 +1001,12 @@ filled square at the start to the open square at the stop. The companion's
 `zipper_openings_um` field has the rendered coordinates, including any selected
 material compensation. The notion record retains the declared recipe length.
 
+The prepared PDF derives its printed labels from the checked cut plan. The
+piece caption gives the size and cut quantity. Its second line gives the
+fabric, colorway, cutting side, and any mirrored pairing or fold instruction.
+The companion records each printed second line in `cut_labels`.
+The regular draft and PDF preview continue to show the authored text.
+
 For a hook and bar, supply each component's attachment and direction in
 `release_fasteners` and one matched set in `release_notions`. Both marks
 may appear on the same piece, such as a waistband. The PDF labels them
@@ -1159,6 +1165,7 @@ one request gives the same candidate as that request on its own.
 | `fold_guides_um` | The endpoints of the prepared PDF's fold guide for each folded piece |
 | `zipper_openings_um` | Paired directed zipper openings in the prepared PDF's drawing coordinates |
 | `hook_and_bar_um` | Paired hook and bar attachment positions and directions in the prepared PDF's drawing coordinates |
+| `cut_labels` | The cut-plan instructions printed under each piece caption in the prepared PDF |
 | `mirrored_pairs` | Cut half the declared quantity in each hand |
 | `companion` | The other named piece of a separately drawn pair |
 | `handedness` | Left or right for a paired piece |

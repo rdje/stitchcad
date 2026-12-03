@@ -159,7 +159,16 @@ pub(crate) fn check_candidate(
         .policy
         .get("fold_guides_um")
         .and_then(Value::as_object);
+    let printed_labels = checked.policy.get("cut_labels").and_then(Value::as_object);
     for (name, instructions) in cut_pieces {
+        if target == Some(sc_artifacts::PDF_TARGET)
+            && !printed_labels.is_some_and(|labels| labels.contains_key(name))
+        {
+            return Err(incomplete(
+                "sizes_and_pieces.cut_plan",
+                format!("the PDF needs the checked label for {name}"),
+            ));
+        }
         let preserved = match member(instructions, &["cut_on_fold"]) {
             Some(Value::Bool(false)) => true,
             Some(Value::Bool(true)) => {
@@ -210,7 +219,8 @@ pub(crate) fn check_candidate(
         || drawing.pieces.iter().any(|piece| {
             !printable(&piece.name)
                 || !printable(&piece.size)
-                || piece.labels.iter().any(|label| !printable(&label.text))
+                || (target != Some(sc_artifacts::PDF_TARGET)
+                    && piece.labels.iter().any(|label| !printable(&label.text)))
         })
     {
         return Err(incomplete(

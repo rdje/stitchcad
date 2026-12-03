@@ -35,10 +35,6 @@ def release_draft(draft):
             "colorway": "natural",
         }
         assignments[name] = {"material_id": materials[fabric]}
-        for label in piece.get("labels", []):
-            label["text"] = label["text"].replace(
-                "colorway not specified", "colorway natural"
-            )
     draft["release_materials"] = {
         "declarations": [
             {"id": identity, "source": source, "revision": 1, "name": name}

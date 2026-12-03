@@ -20,11 +20,16 @@ struct Instructions {
     quantity: u32,
 }
 
+pub(crate) struct CutScope {
+    pub(crate) declaration: DeclarationScope,
+    pub(crate) labels: BTreeMap<String, String>,
+}
+
 pub(crate) fn declared_cut_scope(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
     mut check_fold: impl FnMut(&str, &str) -> Result<(), String>,
-) -> Result<Option<DeclarationScope>, String> {
+) -> Result<Option<CutScope>, String> {
     let rows = description
         .get("pieces")
         .and_then(Value::as_list)
@@ -74,6 +79,10 @@ pub(crate) fn declared_cut_scope(
             }
         }
     }
+    let labels = by_piece
+        .iter()
+        .map(|(name, cut)| (name.clone(), cut.printed_label()))
+        .collect();
     let mut records: BTreeMap<_, _> = by_piece
         .into_iter()
         .map(|(name, cut)| (name, cut.into_record()))
@@ -86,13 +95,16 @@ pub(crate) fn declared_cut_scope(
     } else {
         State::Unknown
     };
-    Ok(Some(DeclarationScope {
-        record: object([
-            ("state", text(state.token())),
-            ("design_revision", text(&drawing.revision)),
-            ("pieces", Value::Object(records)),
-        ]),
-        unresolved: unresolved_pieces,
+    Ok(Some(CutScope {
+        declaration: DeclarationScope {
+            record: object([
+                ("state", text(state.token())),
+                ("design_revision", text(&drawing.revision)),
+                ("pieces", Value::Object(records)),
+            ]),
+            unresolved: unresolved_pieces,
+        },
+        labels,
     }))
 }
 
@@ -171,6 +183,32 @@ impl Instructions {
                 ]),
             ),
         ])
+    }
+
+    fn printed_label(&self) -> String {
+        let side = match self.cutting_side {
+            CuttingSide::Face => "face up",
+            CuttingSide::WrongSide => "wrong side up",
+        };
+        let mut label = format!(
+            "{}, colorway {}, {side}",
+            self.label.fabric, self.label.colorway
+        );
+        match &self.pairing {
+            Pairing::Single => {}
+            Pairing::MirroredPairs => {
+                let per_hand = self.quantity / 2;
+                label.push_str(&format!(", {per_hand} left, {per_hand} right"));
+            }
+            Pairing::Member { hand, .. } => label.push_str(match hand {
+                Handedness::Left => ", left",
+                Handedness::Right => ", right",
+            }),
+        }
+        if self.fold_edge.is_some() {
+            label.push_str(", place on fold");
+        }
+        label
     }
 }
 

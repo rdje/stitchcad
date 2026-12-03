@@ -57,6 +57,7 @@ fn hook_and_bar_symbols_need_clear_space() {
                 folds: &folds,
                 zippers: &[],
                 hooks_and_bars: &pair,
+                cut_labels: &BTreeMap::new(),
             },
         )
         .expect_err("ambiguous symbols must be refused");
@@ -308,6 +309,32 @@ fn a_caption_clears_a_horizontal_grainline() {
         * 25.4
         / 72.0;
     assert!(close((baseline - 15.0).abs(), 6.0, 0.0001));
+}
+
+#[test]
+fn a_caption_clears_an_internal_line() {
+    let mut panel = rectangle("panel", 200_000, 160_000);
+    panel.grain = Line {
+        from: p(50_000, 100_000),
+        to: p(50_000, 5_000),
+    };
+    panel.internal.push(Line {
+        from: p(60_000, 130_000),
+        to: p(90_000, 90_000),
+    });
+    let artifact = write_pdf(&pattern(vec![panel]), PageLayout::Single(Sheet::A0)).expect("writes");
+    let sheets = read(&artifact.bytes);
+    let caption = sheets[0]
+        .1
+        .lines()
+        .find(|line| line.ends_with("(panel M of skirt, cut 1) Tj ET"))
+        .and_then(|line| line.split_whitespace().nth(5))
+        .expect("the caption baseline")
+        .parse::<f64>()
+        .expect("PDF points")
+        * 25.4
+        / 72.0;
+    assert!(close(caption, 80.0, 0.0001));
 }
 
 #[test]
