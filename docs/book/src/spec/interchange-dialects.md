@@ -254,6 +254,12 @@ original scale. The sew contours plot first, then the cut contours.
 The drawing record retains the roll width, placement of each piece, pen choices and
 flattening result. The layout refuses a piece that cannot fit.
 
+The [HPGL release candidate](command-line.md#preparing-an-hpgl-release-candidate)
+keeps the fixed scale and records the actual used pens. Production separates
+used cutting and cut-notch channels from drawing and drill-mark channels. For
+example, assigning both cut and draw to pen 7 refuses preflight. The receiver
+evaluation checks how those numeric selections map to mounted tools.
+
 `write_hpgl_paths` adds grainlines and internal lines to the draw pen. It adds
 authored notch strokes and two-millimetre crosses centred on drill marks to their
 own pens. The layout includes the ends of those strokes. It groups marks by pen

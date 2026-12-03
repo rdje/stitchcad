@@ -287,7 +287,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release`
   Status: `in_progress`
-  Goal: bind production artifact policy to used dependencies before release package preparation.
+  Goal: complete production policy and packages.
 
 - ID: `G4-PROFILES.7.release.dxf.policy`
   Status: `done`
@@ -368,14 +368,14 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.targets`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -F 'select pdf-a0 for package preparation' ba0ec461 -- crates/sc-cli/src/session.rs`, 1 match, rc=0. Only PDF could seal.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- prepare_release`, 2 passed, rc=0. The saved R12 members match their hashes, and swapped and downstream contours refuse.
-  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, rendered DXF preparation and clean censuses, rc=0. The combined native run passed 17.
-  Commit: STITCHCAD-G1-1135.
+  Result: named R12 package sealing. `git show 57ff2010 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.plot`
-  Status: `pending`
-  Goal: seal one full-cut HPGL candidate with pinned tools and roll width.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-mcp --test admission hpgl_release_preflight_checks_the_used_pens_and_usable_roll`, 1 failed, rc=101. D455: production accepted a common cut and draw channel.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- prepare_release hpgl_release_preflight`, 4 passed, rc=0. Plot hashes and used roles match, shared cut/draw refuses.
+  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, HPGL chapter and censuses passed, rc=0. Native run: 18 passed.
+  Commit: STITCHCAD-G1-1136.
 
 - ID: `G4-PROFILES.7.release.package.multiple`
   Status: `pending`
@@ -637,7 +637,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.plot` | `pending` | seal pinned full-contour HPGL |
+| 1 | `G4-PROFILES.7.release.package.multiple` | `pending` | seal explicit artifact lists together |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -85,6 +85,9 @@ pub(crate) fn write_profile_hpgl(
         contour.plots_cut(),
         logical_notches.as_ref(),
     )?;
+    if stage == ArtifactStage::Production {
+        pens.require_distinct_cutting_and_marking()?;
+    }
     let mut fields = BTreeMap::from([(PEN_FIELD.to_owned(), format_record(&decision, used_pens))]);
     let mut notices = Vec::new();
     if decision.policy.preference_badge() {
@@ -267,6 +270,21 @@ struct PlotPens {
 }
 
 impl PlotPens {
+    fn require_distinct_cutting_and_marking(&self) -> Result<(), Refusal> {
+        let marking = [("draw", Some(self.draw)), ("drill", self.drill)];
+        for (role, pen) in [("cut", self.cut), ("notch", self.notch)] {
+            let Some(pen) = pen else { continue };
+            if let Some((other, _)) = marking.iter().find(|(_, marked)| *marked == Some(pen)) {
+                return Err(Refusal {
+                    code: "hpgl_pen_assignment",
+                    field: format!("parameters[{PEN_FIELD}].value.{role}"),
+                    message: format!("{role} and {other} share pen {pen}. Production needs distinct cutting and marking channels."),
+                });
+            }
+        }
+        Ok(())
+    }
+
     fn write(
         self,
         drawing: &Pattern,

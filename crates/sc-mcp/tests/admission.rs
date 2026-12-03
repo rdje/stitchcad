@@ -1988,6 +1988,7 @@ fn hpgl_release_preflight_checks_the_used_pens_and_usable_roll() {
         {"name":"max_cutting_width_mm","type":"f32","state":"choice","domain":[100,111]}"#;
     let no_notch =
         r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9}}"#;
+    let shared_cut_and_draw = r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":7,"notch":23}}"#;
     let material = format!(
         r#"{pens},{{"name":"shrinkage_xy_pct","type":"vec2f","state":"unknown",
         "resolve":"ask_human","transformation_stage":"post_grade_pre_export"}}"#
@@ -1996,6 +1997,7 @@ fn hpgl_release_preflight_checks_the_used_pens_and_usable_roll() {
         ("1.0.0", pens),
         ("1.1.0", no_notch),
         ("1.2.0", material.as_str()),
+        ("1.3.0", shared_cut_and_draw),
     ] {
         stage_bound_notch_profile(&mut server, "release-plot", edition, "plt", sample, extra);
     }
@@ -2042,6 +2044,11 @@ fn hpgl_release_preflight_checks_the_used_pens_and_usable_roll() {
         .as_object()
         .expect("used notch roles");
     assert_eq!(logical["context"].as_text(), Some("production"));
+    let shared = server.call("check_profile_release", &request("1.3.0", Some(320_000)));
+    assert!(
+        matches!(shared, Err((ref code, ref message)) if code == "hpgl_pen_assignment" && message.contains("cut and draw")),
+        "production accepted a shared cutting and drawing channel"
+    );
     for (edition, width, expected, message_part) in [
         (
             "1.0.0",
@@ -2672,6 +2679,110 @@ fn prepare_release_seals_named_dxf_with_full_contours_on_cut() {
     ] {
         assert!(dxf.contains(marker), "{marker}");
     }
+    server.close();
+}
+
+#[test]
+fn prepare_release_seals_full_cut_hpgl_with_its_used_pens_and_roll() {
+    let directory = project("prepare-release-hpgl");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "package-plot",
+        "1.0.0",
+        "plt",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9,"notch":23,"drill":7}}"#,
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    server
+        .call(
+            "draft_pattern",
+            &compact(&Value::Object(flat_release_draft(&directory))),
+        )
+        .expect("draws the complete construction");
+    let request = |width| {
+        compact(
+            &parse(&format!(
+                r#"{{"target":"plt","roll_width_um":{width},"factory_profile":{{
+          "path":"profiles/package-plot/1.0.0.json","profile_id":"package-plot",
+          "schema_version":"2.0","content_version":"1.0.0"}}}}"#
+            ))
+            .expect("release request"),
+        )
+    };
+    let (code, message) = server
+        .call("prepare_release", &request(100_000))
+        .expect_err("roll is too narrow");
+    assert_eq!(code, "hpgl_draft_refused");
+    assert!(message.contains("wider than the plotter roll"), "{message}");
+    assert!(!directory.join("release-candidates").exists());
+
+    let arguments = request(320_000);
+    let preflight = server
+        .call("check_profile_release", &arguments)
+        .expect("preflight");
+    let preflight = preflight.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("policy record");
+    let candidate = server
+        .call("prepare_release", &arguments)
+        .expect("seals the plot");
+    let candidate = candidate.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("candidate");
+    assert_eq!(candidate["approval"].as_text(), Some("unapproved"));
+    server
+        .call("save_project", "{}")
+        .expect("saves all package members");
+    let manifest = directory.join(candidate["manifest_path"].as_text().expect("manifest path"));
+    let source = std::fs::read_to_string(&manifest).expect("saved canonical manifest");
+    let identity = candidate["package_identity"].as_object().expect("identity");
+    assert_eq!(
+        identity["digest"].as_text(),
+        Some(sc_store::sha256_hex(source.as_bytes()).as_str())
+    );
+    let value = parse(&source).expect("manifest");
+    let manifest_fields = value.as_object().expect("manifest fields");
+    assert_eq!(
+        manifest_fields["artifact_hashes"],
+        preflight["artifact_hashes"]
+    );
+    let members = manifest_fields["artifact_hashes"]
+        .as_object()
+        .expect("members");
+    assert_eq!(members.len(), 2);
+    let root = manifest.parent().expect("package directory");
+    for (name, record) in members {
+        let bytes = std::fs::read(root.join(name)).expect("saved plot package member");
+        let record = record.as_object().expect("hash record");
+        assert_eq!(
+            record["sha256"].as_text(),
+            Some(sc_store::sha256_hex(&bytes).as_str())
+        );
+        assert_eq!(
+            record["byte_length"].as_int(),
+            i64::try_from(bytes.len()).ok()
+        );
+    }
+    let plot = std::fs::read_to_string(root.join("artifacts/pattern.plt")).expect("plot bytes");
+    for marker in ["SP7;", "SP9;", "SP23;", "DRAFT - UNAPPROVED"] {
+        assert!(plot.contains(marker), "{marker}");
+    }
+    let config = manifest_fields["engine_and_exporter_config"]
+        .as_object()
+        .expect("configuration")["exporter"]
+        .as_object()
+        .expect("plot settings");
+    assert_eq!(config["roll_width_um"].as_int(), Some(320_000));
+    let pens = config["pens"].as_object().expect("used pens");
+    assert_eq!(pens.len(), 3);
+    assert_eq!(pens["cut"].as_int(), Some(7));
+    assert_eq!(pens["draw"].as_int(), Some(9));
+    assert_eq!(pens["notch"].as_int(), Some(23));
     server.close();
 }
 

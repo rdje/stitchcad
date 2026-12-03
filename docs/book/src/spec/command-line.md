@@ -1021,6 +1021,32 @@ downstream. Preparation refuses both representations for this package scope.
 The saved candidate contains the canonical manifest, named DXF and provenance
 companion.
 
+### Preparing an HPGL release candidate
+
+Select `plt` and give the usable roll width in whole micrometres. For a 320 mm
+roll and a saved plotter profile, the step reads as follows.
+
+```json
+{
+  "do": "prepare_release",
+  "target": "plt",
+  "roll_width_um": 320000,
+  "factory_profile": {
+    "path": "profiles/workroom-plot/1.0.0.json",
+    "profile_id": "workroom-plot",
+    "schema_version": "2.0",
+    "content_version": "1.0.0"
+  }
+}
+```
+
+The saved candidate contains the canonical manifest, plot and provenance
+companion. It records the actual used pens and the roll width. Cutting and
+cut notches need channels distinct from drawing and drill marks. For example,
+cut 7, draw 9 and notch 23 pass on a drawing without drill marks. A shared cut
+and draw pen refuses production preflight. The emitted channels still need a
+receiver check before the package is used on a physical plotter or cutter.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -1047,7 +1073,7 @@ companion.
 | `export_pattern` | The step that writes the drafted pattern |
 | `check_profile_release` | Check used named DXF, HPGL or PDF requirements under production policy against a saved pin |
 | `preview_release_manifest` | Inspect the nine release fields for the checked file pair and current source scope |
-| `prepare_release` | Check and stage one complete unapproved PDF or named R12 DXF release candidate |
+| `prepare_release` | Check and stage one complete unapproved PDF, named R12 DXF or HPGL release candidate |
 | `manifest_path` | The project-relative path to the candidate's canonical manifest |
 | `package_identity` | The digest algorithm and exact digest of the canonical manifest |
 | `artifact_hashes` | Package-relative paths, SHA-256 digests and lengths of the checked output and companion |

@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1136 — seal full-contour HPGL package candidates
+
+Preparation binds the exact plot and companion to a canonical manifest with the
+usable roll width and selected pens. Production rejects cutting and marking on
+the same used pen channel (D455).
+
 ## STITCHCAD-G1-1135 — seal named R12 DXF package candidates
 
 Preparation saves a digest-bound named DXF and companion when the full cut
@@ -822,8 +828,7 @@ Director rule2026-11-06:observe the trend and flag only a sustained rise above90
 
 ## STITCHCAD-G1-0967 — own the due pre-push gate
 
-A new leaf owns the full check/gate/wasm/probes run,normal push and hosted-job observation for the
-derived400-commit milestone. It claims no semantic acceptance;gate results follow in later commits.
+Pre-push gate ownership and hosted checks. `git show 87db5807 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0966 — reconcile producer inventory before push (D381)
 
@@ -833,9 +838,7 @@ Focused census contract and real probe pass;full pre-push gate is next. No runti
 
 ## STITCHCAD-G1-0965 — save requested handoff-ready pause
 
-PNT pauses after a47d761f's verified RAM diagnostic correction. OS-visible handoff passes;
-no reference implementation or intensive job started. Resume only on request at.references.record,
-with cache-aware RAM admission. Producer reconciliation/full pre-push gates remain pending.
+Verified clean pause with the placement reference pointer. `git show 6d1d4fdc -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0964 — correct cache-inclusive RAM refusal (D380)
 
@@ -846,9 +849,7 @@ runner watches the self-test. Incorrect resume blocker removed;Rust/full produce
 
 ## STITCHCAD-G1-0963 — record authorized run and tighter RAM ceiling
 
-Director authorizes continued work with88% hard host RAM ceiling. The new OS-visible reading
-is already above that ceiling;Rust remains deferred until stable headroom is available.
-Resume/task owners retain the precise blocker. No memory-intensive job or product change.
+Historical RAM decision and temporary compiler deferral. `git show a8b1fd0e -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0962 — specify bounded placement reference execution
 
@@ -859,9 +860,7 @@ Rust work awaits director-confirmed RAM headroom;no memory-intensive job started
 
 ## STITCHCAD-G1-0961 — save director-requested clean pause
 
-PNT pauses after committed source joins d539e866. OS-visible handoff census passes;brief empty
-and Git clean before this checkpoint. Resume only on request at bounded placement current
-references;existing bounded point/range primitives are named in the pause leaf. No product change.
+Verified clean pause after the source joins. `git show 42f9b475 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0960 — bind complete original Closure placement sources
 

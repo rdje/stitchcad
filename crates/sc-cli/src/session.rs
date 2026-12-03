@@ -1922,16 +1922,6 @@ impl<R: Repository> Session<R> {
         step: usize,
         fields: &BTreeMap<String, Value>,
     ) -> Result<Value, Failure> {
-        if !matches!(
-            fields.get("target").and_then(Value::as_text),
-            Some(sc_artifacts::PDF_TARGET | sc_artifacts::TARGET)
-        ) {
-            return Err(Failure::at(
-                step,
-                "release_target_unsupported",
-                "select pdf-a0 or dxf-aama-named for package preparation",
-            ));
-        }
         let checked = self.check_profile_release(step, fields)?;
         let manifest = self.release_manifest_for(step, &checked)?;
         let drawing = self.pattern.as_ref().ok_or_else(|| {
