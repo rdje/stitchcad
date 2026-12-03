@@ -1,6 +1,6 @@
 //! Cutting instructions bound to the named pieces of a native draft.
 use super::{object, text, DeclarationScope};
-use sc_artifacts::{DrawnPiece, Pattern};
+use sc_artifacts::{DrawnPiece, Line, Pattern};
 use sc_core::ontology::{CuttingSide, Handedness, LabelText};
 use sc_profiles::State;
 use sc_store::Value;
@@ -23,12 +23,13 @@ struct Instructions {
 pub(crate) struct CutScope {
     pub(crate) declaration: DeclarationScope,
     pub(crate) labels: BTreeMap<String, String>,
+    pub(crate) folds: BTreeMap<String, Line>,
 }
 
 pub(crate) fn declared_cut_scope(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
-    mut check_fold: impl FnMut(&str, &str) -> Result<(), String>,
+    mut check_fold: impl FnMut(&str, &str) -> Result<Line, String>,
 ) -> Result<Option<CutScope>, String> {
     let rows = description
         .get("pieces")
@@ -50,6 +51,7 @@ pub(crate) fn declared_cut_scope(
 
     let mut by_piece = BTreeMap::new();
     let mut unresolved_pieces = Vec::new();
+    let mut folds = BTreeMap::new();
     for piece in &drawing.pieces {
         let Some(value) = declared.remove(piece.name.as_str()) else {
             unresolved_pieces.push(piece.name.clone());
@@ -58,7 +60,9 @@ pub(crate) fn declared_cut_scope(
         let field = format!("pieces[{}].cut_instructions", piece.name);
         let cut = Instructions::read(piece, value).map_err(|error| format!("{field}: {error}"))?;
         if let Some(edge) = &cut.fold_edge {
-            check_fold(&piece.name, edge).map_err(|error| format!("{field}.fold_edge: {error}"))?;
+            let fold = check_fold(&piece.name, edge)
+                .map_err(|error| format!("{field}.fold_edge: {error}"))?;
+            folds.insert(piece.name.clone(), fold);
         }
         by_piece.insert(piece.name.clone(), cut);
     }
@@ -105,6 +109,7 @@ pub(crate) fn declared_cut_scope(
             unresolved: unresolved_pieces,
         },
         labels,
+        folds,
     }))
 }
 

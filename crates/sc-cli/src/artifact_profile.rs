@@ -27,7 +27,7 @@ mod pdf;
 mod shrinkage;
 pub(crate) use composition::{compose_named_fields, DraftComposition};
 use cut::CutContour;
-pub(crate) use hpgl::write_profile_hpgl;
+pub(crate) use hpgl::{write_profile_hpgl, ProfilePlotPolicy};
 use logical_notches::{prepare_logical_notches, requested_notch_context};
 pub(crate) use pdf::write_profile_pdf;
 use shrinkage::Shrinkage;

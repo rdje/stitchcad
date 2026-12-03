@@ -3320,7 +3320,7 @@ fn prepare_release_seals_an_ordered_artifact_list_as_one_candidate() {
         (
             "package-list-plot",
             "plt",
-            r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9,"notch":23}}"#,
+            r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9,"notch":23}},{"name":"shrinkage_xy_pct","type":"vec2f","state":"known","value":[0,-200],"transformation_stage":"post_grade_pre_export"}"#,
         ),
         (
             "package-list-pdf",
@@ -3338,11 +3338,20 @@ fn prepare_release_seals_an_ordered_artifact_list_as_one_candidate() {
     server
         .call("save_project", "{}")
         .expect("saves all profile editions");
+    let mut draft = flat_release_draft(&directory);
+    let Some(Value::List(pieces)) = draft.get_mut("pieces") else {
+        panic!("pieces");
+    };
+    let Some(Value::Object(panel)) = pieces.first_mut() else {
+        panic!("panel");
+    };
+    let stale = "colorway not specified, wrong side up, cut 9";
+    panel.insert(
+        "labels".to_owned(),
+        parse(&format!(r#"[{{"text":"{stale}","at":["a","a"]}}]"#)).expect("stale draft label"),
+    );
     server
-        .call(
-            "draft_pattern",
-            &compact(&Value::Object(flat_release_draft(&directory))),
-        )
+        .call("draft_pattern", &compact(&Value::Object(draft)))
         .expect("draws the complete construction");
     let request = |target, profile, settings| {
         parse(&format!(
@@ -3467,7 +3476,14 @@ fn prepare_release_seals_an_ordered_artifact_list_as_one_candidate() {
         .expect("member inventory");
     assert_eq!(files.len(), 6);
     let root = manifest.parent().expect("package directory");
-    for request in &requests {
+    let checked_label = "Main cloth, colorway natural, face up";
+    for (request, exporter) in requests.iter().zip(exporters) {
+        let exporter = exporter.as_object().expect("exporter configuration");
+        let labels = &exporter["cut_labels"];
+        assert_eq!(
+            labels.as_object().expect("checked labels")["panel"].as_text(),
+            Some(checked_label)
+        );
         let checked = server
             .call("check_profile_release", &compact(request))
             .expect("preflight");
@@ -3480,6 +3496,43 @@ fn prepare_release_seals_an_ordered_artifact_list_as_one_candidate() {
         {
             assert_eq!(files[path], *record);
             let bytes = std::fs::read(root.join(path)).expect("saved member");
+            let contents = String::from_utf8_lossy(&bytes);
+            assert!(!contents.contains(stale), "{path} retained a stale label");
+            if path.ends_with(".record.json") {
+                let companion = parse(&contents).expect("companion record");
+                assert_eq!(
+                    &companion.as_object().expect("record")["cut_labels"],
+                    labels
+                );
+            } else if path.ends_with(".plt") {
+                let plot_label = format!("LB{checked_label}\u{3}");
+                let drawing = contents.split_once("SP9;").expect("annotation pen").1;
+                let marks = drawing.split("SP").next().expect("annotation commands");
+                let y = |move_to: &str| {
+                    move_to
+                        .strip_prefix("PU")?
+                        .split_once(',')?
+                        .1
+                        .parse::<i64>()
+                        .ok()
+                };
+                let commands: Vec<_> = marks.split(';').collect();
+                assert!(
+                    commands.windows(4).any(|group| {
+                        let [header_move, header, cut_move, cut] = group else {
+                            return false;
+                        };
+                        header.starts_with("LBpanel  SIZE M  QTY ")
+                            && *cut == plot_label
+                            && y(cut_move)
+                                .zip(y(header_move))
+                                .is_some_and(|(cut_y, name_y)| (cut_y - name_y) * 25 == 8_000)
+                    }),
+                    "{marks}"
+                );
+            } else {
+                assert!(contents.contains(checked_label), "{path} omitted the label");
+            }
             let record = record.as_object().expect("record");
             assert_eq!(
                 record["sha256"].as_text(),

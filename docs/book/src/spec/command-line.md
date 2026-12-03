@@ -1045,7 +1045,8 @@ puts the sew boundary on `CUT` can still be inspected using
 `check_profile_release`, including when the receiver generates allowances
 downstream. Preparation refuses both representations for this package scope.
 The saved candidate contains the canonical manifest, named DXF and provenance
-companion.
+companion. Each piece block carries its checked cut-plan label as `TEXT` above
+the contours. The companion records that text in `cut_labels`.
 
 ### Preparing an HPGL release candidate
 
@@ -1067,7 +1068,10 @@ roll and a saved plotter profile, the step reads as follows.
 ```
 
 The saved candidate contains the canonical manifest, plot and provenance
-companion. It records the actual used pens and the roll width. Cutting and
+companion. It records the actual used pens, roll width and printed `cut_labels`.
+The draw pen writes the checked cut-plan line in the header above each piece.
+Roll placement reserves space for the full header at its plotted text size,
+including after material compensation. Cutting and
 cut notches need channels distinct from drawing and drill marks. For example,
 cut 7, draw 9 and notch 23 pass on a drawing without drill marks. A shared cut
 and draw pen refuses production preflight. The emitted channels still need a
@@ -1165,7 +1169,7 @@ one request gives the same candidate as that request on its own.
 | `fold_guides_um` | The endpoints of the prepared PDF's fold guide for each folded piece |
 | `zipper_openings_um` | Paired directed zipper openings in the prepared PDF's drawing coordinates |
 | `hook_and_bar_um` | Paired hook and bar attachment positions and directions in the prepared PDF's drawing coordinates |
-| `cut_labels` | The cut-plan instructions printed under each piece caption in the prepared PDF |
+| `cut_labels` | The exact cut-plan line printed for each piece in the prepared PDF, named DXF or HPGL |
 | `mirrored_pairs` | Cut half the declared quantity in each hand |
 | `companion` | The other named piece of a separately drawn pair |
 | `handedness` | Left or right for a paired piece |

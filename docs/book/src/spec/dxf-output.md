@@ -1,6 +1,10 @@
 # DXF output
 
-A factory's cutter reads DXF. The `write_dxf` function writes the one target G2 names, `dxf-aama-named`: AAMA named layers on release R12, polylines only, one size.
+A factory's cutter reads DXF. The `write_dxf` function writes the one target G2 names, `dxf-aama-named`: AAMA named layers on release R12, polyline contours, one size.
+
+A [prepared release candidate](command-line.md#preparing-a-named-dxf-release-candidate)
+uses checked cut-plan text for each piece block. Its provenance companion binds
+each printed string to the corresponding piece under `cut_labels`.
 [The interchange chapter](interchange-dialects.md) says why interchange is a closed list of targets rather than one format with options.
 
 The reference skirt's named file is checked byte for byte against its reference under

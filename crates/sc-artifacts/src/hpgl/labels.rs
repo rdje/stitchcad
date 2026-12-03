@@ -20,9 +20,13 @@ impl Labels {
         [left, top]: [i64; 2],
         assumed_pens: bool,
         notices: &[HpglDraftNotice],
+        checked_cut_label: Option<&str>,
     ) -> Result<Self, HpglError> {
-        let mut labels = piece.labels.clone();
-        labels.sort_unstable();
+        let mut labels = Vec::new();
+        if checked_cut_label.is_none() {
+            labels.clone_from(&piece.labels);
+            labels.sort_unstable();
+        }
         let mut top = top;
         let mut add = |text| -> Result<(), HpglError> {
             top += HEADER_STEP_UM;
@@ -34,6 +38,9 @@ impl Labels {
             "{}  SIZE {}  QTY {}",
             piece.name, piece.size, piece.quantity
         ))?;
+        if let Some(label) = checked_cut_label {
+            add(label.to_owned())?;
+        }
         add("DRAFT - UNAPPROVED".to_owned())?;
         if assumed_pens {
             add("ASSUMED PEN MAP".to_owned())?;

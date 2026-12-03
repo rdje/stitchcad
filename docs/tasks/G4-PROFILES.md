@@ -395,14 +395,17 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.labels`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'for text in &piece.labels' baf05203 -- crates/sc-artifacts/src/pdf.rs`, 1 match, rc=0. PDF printed stale draft labels beside the checked plan (D457).
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release`, 20 passed, rc=0. Stale color and count absent. Two reference replays match with five checked labels on one A0 sheet.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 13 passed, rc=0. Xpdf 90 dpi showed the labels clear of the dart legs (D460). Frozen skirt export test and book censuses passed.
-  Commit: STITCHCAD-G1-1142.
+  Result: PDF cut-plan labels and dart clearance (D457/D460). `git show 1a74962c -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.labels-machine`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'let mut labels = piece.labels.clone();' 1a74962c -- crates/sc-artifacts/src/dxf.rs crates/sc-artifacts/src/hpgl/labels.rs`, 2 matches, rc=0. Both writers reused stale drafts while the manifest recorded natural (D457).
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release`, 20 passed, rc=0. All three member pairs bind checked labels and omit stale text. HPGL uses pen 9 with 8 mm header spacing after compensation.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test hpgl`, 10 passed, rc=0. Strict sc-cli and sc-artifacts lint, book build and book censuses passed. Commit STITCHCAD-G1-1143.
+
+- ID: `G4-PROFILES.7.release.package.button-pdf`
   Status: `pending`
-  P1 D457 remaining targets: native named R12 DXF and HPGL both printed the stale colorway while their manifests recorded natural. Apply the checked label source to both.
+  Goal: print and bind each inventoried, placed button and its derived buttonhole in a prepared PDF.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -595,13 +598,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.12`
   Status: `pending`
-  Goal: the usability gate (G4 exit) — a non-programmer sewing expert creates a profile unaided in one
-  session, with the terminology feedback recorded and fed back into the glossary and editor copy.
-  Acceptance: the session is observed, not simulated; every point of confusion is logged as a defect
-  with an owner (glossary entry, editor copy, or diagnostic template); the gate is re-run after the
-  fixes rather than waived.
-  Verification: `pending`
-  Commit: `pending`
+  Goal: observe a non-programmer sewing expert creating a profile unaided in one session. Feed terminology feedback into the glossary and editor.
+  Acceptance: record and own each point of confusion in the glossary, editor copy or diagnostic. Repeat the observed session after fixes. Verification and commit pending.
 
 - ID: `G4-PROFILES.13`
   Status: `in_progress`
@@ -655,7 +653,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.labels-machine` | `pending` | fix the named DXF and HPGL branches of D457 |
+| 1 | `G4-PROFILES.7.release.package.button-pdf` | `pending` | preserve the checked button and buttonhole placement |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

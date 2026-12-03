@@ -345,7 +345,15 @@ pub fn write_hpgl_draft_with_notch_geometry(
     notices: &[HpglDraftNotice],
     notch_geometry: NotchGeometry,
 ) -> Result<HpglArtifact, HpglError> {
-    write_hpgl_draft_paths(pattern, flattening, settings, notices, notch_geometry, None)
+    write_hpgl_draft_paths(
+        pattern,
+        flattening,
+        settings,
+        notices,
+        notch_geometry,
+        None,
+        None,
+    )
 }
 
 /// Writes a plotter draft with prepared settings for each emitted logical notch.
@@ -367,6 +375,31 @@ pub fn write_hpgl_draft_with_logical_notches(
         notices,
         notch_geometry,
         Some(logical_notches),
+        None,
+    )
+}
+
+/// Writes a plotter draft with the checked cut instructions in each piece's header.
+///
+/// # Errors
+/// Refuses invalid geometry, out-of-range labels or pieces that do not fit with their headers.
+pub fn write_hpgl_draft_with_cut_labels(
+    pattern: &Pattern,
+    flattening: Flattening,
+    settings: HpglDraftSettings,
+    notices: &[HpglDraftNotice],
+    notch_geometry: NotchGeometry,
+    logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
+    cut_labels: &BTreeMap<String, String>,
+) -> Result<HpglArtifact, HpglError> {
+    write_hpgl_draft_paths(
+        pattern,
+        flattening,
+        settings,
+        notices,
+        notch_geometry,
+        logical_notches,
+        Some(cut_labels),
     )
 }
 
@@ -377,6 +410,7 @@ fn write_hpgl_draft_paths(
     notices: &[HpglDraftNotice],
     notch_geometry: NotchGeometry,
     logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
+    cut_labels: Option<&BTreeMap<String, String>>,
 ) -> Result<HpglArtifact, HpglError> {
     write_pattern_paths(
         pattern,
@@ -392,6 +426,7 @@ fn write_hpgl_draft_paths(
         LabelMode::Draft {
             assumed_pens: settings.assumed_pens,
             notices,
+            cut_labels,
         },
     )
 }
@@ -421,6 +456,7 @@ pub fn write_hpgl_review(
         LabelMode::Draft {
             assumed_pens: settings.assumed_pens,
             notices,
+            cut_labels: None,
         },
     )
 }
@@ -431,6 +467,7 @@ enum LabelMode<'a> {
     Draft {
         assumed_pens: bool,
         notices: &'a [HpglDraftNotice],
+        cut_labels: Option<&'a BTreeMap<String, String>>,
     },
 }
 
@@ -493,11 +530,13 @@ fn write_pattern_paths(
         let labels = if let LabelMode::Draft {
             assumed_pens,
             notices,
+            cut_labels,
         } = label_mode
         {
             let [left, _] = origin;
             let [_, top] = high;
-            let labels = Labels::for_piece(piece, [left, top], assumed_pens, notices)?;
+            let checked = cut_labels.and_then(|labels| labels.get(&piece.name).map(String::as_str));
+            let labels = Labels::for_piece(piece, [left, top], assumed_pens, notices, checked)?;
             (origin, high) = labels.include_in_bounds(origin, high)?;
             Some(labels)
         } else {
@@ -633,8 +672,23 @@ fn write_pattern_paths(
         LabelMode::Draft {
             assumed_pens,
             notices,
+            cut_labels,
         } => {
             record.insert("assumed_pens".to_owned(), Value::Bool(assumed_pens));
+            if let Some(labels) = cut_labels {
+                let emitted = pattern
+                    .pieces
+                    .iter()
+                    .filter_map(|piece| {
+                        labels
+                            .get(&piece.name)
+                            .map(|label| (piece.name.clone(), Value::Text(label.clone())))
+                    })
+                    .collect::<BTreeMap<_, _>>();
+                if !emitted.is_empty() {
+                    record.insert("cut_labels".to_owned(), Value::Object(emitted));
+                }
+            }
             if !notices.is_empty() {
                 record.insert(
                     "draft_notices".to_owned(),

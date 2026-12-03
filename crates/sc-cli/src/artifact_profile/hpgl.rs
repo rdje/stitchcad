@@ -9,9 +9,10 @@ use super::{
     DraftShrinkage, DxfFieldDecision,
 };
 use sc_artifacts::{
-    write_hpgl_draft_with_logical_notches, write_hpgl_draft_with_notch_geometry, write_hpgl_review,
-    Flattening, HpglArtifact, HpglBoundarySettings, HpglDraftNotice, HpglDraftSettings, HpglError,
-    HpglPathSettings, HpglReviewSettings, MarkKind, NotchGeometry, Pattern, HPGL_TARGET,
+    write_hpgl_draft_with_cut_labels, write_hpgl_draft_with_logical_notches,
+    write_hpgl_draft_with_notch_geometry, write_hpgl_review, Flattening, HpglArtifact,
+    HpglBoundarySettings, HpglDraftNotice, HpglDraftSettings, HpglError, HpglPathSettings,
+    HpglReviewSettings, MarkKind, NotchGeometry, Pattern, HPGL_TARGET,
 };
 use sc_constraints::{Limits, Origin, Outcome, Solution};
 use sc_core::{
@@ -28,15 +29,25 @@ use std::num::NonZeroU8;
 
 const PEN_FIELD: &str = "hpgl_pens";
 
+pub(crate) struct ProfilePlotPolicy<'a> {
+    pub(crate) notch_context: Option<&'a Value>,
+    pub(crate) stage: ArtifactStage,
+    pub(crate) cut_labels: Option<&'a BTreeMap<String, String>>,
+}
+
 pub(crate) fn write_profile_hpgl(
     pin: &SelectedProfilePin,
     profile: &Profile,
     roll_width_um: i64,
     flattening: Flattening,
-    notch_context: Option<&Value>,
-    stage: ArtifactStage,
+    policy: ProfilePlotPolicy<'_>,
     redraw: impl FnMut(&Solution, &DraftShrinkage<'_>, CutContour) -> Result<Pattern, GeometryRejection>,
 ) -> Result<HpglArtifact, Refusal> {
+    let ProfilePlotPolicy {
+        notch_context,
+        stage,
+        cut_labels,
+    } = policy;
     require_profile_pin(pin, profile, HPGL_TARGET)?;
     let parameter = required_field(profile, PEN_FIELD, Kind::PenMap)?;
     let decision = field_decision(parameter, stage, None);
@@ -209,7 +220,11 @@ pub(crate) fn write_profile_hpgl(
             roll_width_um,
             decision.policy.disposition() == ArtifactDisposition::Badge,
             &notices,
-            (notch_geometry, logical_notches.as_ref()),
+            PlotAnnotations {
+                notch_geometry,
+                logical_notches: logical_notches.as_ref(),
+                cut_labels,
+            },
         )
         .map_err(|error| {
             let field = if matches!(
@@ -269,6 +284,12 @@ struct PlotPens {
     drill: Option<NonZeroU8>,
 }
 
+struct PlotAnnotations<'a> {
+    notch_geometry: NotchGeometry,
+    logical_notches: Option<&'a LogicalNotches>,
+    cut_labels: Option<&'a BTreeMap<String, String>>,
+}
+
 impl PlotPens {
     fn require_distinct_cutting_and_marking(&self) -> Result<(), Refusal> {
         let marking = [("draw", Some(self.draw)), ("drill", self.drill)];
@@ -292,8 +313,13 @@ impl PlotPens {
         roll_width_um: i64,
         assumed_pens: bool,
         notices: &[HpglDraftNotice],
-        (notch_geometry, logical_notches): (NotchGeometry, Option<&LogicalNotches>),
+        annotations: PlotAnnotations<'_>,
     ) -> Result<HpglArtifact, sc_artifacts::HpglError> {
+        let PlotAnnotations {
+            notch_geometry,
+            logical_notches,
+            cut_labels,
+        } = annotations;
         if let Some(cut) = self.cut {
             let settings = HpglDraftSettings {
                 paths: HpglPathSettings {
@@ -307,7 +333,17 @@ impl PlotPens {
                 },
                 assumed_pens,
             };
-            if let Some(notches) = logical_notches {
+            if let Some(labels) = cut_labels {
+                write_hpgl_draft_with_cut_labels(
+                    drawing,
+                    flattening,
+                    settings,
+                    notices,
+                    notch_geometry,
+                    logical_notches.map(|notches| &notches.geometry),
+                    labels,
+                )
+            } else if let Some(notches) = logical_notches {
                 write_hpgl_draft_with_logical_notches(
                     drawing,
                     flattening,

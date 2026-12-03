@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1143 — bind named DXF and HPGL labels to the checked cut plan
+
+Both machine formats and their companions use the checked material, colorway, side and pairing. Plot placement reserves the fixed-size header. D457 is closed on all three targets.
+
 ## STITCHCAD-G1-1142 — derive printed PDF labels from the checked cut plan
 
 The prepared PDF prints the declared fabric, colorway, side and pairing. It binds those lines in the companion and resolves the PDF branch of D457.
@@ -827,23 +831,19 @@ The recipe contract now compiles and runs all14 book examples,not a stale4. Glos
 
 ## STITCHCAD-G1-0973 — retire closed task leaves under the fixed ceiling
 
-67 closed leaves move whole into record1094,freeing885 lines below the unchanged20000-line task ceiling. All1623 leaf
-identities,statuses and parsed fields stay live;43 Git intervals match exactly. Pre-push repairs continue.
+Moved 67 closed leaves to record1094 and freed 885 lines. `git show 4e0f590e -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0972 — restore book publication and the G0-19 clause (D384)
 
-Two chapters gain topic-index rows;my 0971 marker and 0968 out-of-tree link are corrected;G0-19 builds before it
-tests. Publication suite50/0 and14 search cases pass. Glossary and mutation-anchor repairs follow.
+Restored book publication and isolated G0-19 builds. `git show cda4e19c -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0971 — name every failing probe suite (D383)
 
-make probes now lists failing suite paths,so a set -e suite that stops silently cannot hide behind one status bit.
-The L6b span gets its rust marker and stale copied-book fixtures are cleared;the formula language suite passes16/0.
+Failing probe paths are listed. The formula language suite passed 16/0. `git show 663098f5 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0970 — restore the sealed changelog index route (D382)
 
-The live changelog links record954 again and the POINTER rule follows only that record. Ledger probes11/0,
-17 pointer contracts and5 mutation reds pass;306 parts match by independent grep. Other pre-push repairs follow.
+The live changelog links only the sealed index. `git show ae0d87a7 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0969 — run the overdue daily artifact cleanup
 

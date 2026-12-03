@@ -1,7 +1,7 @@
 //! Replays a session: every change goes through the command bus, with revision checks and undo.
 use crate::artifact_profile::{
     compose_named_fields, production_policy_fields, require_release_references, write_profile_hpgl,
-    write_profile_pdf, DraftComposition, DraftShrinkage, DxfProfileInputs,
+    write_profile_pdf, DraftComposition, DraftShrinkage, DxfProfileInputs, ProfilePlotPolicy,
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
@@ -199,13 +199,7 @@ struct FactoryDraftRequest<'a> {
     fields: &'a BTreeMap<String, Value>,
     pin: SelectedProfilePin,
     profile: Profile,
-}
-
-struct ProductionPdfConstruction {
-    folds: BTreeMap<String, sc_artifacts::Line>,
-    zippers: Vec<sc_artifacts::PdfZipper>,
-    hooks_and_bars: Vec<sc_artifacts::PdfHookAndBar>,
-    cut_labels: BTreeMap<String, String>,
+    cut_labels: Option<&'a BTreeMap<String, String>>,
 }
 
 struct FactoryProfileSelection<'a> {
@@ -1514,7 +1508,6 @@ impl<R: Repository> Session<R> {
                 .map_err(|error| Failure::at(step, "release_ease_scope_invalid", error))?;
             declared_cut_scope(&prospective, &description, |piece, edge| {
                 crate::draft::check_fold_edge(&known, &description, &prospective, piece, edge)
-                    .map(|_| ())
             })
             .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
             check_attachments(&prospective, &description)
@@ -1759,6 +1752,7 @@ impl<R: Repository> Session<R> {
             fields: request,
             pin,
             profile,
+            cut_labels: None,
         })
     }
 
@@ -1818,10 +1812,37 @@ impl<R: Repository> Session<R> {
             Failure::at(step, COMMAND, "the production check needs a draft first")
         })?;
         require_release_references(pattern).map_err(|error| Failure::profile(step, &error))?;
+        let invalid = |message| Failure::at(step, "release_cut_scope_invalid", message);
+        let description = self.document().ok_or_else(|| {
+            invalid("a production drawing needs its current cut instructions".to_owned())
+        })?;
+        let known = OnceCell::new();
+        let evaluated_lengths = || {
+            known
+                .get_or_init(|| {
+                    self.lengths_for(step, Some(&description))
+                        .map_err(|error| error.message)
+                })
+                .as_ref()
+                .map_err(Clone::clone)
+        };
+        let cut = declared_cut_scope(pattern, &description, |piece, edge| {
+            crate::draft::check_fold_edge(evaluated_lengths()?, &description, pattern, piece, edge)
+        })
+        .map_err(invalid)?;
+        let cut_labels = cut.as_ref().map(|plan| &plan.labels);
+        if let Some((piece, _)) = cut_labels.and_then(|labels| {
+            labels
+                .iter()
+                .find(|(_, label)| !label.bytes().all(|byte| matches!(byte, b' '..=b'~')))
+        }) {
+            return Err(invalid(format!("give {piece} a printable ASCII cut label")));
+        }
         let request = FactoryDraftRequest {
             fields: request.fields,
             pin: request.pin,
             profile,
+            cut_labels,
         };
         let stage = ArtifactStage::Production;
         let (path, artifact, record) = match target {
@@ -1848,12 +1869,19 @@ impl<R: Repository> Session<R> {
                         "give a PDF layout of a0, a0_tiled, a3_tiled or a4_tiled",
                     )
                 })?;
-                let annotations = self.production_pdf_construction(step, pattern)?;
+                let notions = notion_scope(pattern, &description, evaluated_lengths)
+                    .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?;
+                let empty_folds = BTreeMap::new();
+                let empty_labels = BTreeMap::new();
                 let construction = sc_artifacts::PdfConstruction {
-                    folds: &annotations.folds,
-                    zippers: &annotations.zippers,
-                    hooks_and_bars: &annotations.hooks_and_bars,
-                    cut_labels: &annotations.cut_labels,
+                    folds: cut.as_ref().map_or(&empty_folds, |plan| &plan.folds),
+                    zippers: notions
+                        .as_ref()
+                        .map_or(&[], |scope| scope.zippers.as_slice()),
+                    hooks_and_bars: notions
+                        .as_ref()
+                        .map_or(&[], |scope| scope.hooks_and_bars.as_slice()),
+                    cut_labels: cut_labels.unwrap_or(&empty_labels),
                 };
                 let pdf =
                     Self::prepare_profile_pdf(step, request, pattern, layout, stage, construction)?;
@@ -1866,6 +1894,19 @@ impl<R: Repository> Session<R> {
         };
         let mut record =
             production_policy_fields(&record).map_err(|error| Failure::profile(step, &error))?;
+        if target == sc_artifacts::TARGET {
+            if let Some(labels) = cut_labels.filter(|labels| !labels.is_empty()) {
+                record.insert(
+                    "cut_labels".to_owned(),
+                    Value::Object(
+                        labels
+                            .iter()
+                            .map(|(name, label)| (name.clone(), Value::Text(label.clone())))
+                            .collect(),
+                    ),
+                );
+            }
+        }
         record.insert("profile_content_sha256".to_owned(), Value::Text(digest));
         let companion = Value::Object(record.clone()).to_text();
         let members = BTreeMap::from([
@@ -1875,53 +1916,6 @@ impl<R: Repository> Session<R> {
         Ok(ProductionCheck {
             policy: record,
             members,
-        })
-    }
-
-    fn production_pdf_construction(
-        &self,
-        step: usize,
-        pattern: &sc_artifacts::Pattern,
-    ) -> Result<ProductionPdfConstruction, Failure> {
-        let invalid = |message| Failure::at(step, "release_cut_scope_invalid", message);
-        let description = self.document().ok_or_else(|| {
-            invalid("a production drawing needs its current cut instructions".to_owned())
-        })?;
-        let known = OnceCell::new();
-        let evaluated_lengths = || {
-            known
-                .get_or_init(|| {
-                    self.lengths_for(step, Some(&description))
-                        .map_err(|error| error.message)
-                })
-                .as_ref()
-                .map_err(Clone::clone)
-        };
-        let mut folds = BTreeMap::new();
-        let cut_labels = declared_cut_scope(pattern, &description, |piece, edge| {
-            let fold = crate::draft::check_fold_edge(
-                evaluated_lengths()?,
-                &description,
-                pattern,
-                piece,
-                edge,
-            )?;
-            folds.insert(piece.to_owned(), fold);
-            Ok(())
-        })
-        .map_err(invalid)?
-        .map_or_else(BTreeMap::new, |scope| scope.labels);
-        let (zippers, hooks_and_bars) = notion_scope(pattern, &description, evaluated_lengths)
-            .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?
-            .map_or_else(
-                || (Vec::new(), Vec::new()),
-                |scope| (scope.zippers, scope.hooks_and_bars),
-            );
-        Ok(ProductionPdfConstruction {
-            folds,
-            zippers,
-            hooks_and_bars,
-            cut_labels,
         })
     }
 
@@ -1965,7 +1959,6 @@ impl<R: Repository> Session<R> {
             .map_err(|error| Failure::at(step, "release_ease_scope_invalid", error))?;
         let cut_plan = declared_cut_scope(drawing, &description, |piece, edge| {
             crate::draft::check_fold_edge(evaluated_lengths()?, &description, drawing, piece, edge)
-                .map(|_| ())
         })
         .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?
         .map(|scope| scope.declaration);
@@ -2089,8 +2082,11 @@ impl<R: Repository> Session<R> {
             &request.profile,
             roll_width_um,
             flattening,
-            request.fields.get("notch_context"),
-            stage,
+            ProfilePlotPolicy {
+                notch_context: request.fields.get("notch_context"),
+                stage,
+                cut_labels: request.cut_labels,
+            },
             |solution, shrinkage, contour| {
                 self.check_profile_candidate(
                     step,
@@ -2108,48 +2104,37 @@ impl<R: Repository> Session<R> {
     fn prepare_named_dxf(
         &self,
         step: usize,
-        request: FactoryDraftRequest<'_>,
+        mut request: FactoryDraftRequest<'_>,
         stage: ArtifactStage,
     ) -> Result<sc_artifacts::DxfArtifact, Failure> {
-        let FactoryDraftRequest {
-            fields: request,
-            pin,
-            mut profile,
-        } = request;
-        let composition = if let Some(layers) = request.get("layers") {
-            DxfProfileInputs::bind_named(&pin, &profile)
+        let composition = if let Some(layers) = request.fields.get("layers") {
+            DxfProfileInputs::bind_named(&request.pin, &request.profile)
                 .map_err(|error| Failure::profile(step, &error))?;
             let has_pieces = self
                 .pattern
                 .as_ref()
                 .is_some_and(|pattern| !pattern.pieces.is_empty());
-            compose_named_fields(&mut profile, layers, has_pieces)
+            compose_named_fields(&mut request.profile, layers, has_pieces)
                 .map_err(|error| Failure::profile(step, &error))?
         } else {
             DraftComposition::default()
         };
-        let binding = DxfProfileInputs::bind_named(&pin, &profile)
+        let binding = DxfProfileInputs::bind_named(&request.pin, &request.profile)
             .map_err(|error| Failure::profile(step, &error))?;
-        self.write_profile_dxf_candidate(
-            step,
-            &profile,
-            &binding,
-            &composition,
-            request.get("notch_context"),
-            stage,
-        )
+        self.write_profile_dxf_candidate(step, &request, &binding, &composition, stage)
     }
 
     fn write_profile_dxf_candidate(
         &self,
         step: usize,
-        profile: &Profile,
+        request: &FactoryDraftRequest<'_>,
         binding: &DxfProfileInputs<'_>,
         composition: &DraftComposition,
-        notch_context: Option<&Value>,
         stage: ArtifactStage,
     ) -> Result<sc_artifacts::DxfArtifact, Failure> {
         const MAX_CANDIDATES: usize = 16;
+        let profile = &request.profile;
+        let notch_context = request.fields.get("notch_context");
         let operation = if stage == ArtifactStage::Production {
             "check_profile_release"
         } else {
@@ -2227,6 +2212,7 @@ impl<R: Repository> Session<R> {
                             contour.check_bends(solution, &shrinkage, piece, net, offset)
                         },
                     )?;
+                    let drawing = Self::annotate_dxf_cut_plan(drawing, request.cut_labels)?;
                     let written = binding
                         .write_draft(
                             &drawing,
@@ -2305,6 +2291,45 @@ impl<R: Repository> Session<R> {
             revision,
             check_knife,
         )
+    }
+
+    fn annotate_dxf_cut_plan(
+        mut drawing: sc_artifacts::Pattern,
+        cut_labels: Option<&BTreeMap<String, String>>,
+    ) -> Result<sc_artifacts::Pattern, GeometryRejection> {
+        const LABEL_GAP_UM: i64 = 12_000;
+        let Some(labels) = cut_labels else {
+            return Ok(drawing);
+        };
+        for piece in &mut drawing.pieces {
+            let Some(label) = labels.get(&piece.name) else {
+                continue;
+            };
+            let vertices = piece.cut.iter().chain(&piece.sew);
+            let left = vertices
+                .clone()
+                .map(|at| at.x())
+                .min()
+                .unwrap_or(piece.grain.from.x());
+            let y = vertices
+                .map(|at| at.y())
+                .max()
+                .unwrap_or(piece.grain.from.y())
+                .max(piece.grain.from.y())
+                + LABEL_GAP_UM;
+            let at = sc_geometry::Point::new(left, y).map_err(|error| GeometryRejection {
+                fields: vec!["cut_instructions".to_owned()],
+                message: format!(
+                    "the cut label for {} is outside the drawing range: {error}",
+                    piece.name
+                ),
+            })?;
+            piece.labels = vec![sc_artifacts::Text {
+                at,
+                text: label.clone(),
+            }];
+        }
+        Ok(drawing)
     }
 
     // Each point names two lengths, a recipe binding or an input, or `zero`.
