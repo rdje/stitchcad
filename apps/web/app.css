@@ -23,7 +23,8 @@ header, footer {
 
 header { color: #f6f7f3; background: #25332e; }
 h1 { margin: 0; font-size: 1.15rem; letter-spacing: .02em; }
-.folder-button {
+.project-controls { display: flex; flex-wrap: wrap; gap: .45rem; }
+.file-button {
   display: grid;
   place-items: center;
   min-height: 2.5rem;
@@ -33,8 +34,8 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .02em; }
   cursor: pointer;
 }
 
-header:has(input:focus-visible) .folder-button { outline: 2px solid #fff; outline-offset: 3px; }
-header:has(input:disabled) .folder-button { opacity: .6; cursor: default; }
+.file-button:has(+ input:focus-visible) { outline: 2px solid #fff; outline-offset: 3px; }
+.file-button:has(+ input:disabled) { opacity: .6; cursor: default; }
 input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 fieldset {
   display: flex;
@@ -54,6 +55,7 @@ button, select {
   font: inherit;
 }
 button { cursor: pointer; }
+button:disabled { cursor: default; }
 fieldset:disabled { opacity: .6; }
 dl { display: flex; flex-wrap: wrap; gap: .55rem 1.3rem; margin: 0 0 0 auto; }
 dt { color: #c3d6c9; font-size: .75rem; }

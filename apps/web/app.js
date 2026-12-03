@@ -2,6 +2,9 @@
 
 const stage = document.getElementById("stage");
 const folder = document.getElementById("project-folder");
+const imageFile = document.getElementById("project-image");
+const saveProject = document.getElementById("save-project");
+const projectDownload = document.getElementById("project-download");
 const project = document.getElementById("project");
 const projectName = document.getElementById("project-name");
 const revision = document.getElementById("project-revision");
@@ -16,6 +19,7 @@ const exportFile = document.getElementById("export-file");
 const exportRecord = document.getElementById("export-record");
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+const imageSuffix = ".stitchcad.json";
 const hexBytes = Array.from({length: 256}, (_unused, byte) => byte.toString(16).padStart(2, "0"));
 const formats = new Map([
   ["canonical", {format: "canonical", path: "exports/pattern.json", mime: "application/json"}],
@@ -30,23 +34,30 @@ function showStatus(message, failed = false) {
   status.dataset.error = String(failed);
 }
 
-function clearDownloads() {
-  for (const link of [exportFile, exportRecord]) {
-    if (link.hidden) continue;
-    URL.revokeObjectURL(link.href);
-    link.removeAttribute("href");
-    link.hidden = true;
-  }
+function clearDownload(link) {
+  if (link.hidden) return;
+  URL.revokeObjectURL(link.href);
+  link.removeAttribute("href");
+  link.hidden = true;
 }
 
-function offerDownload(link, file, mime) {
+function clearExports() {
+  clearDownload(exportFile);
+  clearDownload(exportRecord);
+}
+
+function offerDownload(link, filename, contents, mime) {
+  link.href = URL.createObjectURL(new Blob([contents], {type: mime}));
+  link.download = filename;
+  link.hidden = false;
+}
+
+function offerExport(link, file, mime) {
   const bytes = new Uint8Array(file.hex.length / 2);
   for (let at = 0; at < bytes.length; at += 1) {
     bytes[at] = Number.parseInt(file.hex.slice(at * 2, at * 2 + 2), 16);
   }
-  link.href = URL.createObjectURL(new Blob([bytes], {type: mime}));
-  link.download = file.path.split("/").at(-1);
-  link.hidden = false;
+  offerDownload(link, file.path.split("/").at(-1), bytes, mime);
 }
 
 async function projectImage(files) {
@@ -69,7 +80,7 @@ async function projectImage(files) {
     }
     image[path] = hex;
   }
-  return {name, image: JSON.stringify(image)};
+  return {name, bytes: encoder.encode(JSON.stringify(image))};
 }
 
 async function start() {
@@ -81,9 +92,13 @@ async function start() {
     (name) => { backend.textContent = name; });
   let state = null;
 
-  function send(text) {
+  function sendBytes(bytes) {
     module.sc_input_clear(1);
-    for (const byte of encoder.encode(text)) module.sc_input_push(1, byte);
+    for (const byte of bytes) module.sc_input_push(1, byte);
+  }
+
+  function send(text) {
+    sendBytes(encoder.encode(text));
   }
 
   function output() {
@@ -99,40 +114,70 @@ async function start() {
     viewport.paint(state);
   }
 
-  folder.addEventListener("change", async () => {
-    const files = Array.from(folder.files);
-    if (files.length === 0) return;
-    folder.disabled = true;
-    exportControls.disabled = true;
-    showStatus("Opening project…");
+  function openProject(name, bytes) {
+    sendBytes(bytes);
+    const width = BigInt(Math.max(1, stage.clientWidth));
+    const height = BigInt(Math.max(1, stage.clientHeight));
+    if (module.sc_shell_open_project(width, height) !== 0) throw new Error(output());
+    state = JSON.parse(output());
+    clearExports();
+    clearDownload(projectDownload);
+    projectName.textContent = name;
+    project.hidden = false;
+    paint();
+    showStatus(state.failed ? state.status : "", state.failed);
+  }
+
+  function setOpening(opening) {
+    folder.disabled = opening;
+    imageFile.disabled = opening;
+    saveProject.disabled = opening || state === null;
+    exportControls.disabled = opening || !state?.piece_count;
+  }
+
+  function openFrom(picker, read) {
+    picker.addEventListener("change", async () => {
+      const files = Array.from(picker.files);
+      if (files.length === 0) return;
+      setOpening(true);
+      showStatus("Opening project…");
+      try {
+        const {name, bytes} = await read(files);
+        openProject(name, bytes);
+      } catch (error) {
+        showStatus(error.message, true);
+      } finally {
+        picker.value = "";
+        setOpening(false);
+      }
+    });
+  }
+
+  openFrom(folder, projectImage);
+  openFrom(imageFile, async ([file]) => ({
+    name: file.name,
+    bytes: new Uint8Array(await file.arrayBuffer()),
+  }));
+
+  saveProject.addEventListener("click", () => {
+    clearDownload(projectDownload);
     try {
-      const {name, image} = await projectImage(files);
-      send(image);
-      const width = Math.max(1, stage.clientWidth);
-      const height = Math.max(1, stage.clientHeight);
-      const code = module.sc_shell_open_project(BigInt(width), BigInt(height));
-      if (code !== 0) throw new Error(output());
-      state = JSON.parse(output());
-      clearDownloads();
-      projectName.textContent = name;
-      project.hidden = false;
-      paint();
-      showStatus(state.failed ? state.status : "", state.failed);
+      if (module.sc_shell_save_project() !== 0) throw new Error(output());
+      const name = projectName.textContent;
+      const filename = name.endsWith(imageSuffix) ? name : name + imageSuffix;
+      offerDownload(projectDownload, filename, output(), "application/json");
+      showStatus("Project image ready to download.");
     } catch (error) {
       showStatus(error.message, true);
-    } finally {
-      folder.value = "";
-      folder.disabled = false;
-      exportControls.disabled = !state?.piece_count;
     }
   });
 
-  exportFormat.addEventListener("change", clearDownloads);
+  exportFormat.addEventListener("change", clearExports);
   exportForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const selection = formats.get(exportFormat.value);
     if (exportControls.disabled || !selection) return;
-    clearDownloads();
+    clearExports();
     try {
       const {mime, ...request} = selection;
       send(JSON.stringify({do: "export_pattern", ...request}));
@@ -143,12 +188,13 @@ async function start() {
         return;
       }
       if (!state.file) throw new Error("The export returned no file.");
-      offerDownload(exportFile, state.file, mime);
+      clearDownload(projectDownload);
+      offerExport(exportFile, state.file, mime);
       exportFile.textContent = "Download " + exportFile.download;
-      if (state.file.record) offerDownload(exportRecord, state.file.record, "application/json");
+      if (state.file.record) offerExport(exportRecord, state.file.record, "application/json");
       showStatus(state.status);
     } catch (error) {
-      clearDownloads();
+      clearExports();
       showStatus(error.message, true);
     }
   });
@@ -162,7 +208,7 @@ async function start() {
     }
   }).observe(stage);
 
-  folder.disabled = false;
+  setOpening(false);
   showStatus("");
 }
 

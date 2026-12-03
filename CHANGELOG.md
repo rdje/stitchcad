@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1158 — save and reopen portable project images in the browser
+
+Chrome reopened the downloaded skirt at revision 1. Its seven files matched native bytes. Undrafted projects reopen with their diagnostic, and invalid UTF-8 leaves the active project available.
+
 ## STITCHCAD-G1-1157 — download browser drafts with their companion records
 
 Chrome downloaded JSON, DXF and three PDF layouts from the open revision. All five drafts and four records matched native export bytes. Undrafted projects keep the export controls disabled.
@@ -489,23 +493,19 @@ the affected pieces. An explicit block prevents both files. Drill output remains
 
 ## STITCHCAD-G1-1060 — export a named Factory Profile draft from a session
 
-The session loads the pinned profile, checks scoped candidates and stages the DXF with its record.
-Both output paths are checked before staging. Save and reopen preserve the chosen settings.
+The saved DXF and record retain the checked settings from the pinned profile (`7cf06236`).
 
 ## STITCHCAD-G1-1059 — scope profile candidate solving per artifact
 
-Candidates use the requested fields and the fields read by applicable conditions. Irrelevant
-facts stay outside retries, and explanation-only references use the profile's authored state.
+Candidate solving uses requested and applicable rule fields. Explanations use authored values (`95cf266f`).
 
 ## STITCHCAD-G1-1058 — enforce named DXF draft format settings
 
-The named writer uses selected millimetre, R12 and cut/sew settings and displays draft notices.
-Its record retains each format field's policy and provenance. The book now describes its six layers.
+The named writer uses selected millimetre, R12 and cut/sew settings and records their provenance (`d90af9aa`).
 
 ## STITCHCAD-G1-1057 — evaluate bound DXF format decisions
 
-Open units, dialect and boundary mapping have field-specific resolution paths. Assumptions
-and preferences carry their provenance requirements, and plotter pens stay outside the decision.
+Open format fields carry their resolution paths, and assumptions and preferences carry provenance (`d0ed38c8`).
 
 ## STITCHCAD-G1-1056 — bind DXF requests to typed profile declarations
 

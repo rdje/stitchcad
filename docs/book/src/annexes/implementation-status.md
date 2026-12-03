@@ -26,13 +26,13 @@ requires the named contracts and later proof owners.
 | Dev shell | §11 G2 | sc-viewer; G2-2D.9 | [Draws and edits a pattern through the bus](../spec/dev-shell.md) |
 | Reference skirt | §11 G2 | sc-cli; G2-2D.8 | [Drafted through the command line](../spec/reference-skirt.md), with frozen goldens |
 | Geometry kernel | §4.2; G2 | sc-geometry; G2-2D.1/.2/.3 | [Curves, exact predicates and boundaries](../spec/geometry.md), and [seam allowances](../spec/offsets.md) |
-| Viewport math | §7.3; G1 | sc-viewport; G1-SLICE.13.viewport | [Coordinates, picking and snapping](../spec/viewport.md); no renderer yet |
-| Browser run | §7.3; G1 | sc-viewer; G1-SLICE.12 | [The capability matrix and what ran](../spec/browser-capabilities.md) |
-| Runtime profiles | §7.3; G1 | sc-viewer; G1-SLICE.11 | [Three profiles and what each leaves out](../spec/runtime-profiles.md) |
-| Command line | §4.4/§7.3; G1 | sc-cli; G1-SLICE.10 | [Session replay over the bus](../spec/command-line.md); geometry and any edit but a measurement change are still to come |
-| Project store | §4.5; G1 | sc-store; G1-SLICE.7 | [Projects, commits, recovery, migrations and autosave](../spec/project-store.md); saving a Design, IndexedDB and SQLite are still to come |
-| Constraint kernel | §6.1/§6.2; G1 | sc-constraints; G1-SLICE.8 | [Typed rules and the solver](../spec/constraints.md); profile files, composition and the Profile Editor belong to G4 |
-| Factory Profile file | §8; G4 | sc-profiles; G4-PROFILES.1 | [Read, checked and written in one form, with each mistake named by its field](../spec/factory-profiles.md); nothing reads a profile yet |
+| Viewport math | §7.3; G1 and G5 | sc-viewport; G1-SLICE.13.viewport, G5-SHELLS.1/.2 | [Coordinate contract](../spec/viewport.md) and [native drawing](../spec/native-desktop.md) |
+| Browser app | §7.3; G1 and G5 | sc-viewer, apps/web; G1-SLICE.12, G5-SHELLS.2 | [Open, draw and save a project, and the capability matrix](../spec/browser-capabilities.md) |
+| Runtime profiles | §7.3; G1 and G5 | sc-viewer; G1-SLICE.11, G5-SHELLS.1/.2 | [The three runtime profiles and their current scope](../spec/runtime-profiles.md) |
+| Command line | §4.4/§7.3; G1 onward | sc-cli; G1-SLICE.10, G2-2D.8 | [Session replay, garment drafting and exports](../spec/command-line.md) |
+| Project store | §4.5; G1 and G5 | sc-store; G1-SLICE.7, G5-SHELLS.2.persist | [Atomic commits, recovery, migrations and autosave](../spec/project-store.md), with portable browser images |
+| Constraint kernel | §6.1/§6.2; G1 | sc-constraints; G1-SLICE.8 | [Typed rules and the solver](../spec/constraints.md) |
+| Factory Profile file | §8; G4 | sc-profiles; G4-PROFILES.1/.8/.9 | [Validation, composition and private editions](../spec/factory-profiles.md) |
 | Units/tolerances | §4.2; G0/G1 | sc-units; G1-SLICE.2/.5a.3c.1 | [Numerical contract](../spec/units-and-tolerances.md), [wide rounding](numeric-rounding.md) |
 | Declared command catalog | §4.4/§7.8; G1 | sc-core command; G1-SLICE.6.1 | [Typed discovery](../spec/command-layer.md#implemented-typed-catalog); handlers/authority execution follow |
 | Initial query requests | §4.4; G1 | sc-core command; G1-SLICE.6.2.2.c.1 | [Pinned piece/seam intents](../spec/command-layer.md#implemented-initial-query-requests); auth/handlers follow |

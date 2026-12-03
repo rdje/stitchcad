@@ -12,8 +12,13 @@
   <body>
     <header>
       <h1>StitchCAD</h1>
-      <label class="folder-button" for="project-folder">Open project folder</label>
-      <input id="project-folder" type="file" webkitdirectory disabled>
+      <div class="project-controls">
+        <label class="file-button" for="project-folder">Open project folder</label>
+        <input id="project-folder" type="file" webkitdirectory disabled>
+        <label class="file-button" for="project-image">Open project image</label>
+        <input id="project-image" type="file" accept=".json,application/json" disabled>
+        <button id="save-project" type="button" disabled>Save project image</button>
+      </div>
       <form id="export-form">
         <fieldset id="export-controls" disabled>
           <label for="export-format">Draft format</label>
@@ -35,11 +40,12 @@
     </header>
     <main id="stage" aria-label="Pattern viewport">
       <canvas id="surface"></canvas>
-      <p id="empty">Choose a saved StitchCAD project folder.</p>
+      <p id="empty">Choose a saved StitchCAD project folder or image.</p>
     </main>
     <footer>
       <p id="status" role="status">Starting StitchCAD…</p>
       <div class="downloads">
+        <a id="project-download" hidden download>Download project image</a>
         <a id="export-file" hidden download></a>
         <a id="export-record" hidden download>Download record</a>
       </div>

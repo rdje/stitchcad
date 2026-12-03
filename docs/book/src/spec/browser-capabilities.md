@@ -27,7 +27,26 @@ Headless Chrome 158.0.8127.91 opened the edited skirt and kept all five pieces
 visible when the page resized from 1120 × 780 to 840 × 620. The same check passed
 with WebGPU and with Canvas 2D after disabling GPU acceleration. This opening
 workflow shows cut edges, dashed sew edges, notches, grain and internal lines.
-Interactive annotations and IndexedDB persistence follow in G5.
+Interactive annotations follow in G5.
+
+## Save and reopen a project image
+
+With a project open, choose **Save project image** and then **Download project
+image**. For example, the reference skirt folder gives you `skirt.stitchcad.json`.
+For checkout work, save it under `target/projects/` on the checkout volume.
+The image includes the current saved revision, authored project files and any
+drafts and records already written into that project. You can save an undrafted
+project too. The originally chosen folder stays untouched.
+
+In a new tab or browser session, use **Open project image** to select the file.
+The app restores its revision and redraws its pieces, or shows the saved revision
+with a drawing diagnostic if the project is undrafted. A refused image leaves
+the previously opened project available. IndexedDB persistence follows in G5.
+
+Chrome 158.0.8127.91 reopened the downloaded skirt at revision `1` after a page
+reload. It showed all five pieces, and all seven files in the image matched the
+native project bytes. It also reopened an undrafted image at revision `0` and
+kept the open skirt when an image contained invalid UTF-8.
 
 ## Download a draft
 
@@ -69,6 +88,9 @@ bytes in input slot `1` and call `sc_shell_open_project(1120n, 780n)`. An image
 maps each relative project path to its hexadecimal bytes. A successful call
 returns `0` and makes the viewport state available through the output functions.
 The state includes the saved revision, piece count, inputs and drawing lines.
+`sc_shell_save_project()` commits through the same save command and returns the
+canonical project image through the output functions. Either call returns a
+diagnostic in the output on failure.
 
 Headless Chrome 158.0.8127.91 opened a project saved by the native CLI after a
 hip edit. It reported revision `1`, five pieces and 32 drawing lines. It refused

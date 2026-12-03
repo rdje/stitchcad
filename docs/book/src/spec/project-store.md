@@ -6,10 +6,12 @@ the saved project to one complete version.
 
 **What works today.** You can save a project as one commit and reopen it after a crash, on a real directory or in
 memory. Older projects migrate all or nothing, newer ones are refused untouched, unknown fields and files survive,
-and autosave keeps unsaved work beside the project. In a browser, the project is `MemoryRepository`'s one image, saved
-to IndexedDB in one transaction, as [the browser run](browser-capabilities.md) shows. A drafted garment's saved definition
-includes the construction recipe and drawing declarations, including its seams. Undo takes effect within an open session.
+and autosave keeps unsaved work beside the project. A drafted garment's saved definition includes the construction recipe
+and drawing declarations, including its seams. Undo takes effect within an open session.
 The SQLite catalog is roadmap work. Schema 1 is the first schema, and migration tests supply older schema fixtures.
+
+The browser app saves and reopens a portable file containing one `MemoryRepository` image. The earlier G1 test stored
+an image in a single IndexedDB transaction. [Browser workflows](browser-capabilities.md)
 
 A directory-backed project uses actual files and directories for its contents.
 The store refuses symbolic links and Windows reparse points, including junctions,

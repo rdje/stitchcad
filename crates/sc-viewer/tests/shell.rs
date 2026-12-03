@@ -8,8 +8,8 @@
 )]
 use sc_cli::{replay, STEPS};
 use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
-use sc_viewer::image_to_text;
 use sc_viewer::shell::{Shell, COVERAGE, PIXEL_UNITS};
+use sc_viewer::{image_from_text, image_to_text};
 use std::collections::BTreeMap;
 
 const SKIRT: &str = include_str!("../../../conformance/reference-skirt/session.json");
@@ -111,6 +111,44 @@ fn a_saved_project_redraws_at_its_saved_revision() {
     }));
 
     replay(&viewer.recording(), &mut repository).expect("replay the saved-project opening");
+    assert_eq!(image_to_text(&repository), image);
+}
+
+#[test]
+fn a_project_image_saves_the_current_revision_and_keeps_project_files() {
+    let mut editor = open();
+    assert!(!failed(&act(&mut editor, r#"{"do":"save"}"#)));
+    let mut repository = MemoryRepository::new();
+    replay(&editor.recording(), &mut repository).expect("save the original project");
+    let note = FilePath::new("notes/fitting.txt").expect("valid path");
+    repository
+        .write(&note, b"First fitting\n")
+        .expect("write a note");
+
+    let mut viewer =
+        Shell::open_project(&image_to_text(&repository), SIZE).expect("open the image");
+    assert!(!failed(&act(
+        &mut viewer,
+        r#"{"do":"change","token":"hip_girth","um":1000000}"#,
+    )));
+    assert!(!failed(&act(
+        &mut viewer,
+        r#"{"do":"export_pattern","format":"dxf","semantics":"cut_as_1","path":"exports/fitting.dxf"}"#,
+    )));
+    let image = viewer.save_project_image().expect("save the edited image");
+    assert_eq!(viewer.save_project_image().expect("save again"), image);
+    let saved = image_from_text(&image).expect("decode the saved image");
+    assert_eq!(file_of(&saved, "notes/fitting.txt"), b"First fitting\n");
+    assert!(!file_of(&saved, "exports/fitting.dxf.record.json").is_empty());
+
+    let reopened = Shell::open_project(&image, SIZE).expect("reopen the edited image");
+    let state = reopened.state();
+    let state = state.as_object().expect("a viewport state");
+    assert!(!failed(state));
+    assert_eq!(state["revision"].as_text(), Some("1"));
+    assert_eq!(input(state, "hip_girth"), 1_000_000);
+
+    replay(&viewer.recording(), &mut repository).expect("replay the save");
     assert_eq!(image_to_text(&repository), image);
 }
 

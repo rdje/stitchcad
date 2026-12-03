@@ -19,7 +19,7 @@ real product path passes its check. Commits and leaves do not move it.
 | G2 | 7 | 8 | A reference skirt is drafted and exported correctly |
 | G3 | 10 | 11 | Every garment the roadmap names drafts, grades and exports |
 | G4 | 5 | 8 | Factory profiles work, including what is still unknown |
-| G5 | 0 | 6 | The [macOS shell](spec/native-desktop.md) draws saved projects in a native viewport. Full native and browser capability remains in progress |
+| G5 | 0 | 6 | The [native shell](spec/native-desktop.md) draws saved projects on macOS and Linux. The [browser app](spec/browser-capabilities.md) opens and saves project images and exports drafts |
 | G6 | 0 | 7 | The conformance lab shows it holds up outside this repository |
 
 Run it yourself:

@@ -26,7 +26,7 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
 ## Acceptance Criteria
 
-Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8`), parity and native UI tests (`.9`–`.10`), distribution (`.11`), localization (`.12`), and the tech pack (`.13`). The prior clause table is in `dcf0e2ba`.
+See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-to-leaf table.
 
 ## Task Tree
 
@@ -107,11 +107,20 @@ Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8
 
 - ID: `G5-SHELLS.2.export`
   Status: `done`
-  Goal: download draft artifacts and their companion records from the current revision.
+  Evidence: `git show 2ec5d029 -- docs/tasks/G5-SHELLS.md`. Nine browser downloads matched the native CLI bytes.
 
 - ID: `G5-SHELLS.2.persist`
+  Status: `in_progress`
+  Goal: save and reopen the same project image through files and IndexedDB.
+
+- ID: `G5-SHELLS.2.persist.image`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1158. Canonical project image verified. D483 corrected the stale implementation annex.
+
+- ID: `G5-SHELLS.2.persist.indexeddb`
   Status: `pending`
-  Goal: save and reopen the project image through IndexedDB.
+  Goal: save and reopen through IndexedDB in a checkout-local browser profile.
+  D482: ordinary Chrome can store IndexedDB and HTTP cache data off-volume. Use a managed local profile and disable HTTP asset caching.
 
 - ID: `G5-SHELLS.3`
   Status: `pending`
@@ -205,7 +214,7 @@ Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.2.persist` | `pending` | save and reopen in the browser |
+| 1 | `G5-SHELLS.2.persist.indexeddb` | `pending` | checkout-local browser storage |
 
 ## Open Questions
 
@@ -213,29 +222,14 @@ Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8
 
 ## Acceptance Checklist
 
-For completed desktop build and surface lanes, follow their immutable commit receipts above.
-
-### G5-SHELLS.2.export
-
-- [x] Root cause — `git show 6e17538d:apps/web/index.html` `rc=0` showed folder opening without a download path.
-- [x] Addressed — Chrome 158 downloaded five drafts and four records matching native bytes (`rc=0`). Undrafted export controls disabled.
-- [x] No regression — 17 viewer tests, zero failures. A canonical export excludes a stale record. Release WASM and book `rc=0`.
+- [x] Root cause — `git show 2ec5d029:apps/web/index.html` `rc=0` showed folder opening without project images.
+- [x] Addressed — Chrome 158 saved two images and reopened both. Revision 1 restored five pieces and seven files matched native bytes (`rc=0`).
+- [x] No regression — 22 Rust tests passed. Invalid UTF-8 retained the previous project. The source folder bytes matched (`rc=0`).
 
 ## Verification Log
 
-| Date | Leaf | Checks | Result |
-| --- | --- | --- | --- |
-| `2026-12-03` | `.2.export` | Browser and native bytes, WASM, book | `rc=0` |
+2026-12-03 `.2.persist.image`: Chrome round trip, viewer tests and book `rc=0`.
 
 ## Commit Log
 
-| Leaf | Commit subject or reference | Notes |
-| --- | --- | --- |
-| tree seed | `0e468ab0` | Original task tree and doctrine checks |
-| `.1.targets.surface.windows` | `779b502f` | DX12 and reparse refusal |
-| `.1.targets.surface.linux` | `STITCHCAD-G1-1152` | GTK composition and local caches |
-| `.2.export` | `STITCHCAD-G1-1157` | Draft downloads and records |
-
-## Changelog
-
-- `2026-09-29`: Tree created by `PLANNING.3` with 14 leaves mapped to the G5 exit clauses.
+Tree seed `0e468ab0`. `.2.persist.image` STITCHCAD-G1-1158.

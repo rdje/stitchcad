@@ -188,6 +188,26 @@ pub mod exports {
         }
     }
 
+    /// Saves the open project and leaves its canonical image as the output.
+    /// Returns 0 on save or 1 with a diagnostic.
+    #[no_mangle]
+    pub extern "C" fn sc_shell_save_project() -> u32 {
+        let saved = SHELL.with(|cell| match cell.borrow_mut().as_mut() {
+            Some(shell) => shell.save_project_image(),
+            None => Err("Open a project before saving.".to_owned()),
+        });
+        match saved {
+            Ok(image) => {
+                set_output(image);
+                0
+            }
+            Err(reason) => {
+                set_output(reason);
+                1
+            }
+        }
+    }
+
     /// Does the action in input 1 in the open shell, leaving its state as the output. Returns 0, or 1 if no shell is open.
     #[no_mangle]
     pub extern "C" fn sc_shell_act() -> u32 {

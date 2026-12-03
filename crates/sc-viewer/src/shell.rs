@@ -247,6 +247,16 @@ impl Shell {
         Ok(shell)
     }
 
+    /// Saves the current project through the command bus and returns its canonical image.
+    ///
+    /// # Errors
+    /// The save command refused the project or could not commit it.
+    pub fn save_project_image(&mut self) -> Result<String, String> {
+        self.issue(&step_named("save"))
+            .map_err(|failure| said(&failure))?;
+        Ok(super::image_to_text(&self.disk.0.borrow()))
+    }
+
     fn from_opening(
         opening: BTreeMap<String, Value>,
         disk: Shared,

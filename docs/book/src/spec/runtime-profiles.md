@@ -7,7 +7,7 @@ build the current entry points from a checkout.
 | --- | --- | --- | --- |
 | `native-full` | `python3 -I -B scripts/run_desktop.py --build-only` | Tauri and React controls, wgpu drawing and the shared Rust drafting API. The [desktop chapter](native-desktop.md) records where drawing has been verified | The SQLite catalog and complete native UX are roadmap work |
 | `native-headless` | `make profile-native-headless` | The `stitchcad` command line, for agents and CI | Any viewport, GUI or database, because a headless machine has no display |
-| `wasm-viewer` | `python3 -I -B scripts/run_browser.py` | Opens folders, draws through WebGPU or Canvas 2D, and downloads drafts in the [browser app](browser-capabilities.md) | IndexedDB and profile-based release controls follow in G5 |
+| `wasm-viewer` | `python3 -I -B scripts/run_browser.py` | Opens folders and project images, draws through WebGPU or Canvas 2D, and downloads drafts and project images in the [browser app](browser-capabilities.md) | IndexedDB and profile-based release controls follow in G5 |
 
 `make profile-native-full` builds the root Rust workspace. `bash scripts/check_profiles.sh`
 checks that build, the headless CLI and the WebAssembly module. The desktop has a separate
@@ -41,6 +41,7 @@ The workspace allows `no_mangle` for these WebAssembly entry points.
 | `sc_input_push` | Appends one byte to an input |
 | `sc_run` | Runs the session, leaving the result as the output |
 | `sc_shell_open_project` | Opens the saved image in slot `1` and leaves the viewport state at its stored revision in the output |
+| `sc_shell_save_project` | Saves the open project and leaves its canonical image in the output, or a diagnostic on failure |
 | `sc_output_len` | The output's length in bytes |
 | `sc_output_byte` | One byte of the output |
 | `no_mangle` | The attribute that keeps a Rust function's name for WebAssembly to export |
