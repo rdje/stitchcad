@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1103 — describe StitchCAD in GitHub About
+
+GitHub About describes parametric drafting, grading, export and versioned Factory Profiles.
+The book introduction identifies the runnable headless tools.
+
 ## STITCHCAD-G1-1102 — review selected allowance contours in PDF
 
 Pinned previews draw the authored cut outline, a net outline for downstream allowance,

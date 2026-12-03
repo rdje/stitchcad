@@ -192,3 +192,8 @@ a community system, after G6. (3) nothing fetched here; Z3 and ezdxf (`G2-2D.4.t
 runner; the PDF library evaluation there before `G5-SHELLS.12`; no eframe, since `G5-SHELLS.1` is the native shell.
 (4) push now after the full gate; also at each gate exit or when a hosted-only proof is owed; 400 stays the bound.
 (1) and (5) need a person or machine this project lacks: `not met`, director authority, not holding the frontier.
+
+## Director ruling — 2026-12-03: fill the GitHub About description
+
+The director requested a description of StitchCAD's current capabilities in GitHub About.
+`SPINE.25` owns the metadata edit and checks the value read back from GitHub.

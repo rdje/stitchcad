@@ -47,23 +47,22 @@ mechanically-enforced form:
 - ID: `SPINE`
   Status: `active`
   Goal: the repository's own surfaces are project-shaped, bounded and enforced.
-  Children: `.1` … `.24` (sub-leaves remain in their owning parent contracts)
+  Children: `.1` … `.25` (sub-leaves remain in their owning parent contracts)
+
+- ID: `SPINE.25`
+  Status: `done`
+  Result: `gh repo view rdje/stitchcad --json description` returned empty before editing and the following text after `gh repo edit`, rc=0.
+  Parametric CAD for garment patternmaking, with drafting, grading, DXF and HPGL export, true-scale PDFs, and versioned Factory Profiles that track requirements and uncertainty.
+  Commit: STITCHCAD-G1-1103.
+
+- ID: `SPINE.25.readme`
+  Status: `pending`
+  D441 (P2, after G4): README status still says geometry and persistence are pending. Reproduce with `git log -S 'Geometry integration,persistence' -- README.md` and compare the availability page. The old summary understates the runnable paths. Replace the stale status block with links to maintained status.
 
 - ID: `SPINE.24`
   Status: `done`
-  Goal: adopt the 2026-11-18 generated-artifact policy and stop the hook from staging the derived Knowledge Map. Owns D419.
-  Acceptance: clean staged inputs pass, a forced addition fails, and the map renders from tracked sources.
-  Paths: .gitignore,.githooks/pre-commit,.github/workflows/doctrines.yml,.doctrine/live_document_size/,knowledge-map/scripts/,scripts/check_artifact_index.sh,
-    scripts/check_doctrines.project.sh,scripts/update_scaffold.sh,docs/tasks/artifacts/ci_environment/producer_entries.tsv,
-    CLAUDE.md,AGENTS.md,COMMIT.md,CLAIM_VERIFICATION.md,DOCTRINE_ENFORCEMENT.md,TOOLBOX.md,docs/book/src/build-and-checks.md.
-  - [x] ROOT CAUSE (WHY + WHERE): `git show 37748599:.githooks/pre-commit` returns the generator redirect and `git add` for the derived map, rc=0.
-  - [x] ADDRESSED: `bash scripts/check_artifact_index.sh` reported 63 existing legacy entries and no new artifacts, rc=0.
-    In an isolated index, actual `git add -f` of an ignored output and replacement of a legacy DXF both refused, rc=1.
-    Removal of that legacy path passed in the same index, with 62 entries.
-    `bash scripts/check_artifact_index.sh --self-test` prints clean index passed and forced entry refused, rc=0.
-  - [x] NO REGRESSION: `bash knowledge-map/scripts/check_knowledge_map.sh` passed against the staged inputs, rc=0.
-    The D153 generator contract passed all five header forms and the complete curated body, rc=0. The map path is ignored and absent from the index.
-  Commit: STITCHCAD-G1-1038.
+  Result: adoption guard refuses forced additions and replacement of frozen legacy artifacts. The derived map regenerates from tracked inputs (D419).
+  Evidence: `git show aab368f4 -- docs/tasks/SPINE.md`.
 
 - ID: `SPINE.24.conformance`
   Status: `pending`

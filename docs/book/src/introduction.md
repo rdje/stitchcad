@@ -4,9 +4,9 @@ StitchCAD is being built for people who make garment patterns and need to explai
 were constructed. A design records measurements, decisions and construction steps so that a change
 can be traced through the pattern. The long-term goal is a checked package for a named factory.
 
-**Today, the project provides Rust foundation libraries, not a finished drafting application.**
-The [availability page](availability.md) separates what exists from the planned workflows.
-This book explains both, with technical contracts kept in the annexes.
+**Today, StitchCAD drafts, grades, and exports reference garments through its headless tools.**
+The availability page covers the runnable workflows and the work still ahead. The source and a
+short project description are on GitHub. [Availability](availability.md) · [StitchCAD on GitHub](https://github.com/rdje/stitchcad)
 
 ## Choose your route
 
@@ -34,14 +34,13 @@ what that result supports. This is how the project works toward production-grade
 ## Where the detail lives
 
 - **Learning path:** short explanations and declared examples, in reading order.
-- **Availability:** implemented library behavior and future work, stated separately.
+- **Availability:** runnable workflows and planned features.
 - **Glossary:** shared meanings, synonyms and a term index.
 - **Annexes:** normative model, API contracts, numerical rules, formats, validation and governance.
 - **Topic index:** direct links across the whole book, including the expert references.
 
 The roadmap defines the required behavior; code and tests establish what exists; this book explains
 that same state. A feature change and its documentation belong to the same task-owned commit.
-The repository's LIVE_STATUS.md carries detailed gate progress. G0 contract review is mostly complete
-with human closure unapproved; G1 executable foundations are in progress.
+The [availability page](availability.md) carries the current gate progress.
 
 Continue with [From an idea to a pattern](learn/design-to-pattern.md).
