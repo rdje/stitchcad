@@ -6,8 +6,8 @@ use crate::artifact_profile::{
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
 use crate::release_manifest::{
-    check_attachments, declared_cut_scope, declared_material_scope, declared_size_scope,
-    notion_scope, sewing_scope, ManifestScope, ProductionCheck,
+    check_attachments, declared_cut_scope, declared_ease_scope, declared_material_scope,
+    declared_size_scope, notion_scope, sewing_scope, ManifestScope, ProductionCheck,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -1496,6 +1496,8 @@ impl<R: Repository> Session<R> {
         declared_material_scope(&prospective, &description)
             .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
         if fields.contains_key("pieces") {
+            declared_ease_scope(&prospective, &description, &self.inputs, || Ok(&known))
+                .map_err(|error| Failure::at(step, "release_ease_scope_invalid", error))?;
             declared_cut_scope(&prospective, &description, |piece, edge| {
                 crate::draft::check_fold_edge(&known, &description, piece, edge)
             })
@@ -1878,6 +1880,8 @@ impl<R: Repository> Session<R> {
                 .as_ref()
                 .map_err(Clone::clone)
         };
+        let ease_set = declared_ease_scope(drawing, &description, &self.inputs, evaluated_lengths)
+            .map_err(|error| Failure::at(step, "release_ease_scope_invalid", error))?;
         let cut_plan = declared_cut_scope(drawing, &description, |piece, edge| {
             crate::draft::check_fold_edge(evaluated_lengths()?, &description, piece, edge)
         })
@@ -1893,6 +1897,7 @@ impl<R: Repository> Session<R> {
             &self.bus.state().definition().drafting,
             ManifestScope {
                 size_set,
+                ease_set,
                 materials,
                 cut_plan,
                 sewing_accounts,

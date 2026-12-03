@@ -319,8 +319,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Result: nine fields, pending scope and D446–D448 fixed. `git show cbbadcba -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.scope`
-  Status: `in_progress`
-  Goal: complete the ease declaration (D452).
+  Status: `done`
+  Result: declared construction carries revision-bound scope in previews.
 
 - ID: `G4-PROFILES.7.release.package.sizes`
   Status: `done`
@@ -348,22 +348,20 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.hook-bar`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -F 'The command §8 specifies, not yet built' 9df37523 -- docs/book/src/spec/reference-skirt.md`, 1 match, rc=0. D451 contradicted the working `walk`; native placement was zipper-only.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight the_draft_tools_schema_admits_everything_a_draft_holds what_a_caller_did_replays_through_the_command_line_to_the_same_files`, 13 passed, rc=0. One saved set at (770,30)/(30,30) mm. Invalid anchors and counts refuse.
-  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, book and censuses passed, rc=0.
-  Commit: STITCHCAD-G1-1130.
+  Result: waistband anchors, pair count and D451 fixed. `git show 09abd238 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.ease`
-  Status: `pending`
-  D452 (P1): skirt `preview_release_manifest` shows unknown `inputs.ease_set` outside
-  `unresolved_assumptions`. It is hardcoded in `release_manifest.rs`. Bind revisioned ease,
-  including explicit empty, and list missing ease as a blocker before sealing.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-mcp --test admission release_manifest_preview_binds_exact_files_and_reports_missing_scope`, 1 failed, rc=101. D452: manifest builder omitted unknown ease from blockers.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight the_draft_tools_schema_admits_everything_a_draft_holds what_a_caller_did_replays_through_the_command_line_to_the_same_files`, 14 passed, rc=0. Saved ease, exact POM, compression, empty and missing cases.
+  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, book and censuses passed, rc=0.
+  Commit: STITCHCAD-G1-1131.
 
 - ID: `G4-PROFILES.7.release.package.prepare`
   Status: `pending`
   Goal: native preparation rejects incomplete scope and stages a complete candidate atomically.
-  Check target handling of fold instructions and declared fastener marks before sealing.
-  Current HPGL cut paths are closed. Native zipper placement does not reassign authored notches.
+  Check target fold paths and fastener marks. HPGL uses closed cuts; zipper placement leaves authored notches separate.
+  D453: preview a draft without ease. The blocker has field/state/disposition and lacks the explicit owner required by release §2. Bind owners before sealing.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -620,7 +618,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.ease` | `pending` | expose and resolve open ease (D452) |
+| 1 | `G4-PROFILES.7.release.package.prepare` | `pending` | prepare an exact, complete release candidate |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

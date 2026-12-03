@@ -8,10 +8,12 @@ use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod cut;
+mod ease;
 mod material;
 mod notions;
 mod sewing;
 pub(super) use cut::declared_cut_scope;
+pub(super) use ease::declared_ease_scope;
 pub(super) use material::declared_material_scope;
 pub(super) use notions::notion_scope;
 pub(super) use sewing::{check_attachments, sewing_scope};
@@ -23,6 +25,7 @@ pub(crate) struct DeclarationScope {
 
 pub(super) struct ManifestScope {
     pub(super) size_set: Option<Value>,
+    pub(super) ease_set: Option<Value>,
     pub(super) materials: Option<DeclarationScope>,
     pub(super) cut_plan: Option<DeclarationScope>,
     pub(super) sewing_accounts: Option<DeclarationScope>,
@@ -92,14 +95,20 @@ impl ProductionCheck {
     ) -> Value {
         let ManifestScope {
             size_set,
+            ease_set,
             materials,
             cut_plan,
             sewing_accounts,
             notions,
         } = scope;
         let mut open_sources = Vec::new();
-        if size_set.is_none() {
-            open_sources.push("sizes_and_pieces.size_set".to_owned());
+        for (field, scope) in [
+            ("inputs.ease_set", &ease_set),
+            ("sizes_and_pieces.size_set", &size_set),
+        ] {
+            if scope.is_none() {
+                open_sources.push(field.to_owned());
+            }
         }
         for (field, child, declaration_scope) in [
             ("inputs.materials", "assignments", &materials),
@@ -183,7 +192,7 @@ impl ProductionCheck {
                 "inputs",
                 object([
                     ("measurements", measurements),
-                    ("ease_set", open()),
+                    ("ease_set", ease_set.unwrap_or_else(open)),
                     (
                         "materials",
                         materials.map_or_else(open, |scope| scope.record),

@@ -68,7 +68,10 @@ design revision and measurements, the recipe and drawing description digests,
 the exact saved profile decisions, and the engine and writer settings. It groups
 the drawn pieces by size and records their quantities. A validated native
 size set carries its design revision, the authoring order, the input overrides
-and the size labels carried by the checked artifacts. Authored material references
+and the size labels carried by the checked artifacts. A declared native ease set
+records its own revision, the design revision, and each validated mapping from a
+body measurement to an evaluated garment POM. An omitted ease set appears as
+a production blocker. Authored material references
 carry the identity, source and revision used per piece. A facing without an
 assignment appears as an open production dependency. The cut plan records
 the cutting side, quantity, pairing, fold and label data against each piece.
@@ -395,6 +398,7 @@ For example, the PDF pair uses `artifacts/pattern.pdf` and
 | `release_pdf_layout_required` | a PDF check lacks a supported paper layout | the layout choices |
 | `release_policy_record_invalid` | a checked writer fails to provide a readable policy object | the record and parsing reason |
 | `release_size_scope_invalid` | a native size declaration or override cannot be bound to the drawing | the invalid declaration and its reason |
+| `release_ease_scope_invalid` | a native ease declaration disagrees with the body inputs, evaluated garment POM or compression declaration | the ease mapping and reason |
 | `release_material_scope_invalid` | a native material declaration or assignment is malformed or names a missing piece or material | the field and the reason |
 | `release_cut_scope_invalid` | a native cut instruction is malformed or disagrees with the current piece or boundary | the field and the reason |
 | `release_sewing_scope_invalid` | a sewing span or fused attachment cannot account for the drawn pieces | the piece or span and the reason |

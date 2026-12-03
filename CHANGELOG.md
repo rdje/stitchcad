@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1131 — carry revisioned ease into release review
+
+The preview validates body inputs, evaluated garment dimensions and declared
+compression. It records an explicit empty ease set and lists an omitted set
+among the production blockers (D452).
+
 ## STITCHCAD-G1-1130 — bind the hook and bar to the drawn waistband
 
 Release review checks separate attachment points and directions and matches one

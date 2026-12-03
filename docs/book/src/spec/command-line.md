@@ -790,6 +790,31 @@ in `artifact_sizes`. A draft with no size declaration reports an unknown
 size set. A declared size whose override names a missing input returns
 `release_size_scope_invalid`.
 
+Use `release_ease` to identify a revisioned ease set and its body-to-garment
+mappings. For the skirt's hip, the 980 mm body input and 40 mm of ease produce
+the 1,020 mm garment hip POM. This example declares a semi-fitted intent.
+
+```json
+{
+  "release_ease": {
+    "id": "0000000000000000000000000A",
+    "source": "0000000000000000000000000B",
+    "revision": 7,
+    "mappings": [
+      { "body": "hip_girth", "garment_pom": "garment_hip", "ease": "ease_hip", "fit": "semi" }
+    ]
+  }
+}
+```
+
+The recipe's garment POM must equal the recorded body input plus the named,
+evaluated ease. The fit is `close`, `semi` or `loose`. Negative ease needs a
+`compression_provenance` ULID supplied by the design author. When the draft
+declares no body-to-garment ease mappings, give an empty `mappings` list with
+its set identity and revision. An omitted set appears as a production blocker
+at `inputs.ease_set`. A malformed set or a mapping that disagrees with the
+recipe returns `release_ease_scope_invalid`.
+
 To bind material references, add `release_materials` to an explicit draft
 description with its pieces. This example assigns revision 7 of the main
 cloth to the panel and keeps the facing assignment open.
@@ -966,6 +991,10 @@ pattern. Physical fit and sourcing require separate evidence.
 | `artifact_hashes` | Package-relative paths, SHA-256 digests and lengths of the checked output and companion |
 | `declared_sizes` | The draft's size names and input overrides in their authored order |
 | `artifact_sizes` | The size labels carried by the checked artifacts |
+| `release_ease` | A revisioned ease set with body, garment POM and fit mappings |
+| `mappings` | The authored list of body-to-garment ease mappings in the set |
+| `garment_pom` | The evaluated recipe length for a named garment point of measure |
+| `compression_provenance` | The source identity that explicitly declares negative ease |
 | `release_materials` | The material reference declarations and piece assignments authored with the draft |
 | `release_fasteners` | Fastener placement declarations authored with the draft |
 | `release_notions` | Hardware quantities declared against the draft's closure placements |

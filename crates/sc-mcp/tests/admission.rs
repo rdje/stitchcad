@@ -2273,6 +2273,14 @@ fn release_manifest_preview_binds_exact_files_and_reports_missing_scope() {
         assumption("inputs.materials")["disposition"].as_text(),
         Some("block")
     );
+    let ease = manifest["inputs"].as_object().expect("inputs")["ease_set"]
+        .as_object()
+        .expect("open ease");
+    assert_eq!(ease["state"].as_text(), Some("unknown"));
+    assert_eq!(
+        assumption("inputs.ease_set")["disposition"].as_text(),
+        Some("block")
+    );
     let material = assumption("factory_format.fields.shrinkage_xy_pct");
     let decision = material["decision"].as_object().expect("used assumption");
     assert_eq!(decision["state"].as_text(), Some("assumed"));
@@ -3300,6 +3308,174 @@ fn release_manifest_preview_places_a_hook_and_bar_on_one_waistband() {
         "refused declarations changed the manifest"
     );
     server.close();
+}
+
+#[test]
+fn release_manifest_preview_binds_revisioned_body_to_garment_ease() {
+    let directory = project("release-manifest-ease-scope");
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call("start_design", &opening())
+        .expect("starts the skirt");
+    let mut draft = parse(&drawing()).expect("skirt draft");
+    let Value::Object(ref mut fields) = draft else {
+        panic!("skirt arguments")
+    };
+    let scope = |mappings: &str| {
+        parse(&format!(r#"{{"id":"0000000000000000000000000A","source":"0000000000000000000000000b","revision":7,"mappings":{mappings}}}"#))
+            .expect("ease declaration")
+    };
+    let mappings = |waist_ease, provenance| {
+        format!(
+            r#"[{{"body":"waist_girth","garment_pom":"garment_waist","ease":"{waist_ease}","fit":"semi"{provenance}}},
+          {{"body":"hip_girth","garment_pom":"garment_hip","ease":"ease_hip","fit":"semi"}}]"#
+        )
+    };
+    fields.insert(
+        "release_ease".to_owned(),
+        scope(&mappings("ease_waist", "")),
+    );
+    let write = |server: &mut Server, fields: &std::collections::BTreeMap<String, Value>| {
+        server.call("draft_pattern", &compact(&Value::Object(fields.clone())))
+    };
+    write(&mut server, fields).expect("validates the skirt's ease mappings");
+    stage_bound_notch_profile(
+        &mut server,
+        "release-ease",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the declarations");
+    server
+        .call("reopen_project", "{}")
+        .expect("reopens the declarations");
+    server
+        .call("draft_pattern", "{}")
+        .expect("redraws with saved ease");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
+      "path":"profiles/release-ease/1.0.0.json","profile_id":"release-ease",
+      "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("release request"),
+    );
+    let preview = |server: &mut Server| {
+        server
+            .call("preview_release_manifest", &request)
+            .expect("manifest preview")
+            .as_object()
+            .expect("transcript")["result"]
+            .as_object()
+            .expect("manifest")
+            .clone()
+    };
+    let ease = |manifest: &std::collections::BTreeMap<String, Value>| {
+        manifest["inputs"].as_object().expect("inputs")["ease_set"]
+            .as_object()
+            .expect("ease set")
+            .clone()
+    };
+    let ready = preview(&mut server);
+    let known = ease(&ready);
+    assert_eq!(known["state"].as_text(), Some("known"));
+    assert_eq!(known["revision"].as_int(), Some(7));
+    assert_eq!(
+        known["source"].as_text(),
+        Some("0000000000000000000000000B")
+    );
+    assert_eq!(
+        known["design_revision"],
+        ready["design_revision"].as_object().expect("design")["revision"]
+    );
+    assert!(ready["unresolved_assumptions"]
+        .as_list()
+        .expect("gaps")
+        .iter()
+        .all(|gap| {
+            gap.as_object().expect("gap")["field"].as_text() != Some("inputs.ease_set")
+        }));
+    let amounts = known["mappings"].as_list().expect("mappings");
+    for (record, body, ease, pom) in [
+        (&amounts[0], 740_000, 0, 740_000),
+        (&amounts[1], 980_000, 40_000, 1_020_000),
+    ] {
+        let record = record.as_object().expect("mapping");
+        assert_eq!(record["body_um"].as_int(), Some(body));
+        assert_eq!(record["ease_um"].as_int(), Some(ease));
+        assert_eq!(record["garment_pom_um"].as_int(), Some(pom));
+    }
+
+    let audit = server.call("trace", "{}").expect("audit before refusal");
+    fields.insert("release_ease".to_owned(), scope(&mappings("ease_hip", "")));
+    let (code, message) = write(&mut server, fields).expect_err("the amount must match the POM");
+    assert_eq!(code, "release_ease_scope_invalid");
+    assert!(message.contains("must equal"), "{message}");
+    assert_eq!(server.call("trace", "{}").expect("unchanged audit"), audit);
+    assert_eq!(preview(&mut server), ready);
+
+    server
+        .call("change_measurement", r#"{"token":"ease_waist","um":-5000}"#)
+        .expect("sets compression");
+    server
+        .call("draft_pattern", "{}")
+        .expect("draws without sealing ease");
+    let (code, message) = server
+        .call("preview_release_manifest", &request)
+        .expect_err("compression needs explicit provenance");
+    assert_eq!(code, "release_ease_scope_invalid");
+    assert!(message.contains("compression provenance"), "{message}");
+    fields.insert(
+        "release_ease".to_owned(),
+        scope(&mappings(
+            "ease_waist",
+            r#", "compression_provenance":"0000000000000000000000000C""#,
+        )),
+    );
+    write(&mut server, fields).expect("records declared compression");
+    let compressed = ease(&preview(&mut server));
+    let waist = compressed["mappings"].as_list().expect("mappings")[0]
+        .as_object()
+        .expect("waist");
+    assert_eq!(waist["ease_um"].as_int(), Some(-5_000));
+    assert_eq!(waist["garment_pom_um"].as_int(), Some(735_000));
+    assert_eq!(
+        waist["compression_provenance"].as_text(),
+        Some("0000000000000000000000000C")
+    );
+
+    server.close();
+
+    let panel_directory = project("release-manifest-ease-empty");
+    let mut panel = Server::start(&panel_directory, &[]);
+    draft_bound_panel(&mut panel);
+    stage_bound_notch_profile(
+        &mut panel,
+        "release-ease",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    panel
+        .call("save_project", "{}")
+        .expect("saves the panel and profile");
+    let draft =
+        parse(&std::fs::read_to_string(panel_directory.join("draft.json")).expect("saved drawing"))
+            .expect("panel draft");
+    let Value::Object(mut fields) = draft else {
+        panic!("panel arguments")
+    };
+    fields.insert("release_ease".to_owned(), scope("[]"));
+    write(&mut panel, &fields).expect("records an explicit empty ease set");
+    let empty = ease(&preview(&mut panel));
+    assert_eq!(empty["state"].as_text(), Some("known"));
+    assert!(empty["mappings"].as_list().expect("mappings").is_empty());
+    panel.close();
 }
 
 #[test]
