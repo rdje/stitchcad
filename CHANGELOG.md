@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1146 — review G4 and hand local implementation to G5
+
+G4 stands at five of eight clauses. The verified model supports the G5 shell. The hosted oracle, physical plotter reference and sewing-expert session keep their G4 owners. The task index reflects the handoff (D464).
+
 ## STITCHCAD-G1-1145 — verify the native artifact policy and repair MCP discovery
 
 All 24 matrix cells and scoped release paths passed. MCP lists both object request forms and the current construction scope (D462/D463). Two reference A0 replays matched exactly.
@@ -779,23 +783,19 @@ Tests crash every step,crash recovery at every step,and kill a real process. Can
 
 ## STITCHCAD-G1-0985 — six G0 clauses now check what they ask (D392)
 
-Six clauses counted as met if a file existed or held one phrase. Each now checks its substance,reading the roadmap where it lists what is
-required,so an emptied chapter or a dropped CI gate fails its clause. G0 stays at 18 of 19. No product code changes.
+Six G0 clauses check their substantive requirements. `git show f72565ce -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0984 — commits must name the roadmap clause they advance
 
-The commit hook and hosted CI now refuse a commit with no clause,work on a later gate with no stated dependency,a held leaf,and a book or
-tree that disagrees with the clause tables. Fifty commits with no clause met stop until a report to the director says why.
+Commit hooks and CI enforce roadmap clauses and dependencies. `git show 8cae48f5 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0983 — the gauge counts exit clauses through G6
 
-`bash scripts/gauge.sh` closes each gate's clause rows against the roadmap's text and prints 18 of 66 clauses met,with G1 at 0 of 7.
-The availability chapter shows the same counts. A clause counts as met only when its check runs a real product path and passes.
+The gauge counts proved exit clauses through G6. `git show 20fc16a3 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0982 — the 400-commit gate closes;the director's roadmap ruling is recorded
 
-Local gates and all 29 probe suites passed,and 418 commits reached main at224a9805,with every hosted step green on that SHA.
-The ruling that work stays on the roadmap through G6,with commercial CAD parked,is recorded word for word. No product code changes.
+Local and hosted gates passed at 224a9805. The director's roadmap ruling is recorded in `git show 9442ab6a -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0981 — the handoff census waits for a passing reader (D391)
 

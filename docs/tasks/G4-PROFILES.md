@@ -220,9 +220,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.verify`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): First native admission run 56 passed, 1 failed, rc=101. `git grep -F 'r#"{"oneOf":[' e31f5ec0 -- crates/sc-api/src/lib.rs`, 1 match. The list schema replaced the MCP root object (D462). Git also showed old flat-only tool metadata and pending reference sealing (D463).
-  - [x] ADDRESSED: Scoped suites `artifact_policy`, `schema`, `artifact_profile` and `admission` passed 4, 37, 41 and 57 cases, rc=0. Both request forms have discoverable object properties. Local book and G4-03 reflect the checked package scope.
-  - [x] NO REGRESSION: DXF, HPGL and PDF writer suites passed 9, 10 and 13 cases, rc=0. Two CLI reference replays in UTC and Pacific/Auckland reproduced `ec6538772937cb76049a381ecf954be5f6347da43c0d2839fc496a0336244cf6` and both exact members. Strict lint and book passed. Commit STITCHCAD-G1-1145.
+  Result: G4-03 met, exact reference replay and D462/D463 fixed. `git show 3545ce93 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.pdf.labels`
   Status: `done`
@@ -639,19 +637,16 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Goal: complete the remaining notch dimensions and target encodings when their physical contracts are available.
 
 - ID: `G4-PROFILES.14`
-  Status: `pending`
-  Goal: G4 exit review — every clause cited against evidence, the profile schema and policy matrix
-  published in the book, the frontier handed to `G5-SHELLS`.
-  Acceptance: each clause `met` with a re-runnable check or `not met` with a named blocker.
-  Verification: `pending`
-  Commit: `pending`
+  Status: `done`
+  Result: all eight clauses reviewed in the book and gate table. `bash scripts/gauge.sh`, G4 5/8 and total 47/66, rc=0. Interview, packet and evidence suites passed 2, 2 and 8 cases, rc=0. Policy and composition evidence is at `3545ce93`.
+  G4-01 awaits `.4.hosted`, G4-06 needs the known-good plot in `.10.receiver`, and G4-08 needs the observed expert session in `.12`. The 2026-11-07 ruling keeps these open while G5 builds with the checked local model.
+  D464 fixed: `git grep -F 'check production plotter inputs' 3545ce93 -- docs/TASK_TREE.md`, one stale route. The index and G5 entry now name the verified dependencies. Commit STITCHCAD-G1-1146.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.14` | `pending` | review all eight exit clauses and hand the product frontier to G5 |
-| 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
+| 1 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
 

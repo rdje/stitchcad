@@ -44,7 +44,12 @@ G2's printed square stays not met until a person measures one. Both are the dire
 
 ## Distance to the G4 exit
 
-G4 is the earliest open gate that software can close. [G3](#distance-to-the-g3-exit)'s only open clause needs an independent engine, and commercial CAD is parked, so it no longer holds the frontier. G4 makes a factory's requirements a typed object, and whatever is still unknown a visible thing that governs what may be exported.
+G4's local implementation provides the profile model, evidence and artifact
+policy for the G5 application shells. Five exit clauses are met. The current
+hosted oracle verdict, a known-good physical plotter reference and an observed
+sewing-expert session remain open. Local shell work can proceed from the
+measured macOS canvas verdict while those checks remain with G4.
+[Canvas-hosting evidence](spec/canvas-hosting.md)
 
 | Clause | What it asks | State | Today | Leaf |
 | --- | --- | --- | --- | --- |
@@ -55,7 +60,7 @@ G4 is the earliest open gate that software can close. [G3](#distance-to-the-g3-e
 | `G4-05` | Profile composition | met | Layer precedence and source conflicts are tested through named DXF export. The draft composes the fields it uses, including notch geometry when it emits cut marks. [Factory Profiles](spec/factory-profiles.md) | `G4-PROFILES.8` |
 | `G4-06` | An HPGL writer | not met | [Pinned HPGL drafts](spec/interchange-dialects.md) pass local checks. Receiver comparison needs a known-good plot and its provenance. | `G4-PROFILES.10` |
 | `G4-07` | Private and public profile paths | met | Native tests prove exact consent, two distinct publication approvals and private diagnostic redaction. Tests use synthetic signers. [Contribution workflow](spec/command-line.md#authorizing-the-packet-for-review) | `G4-PROFILES.11` |
-| `G4-08` | A sewing expert creates a profile unaided | not met | Needs a person, and not yet | `G4-PROFILES.12` |
+| `G4-08` | A sewing expert creates a profile unaided | not met | The guided editor needs one observed session with a non-programmer sewing expert. | `G4-PROFILES.12` |
 
 ## Distance to the G3 exit
 

@@ -19,9 +19,10 @@ and a real native UI test suite, because MCP tests are not UI tests.
 
 ## Entry criteria
 
-- `G4-PROFILES` closed (the Profile Editor has a profile model to edit) and `G2-2D`'s dev-shell viewer
-  replaced, not duplicated.
-- ADR-0002 settled by the `G1-SLICE.13` canvas-hosting spike; the shell implements that verdict.
+- G4's profile model, evidence and artifact policy are implemented and checked. `G4-PROFILES.14` records the
+  remaining G4 evidence and the 2026-11-07 ruling that permits local product work to advance.
+- The shell reuses the measured canvas topology from `G1-SLICE.13` and replaces the dev viewer as
+  it reaches equivalent workflow coverage. The native canvas verdict currently has macOS evidence.
 
 ## Non-Goals
 
@@ -189,7 +190,7 @@ and a real native UI test suite, because MCP tests are not UI tests.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| — | `G5-SHELLS.1` | `pending` | gated on `G4-PROFILES` and the ADR-0002 verdict from `G1-SLICE.13` |
+| 1 | `G5-SHELLS.1` | `pending` | native shell over the verified model and macOS canvas verdict |
 
 ## Decisions
 
@@ -209,7 +210,7 @@ and a real native UI test suite, because MCP tests are not UI tests.
 
 ## Blockers
 
-- None intrinsic; entry depends on `G4-PROFILES` and `G1-SLICE.13`.
+- Windows and Linux canvas verdicts require native display runners. The measured verdict covers macOS shell work.
 
 ## Acceptance Checklist
 
