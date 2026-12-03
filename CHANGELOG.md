@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1166 — keep edge and vertex searches exact at wide coordinates
+
+Fixed overflows in the shared viewport (D489). Wide edges keep their inclusive reach and ties, and vertex searches retain exact ordering across the full coordinate range.
+
 ## STITCHCAD-G1-1165 — zoom and drag on the Linux canvas
 
 GTK handles pointer input above the Vulkan drawing (D488). Weston verified anchored zoom, a drag across the controls, fit and all 13 saved file checksums.
@@ -405,23 +409,19 @@ Assumed pens appear on the plot and in its record. API replacement protects both
 
 ## STITCHCAD-G1-1083 — print size, quantity and draft status on HPGL labels
 
-The draw pen plots piece labels and preserves authored label anchors. The layout reserves text
-space and refuses unsupported label characters. An assumed pen map is visible on each piece.
+HPGL plots labels at authored anchors, checks characters, reserves space and shows assumed pen maps (`3002766e`).
 
 ## STITCHCAD-G1-1082 — plot HPGL drawing marks by pen
 
-The path writer plots grain and internal lines, directional notch strokes and drill crosses
-before the cut contours. Its record includes the pen roles used and each mark representation.
+HPGL plots grain, internal lines, notches and drill crosses before cuts, with pen roles in the record (`ee49d163`).
 
 ## STITCHCAD-G1-1081 — lay out HPGL cut and sew boundaries across a roll
 
-The boundary writer places one copy of each piece with a 5 mm gap, wraps to the next
-row at the declared width and keeps both pen roles at the original scale.
+Roll layout places one copy of each piece at true scale with a 5 mm gap and wraps at the declared width (`ec05d63a`).
 
 ## STITCHCAD-G1-1080 — write a fixed-scale HPGL outline
 
-A plotter outline keeps a one-inch side at 1,016 units. Its record carries the pen,
-frame, translation and quantization. The writer refuses a crossing or collapsed contour.
+A one-inch side plots at 1,016 units. The writer records setup and refuses crossed or collapsed contours (`e2847438`).
 
 ## STITCHCAD-G1-1079 — add the guided Factory Profile interview
 

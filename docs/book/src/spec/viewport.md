@@ -66,6 +66,10 @@ assert_eq!(plain.point_of_pixel(4, 8).expect("in range"), Point { x: 1000, y: 20
 
 Both compare distances as exact integers, so a near tie cannot go the wrong way, and a real tie goes to the earlier
 piece and edge. `pick` answers which edge lies within reach of a point, and `snap` answers which vertex is nearest.
+Edge distance comparisons keep exact fractions even when squaring a cross product exceeds 128 bits.
+The reach is inclusive. For example, a point 5 µm from an edge is selectable with a 5 µm reach.
+Vertex comparisons keep the carry when the two squared differences exceed 128 bits, so
+the nearest vertex stays correct even for points at opposite ends of the coordinate range.
 
 ```rust
 use sc_viewport::{pick, snap, Piece, Point};

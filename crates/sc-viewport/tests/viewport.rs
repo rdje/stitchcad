@@ -7,8 +7,8 @@
     clippy::cast_possible_truncation
 )]
 use sc_viewport::{
-    corpus, pick, snap, Point, View, ViewError, PICK_PROBES, PIECES, SNAP_PROBES,
-    VERTICES_PER_PIECE, ZOOMS,
+    corpus, nearest_edge, pick, snap, EdgeRef, Piece, Point, View, ViewError, PICK_PROBES, PIECES,
+    SNAP_PROBES, VERTICES_PER_PIECE, ZOOMS,
 };
 
 #[test]
@@ -73,6 +73,60 @@ fn every_snap_probe_lands_on_its_declared_vertex_and_on_the_true_nearest() {
         }
         assert_eq!((best.1, best.2), (found.piece, found.edge));
     }
+}
+
+#[test]
+fn wide_edges_preserve_inclusive_reach_and_ties() {
+    let side = 1_i64 << 40;
+    let pieces = [Piece {
+        outline: vec![
+            Point { x: 0, y: 0 },
+            Point { x: side, y: 0 },
+            Point { x: side, y: side },
+            Point { x: 0, y: side },
+        ],
+        annotations: vec![],
+    }];
+    let point = Point { x: 5, y: 5 };
+    let hit = nearest_edge(&pieces, point).expect("square has edges");
+    assert_eq!(hit.edge, EdgeRef { piece: 0, edge: 0 });
+    assert_eq!(pick(&pieces, point, 5), Some(hit.edge));
+    assert!(hit.within(-5));
+    assert_eq!(pick(&pieces, point, 4), None);
+
+    let diagonal = [Piece {
+        outline: vec![Point { x: 0, y: 0 }, Point { x: side, y: side }],
+        annotations: vec![],
+    }];
+    let point = Point { x: 0, y: 1 };
+    let hit = nearest_edge(&diagonal, point).expect("diagonal has an edge");
+    assert_eq!(hit.edge, EdgeRef { piece: 0, edge: 0 });
+    assert!(!hit.within(0));
+    assert_eq!(pick(&diagonal, point, 1), Some(hit.edge));
+}
+
+#[test]
+fn extreme_vertex_distances_keep_the_nearest_and_the_earlier_tie() {
+    let far = Point {
+        x: i64::MAX,
+        y: i64::MAX,
+    };
+    let nearer = Point {
+        x: i64::MAX - 1,
+        y: i64::MAX - 1,
+    };
+    let pieces = [Piece {
+        outline: vec![far, nearer, nearer],
+        annotations: vec![],
+    }];
+    let point = Point {
+        x: i64::MIN,
+        y: i64::MIN,
+    };
+    assert_eq!(snap(&pieces, point), Some(EdgeRef { piece: 0, edge: 1 }));
+    assert!(!nearest_edge(&pieces, point)
+        .expect("three vertices")
+        .within(i64::MIN));
 }
 
 #[test]

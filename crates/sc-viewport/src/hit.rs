@@ -1,5 +1,6 @@
 //! Picking and snapping, decided by exact integer comparison so that a near tie cannot go the wrong way.
 use crate::{corpus::Piece, Point};
+use num_bigint::{BigInt, BigUint, Sign};
 
 /// One edge: the piece, and the edge's position in that piece's closed outline.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -15,44 +16,46 @@ pub struct EdgeRef {
 pub struct Hit {
     /// Which edge.
     pub edge: EdgeRef,
-    // The squared distance, as a fraction: exact, so two edges compare without rounding.
-    distance_top: i128,
-    distance_bottom: i128,
+    minimum_reach: u64,
 }
 
 impl Hit {
     /// Whether the point lies within `reach` micrometres of the edge.
     #[must_use]
     pub const fn within(&self, reach: i64) -> bool {
-        let reach = reach as i128;
-        self.distance_top <= reach * reach * self.distance_bottom
+        reach.unsigned_abs() >= self.minimum_reach
     }
 }
 
-// The squared distance from `p` to the segment `a`–`b`, as an exact fraction.
-fn squared_distance(p: Point, a: Point, b: Point) -> (i128, i128) {
-    let (px, py) = (i128::from(p.x), i128::from(p.y));
-    let (ax, ay) = (i128::from(a.x), i128::from(a.y));
-    let (dx, dy) = (i128::from(b.x) - ax, i128::from(b.y) - ay);
-    let (rx, ry) = (px - ax, py - ay);
-    let length = dx * dx + dy * dy;
-    let along = rx * dx + ry * dy;
-    if length == 0 || along <= 0 {
-        return (rx * rx + ry * ry, 1);
+fn squared_norm(x: &BigInt, y: &BigInt) -> BigUint {
+    x.magnitude().pow(2) + y.magnitude().pow(2)
+}
+
+// Keeping the squared distance as a fraction preserves exact ordering between edges.
+fn squared_distance(p: Point, a: Point, b: Point) -> (BigUint, BigUint) {
+    let difference = |end: i64, start: i64| BigInt::from(i128::from(end) - i128::from(start));
+    let (dx, dy) = (difference(b.x, a.x), difference(b.y, a.y));
+    let (rx, ry) = (difference(p.x, a.x), difference(p.y, a.y));
+    let along = &rx * &dx + &ry * &dy;
+    if along.sign() != Sign::Plus {
+        return (squared_norm(&rx, &ry), BigUint::from(1_u8));
     }
-    if along >= length {
-        let (sx, sy) = (px - i128::from(b.x), py - i128::from(b.y));
-        return (sx * sx + sy * sy, 1);
+    let length = squared_norm(&dx, &dy);
+    if along.magnitude() >= &length {
+        return (squared_norm(&(rx - dx), &(ry - dy)), BigUint::from(1_u8));
     }
-    // Inside the segment: the perpendicular distance squared is cross² / length.
     let cross = rx * dy - ry * dx;
-    (cross * cross, length)
+    (cross.magnitude().pow(2), length)
 }
 
 /// The edge nearest a point, across all pieces, with ties going to the earlier piece and edge.
 #[must_use]
 pub fn nearest_edge(pieces: &[Piece], point: Point) -> Option<Hit> {
-    let mut best: Option<Hit> = None;
+    nearest(pieces, point, None)
+}
+
+fn nearest(pieces: &[Piece], point: Point, reach: Option<u64>) -> Option<Hit> {
+    let mut best: Option<(EdgeRef, BigUint, BigUint)> = None;
     for (piece_at, piece) in pieces.iter().enumerate() {
         let count = piece.outline.len();
         for edge in 0..count {
@@ -62,29 +65,47 @@ pub fn nearest_edge(pieces: &[Piece], point: Point) -> Option<Hit> {
             ) else {
                 continue;
             };
+            // Exclude edges outside the reach box before doing wide arithmetic.
+            if reach.is_some_and(|reach| {
+                point.x.abs_diff(point.x.clamp(a.x.min(b.x), a.x.max(b.x))) > reach
+                    || point.y.abs_diff(point.y.clamp(a.y.min(b.y), a.y.max(b.y))) > reach
+            }) {
+                continue;
+            }
             let (top, bottom) = squared_distance(point, *a, *b);
-            let closer = best.as_ref().is_none_or(|current| {
-                top * current.distance_bottom < current.distance_top * bottom
-            });
+            let closer = best
+                .as_ref()
+                .is_none_or(|(_, best_top, best_bottom)| &top * best_bottom < best_top * &bottom);
             if closer {
-                best = Some(Hit {
-                    edge: EdgeRef {
+                best = Some((
+                    EdgeRef {
                         piece: piece_at,
                         edge,
                     },
-                    distance_top: top,
-                    distance_bottom: bottom,
-                });
+                    top,
+                    bottom,
+                ));
             }
         }
     }
-    best
+    best.map(|(edge, top, bottom)| {
+        let floor = (&top / &bottom).sqrt();
+        let minimum = if floor.pow(2) * bottom < top {
+            floor + 1_u8
+        } else {
+            floor
+        };
+        Hit {
+            edge,
+            minimum_reach: u64::try_from(minimum).unwrap_or(u64::MAX),
+        }
+    })
 }
 
 /// The edge under a point, if one lies within `reach` micrometres.
 #[must_use]
 pub fn pick(pieces: &[Piece], point: Point, reach: i64) -> Option<EdgeRef> {
-    nearest_edge(pieces, point)
+    nearest(pieces, point, Some(reach.unsigned_abs()))
         .filter(|hit| hit.within(reach))
         .map(|hit| hit.edge)
 }
@@ -92,14 +113,14 @@ pub fn pick(pieces: &[Piece], point: Point, reach: i64) -> Option<EdgeRef> {
 /// The vertex nearest a point, across all pieces, with ties going to the earlier piece and vertex.
 #[must_use]
 pub fn snap(pieces: &[Piece], point: Point) -> Option<EdgeRef> {
-    let mut best: Option<(i128, EdgeRef)> = None;
+    let mut best: Option<((bool, u128), EdgeRef)> = None;
     for (piece_at, piece) in pieces.iter().enumerate() {
         for (vertex, at) in piece.outline.iter().enumerate() {
-            let (dx, dy) = (
-                i128::from(at.x) - i128::from(point.x),
-                i128::from(at.y) - i128::from(point.y),
-            );
-            let distance = dx * dx + dy * dy;
+            let dx = u128::from(at.x.abs_diff(point.x));
+            let dy = u128::from(at.y.abs_diff(point.y));
+            // Each square fits in 128 bits. The sum needs one more bit.
+            let (low, carry) = (dx * dx).overflowing_add(dy * dy);
+            let distance = (carry, low);
             if best.is_none_or(|(current, _)| distance < current) {
                 best = Some((
                     distance,

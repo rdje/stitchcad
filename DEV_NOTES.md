@@ -2,16 +2,13 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Linux canvas pointer input
+## Viewport search range
 
-D488: the second WebView left the Wayland canvas stationary for wheel and drag. A GTK input-only
-overlay receives events above the drawing and keeps project-number checks in Rust. STITCHCAD-G1-1165.
+D489: squared cross products and squared vertex distances overflowed `i128`. Edges compare wide fractions after a reach-box check; vertices retain the carry of the exact sum. STITCHCAD-G1-1166.
 
-## macOS canvas pointer input
+## Native canvas pointer input
 
-A transparent Tauri child collects pointer events over the Metal surface. Rust applies the gestures
-to the shared viewport and drops requests from the previous drawing after a successful project open.
-The skirt wheel held its anchor and a captured drag crossed the chrome boundary. STITCHCAD-G1-1164.
+The Metal surface uses a transparent WebView (`3fbe76a2`). Wayland uses GTK's input-only overlay (D488, `2526d85b`). Both reject gestures left over from a previous drawing.
 
 ## Physical settings for logical notches
 

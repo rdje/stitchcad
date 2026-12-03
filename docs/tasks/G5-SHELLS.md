@@ -143,7 +143,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.3.nav.native.pointer`
   Status: `done`
-  Evidence: STITCHCAD-G1-1164. macOS wheel anchor, reverse wheel, captured drag and fit.
+  Evidence: `git show 3fbe76a2 -- docs/tasks/G5-SHELLS.md` (macOS gestures).
 
 - ID: `G5-SHELLS.3.nav.native.platforms`
   Status: `done`
@@ -153,14 +153,17 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending`
   Goal: X11 pointer proof and Windows pointer implementation/display when the Windows session in `.1.targets.verify.hosted` is available.
 
+- ID: `G5-SHELLS.3.pick.range`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1166 closes D489, which could panic or misidentify an edge or vertex at wide coordinates.
+
 - ID: `G5-SHELLS.3.pick.web`
   Status: `pending`
   Goal: identify edges and vertices under the browser pointer through the existing Rust picking and snapping contract.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
-  Goal: the piece manager — list, select, rename, multiplicity, mirrored pairs, cut-on-fold,
-  face/wrong-side, material assignment, layer index, printed label data.
+  Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
   Acceptance: every Piece field is editable or visibly read-only with a reason, and label previews match exported labels.
 
 - ID: `G5-SHELLS.5`
@@ -170,8 +173,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.6`
   Status: `pending`
-  Goal: the full Profile Editor (beyond G4's minimal guided editor) — no-code authoring of parameters,
-  constraints, evidence and artifact effects, in plain language, with per-claim evidence scope visible.
+  Goal: no-code Profile Editor for parameters, constraints, evidence and artifact effects, with evidence scope visible per claim.
   Acceptance: domain experts work in plain language. Questions map to parameters and diagnostic templates. Writes use `sc-api`.
 
 - ID: `G5-SHELLS.7`
@@ -230,14 +232,14 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 3fbe76a2:apps/desktop/src/canvas/gtk_viewport.rs` (`rc=0`) showed draw-only GTK composition. In Weston the tested second WebView left the five-piece drawing stationary on wheel and drag (D488).
-- [x] Addressed — Linux `scripts/run_desktop.py --offline --build-only` `rc=0`. Weston 13 displayed wheel zoom anchored at the seam, reverse zoom and a 41 px right, 240 px up drag crossing into the controls. Fit restored all five pieces.
-- [x] No regression — toolbar input worked and `sha256sum -c target/desktop/project-before.sha256` checked all 13 files (`rc=0`). The macOS launcher built and the guest shut down cleanly.
+- [x] Root cause — the two focused range tests failed at the edge multiplication (`hit.rs:49`) and vertex multiplication (`hit.rs:102`) on the prior implementation. Both reported `attempt to multiply with overflow`, `rc=101` (D489).
+- [x] Addressed — `cargo test -p sc-viewport --test viewport` passes wide edge, fractional reach, tie and full-range vertex cases (`rc=0`).
+- [x] No regression — `cargo test -p sc-viewer --test shell pick` passes existing selection and measurement checks across zoom levels (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.nav.native.platforms`: `python3 -I -B scripts/run_desktop.py --offline --build-only` on Linux and macOS, live Weston UI, saved-file comparison and book `rc=0`.
+2026-12-03 `.3.pick.range`: both viewport range tests, existing shell picking cases, and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.nav.native.platforms` STITCHCAD-G1-1165.
+Tree seed `0e468ab0`. `.3.pick.range` STITCHCAD-G1-1166.

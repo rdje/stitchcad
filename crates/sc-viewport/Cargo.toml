@@ -10,5 +10,6 @@ description = "StitchCAD viewport: exact screen and world coordinates, picking a
 workspace = true
 
 [dependencies]
+num-bigint = "=0.4.6"
 sc-artifacts = { path = "../sc-artifacts", version = "0.1.0" }
 sc-geometry = { path = "../sc-geometry", version = "0.1.0" }
