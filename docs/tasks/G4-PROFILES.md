@@ -188,19 +188,15 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.bindings`
   Status: `done`
-  Result: 3 tests cover exact pin, target, type refusals, open units and scoped pens.
-  Evidence: `git show 03448552 -- docs/tasks/G4-PROFILES.md`.
+  Result: scoped pin and type checks. `git show 03448552 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.dxf-policy`
   Status: `done`
-  Result: 5 tests cover open format refusals, resolution paths and provenance.
-  Evidence: `git show d0ed38c8 -- docs/tasks/G4-PROFILES.md`.
+  Result: format refusals and provenance. `git show d0ed38c8 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.dxf-writer`
   Status: `done`
-  Result: 7 profile tests and 8 legacy tests cover R12 format settings, notices and refusals.
-  D426 resolved in the DXF chapter. The single-size writer declares all six layers.
-  Evidence: `git show d90af9aa -- docs/tasks/G4-PROFILES.md`.
+  Result: R12 format and six named layers (D426). `git show d90af9aa -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.constraint-scope`
   Status: `done`
@@ -213,8 +209,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.notch-policy`
   Status: `done`
-  Result: 12 tests cover exact notch omission counts, retained drills and explicit blocking.
-  Evidence: `git show c924ded6 -- docs/tasks/G4-PROFILES.md`.
+  Result: omission counts, drills and blocking. `git show c924ded6 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.allowance-policy`
   Status: `done`
@@ -290,15 +285,23 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.symbols.dxf.layers`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n notch_artifact_scope_using da31da24 -- crates/sc-profiles/src/schema/notch_binding.rs`, rc=1. Roles read the pinned values without a job layer.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile notch`, 10 passed, rc=0. The sample job selects 6.25 mm with its source. Production remains 5 mm and skips that layer.
-  - [x] NO REGRESSION: `cargo test -p sc-profiles --test schema logical_notch`, 3 passed, rc=0. Existing policy and physical settings still pass.
-  Native PDF bound-notch regression: 1 passed.
-  Commit: STITCHCAD-G1-1115.
+  Result: scoped DXF layers and source. `git show fbe5e78a -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.hpgl`
-  Status: `pending`
+  Status: `in_progress`
   Goal: write bound plotter notches with the selected context, pens and quantization checks.
+
+- ID: `G4-PROFILES.7.symbols.hpgl.paths`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_hpgl_draft_with_logical_notches fbe5e78a -- crates/sc-artifacts/src/hpgl/drawing.rs`, rc=1. The writer only prepared a single geometry across all marks.
+  - [x] ADDRESSED: `cargo test -p sc-artifacts --test hpgl`, 10 passed, rc=0. Mixed marks retain pens and exact strokes. A bound V with a collapsed mouth refuses.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test canonical`, 9 passed, rc=0. An unprepared cut mark fails and a sew review succeeds.
+  Native HPGL physical dimension regression: 1 passed.
+  Commit: STITCHCAD-G1-1116.
+
+- ID: `G4-PROFILES.7.symbols.hpgl.session`
+  Status: `pending`
+  Goal: prepare logical roles from the pinned HPGL profile and assign pens only for emitted marks.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -593,7 +596,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.symbols.hpgl` | `pending` | write bound cut marks in plotter drafts |
+| 1 | `G4-PROFILES.7.symbols.hpgl.session` | `pending` | resolve bound marks in native plotter drafts |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

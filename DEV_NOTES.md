@@ -4,8 +4,8 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Physical settings for logical notches
 
-Pinned PDF and DXF use explicit notch dimensions by context. Named DXF composes a job declaration
-only when an emitted notch role or target rule reads it. Its record preserves the selected source.
+Pinned PDF and DXF use explicit notch contexts. Named DXF records sourced layer decisions.
+The HPGL writer keeps each mark's strokes together through quantization and checks each V mouth.
 D443 resolved. Slits skip width, and an open style needs its own observation.
 
 ## Versioned profile staging

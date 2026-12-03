@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1116 — project prepared bound notches in the plotter writer
+
+The plotter writer accepts prepared bound marks alongside authored strokes. It checks each V's
+mouth at plotter resolution and uses the notch pen only when a mark will be drawn.
+
 ## STITCHCAD-G1-1115 — compose job layers for bound DXF notch roles
 
 Named DXF applies job layers to the logical roles it uses. The companion retains the

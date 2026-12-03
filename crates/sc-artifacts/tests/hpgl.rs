@@ -2,12 +2,17 @@
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
 
 use sc_artifacts::{
-    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_outline, write_hpgl_paths, DrawnPiece,
-    Flattening, HpglBoundarySettings, HpglDraftSettings, HpglError, HpglPathSettings, Line, Mark,
-    MarkKind, Pattern, Text,
+    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_draft_with_logical_notches,
+    write_hpgl_outline, write_hpgl_paths, DrawnPiece, Flattening, HpglBoundarySettings,
+    HpglDraftSettings, HpglError, HpglPathSettings, Line, Mark, MarkKind, NotchGeometry, Pattern,
+    Text,
+};
+use sc_core::ontology::{
+    EntityId, NotchDimensionBindings, NotchProfileBindings, ProfileParameterRef,
 };
 use sc_geometry::Point;
 use sc_store::parse;
+use std::collections::BTreeMap;
 use std::num::NonZeroU8;
 
 fn at(x: i64, y: i64) -> Point {
@@ -257,6 +262,105 @@ fn hpgl_marks_use_their_pens_before_cutting_with_no_joining_strokes() {
     let encodings = record["mark_encodings"].as_object().expect("encodings");
     assert_eq!(encodings["notch"].as_text(), Some("authored_strokes"));
     assert_eq!(encodings["drill"].as_text(), Some("crosses"));
+}
+
+#[test]
+fn hpgl_quantizes_each_bound_notch_with_its_own_strokes() {
+    let id = |bits| ProfileParameterRef::new(EntityId::from_bits(bits));
+    let bindings = NotchProfileBindings {
+        style: id(1),
+        sample: NotchDimensionBindings {
+            depth: id(2),
+            width: id(3),
+        },
+        production: NotchDimensionBindings {
+            depth: id(4),
+            width: id(5),
+        },
+        encoding: id(6),
+    };
+    let mut piece = square("panel");
+    piece.marks = vec![
+        Mark {
+            kind: MarkKind::SlitNotch,
+            at: at(-100, 1234),
+            toward: at(1900, 1234),
+        },
+        Mark {
+            kind: MarkKind::ProfileNotch(bindings),
+            at: at(-100, 5000),
+            toward: at(900, 5000),
+        },
+    ];
+    let mut drawing = pattern(vec![piece]);
+    let mut settings = HpglDraftSettings {
+        paths: HpglPathSettings {
+            boundaries: settings(1_000_000),
+            notch: NonZeroU8::new(3),
+            drill: None,
+        },
+        assumed_pens: false,
+    };
+    let write = |drawing: &Pattern, settings, geometry| {
+        write_hpgl_draft_with_logical_notches(
+            drawing,
+            FLAT,
+            settings,
+            &[],
+            NotchGeometry::Authored,
+            &BTreeMap::from([(bindings, geometry)]),
+        )
+    };
+    let plot = write(
+        &drawing,
+        settings,
+        NotchGeometry::V {
+            depth_um: 6250,
+            width_um: 4000,
+        },
+    )
+    .expect("projects a slit and an independent V");
+    let (_, paths) = plot.text.split_once("SP3;").expect("notch pen");
+    let (notches, _) = paths.split_once("SP7;").expect("cut pen after notches");
+    assert_eq!(
+        notches,
+        "PU0,61;PD80,61;PU;PU0,132;PD250,212;PU;PU0,292;PD250,212;PU;"
+    );
+    let record = parse(&plot.record).expect("record");
+    let encodings = record.as_object().expect("plot record")["mark_encodings"]
+        .as_object()
+        .expect("encodings");
+    assert_eq!(encodings["notch"].as_text(), Some("bound_profile_strokes"));
+
+    let refusal = write(
+        &drawing,
+        settings,
+        NotchGeometry::V {
+            depth_um: 6250,
+            width_um: 10,
+        },
+    )
+    .expect_err("the two V arms keep distinct mouth points");
+    assert!(matches!(
+        refusal,
+        HpglError::InvalidNotch {
+            reason: "The V mouth collapses at plotter resolution.",
+            ..
+        }
+    ));
+
+    drawing.pieces[0]
+        .marks
+        .retain(|mark| matches!(mark.kind, MarkKind::ProfileNotch(_)));
+    settings.paths.notch = None;
+    let open = write(&drawing, settings, NotchGeometry::Open)
+        .expect("no pen needed for an omitted logical notch");
+    assert!(!open.text.contains("SP3;"));
+    let record = parse(&open.record).expect("record");
+    let pens = record.as_object().expect("plot record")["pens"]
+        .as_object()
+        .expect("pens");
+    assert!(!pens.contains_key("notch"));
 }
 
 #[test]

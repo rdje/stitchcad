@@ -296,6 +296,11 @@ compensation. The companion records the selected dimensions and whether the mark
 slit or V. Assumed or preferred geometry is visible on the plot. A V whose mouth
 collapses at 25 µm plotter resolution is refused. The strokes remain drawn geometry.
 
+The plotter library's `write_hpgl_draft_with_logical_notches` accepts prepared settings
+for each logical binding. A two-arm mark keeps its arms together while the writer checks
+its mouth at plotter resolution, even alongside ordinary slit marks. An omitted bound
+mark uses no pen. Emitted bound marks are recorded as `bound_profile_strokes`.
+
 Receiver comparison needs a known-good plot, the device model, its configuration and the
 operator's observations. The file records logical pen assignments. Receiver behavior can
 differ. The printer described in HP's PCL 5 reference maps pen numbers above 1 to pen 1.
@@ -310,6 +315,8 @@ differ. The printer described in HP's PCL 5 reference maps pen numbers above 1 t
 | `write_hpgl_draft_with_notices` | Add named qualifications to both the plot and its companion |
 | `write_hpgl_review` | Plot a labelled review of sew lines and independent marks |
 | `write_hpgl_draft_with_notch_geometry` | Plot an authored, slit or V notch geometry with draft qualifications |
+| `write_hpgl_draft_with_logical_notches` | Plot prepared bound geometry alongside authored or profile-shaped marks |
+| `bound_profile_strokes` | The notch pen emits at least one prepared bound mark |
 | `LB` | Plot printable label text at the current position |
 
 ## 10. What every export records

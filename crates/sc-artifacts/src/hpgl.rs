@@ -10,9 +10,10 @@ mod drawing;
 mod labels;
 
 pub use drawing::{
-    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_draft_with_notch_geometry,
-    write_hpgl_draft_with_notices, write_hpgl_paths, write_hpgl_review, HpglBoundarySettings,
-    HpglDraftSettings, HpglPathSettings, HpglReviewSettings,
+    write_hpgl_boundaries, write_hpgl_draft, write_hpgl_draft_with_logical_notches,
+    write_hpgl_draft_with_notch_geometry, write_hpgl_draft_with_notices, write_hpgl_paths,
+    write_hpgl_review, HpglBoundarySettings, HpglDraftSettings, HpglPathSettings,
+    HpglReviewSettings,
 };
 
 /// The registered HPGL/PLT target.
