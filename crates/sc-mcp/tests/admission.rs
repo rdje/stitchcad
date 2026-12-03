@@ -2318,6 +2318,112 @@ fn release_manifest_preview_binds_exact_files_and_reports_missing_scope() {
 }
 
 #[test]
+fn release_manifest_preview_binds_declared_sizes_to_the_drawn_sample() {
+    let directory = project("release-manifest-size-scope");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "release-sizes",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let draft = parse(
+        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
+    )
+    .expect("canonical draft");
+    let mut description = draft.as_object().expect("description").clone();
+    description.insert(
+        "sizes".to_owned(),
+        parse(r#"{"sample":"M","list":[{"name":"S"},{"name":"M"},{"name":"L"}]}"#)
+            .expect("size set"),
+    );
+    server
+        .call(
+            "draft_pattern",
+            &compact(&Value::Object(description.clone())),
+        )
+        .expect("draws the declared sample");
+    server
+        .call("save_project", "{}")
+        .expect("saves the size declaration");
+    server
+        .call("reopen_project", "{}")
+        .expect("reopens the saved declaration");
+    server
+        .call("draft_pattern", "{}")
+        .expect("redraws the sample");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
+              "path":"profiles/release-sizes/1.0.0.json","profile_id":"release-sizes",
+              "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("manifest arguments"),
+    );
+    let output = server
+        .call("preview_release_manifest", &request)
+        .expect("previews the exact sample scope");
+    let manifest = output.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("manifest");
+    let size_set = manifest["sizes_and_pieces"]
+        .as_object()
+        .expect("piece scope")["size_set"]
+        .as_object()
+        .expect("size set");
+    assert_eq!(size_set["state"].as_text(), Some("known"));
+    let declared: Vec<_> = size_set["declared_sizes"]
+        .as_list()
+        .expect("declarations")
+        .iter()
+        .map(|size| {
+            size.as_object().expect("size")["name"]
+                .as_text()
+                .expect("name")
+        })
+        .collect();
+    assert_eq!(declared, ["S", "M", "L"]);
+    assert_eq!(
+        size_set["artifact_sizes"].as_list(),
+        Some([Value::Text("M".to_owned())].as_slice())
+    );
+    assert_eq!(
+        size_set["design_revision"],
+        manifest["design_revision"]
+            .as_object()
+            .expect("design scope")["revision"]
+    );
+    assert!(manifest["unresolved_assumptions"]
+        .as_list()
+        .expect("open sources")
+        .iter()
+        .all(
+            |item| item.as_object().expect("open source")["field"].as_text()
+                != Some("sizes_and_pieces.size_set")
+        ));
+    description.insert(
+        "sizes".to_owned(),
+        parse(r#"{"sample":"M","list":[{"name":"M"},{"name":"L","inputs":{"absent":100000}}]}"#)
+            .expect("invalid override"),
+    );
+    server
+        .call("draft_pattern", &compact(&Value::Object(description)))
+        .expect("the sample drawing uses none of the other size's inputs");
+    let (code, message) = server
+        .call("preview_release_manifest", &request)
+        .expect_err("the invalid declared override blocks manifest scope");
+    assert_eq!(code, "release_size_scope_invalid");
+    assert!(message.contains("no input has that name"), "{message}");
+    server.close();
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

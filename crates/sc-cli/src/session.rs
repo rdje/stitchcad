@@ -5,7 +5,7 @@ use crate::artifact_profile::{
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
-use crate::release_manifest::ProductionCheck;
+use crate::release_manifest::{declared_size_scope, ProductionCheck};
 use core::cell::RefCell;
 use core::fmt;
 use sc_constraints::{
@@ -1840,18 +1840,22 @@ impl<R: Repository> Session<R> {
         fields: &BTreeMap<String, Value>,
     ) -> Result<Value, Failure> {
         let checked = self.check_profile_release(step, fields)?;
-        let drawing = self.pattern.as_ref().ok_or_else(|| {
-            Failure::at(
-                step,
-                "preview_release_manifest",
-                "the manifest preview needs a draft",
-            )
-        })?;
+        let fail = |message| Failure::at(step, "preview_release_manifest", message);
+        let drawing = self
+            .pattern
+            .as_ref()
+            .ok_or_else(|| fail("the manifest preview needs a draft"))?;
+        let description = self
+            .document()
+            .ok_or_else(|| fail("the manifest preview needs a current drawing description"))?;
+        let size_set = declared_size_scope(drawing, &description, &self.inputs)
+            .map_err(|error| Failure::at(step, "release_size_scope_invalid", error))?;
         Ok(checked.manifest_preview(
             drawing,
             self.measurement_records(),
             &self.recipe,
             &self.bus.state().definition().drafting,
+            size_set,
         ))
     }
 

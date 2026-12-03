@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1124 — bind declared size sets to the release manifest preview
+
+The preview validates a size declaration and its overrides, records the source revision
+and identifies the size carried by the checked file pair.
+The release diagnostic inventory now includes all native preflight refusals (D449).
+
 ## STITCHCAD-G1-1123 — preview the nine release manifest fields from checked sources
 
 Native preview binds a current design, saved profile decisions and exact output hashes.

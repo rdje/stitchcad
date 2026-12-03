@@ -316,16 +316,37 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.manifest`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-mcp --test admission release_manifest_preview`, 1 failed, rc=101. D447: draft accepted a same-name mirror and would overwrite name-keyed inventory.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight every_step_of_the_bus_is_reachable_or_named_as_not what_a_caller_did_replays_through_the_command_line_to_the_same_files`, 6 passed, rc=0. Nine preview fields, exact hashes, open scope and atomic duplicate refusal.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight every_step_of_the_bus_is_reachable_or_named_as_not what_a_caller_did_replays_through_the_command_line_to_the_same_files`, 6 passed, rc=0. Three checks, discovery and native replay remain verified.
-  D446: MCP book listed 32 tools with 33 live at 81a99e11; now 34/34. D448: draft edit wording from a427c79f6 corrected against `install_document` and `commit_document`.
-  Commit: STITCHCAD-G1-1123.
+  Result: nine fields, pending scope and D446–D448 fixed. `git show cbbadcba -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.scope`
+  Status: `in_progress`
+  Goal: bind sizes, materials, cut instructions, accounts and notions to the exact design.
+  Native `design.rs` starts with empty material and cut inventories.
+  Slices: `.sizes`, `.materials`, `.cut`, `.accounts`, `.notions` under `.package`.
+
+- ID: `G4-PROFILES.7.release.package.sizes`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n '("size_set", open())' cbbadcba -- crates/sc-cli/src/release_manifest.rs`, 1 match, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 5 passed, rc=0. Reopened S/M/L scope reports the M artifact and refuses an invalid override.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 5 passed, rc=0. Open-scope preview and all three preflights still pass.
+  D449: register the seven previously missing native release codes.
+  Commit: STITCHCAD-G1-1124.
+
+- ID: `G4-PROFILES.7.release.package.materials`
   Status: `pending`
-  Goal: bind declared materials, cut instructions, attachments and notions to the preview's exact design.
-  Native `design.rs` builds empty material and cut inventories. Preview exposes those gaps.
+  Goal: bind authored material declarations and per-piece assignments.
+
+- ID: `G4-PROFILES.7.release.package.cut`
+  Status: `pending`
+  Goal: check cut instructions and piece quantities, fold, face and pairing against the drawing.
+
+- ID: `G4-PROFILES.7.release.package.accounts`
+  Status: `pending`
+  Goal: account for every piece through a checked seam or declared attachment.
+
+- ID: `G4-PROFILES.7.release.package.notions`
+  Status: `pending`
+  Goal: validate the notions inventory against declared closures.
 
 - ID: `G4-PROFILES.7.release.package.prepare`
   Status: `pending`
@@ -597,7 +618,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.scope` | `pending` | validate authoritative construction and material scope |
+| 1 | `G4-PROFILES.7.release.package.materials` | `pending` | bind declared materials and assignments |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

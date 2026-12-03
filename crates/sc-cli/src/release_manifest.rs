@@ -1,9 +1,52 @@
 //! A read-only release manifest preview built from actual production writer results.
+use crate::design::Input;
+use crate::family::{inputs_at, sizes_of};
 use sc_artifacts::Pattern;
 use sc_core::command::ArtifactDisposition;
 use sc_profiles::State;
 use sc_store::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+
+pub(super) fn declared_size_scope(
+    drawing: &Pattern,
+    description: &BTreeMap<String, Value>,
+    inputs: &[Input],
+) -> Result<Option<Value>, String> {
+    if !description.contains_key("sizes") {
+        return Ok(None);
+    }
+    let declared = sizes_of(description)?;
+    let mut declared_sizes = Vec::with_capacity(declared.list.len());
+    for size in declared.list {
+        inputs_at(inputs, &size)?;
+        declared_sizes.push(object([
+            ("name", Value::Text(size.name)),
+            (
+                "inputs",
+                Value::Object(
+                    size.inputs
+                        .into_iter()
+                        .map(|(name, um)| (name, Value::Int(um)))
+                        .collect(),
+                ),
+            ),
+        ]));
+    }
+    let artifact_sizes: BTreeSet<_> = drawing.pieces.iter().map(|piece| &piece.size).collect();
+    if artifact_sizes.iter().any(|&size| size != &declared.sample) {
+        return Err("the checked pieces must carry the declared sample size".to_owned());
+    }
+    Ok(Some(object([
+        ("state", text(State::Known.token())),
+        ("design_revision", text(&drawing.revision)),
+        ("sample", Value::Text(declared.sample)),
+        ("declared_sizes", Value::List(declared_sizes)),
+        (
+            "artifact_sizes",
+            Value::List(artifact_sizes.into_iter().map(|size| text(size)).collect()),
+        ),
+    ])))
+}
 
 pub(super) struct ProductionCheck {
     pub(super) policy: BTreeMap<String, Value>,
@@ -23,14 +66,17 @@ impl ProductionCheck {
         measurements: Value,
         recipe: &str,
         drafting: &str,
+        size_set: Option<Value>,
     ) -> Value {
-        let open_sources = [
+        let mut open_sources = vec![
             "inputs.materials",
-            "sizes_and_pieces.size_set",
             "sizes_and_pieces.cut_plan",
             "sizes_and_pieces.sewing_accounts",
             "sizes_and_pieces.notions",
         ];
+        if size_set.is_none() {
+            open_sources.push("sizes_and_pieces.size_set");
+        }
         let mut assumptions: Vec<_> = open_sources
             .into_iter()
             .map(|field| {
@@ -108,7 +154,7 @@ impl ProductionCheck {
             (
                 "sizes_and_pieces",
                 object([
-                    ("size_set", open()),
+                    ("size_set", size_set.unwrap_or_else(open)),
                     ("pieces", pieces),
                     ("cut_plan", open()),
                     ("sewing_accounts", open()),

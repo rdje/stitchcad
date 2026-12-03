@@ -778,9 +778,16 @@ The preview shows the nine [release manifest fields](release-contract.md#2-the-m
 For a size M panel with cut quantity one, the result records the panel and its
 quantity against the current design revision. It uses the file hashes from the
 same production writer and preserves an assumed shrinkage pair and its
-disposition. Native sessions currently leave the material, size set, cut plan,
-sewing accounts and notions as unresolved declarations. The preview leaves
-package completeness pending and retains the detached approval binding.
+disposition. Native sessions currently leave the material, cut plan, sewing
+accounts and notions as unresolved declarations. The preview leaves package
+completeness pending and retains the detached approval binding.
+
+The preview validates a draft's `sizes` declaration against its current input
+names and records it at the design revision. For example, a declaration of
+S, M and L with an M sample puts all three names in `declared_sizes` and M
+in `artifact_sizes`. A draft with no size declaration reports an unknown
+size set. A declared size whose override names a missing input returns
+`release_size_scope_invalid`.
 
 ## Names used in this chapter
 
@@ -809,6 +816,8 @@ package completeness pending and retains the detached approval binding.
 | `check_profile_release` | Check used named DXF, HPGL or PDF requirements under production policy against a saved pin |
 | `preview_release_manifest` | Inspect the nine release fields for the checked file pair and current source scope |
 | `artifact_hashes` | Package-relative paths, SHA-256 digests and lengths of the checked output and companion |
+| `declared_sizes` | The draft's size names and input overrides in their authored order |
+| `artifact_sizes` | The size labels carried by the checked artifacts |
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |

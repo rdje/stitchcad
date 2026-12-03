@@ -66,10 +66,12 @@ The [native manifest preview](command-line.md#previewing-the-release-manifest)
 shows these nine fields for one checked artifact and companion. It uses the current
 design revision and measurements, the recipe and drawing description digests,
 the exact saved profile decisions, and the engine and writer settings. It groups
-the drawn pieces by size and records their quantities. The material and cut
-declarations remain open in native sessions, so the preview records package
-completeness as pending. The detached binding is present for review. The preview
-keeps the file pair in memory.
+the drawn pieces by size and records their quantities. A validated native
+size set carries its design revision, the authoring order, the input overrides
+and the size labels carried by the checked artifacts. Material and cut declarations
+remain open in native sessions, so the preview records package completeness as
+pending. The detached binding is present for review. The preview keeps the file
+pair in memory.
 
 ## 3. Identity, approval and stale-ification
 
@@ -355,6 +357,14 @@ For example, the PDF pair uses `artifacts/pattern.pdf` and
 | Token | Raised when | Required arguments |
 | --- | --- | --- |
 | `release_manifest_field_missing` | a manifest field is absent rather than present and unresolved | the field, the package identity |
+| `release_target_unsupported` | a native preflight asks for an unavailable target | the supported targets |
+| `release_profile_unsaved` | the selected edition is absent from the saved project | the save requirement |
+| `release_notch_context_invalid` | preflight receives a context other than production | the required production context |
+| `release_reference_repair` | the drawing still has orphaned references | the carriers requiring repair |
+| `release_roll_width_required` | a plotter check lacks a positive usable roll width | the width field and its unit |
+| `release_pdf_layout_required` | a PDF check lacks a supported paper layout | the layout choices |
+| `release_policy_record_invalid` | a checked writer fails to provide a readable policy object | the record and parsing reason |
+| `release_size_scope_invalid` | a native size declaration or override cannot be bound to the drawing | the invalid declaration and its reason |
 | `release_identity_changed` | an approval is offered for a candidate whose identity is not the approved one | both identities, the fields that differ |
 | `release_incomplete` | a completeness check of §4 fails | the check, what is missing, what declared it |
 | `release_state_unearned` | an acceptance state is claimed without a rung below it | the state claimed, the rung missing, the evidence owed |
