@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { mountViewport } from "./viewport";
+import { mountGtkAnnotations, mountViewport } from "./viewport";
 import "./style.css";
 
 type Drawing =
@@ -117,5 +117,11 @@ function App() {
 const root = document.getElementById("root");
 if (root) {
   if ("__STITCHCAD_VIEWPORT__" in window) mountViewport(root);
-  else createRoot(root).render(<App />);
+  else {
+    const native = window as Window & { __STITCHCAD_GTK_CHROME_HEIGHT__?: number };
+    if (native.__STITCHCAD_GTK_CHROME_HEIGHT__ !== undefined) {
+      mountGtkAnnotations(root, native.__STITCHCAD_GTK_CHROME_HEIGHT__);
+    }
+    createRoot(root).render(<App />);
+  }
 }

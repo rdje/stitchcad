@@ -90,7 +90,9 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .view-controls button:disabled { opacity: .55; }
 .view-controls button:focus-visible { outline-color: #fff; }
 html:has(#viewport-input) { background: transparent; }
+html:has(#viewport-input.gtk-annotations) #root { background: #fffefa; overflow: hidden; }
 #viewport-input { position: fixed; inset: 0; touch-action: none; }
+#viewport-input.gtk-annotations { pointer-events: none; }
 #viewport-input.ready { cursor: grab; }
 #viewport-input.panning { cursor: grabbing; }
 #viewport-input .draft-annotations {

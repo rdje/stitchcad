@@ -24,6 +24,7 @@ type ViewportWindow = Window & {
   __STITCHCAD_VIEWPORT_CHANGED__?: () => void;
   __STITCHCAD_VIEWPORT_LABELS__?: ViewportLabel[];
   __STITCHCAD_LABELS_CHANGED__?: () => void;
+  __STITCHCAD_GTK_MEASUREMENT__?: [number, number, number];
 };
 
 function pixel(event: MouseEvent): Point {
@@ -33,12 +34,12 @@ function pixel(event: MouseEvent): Point {
   };
 }
 
-export function mountViewport(root: HTMLElement) {
+function mountAnnotations(
+  viewport: HTMLElement,
+  available: () => boolean,
+  reserved: () => LabelBounds[],
+) {
   const native = window as ViewportWindow;
-  const viewport = document.createElement("div");
-  viewport.id = "viewport-input";
-  viewport.setAttribute("role", "region");
-  viewport.setAttribute("aria-label", "Pattern viewport");
   const annotations = document.createElement("canvas");
   annotations.className = "draft-annotations";
   annotations.setAttribute("role", "img");
@@ -48,6 +49,67 @@ export function mountViewport(root: HTMLElement) {
   notice.setAttribute("role", "status");
   notice.textContent = "Zoom or enlarge the window to show more labels.";
   notice.hidden = true;
+  viewport.prepend(annotations, notice);
+
+  let paintScheduled = false;
+  function paintLabels() {
+    paintScheduled = false;
+    if (!context) return;
+    const labels = available() ? native.__STITCHCAD_VIEWPORT_LABELS__ ?? [] : [];
+    const ratio = window.devicePixelRatio;
+    const width = Math.round(viewport.clientWidth * ratio);
+    const height = Math.round(viewport.clientHeight * ratio);
+    if (annotations.width !== width) annotations.width = width;
+    if (annotations.height !== height) annotations.height = height;
+    annotations.hidden = labels.length === 0;
+    context.clearRect(0, 0, width, height);
+    const title = ["Draft annotations", ...labels.map(({text}) => text)].join(". ");
+    if (annotations.getAttribute("aria-label") !== title) annotations.setAttribute("aria-label", title);
+    const occupied = reserved();
+    if (!notice.hidden) {
+      const { left, top } = viewport.getBoundingClientRect();
+      const box = notice.getBoundingClientRect();
+      occupied.push({ left: box.left - left, top: box.top - top,
+        right: box.right - left, bottom: box.bottom - top });
+    }
+    const omitted = drawAnnotations(context, labels, ratio, ratio, width, height, occupied);
+    notice.hidden = omitted === 0;
+  }
+
+  function scheduleLabels() {
+    if (paintScheduled) return;
+    paintScheduled = true;
+    requestAnimationFrame(paintLabels);
+  }
+  native.__STITCHCAD_LABELS_CHANGED__ = scheduleLabels;
+  const layout = new ResizeObserver(scheduleLabels);
+  layout.observe(viewport);
+  layout.observe(notice);
+  return scheduleLabels;
+}
+
+export function mountGtkAnnotations(root: HTMLElement, chromeHeight: number) {
+  const native = window as ViewportWindow;
+  const viewport = document.createElement("div");
+  viewport.id = "viewport-input";
+  viewport.className = "gtk-annotations";
+  viewport.style.top = `${chromeHeight}px`;
+  root.style.height = `${chromeHeight}px`;
+  root.after(viewport);
+  mountAnnotations(viewport, () => true, () => {
+    const [width, height, margin] = native.__STITCHCAD_GTK_MEASUREMENT__ ?? [0, 0, 0];
+    if (width <= 0 || height <= 0) return [];
+    const bottom = viewport.clientHeight - margin;
+    return [{ left: margin, top: bottom - height, right: margin + width, bottom }];
+  });
+}
+
+export function mountViewport(root: HTMLElement) {
+  const native = window as ViewportWindow;
+  const viewport = document.createElement("div");
+  viewport.id = "viewport-input";
+  viewport.setAttribute("role", "region");
+  viewport.setAttribute("aria-label", "Pattern viewport");
   const error = document.createElement("p");
   error.className = "error";
   error.setAttribute("role", "status");
@@ -65,40 +127,16 @@ export function mountViewport(root: HTMLElement) {
   const edgeLength = document.createElement("span");
   measurement.append(pieceName, edgeLength);
   readout.append(label, measurement);
-  viewport.append(annotations, notice, error, readout);
+  viewport.append(error, readout);
   root.append(viewport);
 
   let project: string | null = null;
   let drag: { id: number; previous: Point; panning: boolean } | null = null;
   let sending = false;
-  let paintScheduled = false;
   const pending: Request[] = [];
-
-  function paintLabels() {
-    paintScheduled = false;
-    if (!context) return;
-    const labels = project ? native.__STITCHCAD_VIEWPORT_LABELS__ ?? [] : [];
-    const ratio = window.devicePixelRatio;
-    const width = Math.round(viewport.clientWidth * ratio);
-    const height = Math.round(viewport.clientHeight * ratio);
-    if (annotations.width !== width) annotations.width = width;
-    if (annotations.height !== height) annotations.height = height;
-    annotations.hidden = labels.length === 0;
-    context.clearRect(0, 0, width, height);
-    const title = ["Draft annotations", ...labels.map(({text}) => text)].join(". ");
-    if (annotations.getAttribute("aria-label") !== title) annotations.setAttribute("aria-label", title);
-    const occupied = [readout, error, notice]
-      .map((element) => element.getBoundingClientRect())
-      .filter(({ width, height }) => width > 0 && height > 0);
-    const omitted = drawAnnotations(context, labels, ratio, ratio, width, height, occupied);
-    notice.hidden = omitted === 0;
-  }
-
-  function scheduleLabels() {
-    if (paintScheduled) return;
-    paintScheduled = true;
-    requestAnimationFrame(paintLabels);
-  }
+  const scheduleLabels = mountAnnotations(viewport, () => project !== null, () =>
+    [readout, error].map((element) => element.getBoundingClientRect())
+      .filter(({ width, height }) => width > 0 && height > 0));
 
   function showMeasurement(edge: EdgeMeasurement | null) {
     pieceName.textContent = edge?.piece ?? "";
@@ -120,6 +158,7 @@ export function mountViewport(root: HTMLElement) {
     showMeasurement(null);
     endDrag();
     viewport.classList.toggle("ready", project !== null);
+    scheduleLabels();
   }
 
   async function sendActions() {
@@ -158,9 +197,8 @@ export function mountViewport(root: HTMLElement) {
   }
 
   native.__STITCHCAD_VIEWPORT_CHANGED__ = projectChanged;
-  native.__STITCHCAD_LABELS_CHANGED__ = scheduleLabels;
   const layout = new ResizeObserver(scheduleLabels);
-  for (const element of [viewport, readout, error, notice]) layout.observe(element);
+  for (const element of [readout, error]) layout.observe(element);
   projectChanged();
   label.addEventListener("pointerdown", (event) => event.stopPropagation());
   label.addEventListener("wheel", (event) => event.stopPropagation());

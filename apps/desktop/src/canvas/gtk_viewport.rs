@@ -1,7 +1,7 @@
 //! Present the Vulkan image in GTK's drawing pass alongside the WebView.
 
 use super::renderer::Renderer;
-use super::CHROME_HEIGHT;
+use super::{publish_annotations, ViewportLabel, CHROME_HEIGHT};
 use crate::{EdgeMeasurement, PointerNavigation};
 use gtk::{
     cairo, gdk,
@@ -15,7 +15,7 @@ use std::io;
 use std::rc::Rc;
 use std::sync::{mpsc, Arc, Mutex, Weak};
 use std::time::Duration;
-use tauri::{PhysicalSize, Window};
+use tauri::{PhysicalSize, Webview, Window};
 
 struct Frame {
     pixels: Vec<u8>,
@@ -182,6 +182,7 @@ fn move_scene(renderer: &Mutex<Option<Renderer>>, number: u64, action: PointerNa
 
 pub(super) struct GtkViewport {
     window: Window,
+    chrome: Webview,
     pending: Arc<Mutex<Option<Frame>>>,
     // GTK widgets are owned by the UI thread, which also applies view changes.
     readout: SendWeakRef<gtk::Label>,
@@ -194,15 +195,17 @@ impl GtkViewport {
     pub(super) fn new(
         window: Window,
         overlay: &gtk::Overlay,
+        chrome: &Webview,
         renderer: Weak<Mutex<Option<Renderer>>>,
     ) -> Result<Self, Box<dyn Error>> {
+        let margin = 12;
         let panel = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .spacing(8)
             .halign(gtk::Align::Start)
             .valign(gtk::Align::End)
-            .margin_start(12)
-            .margin_bottom(12)
+            .margin_start(margin)
+            .margin_bottom(margin)
             .no_show_all(true)
             .build();
         let readout = gtk::Label::builder()
@@ -259,33 +262,40 @@ impl GtkViewport {
         panel
             .style_context()
             .add_provider(&style, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+        let annotation_view = chrome.clone();
+        panel.connect_size_allocate(move |_, size| {
+            let width = size.width();
+            let height = size.height();
+            if let Err(error) = annotation_view.eval(format!(
+                "window.__STITCHCAD_GTK_MEASUREMENT__ = [{width}, {height}, {margin}]; window.__STITCHCAD_LABELS_CHANGED__?.();"
+            )) {
+                eprintln!("StitchCAD measurement bounds: {error}");
+            }
+        });
         overlay.add_overlay(&panel);
 
         let pending = Arc::new(Mutex::new(None::<Frame>));
         let frames = Arc::clone(&pending);
         let displayed = RefCell::new(None::<cairo::ImageSurface>);
-        // Let the box paint its children first, then paint only the viewport below the controls.
-        window
-            .default_vbox()?
-            .connect_local("draw", true, move |values| {
-                let widget = values.first()?.get::<gtk::Box>().ok()?;
-                let context = values.get(1)?.get::<cairo::Context>().ok()?;
-                let mut displayed = displayed.borrow_mut();
-                if let Some(frame) = frames.lock().ok().and_then(|mut slot| slot.take()) {
-                    match cairo::ImageSurface::create_for_data(
-                        frame.pixels,
-                        cairo::Format::Rgb24,
-                        frame.width,
-                        frame.height,
-                        frame.stride,
-                    ) {
-                        Ok(image) => *displayed = Some(image),
-                        Err(error) => eprintln!("StitchCAD GTK viewport: {error}"),
-                    }
+        // Paint the viewport under the transparent area of the controls WebView.
+        window.default_vbox()?.connect_draw(move |widget, context| {
+            let mut displayed = displayed.borrow_mut();
+            if let Some(frame) = frames.lock().ok().and_then(|mut slot| slot.take()) {
+                match cairo::ImageSurface::create_for_data(
+                    frame.pixels,
+                    cairo::Format::Rgb24,
+                    frame.width,
+                    frame.height,
+                    frame.stride,
+                ) {
+                    Ok(image) => *displayed = Some(image),
+                    Err(error) => eprintln!("StitchCAD GTK viewport: {error}"),
                 }
-                if let Some(image) = displayed.as_ref() {
-                    let scale = f64::from(widget.scale_factor());
-                    image.set_device_scale(scale, scale);
+            }
+            if let Some(image) = displayed.as_ref() {
+                let scale = f64::from(widget.scale_factor());
+                image.set_device_scale(scale, scale);
+                let result = context.save().and_then(|()| {
                     context.rectangle(
                         0.0,
                         CHROME_HEIGHT,
@@ -293,21 +303,28 @@ impl GtkViewport {
                         f64::from(image.height()) / scale,
                     );
                     context.clip();
-                    let result = context
+                    let paint = context
                         .set_source_surface(image, 0.0, CHROME_HEIGHT)
                         .and_then(|()| context.paint());
-                    if let Err(error) = result {
-                        eprintln!("StitchCAD GTK viewport: {error}");
-                    }
+                    paint.and(context.restore())
+                });
+                if let Err(error) = result {
+                    eprintln!("StitchCAD GTK viewport: {error}");
                 }
-                Some(false.to_value())
-            });
+            }
+            Propagation::Proceed
+        });
         Ok(Self {
             window,
+            chrome: chrome.clone(),
             pending,
             readout: readout.downgrade().into(),
             measurement_panel: panel.downgrade().into(),
         })
+    }
+
+    pub(super) fn publish_labels(&self, labels: &[ViewportLabel<'_>]) {
+        publish_annotations(&self.chrome, labels);
     }
 
     pub(super) fn set_measurement_available(&self, available: bool) {

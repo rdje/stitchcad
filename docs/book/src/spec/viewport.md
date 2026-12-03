@@ -77,15 +77,16 @@ the same corner through pan, zoom and fit. The saved files were identical.
 
 ## Read draft annotations
 
-The browser and macOS app display the draft's labels on the pattern. The reference skirt
-shows piece names, size, cut quantity, material and the **place on fold at CF**
+The browser, macOS app and Linux app display the draft's labels on the pattern.
+The reference skirt shows piece names, size, cut quantity, material and the **place on fold at CF**
 instruction. Long labels wrap. When labels need to shift to make room, a line
 connects the box to its authored location. Zoom or enlarge the viewport when
 the app reports that some labels need more room.
 
 Chrome 158.0.8127.91 displayed all six skirt labels at 1120 × 780 and
 840 × 620 with both renderers, and macOS 27.2.1 displayed the same six at
-1080 × 740 and 960 × 680. In both apps, the labels stayed clear of the
+1080 × 740 and 960 × 680. Ubuntu 24.04.5 ARM64 with Weston 13 displayed all
+six at 1280 × 800. In all three windows, the labels stayed clear of the
 measurement readout when an edge was selected. Preview placement leaves the
 draft labels and exported anchors intact.
 

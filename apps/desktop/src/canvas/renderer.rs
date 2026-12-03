@@ -51,7 +51,7 @@ pub(super) struct Renderer {
 }
 
 impl Renderer {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     pub(super) fn viewport_labels(&self) -> Vec<super::ViewportLabel<'_>> {
         self.scene
             .iter()
@@ -68,6 +68,7 @@ impl Renderer {
         size: PhysicalSize<u32>,
         chrome_height: u32,
         #[cfg(target_os = "linux")] overlay: &gtk::Overlay,
+        #[cfg(target_os = "linux")] chrome: &tauri::Webview,
         #[cfg(target_os = "linux")] renderer: Weak<Mutex<Option<Self>>>,
     ) -> Result<Self, Box<dyn Error>> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
@@ -138,7 +139,7 @@ impl Renderer {
         }
         Ok(Self {
             #[cfg(target_os = "linux")]
-            viewport: GtkViewport::new(window, overlay, renderer)?,
+            viewport: GtkViewport::new(window, overlay, chrome, renderer)?,
             #[cfg(not(target_os = "linux"))]
             surface,
             #[cfg(not(target_os = "linux"))]
@@ -319,7 +320,9 @@ impl Renderer {
             self.viewport
                 .render(&self.device, &self.queue, area, |commands, view| {
                     self.record_draw(commands, view, area, 0)
-                })
+                })?;
+            self.viewport.publish_labels(&self.viewport_labels());
+            Ok(())
         }
         #[cfg(not(target_os = "linux"))]
         self.render_surface(size)

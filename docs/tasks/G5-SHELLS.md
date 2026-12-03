@@ -177,8 +177,8 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: STITCHCAD-G1-1182, D500. Inline units stay visible on Wayland.
 - ID: `G5-SHELLS.3.labels.linux`
-  Status: `pending`
-  Goal: show draft annotations in the Linux viewport.
+  Status: `done`
+  Evidence: STITCHCAD-G1-1184. Wayland draws six labels with GTK navigation and measurement.
 - ID: `G5-SHELLS.4`
   Status: `pending`
   Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
@@ -230,18 +230,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.labels.linux` | `pending` | Linux draft annotations |
+| 1 | `G5-SHELLS.3.nav.native.verify` | `pending` | Check the Linux viewport on X11. Windows awaits a desktop session. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show c39320b9:apps/desktop/src/canvas/renderer.rs` (`rc=0`) fixed Linux to mm. In Weston the test GTK popup clipped the lower choices (D500).
-- [x] Addressed — offline build `rc=0`. All three inline choices showed 660.000 mm, 66.0000 cm and 25.98425 in.
-- [x] No regression — the undrafted project cleared the drawing and controls. Reopening kept inches. All 19 hashes matched (`rc=0`).
+- [x] Root cause — at `4b072734`, projection was macOS-only. The first Linux build returned E0433 (`rc=101`) because `serde_json` was macOS-only.
+- [x] Addressed — locked offline build `rc=0`. Six labels at fit on Weston. Visible labels followed drag and wheel zoom.
+- [x] No regression — 660.000 mm, 66.0000 cm and 25.98425 in. Undrafted clears, skirt reopens. All 19 hashes matched (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.measure.linux.units`: Ubuntu 24.04.5 ARM64, Weston 13 at 1280×800. Fit left all inline controls clear of the drawing.
+2026-12-03 `.3.labels.linux`: Ubuntu 24.04.5 ARM64, Weston 13 at 1280×800, software Vulkan. JS check covered panel clearance and project clearing.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.measure.linux.units` STITCHCAD-G1-1182.
+Tree seed `0e468ab0`. `.3.labels.linux` STITCHCAD-G1-1184.

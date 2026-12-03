@@ -93,13 +93,18 @@ A plain click near a cut line switches back to edge selection. Shift-click
 away from a corner to clear the marker. The measurement readout clears when
 you snap to a vertex.
 
-macOS displays the saved draft's annotations on the pattern. For example,
+macOS and Linux display the saved draft's annotations on the pattern. For example,
 the reference skirt shows cut quantity, material and **place on fold at CF**.
 Labels follow the pieces when you drag, zoom, fit or resize. Long labels wrap
 and may move to stay clear of each other and the measurement panel. A leader
 shows the original label position when its box moves away from that point.
 When a notice appears, zoom or enlarge the window to make room for more labels.
 Opening an undrafted project clears the labels.
+
+On Ubuntu Wayland at 1280 × 800, **Fit pattern** showed all six skirt labels
+with room for the GTK measurement panel. The **place on fold at CF** label
+followed the skirt front during a drag and wheel zoom. Selecting the fold
+still showed its exact length in each of the three units.
 
 Paths are relative to the checkout. The shell checks real directories inside
 the repository and on the workspace volume on macOS. Windows project paths

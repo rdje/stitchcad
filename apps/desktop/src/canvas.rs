@@ -18,14 +18,16 @@ use std::path::PathBuf;
 #[cfg(target_os = "macos")]
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+use tauri::Webview;
 use tauri::{async_runtime, App, AppHandle, LogicalPosition, LogicalSize, Manager, WindowEvent};
 #[cfg(target_os = "macos")]
-use tauri::{PhysicalPosition, Rect, Webview};
+use tauri::{PhysicalPosition, Rect};
 use tauri::{PhysicalSize, WebviewUrl};
 
 const CHROME_HEIGHT: f64 = 196.0;
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[derive(serde::Serialize)]
 struct ViewportLabel<'a> {
     at: (f64, f64),
@@ -55,6 +57,14 @@ fn chrome_size(size: PhysicalSize<u32>, scale: f64) -> PhysicalSize<u32> {
     PhysicalSize::new(size.width, toolbar_size.height.min(size.height))
 }
 
+fn chrome_webview_size(window: PhysicalSize<u32>, toolbar: PhysicalSize<u32>) -> PhysicalSize<u32> {
+    if cfg!(target_os = "linux") {
+        window
+    } else {
+        toolbar
+    }
+}
+
 pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Error>> {
     let window = tauri::Window::builder(app, "main")
         .title("StitchCAD")
@@ -63,13 +73,20 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         .build()?;
     let size = window.inner_size()?;
     let scale = window.scale_factor()?;
-    let height = chrome_size(size, scale).height;
-    let chrome = window.add_child(
+    let toolbar = chrome_size(size, scale);
+    let height = toolbar.height;
+    let controls =
         tauri::webview::WebviewBuilder::new("controls", WebviewUrl::App("index.html".into()))
             .data_directory(runtime.clone())
-            .incognito(true),
+            .incognito(true);
+    #[cfg(target_os = "linux")]
+    let controls = controls.transparent(true).initialization_script(format!(
+        "window.__STITCHCAD_GTK_CHROME_HEIGHT__ = {CHROME_HEIGHT};"
+    ));
+    let chrome = window.add_child(
+        controls,
         LogicalPosition::new(0.0, 0.0),
-        chrome_size(size, scale),
+        chrome_webview_size(size, toolbar),
     )?;
     #[cfg(target_os = "linux")]
     let overlay = gtk_viewport::overlay(&window)?;
@@ -80,6 +97,8 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         height,
         #[cfg(target_os = "linux")]
         &overlay,
+        #[cfg(target_os = "linux")]
+        &chrome,
         #[cfg(target_os = "linux")]
         Arc::downgrade(&renderer),
     ) {
@@ -159,7 +178,7 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
             _ => return,
         };
         let controls = chrome_size(size, scale);
-        if let Err(error) = chrome.set_size(controls) {
+        if let Err(error) = chrome.set_size(chrome_webview_size(size, controls)) {
             eprintln!("StitchCAD controls resize: {error}");
         }
         #[cfg(target_os = "macos")]
@@ -209,9 +228,14 @@ fn redraw(
 
 #[cfg(target_os = "macos")]
 fn publish_labels(input: Option<&Webview>, renderer: &Renderer) {
-    let Some(input) = input else { return };
-    let labels = renderer.viewport_labels();
-    let result = serde_json::to_string(&labels).map_err(|error| error.to_string()).and_then(|labels| {
+    if let Some(input) = input {
+        publish_annotations(input, &renderer.viewport_labels());
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn publish_annotations(input: &Webview, labels: &[ViewportLabel<'_>]) {
+    let result = serde_json::to_string(labels).map_err(|error| error.to_string()).and_then(|labels| {
         input.eval(format!("window.__STITCHCAD_VIEWPORT_LABELS__ = {labels}; window.__STITCHCAD_LABELS_CHANGED__?.();"))
             .map_err(|error| error.to_string())
     });
