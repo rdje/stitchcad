@@ -85,10 +85,10 @@ the app reports that some labels need more room.
 
 Chrome 158.0.8127.91 displayed all six skirt labels at 1120 × 780 and
 840 × 620 with both renderers, and macOS 27.2.1 displayed the same six at
-1080 × 740 and 960 × 680. Ubuntu 24.04.5 ARM64 with Weston 13 displayed all
-six at 1280 × 800. In all three windows, the labels stayed clear of the
-measurement readout when an edge was selected. Preview placement leaves the
-draft labels and exported anchors intact.
+1080 × 740 and 960 × 680. Ubuntu 24.04.5 ARM64 displayed all six with Weston
+13 at 1280 × 800 and in both the normal and maximized Xorg window. The
+labels stayed clear of the measurement readout when an edge was selected.
+Preview placement leaves the draft labels and exported anchors intact.
 
 ## Arrange a draft for inspection
 

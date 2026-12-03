@@ -142,7 +142,17 @@ With Weston using the guest's virtual monitor at 1280 × 800, the wheel kept
 the reference skirt's seam under the pointer. The reverse wheel step restored
 the original framing, and a drag kept moving the pattern after crossing into
 the controls. **Fit pattern** restored all five pieces, and all 13 saved files
-matched their original checksums. The X11 gesture check remains open.
+matched their original checksums.
+
+The same Ubuntu ARM64 guest ran Xorg (Ubuntu package
+`2:21.1.12-1ubuntu1.9`) with Openbox and Mesa software Vulkan. The reference
+skirt's selected fold stayed under the pointer during wheel zoom and followed
+the pattern during drag. **Fit pattern**, maximize and restore kept all six
+labels clear of the measurement panel. The fold read **660.000 mm**,
+**66.0000 cm** and **25.98425 in**. Opening the undrafted project cleared the
+canvas and measurement. All 19 saved fixture files matched their original
+checksums. An automated Shift-click kept the edge highlight in this QEMU
+fixture. Physical modifier delivery remains part of native input testing.
 
 The desktop and project-store tests passed `cargo check` for
 `x86_64-pc-windows-msvc` using Rust 1.100.1 and LLVM 18 on Ubuntu ARM64.

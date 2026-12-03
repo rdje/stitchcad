@@ -54,7 +54,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.targets.surface`
   Status: `done`
   Goal: integrate the native drawing surface on Windows and Linux.
-
 - ID: `G5-SHELLS.1.targets.surface.windows`
   Status: `done`
   Evidence: `git show 779b502f -- docs/tasks/G5-SHELLS.md`. DX12 and reparse refusal landed, with D473–D475 evidence.
@@ -76,7 +75,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2`
   Status: `done`
   Result: the browser opens, draws, exports, saves and reopens projects. Chrome profile evidence is in `.2.verify`.
-
 - ID: `G5-SHELLS.2.open`
   Status: `done`
   Evidence: `git show 0d6bbefb -- docs/tasks/G5-SHELLS.md`. Saved revision, diagnostic and refused-image controls passed.
@@ -95,7 +93,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.persist.indexeddb`
   Status: `done`
   Evidence: `git show c7c16b16 -- docs/tasks/G5-SHELLS.md`. Restart, D482 and D484 passed.
-
 - ID: `G5-SHELLS.2.cancel`
   Status: `done`
   Evidence: `git show 68d9b8d9 -- docs/tasks/G5-SHELLS.md`. Pending open canceled and active project retained.
@@ -126,8 +123,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: `2526d85b`, D488. GTK restores Wayland input.
 - ID: `G5-SHELLS.3.nav.native.verify`
-  Status: `pending`
-  Goal: X11 pointer proof and Windows pointer implementation/display when the Windows session in `.1.targets.verify.hosted` is available.
+  Status: `blocked`
+  Goal: Windows pointer implementation needs `.1.targets.verify.hosted`.
+- ID: `G5-SHELLS.3.nav.x11`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1187. Xorg viewport proof.
 - ID: `G5-SHELLS.3.pick.range`
   Status: `done`
   Evidence: STITCHCAD-G1-1166, D489. Exact edge and vertex searches at wide coordinates.
@@ -207,7 +207,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending`
   Goal: native pointer, key, focus and screen-reader tests. Run the shipped app in CI on a native target.
   D496 (P2): two first fold clicks after undrafted→drafted open focused the macOS WebView. Retry worked. Trace and fix first-click delivery.
-  D499 (P3): QEMU can reorder drag events and drop Shift. Verify native event order and modifiers.
+  D499 (P3): QEMU can reorder drag events. Automated Shift-click kept the edge highlight on Xorg. Verify native input delivery.
   D501 (P2): naming Chrome returned the regular profile after 3,889 s while managed Chrome served the fixture. Verify the piece list in a targeted test tab and bound automation waits.
 - ID: `G5-SHELLS.11`
   Status: `pending`
@@ -232,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.nav.native.verify` | `pending` | X11 check when the shared slot opens. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Native piece list. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show eac26d9b:crates/sc-viewer/src/shell.rs` (`rc=0`) shows only a piece count.
-- [x] Addressed — two saved-project tests and release WASM build `rc=0`. Worker returned five M rows with cut counts of one.
-- [x] No regression — after refusal and resize, revision 1 still saved identical bytes (`rc=0`). Undrafted returned no rows.
+- [x] Root cause — `git show 1d53e7d6` (`rc=0`) records X11 open and resize. Pointer navigation still needed X11 proof.
+- [x] Addressed — offline Xorg app `rc=0`. Wheel anchored on the fold. Drag, fit, maximize and restore preserved labels.
+- [x] No regression — measurements in mm, cm and in. Undrafted clears. All 19 saved hashes matched (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.4.list.web`: release WASM worker and DOM disclosure check `rc=0`. Live browser interaction deferred to D501.
+2026-12-03 Xorg: Ubuntu ARM64, software Vulkan. Four package hashes matched APT. Native Shift remains D499.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.4.list.web` STITCHCAD-G1-1185.
+Tree seed `0e468ab0`. `.3.nav.x11` STITCHCAD-G1-1187.
