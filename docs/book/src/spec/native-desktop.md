@@ -84,12 +84,12 @@ also clears the readout. Both the macOS 27.2.1 window and a Weston 13 Wayland
 session on Ubuntu 24.04.5 ARM64 preserved the drafted and undrafted example
 projects' saved files during edge selection and navigation.
 
-On macOS, hold **Shift** and click near a cut corner to snap to its exact vertex. An
-amber diamond marks the corner and follows it as you pan, zoom or fit the
-pattern. Try clicking just inside the lower end of the skirt front's fold
-edge. A plain click near a cut line switches back to edge selection, and a
-click in open space clears the marker. The measurement readout clears when
-you snap to a vertex.
+On macOS and Linux, hold **Shift** and click near a cut corner to snap to its
+exact vertex. An amber diamond follows the corner as you pan, zoom or fit the
+pattern. Try clicking just inside the lower end of the skirt front's fold edge.
+A plain click near a cut line switches back to edge selection. Shift-click
+away from a corner to clear the marker. On macOS, the measurement readout
+clears when you snap to a vertex.
 
 macOS displays the saved draft's annotations on the pattern. For example,
 the reference skirt shows cut quantity, material and **place on fold at CF**.

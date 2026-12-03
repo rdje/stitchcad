@@ -134,7 +134,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `3fbe76a2` (macOS gestures).
 - ID: `G5-SHELLS.3.nav.native.platforms`
   Status: `done`
-  Evidence: STITCHCAD-G1-1165, D488. GTK restores Wayland wheel and drag after WebView input failed.
+  Evidence: `2526d85b`, D488. GTK restores Wayland input.
 - ID: `G5-SHELLS.3.nav.native.verify`
   Status: `pending`
   Goal: X11 pointer proof and Windows pointer implementation/display when the Windows session in `.1.targets.verify.hosted` is available.
@@ -146,22 +146,22 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `2373c618`. Both browser renderers and keyboard pick.
 - ID: `G5-SHELLS.3.snap.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1168. Both renderers snap the same corner. D490 diagnoses out-of-range reach.
+  Evidence: `33fab3a3`, D490. Both renderers snap the same corner.
 - ID: `G5-SHELLS.3.measure.web`
   Status: `done`
   Evidence: `0d03d92c`, D492. Exact draft length rounding.
 - ID: `G5-SHELLS.3.measure.units`
   Status: `done`
-  Evidence: STITCHCAD-G1-1170. Exact mm, cm and in survive project opens in the tab.
+  Evidence: `1e166c91`. Units persist on open.
 - ID: `G5-SHELLS.3.labels.web`
   Status: `done`
   Evidence: `4807ea1a`, D481, D493. Labels clear the readout.
 - ID: `G5-SHELLS.3.pick.mac`
   Status: `done`
-  Evidence: STITCHCAD-G1-1172. Metal edge highlight follows navigation and clears on blank canvas and open.
+  Evidence: `0d460d43`. Metal cut-edge pick.
 - ID: `G5-SHELLS.3.snap.mac`
   Status: `done`
-  Evidence: STITCHCAD-G1-1173. Shift-click marks the cut vertex through drag, zoom and fit.
+  Evidence: `64dce41a`. Metal vertex snap.
 - ID: `G5-SHELLS.3.measure.mac`
   Status: `done`
   Evidence: `1dbef01b`. Fold reads 660.000 mm. D494 repairs the experiment lock.
@@ -175,8 +175,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: STITCHCAD-G1-1179. GTK selects cut edges on Wayland.
 - ID: `G5-SHELLS.3.snap.linux`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1180. GTK Shift-click snaps to the cut vertex.
+- ID: `G5-SHELLS.3.measure.linux`
   Status: `pending`
-  Goal: Shift-click snaps to an exact cut vertex in GTK.
+  Goal: Linux edge readout through the shared native measurement contract.
 - ID: `G5-SHELLS.4`
   Status: `pending`
   Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
@@ -197,7 +200,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending`
   Goal: export wizard for profile artifacts, dialect, grading, cut/sew modes, policy and package preview.
   Acceptance: honor artifact blocks, record options in the manifest, preview files, report progress and cancel long exports.
-
 - ID: `G5-SHELLS.9`
   Status: `pending`
   Goal: prove UI↔API↔MCP parity by command coverage and agent runs on each target.
@@ -206,7 +208,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending`
   Goal: native pointer, key, focus and screen-reader tests. Run the shipped app in CI on a native target.
   D496 (P2): after undrafted→drafted open on macOS, two first fold clicks only focused the lower WebView. Retrying worked, and a later first click worked. Trace pointer and focus events in `.10`, fix the cause and verify first-click behavior.
-  D499 (P3): QEMU desktop automation sometimes delivers destination motion before press, producing a click during a requested drag. Own a native test that confirms motion between button down and up.
+  D499 (P3): QEMU automation can send motion before press and drop Shift. Confirm native button, motion and modifier order through the next gesture test.
 - ID: `G5-SHELLS.11`
   Status: `pending`
   Goal: platform matrix, installation, upgrades, rollback and first run.
@@ -220,7 +222,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending`
   Goal: factory-quote tech pack from canonical data with piece quantities and fabrics, graded POM, stitch and SPI, allowances, notions, version, date and style ID.
   Acceptance: trace each item to its object, block on missing items with an object diagnostic, and keep size-run quantities in Order.
-
 - ID: `G5-SHELLS.14`
   Status: `pending`
   Goal: review G5 evidence, publish parity and platform matrix, and hand the frontier to `G6-CONFORMANCE`.
@@ -230,18 +231,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.snap.linux` | `pending` | Linux vertex snap |
+| 1 | `G5-SHELLS.3.measure.linux` | `pending` | Linux edge measurement |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show af080c8f:apps/desktop/src/canvas/gtk_viewport.rs` (`rc=0`) showed release without a pick.
-- [x] Addressed — offline build and 1×/2× gesture probes `rc=0`. Weston showed edge pick, blank clear and undrafted clear.
-- [x] No regression — highlight followed pan, toolbar zoom and fit. Wayland trace confirmed motion between press and release for pan. Both runs preserved all 19 saved files (`sha256sum -c`, `rc=0`).
+- [x] Root cause — `git show dc0f6eed:apps/desktop/src/canvas/gtk_viewport.rs` (`rc=0`) sent `snap: false` on every release.
+- [x] Addressed — offline build `rc=0`. Weston Shift Lock set the same modifier bit and displayed the fold corner diamond. It followed zoom, pan and fit.
+- [x] No regression — plain click picks an edge. Shift away from vertices clears it. `sha256sum -c` verified all 19 saved files (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.pick.linux`: Ubuntu 24.04.5 ARM64, Weston 13, software Vulkan at 1280×800. D499 trace confirmed two automation clicks at the destination and an ordered drag of (120, 106) px.
+2026-12-03 `.3.snap.linux`: Ubuntu 24.04.5 ARM64, Weston 13. A test-only F8 Shift Lock keymap exposed the standard Shift bit in the Wayland trace. Physical Shift input remains in `.10`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.pick.linux` STITCHCAD-G1-1179.
+Tree seed `0e468ab0`. `.3.snap.linux` STITCHCAD-G1-1180.

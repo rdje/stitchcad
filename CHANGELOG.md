@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1180 — snap to cut vertices on Linux
+
+Wayland marks the exact fold corner with Shift active, preserves it through navigation and keeps plain edge clicks. All 19 fixture hashes match.
+
 ## STITCHCAD-G1-1179 — select cut edges in the Linux viewport
 
 Ubuntu Wayland shows the cut-edge highlight through pan, zoom and fit. Blank space and project opens clear it. All 19 fixture hashes match.
@@ -886,15 +890,11 @@ Verified clean pause after source joins. `git show 42f9b475 -- CHANGELOG.md`.
 Stable source and finite-work joins. `git show d539e866 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0959 — compose complete original Closure placement work
-
 Verified canonical notion and current-copy work. `git show 4eaf2638 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0958 — bind original Closure instance and canonical notion members
-
 Original instance and notion joins verified. `git show efbd6856 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0957 — retain complete closed protocols before physical relations
-
 Exact protocol and journal retention verified. `git show 79ecdbbb -- CHANGELOG.md`.
-
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

@@ -70,10 +70,11 @@ The marker follows its vertex as you pan, zoom or fit the pattern. Chrome
 158.0.8127.91 snapped to the same skirt corner with WebGPU and Canvas 2D and
 preserved all saved project image bytes.
 
-On macOS, hold **Shift** and click near a corner on the native canvas. The
-amber diamond marks the same exact cut vertex. For example, Shift-click just
-inside the skirt front's lower fold corner, then drag or use **Fit pattern**
-to see the diamond follow the corner.
+On macOS and Linux, hold **Shift** and click near a corner on the native canvas.
+The amber diamond marks the exact cut vertex. Shift-click just inside the skirt
+front's lower fold corner, then drag or use **Fit pattern** to see it follow
+the corner. On Ubuntu Wayland, a click with the Shift modifier active marked
+the same corner through pan, zoom and fit. The saved files were identical.
 
 ## Read draft annotations
 

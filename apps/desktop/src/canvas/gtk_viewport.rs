@@ -135,7 +135,7 @@ pub(super) fn attach_input(
                     x: point.0,
                     y: point.1,
                     reach: u32::try_from(scale).unwrap_or(1).saturating_mul(8),
-                    snap: false,
+                    snap: event.state().contains(gdk::ModifierType::SHIFT_MASK),
                 },
             );
         }
