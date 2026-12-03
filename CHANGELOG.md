@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1170 — choose browser measurement units
+
+Both Chrome renderers showed the same cut edge in millimetres, centimetres and inches. The choice followed project opens in the tab and left the saved image identical.
+
 ## STITCHCAD-G1-1169 — read exact cut-edge measurements in the browser
 
 Both Chrome renderers showed the skirt front's fold edge as 660.000 mm through zoom, pan and fit. The shared geometry kernel fixes half-micrometre rounding errors in the readout (D492).
@@ -341,23 +345,19 @@ exercise both steps and check private diagnostic redaction. G4-07 is met.
 
 ## STITCHCAD-G1-1099 — verify detached Factory Profile approval signatures
 
-The native reviewer emits the canonical public packet after checking contributor consent
-and distinct expert and maintainer signatures against operator-trusted keys.
+The native reviewer emits the public packet after checking contributor consent and distinct trusted reviewer signatures (`6697b63c`).
 
 ## STITCHCAD-G1-1098 — prepare native Factory Profile review statements
 
-The command line emits the contributor, domain expert or maintainer statement for a
-verified public digest. Each role receives the exact unsigned bytes it needs.
+The CLI prepares exact unsigned contributor, expert or maintainer statements for a verified digest (`796f1222`).
 
 ## STITCHCAD-G1-1097 — bind independent contribution decisions to the packet
 
-The public profile library checks contributor consent plus domain and maintainer approvals
-over the exact packet digest. A trusted host supplies the authenticated decisions.
+The public profile library binds authenticated consent and independent approvals to an exact packet digest (`d738d31c`).
 
 ## STITCHCAD-G1-1096 — verify detached public Factory Profile packets
 
-The standalone reviewer checks the public schema, canonical form and exact digest.
-A valid packet is readable without opening its private project.
+The standalone reviewer checks the public schema, canonical bytes and digest without opening the private project (`59428973`).
 
 ## STITCHCAD-G1-1095 — redact private profile admission diagnostics
 

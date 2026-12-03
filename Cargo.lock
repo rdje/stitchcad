@@ -239,6 +239,7 @@ dependencies = [
  "sc-artifacts",
  "sc-cli",
  "sc-store",
+ "sc-units",
  "sc-viewport",
 ]
 

@@ -13,6 +13,7 @@ const revision = document.getElementById("project-revision");
 const pieceCount = document.getElementById("piece-count");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
+const measurementUnits = document.getElementById("measurement-unit");
 const status = document.getElementById("status");
 const backend = document.getElementById("backend");
 const empty = document.getElementById("empty");
@@ -160,7 +161,7 @@ async function start() {
     let description = "";
     if (selected?.kind === "vertex") description = `${selected.piece} · Cut vertex`;
     else if (selected) {
-      const measurement = selected.length_mm == null ? "Length unavailable" : `${selected.length_mm} mm`;
+      const measurement = selected.length_display ?? "Length unavailable";
       description = `${selected.piece} · Cut edge · ${measurement}`;
     }
     if (selectionDetails.textContent !== description) selectionDetails.textContent = description;
@@ -176,6 +177,7 @@ async function start() {
       return;
     }
     opening = next;
+    const measurementUnit = measurementUnits.value;
     setBusy(true);
     showStatus(message);
     try {
@@ -183,7 +185,7 @@ async function start() {
       if (opening !== next) return;
       const width = Math.max(1, stage.clientWidth);
       const height = Math.max(1, stage.clientHeight);
-      const opened = await next.request("open", {source, program, width, height});
+      const opened = await next.request("open", {source, program, width, height, measurementUnit});
       if (opening !== next) return;
       const previous = active;
       active = next;
@@ -314,6 +316,10 @@ async function start() {
         const description = moved.selected ? "" : missing;
         showStatus(moved.failed ? moved.status : description, moved.failed);
       }
+      if (action.do === "set_measurement_unit" && moved.measurement_unit !== action.unit) {
+        if (measurementUnits.value === action.unit) measurementUnits.value = moved.measurement_unit;
+        showStatus(moved.status, true);
+      }
     } catch (error) {
       if (worker === active) showStatus(error.message, true);
     }
@@ -347,6 +353,9 @@ async function start() {
   document.getElementById("zoom-in").addEventListener("click", () => zoomAtCenter(true));
   document.getElementById("zoom-out").addEventListener("click", () => zoomAtCenter(false));
   document.getElementById("fit-pattern").addEventListener("click", fit);
+  measurementUnits.addEventListener("change", () => {
+    moveView({do: "set_measurement_unit", unit: measurementUnits.value});
+  });
 
   stage.addEventListener("wheel", (event) => {
     if (viewportControls.disabled || event.deltaY === 0) return;

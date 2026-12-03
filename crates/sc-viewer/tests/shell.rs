@@ -634,8 +634,32 @@ fn a_picked_edge_measures_true_at_any_zoom() {
         // The longest cut edge is the fold on CF: hem allowance to waist allowance.
         assert_eq!(selected["length_um"].as_int(), Some(660_000));
         assert_eq!(selected["length_mm"].as_text(), Some("660.000"));
+        assert_eq!(selected["length_display"].as_text(), Some("660.000 mm"));
         act(&mut shell, r#"{"do":"zoom","closer":true,"x":100,"y":100}"#);
     }
+
+    let before = shell.state().as_object().expect("a state").clone();
+    let recording = shell.recording();
+    for (unit, display) in [
+        ("cm", "66.0000 cm"),
+        ("in", "25.98425 in"),
+        ("mm", "660.000 mm"),
+    ] {
+        let changed = act(
+            &mut shell,
+            &format!(r#"{{"do":"set_measurement_unit","unit":"{unit}"}}"#),
+        );
+        let selected = changed["selected"].as_object().expect("the same edge");
+        assert_eq!(changed["measurement_unit"].as_text(), Some(unit));
+        assert_eq!(selected["length_display"].as_text(), Some(display));
+        assert_eq!(selected["length_um"].as_int(), Some(660_000));
+        assert_eq!(changed["revision"], before["revision"]);
+        assert_eq!(changed["lines"], before["lines"]);
+        assert_eq!(shell.recording(), recording);
+    }
+    let refused = act(&mut shell, r#"{"do":"set_measurement_unit","unit":"px"}"#);
+    assert!(failed(&refused));
+    assert_eq!(refused["measurement_unit"].as_text(), Some("mm"));
 }
 
 #[test]

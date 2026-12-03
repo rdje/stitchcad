@@ -26,7 +26,8 @@ with its saved revision and a drawing diagnostic. [Directory picker contract](ht
 Use the wheel, drag the canvas, or choose **Fit pattern** to change the view.
 [Viewport controls and keyboard shortcuts](viewport.md#navigate-a-pattern)
 
-Click a cut line to highlight its edge and see its piece name and length in millimetres.
+Click a cut line to highlight its edge and see its piece name and length. Use
+**Measure in** to switch between millimetres, centimetres and inches.
 [Select a cut edge](viewport.md#select-a-cut-edge)
 
 Shift-click near a cut corner to place a marker on its exact vertex.

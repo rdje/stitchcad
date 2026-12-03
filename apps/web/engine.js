@@ -39,7 +39,13 @@ function output() {
   return decoder.decode(bytes);
 }
 
-async function openProject({program, source, width, height}) {
+function act(action) {
+  send(encoder.encode(JSON.stringify(action)));
+  if (wasm.sc_shell_act() !== 0) throw new Error("Open a project first.");
+  return JSON.parse(output());
+}
+
+async function openProject({program, source, width, height, measurementUnit}) {
   let project;
   if (source.files) {
     project = await readFolder(source.files);
@@ -51,7 +57,12 @@ async function openProject({program, source, width, height}) {
   wasm = new WebAssembly.Instance(program, {}).exports;
   send(project.bytes);
   if (wasm.sc_shell_open_project(BigInt(width), BigInt(height)) !== 0) throw new Error(output());
-  return {name: project.name, state: JSON.parse(output())};
+  let state = JSON.parse(output());
+  if (measurementUnit && measurementUnit !== state.measurement_unit) {
+    state = act({do: "set_measurement_unit", unit: measurementUnit});
+    if (state.measurement_unit !== measurementUnit) throw new Error(state.status);
+  }
+  return {name: project.name, state};
 }
 
 self.onmessage = async ({data}) => {
@@ -63,9 +74,7 @@ self.onmessage = async ({data}) => {
         result = await openProject(input);
         break;
       case "act":
-        send(encoder.encode(JSON.stringify(input)));
-        if (wasm.sc_shell_act() !== 0) throw new Error("Open a project first.");
-        result = JSON.parse(output());
+        result = act(input);
         break;
       case "save":
         if (wasm.sc_shell_save_project() !== 0) throw new Error(output());

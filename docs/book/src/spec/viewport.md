@@ -38,7 +38,10 @@ drag or choose **Fit pattern**, and the measurement stays the same.
 The readout measures the selected segment of the cut outline. On a curve, click
 one of the segments that draws the curve to read that segment's length. The
 geometry kernel rounds the draft-space distance to the nearest micrometre
-before it is shown in millimetres with three decimal places.
+before the browser converts it to the unit chosen in **Measure in**. The
+skirt fold reads **660.000 mm**, **66.0000 cm** or **25.98425 in**. The choice
+stays in effect while you open projects in the same tab. It leaves the draft,
+saved revision and project files intact.
 
 With the viewport focused, pan the desired cut line to the centre marker and
 press **Enter**. Click open space to clear the selection. Opening a different

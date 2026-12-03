@@ -91,7 +91,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.host`
   Status: `done`
   Evidence: `git show 6e17538d -- docs/tasks/G5-SHELLS.md`. Folder opening, both renderers and D480 passed.
-
 - ID: `G5-SHELLS.2.export`
   Status: `done`
   Evidence: `git show 2ec5d029 -- docs/tasks/G5-SHELLS.md`. Nine browser downloads matched the native CLI bytes.
@@ -110,7 +109,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.cancel`
   Status: `done`
   Evidence: `git show 68d9b8d9 -- docs/tasks/G5-SHELLS.md`. Pending open canceled and active project retained.
-
 - ID: `G5-SHELLS.2.verify`
   Status: `done`
   Evidence: `git show b91325ca -- docs/tasks/G5-SHELLS.md`. Chrome profile measured.
@@ -135,11 +133,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.nav.native.controls`
   Status: `done`
   Evidence: `git show 83157996 -- docs/tasks/G5-SHELLS.md` (macOS toolbar, D487).
-
 - ID: `G5-SHELLS.3.nav.native.pointer`
   Status: `done`
   Evidence: `git show 3fbe76a2 -- docs/tasks/G5-SHELLS.md` (macOS gestures).
-
 - ID: `G5-SHELLS.3.nav.native.platforms`
   Status: `done`
   Evidence: STITCHCAD-G1-1165. D488: GTK restores wheel and drag under Wayland where a second WebView did not deliver gestures.
@@ -165,8 +161,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1169. Browser millimetre readout uses exact draft length. D492 fixes one-micrometre rounding errors near a half-micrometre boundary.
 
 - ID: `G5-SHELLS.3.measure.units`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1170. Millimetres, centimetres and inches use exact ratios and survive project changes in the same tab.
+
+- ID: `G5-SHELLS.3.labels.web`
   Status: `pending`
-  Goal: allow browser users to choose measurement display units with exact conversion from the saved geometry.
+  Goal: show draft annotations in the browser and resolve overlapping skirt labels at fit (D481).
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -228,18 +228,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.measure.units` | `pending` | browser measurement display units |
+| 1 | `G5-SHELLS.3.labels.web` | `pending` | browser pattern annotations |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `cut_length_rounds_correctly_just_below_a_half_micrometre` gave `100000001` for a chord that rounds to `100000000` (`rc=101`, D492). The shell used floating-point square root and rounding.
-- [x] Addressed — the boundary test passes (`rc=0`). Both Chrome 158 renderers returned `millimetresDisplayed:660.000` and `micrometres:660000` through the shipped page (`rc=0`).
-- [x] No regression — both Chrome probes (`rc=0`) returned `zoomPanFitPreserved`, `vertexHidesMeasurement` and `savedBytesIdentical` true. The shell fold and geometry arc tests also passed.
+- [x] Root cause — `git show 0d03d92c:apps/web/app.js` (`rc=0`) showed the measurement readout always appending `mm`, with no unit choice.
+- [x] Addressed — `cargo test -p sc-viewer --test shell a_picked_edge_measures_true_at_any_zoom` (`rc=0`) accepted three units and refused `px`. Both Chrome renderers showed `660.000 mm`, `66.0000 cm` and `25.98425 in` (`rc=0`).
+- [x] No regression — both Chrome probes (`rc=0`) returned `draftUnchanged`, `unitRetainedAcrossProjectOpens`, `undraftedDiagnosticPreserved` and `savedBytesIdentical` true.
 
 ## Verification Log
 
-2026-12-03 `.3.measure.web`: `cargo test -p sc-viewer --lib cut_length_rounds_correctly_just_below_a_half_micrometre`, shell fold, geometry arc, both Chrome renderers and book `rc=0`.
+2026-12-03 `.3.measure.units`: focused shell test, two Chrome renderers and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.measure.web` STITCHCAD-G1-1169.
+Tree seed `0e468ab0`. `.3.measure.units` STITCHCAD-G1-1170.

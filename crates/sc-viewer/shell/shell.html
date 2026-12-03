@@ -81,7 +81,7 @@ async function start() {
     let description = "";
     if (selected?.kind === "vertex") description = `${selected.piece}, vertex ${selected.vertex}`;
     else if (selected) {
-      const measurement = selected.length_mm == null ? "length unavailable" : `${selected.length_mm} mm`;
+      const measurement = selected.length_display ?? "length unavailable";
       description = `${selected.piece}, edge ${selected.edge}: ${measurement}`;
     }
     document.getElementById("selected").textContent = description;
