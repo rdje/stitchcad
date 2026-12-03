@@ -173,8 +173,8 @@ callee-before-argument precedence. Requests from other interfaces retain their o
 | MCP façade with admitted connection profiles | supported | roadmap §7.8: stdio-first; each profile needs its threat model and admission tests from G1 | G1 onward | — |
 | egui or iced as the product UI | rejected | roadmap ADR-0002 rules them a dev shell for engine stages only | G5 | `env_dev_shell_ui` |
 | domain logic in a TypeScript front-end | rejected | roadmap ADR-0002 bans it: one command bus, three adapters | G1 | `env_ts_domain_logic` |
-| assembly visualization: mesh, stitching, arrangement | deferred | roadmap §7.7 and the V1 track, which never blocks a G gate | V1 | `env_assembly_3d` |
-| cloth simulation and drape preview | deferred | roadmap §7.7 and the V2 track: uncapped, out of the default build | V2 | `env_simulation` |
+| assembly visualization with 3D and 6DoF inspection | deferred | roadmap §7.7 and parallel V1 tasks for orbit, zoom and selecting cut copies | V1 | `env_assembly_3d` |
+| cloth simulation, piece handling and drape preview | deferred | roadmap §7.7 and V2 research on physical response. Outside the default build | V2 | `env_simulation` |
 | photorealistic or quantitatively validated drape | rejected | roadmap §1.3 and §7.7: no fit claim before physical evidence exists | V2 | `env_fit_claim` |
 | RTL locales | supported | roadmap §7.6: mirrored layout, never mirrored geometry | G5 | — |
 | a first non-English language pack | deferred | roadmap §7.6 stages shipping translation to G5 with review thresholds | G5 | `env_language_pack` |

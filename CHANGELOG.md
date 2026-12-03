@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1183 — track spatial garment inspection and cloth handling
+
+V1 owns native and browser inspection and a 6DoF display trial. V2 owns interactive cloth response and comparison with physical samples.
+
 ## STITCHCAD-G1-1182 — choose measurement units on Linux
 
 Inline mm, cm and in controls stay visible on Wayland (D500). The exact fold measurement updates immediately and the window keeps the unit through project opens.
@@ -838,19 +842,15 @@ Director ruling held input checks for feature delivery. `git show 09d49e6f -- CH
 Measured G1 exit progress at 6/18 clauses. `git show 8620b30b -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0975 — declare every book name and check at each commit (D386)
-
 Added the book census gate and 795 declarations. `git show 8f660fa2 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0974 — re-anchor faults stranded by a refactor (D385)
-
 Re-anchored the fault mutations and ran all 14 recipe examples. `git show 9c26f69c -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0973 — retire closed task leaves under the fixed ceiling
-
 Moved 67 closed leaves to record1094 and freed 885 lines. `git show 4e0f590e -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0972 — restore book publication and the G0-19 clause (D384)
-
 Restored book publication and isolated G0-19 builds. `git show cda4e19c -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0971 — name every failing probe suite (D383)

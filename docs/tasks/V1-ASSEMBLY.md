@@ -11,15 +11,10 @@
 
 ## Goal
 
-A flat pattern set becomes an inspectable **3D assembly**: pieces triangulate, seam correspondences
-resample with declared ease distribution (never welded 1:1 — a sleeve cap is intentionally longer than
-its armscye), 3D binds to the **sew (net) line** rather than the cut boundary, arrangement surfaces and
-layer index wrap flat pieces before any solver runs, and the viewport integrates natively and in the
-browser.
-
-The track's claim is bounded on purpose: assembly and topology inspection, plus a **qualitative** drape
-preview. No fit-accuracy, pressure or strain claims — those are `V2-SIM`'s, and only with physical
-evidence.
+Triangulate flat pieces into an inspectable **3D assembly**. Distribute ease at seams and bind 3D to
+the **sew (net) line**. Arrangement surfaces and the layer index wrap the pieces before simulation.
+Native and browser views show assembly and topology. Qualitative drape is an approximation.
+`V2-SIM` owns quantitative claims backed by physical tests.
 
 ## Entry criteria
 
@@ -30,9 +25,8 @@ evidence.
 ## Non-Goals
 
 - Physically validated simulation, fit prediction or any quantitative claim (`V2-SIM`).
-- Blocking any G-gate: §11 V1 states it does not, and this tree keeps that true — its leaves never sit
-  on a G-gate's critical path.
-- Photorealistic rendering; the viewport serves inspection, not marketing.
+- Requiring V1 completion for a G-gate exit (§11).
+- Photorealistic rendering.
 
 ## Acceptance Criteria (track V1 exit, clause by clause)
 
@@ -93,11 +87,15 @@ evidence.
   Status: `pending`
   Goal: `sc-viewport` 3D integration, native and browser, with floating-origin / camera-relative
   precision handled as a design requirement (f32 jitter is a design problem, not a given).
-  Acceptance: a full garment assembly renders without visible jitter at pattern scale in both targets;
-  the browser path respects the `wasm-viewer` capability matrix; the WebGL2-class fallback decision
-  from G5 is honoured.
+  Acceptance: orbit and zoom at pattern scale without visible jitter. Select the same cut copy in
+  both targets. Preserve the `wasm-viewer` matrix and G5 fallback.
   Verification: `pending`
   Commit: `pending`
+
+- ID: `V1-ASSEMBLY.5.spatial`
+  Status: `pending`
+  Goal: 6DoF garment inspection with tracked position and orientation on display glasses.
+  Acceptance: walk around, lean in, select and reposition a cut copy, then reset. Verify saved bytes match. Record the device, frame pacing and tracking limits. Depends on `.5`.
 
 - ID: `V1-ASSEMBLY.6`
   Status: `pending`

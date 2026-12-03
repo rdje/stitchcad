@@ -12,13 +12,9 @@
 
 ## Goal
 
-A cloth-simulation research track whose **only** exit is evidence: quantitative comparison against
-physical garments and material tests that supports specific, named observables. Until that evidence
-exists, nothing in the product makes a fit, drape, pressure or strain claim — and every approximate
-visual is labelled as approximate in the UI and on any output.
-
-The track is deliberately uncapped and out of the default build. It reports progress, it does not
-promise dates.
+Cloth simulation is an uncapped research track outside the default build. Exit requires physical
+tests against each claimed observable for fit, drape, pressure or strain. Label approximations in
+the UI and outputs. Report progress through measurements.
 
 ## Entry criteria
 
@@ -68,6 +64,11 @@ promise dates.
   no report claims product capability.
   Verification: `pending`
   Commit: `pending`
+
+- ID: `V2-SIM.2.interaction`
+  Status: `pending`
+  Goal: grab, move and release free and sewn pieces using V1's cut-copy identities.
+  Acceptance: compare a controlled lift and release with physical samples. Measure seam response and settling under the materials, conditions and tolerances declared in `.4` and `.5`.
 
 - ID: `V2-SIM.3`
   Status: `pending`

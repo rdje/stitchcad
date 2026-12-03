@@ -176,7 +176,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.measure.linux.units`
   Status: `done`
   Evidence: STITCHCAD-G1-1182, D500. Inline units stay visible on Wayland.
-  Director intake 2026-12-03 [DBIQNP]: after the clean checkpoint, record V1 6DoF inspection and V2 physically evidenced piece handling. Keep G5 first.
 - ID: `G5-SHELLS.3.labels.linux`
   Status: `pending`
   Goal: show draft annotations in the Linux viewport.

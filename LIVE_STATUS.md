@@ -23,6 +23,6 @@ Notes cells here stay short — this is a bounded snapshot, not a journal.
 | G5 — shells & validated 2D UX | In Progress | Exit 0/6. Chrome, macOS and Wayland select, snap and measure in three units. Chrome and macOS show labels. Windows x64 type-checks. |
 | G6 — conformance lab & reliability | Not Started | 10 leaves: DXF import + loss report, receiver validation, plotter, pilot loop, reliability matrix, fuzzing |
 | G7 — scoped production declaration | Not Started | 7 leaves: independent review, envelope statement, semver policy, upgrade/rollback, channels, governance |
-| V1 — assembly visualization | Not Started | parallel, never blocks a G-gate; 7 leaves: mesh, ease-aware stitching, net-line binding, arrangement, viewport, blinded validation |
-| V2 — physically validated simulation | Not Started | parallel, uncapped; 6 leaves: `sc-sim` out of the default build, XPBD research, labelled approximation, calibration + observables, evidence-gated exit |
+| V1 — assembly visualization | Not Started | 8 leaves. Mesh, seams, arrangement, desktop and browser inspection, 6DoF and validation. Parallel to G-gates. |
+| V2 — physically validated simulation | Not Started | 7 leaves. Opt-in XPBD research, cloth handling, calibration, observables and evidence-gated claims. Parallel and uncapped. |
 | Product code (`crates/`) | In Progress | Scalar/Design execution,static geometry,garment inputs,Pocket/Closure operation and placement member/copy/source joins pass focused checks. Placement current references,native/cohort,physical and app/storage/release proof remain |

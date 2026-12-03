@@ -29,6 +29,18 @@ If an edge is split, reversed or deleted, its references must either resolve thr
 or expose a repair. A stable identity does not make an invalid reference valid. Current structural
 queries preserve that distinction and do not silently assign a seam or mark to a different edge.
 
+## Planned 3D inspection
+
+The desktop and browser plans include orbiting a garment, zooming to a seam and selecting a
+specific cut copy. A six-degrees-of-freedom (6DoF) trial on head-tracked glasses will let you walk
+around the garment, lean in and move a copy aside to inspect the assembly. It will record the
+device, frame pacing and limits of position and orientation tracking.
+
+Cloth handling is planned research. A useful case is lifting a sewn sleeve by its cuff, seeing
+how the shoulder seam takes the pull and watching the fabric settle on release. The comparison
+uses physical pieces of a declared fabric under the same conditions. The viewer identifies
+approximate motion as a preview. Physical comparisons support any stated claims about the motion.
+
 Continue with [Sizes and grading](sizes-and-grading.md). Experts can consult the
 [executable ontology](../spec/ontology-implementation.md),
 [garment constructions](../spec/ontology-constructions.md) and
