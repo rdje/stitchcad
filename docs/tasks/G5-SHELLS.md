@@ -103,11 +103,15 @@ Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8
 
 - ID: `G5-SHELLS.2.host`
   Status: `done`
-  Goal: serve saved folders through a guarded launcher (D480) and reuse the development renderer.
+  Evidence: `git show 6e17538d -- docs/tasks/G5-SHELLS.md`. Folder opening, both renderers and D480 passed.
 
 - ID: `G5-SHELLS.2.export`
+  Status: `done`
+  Goal: download draft artifacts and their companion records from the current revision.
+
+- ID: `G5-SHELLS.2.persist`
   Status: `pending`
-  Goal: download artifacts from an open project through the shared Rust export commands.
+  Goal: save and reopen the project image through IndexedDB.
 
 - ID: `G5-SHELLS.3`
   Status: `pending`
@@ -201,7 +205,7 @@ Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.2.export` | `pending` | expose browser export |
+| 1 | `G5-SHELLS.2.persist` | `pending` | save and reopen in the browser |
 
 ## Open Questions
 
@@ -211,17 +215,17 @@ Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8
 
 For completed desktop build and surface lanes, follow their immutable commit receipts above.
 
-### G5-SHELLS.2.host
+### G5-SHELLS.2.export
 
-- [x] Root cause — `git show 0d6bbefb:scripts/dev_shell.sh` `rc=0` showed only the session launcher and a fixed site deletion before output-path checks (D480).
-- [x] Addressed — Chrome 158 selected a real folder through the new launcher. WebGPU and Canvas 2D each drew five pieces, refit on resize, preserved the previous project on refusal and cleared for an undrafted project (`rc=0`).
-- [x] No regression — 27 development viewer checks and five byte-matched exports, book `rc=0`. Both linked-parent fixtures refused with `rc=2` and preserved the control files.
+- [x] Root cause — `git show 6e17538d:apps/web/index.html` `rc=0` showed folder opening without a download path.
+- [x] Addressed — Chrome 158 downloaded five drafts and four records matching native bytes (`rc=0`). Undrafted export controls disabled.
+- [x] No regression — 17 viewer tests, zero failures. A canonical export excludes a stale record. Release WASM and book `rc=0`.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
-| `2026-12-03` | `.2.host` | Chrome, dev viewer, path controls and book | `rc=0` |
+| `2026-12-03` | `.2.export` | Browser and native bytes, WASM, book | `rc=0` |
 
 ## Commit Log
 
@@ -230,7 +234,7 @@ For completed desktop build and surface lanes, follow their immutable commit rec
 | tree seed | `0e468ab0` | Original task tree and doctrine checks |
 | `.1.targets.surface.windows` | `779b502f` | DX12 and reparse refusal |
 | `.1.targets.surface.linux` | `STITCHCAD-G1-1152` | GTK composition and local caches |
-| `.2.host` | `STITCHCAD-G1-1156` | Browser launch and folder selection |
+| `.2.export` | `STITCHCAD-G1-1157` | Draft downloads and records |
 
 ## Changelog
 

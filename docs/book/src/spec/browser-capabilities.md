@@ -27,7 +27,22 @@ Headless Chrome 158.0.8127.91 opened the edited skirt and kept all five pieces
 visible when the page resized from 1120 × 780 to 840 × 620. The same check passed
 with WebGPU and with Canvas 2D after disabling GPU acceleration. This opening
 workflow shows cut edges, dashed sew edges, notches, grain and internal lines.
-Interactive annotations, browser exports and IndexedDB persistence follow in G5.
+Interactive annotations and IndexedDB persistence follow in G5.
+
+## Download a draft
+
+With a drafted project open, choose **Draft format** and **Prepare export**.
+For example, choose **PDF A4 tiled** to prepare a true-scale print in several
+sheets. Use the resulting **Download** link to save the file. DXF and PDF
+also offer a **Download record** link for the companion JSON. Keep that file
+with the draft when you need its provenance. DXF uses the named cut contours
+from the current drawing. The Factory Profile release workflow has its own G5
+controls. [PDF printing](pdf-output.md) · [DXF output](dxf-output.md)
+
+Chrome 158.0.8127.91 downloaded pattern JSON, DXF, and A0, tiled A3 and tiled A4
+PDFs from revision `1`. All five drafts and the four records matched a native
+CLI export byte for byte. Opening an undrafted project hid the previous links
+and disabled export preparation.
 
 ## The G1 browser run
 

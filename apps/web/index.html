@@ -14,6 +14,19 @@
       <h1>StitchCAD</h1>
       <label class="folder-button" for="project-folder">Open project folder</label>
       <input id="project-folder" type="file" webkitdirectory disabled>
+      <form id="export-form">
+        <fieldset id="export-controls" disabled>
+          <label for="export-format">Draft format</label>
+          <select id="export-format">
+            <option value="canonical">Pattern JSON</option>
+            <option value="dxf">DXF cut contours</option>
+            <option value="a0">PDF A0</option>
+            <option value="a3">PDF A3 tiled</option>
+            <option value="a4">PDF A4 tiled</option>
+          </select>
+          <button type="submit">Prepare export</button>
+        </fieldset>
+      </form>
       <dl id="project" hidden>
         <div><dt>Project</dt><dd id="project-name"></dd></div>
         <div><dt>Saved revision</dt><dd id="project-revision"></dd></div>
@@ -26,6 +39,10 @@
     </main>
     <footer>
       <p id="status" role="status">Starting StitchCAD…</p>
+      <div class="downloads">
+        <a id="export-file" hidden download></a>
+        <a id="export-record" hidden download>Download record</a>
+      </div>
       <p id="backend" aria-label="Drawing backend"></p>
     </footer>
   </body>

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1157 — download browser drafts with their companion records
+
+Chrome downloaded JSON, DXF and three PDF layouts from the open revision. All five drafts and four records matched native export bytes. Undrafted projects keep the export controls disabled.
+
 ## STITCHCAD-G1-1156 — open saved folders in the browser app
 
 The checkout serves a local project picker and shares its renderer with the development viewer. Chrome opened and refit the skirt with WebGPU and Canvas 2D. Both launcher paths refuse linked output parents (D480).
@@ -540,23 +544,19 @@ corners on line-only pieces. Allowance adjusts the radius of a surviving bend.
 
 ## STITCHCAD-G1-1049 — prepare checked Factory Profile drafts in a session
 
-The session runner checks actual recipe output for each candidate and retains the drawing that
-passes. A rejected width carries the profile field and the affected piece.
+The named profile width check rejects pieces outside the permitted cut width. `git show b7ecc9f9 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1048 — retain circular knife radius through offsetting
 
-Factory Profile checks distinguish a coarsely sampled arc from straight corners with identical
-vertices. The allowance adjusts the retained circular radius.
+Offsetting retains circular knife radii apart from polygon corners. `git show a79638d2 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1047 — check the sampled knife radius of profile candidates
 
-Profiles can declare an exact minimum knife radius. Candidate and grading checks share the
-sampled bend measurement, and a narrow radius rejection names the piece and profile field.
+Profile candidates and grading share the sampled radius check and name any field that refuses the bend. `git show 90099217 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1046 — check candidate curve joins and cut intersections
 
-Factory Profile candidates can report a disconnected source curve or an intersecting cut
-boundary with the implicated fields. The offset loop remover shares the intersection predicate.
+Candidate checks identify disconnected curves and cut intersections by implicated field. `git show 1082368c -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1045 — check candidate cutting width across the grain
 

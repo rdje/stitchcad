@@ -165,6 +165,14 @@ fn step_named(name: &str) -> Value {
     Value::Object(fields)
 }
 
+fn export_file(path: &str, bytes: &[u8]) -> BTreeMap<String, Value> {
+    BTreeMap::from([
+        ("path".to_owned(), text(path)),
+        ("sha256".to_owned(), Value::Text(sha256_hex(bytes))),
+        ("hex".to_owned(), Value::Text(super::to_hex(bytes))),
+    ])
+}
+
 /// A session open in the shell.
 #[derive(Debug)]
 pub struct Shell {
@@ -323,8 +331,8 @@ impl Shell {
     }
 
     fn export(&mut self, step: &Value) {
-        let path = step
-            .as_object()
+        let fields = step.as_object();
+        let path = fields
             .and_then(|fields| fields.get("path"))
             .and_then(Value::as_text)
             .unwrap_or("")
@@ -336,20 +344,30 @@ impl Shell {
             self.say(format!("export: {}", said(&failure)), true);
             return;
         }
-        let bytes = FilePath::new(&path)
-            .ok()
-            .and_then(|at| self.disk.read(&at).ok().flatten());
-        let Some(bytes) = bytes else {
+        let file_bytes = |path| {
+            FilePath::new(path)
+                .ok()
+                .and_then(|path| self.disk.read(&path).ok().flatten())
+        };
+        let Some(bytes) = file_bytes(&path) else {
             self.say(format!("export: {path} is not in the project"), true);
             return;
         };
-        let mut file = BTreeMap::new();
-        file.insert("path".to_owned(), text(&path));
-        file.insert("sha256".to_owned(), Value::Text(sha256_hex(&bytes)));
-        file.insert(
-            "hex".to_owned(),
-            Value::Text(bytes.iter().map(|byte| format!("{byte:02x}")).collect()),
-        );
+        let mut file = export_file(&path, &bytes);
+        let format = fields
+            .and_then(|fields| fields.get("format"))
+            .and_then(Value::as_text);
+        if format != Some("canonical") {
+            let record = format!("{path}.record.json");
+            let Some(contents) = file_bytes(&record) else {
+                self.say(format!("export: {record} is not in the project"), true);
+                return;
+            };
+            file.insert(
+                "record".to_owned(),
+                Value::Object(export_file(&record, &contents)),
+            );
+        }
         self.file = Some(Value::Object(file));
         self.say(format!("exported {path}, {} bytes", bytes.len()), false);
     }

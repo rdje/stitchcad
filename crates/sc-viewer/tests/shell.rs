@@ -135,6 +135,37 @@ fn an_undrafted_project_opens_with_its_revision_and_a_diagnostic() {
 }
 
 #[test]
+fn a_browser_export_exposes_the_current_companion_when_the_writer_makes_one() {
+    let mut shell = open();
+    let dxf = act(
+        &mut shell,
+        r#"{"do":"export_pattern","format":"dxf","semantics":"cut_as_1","path":"exports/browser.dxf"}"#,
+    );
+    assert!(!failed(&dxf));
+    let record = dxf["file"].as_object().expect("file")["record"]
+        .as_object()
+        .expect("companion");
+    let path = record["path"].as_text().expect("record path");
+    assert_eq!(path, "exports/browser.dxf.record.json");
+    let mut disk = MemoryRepository::new();
+    replay(&shell.recording(), &mut disk).expect("replay the export");
+    assert_eq!(
+        hex(record["hex"].as_text().expect("record bytes")),
+        file_of(&disk, path)
+    );
+
+    let canonical = act(
+        &mut shell,
+        r#"{"do":"export_pattern","format":"canonical","path":"exports/browser.dxf"}"#,
+    );
+    assert!(!failed(&canonical));
+    assert!(!canonical["file"]
+        .as_object()
+        .expect("file")
+        .contains_key("record"));
+}
+
+#[test]
 fn the_book_and_the_shell_name_every_step_a_session_can_take() {
     let mut named: Vec<&str> = COVERAGE.iter().map(|(step, _)| *step).collect();
     let mut steps: Vec<&str> = STEPS.to_vec();
