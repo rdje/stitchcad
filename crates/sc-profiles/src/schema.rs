@@ -12,6 +12,7 @@ mod composition;
 mod constraints;
 mod evidence;
 mod explanations;
+mod notch_binding;
 mod sharing;
 mod solver;
 
@@ -24,6 +25,7 @@ pub use evidence::{
     ClaimScope, EvidenceBadge, EvidenceLedger, EvidenceRecord, ObservationResult, RevocationRecord,
     EVIDENCE_LEDGER_PATH,
 };
+pub use notch_binding::{NotchBindingFields, NotchContext};
 pub use sharing::{
     authorize_profile_share, authorize_profile_share_handoff, preview_profile_share,
     verify_profile_share_packet, ProfileShareAuthority, ProfileSharePreview, ProfileShareRole,

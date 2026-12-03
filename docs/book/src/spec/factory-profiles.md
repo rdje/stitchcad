@@ -418,6 +418,14 @@ state, value and evidence. Changing a binding advances the content version.
 An edition without bindings keeps its existing canonical bytes. The map stays
 inside the private edition when preparing a public profile packet.
 
+For a semantic notch, the resolver checks the style, the requested context's
+depth and width, and the encoding. Style, depth and width select properties
+of a compound notch declaration. Production can read `notch_geometry` while
+the sample room reads `sample_notch_geometry`. If production depth is 5 mm
+and sample depth is 2 mm, a sample lookup returns the 2 mm declaration with
+its own state and evidence. The `notch_encoding` role requires that specific
+encoding field, even when another factory field also has an enum type.
+
 | Name | Type | Values |
 | --- | --- | --- |
 | `seam_allowance_policy` | `enum` | `included`, `excluded` |
@@ -431,6 +439,8 @@ inside the private edition when preparing a public profile packet.
 | `cut_sew_swap` | `bool` | Yes or no |
 | `hpgl_pens` | `pen_map` | A pen number from 1 for each of `cut`, `draw`, `notch`, `drill`, and not all four are needed |
 | `min_knife_radius_mm` | `f32` | An optional positive length for bends a knife has to follow |
+| `sample_notch_geometry` | `notch_spec` | An independent shape declaration for references used in the sample room, with depth and optional width |
+| `notch_encoding` | `enum` | `coded_point` or `drawn_geometry` |
 
 The first ten fields come from the roadmap's example. `r2000` is a profile token for a DXF version
 the current writers cannot produce. The profile preserves `sample_mm` for later interpretation.
@@ -654,6 +664,10 @@ $ cargo test -p sc-profiles --test schema
 | `blocks_all` | No artifact until it is answered |
 | `post_grade_pre_export` | After grading and before export |
 | `logical_bindings` | Private map from stable logical identities to this edition's declared parameters |
+| `sample_notch_geometry` | Independent notch dimensions for a selected sample binding |
+| `notch_encoding` | Registered physical representation selected by a bound encoding role |
+| `coded_point` | Encode the notch as a point and related attributes |
+| `drawn_geometry` | Encode the notch as explicit strokes |
 | `included` | The allowance is in the outline |
 | `excluded` | The allowance is not in the outline |
 | `mm` | Millimetres |

@@ -4,13 +4,15 @@ use sc_artifacts::{DrawnPiece, Line, Pattern};
 use sc_constraints::{
     CoreItem, Expr, Limits, Outcome, Rational, Scope, Status, TemplatePart, Value as Operand,
 };
-use sc_core::ontology::{EntityId, ProfileParameterRef};
+use sc_core::ontology::{
+    EntityId, NotchDimensionBindings, NotchProfileBindings, ProfileParameterRef,
+};
 use sc_geometry::{Allowance, Corner, Curve, Outline, Point};
 use sc_profiles::{
     check_curve_continuity, check_cut_intersections, check_cutting_width, check_knife_radius,
     check_offset_knife_radius, check_succession, decimal_text, parse_decimal, CandidateOutcome,
-    CandidateStop, ContentVersion, GeometryRejection, ParamValue, Profile, ProfileSolveError,
-    Refusal, State,
+    CandidateStop, ContentVersion, GeometryRejection, NotchContext, ParamValue, Profile,
+    ProfileSolveError, Refusal, State,
 };
 use sc_store::{parse, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -90,6 +92,105 @@ fn malformed_missing_and_repeated_logical_bindings_are_refused() {
         assert!(refusals[0].field.starts_with("logical_bindings["));
         assert!(!refusals[0].to_string().contains("private-invalid-id"));
     }
+}
+
+#[test]
+fn logical_notch_roles_use_only_the_named_dimension_context() {
+    let id = |number| ProfileParameterRef::new(EntityId::from_bits(number));
+    let mut file = fixture();
+    let Some(Value::List(parameters)) = top(&mut file).get_mut("parameters") else {
+        panic!("profile parameters");
+    };
+    parameters.push(
+        parse(
+            r#"{"name":"sample_notch_geometry","type":"notch_spec","state":"assumed",
+        "value":{"code":"V","depth_mm":2,"width_mm":3,"sample_mm":7}}"#,
+        )
+        .expect("sample geometry"),
+    );
+    parameters.push(
+        parse(
+            r#"{"name":"notch_encoding","type":"enum","state":"known",
+        "domain":["drawn_geometry","coded_point"],"value":"drawn_geometry"}"#,
+        )
+        .expect("encoding"),
+    );
+    top(&mut file).insert(
+        "logical_bindings".to_owned(),
+        Value::Object(
+            [
+                (id(1), "notch_geometry"),
+                (id(2), "sample_notch_geometry"),
+                (id(3), "notch_encoding"),
+                (id(4), "units"),
+            ]
+            .into_iter()
+            .map(|(key, name)| (key.id().to_string(), text(name)))
+            .collect(),
+        ),
+    );
+    let profile = Profile::read(&file, &evidence()).expect("validated factory edition");
+    let mut bindings = NotchProfileBindings {
+        style: id(1),
+        sample: NotchDimensionBindings {
+            depth: id(2),
+            width: id(2),
+        },
+        production: NotchDimensionBindings {
+            depth: id(1),
+            width: id(1),
+        },
+        encoding: id(3),
+    };
+    let sample = profile
+        .notch_binding_fields(bindings, NotchContext::Sample)
+        .expect("sample roles");
+    assert_eq!(sample.style.name, "notch_geometry");
+    assert_eq!(
+        sample.encoding.value,
+        Some(ParamValue::Symbol("drawn_geometry".to_owned()))
+    );
+    assert_eq!(sample.depth.state, State::Assumed);
+    let Some(ParamValue::Notch(sample_dimensions)) = &sample.depth.value else {
+        panic!("sample notch geometry");
+    };
+    assert_eq!(sample_dimensions.depth_mm, Rational::int(2));
+    assert_eq!(sample_dimensions.width_mm, Some(Rational::int(3)));
+    assert_eq!(sample.width, sample.depth);
+    let production = profile
+        .notch_binding_fields(bindings, NotchContext::Production)
+        .expect("production roles");
+    assert_eq!(production.depth.name, "notch_geometry");
+    assert_eq!(production.depth.state, State::Known);
+    assert_eq!(production.depth.evidence, ["ev:2026-07-14"]);
+
+    bindings.sample.width = id(4);
+    let wrong = profile
+        .notch_binding_fields(bindings, NotchContext::Sample)
+        .expect_err("units are not notch geometry");
+    assert_eq!(
+        (wrong.code, wrong.field.as_str()),
+        ("profile_binding_role_mismatch", "notch.sample.width")
+    );
+    assert!(profile
+        .notch_binding_fields(bindings, NotchContext::Production)
+        .is_ok());
+    bindings.encoding = id(4);
+    let wrong = profile
+        .notch_binding_fields(bindings, NotchContext::Production)
+        .expect_err("a different enum cannot supply the encoding");
+    assert_eq!(
+        (wrong.code, wrong.field.as_str()),
+        ("profile_binding_role_mismatch", "notch.encoding")
+    );
+    bindings.encoding = id(50);
+    let missing = profile
+        .notch_binding_fields(bindings, NotchContext::Production)
+        .expect_err("a logical identity must be bound");
+    assert_eq!(
+        (missing.code, missing.field.as_str()),
+        ("profile_binding_declaration_missing", "notch.encoding")
+    );
 }
 
 fn evidence() -> BTreeSet<String> {

@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1108 — check logical notch roles in the selected edition
+
+The profile verifies the declarations behind shared style and encoding plus the requested
+sample or production dimensions. Each declaration keeps its state and evidence.
+
 ## STITCHCAD-G1-1107 — persist logical bindings in Factory Profile editions
 
 A saved profile edition can map a design's logical identity to one of its declared

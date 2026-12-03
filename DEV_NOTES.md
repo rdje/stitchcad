@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Edition-owned logical profile bindings
+## Logical notch roles
 
-The map uses the ontology's stable identity to find a declared parameter.
-It participates in the edition digest and stays in the private profile.
-Existing editions serialize unchanged. Binding roles are the next consumer.
+The profile checks the shared style and encoding, then reads the selected
+sample or production dimensions. The borrowed fields retain their original
+state and evidence. Physical writers will consume the checked fields next.
 
 ## Versioned profile staging
 

@@ -62,7 +62,7 @@ const fn spec(name: &'static str, kind: Kind, tokens: &'static [&'static str]) -
 }
 
 /// Every parameter this schema knows, with the roadmap's ten first.
-pub const PARAMETERS: [ParameterSpec; 11] = [
+pub const PARAMETERS: [ParameterSpec; 13] = [
     spec(
         "seam_allowance_policy",
         Kind::Enum,
@@ -91,6 +91,12 @@ pub const PARAMETERS: [ParameterSpec; 11] = [
         positive: true,
         ..spec("min_knife_radius_mm", Kind::F32, &[])
     },
+    spec("sample_notch_geometry", Kind::NotchSpec, &[]),
+    spec(
+        "notch_encoding",
+        Kind::Enum,
+        &["coded_point", "drawn_geometry"],
+    ),
 ];
 
 /// The artifact targets a profile can say it accepts, by the names the artifact contract registers.

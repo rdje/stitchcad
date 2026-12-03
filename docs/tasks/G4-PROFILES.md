@@ -270,18 +270,23 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.symbols`
   Status: `in_progress`
-  Goal: resolve logical parameter identities against the selected Factory Profile edition and validate the roles required by physical output.
+  Goal: resolve each physical role against the selected Factory Profile.
 
 - ID: `G4-PROFILES.7.symbols.registry`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n logical_bindings a875314a -- crates/sc-profiles/src/schema.rs`, rc=1. The schema admitted registered names only.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 34 passed, rc=0. Exact lookup, canonical bytes, changed edition digest, malformed, missing and repeated identities.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_share_preview_uses_only_saved_public_values_and_redacts_refusals`, 1 passed, rc=0. `cargo test -p sc-cli --test profile_interview`, 2 passed, rc=0. Private IDs survive saving and stay out of the public packet.
-  Commit: STITCHCAD-G1-1107.
+  Result: private logical declarations round-trip, participate in the content digest, and stay out of the public packet.
+  Evidence: `git show fc720158 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.roles`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n notch_binding_fields fc720158 -- crates/sc-profiles/src`, rc=1. Logical lookup returned a field without role or context checks.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 35 passed, rc=0. Separate sample and production, preserved evidence, wrong-role and missing-binding refusals.
+  - [x] NO REGRESSION: `cargo test -p sc-profiles --test evidence`, 8 passed, rc=0. The schema suite retains the frozen legacy bytes.
+  Commit: STITCHCAD-G1-1108.
+
+- ID: `G4-PROFILES.7.symbols.policy`
   Status: `pending`
-  Goal: resolve and kind-check the relevant notch roles, keeping sample and production dimensions separate.
+  Goal: apply artifact uncertainty to the notch fields that are used.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -576,7 +581,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.symbols.roles` | `pending` | check the bound fields against the consuming notch roles |
+| 1 | `G4-PROFILES.7.symbols.policy` | `pending` | resolve or qualify the geometry that the artifact uses |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
