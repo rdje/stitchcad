@@ -57,12 +57,13 @@ async function openProject({program, source, width, height, measurementUnit}) {
   wasm = new WebAssembly.Instance(program, {}).exports;
   send(project.bytes);
   if (wasm.sc_shell_open_project(BigInt(width), BigInt(height)) !== 0) throw new Error(output());
-  let state = JSON.parse(output());
+  const {piece_list: pieces, ...opened} = JSON.parse(output());
+  let state = opened;
   if (measurementUnit && measurementUnit !== state.measurement_unit) {
     state = act({do: "set_measurement_unit", unit: measurementUnit});
     if (state.measurement_unit !== measurementUnit) throw new Error(state.status);
   }
-  return {name: project.name, state};
+  return {name: project.name, pieces, state};
 }
 
 self.onmessage = async ({data}) => {

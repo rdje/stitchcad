@@ -47,8 +47,22 @@ Chrome 158.0.8127.91 canceled a pending folder open with an 8 MiB attachment.
 The original skirt kept its five pieces and revision `1`, and the browser saved
 it again before opening another project.
 
-The viewport shows cut edges, dashed sew edges, notches, grain and internal
-lines. Interactive annotations follow in G5.
+## Inspect the draft pieces
+
+Open the reference skirt and choose **Piece list**. The panel shows each
+drafted piece by name, size and cut quantity. For example, `skirt_front`
+shows size M and a cut quantity of one. Use the same button to hide the
+panel and give the canvas more room.
+
+The list comes from the current drawing and is read-only. To inspect the fold
+or material text, read the [draft annotations](viewport.md#read-draft-annotations).
+Opening an undrafted project clears the list. A refused project leaves the
+previous list available.
+
+The release WebAssembly build returned all five rows through the product
+worker for the revision `1` skirt. The focused check confirmed unchanged saved
+files and an empty list for the undrafted project. The G5 browser interaction
+check remains open.
 
 ## Save and reopen a project image
 
@@ -161,7 +175,13 @@ same Rust command bus as the desktop. For example, put the image's UTF-8
 bytes in input slot `1` and call `sc_shell_open_project(1120n, 780n)`. An image
 maps each relative project path to its hexadecimal bytes. A successful call
 returns `0` and makes the viewport state available through the output functions.
-The state includes the saved revision, piece count, inputs and drawing lines.
+The opening state includes the saved revision, inputs, drawing lines and
+piece count. Subsequent viewport actions send the drawing state.
+
+| Opening field | Value |
+| --- | --- |
+| `piece_list` | Draft rows in name order. Each row gives the piece's `name`, `size` and cut `quantity`. |
+
 `sc_shell_save_project()` commits through the same save command and returns the
 canonical project image through the output functions. Either call returns a
 diagnostic in the output on failure.

@@ -566,6 +566,35 @@ impl Shell {
     /// The state a page draws: revision, inputs, derived values, status, and every line in pixels.
     #[must_use]
     pub fn state(&self) -> Value {
+        Value::Object(self.view_state())
+    }
+
+    /// State sent when a project opens, including its current draft's piece list.
+    #[must_use]
+    pub fn opening_state(&self) -> Value {
+        let mut fields = self.view_state();
+        let mut pieces: Vec<_> = self
+            .running
+            .pattern()
+            .into_iter()
+            .flat_map(|pattern| &pattern.pieces)
+            .collect();
+        pieces.sort_by(|left, right| left.name.cmp(&right.name));
+        let piece_list = pieces
+            .into_iter()
+            .map(|piece| {
+                Value::Object(BTreeMap::from([
+                    ("name".to_owned(), text(&piece.name)),
+                    ("size".to_owned(), text(&piece.size)),
+                    ("quantity".to_owned(), Value::Int(i64::from(piece.quantity))),
+                ]))
+            })
+            .collect();
+        fields.insert("piece_list".to_owned(), Value::List(piece_list));
+        Value::Object(fields)
+    }
+
+    fn view_state(&self) -> BTreeMap<String, Value> {
         let mut fields = BTreeMap::new();
         fields.insert("revision".to_owned(), Value::Text(self.running.revision()));
         fields.insert("can_undo".to_owned(), Value::Bool(self.running.can_undo()));
@@ -623,7 +652,7 @@ impl Shell {
         if let Some(file) = &self.file {
             fields.insert("file".to_owned(), file.clone());
         }
-        Value::Object(fields)
+        fields
     }
 
     /// Everything done to the Design so far, as a session the command-line program can replay.

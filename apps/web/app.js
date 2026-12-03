@@ -11,6 +11,9 @@ const project = document.getElementById("project");
 const projectName = document.getElementById("project-name");
 const revision = document.getElementById("project-revision");
 const pieceCount = document.getElementById("piece-count");
+const pieceListButton = document.getElementById("show-piece-list");
+const piecePanel = document.getElementById("piece-panel");
+const pieceRows = document.getElementById("piece-rows");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
 const measurementUnits = document.getElementById("measurement-unit");
@@ -38,6 +41,32 @@ function showStatus(message, failed = false) {
   status.textContent = message;
   status.dataset.error = String(failed);
 }
+
+function showPiecePanel(open) {
+  piecePanel.hidden = !open;
+  pieceListButton.setAttribute("aria-expanded", String(open));
+}
+
+function showPieces(pieces) {
+  const rows = document.createDocumentFragment();
+  for (const piece of pieces) {
+    const row = document.createElement("tr");
+    const name = document.createElement("th");
+    const size = document.createElement("td");
+    const quantity = document.createElement("td");
+    name.scope = "row";
+    name.textContent = piece.name;
+    size.textContent = piece.size;
+    quantity.textContent = piece.quantity;
+    row.append(name, size, quantity);
+    rows.append(row);
+  }
+  pieceRows.replaceChildren(rows);
+  pieceListButton.hidden = pieces.length === 0;
+  if (pieceListButton.hidden) showPiecePanel(false);
+}
+
+pieceListButton.addEventListener("click", () => showPiecePanel(piecePanel.hidden));
 
 function clearDownload(link) {
   if (link.hidden) return;
@@ -211,6 +240,7 @@ async function start() {
       clearDownload(projectDownload);
       projectName.textContent = opened.name;
       project.hidden = false;
+      showPieces(opened.pieces);
       paint();
       showStatus(state.failed ? state.status : "", state.failed);
       if (stage.clientWidth !== width || stage.clientHeight !== height) refit();

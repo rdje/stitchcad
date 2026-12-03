@@ -162,7 +162,7 @@ pub mod exports {
         set_shell(super::shell::Shell::open(&session, (width, height)))
     }
 
-    /// Opens the saved project image in input 1 and leaves the viewport state as the output.
+    /// Opens the saved project image in input 1 and outputs the viewport state and piece list.
     /// Returns 0 on open or 1 with a diagnostic. A refused image preserves the current shell.
     #[no_mangle]
     pub extern "C" fn sc_shell_open_project(width: i64, height: i64) -> u32 {
@@ -177,7 +177,7 @@ pub mod exports {
     fn set_shell(opened: Result<super::shell::Shell, String>) -> u32 {
         match opened {
             Ok(shell) => {
-                set_output(shell.state().to_text());
+                set_output(shell.opening_state().to_text());
                 SHELL.with(|cell| *cell.borrow_mut() = Some(shell));
                 0
             }

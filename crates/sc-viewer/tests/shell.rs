@@ -96,12 +96,35 @@ fn a_saved_project_redraws_at_its_saved_revision() {
     replay(&editor.recording(), &mut repository).expect("save the edited skirt");
     let image = image_to_text(&repository);
     let viewer = Shell::open_project(&image, SIZE).expect("open the saved project");
-    let state = viewer.state();
+    let state = viewer.opening_state();
     let state = state.as_object().expect("a viewport state");
     assert!(!failed(state));
     assert_eq!(state["revision"], expected["revision"]);
     assert_eq!(input(state, "hip_girth"), 1_000_000);
     assert_eq!(state["piece_count"], Value::Int(5));
+    let pieces: Vec<_> = state["piece_list"]
+        .as_list()
+        .expect("piece list")
+        .iter()
+        .map(|piece| {
+            let fields = piece.as_object().expect("piece fields");
+            (
+                fields["name"].as_text().expect("name"),
+                fields["size"].as_text().expect("size"),
+                fields["quantity"].as_int().expect("cut count"),
+            )
+        })
+        .collect();
+    assert_eq!(
+        pieces,
+        [
+            ("skirt_back_left", "M", 1),
+            ("skirt_back_right", "M", 1),
+            ("skirt_front", "M", 1),
+            ("waistband", "M", 1),
+            ("waistband_interfacing", "M", 1),
+        ]
+    );
     assert_eq!(cuts(state), cuts(&expected));
     assert!(state["lines"].as_list().expect("lines").iter().any(|line| {
         line.as_object()
@@ -164,10 +187,11 @@ fn an_undrafted_project_opens_with_its_revision_and_a_diagnostic() {
     replay(&Value::Object(fields), &mut repository).expect("save an undrafted project");
     let viewer =
         Shell::open_project(&image_to_text(&repository), SIZE).expect("open the saved inputs");
-    let state = viewer.state();
+    let state = viewer.opening_state();
     let state = state.as_object().expect("a viewport state");
     assert_eq!(state["revision"].as_text(), Some("0"));
     assert_eq!(state["piece_count"], Value::Int(0));
+    assert_eq!(state["piece_list"], Value::List(Vec::new()));
     assert!(failed(state));
     assert!(status(state).starts_with("Drawing unavailable."));
 }

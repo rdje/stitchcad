@@ -80,18 +80,15 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.open`
   Status: `done`
   Evidence: `git show 0d6bbefb -- docs/tasks/G5-SHELLS.md`. Saved revision, diagnostic and refused-image controls passed.
-
 - ID: `G5-SHELLS.2.host`
   Status: `done`
   Evidence: `git show 6e17538d -- docs/tasks/G5-SHELLS.md`. Folder opening, both renderers and D480 passed.
 - ID: `G5-SHELLS.2.export`
   Status: `done`
   Evidence: `git show 2ec5d029 -- docs/tasks/G5-SHELLS.md`. Nine browser downloads matched the native CLI bytes.
-
 - ID: `G5-SHELLS.2.persist`
   Status: `done`
   Result: the same project image can reopen from a file or from IndexedDB.
-
 - ID: `G5-SHELLS.2.persist.image`
   Status: `done`
   Evidence: `git show 75d927e8 -- docs/tasks/G5-SHELLS.md`. Portable images and D483.
@@ -180,9 +177,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: STITCHCAD-G1-1184. Wayland draws six labels with GTK navigation and measurement.
 - ID: `G5-SHELLS.4`
-  Status: `pending`
+  Status: `in_progress`
   Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
   Acceptance: editable Piece fields or reasons for read-only values. Preview labels match exports.
+- ID: `G5-SHELLS.4.list.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1185. Rust, WebAssembly worker and DOM checks passed. Live browser proof belongs to `.10`.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel with size sets, base size, both paths, the equivalence report and per-mode interchange options.
@@ -206,12 +206,14 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.10`
   Status: `pending`
   Goal: native pointer, key, focus and screen-reader tests. Run the shipped app in CI on a native target.
-  D496 (P2): after undrafted→drafted open on macOS, two first fold clicks only focused the lower WebView. Retrying worked, and a later first click worked. Trace pointer and focus events in `.10`, fix the cause and verify first-click behavior.
-  D499 (P3): QEMU automation can send motion before press and drop Shift. Confirm native button, motion and modifier order through the next gesture test.
+  D496 (P2): two first fold clicks after undrafted→drafted open focused the macOS WebView. Retry worked. Trace and fix first-click delivery.
+  D499 (P3): QEMU can reorder drag events and drop Shift. Verify native event order and modifiers.
+  D501 (P2): naming Chrome returned the regular profile after 3,889 s while managed Chrome served the fixture. Verify the piece list in a targeted test tab and bound automation waits.
 - ID: `G5-SHELLS.11`
   Status: `pending`
   Goal: platform matrix, installation, upgrades, rollback and first run.
-  D491 (P3): launching the product app in Chrome requests `/favicon.ico` and returns HTTP 404. Supply the tab icon with browser polish.
+  D491 (P3): Chrome gets 404 for `/favicon.ico`. Supply the tab icon.
+  D502 (P2): managed Chrome woke its shared updater outside the checkout. Verify a local test browser launch with no updater side effect.
   Acceptance: record versions and limits, exercise installs and updates, and diagnose unsupported targets.
 - ID: `G5-SHELLS.12`
   Status: `pending`
@@ -230,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.nav.native.verify` | `pending` | Check the Linux viewport on X11. Windows awaits a desktop session. |
+| 1 | `G5-SHELLS.3.nav.native.verify` | `pending` | X11 check when the shared slot opens. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — at `4b072734`, projection was macOS-only. The first Linux build returned E0433 (`rc=101`) because `serde_json` was macOS-only.
-- [x] Addressed — locked offline build `rc=0`. Six labels at fit on Weston. Visible labels followed drag and wheel zoom.
-- [x] No regression — 660.000 mm, 66.0000 cm and 25.98425 in. Undrafted clears, skirt reopens. All 19 hashes matched (`rc=0`).
+- [x] Root cause — `git show eac26d9b:crates/sc-viewer/src/shell.rs` (`rc=0`) shows only a piece count.
+- [x] Addressed — two saved-project tests and release WASM build `rc=0`. Worker returned five M rows with cut counts of one.
+- [x] No regression — after refusal and resize, revision 1 still saved identical bytes (`rc=0`). Undrafted returned no rows.
 
 ## Verification Log
 
-2026-12-03 `.3.labels.linux`: Ubuntu 24.04.5 ARM64, Weston 13 at 1280×800, software Vulkan. JS check covered panel clearance and project clearing.
+2026-12-03 `.4.list.web`: release WASM worker and DOM disclosure check `rc=0`. Live browser interaction deferred to D501.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.labels.linux` STITCHCAD-G1-1184.
+Tree seed `0e468ab0`. `.4.list.web` STITCHCAD-G1-1185.

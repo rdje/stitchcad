@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1185 — list draft pieces in the browser
+
+The piece list shows names, sizes and cut quantities. Focused Rust and release WebAssembly worker checks passed. The live browser check is tracked with D501.
+
 ## STITCHCAD-G1-1184 — display draft annotations on Linux
 
 Wayland shows all six skirt labels at fit beside the measurement panel. Labels follow drag and wheel zoom. The two example projects matched all 19 saved-file checksums.
@@ -814,19 +818,15 @@ Six G0 clauses check their substantive requirements. `git show f72565ce -- CHANG
 Commit hooks and CI enforce roadmap clauses and dependencies. `git show 8cae48f5 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0983 — the gauge counts exit clauses through G6
-
 The gauge counts proved exit clauses through G6. `git show 20fc16a3 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0982 — the 400-commit gate closes;the director's roadmap ruling is recorded
-
 Local and hosted gates passed at 224a9805. The director's roadmap ruling is recorded in `git show 9442ab6a -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0981 — the handoff census waits for a passing reader (D391)
-
 Handoff blocks on a sustained reader. `git show 224a9805 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0980 — bring six stale checks back to what they watch (D390)
-
 Repaired six stale checks found before push. `git show 471510f5 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0979 — state the input-check hold in the semantic recipe chapter (D389)
