@@ -1,7 +1,7 @@
 //! Notion counts matched to the physical placements represented by a native drawing.
 use super::{object, text, DeclarationScope};
 use crate::draft::Lengths;
-use sc_artifacts::Pattern;
+use sc_artifacts::{Pattern, PdfZipper};
 use sc_profiles::State;
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -46,14 +46,24 @@ struct Placement<'a> {
     name: &'a str,
     kind: Kind,
     pieces: [&'a str; 2],
-    geometry: Value,
+    geometry: Geometry<'a>,
+}
+
+enum Geometry<'a> {
+    Record(Value),
+    Zipper(fasteners::Zipper<'a>),
+}
+
+pub(crate) struct NotionScope {
+    pub(crate) declaration: DeclarationScope,
+    pub(crate) zippers: Vec<PdfZipper>,
 }
 
 pub(crate) fn notion_scope<'lengths>(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
     evaluated_lengths: impl FnOnce() -> Result<&'lengths Lengths, String>,
-) -> Result<Option<DeclarationScope>, String> {
+) -> Result<Option<NotionScope>, String> {
     let fasteners = fasteners::placements(drawing, description, evaluated_lengths)?;
     let authored = description
         .get("release_notions")
@@ -84,11 +94,12 @@ pub(crate) fn notion_scope<'lengths>(
         .collect();
     let mut unresolved = Vec::new();
     let mut items = BTreeMap::new();
+    let mut zippers = Vec::new();
     let buttons = drawing.buttons.iter().map(|button| Placement {
         name: &button.name,
         kind: Kind::Button,
         pieces: [&button.button_piece, &button.hole_piece],
-        geometry: button.to_value(),
+        geometry: Geometry::Record(button.to_value()),
     });
     for placement in buttons.chain(fasteners) {
         let Placement {
@@ -127,6 +138,15 @@ pub(crate) fn notion_scope<'lengths>(
             unresolved.push(name.to_owned());
             State::Unknown
         };
+        let geometry = match geometry {
+            Geometry::Record(record) => record,
+            Geometry::Zipper(zipper) => {
+                if state == State::Known {
+                    zippers.push(zipper.pdf(name));
+                }
+                zipper.to_value()
+            }
+        };
         let mut record = BTreeMap::from([
             ("state".to_owned(), text(state.token())),
             ("kind".to_owned(), text(kind.token())),
@@ -162,13 +182,16 @@ pub(crate) fn notion_scope<'lengths>(
     } else {
         State::Unknown
     };
-    Ok(Some(DeclarationScope {
-        record: object([
-            ("state", text(state.token())),
-            ("design_revision", text(&drawing.revision)),
-            ("items", Value::Object(items)),
-        ]),
-        unresolved,
+    Ok(Some(NotionScope {
+        declaration: DeclarationScope {
+            record: object([
+                ("state", text(state.token())),
+                ("design_revision", text(&drawing.revision)),
+                ("items", Value::Object(items)),
+            ]),
+            unresolved,
+        },
+        zippers,
     }))
 }
 

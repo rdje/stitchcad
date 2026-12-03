@@ -85,9 +85,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.3`
   Status: `done`
-  Goal: deterministic §6.1 solving, field-linked conflicts and bounded geometry retries.
-  Verification: .3.solve and .3.candidates. Geometry belongs to .5.
-  Commit: STITCHCAD-G1-1042, STITCHCAD-G1-1043.
+  Result: deterministic §6.1 solving and bounded retries. Evidence in .3.solve and .3.candidates.
 
 - ID: `G4-PROFILES.3.solve`
   Status: `done`
@@ -147,9 +145,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.6.records`
   Status: `done`
-  Result: 31 tests cover exact observation scope, immutability and predecessor links.
-  Evidence: `git show 7b627ba6 -- docs/tasks/G4-PROFILES.md`.
-  ROUTING EVIDENCE: M7 rejected the rendered anchor as a file, D425 under G0-CONTRACT.4.link-fragments.
+  Result: exact immutable observations and predecessors, with D425 routed. `git show 7b627ba6 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.6.ledger`
   Status: `done`
@@ -380,14 +376,22 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.construction`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'the package needs a cut path that preserves' 0aad5a85 -- crates/sc-cli/src/release_manifest/package.rs`, 1 match, rc=0. Closed paths required refusing folds.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- prepare_release`, 6 passed, rc=0. Verified open cut path, 64 mm guide, notch/plot refusals and reference skirt A0 fit. Per-piece instruction overflowed A0; moved it to the margin.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 10 passed, rc=0. Xpdf 4.06 at 120 dpi showed a distinct guide and clear legend. Book render and censuses passed.
-  Commit: STITCHCAD-G1-1138.
+  Result: compensated fold guides and single A0 skirt preflight. `git show dbe0663e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.hardware`
+  Status: `in_progress`
+  Goal: carry placed hardware in the prepared reference PDF.
+
+- ID: `G4-PROFILES.7.release.package.zipper-pdf`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'needs an explicit empty hardware inventory' dbe0663e -- crates/sc-cli/src/release_manifest/package.rs`, 1 match, rc=0. D456: native draft accepted two zipper counts on aliased physical openings.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release`, 19 passed, rc=0. Paired 12.5 mm marks, matching hashes, atomic D456 and cut-clearance refusals.
+  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, rc=0. Xpdf 4.06 at 120 dpi showed distinct endpoints and clear legend. Strict library lint passed.
+  Commit: STITCHCAD-G1-1139.
+
+- ID: `G4-PROFILES.7.release.package.hook-bar-pdf`
   Status: `pending`
-  Goal: preserve hardware sewing placements in the first reference package. DXF and HPGL fold output await a target contract.
+  Goal: draw the paired hook and bar placement in the prepared PDF.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -641,7 +645,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.hardware` | `pending` | carry hardware placements in the prepared PDF |
+| 1 | `G4-PROFILES.7.release.package.hook-bar-pdf` | `pending` | carry hook and bar positions on the PDF |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

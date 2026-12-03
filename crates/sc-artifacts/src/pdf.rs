@@ -7,7 +7,7 @@ use core::fmt;
 use sc_core::ontology::NotchProfileBindings;
 use sc_geometry::{orientation, segment_crossing, Orientation, Point, SegmentCrossing};
 use sc_store::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 /// The registered target this writes.
@@ -28,6 +28,10 @@ const CAPTION_ASCENT: i64 = 4_000;
 const CAPTION_GAP: i64 = 3_000;
 const CAPTION_SHIFT: i64 = 6_000;
 const FOLD_NOTICE: &str = "PLACE DASH-DOT GUIDE ON FOLD. DO NOT CUT.";
+const ZIPPER_NOTICE: &str = "Zipper opening from filled to open square.";
+const FOLD_AND_ZIPPER_NOTICE: &str =
+    "Dash-dot fold, do not cut. Zipper from filled to open square.";
+const ZIPPER_END_HALF_SIDE: i64 = 600;
 
 /// The boundary shown by a profile-scoped PDF preview.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -61,6 +65,33 @@ pub struct PdfPreviewOptions<'a> {
     pub scale_square: &'a str,
     /// The approval and qualification notice printed on each page, with an optional second line.
     pub notice: &'a str,
+}
+
+/// One side of a zipper opening in the drawing's coordinates.
+#[derive(Clone, Debug)]
+pub struct PdfZipperSide {
+    /// The piece receiving this sewing mark.
+    pub piece: String,
+    /// The directed line from the opening's start to its stop.
+    pub opening: Line,
+}
+
+/// Two checked sides of one declared zipper.
+#[derive(Clone, Debug)]
+pub struct PdfZipper {
+    /// The name of this placed closure.
+    pub name: String,
+    /// The matching openings on the two pieces.
+    pub sides: [PdfZipperSide; 2],
+}
+
+/// Construction marks from checked cutting and sewing instructions.
+#[derive(Clone, Copy, Debug)]
+pub struct PdfConstruction<'a> {
+    /// The named pieces and their declared fold edges.
+    pub folds: &'a BTreeMap<String, Line>,
+    /// Paired zipper openings with their placement identities.
+    pub zippers: &'a [PdfZipper],
 }
 
 /// A sheet's size, in micrometres.
@@ -154,6 +185,13 @@ pub enum PdfError {
         /// The failed geometry requirement.
         reason: &'static str,
     },
+    /// A sewing mark cannot be drawn without ambiguity at its declared opening.
+    InvalidZipper {
+        /// The placed zipper.
+        name: String,
+        /// The failed geometry requirement.
+        reason: &'static str,
+    },
 }
 
 impl fmt::Display for PdfError {
@@ -171,6 +209,7 @@ impl fmt::Display for PdfError {
             | Self::InvalidFold { piece, reason } => {
                 write!(f, "piece {piece}: {reason}")
             }
+            Self::InvalidZipper { name, reason } => write!(f, "zipper {name}: {reason}"),
         }
     }
 }
@@ -318,6 +357,7 @@ struct PreparedPiece<'a> {
     bounds: (i64, i64, i64, i64),
     caption: Caption,
     folds: Option<FoldPaths>,
+    zipper_openings: Vec<Line>,
 }
 
 struct FoldPath {
@@ -438,6 +478,7 @@ impl<'a> PreparedPiece<'a> {
         geometry: NotchGeometry,
         logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
         fold: Option<Line>,
+        zipper_openings: Vec<Line>,
     ) -> Result<Self, PdfError> {
         let mut marks = Vec::new();
         let invalid = |reason| PdfError::InvalidNotch {
@@ -483,6 +524,7 @@ impl<'a> PreparedPiece<'a> {
             bounds,
             caption,
             folds,
+            zipper_openings,
         })
     }
 }
@@ -635,6 +677,9 @@ fn drawing(placed: &[Placed<'_>], scale_label: &str, contour: PdfPreviewContour)
                 ),
             }
         }
+        for &opening in &item.piece.zipper_openings {
+            draw_zipper(&mut out, opening, dx, dy);
+        }
         let caption = &item.piece.caption;
         label(
             &mut out,
@@ -650,6 +695,28 @@ fn drawing(placed: &[Placed<'_>], scale_label: &str, contour: PdfPreviewContour)
     out
 }
 
+fn draw_zipper(out: &mut String, opening: Line, dx: i64, dy: i64) {
+    let half = ZIPPER_END_HALF_SIDE;
+    out.push_str("q\n0.1 0.32 0.6 RG\n0.1 0.32 0.6 rg\n0.6 w\n[1 2] 0 d\n");
+    draw_line(out, opening, dx, dy);
+    out.push_str("[] 0 d\n");
+    let _ = writeln!(
+        out,
+        "{} {} {} {} re f",
+        points(opening.from.x() + dx - half),
+        points(opening.from.y() + dy - half),
+        points(2 * half),
+        points(2 * half)
+    );
+    square(
+        out,
+        opening.to.x() + dx - half,
+        opening.to.y() + dy - half,
+        2 * half,
+    );
+    out.push_str("Q\n");
+}
+
 // One sheet's content: the drawing moved into place and clipped to the printable area, with marks to align it by.
 fn sheet_content(
     picture: &str,
@@ -658,7 +725,7 @@ fn sheet_content(
     page: Option<(usize, usize, usize, usize)>,
     notice: Option<(&str, &str)>,
     bottom_margin: i64,
-    fold_notice: bool,
+    construction_notice: Option<&str>,
 ) -> String {
     let (width, height) = sheet;
     let mut out = String::new();
@@ -719,13 +786,13 @@ fn sheet_content(
         }
         label(&mut out, MARGIN + 10_000, 6_000, 8, notice);
     }
-    if fold_notice {
+    if let Some(notice) = construction_notice {
         label(
             &mut out,
-            width - MARGIN - caption_width(FOLD_NOTICE),
+            width - MARGIN - caption_width(notice),
             height - MARGIN + 1_000,
             8,
-            FOLD_NOTICE,
+            notice,
         );
     }
     out
@@ -792,11 +859,12 @@ fn record(
     pattern: &Pattern,
     layout: PageLayout,
     sheets: usize,
-    width: i64,
-    height: i64,
+    dimensions: (i64, i64),
     turned: bool,
     pieces: &[PreparedPiece<'_>],
+    zippers: &[PdfZipper],
 ) -> String {
+    let (width, height) = dimensions;
     let text = |value: &str| Value::Text(value.to_owned());
     let (sheet, overlap) = match layout {
         PageLayout::Single(sheet) => (sheet, 0),
@@ -824,11 +892,11 @@ fn record(
     fields.insert("design".to_owned(), text(&pattern.design));
     fields.insert("design_revision".to_owned(), text(&pattern.revision));
     fields.insert("approval".to_owned(), text("unapproved"));
+    let at = |point: Point| Value::List(vec![Value::Int(point.x()), Value::Int(point.y())]);
     let guides = pieces
         .iter()
         .filter_map(|piece| {
             let fold = piece.folds.as_ref()?.cut.guide;
-            let at = |point: Point| Value::List(vec![Value::Int(point.x()), Value::Int(point.y())]);
             Some((
                 piece.drawing.name.clone(),
                 Value::List(vec![at(fold.from), at(fold.to)]),
@@ -838,6 +906,32 @@ fn record(
     if !guides.is_empty() {
         fields.insert("fold_guides_um".to_owned(), Value::Object(guides));
     }
+    if !zippers.is_empty() {
+        let zipper_openings = zippers
+            .iter()
+            .map(|zipper| {
+                let side = |side: &PdfZipperSide| {
+                    Value::Object(BTreeMap::from([
+                        ("piece".to_owned(), text(&side.piece)),
+                        ("from".to_owned(), at(side.opening.from)),
+                        ("to".to_owned(), at(side.opening.to)),
+                    ]))
+                };
+                let [a, b] = &zipper.sides;
+                (
+                    zipper.name.clone(),
+                    Value::Object(BTreeMap::from([
+                        ("a".to_owned(), side(a)),
+                        ("b".to_owned(), side(b)),
+                    ])),
+                )
+            })
+            .collect();
+        fields.insert(
+            "zipper_openings_um".to_owned(),
+            Value::Object(zipper_openings),
+        );
+    }
     Value::Object(fields).to_text()
 }
 
@@ -846,7 +940,7 @@ fn record(
 /// # Errors
 /// See [`PdfError`]. A drawing that fits one sheet neither upright nor on its side is refused and never shrunk.
 pub fn write_pdf(pattern: &Pattern, layout: PageLayout) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(pattern, layout, None, None, &BTreeMap::new())
+    write_pdf_artifact(pattern, layout, None, None, &BTreeMap::new(), &[])
 }
 
 /// Writes a true-scale review PDF with its selected contour, scale label and page notice.
@@ -858,7 +952,7 @@ pub fn write_pdf_preview(
     layout: PageLayout,
     options: PdfPreviewOptions<'_>,
 ) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(pattern, layout, Some(options), None, &BTreeMap::new())
+    write_pdf_artifact(pattern, layout, Some(options), None, &BTreeMap::new(), &[])
 }
 
 /// Writes a true-scale preview with prepared settings for each emitted logical notch.
@@ -877,6 +971,7 @@ pub fn write_pdf_preview_with_logical_notches(
         Some(options),
         Some(logical_notches),
         &BTreeMap::new(),
+        &[],
     )
 }
 
@@ -890,6 +985,29 @@ pub fn write_pdf_with_folds(
     logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
     folds: &BTreeMap<String, Line>,
 ) -> Result<PdfArtifact, PdfError> {
+    write_pdf_with_construction(
+        pattern,
+        layout,
+        options,
+        logical_notches,
+        PdfConstruction {
+            folds,
+            zippers: &[],
+        },
+    )
+}
+
+/// Writes a full-cut, true-scale PDF with declared folds and zipper sewing marks.
+/// # Errors
+/// Refuses a declared placement that does not agree with the drawn cut and sew boundaries.
+pub fn write_pdf_with_construction(
+    pattern: &Pattern,
+    layout: PageLayout,
+    options: PdfPreviewOptions<'_>,
+    logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
+    construction: PdfConstruction<'_>,
+) -> Result<PdfArtifact, PdfError> {
+    let PdfConstruction { folds, zippers } = construction;
     if let Some(piece) = folds.keys().find(|&name| {
         options.contour != PdfPreviewContour::WithAllowance
             || !pattern.pieces.iter().any(|piece| piece.name == *name)
@@ -899,7 +1017,76 @@ pub fn write_pdf_with_folds(
             reason: "a fold guide needs the full cut contour of a drawn piece",
         });
     }
-    write_pdf_artifact(pattern, layout, Some(options), logical_notches, folds)
+    let mut names = BTreeSet::new();
+    for zipper in zippers {
+        if zipper.name.trim().is_empty() || !names.insert(&zipper.name) {
+            return Err(PdfError::InvalidZipper {
+                name: zipper.name.clone(),
+                reason: "a placed zipper needs a distinct name",
+            });
+        }
+        check_zipper(pattern, options.contour, zipper)?;
+    }
+    write_pdf_artifact(
+        pattern,
+        layout,
+        Some(options),
+        logical_notches,
+        folds,
+        zippers,
+    )
+}
+
+fn check_zipper(
+    pattern: &Pattern,
+    contour: PdfPreviewContour,
+    zipper: &PdfZipper,
+) -> Result<(), PdfError> {
+    let invalid = |reason| PdfError::InvalidZipper {
+        name: zipper.name.clone(),
+        reason,
+    };
+    let [a, b] = &zipper.sides;
+    if contour != PdfPreviewContour::WithAllowance || a.piece == b.piece {
+        return Err(invalid(
+            "a zipper needs the full cut contours of two pieces",
+        ));
+    }
+    for side in &zipper.sides {
+        let piece = pattern
+            .pieces
+            .iter()
+            .find(|piece| piece.name == side.piece)
+            .ok_or_else(|| invalid("a zipper names a missing piece"))?;
+        let Line { from, to } = side.opening;
+        let follows_sew = from != to
+            && crate::stretch(&piece.sew, from, to).is_some_and(|walked| {
+                walked
+                    .iter()
+                    .all(|&point| orientation(from, to, point) == Orientation::Collinear)
+            });
+        if !follows_sew {
+            return Err(invalid("the zipper opening must follow the sew boundary"));
+        }
+        if piece
+            .cut
+            .iter()
+            .zip(piece.cut.iter().cycle().skip(1))
+            .any(|(&a, &b)| segment_crossing(from, to, a, b) != SegmentCrossing::Apart)
+            || [from, to].iter().any(|at| {
+                let half = ZIPPER_END_HALF_SIDE + 150;
+                caption_touches(
+                    &piece.cut,
+                    (at.x() - half, at.y() - half, at.x() + half, at.y() + half),
+                )
+            })
+        {
+            return Err(invalid(
+                "the zipper sewing marks must clear the cut outline",
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn write_pdf_artifact(
@@ -908,6 +1095,7 @@ fn write_pdf_artifact(
     options: Option<PdfPreviewOptions<'_>>,
     logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
     folds: &BTreeMap<String, Line>,
+    zippers: &[PdfZipper],
 ) -> Result<PdfArtifact, PdfError> {
     let contour = options.map_or(PdfPreviewContour::WithAllowance, |options| options.contour);
     let geometry = options.map_or(NotchGeometry::Authored, |options| options.notch_geometry);
@@ -946,6 +1134,12 @@ fn write_pdf_artifact(
                 geometry,
                 logical_notches,
                 folds.get(&piece.name).copied(),
+                zippers
+                    .iter()
+                    .flat_map(|zipper| &zipper.sides)
+                    .filter(|side| side.piece == piece.name)
+                    .map(|side| side.opening)
+                    .collect(),
             )
         })
         .collect::<Result<Vec<_>, _>>()?;
@@ -984,6 +1178,12 @@ fn write_pdf_artifact(
         options.scale_square
     });
     let picture = drawing(&placed, scale_label, contour);
+    let construction_notice = match (folds.is_empty(), zippers.is_empty()) {
+        (false, false) => Some(FOLD_AND_ZIPPER_NOTICE),
+        (false, true) => Some(FOLD_NOTICE),
+        (true, false) => Some(ZIPPER_NOTICE),
+        (true, true) => None,
+    };
     let contents = match layout {
         PageLayout::Single(_) => vec![sheet_content(
             &picture,
@@ -992,7 +1192,7 @@ fn write_pdf_artifact(
             None,
             notice,
             bottom_margin,
-            !folds.is_empty(),
+            construction_notice,
         )],
         PageLayout::Tiled { .. } => {
             if overlap < 0 || overlap >= usable_x || overlap >= usable_y {
@@ -1017,7 +1217,7 @@ fn write_pdf_artifact(
                         Some((number, total, at.0, at.1)),
                         notice,
                         bottom_margin,
-                        !folds.is_empty(),
+                        construction_notice,
                     ));
                 }
             }
@@ -1031,10 +1231,10 @@ fn write_pdf_artifact(
             pattern,
             layout,
             sheets,
-            width,
-            height,
+            (width, height),
             size.0 > size.1,
             &pieces,
+            zippers,
         ),
         sheets,
     })

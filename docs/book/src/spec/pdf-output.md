@@ -136,6 +136,25 @@ shrinkage observation gives a 64 mm guide. The scale square stays 100 mm.
 The production check refuses a fold when the sew and cut boundaries cannot
 prove one continuous straight run, or a cut notch touches the guide.
 
+### Centred zipper openings
+
+The prepared PDF shows the opening on each participating piece. Follow the
+dotted sewing mark from the filled square to the open square. A page legend
+identifies that convention even on the tiled layouts. The cut contour
+and cut notches remain separate from the zipper sewing marks.
+
+For example, the declared opening can run 180 mm down each of the reference
+skirt's two centre-back pieces. If the profile scales Y by 0.8, the printed
+marks span 144 mm each. The inventory still records one zipper and its
+180 mm recipe length.
+
+| PDF companion field | Contents |
+| --- | --- |
+| `zipper_openings_um` | Map from closure name to sides `a` and `b`, each with the piece and directed `from` and `to` points. Points use drawing coordinates in whole micrometres after any compensation and before page placement. |
+
+Preparation refuses a zipper whose marks touch a cut boundary or whose
+inventory cannot account for one placed pair.
+
 ## Precision
 
 Coordinates are written in points to four decimal places, about 0.035 micrometres, computed from whole micrometres without floating point. The record publishes that. A printer has its own error, far larger, which is what the scale square exists to catch.

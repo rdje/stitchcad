@@ -981,9 +981,9 @@ After saving the Factory Profile and drafting a complete construction, use
 }
 ```
 
-The supported PDF package draws one size with full seam allowances,
-printable ASCII drawing labels and an explicit empty hardware
-inventory. The draft must declare its size scope, ease set, material
+The supported PDF package draws one size with full seam allowances and
+printable ASCII drawing labels. Its hardware inventory can be empty or
+contain checked centred zippers. The draft must declare its size scope, ease set, material
 assignments, cutting instructions and sewing accounts. For a two-panel item,
 declare both pieces in the joining seam and give both a material and cut plan.
 
@@ -993,6 +993,13 @@ and tells the reader to place it on the fold. For a 60 mm vertical fold with
 10 mm perpendicular seam allowances at both ends, a mitered outline puts
 the guide between the outer cut endpoints, 80 mm apart before compensation.
 The PDF companion and manifest record the actual guide endpoints in `fold_guides_um`.
+
+For a centred zipper, declare its seam and recipe length in `release_fasteners`
+and one matching zipper in `release_notions`. The two pieces each need one cut
+copy. The PDF carries the directed opening on each sew boundary. Read from the
+filled square at the start to the open square at the stop. The companion's
+`zipper_openings_um` field has the rendered coordinates, including any selected
+material compensation. The notion record retains the declared recipe length.
 
 Preparation checks the production policy and completeness, compares two
 renders byte for byte, and stages the PDF, companion and canonical manifest.
@@ -1144,6 +1151,7 @@ one request gives the same candidate as that request on its own.
 | `wrong_side` | Cut with the fabric's wrong side facing up |
 | `fold_edge` | The named fold boundary edge, or null for a flat cut |
 | `fold_guides_um` | The endpoints of the prepared PDF's fold guide for each folded piece |
+| `zipper_openings_um` | Paired directed zipper openings in the prepared PDF's drawing coordinates |
 | `mirrored_pairs` | Cut half the declared quantity in each hand |
 | `companion` | The other named piece of a separately drawn pair |
 | `handedness` | Left or right for a paired piece |

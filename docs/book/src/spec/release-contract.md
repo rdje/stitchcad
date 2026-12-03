@@ -192,6 +192,12 @@ A native centred zipper similarly needs one inventory unit for two placed
 sides when there is one copy of each piece. Its opening runs from each side's
 seam start along its actual straight sew line, for the same evaluated recipe
 length. The reference skirt's opening is 180 mm on both centre-back pieces.
+The draft refuses coincident or touching zipper openings on the same piece,
+including openings authored under different seam names.
+The [prepared PDF](pdf-output.md#centred-zipper-openings) carries both of its
+sewing marks. Preparation refuses a target that cannot carry the declared
+placement. With material compensation, the companion and manifest exporter
+record both rendered openings, and the notion inventory binds the recipe length.
 
 A hook-and-bar inventory unit contains one placed hook and one placed bar.
 Both can attach to the same cut copy of a waistband. The preview checks two

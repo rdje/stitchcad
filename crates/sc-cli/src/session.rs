@@ -201,6 +201,11 @@ struct FactoryDraftRequest<'a> {
     profile: Profile,
 }
 
+struct ProductionPdfConstruction {
+    folds: BTreeMap<String, sc_artifacts::Line>,
+    zippers: Vec<sc_artifacts::PdfZipper>,
+}
+
 struct FactoryProfileSelection<'a> {
     fields: &'a BTreeMap<String, Value>,
     pin: SelectedProfilePin,
@@ -1635,7 +1640,10 @@ impl<R: Repository> Session<R> {
                         pattern,
                         layout,
                         ArtifactStage::Preview,
-                        &BTreeMap::new(),
+                        sc_artifacts::PdfConstruction {
+                            folds: &BTreeMap::new(),
+                            zippers: &[],
+                        },
                     )?
                 } else {
                     sc_artifacts::write_pdf(pattern, layout)
@@ -1836,8 +1844,13 @@ impl<R: Repository> Session<R> {
                         "give a PDF layout of a0, a0_tiled, a3_tiled or a4_tiled",
                     )
                 })?;
-                let folds = self.production_pdf_folds(step, pattern)?;
-                let pdf = Self::prepare_profile_pdf(step, request, pattern, layout, stage, &folds)?;
+                let annotations = self.production_pdf_construction(step, pattern)?;
+                let construction = sc_artifacts::PdfConstruction {
+                    folds: &annotations.folds,
+                    zippers: &annotations.zippers,
+                };
+                let pdf =
+                    Self::prepare_profile_pdf(step, request, pattern, layout, stage, construction)?;
                 ("artifacts/pattern.pdf", pdf.bytes, pdf.record)
             }
             _ => {
@@ -1859,31 +1872,42 @@ impl<R: Repository> Session<R> {
         })
     }
 
-    fn production_pdf_folds(
+    fn production_pdf_construction(
         &self,
         step: usize,
         pattern: &sc_artifacts::Pattern,
-    ) -> Result<BTreeMap<String, sc_artifacts::Line>, Failure> {
+    ) -> Result<ProductionPdfConstruction, Failure> {
         let invalid = |message| Failure::at(step, "release_cut_scope_invalid", message);
         let description = self.document().ok_or_else(|| {
             invalid("a production drawing needs its current cut instructions".to_owned())
         })?;
         let known = OnceCell::new();
-        let mut folds = BTreeMap::new();
-        declared_cut_scope(pattern, &description, |piece, edge| {
-            let lengths = known
+        let evaluated_lengths = || {
+            known
                 .get_or_init(|| {
                     self.lengths_for(step, Some(&description))
                         .map_err(|error| error.message)
                 })
                 .as_ref()
-                .map_err(Clone::clone)?;
-            let fold = crate::draft::check_fold_edge(lengths, &description, pattern, piece, edge)?;
+                .map_err(Clone::clone)
+        };
+        let mut folds = BTreeMap::new();
+        declared_cut_scope(pattern, &description, |piece, edge| {
+            let fold = crate::draft::check_fold_edge(
+                evaluated_lengths()?,
+                &description,
+                pattern,
+                piece,
+                edge,
+            )?;
             folds.insert(piece.to_owned(), fold);
             Ok(())
         })
         .map_err(invalid)?;
-        Ok(folds)
+        let zippers = notion_scope(pattern, &description, evaluated_lengths)
+            .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?
+            .map_or_else(Vec::new, |scope| scope.zippers);
+        Ok(ProductionPdfConstruction { folds, zippers })
     }
 
     fn preview_release_manifest(
@@ -1932,7 +1956,8 @@ impl<R: Repository> Session<R> {
         let sewing_accounts = sewing_scope(drawing, &description)
             .map_err(|error| Failure::at(step, "release_sewing_scope_invalid", error))?;
         let notions = notion_scope(drawing, &description, evaluated_lengths)
-            .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?;
+            .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?
+            .map(|scope| scope.declaration);
         Ok(manifest_preview(
             checks,
             drawing,
@@ -1989,7 +2014,7 @@ impl<R: Repository> Session<R> {
         pattern: &sc_artifacts::Pattern,
         layout: sc_artifacts::PageLayout,
         stage: ArtifactStage,
-        folds: &BTreeMap<String, sc_artifacts::Line>,
+        construction: sc_artifacts::PdfConstruction<'_>,
     ) -> Result<sc_artifacts::PdfArtifact, Failure> {
         if request.fields.contains_key("layers") {
             let (operation, message) = if stage == ArtifactStage::Production {
@@ -2012,7 +2037,7 @@ impl<R: Repository> Session<R> {
             layout,
             request.fields.get("notch_context"),
             stage,
-            folds,
+            construction,
         )
         .map_err(|error| Failure::profile(step, &error))
     }

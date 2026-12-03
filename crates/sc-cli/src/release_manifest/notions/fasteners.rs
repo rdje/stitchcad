@@ -1,8 +1,8 @@
 //! Resolve declared fasteners against the current drawing's construction geometry.
-use super::{object, text, Kind, Placement};
+use super::{object, text, Geometry, Kind, Placement};
 use crate::draft::{inside, length, point, point_along, ratio, Lengths};
-use sc_artifacts::{along, stretch, Pattern, SeamSide};
-use sc_geometry::Point;
+use sc_artifacts::{along, stretch, Line, Pattern, PdfZipper, PdfZipperSide, SeamSide};
+use sc_geometry::{segment_crossing, Point, SegmentCrossing};
 use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -18,7 +18,7 @@ pub(super) fn placements<'a, 'lengths>(
         .as_list()
         .ok_or("release_fasteners must list closure placements")?;
     let lengths = evaluated_lengths()?;
-    let mut occupied_seams = BTreeSet::new();
+    let mut occupied_openings = BTreeMap::new();
     let mut occupied_anchors = BTreeSet::new();
     let mut placed = Vec::new();
     for (index, item) in listed.iter().enumerate() {
@@ -33,7 +33,7 @@ pub(super) fn placements<'a, 'lengths>(
             .and_then(Kind::from_token);
         let placement = match kind {
             Some(Kind::CentredZipper) => {
-                centred_zipper(name, drawing, fields, lengths, &mut occupied_seams)
+                centred_zipper(name, drawing, fields, lengths, &mut occupied_openings)
             }
             Some(Kind::HookAndBar) => {
                 hook_and_bar(name, drawing, fields, lengths, &mut occupied_anchors)
@@ -58,12 +58,57 @@ fn coordinates(at: Point) -> Value {
     Value::List(vec![Value::Int(at.x()), Value::Int(at.y())])
 }
 
+struct ZipperSide<'a> {
+    piece: &'a str,
+    opening: Line,
+}
+
+impl ZipperSide<'_> {
+    fn to_value(&self) -> Value {
+        object([
+            ("piece", text(self.piece)),
+            ("from", coordinates(self.opening.from)),
+            ("to", coordinates(self.opening.to)),
+        ])
+    }
+}
+
+pub(super) struct Zipper<'a> {
+    seam: &'a str,
+    length_source: &'a str,
+    length: i64,
+    sides: [ZipperSide<'a>; 2],
+}
+
+impl Zipper<'_> {
+    pub(super) fn to_value(&self) -> Value {
+        let [a, b] = &self.sides;
+        object([
+            ("seam", text(self.seam)),
+            ("length_source", text(self.length_source)),
+            ("length_um", Value::Int(self.length)),
+            ("a", a.to_value()),
+            ("b", b.to_value()),
+        ])
+    }
+
+    pub(super) fn pdf(&self, name: &str) -> PdfZipper {
+        PdfZipper {
+            name: name.to_owned(),
+            sides: self.sides.each_ref().map(|side| PdfZipperSide {
+                piece: side.piece.to_owned(),
+                opening: side.opening,
+            }),
+        }
+    }
+}
+
 fn centred_zipper<'a>(
     name: &'a str,
     drawing: &'a Pattern,
     fields: &'a BTreeMap<String, Value>,
     lengths: &Lengths,
-    occupied: &mut BTreeSet<&'a str>,
+    occupied: &mut BTreeMap<&'a str, Vec<Line>>,
 ) -> Result<Placement<'a>, String> {
     if fields.len() != 4 {
         return Err("a centred zipper has name, kind, seam and length".to_owned());
@@ -81,27 +126,45 @@ fn centred_zipper<'a>(
     if seams.next().is_some() {
         return Err(format!("more than one seam is named {seam_name}"));
     }
-    if !occupied.insert(seam_name) {
-        return Err(format!("seam {seam_name} already has a zipper"));
-    }
     if seam.ease != 0 || seam.a.piece == seam.b.piece {
         return Err("a centred zipper needs zero ease between two pieces".to_owned());
+    }
+    let sides = [
+        zipper_side(drawing, &seam.a, opening)?,
+        zipper_side(drawing, &seam.b, opening)?,
+    ];
+    for side in &sides {
+        let placed = occupied.entry(side.piece).or_default();
+        let Line { from, to } = side.opening;
+        if placed
+            .iter()
+            .any(|other| segment_crossing(from, to, other.from, other.to) != SegmentCrossing::Apart)
+        {
+            return Err(format!(
+                "zipper openings on {} must be distinct",
+                side.piece
+            ));
+        }
+        placed.push(side.opening);
     }
     Ok(Placement {
         name,
         kind: Kind::CentredZipper,
         pieces: [&seam.a.piece, &seam.b.piece],
-        geometry: object([
-            ("seam", text(seam_name)),
-            ("length_source", text(length_name)),
-            ("length_um", Value::Int(opening)),
-            ("a", zipper_side(drawing, &seam.a, opening)?),
-            ("b", zipper_side(drawing, &seam.b, opening)?),
-        ]),
+        geometry: Geometry::Zipper(Zipper {
+            seam: seam_name,
+            length_source: length_name,
+            length: opening,
+            sides,
+        }),
     })
 }
 
-fn zipper_side(drawing: &Pattern, side: &SeamSide, opening: i64) -> Result<Value, String> {
+fn zipper_side<'a>(
+    drawing: &Pattern,
+    side: &'a SeamSide,
+    opening: i64,
+) -> Result<ZipperSide<'a>, String> {
     let piece = drawing
         .pieces
         .iter()
@@ -129,11 +192,13 @@ fn zipper_side(drawing: &Pattern, side: &SeamSide, opening: i64) -> Result<Value
         ));
     }
     let stop = point_along(&walked, ratio(opening))?;
-    Ok(object([
-        ("piece", text(&side.piece)),
-        ("from", coordinates(side.from)),
-        ("to", coordinates(stop)),
-    ]))
+    Ok(ZipperSide {
+        piece: &side.piece,
+        opening: Line {
+            from: side.from,
+            to: stop,
+        },
+    })
 }
 
 struct Anchor<'a> {
@@ -176,7 +241,7 @@ fn hook_and_bar<'a>(
         name,
         kind: Kind::HookAndBar,
         pieces: [hook.piece, bar.piece],
-        geometry: object([("hook", hook.to_value()), ("bar", bar.to_value())]),
+        geometry: Geometry::Record(object([("hook", hook.to_value()), ("bar", bar.to_value())])),
     })
 }
 

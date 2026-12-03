@@ -175,10 +175,28 @@ pub(crate) fn check_candidate(
             ));
         }
     }
-    let notions =
-        member(manifest, &["sizes_and_pieces", "notions", "items"]).and_then(Value::as_object);
-    if !notions.is_some_and(BTreeMap::is_empty) {
-        return Err(incomplete("sizes_and_pieces.notions", "package preparation needs an explicit empty hardware inventory until the target carries the declared placements".to_owned()));
+    let notions = member(manifest, &["sizes_and_pieces", "notions", "items"])
+        .and_then(Value::as_object)
+        .ok_or_else(|| {
+            incomplete(
+                "sizes_and_pieces.notions",
+                "give the checked hardware inventory".to_owned(),
+            )
+        })?;
+    let zippers = checked
+        .policy
+        .get("zipper_openings_um")
+        .and_then(Value::as_object);
+    for (name, notion) in notions {
+        if target != Some(sc_artifacts::PDF_TARGET)
+            || member(notion, &["kind"]).and_then(Value::as_text) != Some("centred_zipper")
+            || !zippers.is_some_and(|openings| openings.contains_key(name))
+        {
+            return Err(incomplete(
+                "sizes_and_pieces.notions",
+                format!("the package needs sewing marks that preserve {name}'s placement"),
+            ));
+        }
     }
     let printable = |label: &str| {
         label

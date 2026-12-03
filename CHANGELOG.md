@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1139 — draw the paired zipper openings in the prepared PDF
+
+The two sewing marks bind to one inventoried zipper. The companion records
+their compensated endpoints, and preparation checks clearance from cut outlines.
+Two seam names cannot claim the same physical opening (D456).
+
 ## STITCHCAD-G1-1138 — preserve fold geometry in printable release candidates
 
 The PDF opens the cut and sew paths at a verified fold, labels a separate
@@ -872,11 +878,7 @@ Stable source and finite-work joins. `git show d539e866 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0959 — compose complete original Closure placement work
 
-The consuming stage reserves2N+1 whole passes before aggregate/member/current-copy work. Every
-original instance role retains canonical notion and actual current copy/Piece loans;typed late
-resources/missing targets/copies drop private prefixes and retain the same spent cursor. Nine
-focused cases,affected Closure7,API3,strict library/test lint,formatting and book build pass.
-Placement source/reference and whole native/cohort/integration proof remain pending.
+Verified canonical notion and current-copy work. `git show 4eaf2638 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0958 — bind original Closure instance and canonical notion members
 

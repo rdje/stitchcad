@@ -2773,6 +2773,166 @@ fn prepare_release_pdf_fold_preserves_a0_reference_layout() {
 }
 
 #[test]
+fn prepare_release_seals_pdf_zipper_openings_on_both_pieces() {
+    let directory = project("prepare-release-zipper");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "zipper-pdf",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        r#",{"name":"shrinkage_xy_pct","type":"vec2f","state":"known","value":[20,-25],"transformation_stage":"post_grade_pre_export"}"#,
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let mut draft = flat_release_draft(&directory);
+    draft.insert(
+        "release_fasteners".to_owned(),
+        parse(r#"[{"name":"join_zip","kind":"centred_zipper","seam":"join","length":"a"}]"#)
+            .expect("placed zipper"),
+    );
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a0","factory_profile":{
+        "path":"profiles/zipper-pdf/1.0.0.json","profile_id":"zipper-pdf",
+        "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("PDF request"),
+    );
+    let write = |server: &mut Server, fields: &std::collections::BTreeMap<String, Value>| {
+        server.call("draft_pattern", &compact(&Value::Object(fields.clone())))
+    };
+    write(&mut server, &draft).expect("draws the zipper with its inventory still open");
+    let (code, message) = server
+        .call("prepare_release", &request)
+        .expect_err("a placed zipper must have a checked inventory count");
+    assert_eq!(code, "release_incomplete");
+    assert!(message.contains("notions.items[join_zip]"), "{message}");
+
+    draft.insert(
+        "release_notions".to_owned(),
+        parse(r#"[{"kind":"centred_zipper","closure":"join_zip","quantity":1}]"#)
+            .expect("one zipper for the pair"),
+    );
+    let mut aliased = draft.clone();
+    for (field, entry) in [
+        (
+            "seams",
+            r#"{"name":"join_alias",
+            "a":{"piece":"panel","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}},
+            "b":{"piece":"back","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}}}"#,
+        ),
+        (
+            "release_fasteners",
+            r#"{"name":"second_zip","kind":"centred_zipper","seam":"join_alias","length":"a"}"#,
+        ),
+        (
+            "release_notions",
+            r#"{"kind":"centred_zipper","closure":"second_zip","quantity":1}"#,
+        ),
+    ] {
+        let Some(Value::List(list)) = aliased.get_mut(field) else {
+            panic!("expected a list for {field}");
+        };
+        list.push(parse(entry).expect("alias declaration"));
+    }
+    let trace = server.call("trace", "{}").expect("audit before refusal");
+    let (code, message) = write(&mut server, &aliased)
+        .expect_err("seam aliases cannot claim the same zipper opening twice");
+    assert_eq!(code, "release_notions_scope_invalid");
+    assert!(
+        message.contains("zipper openings on panel must be distinct"),
+        "{message}"
+    );
+    assert_eq!(
+        trace,
+        server.call("trace", "{}").expect("audit after refusal")
+    );
+
+    let mut no_clearance = draft.clone();
+    let Some(Value::List(pieces)) = no_clearance.get_mut("pieces") else {
+        panic!("pieces");
+    };
+    let Some(Value::Object(panel)) = pieces.first_mut() else {
+        panic!("panel");
+    };
+    let Some(Value::List(edges)) = panel.get_mut("edges") else {
+        panic!("edges");
+    };
+    let Some(Value::Object(edge)) = edges.first_mut() else {
+        panic!("first edge");
+    };
+    edge.insert("width".to_owned(), Value::Text("zero".to_owned()));
+    write(&mut server, &no_clearance).expect("draws sew and cut lines sharing an edge");
+    let (code, message) = server
+        .call("prepare_release", &request)
+        .expect_err("zipper sewing marks cannot share the cut outline");
+    assert_eq!(code, "pdf_profile_preview_refused");
+    assert!(message.contains("must clear the cut outline"), "{message}");
+    server
+        .call("save_project", "{}")
+        .expect("saves the design only");
+    assert!(!directory.join("release-candidates").exists());
+
+    write(&mut server, &draft).expect("draws the complete construction");
+    let result = server
+        .call("check_profile_release", &request)
+        .expect("checks the zipper marks");
+    let preflight = result.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("preflight record");
+    let result = server
+        .call("prepare_release", &request)
+        .expect("seals the zipper PDF");
+    let handle = result.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("package handle");
+    server
+        .call("save_project", "{}")
+        .expect("saves the candidate");
+    let path = directory.join(handle["manifest_path"].as_text().expect("manifest path"));
+    let manifest =
+        parse(&std::fs::read_to_string(&path).expect("manifest bytes")).expect("manifest");
+    let manifest = manifest.as_object().expect("manifest record");
+    assert_eq!(manifest["artifact_hashes"], preflight["artifact_hashes"]);
+    let exporter = manifest["engine_and_exporter_config"]
+        .as_object()
+        .expect("config")["exporter"]
+        .as_object()
+        .expect("PDF exporter config");
+    assert_eq!(
+        exporter["zipper_openings_um"],
+        parse(
+            r#"{"join_zip":{
+        "a":{"piece":"panel","from":[0,0],"to":[12500,0]},
+        "b":{"piece":"back","from":[0,0],"to":[-12500,0]}
+    }}"#
+        )
+        .expect("two compensated zipper openings")
+    );
+    let package = path.parent().expect("candidate directory");
+    let bytes = std::fs::read(package.join("artifacts/pattern.pdf")).expect("saved zipper PDF");
+    let members = manifest["artifact_hashes"]
+        .as_object()
+        .expect("file inventory");
+    assert_eq!(
+        members["artifacts/pattern.pdf"]
+            .as_object()
+            .expect("file record")["sha256"]
+            .as_text(),
+        Some(sc_store::sha256_hex(&bytes).as_str())
+    );
+    let pdf = String::from_utf8_lossy(&bytes);
+    assert!(pdf.contains("Zipper opening from filled to open square."));
+    assert_eq!(pdf.matches("0.6 w\n[1 2] 0 d\n").count(), 2);
+    assert_eq!(pdf.matches(" re f\n").count(), 2);
+    server.close();
+}
+
+#[test]
 fn prepare_release_seals_named_dxf_with_full_contours_on_cut() {
     let directory = project("prepare-release-dxf");
     let mut server = Server::start(&directory, &[]);

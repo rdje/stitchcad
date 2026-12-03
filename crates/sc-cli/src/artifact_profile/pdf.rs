@@ -7,9 +7,9 @@ use super::{
     DraftGeometry, DraftShrinkage,
 };
 use sc_artifacts::{
-    write_pdf_preview, write_pdf_preview_with_logical_notches, write_pdf_with_folds, Flattening,
-    Line, MarkKind, NotchGeometry, PageLayout, Pattern, PdfArtifact, PdfError, PdfPreviewContour,
-    PdfPreviewOptions, PDF_TARGET,
+    write_pdf_preview, write_pdf_preview_with_logical_notches, write_pdf_with_construction,
+    Flattening, MarkKind, NotchGeometry, PageLayout, Pattern, PdfArtifact, PdfConstruction,
+    PdfError, PdfPreviewContour, PdfPreviewOptions, PDF_TARGET,
 };
 use sc_constraints::{Limits, Origin, Outcome, Solution};
 use sc_core::command::{ArtifactDisposition, ArtifactImpact, ArtifactStage};
@@ -27,7 +27,7 @@ pub(crate) fn write_profile_pdf(
     layout: PageLayout,
     notch_context: Option<&Value>,
     stage: ArtifactStage,
-    folds: &BTreeMap<String, Line>,
+    construction: PdfConstruction<'_>,
 ) -> Result<PdfArtifact, Refusal> {
     require_profile_pin(pin, profile, PDF_TARGET)?;
     let parameter = required_field(profile, UNITS, Kind::Enum)?;
@@ -159,6 +159,7 @@ pub(crate) fn write_profile_pdf(
         DraftShrinkage::bind(profile, stage)?
     };
     let mut compensated_folds = BTreeMap::new();
+    let mut compensated_zippers = Vec::new();
     let compensated = match shrinkage {
         DraftShrinkage::Undeclared => None,
         DraftShrinkage::Open(field, resolve) => {
@@ -187,7 +188,7 @@ pub(crate) fn write_profile_pdf(
             if scale.is_identity() {
                 None
             } else {
-                for (name, line) in folds {
+                for (name, line) in construction.folds {
                     let line = scale.line(*line).ok_or_else(|| {
                         refusal(
                             "cut_instructions",
@@ -195,6 +196,18 @@ pub(crate) fn write_profile_pdf(
                         )
                     })?;
                     compensated_folds.insert(name.clone(), line);
+                }
+                for zipper in construction.zippers {
+                    let mut moved = zipper.clone();
+                    for side in &mut moved.sides {
+                        side.opening = scale.line(side.opening).ok_or_else(|| {
+                            refusal(
+                                "release_fasteners",
+                                format!("the compensated zipper {} is out of range", zipper.name),
+                            )
+                        })?;
+                    }
+                    compensated_zippers.push(moved);
                 }
                 let flattening = Flattening {
                     bound: 100,
@@ -225,18 +238,23 @@ pub(crate) fn write_profile_pdf(
         notice: &notice,
     };
     let drawing = compensated.as_ref().unwrap_or(pattern);
-    let folds = if compensated.is_some() {
-        &compensated_folds
+    let construction = if compensated.is_some() {
+        PdfConstruction {
+            folds: &compensated_folds,
+            zippers: &compensated_zippers,
+        }
     } else {
-        folds
+        construction
     };
-    let output = if contour == CutContour::WithAllowance && !folds.is_empty() {
-        write_pdf_with_folds(
+    let output = if contour == CutContour::WithAllowance
+        && !(construction.folds.is_empty() && construction.zippers.is_empty())
+    {
+        write_pdf_with_construction(
             drawing,
             layout,
             options,
             logical.as_ref().map(|notches| &notches.geometry),
-            folds,
+            construction,
         )
     } else if let Some(notches) = &logical {
         write_pdf_preview_with_logical_notches(drawing, layout, options, &notches.geometry)
@@ -248,6 +266,7 @@ pub(crate) fn write_profile_pdf(
             PdfError::InvalidNotch { .. } => "parameters[notch_geometry]",
             PdfError::InvalidLogicalNotch { .. } => "notch",
             PdfError::InvalidFold { .. } => "cut_instructions",
+            PdfError::InvalidZipper { .. } => "release_fasteners",
             _ => "drawing",
         };
         refusal(field, error.to_string())
