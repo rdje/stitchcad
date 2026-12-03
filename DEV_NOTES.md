@@ -4,9 +4,9 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Physical settings for logical notches
 
-The scope prepares exact slit or V dimensions with per-field provenance, open omissions and
-blocking refusals. Canonical pattern storage keeps the binding identities, anchor and direction.
-Writers refuse unprepared logical strokes. Legacy marks retain the same canonical bytes.
+The profile scope prepares physical strokes with per-field provenance and reports omissions and
+refusals. Native named single and double notches can carry those bindings through save and reopen.
+The canonical drawing records the identifiers, anchor and direction. Physical writers require preparation.
 
 ## Versioned profile staging
 

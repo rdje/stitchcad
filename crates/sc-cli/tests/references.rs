@@ -897,6 +897,73 @@ fn a_mirror_holds_the_same_edges_and_lands_on_the_mirrored_cloth() {
 }
 
 #[test]
+fn logical_notches_follow_named_edges_through_save_and_mirror() {
+    let session = parse(&opening(400_000)).expect("valid session");
+    let bindings = r#"{
+      "style":"00000000000000000000000001",
+      "sample":{"depth":"00000000000000000000000002","width":"00000000000000000000000003"},
+      "production":{"depth":"00000000000000000000000004","width":"00000000000000000000000005"},
+      "encoding":"00000000000000000000000006"
+    }"#;
+    let draft = |single_fields: &str| {
+        format!(
+            r#"{{"do":"draft","style":"bound","size":"M","pieces":[
+              {{"name":"panel","quantity":1,"start":["zero","zero"],
+                "edges":[{},{},{},{}],"grain":[[["over","over"],["over","half"]]],
+                "notches":[
+                  {{"name":"first","edge":"bottom","at":"1/4","profile_bindings":{bindings}{single_fields}}},
+                  {{"name":"pair","type":"double","edge":"bottom","at":"3/4","spacing":"depth","profile_bindings":{bindings}}}
+                ]}},{{"name":"mirror","mirror_of":"panel","quantity":1}}]}}"#,
+            edge("bottom", ("wide", "zero")),
+            edge("right", ("wide", "tall")),
+            edge("top", ("zero", "tall")),
+            edge("left", ("zero", "zero")),
+        )
+    };
+    let expected = sc_artifacts::read_notch_profile_bindings(&parse(bindings).expect("six roles"))
+        .expect("valid identities");
+    let mut disk = MemoryRepository::new();
+    let mut running = Running::open(&session, &mut disk).expect("open session");
+    for (fields, message) in [
+        (r#", "depth":"depth""#, "cannot also name a depth"),
+        (r#", "type":"drill","inset":"depth""#, "require a cut notch"),
+    ] {
+        let refusal = step(&mut running, &draft(fields)).expect_err("invalid role");
+        assert!(refusal.contains(message), "{refusal}");
+        assert!(running.pattern().is_none());
+    }
+    step(&mut running, &draft("")).expect("drafts the bound single and pair");
+    let pattern = running.pattern().expect("drafted pattern");
+    for (name, sign) in [("panel", 1), ("mirror", -1)] {
+        let piece = pattern
+            .pieces
+            .iter()
+            .find(|piece| piece.name == name)
+            .expect("piece");
+        assert_eq!(piece.marks.len(), 3);
+        for mark in &piece.marks {
+            assert_eq!(mark.kind, sc_artifacts::MarkKind::ProfileNotch(expected));
+            assert!(piece.cut.contains(&mark.at));
+            assert_eq!(mark.toward.x(), mark.at.x());
+            assert!(mark.toward.y() > mark.at.y());
+        }
+        let mut anchors: Vec<_> = piece.marks.iter().map(|mark| sign * mark.at.x()).collect();
+        anchors.sort_unstable();
+        assert_eq!(anchors, [100_000, 297_500, 302_500]);
+    }
+    let saved = sc_artifacts::to_canonical_text(pattern);
+    step(&mut running, r#"{"do":"save"}"#).expect("saves the drawing description");
+    drop(running);
+    let mut reopened = Running::open(&session, &mut disk).expect("reopen");
+    step(&mut reopened, r#"{"do":"reopen"}"#).expect("loads the saved design");
+    step(&mut reopened, r#"{"do":"draft"}"#).expect("redraws the saved description");
+    assert_eq!(
+        sc_artifacts::to_canonical_text(reopened.pattern().expect("redrawn pattern")),
+        saved,
+    );
+}
+
+#[test]
 fn a_slash_and_spread_carries_a_reference_with_the_cloth_it_turned() {
     let session = parse(&opening(400_000)).expect("valid");
     let mut disk = MemoryRepository::new();

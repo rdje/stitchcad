@@ -240,18 +240,15 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.pdf.allowance`
   Status: `done`
-  Result: rendered included, net and open allowances use the retained geometry and readable qualifiers.
-  Evidence: `git show ad5261f3 -- docs/tasks/G4-PROFILES.md`.
+  Result: rendered allowance cases. `git show ad5261f3 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.pdf.notches`
   Status: `done`
-  Result: physical slit and V strokes, open omissions and target-specific refusal. Native PDF vectors and rendered notices verified.
-  Evidence: `git show 3062affe -- docs/tasks/G4-PROFILES.md`.
+  Result: PDF strokes, omissions and refusals. `git show 3062affe -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.pdf.material`
   Status: `done`
-  Result: signed X/Y compensation, exact provenance, material notices and mandatory refusal. The scale square retains its dimensions.
-  Evidence: `git show 53619132 -- docs/tasks/G4-PROFILES.md`.
+  Result: compensation and fixed-scale square. `git show 53619132 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.verify`
   Status: `pending`
@@ -284,14 +281,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.symbols.source`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n ProfileNotch 8d2adad3 -- crates/sc-artifacts/src/pattern.rs`, rc=1. Drawings kept only physical mark kinds.
-  - [x] ADDRESSED: `cargo test -p sc-artifacts --test canonical`, 9 passed, rc=0. Exact logical round-trip and refusal by all four physical writers.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test dxf --test hpgl --test pdf`, 8/9/10 passed; `cargo test -p sc-cli --test artifact_profile notch`, 8 passed, rc=0.
-  Commit: STITCHCAD-G1-1111.
+  Result: logical drawings round-trip and physical writers require preparation. `git show 8b458257 -- docs/tasks/G4-PROFILES.md`.
+
+- ID: `G4-PROFILES.7.symbols.author`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test references logical_notches_follow_named_edges_through_save_and_mirror`, rc=101 before the fix. Drafting required depth and ignored bindings.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test references logical_notches_follow_named_edges_through_save_and_mirror`, 1 passed, rc=0. Saved and mirrored marks match. Mixed depth and bound drills refuse.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test bodice notch`, 3 passed, rc=0. Legacy types, spacing and refusal still work.
+  Commit: STITCHCAD-G1-1112.
 
 - ID: `G4-PROFILES.7.symbols.pdf`
   Status: `pending`
   Goal: prepare native bound notches for a pinned PDF with explicit sample or production context.
+  Refresh the PDF chapter's stale 300-line writer estimate (`wc -l`, 796 at 8b458257).
 
 - ID: `G4-PROFILES.8`
   Status: `done`

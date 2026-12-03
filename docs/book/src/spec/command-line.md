@@ -410,6 +410,36 @@ numbers stay in the recipe and a changed measurement moves every piece. A step t
 A notch becomes a vertex of the cut line, so no writer can lose it between two chords. Its named position comes from straight arithmetic and can land a hair from where the offset's
 joins put the cut line, so it moves onto that line. More than `NOTCH_REACH` away, which is 0.1 mm, it is refused as a wrong notch.
 
+A named `single` or `double` cut notch can use [logical Factory Profile bindings](factory-profiles.md)
+in place of its authored `depth`. The draft places each anchor on the cut line and retains
+its inward direction. A double still specifies `spacing`. Mirroring a piece reflects the
+anchors and directions and copies their logical references. Drills use their own `inset`.
+
+```json
+{
+  "name": "side-match",
+  "edge": "side",
+  "at": "1/2",
+  "profile_bindings": {
+    "style": "00000000000000000000000001",
+    "sample": {
+      "depth": "00000000000000000000000002",
+      "width": "00000000000000000000000003"
+    },
+    "production": {
+      "depth": "00000000000000000000000004",
+      "width": "00000000000000000000000005"
+    },
+    "encoding": "00000000000000000000000006"
+  }
+}
+```
+
+`draft_pattern` and the session `draft` step accept this entry in a piece's `notches` list.
+Use the session steps `save`, `reopen`, then `draft` with no pieces to recover the same
+binding identities in a canonical export. A physical export requires preparation against
+a selected profile.
+
 | Export field | What it holds |
 | --- | --- |
 | `format` | `canonical`, `dxf`, `pdf`, `profile_dxf_draft`, `profile_hpgl_draft` or `profile_pdf_preview` |

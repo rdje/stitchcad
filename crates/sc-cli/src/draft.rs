@@ -1,9 +1,10 @@
 //! Drafts pieces from a session's description and the recipe's evaluated values: boundaries, allowances, marks and labels.
 use sc_artifacts::{
-    along, stretch, stretch_length, walk, ButtonPair, Closure, ClosureKind, DrawnPiece, Fit,
-    GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam, SeamSide, Text,
-    WALK_TOLERANCE,
+    along, read_notch_profile_bindings, stretch, stretch_length, walk, ButtonPair, Closure,
+    ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam,
+    SeamSide, Text, WALK_TOLERANCE,
 };
+use sc_core::ontology::NotchProfileBindings;
 use sc_geometry::{Corner, Curve, Offset, Outline, Point};
 use sc_profiles::{check_cut_intersections, GeometryRejection};
 use sc_store::Value;
@@ -25,6 +26,8 @@ pub use modes::{curve_counts, nest_at, rule_points, without_mirrors};
 pub const TOLERANCE: i64 = 10;
 /// How far a named notch may lie from the cut line before it is a wrong notch rather than rounding, in micrometres: 0.1 mm.
 pub const NOTCH_REACH: i64 = 100;
+// A long direction vector limits angular rounding when the writer normalizes the micrometre coordinates.
+const NOTCH_DIRECTION_BASIS_UM: i64 = 1_000_000;
 
 type Lengths = BTreeMap<String, i64>;
 type Fields = BTreeMap<String, Value>;
@@ -268,13 +271,24 @@ fn notch_type(item: &Fields, name: &str) -> Result<NotchType, String> {
 }
 
 // Where a notch reaches, with its point on the cut line and its aim into the piece. Square to the edge, as far as its allowance, unless it states its own line, which it must at a corner that gives two squares.
-fn notch_mark(lengths: &Lengths, item: &Fields, located: &Located) -> Result<Mark, String> {
-    let depth = length(
-        lengths,
-        required(item, "depth")?
-            .as_text()
-            .ok_or("a notch's depth names a length")?,
-    )?;
+fn notch_mark(
+    lengths: &Lengths,
+    item: &Fields,
+    located: &Located,
+    bindings: Option<NotchProfileBindings>,
+) -> Result<Mark, String> {
+    let (kind, reach_inward) = match bindings {
+        Some(bindings) => (MarkKind::ProfileNotch(bindings), NOTCH_DIRECTION_BASIS_UM),
+        None => (
+            MarkKind::VNotch,
+            length(
+                lengths,
+                required(item, "depth")?
+                    .as_text()
+                    .ok_or("a notch's depth names a length")?,
+            )?,
+        ),
+    };
     let (reach_x, reach_y) = match item.get("aim") {
         Some(aim) => {
             let names = aim.as_list().ok_or("a notch's aim names two lengths")?;
@@ -306,11 +320,11 @@ fn notch_mark(lengths: &Lengths, item: &Fields, located: &Located) -> Result<Mar
     )
     .map_err(|error| error.to_string())?;
     Ok(Mark {
-        kind: MarkKind::VNotch,
+        kind,
         at,
         toward: Point::new(
-            at.x() - whole(unit_x * ratio(depth)),
-            at.y() - whole(unit_y * ratio(depth)),
+            at.x() - whole(unit_x * ratio(reach_inward)),
+            at.y() - whole(unit_y * ratio(reach_inward)),
         )
         .map_err(|error| error.to_string())?,
     })
@@ -399,13 +413,26 @@ fn notches_of(
         if let Some(item) = item.as_object() {
             let name = named_item(item, "notch", &mut seen)?;
             let kind = notch_type(item, name)?;
+            let bindings = item
+                .get("profile_bindings")
+                .map(read_notch_profile_bindings)
+                .transpose()
+                .map_err(|error| error.to_string())?;
+            if bindings.is_some() && matches!(kind, NotchType::Drill) {
+                return Err(format!(
+                    "the profile bindings on {name} require a cut notch"
+                ));
+            }
+            if bindings.is_some() && item.contains_key("depth") {
+                return Err(format!("the bound notch {name} cannot also name a depth"));
+            }
             let places = notch_places(lengths, item, edges, name, &kind)?;
-            held.push((name, item, kind, places));
+            held.push((name, item, kind, bindings, places));
         }
     }
     let places: Vec<Held> = held
         .iter()
-        .flat_map(|(_, _, _, places)| places.iter().map(|(_, place)| place.clone()))
+        .flat_map(|(_, _, _, _, places)| places.iter().map(|(_, place)| place.clone()))
         .collect();
     let trimmed = edges.trimmed(cut, &places)?;
     let mut held = held.into_iter();
@@ -424,7 +451,7 @@ fn notches_of(
             out.push(mark);
             continue;
         }
-        let (name, item, kind, places) = held
+        let (name, item, kind, bindings, places) = held
             .next()
             .ok_or("a notch must be two points or an object")?;
         for (carrier, place) in places {
@@ -440,7 +467,7 @@ fn notches_of(
             if matches!(kind, NotchType::Drill) {
                 out.push(drill_mark(lengths, item, &located, cut, name)?);
             } else {
-                let mut mark = notch_mark(lengths, item, &located)?;
+                let mut mark = notch_mark(lengths, item, &located, bindings)?;
                 seat_notch(cut, &mut mark)?;
                 out.push(mark);
             }

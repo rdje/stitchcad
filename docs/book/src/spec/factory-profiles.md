@@ -446,6 +446,10 @@ reading the drawing. A physical writer that would emit the mark requires the
 selected profile to prepare its geometry. A view whose contour excludes the cut
 mark can leave it out.
 
+Use the [named notch syntax](command-line.md#drafting-a-garment) to attach the references
+to a single or double cut notch. The saved design holds semantic references, and a
+saved profile supplies the parameter declarations for those references.
+
 | Name | Type | Values |
 | --- | --- | --- |
 | `seam_allowance_policy` | `enum` | `included`, `excluded` |
