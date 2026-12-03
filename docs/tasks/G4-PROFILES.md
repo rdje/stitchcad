@@ -372,14 +372,14 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.plot`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-mcp --test admission hpgl_release_preflight_checks_the_used_pens_and_usable_roll`, 1 failed, rc=101. D455: production accepted a common cut and draw channel.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- prepare_release hpgl_release_preflight`, 4 passed, rc=0. Plot hashes and used roles match, shared cut/draw refuses.
-  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, HPGL chapter and censuses passed, rc=0. Native run: 18 passed.
-  Commit: STITCHCAD-G1-1136.
+  Result: HPGL package sealing and D455 fixed. `git show 1673c956 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.multiple`
-  Status: `pending`
-  Goal: seal explicit artifact lists as one package and refuse member collisions.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -F 'stage_candidate(&mut self.base, checked, &replayed, manifest)' 1673c956 -- crates/sc-cli/src/session.rs`, 1 match, rc=0. Only one render pair could seal.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- prepare_release`, 4 passed, rc=0. Six exact members and ordered sources, with duplicate and late failure refusals.
+  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, rendered list example and passed censuses, rc=0. Native run: 19 passed.
+  Commit: STITCHCAD-G1-1137.
 
 - ID: `G4-PROFILES.7.release.package.construction`
   Status: `pending`
@@ -637,7 +637,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.multiple` | `pending` | seal explicit artifact lists together |
+| 1 | `G4-PROFILES.7.release.package.construction` | `pending` | preserve fold edges and hardware marks |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

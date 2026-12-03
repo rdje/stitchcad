@@ -15,12 +15,71 @@ pub(crate) fn candidate_path(path: &FilePath) -> bool {
         .is_some_and(|part| part.eq_ignore_ascii_case(CANDIDATES))
 }
 
+pub(crate) fn artifact_requests(
+    fields: &BTreeMap<String, Value>,
+) -> Result<Vec<&BTreeMap<String, Value>>, Refusal> {
+    let Some(value) = fields.get("artifacts") else {
+        return Ok(vec![fields]);
+    };
+    let invalid =
+        |field: &str, message: String| refusal("release_artifact_request_invalid", field, message);
+    if fields.keys().any(|key| key != "do" && key != "artifacts") {
+        return Err(invalid(
+            "artifacts",
+            "give the target and its settings inside each artifact request".to_owned(),
+        ));
+    }
+    let listed = value
+        .as_list()
+        .filter(|items| (1..=3).contains(&items.len()))
+        .ok_or_else(|| {
+            invalid(
+                "artifacts",
+                "give one to three artifact requests".to_owned(),
+            )
+        })?;
+    let mut targets = BTreeSet::new();
+    let mut requests = Vec::with_capacity(listed.len());
+    for (index, item) in listed.iter().enumerate() {
+        let field = format!("artifacts[{index}]");
+        let request = item
+            .as_object()
+            .ok_or_else(|| invalid(&field, "an artifact request must be an object".to_owned()))?;
+        if request.keys().any(|key| {
+            !matches!(
+                key.as_str(),
+                "target" | "roll_width_um" | "layout" | "factory_profile"
+            )
+        }) {
+            return Err(invalid(
+                &field,
+                "give only the target, its settings and Factory Profile pin".to_owned(),
+            ));
+        }
+        let target = request
+            .get("target")
+            .and_then(Value::as_text)
+            .filter(|target| !target.is_empty())
+            .ok_or_else(|| invalid(&field, "give the artifact target".to_owned()))?;
+        if !targets.insert(target) {
+            return Err(refusal(
+                "release_member_collision",
+                &field,
+                format!("more than one request writes the members for {target}"),
+            ));
+        }
+        requests.push(request);
+    }
+    Ok(requests)
+}
+
 pub(crate) fn check_candidate(
     drawing: &Pattern,
     checked: &ProductionCheck,
     manifest: &Value,
+    exporter_index: Option<usize>,
 ) -> Result<(), Refusal> {
-    let incomplete = |field, message| refusal("release_incomplete", field, message);
+    let incomplete = |field: &str, message: String| refusal("release_incomplete", field, message);
     let assumptions = member(manifest, &["unresolved_assumptions"])
         .and_then(Value::as_list)
         .ok_or_else(|| {
@@ -51,12 +110,16 @@ pub(crate) fn check_candidate(
     }
     let target = checked.policy.get("target").and_then(Value::as_text);
     let axes = checked.policy.get("axes").and_then(Value::as_object);
+    let exporter = exporter_index.map_or_else(
+        || "engine_and_exporter_config.exporter".to_owned(),
+        |index| format!("engine_and_exporter_config.exporters[{index}]"),
+    );
     let (allowances_included, allowance_field) = if target == Some(sc_artifacts::TARGET) {
         (
             axes.and_then(|axes| axes.get("seam_allowance_policy"))
                 .and_then(Value::as_text)
                 == Some("included_in_contour"),
-            "engine_and_exporter_config.exporter.axes.seam_allowance_policy",
+            "axes.seam_allowance_policy",
         )
     } else {
         (
@@ -64,12 +127,12 @@ pub(crate) fn check_candidate(
                 .policy
                 .get("seam_allowance")
                 .is_none_or(|value| value.as_text() == Some("included_in_contour")),
-            "engine_and_exporter_config.exporter.seam_allowance",
+            "seam_allowance",
         )
     };
     if !allowances_included {
         return Err(incomplete(
-            allowance_field,
+            &format!("{exporter}.{allowance_field}"),
             "package preparation needs full cut contours with their allowances".to_owned(),
         ));
     }
@@ -80,7 +143,7 @@ pub(crate) fn check_candidate(
             != Some("cut_as_1")
     {
         return Err(incomplete(
-            "engine_and_exporter_config.exporter.axes.cut_sew_swap",
+            &format!("{exporter}.axes.cut_sew_swap"),
             "a named DXF package needs full cut contours on the CUT layer".to_owned(),
         ));
     }
@@ -118,19 +181,18 @@ pub(crate) fn check_candidate(
         })
     {
         return Err(incomplete(
-            "engine_and_exporter_config.exporter",
+            &exporter,
             "package output requires printable ASCII piece labels".to_owned(),
         ));
     }
     Ok(())
 }
 
-pub(crate) fn stage_candidate(
-    base: &mut Project,
+pub(crate) fn retain_verified_members(
+    members: &mut BTreeMap<String, Vec<u8>>,
     checked: ProductionCheck,
     replayed: &ProductionCheck,
-    mut manifest: Value,
-) -> Result<Value, Refusal> {
+) -> Result<(), Refusal> {
     if checked.members != replayed.members {
         let changed: BTreeSet<_> = checked
             .members
@@ -148,6 +210,26 @@ pub(crate) fn stage_candidate(
             ),
         ));
     }
+    if let Some(path) = checked
+        .members
+        .keys()
+        .find(|path| members.contains_key(*path))
+    {
+        return Err(refusal(
+            "release_member_collision",
+            "artifact_hashes",
+            format!("more than one artifact writes {path}"),
+        ));
+    }
+    members.extend(checked.members);
+    Ok(())
+}
+
+pub(crate) fn stage_candidate(
+    base: &mut Project,
+    members: BTreeMap<String, Vec<u8>>,
+    mut manifest: Value,
+) -> Result<Value, Refusal> {
     let Value::Object(ref mut fields) = manifest else {
         return Err(refusal(
             "release_incomplete",
@@ -176,7 +258,7 @@ pub(crate) fn stage_candidate(
     };
     let manifest_path = path(MANIFEST)?;
     let mut files = BTreeMap::new();
-    for (name, bytes) in checked.members {
+    for (name, bytes) in members {
         files.insert(path(name.as_str())?, bytes);
     }
     files.insert(manifest_path.clone(), manifest.into_bytes());

@@ -89,13 +89,14 @@ contributes a decision, the composition record retains its separate source.
 the identity changes if any byte of any artifact changes. Approval binds to that identity and to nothing
 else — not to a design, not to a style number, not to "the latest".
 
-The [native preparation command](command-line.md#preparing-a-pdf-release-candidate)
-seals one full-contour PDF, named R12 DXF or HPGL file with its provenance
-companion for a declared flat construction. A named DXF package places the full
-cut contour on the `CUT` layer. An HPGL package records the usable roll and the
-distinct used cutting and marking channels. Preparation checks completeness and verifies identical
-bytes from two production renders. The manifest records `generated` and
-`internally checked`. Saving stores all three members under
+The [native preparation command](command-line.md#combining-release-artifacts)
+seals one or more distinct full-contour PDF, named R12 DXF and HPGL targets
+with their provenance companions for a declared flat construction. The manifest
+preserves each request's exporter configuration and exact saved profile in the
+authored order. With multiple targets, each profile assumption names the target
+that used it. Preparation refuses member collisions, checks completeness and
+verifies identical bytes from two production renders per target. The manifest
+records `generated` and `internally checked`. Saving stores the manifest and all members under
 `release-candidates/<sha256>/`. A repeated preparation verifies the existing
 inventory and bytes. A conflicting member refuses the whole operation.
 
@@ -420,6 +421,8 @@ For example, the PDF pair uses `artifacts/pattern.pdf` and
 | `release_notions_scope_invalid` | a notion count or kind disagrees with the available closure placements | the closure name and the reason |
 | `release_identity_changed` | an approval is offered for a candidate whose identity is not the approved one | both identities, the fields that differ |
 | `release_incomplete` | a completeness check of §4 fails | the check, what is missing, what declared it |
+| `release_artifact_request_invalid` | an artifact list is empty or malformed, or mixes list and single-request settings | the list or item and its required shape |
+| `release_member_collision` | two requests would write the same package member | the repeated target or member path |
 | `release_replay_mismatch` | the candidate's two production renders differ | the member inventory to compare |
 | `release_package_conflict` | files already occupy the candidate identity with different contents | the candidate directory and reason |
 | `release_state_unearned` | an acceptance state is claimed without a rung below it | the state claimed, the rung missing, the evidence owed |

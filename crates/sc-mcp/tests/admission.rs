@@ -2787,6 +2787,202 @@ fn prepare_release_seals_full_cut_hpgl_with_its_used_pens_and_roll() {
 }
 
 #[test]
+fn prepare_release_seals_an_ordered_artifact_list_as_one_candidate() {
+    let tool = TOOLS
+        .iter()
+        .find(|tool| tool.name == "prepare_release")
+        .expect("tool schema");
+    let schema = parse(tool.schema).expect("valid JSON schema");
+    assert_eq!(
+        schema.as_object().expect("schema")["oneOf"]
+            .as_list()
+            .expect("request shapes")
+            .len(),
+        2
+    );
+    let directory = project("prepare-release-multiple");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    let sample = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#;
+    for (profile, target, settings) in [
+        (
+            "package-list-plot",
+            "plt",
+            r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9,"notch":23}}"#,
+        ),
+        (
+            "package-list-pdf",
+            "pdf-a0",
+            r#",{"name":"shrinkage_xy_pct","type":"vec2f","state":"assumed","value":[2,-1],"transformation_stage":"post_grade_pre_export"}"#,
+        ),
+        (
+            "package-list-dxf",
+            "dxf-aama-named",
+            r#",{"name":"dxf_version_target","type":"enum","domain":["r12"],"state":"known","value":"r12"},{"name":"cut_sew_swap","type":"bool","state":"known","value":false}"#,
+        ),
+    ] {
+        stage_bound_notch_profile(&mut server, profile, "1.0.0", target, sample, settings);
+    }
+    server
+        .call("save_project", "{}")
+        .expect("saves all profile editions");
+    server
+        .call(
+            "draft_pattern",
+            &compact(&Value::Object(flat_release_draft(&directory))),
+        )
+        .expect("draws the complete construction");
+    let request = |target, profile, settings| {
+        parse(&format!(
+            r#"{{"target":"{target}","factory_profile":{{
+          "path":"profiles/{profile}/1.0.0.json","profile_id":"{profile}",
+          "schema_version":"2.0","content_version":"1.0.0"}}{settings}}}"#
+        ))
+        .expect("artifact request")
+    };
+    let requests = [
+        request("plt", "package-list-plot", r#", "roll_width_um":320000"#),
+        request("pdf-a0", "package-list-pdf", r#", "layout":"a4_tiled""#),
+        request("dxf-aama-named", "package-list-dxf", ""),
+    ];
+    let list = |artifacts: Vec<Value>| {
+        compact(&Value::Object(std::collections::BTreeMap::from([(
+            "artifacts".to_owned(),
+            Value::List(artifacts),
+        )])))
+    };
+    let narrow = request("plt", "package-list-plot", r#", "roll_width_um":100000"#);
+    for (arguments, expected) in [
+        (list(vec![]), "release_artifact_request_invalid"),
+        (list(vec![Value::Null]), "release_artifact_request_invalid"),
+        (
+            r#"{"artifacts":[{"target":"plt"}],"target":"pdf-a0"}"#.to_owned(),
+            "release_artifact_request_invalid",
+        ),
+        (
+            r#"{"artifacts":[{"target":"plt","unknown_setting":7}]}"#.to_owned(),
+            "release_artifact_request_invalid",
+        ),
+        (
+            list(vec![requests[1].clone(), requests[1].clone()]),
+            "release_member_collision",
+        ),
+        (
+            list(vec![requests[1].clone(), narrow]),
+            "hpgl_draft_refused",
+        ),
+    ] {
+        let (code, _) = server
+            .call("prepare_release", &arguments)
+            .expect_err("refuses the whole request");
+        assert_eq!(code, expected);
+    }
+    assert!(!directory.join("release-candidates").exists());
+
+    let prepare = |server: &mut Server, arguments: &str| {
+        server
+            .call("prepare_release", arguments)
+            .expect("seals a candidate")
+            .as_object()
+            .expect("transcript")["result"]
+            .as_object()
+            .expect("handle")
+            .clone()
+    };
+    let single = prepare(&mut server, &compact(&requests[1]));
+    assert_eq!(
+        prepare(&mut server, &list(vec![requests[1].clone()])),
+        single
+    );
+    let arguments = list(requests.to_vec());
+    let combined = prepare(&mut server, &arguments);
+    assert_eq!(prepare(&mut server, &arguments), combined);
+    assert_ne!(combined["package_identity"], single["package_identity"]);
+    server
+        .call("save_project", "{}")
+        .expect("saves both complete candidates");
+    assert_eq!(
+        std::fs::read_dir(directory.join("release-candidates"))
+            .expect("candidate dirs")
+            .count(),
+        2
+    );
+    let manifest = directory.join(combined["manifest_path"].as_text().expect("manifest path"));
+    let source = std::fs::read_to_string(&manifest).expect("manifest bytes");
+    let digest = combined["package_identity"].as_object().expect("identity")["digest"]
+        .as_text()
+        .expect("digest");
+    assert_eq!(sc_store::sha256_hex(source.as_bytes()), digest);
+    let value = parse(&source).expect("canonical manifest");
+    let fields = value.as_object().expect("manifest");
+    let exporters = fields["engine_and_exporter_config"]
+        .as_object()
+        .expect("configuration")["exporters"]
+        .as_list()
+        .expect("exporters");
+    let read_order = |rows: &[Value]| {
+        rows.iter()
+            .map(|row| {
+                row.as_object().expect("record")["target"]
+                    .as_text()
+                    .expect("target")
+                    .to_owned()
+            })
+            .collect::<Vec<_>>()
+    };
+    let order = ["plt", "pdf-a0", "dxf-aama-named"];
+    assert_eq!(read_order(exporters), order);
+    assert_eq!(
+        read_order(
+            fields["resolved_profile_versions"]
+                .as_list()
+                .expect("profiles")
+        ),
+        order
+    );
+    let assumptions = fields["unresolved_assumptions"]
+        .as_list()
+        .expect("assumptions");
+    assert_eq!(assumptions.len(), 1);
+    let assumption = assumptions[0].as_object().expect("used shrinkage");
+    assert_eq!(assumption["target"].as_text(), Some("pdf-a0"));
+    assert_eq!(
+        assumption["owner"].as_object().expect("profile")["profile_id"].as_text(),
+        Some("package-list-pdf")
+    );
+    let files = fields["artifact_hashes"]
+        .as_object()
+        .expect("member inventory");
+    assert_eq!(files.len(), 6);
+    let root = manifest.parent().expect("package directory");
+    for request in &requests {
+        let checked = server
+            .call("check_profile_release", &compact(request))
+            .expect("preflight");
+        let policy = checked.as_object().expect("transcript")["result"]
+            .as_object()
+            .expect("policy");
+        for (path, record) in policy["artifact_hashes"]
+            .as_object()
+            .expect("target members")
+        {
+            assert_eq!(files[path], *record);
+            let bytes = std::fs::read(root.join(path)).expect("saved member");
+            let record = record.as_object().expect("record");
+            assert_eq!(
+                record["sha256"].as_text(),
+                Some(sc_store::sha256_hex(&bytes).as_str())
+            );
+            assert_eq!(
+                record["byte_length"].as_int(),
+                i64::try_from(bytes.len()).ok()
+            );
+        }
+    }
+    server.close();
+}
+
+#[test]
 fn release_manifest_preview_binds_declared_sizes_to_the_drawn_sample() {
     let directory = project("release-manifest-size-scope");
     let mut server = Server::start(&directory, &[]);

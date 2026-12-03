@@ -6,9 +6,10 @@ use crate::artifact_profile::{
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
 use crate::release_manifest::{
-    candidate_path, check_attachments, check_candidate, declared_cut_scope, declared_ease_scope,
-    declared_material_scope, declared_size_scope, notion_scope, sewing_scope, stage_candidate,
-    ManifestScope, ProductionCheck,
+    artifact_requests, candidate_path, check_attachments, check_candidate, declared_cut_scope,
+    declared_ease_scope, declared_material_scope, declared_size_scope, manifest_preview,
+    notion_scope, retain_verified_members, sewing_scope, stage_candidate, ManifestScope,
+    ProductionCheck,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -1861,13 +1862,13 @@ impl<R: Repository> Session<R> {
         fields: &BTreeMap<String, Value>,
     ) -> Result<Value, Failure> {
         let checked = self.check_profile_release(step, fields)?;
-        self.release_manifest_for(step, &checked)
+        self.release_manifest_for(step, core::slice::from_ref(&checked))
     }
 
     fn release_manifest_for(
         &self,
         step: usize,
-        checked: &ProductionCheck,
+        checks: &[ProductionCheck],
     ) -> Result<Value, Failure> {
         let fail = |message| Failure::at(step, "preview_release_manifest", message);
         let drawing = self
@@ -1901,7 +1902,8 @@ impl<R: Repository> Session<R> {
             .map_err(|error| Failure::at(step, "release_sewing_scope_invalid", error))?;
         let notions = notion_scope(drawing, &description, evaluated_lengths)
             .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?;
-        Ok(checked.manifest_preview(
+        Ok(manifest_preview(
+            checks,
             drawing,
             self.measurement_records(),
             &self.recipe,
@@ -1922,15 +1924,31 @@ impl<R: Repository> Session<R> {
         step: usize,
         fields: &BTreeMap<String, Value>,
     ) -> Result<Value, Failure> {
-        let checked = self.check_profile_release(step, fields)?;
-        let manifest = self.release_manifest_for(step, &checked)?;
+        let requests = artifact_requests(fields).map_err(|error| Failure::profile(step, &error))?;
+        let checks: Vec<_> = requests
+            .iter()
+            .map(|request| self.check_profile_release(step, request))
+            .collect::<Result<_, _>>()?;
+        let manifest = self.release_manifest_for(step, &checks)?;
         let drawing = self.pattern.as_ref().ok_or_else(|| {
             Failure::at(step, "prepare_release", "package preparation needs a draft")
         })?;
-        check_candidate(drawing, &checked, &manifest)
+        for (index, checked) in checks.iter().enumerate() {
+            check_candidate(
+                drawing,
+                checked,
+                &manifest,
+                (checks.len() > 1).then_some(index),
+            )
             .map_err(|error| Failure::profile(step, &error))?;
-        let replayed = self.check_profile_release(step, fields)?;
-        stage_candidate(&mut self.base, checked, &replayed, manifest)
+        }
+        let mut members = BTreeMap::new();
+        for (request, checked) in requests.into_iter().zip(checks) {
+            let replayed = self.check_profile_release(step, request)?;
+            retain_verified_members(&mut members, checked, &replayed)
+                .map_err(|error| Failure::profile(step, &error))?;
+        }
+        stage_candidate(&mut self.base, members, manifest)
             .map_err(|error| Failure::profile(step, &error))
     }
 

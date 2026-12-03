@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1137 — seal an ordered artifact list as one candidate
+
+One manifest binds the target settings, profile decisions and exact files of
+each selected export. Duplicate or failing requests are refused before staging.
+
 ## STITCHCAD-G1-1136 — seal full-contour HPGL package candidates
 
 Preparation binds the exact plot and companion to a canonical manifest with the
@@ -842,10 +847,7 @@ Verified clean pause with the placement reference pointer. `git show 6d1d4fdc --
 
 ## STITCHCAD-G1-0964 — correct cache-inclusive RAM refusal (D380)
 
-Independent Activity Monitor/Apple category evidence corrects the top-based conclusion. A read-only,
-cache-adjusted diagnostic names estimate semantics and explicit peak/pressure/86–88% admission.
-Frozen subtraction,old-metric RED,exact thresholds and invalid-input checks pass;existing probe
-runner watches the self-test. Incorrect resume blocker removed;Rust/full producer proof unclaimed.
+Verified cache-adjusted historical RAM diagnostic. `git show a47d761f -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0963 — record authorized run and tighter RAM ceiling
 
@@ -853,10 +855,7 @@ Historical RAM decision and temporary compiler deferral. `git show a8b1fd0e -- C
 
 ## STITCHCAD-G1-0962 — specify bounded placement reference execution
 
-Current-reference planning now names complete query,retention,resolver-visit and ownership-work
-bounds,original source parents and first-cause order. One-record and complete-class implementation
-remain pending. Focused task-history/document checks pass;no new Rust/runtime proof claimed.
-Rust work awaits director-confirmed RAM headroom;no memory-intensive job started.
+Bounded placement reference design and first-cause order. `git show 118bd960 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0961 — save director-requested clean pause
 

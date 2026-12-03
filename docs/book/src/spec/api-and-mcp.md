@@ -41,7 +41,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `export_pattern` | `generate` | Writes canonical text, DXF, PDF, or a pinned Factory Profile draft for DXF, HPGL or PDF review |
 | `check_profile_release` | `generate` | Checks one saved-profile DXF, HPGL or PDF request under production policy and reports its file hashes |
 | `preview_release_manifest` | `generate` | Shows the manifest fields and any missing release scope for the same checked request |
-| `prepare_release` | `generate` | Stages a complete unapproved PDF, named R12 DXF or HPGL package with a digest-bound manifest. Saving the project persists it |
+| `prepare_release` | `generate` | Stages an unapproved package from one request or a list of distinct PDF, named R12 DXF and HPGL targets. A single manifest binds the members |
 | `stage_profile` | `commit` | Validates and stages a Factory Profile edition. Returns its path for a later `save_project` |
 | `preview_profile_share` | `inspect` | Shows the public payload and its digest for the saved edition specified by `profile_id` and `content_version` |
 | `prepare_profile_share` | `commit` | Takes the same pin and the shown `sha256`. Stages only the matching public bytes for a later `save_project` |

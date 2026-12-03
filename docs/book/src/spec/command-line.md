@@ -1047,6 +1047,47 @@ cut 7, draw 9 and notch 23 pass on a drawing without drill marks. A shared cut
 and draw pen refuses production preflight. The emitted channels still need a
 receiver check before the package is used on a physical plotter or cutter.
 
+### Combining release artifacts
+
+Put one request per target in an `artifacts` list to prepare them together.
+Each request names its own saved Factory Profile and any required settings.
+This example puts a true-scale PDF and named R12 DXF in one candidate.
+
+```json
+{
+  "do": "prepare_release",
+  "artifacts": [
+    {
+      "target": "pdf-a0",
+      "layout": "a4_tiled",
+      "factory_profile": {
+        "path": "profiles/workroom/1.0.0.json",
+        "profile_id": "workroom",
+        "schema_version": "2.0",
+        "content_version": "1.0.0"
+      }
+    },
+    {
+      "target": "dxf-aama-named",
+      "factory_profile": {
+        "path": "profiles/workroom-dxf/1.0.0.json",
+        "profile_id": "workroom-dxf",
+        "schema_version": "2.0",
+        "content_version": "1.0.0"
+      }
+    }
+  ]
+}
+```
+
+Preparation checks each artifact and companion and saves the ordered settings
+and profile decisions in one manifest. With multiple targets, each profile
+assumption names the target that used it. An empty list or a repeated target
+refuses preparation.
+If a later target fails its checks, the entire request fails before staging.
+Save persists every member with the manifest in one operation. A list with
+one request gives the same candidate as that request on its own.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -1073,7 +1114,8 @@ receiver check before the package is used on a physical plotter or cutter.
 | `export_pattern` | The step that writes the drafted pattern |
 | `check_profile_release` | Check used named DXF, HPGL or PDF requirements under production policy against a saved pin |
 | `preview_release_manifest` | Inspect the nine release fields for the checked file pair and current source scope |
-| `prepare_release` | Check and stage one complete unapproved PDF, named R12 DXF or HPGL release candidate |
+| `prepare_release` | Check and stage one complete unapproved candidate from one or more distinct targets |
+| `artifacts` | Ordered list of the requested target exports and their own settings |
 | `manifest_path` | The project-relative path to the candidate's canonical manifest |
 | `package_identity` | The digest algorithm and exact digest of the canonical manifest |
 | `artifact_hashes` | Package-relative paths, SHA-256 digests and lengths of the checked output and companion |
