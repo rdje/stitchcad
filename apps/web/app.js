@@ -16,6 +16,7 @@ const viewportControls = document.getElementById("viewport-controls");
 const status = document.getElementById("status");
 const backend = document.getElementById("backend");
 const empty = document.getElementById("empty");
+const selectionDetails = document.getElementById("selection");
 const exportForm = document.getElementById("export-form");
 const exportControls = document.getElementById("export-controls");
 const exportFormat = document.getElementById("export-format");
@@ -155,6 +156,9 @@ async function start() {
     revision.textContent = state.revision;
     pieceCount.textContent = state.piece_count;
     empty.hidden = true;
+    const edge = state.selected;
+    const description = edge ? `${edge.piece} · Cut edge` : "";
+    if (selectionDetails.textContent !== description) selectionDetails.textContent = description;
     viewport.paint(state);
   }
 
@@ -300,6 +304,10 @@ async function start() {
       if (worker !== active) return;
       state = moved;
       paint();
+      if (action.do === "pick") {
+        const description = moved.selected ? "" : "No cut edge here.";
+        showStatus(moved.failed ? moved.status : description, moved.failed);
+      }
     } catch (error) {
       if (worker === active) showStatus(error.message, true);
     }
@@ -321,6 +329,11 @@ async function start() {
     moveView({do: "fit"});
   }
 
+  function stagePoint(event) {
+    const box = stage.getBoundingClientRect();
+    return {x: Math.round(event.clientX - box.left), y: Math.round(event.clientY - box.top)};
+  }
+
   document.getElementById("zoom-in").addEventListener("click", () => zoomAtCenter(true));
   document.getElementById("zoom-out").addEventListener("click", () => zoomAtCenter(false));
   document.getElementById("fit-pattern").addEventListener("click", fit);
@@ -328,10 +341,7 @@ async function start() {
   stage.addEventListener("wheel", (event) => {
     if (viewportControls.disabled || event.deltaY === 0) return;
     event.preventDefault();
-    const box = stage.getBoundingClientRect();
-    const x = Math.round(event.clientX - box.left);
-    const y = Math.round(event.clientY - box.top);
-    moveView({do: "zoom", closer: event.deltaY < 0, x, y});
+    moveView({do: "zoom", closer: event.deltaY < 0, ...stagePoint(event)});
   }, {passive: false});
 
   function releaseDrag() {
@@ -346,19 +356,34 @@ async function start() {
     if (viewportControls.disabled || drag || event.button !== 0) return;
     stage.focus({preventScroll: true});
     stage.setPointerCapture(event.pointerId);
-    drag = {id: event.pointerId, x: Math.round(event.clientX), y: Math.round(event.clientY)};
-    stage.classList.add("panning");
+    drag = {id: event.pointerId, ...stagePoint(event), panning: false};
   });
-  stage.addEventListener("pointermove", (event) => {
+
+  function panDrag(event) {
     if (drag?.id !== event.pointerId) return;
-    const x = Math.round(event.clientX);
-    const y = Math.round(event.clientY);
+    const {x, y} = stagePoint(event);
     if (x === drag.x && y === drag.y) return;
+    if (!drag.panning && Math.hypot(x - drag.x, y - drag.y) < 3) return;
+    drag.panning = true;
+    stage.classList.add("panning");
     moveView({do: "pan", x: drag.x - x, y: drag.y - y});
     drag.x = x;
     drag.y = y;
+  }
+
+  stage.addEventListener("pointermove", panDrag);
+  stage.addEventListener("pointerup", (event) => {
+    if (drag?.id !== event.pointerId) return;
+    panDrag(event);
+    const panning = drag.panning;
+    releaseDrag();
+    if (panning) return;
+    const {x, y} = stagePoint(event);
+    if (x >= 0 && x < stage.clientWidth && y >= 0 && y < stage.clientHeight) {
+      moveView({do: "pick", x, y});
+    }
   });
-  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  for (const event of ["pointercancel", "lostpointercapture"]) {
     stage.addEventListener(event, ({pointerId}) => {
       if (drag?.id === pointerId) releaseDrag();
     });
@@ -374,6 +399,9 @@ async function start() {
     if (pan) moveView({do: "pan", ...pan});
     else if (event.key === "+" || event.key === "-") zoomAtCenter(event.key === "+");
     else if (event.key === "Home" || event.key === "0") fit();
+    else if (event.key === "Enter") {
+      moveView({do: "pick", x: Math.round(stage.clientWidth / 2), y: Math.round(stage.clientHeight / 2)});
+    }
     else return;
     event.preventDefault();
   });

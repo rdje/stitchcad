@@ -26,6 +26,9 @@ with its saved revision and a drawing diagnostic. [Directory picker contract](ht
 Use the wheel, drag the canvas, or choose **Fit pattern** to change the view.
 [Viewport controls and keyboard shortcuts](viewport.md#navigate-a-pattern)
 
+Click a cut line to highlight its edge and see the piece name.
+[Select a cut edge](viewport.md#select-a-cut-edge)
+
 While a project is opening, **Cancel opening** remains available. For example,
 open the skirt and then choose a larger project. Cancel that opening to keep the
 skirt and its saved revision available for drawing, saving and export. The

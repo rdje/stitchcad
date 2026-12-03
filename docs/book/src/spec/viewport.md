@@ -27,6 +27,19 @@ reverse wheel movement restored the same drawing. A drag continued outside the
 viewport and **Fit pattern** restored the original framing. The saved project
 images before and after navigation matched byte for byte with both renderers.
 
+## Select a cut edge
+
+In the browser app, click within 8 screen pixels of a solid cut line. StitchCAD
+highlights the edge and shows its piece name at the bottom of the viewport. For
+example, click the long straight fold edge on the skirt front. The highlight
+follows that edge when you zoom, drag or choose **Fit pattern**.
+
+With the viewport focused, pan the desired cut line to the centre marker and
+press **Enter**. Click open space to clear the selection. Opening a different
+project also clears it. Chrome 158.0.8127.91 showed the same highlight and
+keyboard result with WebGPU and Canvas 2D. The saved project image matched
+byte for byte before and after the selection.
+
 ## Arrange a draft for inspection
 
 `PatternScene::from_pattern` places pieces in name order, with a 20 mm gap.

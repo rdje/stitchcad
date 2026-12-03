@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1167 — select cut edges in the browser
+
+Click a cut line or press Enter at the viewport centre to highlight its edge. WebGPU and Canvas 2D preserved selection through navigation and kept the saved project image identical.
+
 ## STITCHCAD-G1-1166 — keep edge and vertex searches exact at wide coordinates
 
 Fixed overflows in the shared viewport (D489). Wide edges keep their inclusive reach and ties, and vertex searches retain exact ordering across the full coordinate range.
@@ -389,23 +393,19 @@ limits follow that contour. A downstream plot labels its mode and omits the orig
 
 ## STITCHCAD-G1-1087 — plot review paths while seam allowance is open
 
-When drafting is permitted, HPGL keeps sew lines, labels and independent drills. The plot qualifies
-the omitted cut contours, and its record names the unresolved allowance and omitted cut notches.
+HPGL review drafts keep sew lines, labels and drills, and qualify omitted cut contours and notches (`57f18f00`).
 
 ## STITCHCAD-G1-1086 — apply saved material compensation to HPGL drafts
 
-Width and knife checks use compensated geometry. An open material value can plot an uncompensated
-draft with a visible notice when its policy permits, and the companion retains its resolution path.
+HPGL checks compensated geometry and qualifies uncompensated review plots when policy permits (`d518ff2d`).
 
 ## STITCHCAD-G1-1085 — check material width and knife bends before plotting
 
-Pinned HPGL drafts check width across the grain and retain the source bend check. The plot's
-companion records the scalar settings that passed, including a wider choice selected after a retry.
+HPGL checks cross-grain width and knife bends and records the scalar settings that passed (`c6215eb8`).
 
 ## STITCHCAD-G1-1084 — export HPGL drafts with saved Factory Profile pens
 
-The shared export command checks the exact profile pin and uses only the required pen roles.
-Assumed pens appear on the plot and in its record. API replacement protects both output paths.
+HPGL uses the exact profile pin, shows assumed pens and protects both output paths (`36ddd3d3`).
 
 ## STITCHCAD-G1-1083 — print size, quantity and draft status on HPGL labels
 

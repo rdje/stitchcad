@@ -158,8 +158,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1166 closes D489, which could panic or misidentify an edge or vertex at wide coordinates.
 
 - ID: `G5-SHELLS.3.pick.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1167. Browser cut-edge selection, keyboard centre pick and both renderers verified.
+
+- ID: `G5-SHELLS.3.snap.web`
   Status: `pending`
-  Goal: identify edges and vertices under the browser pointer through the existing Rust picking and snapping contract.
+  Goal: snap the browser pointer to cut vertices through the shared Rust geometry and show the result.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -178,14 +182,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.7`
   Status: `pending`
-  Goal: the uncertainty dashboard — known / assumed / unknown states per parameter, evidence and its
-  scope, artifact effects, and the dependency closure that explains why an export is blocked.
+  Goal: uncertainty dashboard with parameter states, evidence scope, artifact effects and dependencies that block exports.
   Acceptance: trace a blocked export to its unknown, field and resolution policy. Derive badges from evidence records.
 
 - ID: `G5-SHELLS.8`
   Status: `pending`
-  Goal: the export wizard — artifact selection per profile `accepts`, mode selection (dialect, grading
-  mode, cut/sew mapping), the policy-matrix verdict per artifact, and the release package preview.
+  Goal: export wizard with profile artifact choices, dialect, grading and cut/sew modes, policy verdicts and package preview.
   Acceptance: blocked artifacts stay blocked. Record every choice in the manifest, preview every file, and make long exports report progress and support cancellation.
 
 - ID: `G5-SHELLS.9`
@@ -205,9 +207,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.12`
   Status: `pending`
-  Goal: the first complete language pack — reviewed, with review-coverage thresholds by importance
-  (units, construction and approval warnings strictest) — and RTL verified: layout mirrored, geometry
-  untouched.
+  Goal: first reviewed language pack with strictest coverage for units, construction and warnings. Verify RTL layout and geometry.
   Acceptance: review the first language and safety terms, measure category coverage, use readable tokens, and prove RTL mirroring preserves grain, winding and orientation in a geometry diff.
 
 - ID: `G5-SHELLS.13`
@@ -228,18 +228,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.pick.web` | `pending` | browser edge and vertex inspection |
+| 1 | `G5-SHELLS.3.snap.web` | `pending` | browser cut-vertex snapping |
 
 ## Acceptance Checklist
 
-- [x] Root cause — the two focused range tests failed at the edge multiplication (`hit.rs:49`) and vertex multiplication (`hit.rs:102`) on the prior implementation. Both reported `attempt to multiply with overflow`, `rc=101` (D489).
-- [x] Addressed — `cargo test -p sc-viewport --test viewport` passes wide edge, fractional reach, tie and full-range vertex cases (`rc=0`).
-- [x] No regression — `cargo test -p sc-viewer --test shell pick` passes existing selection and measurement checks across zoom levels (`rc=0`).
+- [x] Root cause — `git show a605b213:apps/web/app.js` (`rc=0`) showed drag-only pointer handling even though the Rust shell accepted `pick` and both renderers could highlight its result.
+- [x] Addressed — isolated Chrome 158 tests through the normal launcher returned `selectedPiece:skirt_front`, `selectedEdge:54` and `renderedHighlight:true` with WebGPU and 2D canvas (`rc=0` both).
+- [x] No regression — both Chrome probes (`rc=0`) returned `keyboardReSelected`, `dragPreservedSelection`, `fitPreservedSelection`, `emptyClickCleared`, `undraftedCleared` and `savedBytesIdentical` true.
 
 ## Verification Log
 
-2026-12-03 `.3.pick.range`: both viewport range tests, existing shell picking cases, and book `rc=0`.
+2026-12-03 `.3.pick.web`: `node --check apps/web/app.js`, two real Chrome renderers and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.pick.range` STITCHCAD-G1-1166.
+Tree seed `0e468ab0`. `.3.pick.web` STITCHCAD-G1-1167.
