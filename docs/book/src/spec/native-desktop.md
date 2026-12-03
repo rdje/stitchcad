@@ -65,6 +65,13 @@ On macOS, the revised skirt grew around the centre and returned to its original
 framing with either **−** after **+**, or **Fit pattern**. The app kept revision
 `1` and all five pieces, and both saved test projects matched their original files.
 
+On macOS, roll the wheel over a seam to zoom around that point. Drag with the
+primary mouse button to move the pattern. A drag continues when the pointer
+crosses into the toolbar. For example, zoom in on the skirt front's side seam,
+drag the piece into view and choose **Fit pattern** to see all five pieces again.
+These actions leave the saved revision and project files intact. Linux and
+Windows use the toolbar for viewport navigation.
+
 Paths are relative to the checkout. The shell checks real directories inside
 the repository and on the workspace volume on macOS. Windows project paths
 refuse reparse points, including directory junctions. A missing folder or

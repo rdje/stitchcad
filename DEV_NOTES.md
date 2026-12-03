@@ -2,30 +2,29 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## macOS canvas pointer input
+
+A transparent Tauri child collects pointer events over the Metal surface. Rust applies the gestures
+to the shared viewport and drops requests from the previous drawing after a successful project open.
+The skirt wheel held its anchor and a captured drag crossed the chrome boundary. STITCHCAD-G1-1164.
+
 ## Physical settings for logical notches
 
-Pinned drafts use explicit notch contexts. Named DXF records sourced layer decisions, and HPGL
-checks each V mouth after quantization. Native named DXF preflight reads the saved profile and ledger,
-checks candidate geometry under production policy and returns an unapproved record without writing files.
+Pinned drafts use explicit notch contexts. Named DXF and HPGL check candidate geometry and keep settings provenance.
 
 ## Versioned profile staging
 
-The shared session and API command validates claims against the project's evidence ledger.
-Current and earlier editions remain addressable by version. The save guard checks the opened
-project digest, so a stale session cannot overwrite a completed save (D435). An API recording
-uses the saved design identity, and replay checks it before reopening that project (D436).
+The shared command validates claims and preserves prior editions (`6ee539e1`). Save checks the project digest
+against concurrent edits (D435). Replay checks the saved design identity (D436).
 
 ## Pinned HPGL export
 
-Plotter drafts protect both output paths (D437, `36ddd3d3`) and show qualifications for used fields.
-Compensated contours and slit/V geometry are tested locally. Receiver proof needs a known-good
-plot with the device and tool assignments recorded. Named DXF shares the source bend check (D438).
+Plotter drafts guard both output paths (D437, `36ddd3d3`) and check slit/V geometry. Receiver proof needs a
+known-good plot with the device and tools recorded. Named DXF shares the source bend check (D438).
 
 ## Scoped layers for named DXF
 
-The composition and solver paths use the same scan of active rule conditions. A narrower
-cutting limit reaches the geometry check and the candidate retries. A field read only by
-another target's rules stays outside this draft's layer decisions.
+DXF composition and solving use the same active rule scan. Narrower cutting limits reach candidate geometry (`4c8d7ec4`).
 
 ## Composed profile domains
 

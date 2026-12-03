@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1164 — zoom at the pointer and drag the macOS canvas
+
+The macOS wheel held a skirt seam under the pointer. A drag crossed the toolbar, and Fit pattern restored all five pieces. Both saved projects matched their original files.
+
 ## STITCHCAD-G1-1163 — add native toolbar zoom and fit
 
 The macOS toolbar zoomed the skirt around the canvas centre and restored the fit. Both saved projects matched their original files. The controls moved into view above the canvas (D487).
@@ -433,23 +437,19 @@ Reopening refreshes the session for a new edit.
 
 ## STITCHCAD-G1-1076 — stage validated Factory Profile versions through the shared command
 
-The replay and API command validate claims, preserve earlier editions and return the new path.
-A normal project save writes the staged edition inside the project.
+The shared command stages validated claims for ordinary project save and preserves prior editions (`6ee539e1`).
 
 ## STITCHCAD-G1-1075 — compose notch geometry for the candidates that emit cut marks
 
-The named draft applies sourced notch settings after selecting the allowance. Candidates
-that omit the marks keep their other layer decisions. The named composition exit clause is met.
+Named drafts apply sourced notch settings to candidates emitting cut marks (`bdee2097`).
 
 ## STITCHCAD-G1-1074 — apply composed material shrinkage in named DXF drafts
 
-The export uses the selected X/Y pair when the drawing has pieces. The companion retains
-its source, and an open factory observation still yields an uncompensated drawing.
+Named drafts apply sourced X/Y shrinkage when selected and preserve open observations (`db9003f1`).
 
 ## STITCHCAD-G1-1073 — compose cut settings and rule inputs for the requested draft
 
-Named DXF layers now cover allowance, cutting limits and fields read by applicable
-conditions. A layer used only by another target leaves the draft independent of it.
+Named DXF limits layer composition to allowance, cutting limits and applicable rule inputs (`4c8d7ec4`).
 
 ## STITCHCAD-G1-1072 — keep rule symbols valid when a profile layer excludes them
 

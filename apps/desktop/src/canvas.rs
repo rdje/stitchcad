@@ -4,6 +4,8 @@
 mod gtk_viewport;
 mod renderer;
 
+#[cfg(target_os = "macos")]
+use super::PointerNavigation;
 use super::{open_saved_project, DrawingStatus, Navigation, ProjectError, ProjectSummary};
 use renderer::Renderer;
 use sc_store::Value;
@@ -11,8 +13,12 @@ use sc_viewport::PatternScene;
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::path::PathBuf;
+#[cfg(target_os = "macos")]
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::{async_runtime, App, AppHandle, LogicalPosition, LogicalSize, Manager, WindowEvent};
+#[cfg(target_os = "macos")]
+use tauri::{PhysicalPosition, Rect, Webview};
 use tauri::{PhysicalSize, WebviewUrl};
 
 const CHROME_HEIGHT: f64 = 196.0;
@@ -21,6 +27,18 @@ struct Canvas {
     renderer: Arc<Mutex<Option<Renderer>>>,
     graphics_error: Option<String>,
     opening: async_runtime::Mutex<()>,
+    #[cfg(target_os = "macos")]
+    input: Option<Webview>,
+    #[cfg(target_os = "macos")]
+    project_number: AtomicU64,
+}
+
+#[cfg(target_os = "macos")]
+fn input_bounds(size: PhysicalSize<u32>, chrome_height: u32) -> Rect {
+    Rect {
+        position: PhysicalPosition::new(0.0, f64::from(chrome_height)).into(),
+        size: PhysicalSize::new(size.width, size.height.saturating_sub(chrome_height)).into(),
+    }
 }
 
 fn chrome_size(size: PhysicalSize<u32>, scale: f64) -> PhysicalSize<u32> {
@@ -39,7 +57,7 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
     let height = chrome_size(size, scale).height;
     let chrome = window.add_child(
         tauri::webview::WebviewBuilder::new("controls", WebviewUrl::App("index.html".into()))
-            .data_directory(runtime)
+            .data_directory(runtime.clone())
             .incognito(true),
         LogicalPosition::new(0.0, 0.0),
         chrome_size(size, scale),
@@ -48,11 +66,35 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         Ok(renderer) => (Some(renderer), None),
         Err(error) => (None, Some(error.to_string())),
     };
+    #[cfg(target_os = "macos")]
+    let input = {
+        let bounds = input_bounds(size, height);
+        match window.add_child(
+            tauri::webview::WebviewBuilder::new("viewport", WebviewUrl::App("index.html".into()))
+                .data_directory(runtime)
+                .incognito(true)
+                .focused(false)
+                .transparent(true)
+                .initialization_script("window.__STITCHCAD_VIEWPORT__ = true;"),
+            bounds.position,
+            bounds.size,
+        ) {
+            Ok(input) => Some(input),
+            Err(error) => {
+                eprintln!("StitchCAD viewport input: {error}");
+                None
+            }
+        }
+    };
     let renderer = Arc::new(Mutex::new(renderer));
     app.manage(Canvas {
         renderer: Arc::clone(&renderer),
         graphics_error,
         opening: async_runtime::Mutex::new(()),
+        #[cfg(target_os = "macos")]
+        input: input.clone(),
+        #[cfg(target_os = "macos")]
+        project_number: AtomicU64::default(),
     });
     let resize_window = window.clone();
     let resize_renderer = Arc::clone(&renderer);
@@ -89,6 +131,12 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         let controls = chrome_size(size, scale);
         if let Err(error) = chrome.set_size(controls) {
             eprintln!("StitchCAD controls resize: {error}");
+        }
+        #[cfg(target_os = "macos")]
+        if let Some(input) = &input {
+            if let Err(error) = input.set_bounds(input_bounds(size, controls.height)) {
+                eprintln!("StitchCAD viewport input resize: {error}");
+            }
         }
         redraw(&resize_renderer, size, controls.height);
     });
@@ -146,7 +194,26 @@ pub(super) async fn open(
         }
         Err(message) => (None, DrawingStatus::Unavailable { message }),
     };
+    #[cfg(target_os = "macos")]
+    let drawable = matches!(&status, DrawingStatus::Ready { piece_count } if *piece_count > 0);
     apply_view(&app, &canvas, move |renderer| renderer.show(scene)).await?;
+    #[cfg(target_os = "macos")]
+    if let Some(input) = &canvas.input {
+        let number = canvas
+            .project_number
+            .fetch_add(1, Ordering::Relaxed)
+            .wrapping_add(1);
+        let project = if drawable {
+            format!("\"{number}\"")
+        } else {
+            "null".to_owned()
+        };
+        if let Err(error) = input.eval(format!(
+            "window.__STITCHCAD_VIEWPORT_PROJECT__ = {project}; window.__STITCHCAD_VIEWPORT_CHANGED__?.();"
+        )) {
+            eprintln!("StitchCAD viewport input: {error}");
+        }
+    }
     summary.drawing = Some(status);
     Ok(summary)
 }
@@ -155,6 +222,23 @@ pub(super) async fn navigate(app: AppHandle, action: Navigation) -> Result<(), P
     let canvas = app.state::<Canvas>();
     let _opening = canvas.opening.lock().await;
     apply_view(&app, &canvas, move |renderer| renderer.navigate(action)).await
+}
+
+#[cfg(target_os = "macos")]
+pub(super) async fn navigate_pointer(
+    app: AppHandle,
+    project: String,
+    action: PointerNavigation,
+) -> Result<(), ProjectError> {
+    let canvas = app.state::<Canvas>();
+    let _opening = canvas.opening.lock().await;
+    if project.parse::<u64>().ok() != Some(canvas.project_number.load(Ordering::Relaxed)) {
+        return Ok(());
+    }
+    apply_view(&app, &canvas, move |renderer| {
+        renderer.navigate_pointer(action)
+    })
+    .await
 }
 
 async fn apply_view(

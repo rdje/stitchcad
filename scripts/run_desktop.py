@@ -22,6 +22,7 @@ CHROME_FILES = (
     'public/index.html',
     'src/main.tsx',
     'src/style.css',
+    'src/viewport.ts',
 )
 WEB_FILES = ('index.html', 'main.js', 'main.css')
 

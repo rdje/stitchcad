@@ -61,6 +61,14 @@ enum Navigation {
     Fit,
 }
 
+#[cfg(target_os = "macos")]
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+enum PointerNavigation {
+    Pan { x: i64, y: i64 },
+    Zoom { closer: bool, x: i64, y: i64 },
+}
+
 fn project_directory(root: &Path, path: &str) -> Result<PathBuf, ProjectError> {
     let path = FilePath::new(path)
         .map_err(|error| ProjectError::new("invalid_project_path", error.to_string()))?;
@@ -177,6 +185,16 @@ async fn navigate_viewport(action: Navigation, app: AppHandle) -> Result<(), Pro
     }
 }
 
+#[cfg(target_os = "macos")]
+#[tauri::command]
+async fn navigate_pointer(
+    project: String,
+    action: PointerNavigation,
+    app: AppHandle,
+) -> Result<(), ProjectError> {
+    canvas::navigate_pointer(app, project, action).await
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let root = std::env::current_dir()?.canonicalize()?;
     if !root.join("apps/desktop/tauri.conf.json").is_file() {
@@ -186,9 +204,17 @@ fn main() -> Result<(), Box<dyn Error>> {
         .into());
     }
     let runtime = root.join("target/desktop/runtime");
-    tauri::Builder::default()
-        .manage(Workspace(root))
-        .invoke_handler(tauri::generate_handler![inspect_project, navigate_viewport])
+    let builder = tauri::Builder::default().manage(Workspace(root));
+    #[cfg(target_os = "macos")]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        inspect_project,
+        navigate_viewport,
+        navigate_pointer
+    ]);
+    #[cfg(not(target_os = "macos"))]
+    let builder =
+        builder.invoke_handler(tauri::generate_handler![inspect_project, navigate_viewport]);
+    builder
         .setup(move |app| {
             #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
             canvas::attach(app, runtime)?;

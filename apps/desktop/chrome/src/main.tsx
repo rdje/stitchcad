@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
+import { mountViewport } from "./viewport";
 import "./style.css";
 
 type Drawing =
@@ -114,4 +115,7 @@ function App() {
 }
 
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App />);
+if (root) {
+  if ("__STITCHCAD_VIEWPORT__" in window) mountViewport(root);
+  else createRoot(root).render(<App />);
+}

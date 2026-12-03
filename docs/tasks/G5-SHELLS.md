@@ -33,7 +33,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.1.host`
   Status: `done`
-  Evidence: `git show 489f8a59 -- docs/tasks/G5-SHELLS.md`. macOS opened revision 0 and refused invalid paths. D465 corrected the runtime license graph. D466 proved rejection of forced schema entries.
+  Evidence: `git show 489f8a59 -- docs/tasks/G5-SHELLS.md` (macOS, D465–D466).
 
 - ID: `G5-SHELLS.1.canvas`
   Status: `done`
@@ -41,11 +41,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.1.canvas.scene`
   Status: `done`
-  Evidence: `git show 0e6c84cd -- docs/tasks/G5-SHELLS.md`. Rust geometry matched the CLI. D467 rejects overflow. D468 restores all 29 viewer coverage entries.
+  Evidence: `git show 0e6c84cd -- docs/tasks/G5-SHELLS.md` (geometry parity, D467–D468).
 
 - ID: `G5-SHELLS.1.canvas.surface`
   Status: `done`
-  Evidence: `git show 67a512e1 -- docs/tasks/G5-SHELLS.md`. macOS drew and refit the skirt. D469 removed the unreviewed parser, D470 corrected profile coverage, and D471 isolated test app discovery.
+  Evidence: `git show 67a512e1 -- docs/tasks/G5-SHELLS.md` (macOS, D469–D471).
 
 - ID: `G5-SHELLS.1.targets`
   Status: `in_progress`
@@ -53,7 +53,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.1.targets.build`
   Status: `done`
-  Evidence: `git show e15383ac -- docs/tasks/G5-SHELLS.md`. Three runner jobs configured. Local launcher and D472 build store controls passed.
+  Evidence: `git show e15383ac -- docs/tasks/G5-SHELLS.md` (build matrix, D472).
 
 - ID: `G5-SHELLS.1.targets.surface`
   Status: `done`
@@ -65,7 +65,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.1.targets.surface.linux`
   Status: `done`
-  Evidence: `git show 1d53e7d6 -- docs/tasks/G5-SHELLS.md`. X11 GTK resize and missing Vulkan passed. D476 localized caches and D477 fixed overlapping painters.
+  Evidence: `git show 1d53e7d6 -- docs/tasks/G5-SHELLS.md` (X11, D476–D477).
 
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
@@ -77,7 +77,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.1.targets.verify.windows`
   Status: `done`
-  Evidence: Windows x64 desktop and store test `cargo check` `rc=0` on Ubuntu ARM64 with Rust 1.100.1 and LLVM 18. DX12 graph excludes Z3. D478 updates the native profile synopsis. STITCHCAD-G1-1154.
+  Evidence: `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` (Windows x64 check, D478).
 
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked`
@@ -121,11 +121,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
-  Goal: the 2D drafting canvas as product UX — zoom/pan at pattern scale, snapping, picking,
-  annotations, measurement feedback in the user's units, over the dev shell's command coverage.
+  Goal: product canvas with pattern-scale navigation, snapping, picking, annotations and measurements in the user's units.
   D481: the skirt's printed labels overlap at the default browser fit. Place annotations legibly across zoom levels.
-  Acceptance: the UX spec chapter in the book is implemented feature-for-feature; every interaction is
-  a bus command; precision at micron scale is demonstrated, not asserted (ADR-0002's coordinate concern).
+  Acceptance: implement the book's UX, route each interaction through the bus, and demonstrate micron-scale precision (ADR-0002).
 
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
@@ -141,11 +139,15 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.3.nav.native.controls`
   Status: `done`
-  Evidence: STITCHCAD-G1-1163. Native zoom and fit verified on macOS. D487 moved clipped controls to the top bar.
+  Evidence: `git show 83157996 -- docs/tasks/G5-SHELLS.md` (macOS toolbar, D487).
 
 - ID: `G5-SHELLS.3.nav.native.pointer`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1164. macOS wheel anchor, reverse wheel, captured drag and fit.
+
+- ID: `G5-SHELLS.3.nav.native.platforms`
   Status: `pending`
-  Goal: add pointer zoom and pan to the native canvas.
+  Goal: bring native wheel and drag to Linux and Windows. Windows display proof shares the prerequisite in `.1.targets.verify.hosted`.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -158,8 +160,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending`
   Goal: the grading panel — size sets, base size, both instantiation paths, the equivalence report and
   the per-mode grading interchange options.
-  Acceptance: a user can see which path produced a size and what the declared tolerance was; extreme
-  sizes are checkable from the UI; a divergence is presented as a bounded equivalence, not hidden.
+  Acceptance: show the sizing path, tolerance and any bounded divergence. Extreme sizes are checkable in the UI.
 
 - ID: `G5-SHELLS.6`
   Status: `pending`
@@ -227,18 +228,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.nav.native.pointer` | `pending` | native canvas pointer |
+| 1 | `G5-SHELLS.3.nav.native.platforms` | `pending` | Linux pointer input, then Windows |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show e16f6cca:apps/desktop/src/canvas/renderer.rs` `rc=0` showed every draw recomputing fit.
-- [x] Addressed — macOS opened revision 1 with five pieces, zoomed in and out, and restored fit. Native build `rc=0`.
-- [x] No regression — eight viewport tests and both saved project comparisons passed (`rc=0`). Undrafted canvas cleared.
+- [x] Root cause — `git show 83157996:apps/desktop/src/canvas.rs` showed only toolbar IPC and window lifecycle events, with no pointer input surface (`rc=0`).
+- [x] Addressed — macOS 27.2.1: wheel anchored at the skirt seam, the reverse step restored fit, and a drag moved the drawing 41 px right and 240 px up across the toolbar boundary.
+- [x] No regression — Fit pattern restored all five pieces, opening the undrafted project cleared the drawing, and both saved fixtures matched their inputs (`diff -rq`, `rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.nav.native.controls`: macOS window, viewport tests and book `rc=0`.
+2026-12-03 `.3.nav.native.pointer`: `python3 -I -B scripts/run_desktop.py --offline --build-only`, live macOS run, fixture comparisons and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.nav.native.controls` STITCHCAD-G1-1163.
+Tree seed `0e468ab0`. `.3.nav.native.pointer` STITCHCAD-G1-1164.

@@ -3,6 +3,8 @@
 #[cfg(target_os = "linux")]
 use super::gtk_viewport::GtkViewport;
 use crate::Navigation;
+#[cfg(target_os = "macos")]
+use crate::PointerNavigation;
 use sc_viewport::{LineKind, PatternScene, View};
 use std::{error::Error, io};
 use tauri::{PhysicalSize, Window};
@@ -163,8 +165,29 @@ impl Renderer {
         let (x, y) = (i64::from(size.width / 2), i64::from(size.height / 2));
         let next = match action {
             Navigation::Fit => fit(scene, size)?,
-            Navigation::ZoomIn => self.view.zoom_by((5, 4), x, y)?,
-            Navigation::ZoomOut => self.view.zoom_by((4, 5), x, y)?,
+            Navigation::ZoomIn => self.view.zoom_by(zoom_ratio(true), x, y)?,
+            Navigation::ZoomOut => self.view.zoom_by(zoom_ratio(false), x, y)?,
+        };
+        self.replace_view(next)
+    }
+
+    #[cfg(target_os = "macos")]
+    pub(super) fn navigate_pointer(
+        &mut self,
+        action: PointerNavigation,
+    ) -> Result<(), Box<dyn Error>> {
+        if self
+            .scene
+            .as_ref()
+            .is_none_or(|scene| scene.pieces.is_empty())
+        {
+            return Ok(());
+        }
+        let next = match action {
+            PointerNavigation::Pan { x, y } => self.view.pan(x, y)?,
+            PointerNavigation::Zoom { closer, x, y } => {
+                self.view.zoom_by(zoom_ratio(closer), x, y)?
+            }
         };
         self.replace_view(next)
     }
@@ -288,6 +311,14 @@ impl Renderer {
             }
         }
         Ok(())
+    }
+}
+
+fn zoom_ratio(closer: bool) -> (i64, i64) {
+    if closer {
+        (5, 4)
+    } else {
+        (4, 5)
     }
 }
 
