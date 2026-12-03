@@ -11,7 +11,9 @@ build the current entry points from a checkout.
 
 `make profile-native-full` builds the root Rust workspace. `bash scripts/check_profiles.sh`
 checks that build, the headless CLI and the WebAssembly module. The desktop has a separate
-dependency declaration and build command.
+dependency declaration and build command. Its GitHub Actions build matrix calls the checkout
+launcher on each desktop system. See the [native desktop chapter](native-desktop.md) for what
+the native window has been tested to do.
 
 ```text
 $ bash scripts/check_profiles.sh

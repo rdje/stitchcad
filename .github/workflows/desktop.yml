@@ -1,0 +1,50 @@
+name: desktop
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, windows-2025, ubuntu-24.04]
+    env:
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare project-local build stores
+        run: python -I -B scripts/ci_environment.py prepare
+      - name: Install Linux window-system headers
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal --no-self-update
+      - name: Verify project-local build stores
+        run: python -I -B scripts/ci_environment.py verify
+      - name: Build the checkout desktop application
+        run: python -I -B scripts/run_desktop.py --build-only
+      - name: Check that Z3 stays out of the desktop graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          graph=$(cargo tree --locked --manifest-path apps/desktop/Cargo.toml -e normal,build --prefix none)
+          if grep -Eq '^z3(-sys)? v' <<< "$graph"; then
+            echo 'The desktop build graph includes the differential oracle.' >&2
+            exit 1
+          fi

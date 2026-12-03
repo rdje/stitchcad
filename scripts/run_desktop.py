@@ -44,7 +44,13 @@ def icon_png():
 
 def build_chrome(environment, offline):
     desktop = ROOT / DESKTOP
-    npm = ['npm', '--cache', str(desktop / 'npm-cache'), '--no-update-notifier']
+    npm = shutil.which('npm', path=environment.get('PATH'))
+    if npm is None:
+        raise SystemExit('Install Node.js and npm before building the desktop application.')
+    npm = os.path.abspath(npm)
+    npm_environment = {name: value for name, value in environment.items()
+                       if name.lower() != 'npm_config_cache'}
+    npm_environment['npm_config_cache'] = str(desktop / 'npm-cache')
     with tempfile.TemporaryDirectory(prefix='chrome.', dir=desktop) as staging:
         stage = Path(staging)
         for name in CHROME_FILES:
@@ -53,10 +59,11 @@ def build_chrome(environment, offline):
             shutil.copyfile(ROOT / CHROME / name, destination)
         npm_cache_mode = '--offline' if offline else '--prefer-offline'
         subprocess.run(
-            [*npm, 'ci', npm_cache_mode, '--ignore-scripts', '--no-audit', '--no-fund'],
-            cwd=stage, env=environment, check=True,
+            [npm, '--no-update-notifier', 'ci', npm_cache_mode, '--ignore-scripts', '--no-audit', '--no-fund'],
+            cwd=stage, env=npm_environment, check=True,
         )
-        subprocess.run([*npm, 'run', 'build'], cwd=stage, env=environment, check=True)
+        subprocess.run([npm, '--no-update-notifier', 'run', 'build'],
+                       cwd=stage, env=npm_environment, check=True)
         shutil.copyfile(stage / 'public/index.html', stage / 'web/index.html')
         png = icon_png()
         (stage / 'icon.png').write_bytes(png)
@@ -91,13 +98,18 @@ def main():
         + (DESKTOP / 'icon.png', DESKTOP / 'icon.ico'),
         sources=tuple(CHROME / name for name in CHROME_FILES),
     )
+    if os.name == 'nt':
+        environment.update(TEMP=environment['TMPDIR'], TMP=environment['TMPDIR'])
     build_chrome(environment, args.offline)
     os.chdir(ROOT)
     command = 'build' if args.build_only else 'run'
-    cargo = ['cargo', command, '--locked', '-j', '2', '--manifest-path', 'apps/desktop/Cargo.toml']
+    cargo_executable = shutil.which('cargo', path=environment.get('PATH'))
+    if cargo_executable is None:
+        parser.error('install Rust and Cargo before building the desktop application')
+    cargo = [cargo_executable, command, '--locked', '-j', '2', '--manifest-path', 'apps/desktop/Cargo.toml']
     if args.offline:
         cargo.append('--offline')
-    os.execvpe('cargo', cargo, environment)
+    os.execve(cargo_executable, cargo, environment)
 
 
 if __name__ == '__main__':

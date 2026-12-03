@@ -23,6 +23,15 @@ data live under `target/`. Tauri generates its ignored capability schemas under
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 [Tauri WebView configuration](https://v2.tauri.app/reference/config/#windowconfig)
 
+The desktop CI recipe runs this launcher on `macos-26`, `windows-2025` and
+`ubuntu-24.04`, then checks that the resolved build graph excludes Z3.
+Windows needs the MSVC tools, WebView2 and Python 3.12 or later. Its build
+uses the checkout's scratch directory for `TEMP` and `TMP`, and refuses
+directory junctions in the build stores. The Ubuntu runner installs the
+WebKitGTK and window-system development packages. Hosted build results and
+Windows and Linux drawing are tracked as separate G5 checks.
+[GitHub runner images](https://github.com/actions/runner-images)
+
 The desktop workspace supplies the small comparison used by `dirs-sys` to
 keep the runtime dependency tree within StitchCAD's license policy. The
 macOS runtime census checks normal dependencies with procedural macros
@@ -75,6 +84,7 @@ have their own G5 checks.
 | `scripts/run_desktop.py` | Builds the local chrome and starts the desktop window |
 | `--build-only` | Builds the native executable without opening a window |
 | `--offline` | Uses the checkout's existing dependency caches |
+| `TEMP`, `TMP` | Windows temporary directory settings pointed at the checkout scratch directory |
 | `apps/desktop/gen/` | Ignored directory where Tauri generates capability schemas |
 | `target/projects/skirt` | Example local directory holding the saved reference skirt |
 | `inspect_project` | Desktop command that opens the saved project through `sc-api` and prepares its view |

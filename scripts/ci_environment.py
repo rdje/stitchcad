@@ -31,9 +31,11 @@ def directory(root, relative, create=False):
         require(part not in ("", ".", "..") and not Path(relative).is_absolute(), "escaped store path")
         current = current / part
         require(not current.is_symlink(), "symlink store component")
+        require(os.name != "nt" or not current.is_junction(), "junction store component")
         if not current.exists():
             require(create, "missing store directory")
             current.mkdir(exist_ok=True)
+        require(os.name != "nt" or not current.is_junction(), "junction store component")
         require(not current.is_symlink(), "symlink store component")
         require(current.is_dir(), "store component is not a directory")
         require(current.stat().st_dev == device, "store is on another volume")
@@ -71,6 +73,8 @@ def prepare(root, environment):
         require(runner_temp.is_absolute() and export.is_relative_to(runner_temp),
                 "command file outside declared runner temporary directory")
     values = {name: directory(root, relative, create=True) for name, relative in STORES.items()}
+    if os.name == "nt":
+        values.update(TEMP=values["TMPDIR"], TMP=values["TMPDIR"])
     with export.open("a", encoding="utf-8") as stream:
         stream.write("".join(name + "=" + str(path) + "\n" for name, path in values.items()))
     return values
@@ -81,6 +85,9 @@ def verify(root, environment):
     for name, relative in STORES.items():
         require(environment.get(name) == str(root / relative), "effective " + name + " is not checkout-local")
         directory(root, relative)
+    if os.name == "nt":
+        require(environment.get("TEMP") == environment.get("TMPDIR"), "effective TEMP is not checkout-local")
+        require(environment.get("TMP") == environment.get("TMPDIR"), "effective TMP is not checkout-local")
     return dict(STORES)
 
 

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1150 — configure the desktop build matrix
+
+GitHub Actions uses the checkout launcher on macOS, Windows and Linux. Windows uses local temporary stores and rejects directory junctions there (D472). The local macOS build and storage checks passed. Hosted runs follow platform integration.
+
 ## STITCHCAD-G1-1149 — draw a saved pattern in the macOS window
 
 Tauri controls sit above the native wgpu canvas. The reference skirt's five pieces refit when the window changes size. The native graph excludes the unreviewed parser (D469), and the profiles chapter describes the actual build paths (D470).
@@ -683,23 +687,19 @@ G2's review reads 7 met,1 not met:a printed square on paper,which needs a person
 
 ## STITCHCAD-G1-1010 — the agent gate:two pinned-model sessions with only MCP and the book golden-match
 
-claude-sonnet-5-5 and claude-haiku-5-5,with no other tool,drafted the reference skirt. The command line replays each to its bytes,the judge raises nothing,and each golden-matches within 10 micrometres. A first session failed on what the book left open (D402) and is kept.
-It also found my labels lacked the colorway the book asks for (D403). This tests reading and tools,not design. G2-08 met,32 of 66.
+Two MCP sessions drafted the reference skirt within 10 µm of the golden. `git show a5538d8f -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1009 — the API and MCP server,over local stdio
 
-`stitchcad-mcp` offers 18 workflows over MCP on the same bus,with scoped authority the bus itself enforces,an actor trace,and a recording the command line replays to the same bytes. An agent cannot hold approval.
-All of §7.8's admission questions for local stdio have tests through real pipes. jsonrpsee and rmcp are not used,because stdio needs neither. No real agent has used it yet.
+The MCP server exposes the command bus through tested local stdio with scoped authority. `git show 739d4187 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1007 — the conformance matrix,and a determinism policy with teeth
 
-Every claim sits beside the check that would fail if it were false,and a test holds the page to the repository. What has no check is listed as unclaimed. Nothing has reached layer 4 or 5.
-The geometry kernel no longer calls platform math (D401),and a census refuses any new call,with no golden moved. A build watching a copy of its own source was found and cleared (D400). A three-OS job exists and has not run yet.
+The conformance matrix tied claims to checks and the geometry census rejected platform math. `git show 62e763fc -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1006 — mutation tests,each fault caught by the check that names it
 
-31 faults injected on purpose into the reference skirt,each required to be caught by the check whose code names it. The unmodified skirt raises nothing.
-Building it found a crossing boundary named as a wrong direction,one pattern writing two files (D398),and a closure blind to the geometry (D399). Grade mutants wait for G3. G2-07 met,31 of 66.
+Named checks caught all 31 injected reference-skirt faults. `git show ab080112 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1005 — a project holds how to draw the garment,and reopens to the same bytes
 

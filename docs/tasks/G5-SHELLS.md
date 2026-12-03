@@ -73,13 +73,25 @@ Prove UI↔API↔MCP parity with a coverage table, agent runs on every target an
 
 - ID: `G5-SHELLS.1.canvas.surface`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git ls-tree -r 0e6c84cd -- apps/desktop/src/canvas.rs apps/desktop/src/canvas`, 0 files, rc=0. D469: wgpu 27 enabled CC0 `hexf-parse`. D470: profile census overstated coverage.
-  - [x] ADDRESSED: `scripts/run_desktop.py --offline --build-only`, rc=0. macOS 27.2.1 displayed all five skirt pieces at revision 0 before and after Window Zoom. D471: ambiguous test bundle IDs impeded discovery. Both startup variants worked in the registered bundle.
-  - [x] NO REGRESSION: invalid path preserved the open design, undrafted input cleared the drawing, and the skirt reopened. `diff -rq` matched 13 + 3 saved files, rc=0. wgpu 30.0.2 brought 189 accepted runtime declarations, zero Z3 (G4-01). Book censuses passed. STITCHCAD-G1-1149.
+  Evidence: `git show 67a512e1 -- docs/tasks/G5-SHELLS.md`. macOS drew and refit the skirt. D469 removed the unreviewed parser, D470 corrected profile coverage, and D471 isolated test app discovery.
 
 - ID: `G5-SHELLS.1.targets`
-  Status: `pending`
+  Status: `in_progress`
   Goal: extend the native surface to Windows and Linux and wire platform build checks.
+
+- ID: `G5-SHELLS.1.targets.build`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git ls-tree 67a512e1 -- .github/workflows/desktop.yml`, 0 files, rc=0. D472: Windows needed local temp aliases, junction checks and npm resolution.
+  - [x] ADDRESSED: desktop build on macOS, rc=0. YAML parsed 3 runner labels. Simulated Windows temp aliases and junction controls passed. Hosted runs belong to `.verify`.
+  - [x] NO REGRESSION: environment probes gave 19 + 56 runtime controls, rc=0. `cargo tree` gave 0 Z3 matches (G4-01). Book checks passed. STITCHCAD-G1-1150.
+
+- ID: `G5-SHELLS.1.targets.surface`
+  Status: `pending`
+  Goal: integrate the native drawing surface on Windows and Linux.
+
+- ID: `G5-SHELLS.1.targets.verify`
+  Status: `pending`
+  Goal: verify platform builds and actual native drawing after implementation.
 
 - ID: `G5-SHELLS.2`
   Status: `pending`
@@ -180,7 +192,7 @@ Prove UI↔API↔MCP parity with a coverage table, agent runs on every target an
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.1.targets` | `pending` | extend the compositor and check the three desktop builds |
+| 1 | `G5-SHELLS.1.targets.surface` | `pending` | integrate the Windows and Linux native drawing paths |
 
 ## Decisions
 
