@@ -573,15 +573,11 @@ impl Shell {
     #[must_use]
     pub fn opening_state(&self) -> Value {
         let mut fields = self.view_state();
-        let mut pieces: Vec<_> = self
+        let piece_list = self
             .running
             .pattern()
             .into_iter()
-            .flat_map(|pattern| &pattern.pieces)
-            .collect();
-        pieces.sort_by(|left, right| left.name.cmp(&right.name));
-        let piece_list = pieces
-            .into_iter()
+            .flat_map(|pattern| pattern.pieces_in_name_order())
             .map(|piece| {
                 Value::Object(BTreeMap::from([
                     ("name".to_owned(), text(&piece.name)),

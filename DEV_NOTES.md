@@ -7,7 +7,7 @@ Detailed technical notes — root cause, implementation, validation — per slic
 D489 and D490 widen exact search distances and check shell reach conversion (`a605b213`, `33fab3a3`).
 D492: a floating square root rounded a valid chord one micrometre high. The readout reuses integer square-root rounding and formats the result as exact millimetres. STITCHCAD-G1-1169.
 The browser retains its unit across project workers (1170). macOS shares its exact conversion and retains the unit in the window (1174, 1175). D494 reconciles the experiment's lock. D495 gives the readout a scale-aware fitting margin.
-The label renderer wraps around authored anchors and reserves the measurement area (D481, D493). GTK draws below the transparent WebView and reports the panel allocation (1171, 1176, 1184). Browser open sends the draft piece list once. Viewport actions keep their earlier payload (1185).
+Labels wrap around authored anchors and reserve the measurement area (D481, D493, 1184). Project open sends the piece list once (1185, 1188). Both shells share name order with the canvas. D503 sizes the native scroll area to its WebView.
 
 ## Native canvas pointer input
 

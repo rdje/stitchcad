@@ -4,7 +4,9 @@
 mod gtk_viewport;
 mod renderer;
 
-use super::{open_saved_project, DrawingStatus, Navigation, ProjectError, ProjectSummary};
+use super::{
+    open_saved_project, DraftPiece, DrawingStatus, Navigation, ProjectError, ProjectSummary,
+};
 #[cfg(target_os = "macos")]
 use super::{EdgeMeasurement, PointerNavigation};
 use renderer::Renderer;
@@ -264,7 +266,18 @@ pub(super) async fn open(
             .and_then(|_| api.drawn_pattern())
             .map_err(|error| error.message)
             .and_then(|pattern| {
-                PatternScene::from_pattern(pattern).map_err(|error| error.to_string())
+                let scene =
+                    PatternScene::from_pattern(pattern).map_err(|error| error.to_string())?;
+                let piece_list = pattern
+                    .pieces_in_name_order()
+                    .into_iter()
+                    .map(|piece| DraftPiece {
+                        name: piece.name.clone(),
+                        size: piece.size.clone(),
+                        quantity: piece.quantity,
+                    })
+                    .collect();
+                Ok((scene, piece_list))
             });
         Ok::<_, ProjectError>((summary, Some(drawing)))
     })
@@ -275,14 +288,20 @@ pub(super) async fn open(
         return Ok(summary);
     };
     let (scene, status) = match drawing {
-        Ok(scene) => {
+        Ok((scene, piece_list)) => {
             let piece_count = scene.pieces.len();
-            (Some(scene), DrawingStatus::Ready { piece_count })
+            (
+                Some(scene),
+                DrawingStatus::Ready {
+                    piece_count,
+                    piece_list,
+                },
+            )
         }
         Err(message) => (None, DrawingStatus::Unavailable { message }),
     };
     #[cfg(target_os = "macos")]
-    let drawable = matches!(&status, DrawingStatus::Ready { piece_count } if *piece_count > 0);
+    let drawable = matches!(&status, DrawingStatus::Ready { piece_count, .. } if *piece_count > 0);
     apply_view(&app, &canvas, move |renderer| renderer.show(scene)).await?;
     #[cfg(target_os = "macos")]
     if let Some(input) = &canvas.input {

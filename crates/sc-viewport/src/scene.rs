@@ -87,12 +87,10 @@ impl PatternScene {
     /// # Errors
     /// Returns [`ViewError::TooLarge`] if the arranged pattern exceeds the viewport's coordinate range.
     pub fn from_pattern(pattern: &Pattern) -> Result<Self, ViewError> {
-        let mut ordered: Vec<_> = pattern.pieces.iter().collect();
-        ordered.sort_by(|a, b| a.name.cmp(&b.name));
         let mut scene = Self::default();
         let (mut x, mut y, mut row_height) = (0_i64, 0_i64, 0_i64);
         let add = |a: i64, b: i64| a.checked_add(b).ok_or(ViewError::TooLarge);
-        for piece in ordered {
+        for piece in pattern.pieces_in_name_order() {
             let Some((low_x, low_y, high_x, high_y)) = extent(&piece.cut) else {
                 continue;
             };

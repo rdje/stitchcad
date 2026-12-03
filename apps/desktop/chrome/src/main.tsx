@@ -4,8 +4,9 @@ import { createRoot } from "react-dom/client";
 import { mountGtkAnnotations, mountViewport } from "./viewport";
 import "./style.css";
 
+type DraftPiece = { name: string; size: string; quantity: number };
 type Drawing =
-  | { status: "ready"; piece_count: number }
+  | { status: "ready"; piece_count: number; piece_list: DraftPiece[] }
   | { status: "unavailable"; message: string };
 type Project = { path: string; revision: string; drawing: Drawing | null };
 type Navigation = "zoom_in" | "zoom_out" | "fit";
@@ -28,8 +29,12 @@ function App() {
   const [state, setState] = useState<OpenState>({ kind: "idle" });
   const [moving, setMoving] = useState(false);
   const [viewError, setViewError] = useState<string | null>(null);
+  const [pieceListOpen, setPieceListOpen] = useState(false);
   const opening = state.kind === "opening";
-  const viewportReady = project?.drawing?.status === "ready" && project.drawing.piece_count > 0;
+  const drawing = project?.drawing;
+  const viewportReady = drawing?.status === "ready" && drawing.piece_count > 0;
+  const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
+  const showingPieces = pieceListOpen && pieces.length > 0;
 
   async function openProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,7 +42,11 @@ function App() {
     setViewError(null);
     setState({ kind: "opening" });
     try {
-      setProject(await invoke<Project>("inspect_project", { path }));
+      const next = await invoke<Project>("inspect_project", { path });
+      setProject(next);
+      if (next.drawing?.status !== "ready" || next.drawing.piece_list.length === 0) {
+        setPieceListOpen(false);
+      }
       setState({ kind: "idle" });
     } catch (error) {
       setState({ kind: "failed", message: errorMessage(error) });
@@ -61,12 +70,16 @@ function App() {
     <>
       <header className="bar">
         <span>StitchCAD</span>
-        {project?.drawing?.status === "ready" && (
+        {drawing?.status === "ready" && (
           <fieldset className="view-controls" aria-label="Viewport controls" aria-busy={moving}
             disabled={!viewportReady || opening}>
             <button type="button" aria-label="Zoom out" onClick={() => navigate("zoom_out")}>−</button>
             <button type="button" aria-label="Zoom in" onClick={() => navigate("zoom_in")}>+</button>
             <button type="button" onClick={() => navigate("fit")}>Fit pattern</button>
+            {pieces.length > 0 && (
+              <button type="button" aria-controls="draft-piece-list" aria-expanded={showingPieces}
+                onClick={() => setPieceListOpen((open) => !open)}>Piece list</button>
+            )}
           </fieldset>
         )}
       </header>
@@ -86,28 +99,50 @@ function App() {
           </form>
           {state.kind === "failed" && <p className="error" role="alert">{state.message}</p>}
         </section>
-        <div className="status" role="status">
-          {opening && <p>Opening project…</p>}
-          {project && (
-            <dl className="project">
-              <dt>Project</dt><dd>{project.path}</dd>
-              <dt>Saved revision</dt><dd>{project.revision}</dd>
-              {project.drawing?.status === "ready" && <>
-                <dt>Pieces</dt><dd>{project.drawing.piece_count}</dd>
-              </>}
-            </dl>
+        <div className="project-panel">
+          {project && pieces.length > 0 && (
+            <section className="piece-list" id="draft-piece-list" aria-labelledby="piece-list-title"
+              hidden={!showingPieces} tabIndex={0}>
+              <table>
+                <caption id="piece-list-title">
+                  Draft pieces <span>{project.path} · revision {project.revision}</span>
+                </caption>
+                <thead>
+                  <tr><th scope="col">Piece</th><th scope="col">Size</th><th scope="col">Cut</th></tr>
+                </thead>
+                <tbody>
+                  {pieces.map((piece) => (
+                    <tr key={piece.name}>
+                      <th scope="row">{piece.name}</th>
+                      <td>{piece.size}</td>
+                      <td>{piece.quantity}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
           )}
-          {project?.drawing?.status === "ready" && (
-            <>
+          <div className="status" role="status">
+            {opening && <p>Opening project…</p>}
+            {project && !showingPieces && (
+              <dl className="project">
+                <dt>Project</dt><dd>{project.path}</dd>
+                <dt>Saved revision</dt><dd>{project.revision}</dd>
+                {drawing?.status === "ready" && <>
+                  <dt>Pieces</dt><dd>{drawing.piece_count}</dd>
+                </>}
+              </dl>
+            )}
+            {drawing?.status === "ready" && !showingPieces && (
               <ul className="legend" aria-label="Pattern lines">
                 <li>Cut</li><li>Sew</li><li>Notch</li>
               </ul>
-              {viewError && <p className="error">{viewError}</p>}
-            </>
-          )}
-          {project?.drawing?.status === "unavailable" && (
-            <p className="error">Drawing unavailable. {project.drawing.message}</p>
-          )}
+            )}
+            {viewError && <p className="error">{viewError}</p>}
+            {drawing?.status === "unavailable" && (
+              <p className="error">Drawing unavailable. {drawing.message}</p>
+            )}
+          </div>
         </div>
       </main>
     </>

@@ -159,6 +159,23 @@ The desktop and project-store tests passed `cargo check` for
 The hosted build and the Windows window need separate G5 checks, along with
 hardware rendering measurements, interactive drafting and installation.
 
+## Inspect the draft pieces
+
+Open the reference skirt and choose **Piece list** in the top bar. The panel
+shows each piece's name, size and cut quantity in name order. Its caption
+gives the active project and revision. Scroll inside the panel to see more
+rows. Choose **Piece list** again to restore the project summary.
+
+The list is read-only and shows the same draft as the canvas. For example,
+`waistband_interfacing` appears at size M with a cut quantity of one.
+The [browser piece list](browser-capabilities.md#inspect-the-draft-pieces)
+uses the same ordering.
+
+The macOS 27.2.1 window showed all five revision `1` rows through the
+scrollable panel and kept **Fit pattern** available. A refused path retained
+the list, and opening an undrafted project cleared it. All seven saved
+fixture files matched their original checksums after the app closed.
+
 ## Names used in this chapter
 
 | Name | Meaning |

@@ -48,9 +48,20 @@ struct ProjectSummary {
 #[serde(tag = "status", rename_all = "snake_case")]
 enum DrawingStatus {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-    Ready { piece_count: usize },
+    Ready {
+        piece_count: usize,
+        piece_list: Vec<DraftPiece>,
+    },
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     Unavailable { message: String },
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+#[derive(Debug, Serialize)]
+struct DraftPiece {
+    name: String,
+    size: String,
+    quantity: u32,
 }
 
 #[derive(Deserialize)]

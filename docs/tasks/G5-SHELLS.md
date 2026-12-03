@@ -30,14 +30,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `in_progress`
   Goal: Tauri `native-full` on Windows, macOS and Linux, with the ADR-0002 canvas and domain logic behind `sc-api`.
   Acceptance: one CI build per OS, mechanically enforced separation of domain logic, and startup, cancellation and resource behavior per roadmap §10.
-
 - ID: `G5-SHELLS.1.host`
   Status: `done`
   Evidence: `git show 489f8a59 -- docs/tasks/G5-SHELLS.md` (macOS, D465–D466).
 - ID: `G5-SHELLS.1.canvas`
   Status: `done`
   Goal: compose native wgpu with Tauri chrome and display a saved draft using the shared Rust geometry and viewport.
-
 - ID: `G5-SHELLS.1.canvas.scene`
   Status: `done`
   Evidence: `git show 0e6c84cd -- docs/tasks/G5-SHELLS.md` (geometry parity, D467–D468).
@@ -71,10 +69,10 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` (Windows x64 check, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked`
-  Goal: run the hosted build matrix and junction test after SPINE.24 and an authorized push. Display the skirt on Windows when a desktop is available.
+  Goal: hosted builds and junction test after SPINE.24 and push. Display the skirt on Windows.
 - ID: `G5-SHELLS.2`
   Status: `done`
-  Result: the browser opens, draws, exports, saves and reopens projects. Chrome profile evidence is in `.2.verify`.
+  Result: browser opens, draws, exports, saves and reopens. Chrome evidence in `.2.verify`.
 - ID: `G5-SHELLS.2.open`
   Status: `done`
   Evidence: `git show 0d6bbefb -- docs/tasks/G5-SHELLS.md`. Saved revision, diagnostic and refused-image controls passed.
@@ -103,7 +101,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `in_progress`
   Goal: pattern-scale navigation, snapping, picking, annotations and measurements in the user's units.
   Acceptance: implement the book's UX, route each interaction through the bus, and demonstrate micron-scale precision (ADR-0002).
-
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
   Goal: zoom, pan and fit through the shared Rust viewport contract.
@@ -183,6 +180,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.list.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1185. Rust, WebAssembly worker and DOM checks passed. Live browser proof belongs to `.10`.
+- ID: `G5-SHELLS.4.list.native`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1188. Five macOS rows. D503 fixed the clipped last row.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel with size sets, base size, both paths, the equivalence report and per-mode interchange options.
@@ -232,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Native piece list. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Browser piece selection. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 1d53e7d6` (`rc=0`) records X11 open and resize. Pointer navigation still needed X11 proof.
-- [x] Addressed — offline Xorg app `rc=0`. Wheel anchored on the fold. Drag, fit, maximize and restore preserved labels.
-- [x] No regression — measurements in mm, cm and in. Undrafted clears. All 19 saved hashes matched (`rc=0`).
+- [x] Root cause — at `7be16c30`, native open returned only a count (`rc=0`). Fixed height hid the last row (D503).
+- [x] Addressed — native build and shared order test `rc=0`. Scrolling exposed all five rows after D503.
+- [x] No regression — refusal kept the list, undrafted cleared it, and seven saved hashes matched (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 Xorg: Ubuntu ARM64, software Vulkan. Four package hashes matched APT. Native Shift remains D499.
+2026-12-03 macOS 27.2.1: revision 1, all size M with cut quantity one. Fit and collapse passed.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.nav.x11` STITCHCAD-G1-1187.
+Tree seed `0e468ab0`. `.4.list.native` STITCHCAD-G1-1188.

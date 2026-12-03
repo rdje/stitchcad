@@ -69,6 +69,42 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 
 .project dt { font-weight: 650; }
 .project dd { margin: 0; overflow-wrap: anywhere; }
+#root:has(.piece-list:not([hidden])) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+}
+#root:has(.piece-list:not([hidden])) main { grid-template-rows: minmax(0, 1fr); }
+.project-panel {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+.piece-list {
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 8px;
+  border: 1px solid #c3d6c9;
+  border-radius: 6px;
+  background: #f3f5f1;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.piece-list:focus-visible { outline: 2px solid #1b5b4b; outline-offset: -2px; }
+.piece-list table { width: 100%; border-collapse: collapse; }
+.piece-list caption { text-align: start; font-weight: 650; }
+.piece-list caption span { color: #53665b; font-weight: 400; overflow-wrap: anywhere; }
+.piece-list th, .piece-list td {
+  padding: 1px 6px;
+  border-bottom: 1px solid #d6e0d9;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.piece-list thead th { color: #53665b; }
+.piece-list tbody th { font-weight: 550; }
+.piece-list tr > :last-child { text-align: end; font-variant-numeric: tabular-nums; }
 .error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }
 .status .error { margin-top: 8px; }
 
@@ -86,7 +122,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
   background: #f2f6f2;
   border-color: #c3d6c9;
 }
-.view-controls button:hover:enabled { background: #dce8df; }
+.view-controls button:hover:enabled, .view-controls button[aria-expanded="true"] { background: #dce8df; }
 .view-controls button:disabled { opacity: .55; }
 .view-controls button:focus-visible { outline-color: #fff; }
 html:has(#viewport-input) { background: transparent; }

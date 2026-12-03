@@ -407,3 +407,13 @@ pub struct Pattern {
     /// The buttons and their holes, which is empty when it has none.
     pub buttons: Vec<ButtonPair>,
 }
+
+impl Pattern {
+    /// Returns the draft's pieces in name order for inspection.
+    #[must_use]
+    pub fn pieces_in_name_order(&self) -> Vec<&DrawnPiece> {
+        let mut pieces: Vec<_> = self.pieces.iter().collect();
+        pieces.sort_by(|left, right| left.name.cmp(&right.name));
+        pieces
+    }
+}
