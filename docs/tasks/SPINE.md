@@ -51,7 +51,7 @@ mechanically-enforced form:
 
 - ID: `SPINE.26`
   Status: `done`
-  Evidence: D498. Polling lacked a live subscription. `ready` and `mailbox_changed` arrived after reconnect. ANVIL confirmed online at 16:22 UTC. Coordinator reply and broadcast queued (`rc=0`).
+  Evidence: D498 (`af080c8f`). Managed cutover retained the same role. `listener status --stream` reported owned and ready after stopping the direct stream (`rc=0`).
 - ID: `SPINE.25`
   Status: `done`
   Evidence: STITCHCAD-G1-1103 (`f47448b3`). GitHub About was blank, then matched the committed description (`rc=0`).

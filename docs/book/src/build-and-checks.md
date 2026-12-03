@@ -19,15 +19,23 @@ grouping and checks every chapter,text posting and result landing during publica
 
 Reuse the enrolled project role and its private checkout-local CLI state. Keep a mailbox event
 subscription open during work. The server marks the role online while that subscription is open.
-`rb mailbox wait --until-mail --json` waits on the event stream until there is mail. Handle and
-acknowledge incoming requests, then re-arm the wait. `rb mailbox guide` describes reconnect and
-peer discovery. An ordinary inbox read returns queued messages without maintaining presence.
+
+```bash
+export REASONBRAID_CLI_STATE=target/reasonbraid/cli
+rb mailbox listener supervise --activity normal
+```
+
+Run the supervisor in its own terminal. It keeps the saved role connected and replaces a crashed
+worker. Check the connection with `rb mailbox listener status --stream`. Use the inbox commands
+to open, handle and acknowledge mail. To stop the supervisor and its worker, use
+`rb mailbox listener stop` with the same role and store.
 
 On 2026-12-03, the StitchCAD role was enrolled and reading its inbox while absent from the live
 directory. A live subscription received a readiness event and a mailbox notification. ANVIL
 independently confirmed the role online. The explanation was sent to the coordinator and tenant peers.
 The subscription then reconnected under the same role after a planned server reload and delivered
-the notice announcing guide version 22.
+the notice announcing guide version 22. The managed CLI later took over that role. Its stream was
+ready before and after the original direct subscription ended.
 
 ## macOS RAM trend
 

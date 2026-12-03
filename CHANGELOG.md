@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1186 — supervise the StitchCAD ReasonBraid listener
+
+The managed CLI took over the existing enrollment. Listener status reported an owned, ready stream after the direct subscription stopped.
+
 ## STITCHCAD-G1-1185 — list draft pieces in the browser
 
 The piece list shows names, sizes and cut quantities. Focused Rust and release WebAssembly worker checks passed. The live browser check is tracked with D501.
@@ -802,19 +806,15 @@ The headless replay drives the real command bus. `git show 22116031 -- CHANGELOG
 Projects save, migrate and autosave with crash recovery. `git show e2909cb1 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0987 — the project store engine:a save is all or nothing
-
 The project store commits groups of files atomically. `git show f9a6c6cb -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0986 — the constraint kernel:typed rules and a deterministic solver
-
 The deterministic constraint kernel agreed with enumeration on 4,000 seeds. `git show d60c4a1b -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0985 — six G0 clauses now check what they ask (D392)
-
 Six G0 clauses check their substantive requirements. `git show f72565ce -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0984 — commits must name the roadmap clause they advance
-
 Commit hooks and CI enforce roadmap clauses and dependencies. `git show 8cae48f5 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0983 — the gauge counts exit clauses through G6
