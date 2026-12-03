@@ -53,8 +53,8 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `evaluate` | On opening and after every edit, for the values panel |
 | `preview` | Not offered: an edit here is applied and can be undone |
 | `closures` | Not offered yet: the viewer shows a dart's legs and not what closing it does |
-| `walk` | Not offered yet: the viewer draws no seams |
-| `plant_balance_notch` | Not offered yet: the viewer draws no seams |
+| `walk` | Available through the API and MCP |
+| `plant_balance_notch` | Available through the API and MCP |
 | `regenerate` | Not offered yet: the viewer draws one size |
 | `grade` | Not offered yet: the viewer draws one size |
 | `check_extremes` | Not offered yet: the viewer draws one size |
@@ -62,7 +62,7 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `edit_edge` | Not offered yet: the viewer does not name a piece's edges |
 | `references` | Not offered yet: the viewer does not name a piece's edges |
 | `repair_reference` | Not offered yet: the viewer does not name a piece's edges |
-| `true_seam` | Not offered yet: the viewer draws no seams |
+| `true_seam` | Available through the API and MCP |
 | `change` | A measurement field |
 | `undo` | The Undo button |
 | `redo` | The Redo button |

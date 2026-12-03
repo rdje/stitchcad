@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1155 — reopen saved projects through WebAssembly
+
+Chrome restored the edited skirt at revision 1 with all five pieces, retained it after a bad image, and reported an undrafted project at its saved revision. The viewer command table reflects the sew lines already drawn (D479).
+
 ## STITCHCAD-G1-1154 — cross-check the Windows desktop target
 
 The desktop and junction-test sources passed the Windows x64 target check. The book records this scope and the tested Linux drawing path (D478). Native Windows execution remains owned by G5.
@@ -572,8 +576,7 @@ kernel outcomes, reports conflicts by rule and profile field, and leaves unknown
 
 ## STITCHCAD-G1-1041 — render Factory Profile rule explanations
 
-Rule templates display factory field labels and current values. Unknown facts and unselected
-choices stay unresolved in the rendered sentence.
+Factory Profile rule templates display field labels and values while keeping unknown facts visible. `git show 810aa940 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1040 — persist typed Factory Profile rules
 
@@ -582,19 +585,16 @@ The original roadmap example keeps its canonical digest. `git show 4e3992e6 -- C
 
 ## STITCHCAD-G1-1039 — assign deterministic handles to numbered DXF records
 
-Numbered grading modes emit R13 handles and the next available handle. Local tests validate
-the handles and the existing export bytes. The oracle regenerates the notch and numbered examples
-for each run. Its post-fix ezdxf audit is pending.
+Numbered grading modes emit R13 handles. The post-fix ezdxf audit remains open.
+`git show e25c28e4 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1038 — enforce the generated-artifact policy in the Git index
 
-The Knowledge Map now renders on demand. The hook and CI reject forced additions to ignored
-paths. The remaining legacy artifacts are frozen at their existing bytes while owned migrations proceed.
+Hooks and CI refuse forced artifact additions. Existing outputs are frozen until migration. `git show aab368f4 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1037 — complete guarded daily artifact cleanup
 
-The frozen cleanup plan removed three output trees and misplaced logs. Its residue check passed
-and byte-verified copies of the logs remain under the protected local history directory.
+The guarded cleanup removed three output trees and misplaced logs. The residue check passed. `git show 37748599 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1032 — the dev shell's check fails on the hosted Linux runner,and the gauge now shows why a check failed
 

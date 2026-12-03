@@ -1,9 +1,9 @@
 # Browser capabilities
 
-This is what actually ran in a browser, and what has not. It is one recorded run on one machine, so a number here is a
-fact about that run rather than a promise.
+These are browser checks recorded on the development Mac. Each result names
+the browser version and what its test exercised.
 
-The run was in **Google Chrome 156.0.8078.80** on **Darwin arm64**, headless, serving from `127.0.0.1` with no special
+The G1 run was in **Google Chrome 156.0.8078.80** on **Darwin arm64**, headless, serving from `127.0.0.1` with no special
 headers. Reproduce it with:
 
 ```text
@@ -17,6 +17,21 @@ export: the Blob's bytes equal the native program's exported file
 control: a fresh profile has nothing to reopen, so IndexedDB carried the project
 browser run: 6 steps passed in Google Chrome 156.0.8078.80
 ```
+
+## Opening a saved project
+
+The G5 WebAssembly entry point loads a saved project image through the
+same Rust command bus as the desktop. For example, put the image's UTF-8
+bytes in input slot `1` and call `sc_shell_open_project(1120n, 780n)`. An image
+maps each relative project path to its hexadecimal bytes. A successful call
+returns `0` and makes the viewport state available through the output functions.
+The state includes the saved revision, piece count, inputs and drawing lines.
+
+Headless Chrome 158.0.8127.91 opened a project saved by the native CLI after a
+hip edit. It reported revision `1`, five pieces and 32 drawing lines. It refused
+invalid UTF-8 and preserved the open project. An undrafted project opened at
+revision `0` with a drawing diagnostic. The browser application will use this
+entry point to open files chosen by the user.
 
 ## What the run does
 

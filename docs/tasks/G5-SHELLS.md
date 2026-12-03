@@ -24,23 +24,9 @@ Implement the native and web UX over the shared Rust bus and prove UI↔API↔MC
 Conformance and factory pilots belong to G6. Production and release policy belong to G7.
 The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
-## Acceptance Criteria (gate G5 exit, clause by clause)
+## Acceptance Criteria
 
-| Roadmap G5 exit clause | Leaf |
-| --- | --- |
-| Tauri native (Win/macOS/Linux) per runtime profiles | `.1` |
-| WASM web per runtime profiles | `.2` |
-| full UX spec: 2D drafting canvas | `.3` |
-| full UX spec: piece manager | `.4` |
-| full UX spec: grading panel | `.5` |
-| full UX spec: full Profile Editor | `.6` |
-| full UX spec: uncertainty dashboard | `.7` |
-| full UX spec: export wizard | `.8` |
-| UI↔API↔MCP parity table proven by agent E2E on all targets | `.9` |
-| real native UI test suite (pointer/keyboard/focus/screen-reader) | `.10` |
-| supported OS/browser matrix + installer/update behavior | `.11` |
-| i18n first complete language pack (reviewed, thresholded) + RTL verified | `.12` |
-| minimum tech pack contents complete enough for a factory quote | `.13` |
+Roadmap §11 G5 maps to native and web (`.1`–`.2`), product panels (`.3`–`.8`), parity and native UI tests (`.9`–`.10`), distribution (`.11`), localization (`.12`), and the tech pack (`.13`). The prior clause table is in `dcf0e2ba`.
 
 ## Task Tree
 
@@ -107,12 +93,17 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
   Goal: run the build matrix and junction test after the authorized push (`SPINE.24` first). Execute the skirt on a Windows desktop when a display session is available.
 
 - ID: `G5-SHELLS.2`
+  Status: `in_progress`
+  Goal: the `wasm-viewer` app loads, evaluates, draws and exports with file and IndexedDB persistence.
+  Acceptance: measure WebGPU, fallback, COOP/COEP, startup and cancellation. Display unavailable capabilities.
+
+- ID: `G5-SHELLS.2.open`
+  Status: `done`
+  Goal: restore saved versions in WebAssembly and correct the sew-line descriptions (D479).
+
+- ID: `G5-SHELLS.2.host`
   Status: `pending`
-  Goal: the WASM web app under the `wasm-viewer` profile — real browser execution, files + IndexedDB
-  persistence, the published capability matrix honoured rather than assumed.
-  Acceptance: the browser matrix (WebGPU baseline, fallback strategy, COOP/COEP, startup size,
-  cancellation) is measured and published; a project loads, evaluates, renders and exports in the
-  browser; anything the profile excludes is visibly excluded, not silently degraded.
+  Goal: serve the browser app and let users select a saved folder. D480: `dev_shell.sh` replaces its site without guarding a linked parent. Guard the path and check a linked-parent fixture.
 
 - ID: `G5-SHELLS.3`
   Status: `pending`
@@ -205,7 +196,7 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.2` | `pending` | implement the browser application |
+| 1 | `G5-SHELLS.2.host` | `pending` | provide the browser application's launch and file selection |
 
 ## Decisions
 
@@ -220,12 +211,17 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
 For completed desktop build and surface lanes, follow their immutable commit receipts above.
 
+### G5-SHELLS.2.open
+
+- [x] Root cause — `git show dcf0e2ba:crates/sc-viewer/src/lib.rs` `rc=0` showed the session opener. `rg sc_shell_open_project` returned `rc=1`.
+- [x] Addressed — Chrome 158 `rc=0`. Revision 1, five pieces and 32 lines; refused image preserved the current project; undrafted revision 0 reported a diagnostic.
+- [x] No regression — 16 shell tests, zero failures, replay bytes matched. Release WASM build and book census `rc=0`. The module has zero host imports. Sew lines verified for D479.
+
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
-| `2026-12-03` | `.1.targets.surface.windows` | Windows store target, macOS build and focused tests, book | `rc=0` |
-| `2026-12-03` | `.1.targets.surface.linux` | Linux build and resize, missing Vulkan, macOS build, book | `rc=0` |
+| `2026-12-03` | `.2.open` | Shell, WebAssembly and book | `rc=0` |
 
 ## Commit Log
 
@@ -234,6 +230,7 @@ For completed desktop build and surface lanes, follow their immutable commit rec
 | tree seed | `0e468ab0` | Original task tree and doctrine checks |
 | `.1.targets.surface.windows` | `779b502f` | DX12 and reparse refusal |
 | `.1.targets.surface.linux` | `STITCHCAD-G1-1152` | GTK composition and local caches |
+| `.2.open` | `STITCHCAD-G1-1155` | Saved-project WASM entry |
 
 ## Changelog
 

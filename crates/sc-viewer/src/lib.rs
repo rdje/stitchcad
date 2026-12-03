@@ -159,7 +159,23 @@ pub mod exports {
     #[no_mangle]
     pub extern "C" fn sc_shell_open(width: i64, height: i64) -> u32 {
         let session = with_slot(0, |bytes| String::from_utf8_lossy(bytes).into_owned());
-        match super::shell::Shell::open(&session, (width, height)) {
+        set_shell(super::shell::Shell::open(&session, (width, height)))
+    }
+
+    /// Opens the saved project image in input 1 and leaves the viewport state as the output.
+    /// Returns 0 on open or 1 with a diagnostic. A refused image preserves the current shell.
+    #[no_mangle]
+    pub extern "C" fn sc_shell_open_project(width: i64, height: i64) -> u32 {
+        let opened = with_slot(1, |bytes| {
+            std::str::from_utf8(bytes)
+                .map_err(|error| format!("The project image is not UTF-8: {error}"))
+                .and_then(|image| super::shell::Shell::open_project(image, (width, height)))
+        });
+        set_shell(opened)
+    }
+
+    fn set_shell(opened: Result<super::shell::Shell, String>) -> u32 {
+        match opened {
             Ok(shell) => {
                 set_output(shell.state().to_text());
                 SHELL.with(|cell| *cell.borrow_mut() = Some(shell));

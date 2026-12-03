@@ -8,6 +8,7 @@
 )]
 use sc_cli::{replay, STEPS};
 use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
+use sc_viewer::image_to_text;
 use sc_viewer::shell::{Shell, COVERAGE, PIXEL_UNITS};
 use std::collections::BTreeMap;
 
@@ -78,6 +79,59 @@ fn hex(text: &str) -> Vec<u8> {
         .chunks(2)
         .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).expect("text"), 16).expect("hex"))
         .collect()
+}
+
+#[test]
+fn a_saved_project_redraws_at_its_saved_revision() {
+    let mut editor = open();
+    assert!(!failed(&act(
+        &mut editor,
+        r#"{"do":"change","token":"hip_girth","um":1000000}"#,
+    )));
+    assert!(!failed(&act(&mut editor, r#"{"do":"save"}"#)));
+    let expected = act(&mut editor, r#"{"do":"fit"}"#);
+    assert_ne!(expected["revision"].as_text(), Some("0"));
+
+    let mut repository = MemoryRepository::new();
+    replay(&editor.recording(), &mut repository).expect("save the edited skirt");
+    let image = image_to_text(&repository);
+    let viewer = Shell::open_project(&image, SIZE).expect("open the saved project");
+    let state = viewer.state();
+    let state = state.as_object().expect("a viewport state");
+    assert!(!failed(state));
+    assert_eq!(state["revision"], expected["revision"]);
+    assert_eq!(input(state, "hip_girth"), 1_000_000);
+    assert_eq!(state["piece_count"], Value::Int(5));
+    assert_eq!(cuts(state), cuts(&expected));
+    assert!(state["lines"].as_list().expect("lines").iter().any(|line| {
+        line.as_object()
+            .and_then(|line| line.get("kind"))
+            .and_then(Value::as_text)
+            == Some("sew")
+    }));
+
+    replay(&viewer.recording(), &mut repository).expect("replay the saved-project opening");
+    assert_eq!(image_to_text(&repository), image);
+}
+
+#[test]
+fn an_undrafted_project_opens_with_its_revision_and_a_diagnostic() {
+    let session = parse(SKIRT).expect("valid fixture");
+    let mut fields = session.as_object().expect("a session").clone();
+    fields.insert(
+        "steps".to_owned(),
+        Value::List(vec![parse(r#"{"do":"save"}"#).expect("a save step")]),
+    );
+    let mut repository = MemoryRepository::new();
+    replay(&Value::Object(fields), &mut repository).expect("save an undrafted project");
+    let viewer =
+        Shell::open_project(&image_to_text(&repository), SIZE).expect("open the saved inputs");
+    let state = viewer.state();
+    let state = state.as_object().expect("a viewport state");
+    assert_eq!(state["revision"].as_text(), Some("0"));
+    assert_eq!(state["piece_count"], Value::Int(0));
+    assert!(failed(state));
+    assert!(status(state).starts_with("Drawing unavailable."));
 }
 
 #[test]

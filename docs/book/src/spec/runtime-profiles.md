@@ -39,6 +39,7 @@ The workspace allows `no_mangle` for these WebAssembly entry points.
 | `sc_input_clear` | Empties an input: 0 is the session, anything else is the image |
 | `sc_input_push` | Appends one byte to an input |
 | `sc_run` | Runs the session, leaving the result as the output |
+| `sc_shell_open_project` | Opens the saved image in slot `1` and leaves the viewport state at its stored revision in the output |
 | `sc_output_len` | The output's length in bytes |
 | `sc_output_byte` | One byte of the output |
 | `no_mangle` | The attribute that keeps a Rust function's name for WebAssembly to export |

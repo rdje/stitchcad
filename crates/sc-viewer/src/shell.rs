@@ -3,7 +3,7 @@
 //! Every edit is a step of the same grammar a session file uses, handed to the same command bus, and recorded. The recording
 //! replays through the command-line program to the same result, which is the proof that this has no other way to change a Design.
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
-use sc_cli::{Failure, Running};
+use sc_cli::{saved_session_opening, Failure, Running};
 use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
 use sc_viewport::{pick, EdgeRef, PatternScene, Point, View};
 use std::cell::RefCell;
@@ -24,12 +24,9 @@ pub const COVERAGE: [(&str, &str); 29] = [
         "closures",
         "Not offered yet: the viewer shows a dart's legs and not what closing it does",
     ),
-    ("walk", "Not offered yet: the viewer draws no seams"),
-    (
-        "plant_balance_notch",
-        "Not offered yet: the viewer draws no seams",
-    ),
-    ("true_seam", "Not offered yet: the viewer draws no seams"),
+    ("walk", "Available through the API and MCP"),
+    ("plant_balance_notch", "Available through the API and MCP"),
+    ("true_seam", "Available through the API and MCP"),
     (
         "edit_edge",
         "Not offered yet: the viewer does not name a piece's edges",
@@ -213,15 +210,50 @@ impl Shell {
             .find(is_draft)
             .ok_or("the shell draws a session's draft step, and this one has none")?
             .clone();
-        let disk = Shared::default();
+        let mut shell = Self::from_opening(opening, Shared::default(), Some(draft_step), size)?;
+        shell.redraw().map_err(|failure| said(&failure))?;
+        shell.fit().map_err(|error| error.to_string())?;
+        Ok(shell)
+    }
+
+    /// Opens a saved project image at its saved revision and redraws its declared pattern.
+    /// An undrawable project still opens with a drawing diagnostic in its state.
+    ///
+    /// # Errors
+    /// The canvas dimensions are invalid or the saved project cannot be read.
+    pub fn open_project(image: &str, size: (i64, i64)) -> Result<Self, String> {
+        let is_canvas_size = |side: i64| (1..=i64::from(i32::MAX)).contains(&side);
+        if !is_canvas_size(size.0) || !is_canvas_size(size.1) {
+            return Err("The canvas dimensions must be positive 32-bit integers.".to_owned());
+        }
+        let disk = Shared(Rc::new(RefCell::new(super::image_from_text(image)?)));
+        let opening = saved_session_opening(disk.clone()).map_err(|failure| said(&failure))?;
+        let mut shell = Self::from_opening(opening, disk, None, size)?;
+        shell
+            .issue(&step_named("reopen"))
+            .map_err(|failure| said(&failure))?;
+        match shell.redraw() {
+            Ok(()) => shell.fit().map_err(|error| error.to_string())?,
+            Err(failure) => shell.say(format!("Drawing unavailable. {}", said(&failure)), true),
+        }
+        Ok(shell)
+    }
+
+    fn from_opening(
+        opening: BTreeMap<String, Value>,
+        disk: Shared,
+        draft_step: Option<Value>,
+        size: (i64, i64),
+    ) -> Result<Self, String> {
         let mut fields = opening.clone();
         fields.insert("steps".to_owned(), Value::List(Vec::new()));
-        let running = Running::open(&Value::Object(fields), disk.clone()).map_err(|f| said(&f))?;
-        let mut shell = Self {
+        let running = Running::open(&Value::Object(fields), disk.clone())
+            .map_err(|failure| said(&failure))?;
+        Ok(Self {
             running,
             disk,
             opening,
-            draft_step: Some(draft_step),
+            draft_step,
             recorded: Vec::new(),
             bindings: Value::List(Vec::new()),
             scene: PatternScene::default(),
@@ -232,10 +264,7 @@ impl Shell {
             status: "opened".to_owned(),
             failed: false,
             file: None,
-        };
-        shell.redraw().map_err(|f| said(&f))?;
-        shell.fit().map_err(|error| error.to_string())?;
-        Ok(shell)
+        })
     }
 
     // The one way anything reaches the Design: a step, handed to the session, and recorded if it was taken.
@@ -473,6 +502,7 @@ impl Shell {
         fields.insert("failed".to_owned(), Value::Bool(self.failed));
         fields.insert("steps".to_owned(), number(self.recorded.len()));
         fields.insert("pixel_units".to_owned(), Value::Int(PIXEL_UNITS));
+        fields.insert("piece_count".to_owned(), number(self.scene.pieces.len()));
         let inputs = self
             .running
             .inputs()
