@@ -5,7 +5,7 @@ build the current entry points from a checkout.
 
 | Profile | Command | Holds today | Leaves out, and why |
 | --- | --- | --- | --- |
-| `native-full` | `python3 -I -B scripts/run_desktop.py --build-only` | Tauri and React controls, wgpu on macOS, and the shared Rust drafting API. See [the desktop chapter](native-desktop.md) for running it | The SQLite catalog and complete native UX are roadmap work |
+| `native-full` | `python3 -I -B scripts/run_desktop.py --build-only` | Tauri and React controls, wgpu drawing and the shared Rust drafting API. The [desktop chapter](native-desktop.md) records where drawing has been verified | The SQLite catalog and complete native UX are roadmap work |
 | `native-headless` | `make profile-native-headless` | The `stitchcad` command line, for agents and CI | Any viewport, GUI or database, because a headless machine has no display |
 | `wasm-viewer` | `make profile-wasm-viewer` | The Rust model, constraints, store, viewport math, drafting and artifacts as `sc_viewer.wasm` | Browser storage uses project images. The [browser capabilities chapter](browser-capabilities.md) shows the tested storage workflow |
 

@@ -89,9 +89,12 @@ window from 1080 × 740 to 840 × 620 kept the controls visible and refit the
 pattern. The 13 files in the saved project matched their pre-open checksums.
 On the same guest, Weston 13.0.0 provided a Wayland session at 1120 × 780.
 With only the Wayland display configured for StitchCAD, it opened the same
-five pieces at revision `0` and preserved all 13 files. The Windows window,
-hardware rendering measurements, interactive drafting and installation have
-their own G5 checks.
+five pieces at revision `0` and preserved all 13 files.
+
+The desktop and project-store tests passed `cargo check` for
+`x86_64-pc-windows-msvc` using Rust 1.100.1 and LLVM 18 on Ubuntu ARM64.
+The hosted build and the Windows window need separate G5 checks, along with
+hardware rendering measurements, interactive drafting and installation.
 
 ## Names used in this chapter
 

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1154 — cross-check the Windows desktop target
+
+The desktop and junction-test sources passed the Windows x64 target check. The book records this scope and the tested Linux drawing path (D478). Native Windows execution remains owned by G5.
+
 ## STITCHCAD-G1-1153 — verify that the Linux viewport draws under Wayland
 
 Weston presented the five-piece reference skirt at revision 0 in a native Wayland session. The saved files matched their original checksums.
@@ -573,9 +577,8 @@ choices stay unresolved in the rendered sentence.
 
 ## STITCHCAD-G1-1040 — persist typed Factory Profile rules
 
-Factory Profile files now read and write versioned kernel rules. Validation resolves declared
-fields and checks scope, operands, units and templates. The legacy example retains its canonical
-digest and is derived from the roadmap in the tests.
+Factory Profiles persist versioned rules and validate declared fields, scope, units and templates.
+The original roadmap example keeps its canonical digest. `git show 4e3992e6 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1039 — assign deterministic handles to numbered DXF records
 
@@ -620,8 +623,7 @@ The roadmap's example validates,and a test reads it out of the roadmap itself. A
 
 ## STITCHCAD-G1-1026 — the G3 exit review reads 10 met and 1 not met,and every garment the roadmap names is proved
 
-The skirt,bodice,sleeve,collar and trousers each draft at every size,grade and export in every form,and the matrix names the leaf that proved each. The one clause not met is an independent engine,parked with commercial CAD.
-Nobody has cut any of them. The frontier moves to G4. 42 of 66.
+G3 met ten of eleven clauses. An independent drafting engine remains parked with commercial CAD. `git show 5cf60a19 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1025 — what a notch means and how a file says it,in both dialects,with a documented default
 
@@ -673,13 +675,11 @@ Edge edits preserve or flag notch, grade and seam references. Unresolved referen
 
 ## STITCHCAD-G1-1013 — walking and truing as commands,on a drafting document the Design owns
 
-The sewing graph is now data. `walk` says whether a difference between two sides is declared ease or a defect,balance notches are planted on both sides,and `true_seam` makes them match within a limit the caller states.
-How a garment is drawn is now part of the Design,and editing it is `ChangeDrafting` on the bus,with a revision,an actor,an audit entry and an undo. All seven of the skirt's seams walk to a match. G3-02 met,33 of 66.
+The sewing graph is saved through the bus. The skirt's seven seams walk to a match. `git show 9e231ddd -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1012 — closures with their meaning,and slash and spread from the recipe
 
-A dart,tuck,pleat or gather is now an object carrying its intake,measured from the drawn line and checked against what it declares. Closing a dart removes exactly its intake,and its far leg lands on its near one. Slash and spread is done again from the recipe at every draft.
-The reference skirt's darts are real darts. The core's own closure types stay structural and unconnected,which the chapter states.
+Darts, tucks, pleats and gathers carry measured intake. Drafting applies slash and spread each time. `git show 4f4cd2b5 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1011 — the G2 exit review,and what a person can measure
 

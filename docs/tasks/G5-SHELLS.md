@@ -91,16 +91,20 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
   Evidence: `git show 1d53e7d6 -- docs/tasks/G5-SHELLS.md`. X11 GTK resize and missing Vulkan passed. D476 localized caches and D477 fixed overlapping painters.
 
 - ID: `G5-SHELLS.1.targets.verify`
-  Status: `in_progress`
-  Goal: verify platform builds and native execution.
+  Status: `blocked`
+  Goal: close G5-01 after hosted builds and a Windows display run.
 
 - ID: `G5-SHELLS.1.targets.verify.wayland`
   Status: `done`
-  Evidence: Weston 13 in Ubuntu ARM64, 1120×780. `xdg_toplevel` named StitchCAD, `DISPLAY` unset. Five pieces at revision 0. Capture found 16477 cut and 77 notch pixels. Checksums 13 and smoke `rc=0`. STITCHCAD-G1-1153.
+  Evidence: `git show 692c4991 -- docs/tasks/G5-SHELLS.md`. Native Wayland opened revision 0 and drew five pieces.
 
 - ID: `G5-SHELLS.1.targets.verify.windows`
-  Status: `pending`
-  Goal: verify the Windows target and list any remaining native-run blockers.
+  Status: `done`
+  Evidence: Windows x64 desktop and store test `cargo check` `rc=0` on Ubuntu ARM64 with Rust 1.100.1 and LLVM 18. DX12 graph excludes Z3. D478 updates the native profile synopsis. STITCHCAD-G1-1154.
+
+- ID: `G5-SHELLS.1.targets.verify.hosted`
+  Status: `blocked`
+  Goal: run the build matrix and junction test after the authorized push (`SPINE.24` first). Execute the skirt on a Windows desktop when a display session is available.
 
 - ID: `G5-SHELLS.2`
   Status: `pending`
@@ -201,7 +205,7 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.1.targets.verify.windows` | `pending` | exercise the Windows target |
+| 1 | `G5-SHELLS.2` | `pending` | implement the browser application |
 
 ## Decisions
 
@@ -211,10 +215,6 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 ## Open Questions
 
 - Web editing scope follows the measured `.2` matrix. The first language needs a reviewer and safety-term coverage (`.12`).
-
-## Blockers
-
-- `.1.targets.verify` owns hosted builds and remaining Windows execution.
 
 ## Acceptance Checklist
 
