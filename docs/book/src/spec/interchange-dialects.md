@@ -67,6 +67,11 @@ case-only collision such as “front_M” with “FRONT_M” in one file. This a
 to the single-size file and all three grading carriages. AutoCAD's block table
 compares symbol names without regard to case. [Autodesk symbol tables](https://help.autodesk.com/cloudhelp/2018/PLK/OARX-DevGuide/files/GUID-83ABF20A-57D4-4AB3-8A49-D91E0F70DBFF.htm)
 
+The [named DXF release candidate](command-line.md#preparing-a-named-dxf-release-candidate)
+uses the one-size R12 carriage. Its `CUT` layer carries the full cut contour,
+with seam allowances included. The file and its companion share one manifest
+and a single package identity.
+
 ## 3. The layer table, in both naming modes
 
 The numbered convention below is the one the roadmap's ADR-0004 records as corrected; its status is

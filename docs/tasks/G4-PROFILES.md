@@ -364,14 +364,22 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.symbols`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-artifacts --test dxf dxf_writers_refuse_case_colliding_block_names`, 1 failed, rc=101. D454: all four DXF writers accepted case-colliding blocks.
-  - [x] ADDRESSED: `cargo test -p sc-artifacts --test dxf`, 9 passed, rc=0. All four refuse the collision without changing valid authored spellings.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test modes every_file_of_every_mode_is_what_was_frozen`, 1 passed, rc=0. Frozen graded bytes match.
-  Commit: STITCHCAD-G1-1134.
+  Result: D454 fixed across four DXF writers. `git show ba0ec461 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.targets`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -F 'select pdf-a0 for package preparation' ba0ec461 -- crates/sc-cli/src/session.rs`, 1 match, rc=0. Only PDF could seal.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- prepare_release`, 2 passed, rc=0. The saved R12 members match their hashes, and swapped and downstream contours refuse.
+  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, rendered DXF preparation and clean censuses, rc=0. The combined native run passed 17.
+  Commit: STITCHCAD-G1-1135.
+
+- ID: `G4-PROFILES.7.release.package.plot`
   Status: `pending`
-  Goal: seal named DXF and HPGL and support an explicit multi-artifact inventory.
+  Goal: seal one full-cut HPGL candidate with pinned tools and roll width.
+
+- ID: `G4-PROFILES.7.release.package.multiple`
+  Status: `pending`
+  Goal: seal explicit artifact lists as one package and refuse member collisions.
 
 - ID: `G4-PROFILES.7.release.package.construction`
   Status: `pending`
@@ -391,7 +399,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.scope`
   Status: `done`
-  Goal: compose used geometry and target-rule fields without resolving unused dependencies.
+  Result: scoped geometry and target rules.
 
 - ID: `G4-PROFILES.8.scope.scalars`
   Status: `done`
@@ -399,7 +407,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8.scope.geometry`
   Status: `done`
-  Goal: compose shrinkage and notch declarations only when the drawing and candidate use them.
+  Result: used shrinkage and notches.
 
 - ID: `G4-PROFILES.8.scope.material`
   Status: `done`
@@ -455,7 +463,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.drawing`
   Status: `done`
-  Goal: lay out pieces and add per-function paths, labels, marks and travel reduction.
+  Result: placed outlines, marks and labels.
 
 - ID: `G4-PROFILES.10.drawing.boundaries`
   Status: `done`
@@ -475,7 +483,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile`
   Status: `done`
-  Goal: bind actual use to the pinned profile, emit a draft through session/API and preserve uncertainty.
+  Result: native plots use the pinned profile and its uncertainty.
 
 - ID: `G4-PROFILES.10.profile.pens`
   Status: `done`
@@ -629,7 +637,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.targets` | `pending` | seal named DXF and HPGL and combine targets |
+| 1 | `G4-PROFILES.7.release.package.plot` | `pending` | seal pinned full-contour HPGL |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

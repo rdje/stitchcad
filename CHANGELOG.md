@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1135 — seal named R12 DXF package candidates
+
+Preparation saves a digest-bound named DXF and companion when the full cut
+contours, including allowances, are on the CUT layer. It refuses sew-on-CUT
+and downstream allowance plans for this package scope.
+
 ## STITCHCAD-G1-1134 — refuse case-colliding DXF block names
 
 Single-size and graded DXF writers keep unique spellings and reject two block

@@ -6,9 +6,9 @@ use crate::artifact_profile::{
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
 use crate::release_manifest::{
-    candidate_path, check_attachments, check_pdf_candidate, declared_cut_scope,
-    declared_ease_scope, declared_material_scope, declared_size_scope, notion_scope, sewing_scope,
-    stage_pdf_candidate, ManifestScope, ProductionCheck,
+    candidate_path, check_attachments, check_candidate, declared_cut_scope, declared_ease_scope,
+    declared_material_scope, declared_size_scope, notion_scope, sewing_scope, stage_candidate,
+    ManifestScope, ProductionCheck,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -1922,11 +1922,14 @@ impl<R: Repository> Session<R> {
         step: usize,
         fields: &BTreeMap<String, Value>,
     ) -> Result<Value, Failure> {
-        if fields.get("target").and_then(Value::as_text) != Some(sc_artifacts::PDF_TARGET) {
+        if !matches!(
+            fields.get("target").and_then(Value::as_text),
+            Some(sc_artifacts::PDF_TARGET | sc_artifacts::TARGET)
+        ) {
             return Err(Failure::at(
                 step,
                 "release_target_unsupported",
-                "select pdf-a0 for package preparation",
+                "select pdf-a0 or dxf-aama-named for package preparation",
             ));
         }
         let checked = self.check_profile_release(step, fields)?;
@@ -1934,10 +1937,10 @@ impl<R: Repository> Session<R> {
         let drawing = self.pattern.as_ref().ok_or_else(|| {
             Failure::at(step, "prepare_release", "package preparation needs a draft")
         })?;
-        check_pdf_candidate(drawing, &checked, &manifest)
+        check_candidate(drawing, &checked, &manifest)
             .map_err(|error| Failure::profile(step, &error))?;
         let replayed = self.check_profile_release(step, fields)?;
-        stage_pdf_candidate(&mut self.base, checked, &replayed, manifest)
+        stage_candidate(&mut self.base, checked, &replayed, manifest)
             .map_err(|error| Failure::profile(step, &error))
     }
 

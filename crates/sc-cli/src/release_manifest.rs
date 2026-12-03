@@ -17,7 +17,7 @@ pub(super) use cut::declared_cut_scope;
 pub(super) use ease::declared_ease_scope;
 pub(super) use material::declared_material_scope;
 pub(super) use notions::notion_scope;
-pub(super) use package::{candidate_path, check_pdf_candidate, stage_pdf_candidate};
+pub(super) use package::{candidate_path, check_candidate, stage_candidate};
 pub(super) use sewing::{check_attachments, sewing_scope};
 
 pub(crate) struct DeclarationScope {

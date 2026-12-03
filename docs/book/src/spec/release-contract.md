@@ -90,8 +90,9 @@ the identity changes if any byte of any artifact changes. Approval binds to that
 else — not to a design, not to a style number, not to "the latest".
 
 The [native preparation command](command-line.md#preparing-a-pdf-release-candidate)
-seals one full-contour PDF and its provenance companion for a declared flat
-construction. It checks completeness within this scope and verifies identical
+seals one full-contour PDF or one named R12 DXF with its provenance companion
+for a declared flat construction. A named DXF package places the full cut
+contour on the `CUT` layer. Preparation checks completeness and verifies identical
 bytes from two production renders. The manifest records `generated` and
 `internally checked`. Saving stores all three members under
 `release-candidates/<sha256>/`. A repeated preparation verifies the existing

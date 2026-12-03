@@ -2342,6 +2342,38 @@ fn release_manifest_preview_binds_exact_files_and_reports_missing_scope() {
     server.close();
 }
 
+fn flat_release_draft(directory: &Path) -> std::collections::BTreeMap<String, Value> {
+    let source = std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing");
+    let Value::Object(mut draft) = parse(&source).expect("panel draft") else {
+        panic!("draft arguments")
+    };
+    let declarations = parse(r#"{
+      "sizes":{"sample":"M","list":[{"name":"M"}]},
+      "seams":[{"name":"join",
+        "a":{"piece":"panel","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}},
+        "b":{"piece":"back","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}}}],
+      "release_ease":{"id":"0000000000000000000000000A","source":"0000000000000000000000000B","revision":1,"mappings":[]},
+      "release_materials":{
+        "declarations":[{"id":"0000000000000000000000000C","source":"0000000000000000000000000D","revision":1,"name":"Main cloth"}],
+        "assignments":{"panel":{"material_id":"0000000000000000000000000C"},"back":{"material_id":"0000000000000000000000000C"}}},
+      "release_notions":[]
+    }"#).expect("complete construction declarations");
+    draft.extend(declarations.as_object().expect("declarations").clone());
+    let Some(Value::List(pieces)) = draft.get_mut("pieces") else {
+        panic!("pieces")
+    };
+    pieces.push(parse(r#"{"name":"back","mirror_of":"panel","quantity":1}"#).expect("back piece"));
+    let cut = parse(r#"{"cutting_side":"face","mirroring":"single","fold_edge":null,"fabric":"Main cloth","colorway":"natural"}"#)
+        .expect("cut instructions");
+    for piece in pieces {
+        let Value::Object(fields) = piece else {
+            panic!("piece")
+        };
+        fields.insert("cut_instructions".to_owned(), cut.clone());
+    }
+    draft
+}
+
 #[test]
 fn prepare_release_seals_exact_pdf_members_and_preserves_a_saved_candidate() {
     let directory = project("prepare-release-pdf");
@@ -2373,34 +2405,7 @@ fn prepare_release_seals_exact_pdf_members_and_preserves_a_saved_candidate() {
     assert!(message.contains("inputs.ease_set"), "{message}");
     assert!(!directory.join("release-candidates").exists());
 
-    let source = std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing");
-    let Value::Object(mut draft) = parse(&source).expect("panel draft") else {
-        panic!("draft arguments")
-    };
-    let declarations = parse(r#"{
-      "sizes":{"sample":"M","list":[{"name":"M"}]},
-      "seams":[{"name":"join",
-        "a":{"piece":"panel","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}},
-        "b":{"piece":"back","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}}}],
-      "release_ease":{"id":"0000000000000000000000000A","source":"0000000000000000000000000B","revision":1,"mappings":[]},
-      "release_materials":{
-        "declarations":[{"id":"0000000000000000000000000C","source":"0000000000000000000000000D","revision":1,"name":"Main cloth"}],
-        "assignments":{"panel":{"material_id":"0000000000000000000000000C"},"back":{"material_id":"0000000000000000000000000C"}}},
-      "release_notions":[]
-    }"#).expect("complete construction declarations");
-    draft.extend(declarations.as_object().expect("declarations").clone());
-    let Some(Value::List(pieces)) = draft.get_mut("pieces") else {
-        panic!("pieces")
-    };
-    pieces.push(parse(r#"{"name":"back","mirror_of":"panel","quantity":1}"#).expect("back piece"));
-    let cut = parse(r#"{"cutting_side":"face","mirroring":"single","fold_edge":null,"fabric":"Main cloth","colorway":"natural"}"#)
-        .expect("cut instructions");
-    for piece in pieces {
-        let Value::Object(fields) = piece else {
-            panic!("piece")
-        };
-        fields.insert("cut_instructions".to_owned(), cut.clone());
-    }
+    let mut draft = flat_release_draft(&directory);
     let write = |server: &mut Server, fields: &std::collections::BTreeMap<String, Value>| {
         server.call("draft_pattern", &compact(&Value::Object(fields.clone())))
     };
@@ -2553,6 +2558,121 @@ fn prepare_release_seals_exact_pdf_members_and_preserves_a_saved_candidate() {
         b"corrupt"
     );
     reopened.close();
+}
+
+#[test]
+fn prepare_release_seals_named_dxf_with_full_contours_on_cut() {
+    let directory = project("prepare-release-dxf");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    let sample = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#;
+    for (edition, swapped, allowance) in [
+        ("1.0.0", false, "included"),
+        ("1.1.0", true, "included"),
+        ("1.2.0", true, "excluded"),
+    ] {
+        let parameters = format!(
+            r#",{{"name":"dxf_version_target","type":"enum","domain":["r12"],"state":"known","value":"r12"}},
+          {{"name":"cut_sew_swap","type":"bool","state":"known","value":{swapped}}},
+          {{"name":"seam_allowance_policy","type":"enum","domain":["included","excluded"],"state":"known","value":"{allowance}"}}"#
+        );
+        stage_bound_notch_profile(
+            &mut server,
+            "package-dxf",
+            edition,
+            "dxf-aama-named",
+            sample,
+            &parameters,
+        );
+    }
+    server
+        .call("save_project", "{}")
+        .expect("saves the profile editions");
+    server
+        .call(
+            "draft_pattern",
+            &compact(&Value::Object(flat_release_draft(&directory))),
+        )
+        .expect("draws the complete construction");
+    let request = |edition| {
+        compact(
+            &parse(&format!(
+                r#"{{"target":"dxf-aama-named","factory_profile":{{
+          "path":"profiles/package-dxf/{edition}.json","profile_id":"package-dxf",
+          "schema_version":"2.0","content_version":"{edition}"}}}}"#
+            ))
+            .expect("release request"),
+        )
+    };
+    for (edition, reason) in [
+        ("1.1.0", "on the CUT layer"),
+        ("1.2.0", "with their allowances"),
+    ] {
+        let arguments = request(edition);
+        server
+            .call("check_profile_release", &arguments)
+            .expect("inspects the selected representation");
+        let (code, message) = server
+            .call("prepare_release", &arguments)
+            .expect_err("refuses an unsuitable cut representation");
+        assert_eq!(code, "release_incomplete");
+        assert!(message.contains(reason), "{message}");
+    }
+    assert!(!directory.join("release-candidates").exists());
+
+    let arguments = request("1.0.0");
+    let policy = server
+        .call("check_profile_release", &arguments)
+        .expect("preflight");
+    let policy = policy.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("policy record");
+    let result = server
+        .call("prepare_release", &arguments)
+        .expect("seals the named DXF");
+    let candidate = result.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("handle");
+    assert_eq!(candidate["approval"].as_text(), Some("unapproved"));
+    server
+        .call("save_project", "{}")
+        .expect("saves all package members");
+    let manifest = directory.join(candidate["manifest_path"].as_text().expect("manifest path"));
+    let bytes = std::fs::read_to_string(&manifest).expect("saved canonical manifest");
+    assert_eq!(
+        candidate["package_identity"].as_object().expect("identity")["digest"].as_text(),
+        Some(sc_store::sha256_hex(bytes.as_bytes()).as_str())
+    );
+    let value = parse(&bytes).expect("manifest");
+    let fields = value.as_object().expect("fields");
+    assert_eq!(fields["artifact_hashes"], policy["artifact_hashes"]);
+    let members = fields["artifact_hashes"].as_object().expect("members");
+    assert_eq!(members.len(), 2);
+    let package = manifest.parent().expect("package directory");
+    for (name, record) in members {
+        let bytes = std::fs::read(package.join(name)).expect("saved DXF package member");
+        let record = record.as_object().expect("hash record");
+        assert_eq!(
+            record["sha256"].as_text(),
+            Some(sc_store::sha256_hex(&bytes).as_str())
+        );
+        assert_eq!(
+            record["byte_length"].as_int(),
+            i64::try_from(bytes.len()).ok()
+        );
+    }
+    let dxf =
+        std::fs::read_to_string(package.join("artifacts/pattern.dxf")).expect("saved R12 geometry");
+    for marker in [
+        "AC1009",
+        "Piece Name: panel",
+        "Piece Name: back",
+        "Cut layer carries the cut boundary",
+        "DRAFT - UNAPPROVED",
+    ] {
+        assert!(dxf.contains(marker), "{marker}");
+    }
+    server.close();
 }
 
 #[test]

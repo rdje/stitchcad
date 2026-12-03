@@ -995,6 +995,32 @@ directory. A retry of the same request reuses the exact candidate. A changed
 design or export creates a new digest, with the earlier candidate intact.
 Package preparation records machine checks and leaves the approval detached.
 
+### Preparing a named DXF release candidate
+
+For the same flat construction, select `dxf-aama-named` and a saved profile
+that accepts named R12 DXF. Give the profile pin without a paper layout.
+
+```json
+{
+  "do": "prepare_release",
+  "target": "dxf-aama-named",
+  "factory_profile": {
+    "path": "profiles/workroom-dxf/1.0.0.json",
+    "profile_id": "workroom-dxf",
+    "schema_version": "2.0",
+    "content_version": "1.0.0"
+  }
+}
+```
+
+This package requires the full cut contour on the `CUT` layer. Set the profile
+line swap to false and include seam allowances in the contour. A profile that
+puts the sew boundary on `CUT` can still be inspected using
+`check_profile_release`, including when the receiver generates allowances
+downstream. Preparation refuses both representations for this package scope.
+The saved candidate contains the canonical manifest, named DXF and provenance
+companion.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -1021,7 +1047,7 @@ Package preparation records machine checks and leaves the approval detached.
 | `export_pattern` | The step that writes the drafted pattern |
 | `check_profile_release` | Check used named DXF, HPGL or PDF requirements under production policy against a saved pin |
 | `preview_release_manifest` | Inspect the nine release fields for the checked file pair and current source scope |
-| `prepare_release` | Check and stage one complete unapproved PDF release candidate |
+| `prepare_release` | Check and stage one complete unapproved PDF or named R12 DXF release candidate |
 | `manifest_path` | The project-relative path to the candidate's canonical manifest |
 | `package_identity` | The digest algorithm and exact digest of the canonical manifest |
 | `artifact_hashes` | Package-relative paths, SHA-256 digests and lengths of the checked output and companion |
