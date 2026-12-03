@@ -117,7 +117,7 @@ const PIXELS_PER_MILLIMETRE: i64 = 4;
 const MICROMETRES_PER_MILLIMETRE: i64 = 1000;
 const FIT_MARGIN: i64 = 16;
 // How near a click must be, in pixels.
-const PICK_REACH: i64 = 8;
+const PICK_REACH: u32 = 8;
 
 // One handle to the project, shared between the store inside the session and the shell that reads an export back.
 #[derive(Clone, Debug, Default)]
@@ -469,20 +469,8 @@ impl Shell {
         Ok(())
     }
 
-    fn point_and_reach(&self, x: i64, y: i64) -> Result<(Point, i64), ViewError> {
-        let edge = x.checked_add(PICK_REACH).ok_or(ViewError::TooLarge)?;
-        let point = self.view.point_of_pixel(x, y)?;
-        let reach = self
-            .view
-            .point_of_pixel(edge, y)?
-            .x
-            .checked_sub(point.x)
-            .ok_or(ViewError::TooLarge)?;
-        Ok((point, reach))
-    }
-
     fn pick_at(&mut self, x: i64, y: i64) -> Result<(), ViewError> {
-        let (point, reach) = self.point_and_reach(x, y)?;
+        let (point, reach) = self.view.point_with_reach(x, y, PICK_REACH)?;
         self.selected = pick(&self.scene.pieces, point, reach).map(Selection::Edge);
         self.say(
             if self.selected.is_some() {
@@ -496,7 +484,7 @@ impl Shell {
     }
 
     fn snap_at(&mut self, x: i64, y: i64) -> Result<(), ViewError> {
-        let (point, reach) = self.point_and_reach(x, y)?;
+        let (point, reach) = self.view.point_with_reach(x, y, PICK_REACH)?;
         self.selected = snap_within(&self.scene.pieces, point, reach).map(Selection::Vertex);
         let message = if self.selected.is_some() {
             "snapped to a cut vertex"
@@ -594,13 +582,11 @@ impl Shell {
         let at = match selection {
             Selection::Edge(at) | Selection::Vertex(at) => at,
         };
-        let outline = &self.scene.pieces.get(at.piece)?.outline;
-        let from = *outline.get(at.edge)?;
         let name = self.scene.names.get(at.piece)?;
         let mut fields = BTreeMap::from([("piece".to_owned(), text(name))]);
         match selection {
             Selection::Edge(_) => {
-                let to = *outline.get((at.edge + 1) % outline.len())?;
+                let [from, to] = self.scene.cut_edge(at)?;
                 fields.insert("edge".to_owned(), number(at.edge));
                 if let Ok(length) = from.distance_um(to) {
                     fields.insert("length_um".to_owned(), Value::Int(length));
@@ -617,9 +603,10 @@ impl Shell {
                 fields.insert("points".to_owned(), self.pixels(&[from, to]));
             }
             Selection::Vertex(_) => {
+                let point = *self.scene.pieces.get(at.piece)?.outline.get(at.edge)?;
                 fields.insert("kind".to_owned(), text("vertex"));
                 fields.insert("vertex".to_owned(), number(at.edge));
-                fields.insert("points".to_owned(), self.pixels(&[from]));
+                fields.insert("points".to_owned(), self.pixels(&[point]));
             }
         }
         Some(Value::Object(fields))

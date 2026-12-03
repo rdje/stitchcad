@@ -5,7 +5,7 @@ use super::gtk_viewport::GtkViewport;
 use crate::Navigation;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use crate::PointerNavigation;
-use sc_viewport::{LineKind, PatternScene, View};
+use sc_viewport::{EdgeRef, LineKind, PatternScene, Point, View, ViewError};
 use std::{error::Error, io};
 use tauri::{PhysicalSize, Window};
 use wgpu::util::DeviceExt;
@@ -33,6 +33,7 @@ pub(super) struct Renderer {
     queue: wgpu::Queue,
     pipeline: wgpu::RenderPipeline,
     scene: Option<PatternScene>,
+    selected_edge: Option<EdgeRef>,
     #[cfg(target_os = "linux")]
     scene_number: u64,
     view: View,
@@ -123,6 +124,7 @@ impl Renderer {
             queue,
             pipeline,
             scene: None,
+            selected_edge: None,
             #[cfg(target_os = "linux")]
             scene_number: 0,
             view: View::new((1, 1))?,
@@ -153,8 +155,10 @@ impl Renderer {
             .transpose()?
             .unwrap_or(self.view);
         let previous_scene = std::mem::replace(&mut self.scene, scene);
+        let previous_edge = self.selected_edge.take();
         if let Err(error) = self.replace_view(next_view) {
             self.scene = previous_scene;
+            self.selected_edge = previous_edge;
             return Err(error);
         }
         #[cfg(target_os = "linux")]
@@ -204,8 +208,28 @@ impl Renderer {
             PointerNavigation::Zoom { closer, x, y } => {
                 self.view.zoom_by(zoom_ratio(closer), x, y)?
             }
+            #[cfg(target_os = "macos")]
+            PointerNavigation::Select { x, y, reach } => return self.select_edge(x, y, reach),
         };
         self.replace_view(next)
+    }
+
+    #[cfg(target_os = "macos")]
+    fn select_edge(&mut self, x: i64, y: i64, reach: u32) -> Result<(), Box<dyn Error>> {
+        let Some(scene) = self.scene.as_ref() else {
+            return Ok(());
+        };
+        let (point, reach) = self.view.point_with_reach(x, y, reach)?;
+        let selected = sc_viewport::pick(&scene.pieces, point, reach);
+        if self.selected_edge == selected {
+            return Ok(());
+        }
+        let previous = std::mem::replace(&mut self.selected_edge, selected);
+        if let Err(error) = self.render() {
+            self.selected_edge = previous;
+            return Err(error);
+        }
+        Ok(())
     }
 
     fn replace_view(&mut self, view: View) -> Result<(), Box<dyn Error>> {
@@ -284,6 +308,7 @@ impl Renderer {
         let vertices = if let Some(scene) = &self.scene {
             draw_lines(
                 scene,
+                self.selected_edge.and_then(|edge| scene.cut_edge(edge)),
                 self.view,
                 size,
                 chrome_height,
@@ -372,6 +397,7 @@ fn fit(scene: &PatternScene, size: PhysicalSize<u32>) -> Result<View, sc_viewpor
 
 fn draw_lines(
     scene: &PatternScene,
+    selected: Option<[Point; 2]>,
     view: View,
     size: PhysicalSize<u32>,
     chrome_height: u32,
@@ -383,48 +409,78 @@ fn draw_lines(
         .map(|line| line.points.len().saturating_sub(1))
         .sum();
     let capacity = u64::try_from(segments)?
-        .checked_mul(6 * VERTEX_BYTES)
+        .checked_add(u64::from(selected.is_some()))
+        .and_then(|segments| segments.checked_mul(6 * VERTEX_BYTES))
         .filter(|&bytes| bytes <= max_bytes)
         .ok_or_else(|| io::Error::other("The drawing exceeds the viewport buffer size."))?;
     let mut vertices = Vec::new();
     vertices.try_reserve_exact(usize::try_from(capacity)?)?;
     for line in &scene.lines {
-        let (color, radius, dash) = match line.kind {
+        let style = match line.kind {
             LineKind::Cut => ([0.028, 0.057, 0.049], 1.65, 0.0),
             LineKind::Sew => ([0.33, 0.43, 0.39], 1.15, 14.0),
             LineKind::Grain => ([0.05, 0.27, 0.21], 1.1, 0.0),
             LineKind::Internal => ([0.09, 0.18, 0.16], 1.1, 0.0),
             LineKind::Notch => ([0.52, 0.16, 0.032], 1.45, 0.0),
         };
-        let mut distance = 0.0;
-        for pair in line.points.windows(2) {
-            let [from, to] = pair else { continue };
-            let (x0, y0) = view.pixel_of(*from)?;
-            let (x1, y1) = view.pixel_of(*to)?;
-            let (dx, dy) = (x1 - x0, y1 - y0);
-            let length = dx.hypot(dy);
-            if length == 0.0 {
-                continue;
-            }
-            let (ox, oy) = (-dy * radius / length, dx * radius / length);
-            let a = (x0 + ox, y0 + oy, distance);
-            let b = (x0 - ox, y0 - oy, distance);
-            let c = (x1 + ox, y1 + oy, distance + length);
-            let d = (x1 - ox, y1 - oy, distance + length);
-            for (x, y, along) in [a, b, c, c, b, d] {
-                let values = [
-                    (2.0 * x / f64::from(size.width) - 1.0) as f32,
-                    (1.0 - 2.0 * (y + f64::from(chrome_height)) / f64::from(size.height)) as f32,
-                    color[0],
-                    color[1],
-                    color[2],
-                    along as f32,
-                    dash,
-                ];
-                vertices.extend(values.into_iter().flat_map(f32::to_le_bytes));
-            }
-            distance += length;
-        }
+        append_line(
+            &mut vertices,
+            &line.points,
+            view,
+            size,
+            chrome_height,
+            style,
+        )?;
+    }
+    if let Some(points) = selected {
+        append_line(
+            &mut vertices,
+            &points,
+            view,
+            size,
+            chrome_height,
+            ([1.0, 0.22, 0.01], 3.5, 0.0),
+        )?;
     }
     Ok(vertices)
+}
+
+fn append_line(
+    vertices: &mut Vec<u8>,
+    points: &[Point],
+    view: View,
+    size: PhysicalSize<u32>,
+    chrome_height: u32,
+    (color, radius, dash): ([f32; 3], f64, f32),
+) -> Result<(), ViewError> {
+    let mut distance = 0.0;
+    for pair in points.windows(2) {
+        let [from, to] = pair else { continue };
+        let (x0, y0) = view.pixel_of(*from)?;
+        let (x1, y1) = view.pixel_of(*to)?;
+        let (dx, dy) = (x1 - x0, y1 - y0);
+        let length = dx.hypot(dy);
+        if length == 0.0 {
+            continue;
+        }
+        let (ox, oy) = (-dy * radius / length, dx * radius / length);
+        let a = (x0 + ox, y0 + oy, distance);
+        let b = (x0 - ox, y0 - oy, distance);
+        let c = (x1 + ox, y1 + oy, distance + length);
+        let d = (x1 - ox, y1 - oy, distance + length);
+        for (x, y, along) in [a, b, c, c, b, d] {
+            let values = [
+                (2.0 * x / f64::from(size.width) - 1.0) as f32,
+                (1.0 - 2.0 * (y + f64::from(chrome_height)) / f64::from(size.height)) as f32,
+                color[0],
+                color[1],
+                color[2],
+                along as f32,
+                dash,
+            ];
+            vertices.extend(values.into_iter().flat_map(f32::to_le_bytes));
+        }
+        distance += length;
+    }
+    Ok(())
 }

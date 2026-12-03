@@ -149,7 +149,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.pick.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1167. Browser cut-edge selection, keyboard centre pick and both renderers verified.
-
 - ID: `G5-SHELLS.3.snap.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1168. Both browser renderers snapped the same corner. D490 makes out-of-range screen reach return a diagnostic.
@@ -159,14 +158,15 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.measure.units`
   Status: `done`
   Evidence: STITCHCAD-G1-1170. Millimetres, centimetres and inches use exact ratios and survive project changes in the same tab.
-
 - ID: `G5-SHELLS.3.labels.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1171. Six skirt labels are separated at fit (D481), and all six stay clear of the measurement readout (D493).
-
 - ID: `G5-SHELLS.3.pick.mac`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1172. Metal draws the cut-edge highlight through drag, zoom and fit. Blank canvas and project open clear it.
+- ID: `G5-SHELLS.3.snap.mac`
   Status: `pending`
-  Goal: pick cut edges in the native macOS viewport while preserving wheel and drag behavior.
+  Goal: Shift-click snaps to a cut vertex in the macOS app and marks it through drag, zoom and fit.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -228,18 +228,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.pick.mac` | `pending` | macOS cut-edge selection |
+| 1 | `G5-SHELLS.3.snap.mac` | `pending` | macOS cut-vertex snapping |
 
 ## Acceptance Checklist
 
-- [x] Root cause — browser text metrics found pairs `[0,1]` and `[1,2]` overlapping at their unadjusted anchors (`rc=0`, D481). The initial narrow label layout covered the measurement once (`1 !== 0`, `rc=1`, D493).
-- [x] Addressed — Chrome 158 WebGPU and Canvas 2D each showed `initial:6`, `narrow:6`, `selected:6`, `overlap:0` and `measurementOverlap:0` (`rc=0`). The zoomed view had four visible labels.
-- [x] No regression — both Chrome runs (`rc=0`) returned `edgePickStillWorks`, `undraftedCleared` and `savedBytesIdentical` true. The text in the annotation layer matched the six authored labels.
+- [x] Root cause — the native overlay previously sent only pan and zoom. `git show 4807ea1a:apps/desktop/chrome/src/viewport.ts` (`rc=0`) shows pointer-up ending capture without a pick.
+- [x] Addressed — `run_desktop.py --offline --build-only` (`rc=0`). The macOS 27.2.1 window highlighted the fold at x638, y243–596. Drag moved it +80,+50 pixels. Fit restored its position, wheel kept it anchored, and blank space and undrafted open cleared it. App exit `rc=0`.
+- [x] No regression — focused `sc-viewer --test shell` pick, point_selection and snap filters passed four tests (`rc=0`). `diff -rq` returned `rc=0` for the two saved projects against independent copies.
 
 ## Verification Log
 
-2026-12-03 `.3.labels.web`: JS syntax, fitted and zoomed labels in two Chrome renderers, clearance from selection, mdBook `rc=0`.
+2026-12-03 `.3.pick.mac`: Metal app, shared shell filters and mdBook `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.labels.web` STITCHCAD-G1-1171.
+Tree seed `0e468ab0`. `.3.pick.mac` STITCHCAD-G1-1172.

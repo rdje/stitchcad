@@ -1,8 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 
 type Point = { x: number; y: number };
-type Move = Point & ({ kind: "pan" } | { kind: "zoom"; closer: boolean });
-type Request = { project: string; action: Move };
+type ViewportAction = Point & (
+  | { kind: "pan" }
+  | { kind: "zoom"; closer: boolean }
+  | { kind: "select"; reach: number }
+);
+type Request = { project: string; action: ViewportAction };
 type ViewportWindow = Window & {
   __STITCHCAD_VIEWPORT_PROJECT__?: string | null;
   __STITCHCAD_VIEWPORT_CHANGED__?: () => void;
@@ -28,7 +32,7 @@ export function mountViewport(root: HTMLElement) {
   root.append(viewport);
 
   let project: string | null = null;
-  let drag: { id: number; previous: Point } | null = null;
+  let drag: { id: number; previous: Point; panning: boolean } | null = null;
   let sending = false;
   const pending: Request[] = [];
 
@@ -47,7 +51,7 @@ export function mountViewport(root: HTMLElement) {
     viewport.classList.toggle("ready", project !== null);
   }
 
-  async function sendMoves() {
+  async function sendActions() {
     sending = true;
     while (pending.length) {
       const request = pending.shift()!;
@@ -57,14 +61,14 @@ export function mountViewport(root: HTMLElement) {
       } catch (reason) {
         if (project === request.project) {
           error.textContent = typeof reason === "object" && reason !== null && "message" in reason
-            && typeof reason.message === "string" ? reason.message : "The viewport movement failed.";
+            && typeof reason.message === "string" ? reason.message : "The viewport action failed.";
         }
       }
     }
     sending = false;
   }
 
-  function move(action: Move) {
+  function enqueue(action: ViewportAction) {
     if (project === null) return;
     const last = pending.at(-1);
     if (action.kind === "pan" && last?.action.kind === "pan") {
@@ -73,7 +77,7 @@ export function mountViewport(root: HTMLElement) {
     } else {
       pending.push({ project, action });
     }
-    if (!sending) void sendMoves();
+    if (!sending) void sendActions();
   }
 
   native.__STITCHCAD_VIEWPORT_CHANGED__ = projectChanged;
@@ -82,14 +86,13 @@ export function mountViewport(root: HTMLElement) {
   viewport.addEventListener("wheel", (event) => {
     if (project === null || event.deltaY === 0) return;
     event.preventDefault();
-    move({ kind: "zoom", closer: event.deltaY < 0, ...pixel(event) });
+    enqueue({ kind: "zoom", closer: event.deltaY < 0, ...pixel(event) });
   }, { passive: false });
 
   viewport.addEventListener("pointerdown", (event) => {
     if (project === null || !event.isPrimary || event.button !== 0 || drag) return;
     viewport.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, previous: pixel(event) };
-    viewport.classList.add("panning");
+    drag = { id: event.pointerId, previous: pixel(event), panning: false };
   });
 
   function dragTo(event: PointerEvent) {
@@ -97,15 +100,24 @@ export function mountViewport(root: HTMLElement) {
     const point = pixel(event);
     const x = drag.previous.x - point.x;
     const y = drag.previous.y - point.y;
+    if (!x && !y) return;
+    if (!drag.panning && Math.hypot(x, y) < 3 * window.devicePixelRatio) return;
+    drag.panning = true;
+    viewport.classList.add("panning");
     drag.previous = point;
-    if (x || y) move({ kind: "pan", x, y });
+    enqueue({ kind: "pan", x, y });
   }
 
   viewport.addEventListener("pointermove", dragTo);
   viewport.addEventListener("pointerup", (event) => {
     if (drag?.id !== event.pointerId) return;
     dragTo(event);
+    const panning = drag.panning;
     endDrag();
+    if (!panning && event.clientX >= 0 && event.clientX < viewport.clientWidth
+        && event.clientY >= 0 && event.clientY < viewport.clientHeight) {
+      enqueue({ kind: "select", ...pixel(event), reach: Math.round(8 * window.devicePixelRatio) });
+    }
   });
   for (const name of ["pointercancel", "lostpointercapture"] as const) {
     viewport.addEventListener(name, (event) => {

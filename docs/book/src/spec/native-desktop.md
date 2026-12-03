@@ -72,6 +72,13 @@ drag the piece into view and choose **Fit pattern** to see all five pieces again
 These actions leave the saved revision and project files intact. Windows uses
 the toolbar for viewport navigation.
 
+On macOS, click near a solid cut line to select its edge. An amber line follows
+the selected edge through wheel zoom, drag and **Fit pattern**. For example,
+click the long straight fold edge on the reference skirt front, then zoom over
+that edge to inspect it. Click blank canvas to clear the highlight. Opening a
+project also clears the selection. In the macOS 27.2.1 window, these actions
+preserved the saved files of both the drafted and undrafted example projects.
+
 Paths are relative to the checkout. The shell checks real directories inside
 the repository and on the workspace volume on macOS. Windows project paths
 refuse reparse points, including directory junctions. A missing folder or

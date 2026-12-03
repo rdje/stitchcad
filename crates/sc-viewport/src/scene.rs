@@ -1,6 +1,6 @@
 //! Arrange pieces for inspection while keeping exact micrometre coordinates.
 
-use crate::{Piece, Point, ViewError};
+use crate::{EdgeRef, Piece, Point, ViewError};
 use sc_artifacts::{Line, Pattern};
 use sc_geometry::Point as PatternPoint;
 
@@ -63,6 +63,15 @@ pub struct PatternScene {
 }
 
 impl PatternScene {
+    /// Returns the endpoints of a cut edge in the arranged view.
+    #[must_use]
+    pub fn cut_edge(&self, edge: EdgeRef) -> Option<[Point; 2]> {
+        let outline = &self.pieces.get(edge.piece)?.outline;
+        let start = *outline.get(edge.edge)?;
+        let end = *outline.get((edge.edge + 1) % outline.len())?;
+        Some([start, end])
+    }
+
     /// Arrange a draft into rows with a gap between pieces. The draft stays in its own coordinates.
     ///
     /// # Errors

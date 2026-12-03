@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1172 — select cut edges in the macOS viewport
+
+In the Metal window, the skirt fold highlight followed drag, zoom and fit. Blank canvas and project open cleared it. Saved files matched byte for byte.
+
 ## STITCHCAD-G1-1171 — show readable browser pattern labels
 
 Both Chrome renderers show six skirt labels without overlap at both tested fitted sizes, including beside the measurement readout (D481, D493). Saved project bytes match.
@@ -308,23 +312,19 @@ sample or production dimensions. Each declaration keeps its state and evidence.
 
 ## STITCHCAD-G1-1107 — persist logical bindings in Factory Profile editions
 
-A saved profile edition can map a design's logical identity to one of its declared
-parameters. The private map participates in versioning and stays out of public packets.
+A profile edition maps a design's logical identity to a declared parameter. Its private map participates in versioning and stays out of public packets.
 
 ## STITCHCAD-G1-1106 — keep PDF piece captions clear of outlines
 
-The PDF writer checks the caption's clearance beside the grainline. Narrow pieces
-get reserved caption space above the outline. The reference skirt still fits A0.
+The PDF checks caption clearance beside the grainline and reserves space above narrow pieces. The reference skirt still fits A0.
 
 ## STITCHCAD-G1-1105 — apply material compensation to PDF previews
 
-Pinned previews apply signed X/Y shrinkage to the pattern and retain the physical scale square.
-The footer and companion identify assumed or open material.
+Pinned previews apply signed X/Y shrinkage and retain the scale square. The footer and companion identify assumed or open material.
 
 ## STITCHCAD-G1-1104 — apply notch geometry to PDF previews
 
-Pinned previews draw selected slit and V dimensions at true scale. Open notch geometry
-keeps the outline and records the omitted marks unless the observation blocks the preview.
+Pinned previews draw selected slit and V dimensions at true scale. Open notch geometry preserves the outline and records omissions when policy allows the preview.
 
 ## STITCHCAD-G1-1103 — describe StitchCAD in GitHub About
 

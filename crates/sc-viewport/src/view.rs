@@ -204,6 +204,21 @@ impl View {
         })
     }
 
+    /// The world point and horizontal reach for a screen-space search.
+    ///
+    /// # Errors
+    /// The screen offset or world coordinates do not fit exact arithmetic.
+    pub fn point_with_reach(self, x: i64, y: i64, reach: u32) -> Result<(Point, i64), ViewError> {
+        let edge = x.checked_add(i64::from(reach)).ok_or(ViewError::TooLarge)?;
+        let center = self.point_of_pixel(x, y)?;
+        let radius = self
+            .point_of_pixel(edge, y)?
+            .x
+            .checked_sub(center.x)
+            .ok_or(ViewError::TooLarge)?;
+        Ok((center, radius))
+    }
+
     /// The exact screen position of a world point, as a floating value for a renderer.
     ///
     /// # Errors

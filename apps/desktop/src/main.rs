@@ -65,8 +65,21 @@ enum Navigation {
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum PointerNavigation {
-    Pan { x: i64, y: i64 },
-    Zoom { closer: bool, x: i64, y: i64 },
+    Pan {
+        x: i64,
+        y: i64,
+    },
+    Zoom {
+        closer: bool,
+        x: i64,
+        y: i64,
+    },
+    #[cfg(target_os = "macos")]
+    Select {
+        x: i64,
+        y: i64,
+        reach: u32,
+    },
 }
 
 fn project_directory(root: &Path, path: &str) -> Result<PathBuf, ProjectError> {

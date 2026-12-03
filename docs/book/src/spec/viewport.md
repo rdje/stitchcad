@@ -49,6 +49,11 @@ project also clears it. Chrome 158.0.8127.91 showed the same highlight and
 keyboard result with WebGPU and Canvas 2D. The saved project image matched
 byte for byte before and after the selection.
 
+The [native macOS viewport](native-desktop.md#open-a-saved-project) uses the
+same cut-edge search and marks the selected edge in amber. For example, click
+the skirt front's fold edge, drag the pattern and choose **Fit pattern**. The
+highlight moves with the edge and clears on a click in open space.
+
 ## Snap to a cut vertex
 
 Hold **Shift** and click within 8 screen pixels of a corner on the cut outline.
