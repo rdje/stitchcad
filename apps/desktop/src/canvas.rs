@@ -71,7 +71,15 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         LogicalPosition::new(0.0, 0.0),
         chrome_size(size, scale),
     )?;
-    let (renderer, graphics_error) = match Renderer::new(window.clone(), size, height) {
+    #[cfg(target_os = "linux")]
+    let overlay = gtk_viewport::overlay(&window)?;
+    let (renderer, graphics_error) = match Renderer::new(
+        window.clone(),
+        size,
+        height,
+        #[cfg(target_os = "linux")]
+        &overlay,
+    ) {
         Ok(renderer) => (Some(renderer), None),
         Err(error) => (None, Some(error.to_string())),
     };
@@ -97,7 +105,7 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
     };
     let renderer = Arc::new(Mutex::new(renderer));
     #[cfg(target_os = "linux")]
-    gtk_viewport::attach_input(&window, Arc::clone(&renderer))?;
+    gtk_viewport::attach_input(&overlay, Arc::clone(&renderer));
     app.manage(Canvas {
         renderer: Arc::clone(&renderer),
         graphics_error,

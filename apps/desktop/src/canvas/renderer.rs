@@ -2,12 +2,12 @@
 
 #[cfg(target_os = "linux")]
 use super::gtk_viewport::GtkViewport;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use crate::EdgeMeasurement;
 use crate::Navigation;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use crate::PointerNavigation;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use sc_viewport::DisplayUnit;
 use sc_viewport::{LineKind, PatternScene, Point, Selection, View, ViewError};
 use std::{error::Error, io};
@@ -63,6 +63,7 @@ impl Renderer {
         window: Window,
         size: PhysicalSize<u32>,
         chrome_height: u32,
+        #[cfg(target_os = "linux")] overlay: &gtk::Overlay,
     ) -> Result<Self, Box<dyn Error>> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends: wgpu::Instance::enabled_backend_features(),
@@ -132,7 +133,7 @@ impl Renderer {
         }
         Ok(Self {
             #[cfg(target_os = "linux")]
-            viewport: GtkViewport::new(window)?,
+            viewport: GtkViewport::new(window, overlay)?,
             #[cfg(not(target_os = "linux"))]
             surface,
             #[cfg(not(target_os = "linux"))]
@@ -181,6 +182,7 @@ impl Renderer {
         #[cfg(target_os = "linux")]
         {
             self.scene_number = self.scene_number.wrapping_add(1);
+            self.viewport.show_measurement(None);
         }
         Ok(())
     }
@@ -253,10 +255,13 @@ impl Renderer {
             self.selection = previous;
             return Err(error);
         }
+        #[cfg(target_os = "linux")]
+        self.viewport
+            .show_measurement(self.edge_measurement(DisplayUnit::MILLIMETRES));
         Ok(())
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     pub(super) fn edge_measurement(&self, unit: DisplayUnit) -> Option<EdgeMeasurement> {
         let Selection::Edge(edge) = self.selection? else {
             return None;
@@ -417,8 +422,8 @@ fn fit(
     const MARGIN: i64 = 48;
     const READOUT_CLEARANCE: f64 = 56.0;
     let size = viewport_size(size, chrome_height);
-    // The toolbar's physical height encodes the scale of the child WebViews.
-    let bottom = if cfg!(target_os = "macos") {
+    // The toolbar's physical height encodes the window scale.
+    let bottom = if cfg!(any(target_os = "linux", target_os = "macos")) {
         (f64::from(chrome_height) * READOUT_CLEARANCE / super::CHROME_HEIGHT).ceil() as i64
     } else {
         MARGIN

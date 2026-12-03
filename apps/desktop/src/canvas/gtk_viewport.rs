@@ -2,8 +2,12 @@
 
 use super::renderer::Renderer;
 use super::CHROME_HEIGHT;
-use crate::PointerNavigation;
-use gtk::{cairo, gdk, glib::Propagation, prelude::*};
+use crate::{EdgeMeasurement, PointerNavigation};
+use gtk::{
+    cairo, gdk,
+    glib::{Propagation, SendWeakRef},
+    prelude::*,
+};
 use std::cell::{Cell, RefCell};
 use std::error::Error;
 use std::io;
@@ -41,17 +45,17 @@ impl Drag {
     }
 }
 
-pub(super) fn attach_input(
-    window: &Window,
-    renderer: Arc<Mutex<Option<Renderer>>>,
-) -> tauri::Result<()> {
+pub(super) fn overlay(window: &Window) -> tauri::Result<gtk::Overlay> {
     let host = window.gtk_window()?;
     let controls = window.default_vbox()?;
     let overlay = gtk::Overlay::new();
     host.remove(&controls);
     host.add(&overlay);
     overlay.add(&controls);
+    Ok(overlay)
+}
 
+pub(super) fn attach_input(overlay: &gtk::Overlay, renderer: Arc<Mutex<Option<Renderer>>>) {
     let input = gtk::EventBox::builder()
         .visible_window(false)
         .margin_top(CHROME_HEIGHT as i32)
@@ -145,7 +149,6 @@ pub(super) fn attach_input(
         drag.set(None);
         Propagation::Proceed
     });
-    Ok(())
 }
 
 fn contains(input: &gtk::EventBox, (x, y): (f64, f64)) -> bool {
@@ -178,12 +181,41 @@ fn move_scene(renderer: &Mutex<Option<Renderer>>, number: u64, action: PointerNa
 pub(super) struct GtkViewport {
     window: Window,
     pending: Arc<Mutex<Option<Frame>>>,
+    // GTK widgets are owned by the UI thread, which also applies view changes.
+    readout: SendWeakRef<gtk::Label>,
 }
 
 impl GtkViewport {
     pub(super) const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Bgra8UnormSrgb;
 
-    pub(super) fn new(window: Window) -> tauri::Result<Self> {
+    pub(super) fn new(window: Window, overlay: &gtk::Overlay) -> Result<Self, Box<dyn Error>> {
+        let readout = gtk::Label::builder()
+            .halign(gtk::Align::Start)
+            .valign(gtk::Align::End)
+            .margin_start(12)
+            .margin_bottom(12)
+            .single_line_mode(true)
+            .max_width_chars(55)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .no_show_all(true)
+            .build();
+        let style = gtk::CssProvider::new();
+        style.load_from_data(
+            br#"label {
+                background-color: #fffefa;
+                color: #23332c;
+                border: 1px solid #d5ded8;
+                border-radius: 6px;
+                padding: 6px 10px;
+                font-size: 13px;
+            }"#,
+        )?;
+        readout
+            .style_context()
+            .add_provider(&style, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+        overlay.add_overlay(&readout);
+        overlay.set_overlay_pass_through(&readout, true);
+
         let pending = Arc::new(Mutex::new(None::<Frame>));
         let frames = Arc::clone(&pending);
         let displayed = RefCell::new(None::<cairo::ImageSurface>);
@@ -225,7 +257,25 @@ impl GtkViewport {
                 }
                 Some(false.to_value())
             });
-        Ok(Self { window, pending })
+        Ok(Self {
+            window,
+            pending,
+            readout: readout.downgrade().into(),
+        })
+    }
+
+    pub(super) fn show_measurement(&self, measurement: Option<EdgeMeasurement>) {
+        let Some(readout) = self.readout.upgrade() else {
+            return;
+        };
+        if let Some(EdgeMeasurement { piece, length }) = measurement {
+            let length = length.as_deref().unwrap_or("Length unavailable");
+            let piece = piece.replace('\0', "\u{fffd}");
+            readout.set_text(&format!("{length} · {piece}"));
+            readout.show();
+        } else {
+            readout.hide();
+        }
     }
 
     pub(super) fn render(

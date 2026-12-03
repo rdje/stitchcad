@@ -74,13 +74,14 @@ the toolbar for viewport navigation.
 
 On macOS and Linux, click within 8 screen pixels of a solid cut line to
 select its edge. An amber line follows the selected edge as you pan, zoom or
-choose **Fit pattern**. Click blank canvas or open a project to clear it. On
-macOS, the bottom of the viewport shows the piece name and the segment's length.
-Choose **mm**, **cm** or **in** in **Measure in**. For example, the reference skirt front's
-fold edge reads **660.000 mm**, **66.0000 cm** or **25.98425 in**. The choice
-updates the active measurement and follows project opens in the same window.
+choose **Fit pattern**. The readout at the bottom shows the piece name and the
+segment's length. The reference skirt front's fold reads **660.000 mm** on Linux.
+On macOS, choose **mm**, **cm** or **in** in **Measure in**. The same edge reads
+**660.000 mm**, **66.0000 cm** or **25.98425 in**. The choice updates the active
+measurement and follows project opens in the same window.
 **Fit pattern** leaves clearance above the readout. Clearing the selection
-also clears the readout. Both the macOS 27.2.1 window and a Weston 13 Wayland
+also clears the readout. Click blank canvas or open a project to clear both.
+Both the macOS 27.2.1 window and a Weston 13 Wayland
 session on Ubuntu 24.04.5 ARM64 preserved the drafted and undrafted example
 projects' saved files during edge selection and navigation.
 
@@ -88,8 +89,8 @@ On macOS and Linux, hold **Shift** and click near a cut corner to snap to its
 exact vertex. An amber diamond follows the corner as you pan, zoom or fit the
 pattern. Try clicking just inside the lower end of the skirt front's fold edge.
 A plain click near a cut line switches back to edge selection. Shift-click
-away from a corner to clear the marker. On macOS, the measurement readout
-clears when you snap to a vertex.
+away from a corner to clear the marker. The measurement readout clears when
+you snap to a vertex.
 
 macOS displays the saved draft's annotations on the pattern. For example,
 the reference skirt shows cut quantity, material and **place on fold at CF**.

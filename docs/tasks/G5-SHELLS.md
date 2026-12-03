@@ -34,7 +34,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.host`
   Status: `done`
   Evidence: `git show 489f8a59 -- docs/tasks/G5-SHELLS.md` (macOS, D465–D466).
-
 - ID: `G5-SHELLS.1.canvas`
   Status: `done`
   Goal: compose native wgpu with Tauri chrome and display a saved draft using the shared Rust geometry and viewport.
@@ -45,7 +44,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.canvas.surface`
   Status: `done`
   Evidence: `git show 67a512e1 -- docs/tasks/G5-SHELLS.md` (macOS, D469–D471).
-
 - ID: `G5-SHELLS.1.targets`
   Status: `in_progress`
   Goal: extend the native surface to Windows and Linux and wire platform build checks.
@@ -53,7 +51,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.targets.build`
   Status: `done`
   Evidence: `git show e15383ac -- docs/tasks/G5-SHELLS.md` (build matrix, D472).
-
 - ID: `G5-SHELLS.1.targets.surface`
   Status: `done`
   Goal: integrate the native drawing surface on Windows and Linux.
@@ -167,10 +164,10 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `1dbef01b`. Fold reads 660.000 mm. D494 repairs the experiment lock.
 - ID: `G5-SHELLS.3.measure.mac.units`
   Status: `done`
-  Evidence: STITCHCAD-G1-1175. macOS mm, cm and in survive project opens. D495 clears the fitted outline above the readout.
+  Evidence: `0c9e5188`, D495. Metal units and fit clearance.
 - ID: `G5-SHELLS.3.labels.mac`
   Status: `done`
-  Evidence: STITCHCAD-G1-1176. Six labels at two native sizes and across navigation. Shared Chrome layout passes.
+  Evidence: `ba150439`. Native labels at both sizes.
 - ID: `G5-SHELLS.3.pick.linux`
   Status: `done`
   Evidence: STITCHCAD-G1-1179. GTK selects cut edges on Wayland.
@@ -178,8 +175,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: STITCHCAD-G1-1180. GTK Shift-click snaps to the cut vertex.
 - ID: `G5-SHELLS.3.measure.linux`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1181. GTK readout shares the exact formatter.
+- ID: `G5-SHELLS.3.measure.linux.units`
   Status: `pending`
-  Goal: Linux edge readout through the shared native measurement contract.
+  Goal: GTK unit chooser persists across project opens.
 - ID: `G5-SHELLS.4`
   Status: `pending`
   Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
@@ -231,18 +231,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.measure.linux` | `pending` | Linux edge measurement |
+| 1 | `G5-SHELLS.3.measure.linux.units` | `pending` | Linux measurement units |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show dc0f6eed:apps/desktop/src/canvas/gtk_viewport.rs` (`rc=0`) sent `snap: false` on every release.
-- [x] Addressed — offline build `rc=0`. Weston Shift Lock set the same modifier bit and displayed the fold corner diamond. It followed zoom, pan and fit.
-- [x] No regression — plain click picks an edge. Shift away from vertices clears it. `sha256sum -c` verified all 19 saved files (`rc=0`).
+- [x] Root cause — `git show 21d5c4d6:apps/desktop/src/canvas/renderer.rs` (`rc=0`) scoped the readout to macOS.
+- [x] Addressed — offline build `rc=0`. Weston shows `660.000 mm · skirt_front` through pan, zoom and fit.
+- [x] No regression — blank click, snap and undrafted open cleared the readout. `sha256sum -c` verified all 19 saved files (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.snap.linux`: Ubuntu 24.04.5 ARM64, Weston 13. A test-only F8 Shift Lock keymap exposed the standard Shift bit in the Wayland trace. Physical Shift input remains in `.10`.
+2026-12-03 `.3.measure.linux`: Ubuntu 24.04.5 ARM64, Weston 13. Fit kept the pattern above the GTK readout. The test Shift Lock exercises snap clearing (1180).
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.snap.linux` STITCHCAD-G1-1180.
+Tree seed `0e468ab0`. `.3.measure.linux` STITCHCAD-G1-1181.

@@ -84,7 +84,7 @@ enum PointerNavigation {
     Measure,
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[derive(Debug, Serialize)]
 struct EdgeMeasurement {
     piece: String,
