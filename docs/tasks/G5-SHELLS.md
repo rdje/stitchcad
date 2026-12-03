@@ -61,22 +61,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.targets.surface.linux`
   Status: `done`
   Evidence: `git show 1d53e7d6 -- docs/tasks/G5-SHELLS.md` (X11, D476–D477).
-
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
   Goal: close G5-01 after hosted builds and a Windows display run.
-
 - ID: `G5-SHELLS.1.targets.verify.wayland`
   Status: `done`
   Evidence: `git show 692c4991 -- docs/tasks/G5-SHELLS.md`. Native Wayland opened revision 0 and drew five pieces.
 - ID: `G5-SHELLS.1.targets.verify.windows`
   Status: `done`
   Evidence: `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` (Windows x64 check, D478).
-
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked`
   Goal: run the hosted build matrix and junction test after SPINE.24 and an authorized push. Display the skirt on Windows when a desktop is available.
-
 - ID: `G5-SHELLS.2`
   Status: `done`
   Result: the browser opens, draws, exports, saves and reopens projects. Chrome profile evidence is in `.2.verify`.
@@ -178,8 +174,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: STITCHCAD-G1-1181. GTK readout shares the exact formatter.
 - ID: `G5-SHELLS.3.measure.linux.units`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1182, D500. Inline units stay visible on Wayland.
+  Director intake 2026-12-03 [DBIQNP]: after the clean checkpoint, record V1 6DoF inspection and V2 physically evidenced piece handling. Keep G5 first.
+- ID: `G5-SHELLS.3.labels.linux`
   Status: `pending`
-  Goal: GTK unit chooser persists across project opens.
+  Goal: show draft annotations in the Linux viewport.
 - ID: `G5-SHELLS.4`
   Status: `pending`
   Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
@@ -231,18 +231,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.measure.linux.units` | `pending` | Linux measurement units |
+| 1 | `G5-SHELLS.3.labels.linux` | `pending` | Linux draft annotations |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 21d5c4d6:apps/desktop/src/canvas/renderer.rs` (`rc=0`) scoped the readout to macOS.
-- [x] Addressed — offline build `rc=0`. Weston shows `660.000 mm · skirt_front` through pan, zoom and fit.
-- [x] No regression — blank click, snap and undrafted open cleared the readout. `sha256sum -c` verified all 19 saved files (`rc=0`).
+- [x] Root cause — `git show c39320b9:apps/desktop/src/canvas/renderer.rs` (`rc=0`) fixed Linux to mm. In Weston the test GTK popup clipped the lower choices (D500).
+- [x] Addressed — offline build `rc=0`. All three inline choices showed 660.000 mm, 66.0000 cm and 25.98425 in.
+- [x] No regression — the undrafted project cleared the drawing and controls. Reopening kept inches. All 19 hashes matched (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.measure.linux`: Ubuntu 24.04.5 ARM64, Weston 13. Fit kept the pattern above the GTK readout. The test Shift Lock exercises snap clearing (1180).
+2026-12-03 `.3.measure.linux.units`: Ubuntu 24.04.5 ARM64, Weston 13 at 1280×800. Fit left all inline controls clear of the drawing.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.measure.linux` STITCHCAD-G1-1181.
+Tree seed `0e468ab0`. `.3.measure.linux.units` STITCHCAD-G1-1182.

@@ -52,9 +52,9 @@ byte for byte before and after the selection.
 The [native viewport on macOS and Linux](native-desktop.md#open-a-saved-project)
 uses the same cut-edge search and marks the selected edge in amber through pan,
 zoom and fit. Select the skirt front's fold edge to see its piece name and
-**660.000 mm**. On macOS, choose **cm** in **Measure in** to read **66.0000 cm**.
-Project opens retain the unit in the same macOS window. A click in open space,
-a snap to a corner or a project open clears the readout.
+**660.000 mm**. Choose **cm** in **Measure in** to read **66.0000 cm**.
+Project opens retain the unit in the same window. A click in open space, a snap
+to a corner or a project open clears the readout.
 
 ## Snap to a cut vertex
 

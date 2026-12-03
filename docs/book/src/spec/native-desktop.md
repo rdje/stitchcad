@@ -75,10 +75,11 @@ the toolbar for viewport navigation.
 On macOS and Linux, click within 8 screen pixels of a solid cut line to
 select its edge. An amber line follows the selected edge as you pan, zoom or
 choose **Fit pattern**. The readout at the bottom shows the piece name and the
-segment's length. The reference skirt front's fold reads **660.000 mm** on Linux.
-On macOS, choose **mm**, **cm** or **in** in **Measure in**. The same edge reads
-**660.000 mm**, **66.0000 cm** or **25.98425 in**. The choice updates the active
-measurement and follows project opens in the same window.
+segment's length. Choose **mm**, **cm** or **in** in **Measure in**. The reference
+skirt front's fold reads **660.000 mm**, **66.0000 cm** or **25.98425 in**.
+The choice updates the active measurement and follows project opens in the same
+window. Open a drafted project to use the chooser. Linux displays all three
+unit buttons side by side along the bottom of the viewport.
 **Fit pattern** leaves clearance above the readout. Clearing the selection
 also clears the readout. Click blank canvas or open a project to clear both.
 Both the macOS 27.2.1 window and a Weston 13 Wayland

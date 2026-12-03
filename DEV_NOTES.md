@@ -11,7 +11,7 @@ The label renderer wraps around authored anchors and reserves the measurement ar
 
 ## Native canvas pointer input
 
-Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both keep sub-three-pixel motion as a click and use Shift on release. D499 owns QEMU gesture delivery. GTK measures after selection and hides the readout when selection clears (1181).
+Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both keep sub-three-pixel motion as a click and use Shift on release. D499 owns QEMU input delivery. GTK retains units across opens. Inline controls avoid clipped bottom popups (1181, 1182, D500).
 
 ## Physical settings for logical notches
 

@@ -10,6 +10,8 @@ use crate::PointerNavigation;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use sc_viewport::DisplayUnit;
 use sc_viewport::{LineKind, PatternScene, Point, Selection, View, ViewError};
+#[cfg(target_os = "linux")]
+use std::sync::{Mutex, Weak};
 use std::{error::Error, io};
 use tauri::{PhysicalSize, Window};
 use wgpu::util::DeviceExt;
@@ -41,6 +43,8 @@ pub(super) struct Renderer {
     selection: Option<Selection>,
     #[cfg(target_os = "linux")]
     scene_number: u64,
+    #[cfg(target_os = "linux")]
+    measurement_unit: DisplayUnit,
     view: View,
     size: PhysicalSize<u32>,
     chrome_height: u32,
@@ -64,6 +68,7 @@ impl Renderer {
         size: PhysicalSize<u32>,
         chrome_height: u32,
         #[cfg(target_os = "linux")] overlay: &gtk::Overlay,
+        #[cfg(target_os = "linux")] renderer: Weak<Mutex<Option<Self>>>,
     ) -> Result<Self, Box<dyn Error>> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends: wgpu::Instance::enabled_backend_features(),
@@ -133,7 +138,7 @@ impl Renderer {
         }
         Ok(Self {
             #[cfg(target_os = "linux")]
-            viewport: GtkViewport::new(window, overlay)?,
+            viewport: GtkViewport::new(window, overlay, renderer)?,
             #[cfg(not(target_os = "linux"))]
             surface,
             #[cfg(not(target_os = "linux"))]
@@ -145,6 +150,8 @@ impl Renderer {
             selection: None,
             #[cfg(target_os = "linux")]
             scene_number: 0,
+            #[cfg(target_os = "linux")]
+            measurement_unit: DisplayUnit::MILLIMETRES,
             view: View::new((1, 1))?,
             size,
             chrome_height,
@@ -183,6 +190,8 @@ impl Renderer {
         {
             self.scene_number = self.scene_number.wrapping_add(1);
             self.viewport.show_measurement(None);
+            self.viewport
+                .set_measurement_available(self.ready_scene_number().is_some());
         }
         Ok(())
     }
@@ -257,8 +266,14 @@ impl Renderer {
         }
         #[cfg(target_os = "linux")]
         self.viewport
-            .show_measurement(self.edge_measurement(DisplayUnit::MILLIMETRES));
+            .show_measurement(self.edge_measurement(self.measurement_unit));
         Ok(())
+    }
+
+    #[cfg(target_os = "linux")]
+    pub(super) fn set_measurement_unit(&mut self, unit: DisplayUnit) {
+        self.measurement_unit = unit;
+        self.viewport.show_measurement(self.edge_measurement(unit));
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -420,7 +435,11 @@ fn fit(
     chrome_height: u32,
 ) -> Result<View, ViewError> {
     const MARGIN: i64 = 48;
-    const READOUT_CLEARANCE: f64 = 56.0;
+    const READOUT_CLEARANCE: f64 = if cfg!(target_os = "linux") {
+        64.0
+    } else {
+        56.0
+    };
     let size = viewport_size(size, chrome_height);
     // The toolbar's physical height encodes the window scale.
     let bottom = if cfg!(any(target_os = "linux", target_os = "macos")) {

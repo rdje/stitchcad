@@ -8,11 +8,12 @@ use gtk::{
     glib::{Propagation, SendWeakRef},
     prelude::*,
 };
+use sc_viewport::DisplayUnit;
 use std::cell::{Cell, RefCell};
 use std::error::Error;
 use std::io;
 use std::rc::Rc;
-use std::sync::{mpsc, Arc, Mutex};
+use std::sync::{mpsc, Arc, Mutex, Weak};
 use std::time::Duration;
 use tauri::{PhysicalSize, Window};
 
@@ -68,6 +69,7 @@ pub(super) fn attach_input(overlay: &gtk::Overlay, renderer: Arc<Mutex<Option<Re
             | gdk::EventMask::BUTTON1_MOTION_MASK,
     );
     overlay.add_overlay(&input);
+    overlay.reorder_overlay(&input, 0);
     overlay.show_all();
 
     let scroll_renderer = Arc::clone(&renderer);
@@ -183,38 +185,81 @@ pub(super) struct GtkViewport {
     pending: Arc<Mutex<Option<Frame>>>,
     // GTK widgets are owned by the UI thread, which also applies view changes.
     readout: SendWeakRef<gtk::Label>,
+    measurement_panel: SendWeakRef<gtk::Box>,
 }
 
 impl GtkViewport {
     pub(super) const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Bgra8UnormSrgb;
 
-    pub(super) fn new(window: Window, overlay: &gtk::Overlay) -> Result<Self, Box<dyn Error>> {
-        let readout = gtk::Label::builder()
+    pub(super) fn new(
+        window: Window,
+        overlay: &gtk::Overlay,
+        renderer: Weak<Mutex<Option<Renderer>>>,
+    ) -> Result<Self, Box<dyn Error>> {
+        let panel = gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(8)
             .halign(gtk::Align::Start)
             .valign(gtk::Align::End)
             .margin_start(12)
             .margin_bottom(12)
+            .no_show_all(true)
+            .build();
+        let readout = gtk::Label::builder()
             .single_line_mode(true)
-            .max_width_chars(55)
+            .max_width_chars(48)
             .ellipsize(gtk::pango::EllipsizeMode::End)
             .no_show_all(true)
             .build();
+        let units = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        units.style_context().add_class(gtk::STYLE_CLASS_LINKED);
+        let millimetres = gtk::RadioButton::with_label("mm");
+        let centimetres = gtk::RadioButton::with_label_from_widget(&millimetres, "cm");
+        let inches = gtk::RadioButton::with_label_from_widget(&millimetres, "in");
+        for (button, symbol) in [(&millimetres, "mm"), (&centimetres, "cm"), (&inches, "in")] {
+            button.set_mode(false);
+            units.add(button);
+            let Some(unit) = DisplayUnit::from_symbol(symbol) else {
+                continue;
+            };
+            let renderer = Weak::clone(&renderer);
+            button.connect_toggled(move |button| {
+                if !button.is_active() {
+                    return;
+                }
+                let Some(renderer) = renderer.upgrade() else {
+                    return;
+                };
+                let Ok(mut renderer) = renderer.lock() else {
+                    return;
+                };
+                if let Some(renderer) = renderer.as_mut() {
+                    renderer.set_measurement_unit(unit);
+                }
+            });
+        }
+        let unit_label = gtk::Label::new(Some("Measure in"));
+        unit_label.set_mnemonic_widget(Some(&millimetres));
+        panel.add(&unit_label);
+        panel.add(&units);
+        panel.add(&readout);
+        unit_label.show();
+        units.show_all();
         let style = gtk::CssProvider::new();
         style.load_from_data(
-            br#"label {
+            br#"box {
                 background-color: #fffefa;
                 color: #23332c;
                 border: 1px solid #d5ded8;
                 border-radius: 6px;
-                padding: 6px 10px;
+                padding: 4px 8px;
                 font-size: 13px;
             }"#,
         )?;
-        readout
+        panel
             .style_context()
             .add_provider(&style, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
-        overlay.add_overlay(&readout);
-        overlay.set_overlay_pass_through(&readout, true);
+        overlay.add_overlay(&panel);
 
         let pending = Arc::new(Mutex::new(None::<Frame>));
         let frames = Arc::clone(&pending);
@@ -261,7 +306,14 @@ impl GtkViewport {
             window,
             pending,
             readout: readout.downgrade().into(),
+            measurement_panel: panel.downgrade().into(),
         })
+    }
+
+    pub(super) fn set_measurement_available(&self, available: bool) {
+        if let Some(panel) = self.measurement_panel.upgrade() {
+            panel.set_visible(available);
+        }
     }
 
     pub(super) fn show_measurement(&self, measurement: Option<EdgeMeasurement>) {
