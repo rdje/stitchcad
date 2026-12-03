@@ -2,6 +2,7 @@
 
 #[cfg(target_os = "linux")]
 use super::gtk_viewport::GtkViewport;
+use crate::Navigation;
 use sc_viewport::{LineKind, PatternScene, View};
 use std::{error::Error, io};
 use tauri::{PhysicalSize, Window};
@@ -30,6 +31,7 @@ pub(super) struct Renderer {
     queue: wgpu::Queue,
     pipeline: wgpu::RenderPipeline,
     scene: Option<PatternScene>,
+    view: View,
     size: PhysicalSize<u32>,
     chrome_height: u32,
 }
@@ -117,6 +119,7 @@ impl Renderer {
             queue,
             pipeline,
             scene: None,
+            view: View::new((1, 1))?,
             size,
             chrome_height,
         })
@@ -127,15 +130,49 @@ impl Renderer {
         size: PhysicalSize<u32>,
         chrome_height: u32,
     ) -> Result<(), Box<dyn Error>> {
-        self.size = size;
-        self.chrome_height = chrome_height;
+        if self.size != size || self.chrome_height != chrome_height {
+            if let Some(scene) = &self.scene {
+                self.view = fit(scene, viewport_size(size, chrome_height))?;
+            }
+            self.size = size;
+            self.chrome_height = chrome_height;
+        }
         self.render()
     }
 
     pub(super) fn show(&mut self, scene: Option<PatternScene>) -> Result<(), Box<dyn Error>> {
+        let next_view = scene
+            .as_ref()
+            .map(|scene| fit(scene, viewport_size(self.size, self.chrome_height)))
+            .transpose()?
+            .unwrap_or(self.view);
         let previous_scene = std::mem::replace(&mut self.scene, scene);
-        if let Err(error) = self.render() {
+        if let Err(error) = self.replace_view(next_view) {
             self.scene = previous_scene;
+            return Err(error);
+        }
+        Ok(())
+    }
+
+    pub(super) fn navigate(&mut self, action: Navigation) -> Result<(), Box<dyn Error>> {
+        let scene = self
+            .scene
+            .as_ref()
+            .ok_or_else(|| io::Error::other("Open a drafted project before changing the view."))?;
+        let size = viewport_size(self.size, self.chrome_height);
+        let (x, y) = (i64::from(size.width / 2), i64::from(size.height / 2));
+        let next = match action {
+            Navigation::Fit => fit(scene, size)?,
+            Navigation::ZoomIn => self.view.zoom_by((5, 4), x, y)?,
+            Navigation::ZoomOut => self.view.zoom_by((4, 5), x, y)?,
+        };
+        self.replace_view(next)
+    }
+
+    fn replace_view(&mut self, view: View) -> Result<(), Box<dyn Error>> {
+        let previous = std::mem::replace(&mut self.view, view);
+        if let Err(error) = self.render() {
+            self.view = previous;
             return Err(error);
         }
         Ok(())
@@ -153,7 +190,7 @@ impl Renderer {
         }
         #[cfg(target_os = "linux")]
         {
-            let area = PhysicalSize::new(size.width, size.height - self.chrome_height);
+            let area = viewport_size(size, self.chrome_height);
             self.viewport
                 .render(&self.device, &self.queue, area, |commands, view| {
                     self.record_draw(commands, view, area, 0)
@@ -208,6 +245,7 @@ impl Renderer {
         let vertices = if let Some(scene) = &self.scene {
             draw_lines(
                 scene,
+                self.view,
                 size,
                 chrome_height,
                 self.device.limits().max_buffer_size,
@@ -253,11 +291,11 @@ impl Renderer {
     }
 }
 
-fn fit(
-    scene: &PatternScene,
-    size: PhysicalSize<u32>,
-    chrome_height: u32,
-) -> Result<View, sc_viewport::ViewError> {
+fn viewport_size(size: PhysicalSize<u32>, chrome_height: u32) -> PhysicalSize<u32> {
+    PhysicalSize::new(size.width, size.height.saturating_sub(chrome_height))
+}
+
+fn fit(scene: &PatternScene, size: PhysicalSize<u32>) -> Result<View, sc_viewport::ViewError> {
     const MARGIN: i64 = 48;
     // At 1:1, one pixel represents 250 micrometres in sc-viewport.
     let scale_x = (
@@ -265,7 +303,7 @@ fn fit(
         scene.width.max(1),
     );
     let scale_y = (
-        (i64::from(size.height - chrome_height) - 2 * MARGIN).max(1) * 250,
+        (i64::from(size.height) - 2 * MARGIN).max(1) * 250,
         scene.height.max(1),
     );
     let zoom = if i128::from(scale_x.0) * i128::from(scale_y.1)
@@ -281,17 +319,17 @@ fn fit(
         y: scene.height,
     })?;
     let x = ((f64::from(size.width) - width) * 0.5).round() as i64;
-    let y = ((f64::from(size.height - chrome_height) - height) * 0.5).round() as i64;
-    view.pan(-x, -y - i64::from(chrome_height))
+    let y = ((f64::from(size.height) - height) * 0.5).round() as i64;
+    view.pan(-x, -y)
 }
 
 fn draw_lines(
     scene: &PatternScene,
+    view: View,
     size: PhysicalSize<u32>,
     chrome_height: u32,
     max_bytes: u64,
 ) -> Result<Vec<u8>, Box<dyn Error>> {
-    let view = fit(scene, size, chrome_height)?;
     let segments: usize = scene
         .lines
         .iter()
@@ -329,7 +367,7 @@ fn draw_lines(
             for (x, y, along) in [a, b, c, c, b, d] {
                 let values = [
                     (2.0 * x / f64::from(size.width) - 1.0) as f32,
-                    (1.0 - 2.0 * y / f64::from(size.height)) as f32,
+                    (1.0 - 2.0 * (y + f64::from(chrome_height)) / f64::from(size.height)) as f32,
                     color[0],
                     color[1],
                     color[2],

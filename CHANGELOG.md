@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1163 — add native toolbar zoom and fit
+
+The macOS toolbar zoomed the skirt around the canvas centre and restored the fit. Both saved projects matched their original files. The controls moved into view above the canvas (D487).
+
 ## STITCHCAD-G1-1162 — navigate the browser pattern with wheel, drag and keyboard
 
 Chrome centered wheel zoom on the pointer, panned outside the canvas and restored the fit. Both renderers preserved project bytes. D485 corrects the roadmap citation, and D486 brings app source into the task-tree checks.
@@ -449,23 +453,19 @@ conditions. A layer used only by another target leaves the draft independent of 
 
 ## STITCHCAD-G1-1072 — keep rule symbols valid when a profile layer excludes them
 
-The solver distinguishes a registered symbol excluded from the candidate domain from an
-unregistered symbol. Composed drafts evaluate the original rules against the narrowed domain.
+Composed drafts evaluate the original rules against the narrowed domain with registered symbols intact (`89d8759e`).
 
 ## STITCHCAD-G1-1071 — enforce Boolean profile domains during export retries
 
-The solver keeps the allowed Boolean values and their order. A restricted cut/sew mapping
-stays restricted through retries and an open observation stays open.
+Export retries preserve Boolean domains, their order and the cut/sew restrictions (`16dd97fd`).
 
 ## STITCHCAD-G1-1070 — apply pinned profile format layers in named DXF export
 
-The export accepts hard restrictions, preferences and defaults for its three mandatory
-format fields. The saved companion records the sources and keeps the original profile intact.
+Named DXF applies restrictions, preferences and defaults to format fields and records their sources (`27045491`).
 
 ## STITCHCAD-G1-1069 — compose profile field layers with source provenance
 
-The field composer retains the effective declaration, source order and hard limits. It
-reports conflicts and keeps factory observations open while narrowing their domains.
+Composition retains effective declarations, source order, hard limits and open observations (`17337647`).
 
 ## STITCHCAD-G1-1068 — check compensated knife bends in named DXF session exports
 

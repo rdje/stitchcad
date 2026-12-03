@@ -123,6 +123,21 @@ fn zooming_keeps_the_point_under_the_cursor_exactly() {
 }
 
 #[test]
+fn relative_zoom_reverses_exactly_from_a_fitted_scale() {
+    let view = View::new((3, 7))
+        .expect("a fitted scale")
+        .pan(19, -31)
+        .expect("a pan");
+    let zoomed = view.zoom_by((5, 4), 123, 257).expect("zoom in");
+    assert_eq!(
+        zoomed,
+        view.zoom_about((15, 28), 123, 257).expect("absolute zoom")
+    );
+    assert_eq!(zoomed.zoom_by((4, 5), 123, 257).expect("zoom out"), view);
+    assert_eq!(view.zoom_by((0, 1), 123, 257), Err(ViewError::BadZoom));
+}
+
+#[test]
 fn a_bad_zoom_is_refused() {
     assert_eq!(View::new((0, 1)), Err(ViewError::BadZoom));
     assert_eq!(View::new((1, -1)), Err(ViewError::BadZoom));

@@ -3,7 +3,7 @@
 use sc_api::{Api, ApiError};
 use sc_cli::Caller;
 use sc_store::{file_type_without_links, FilePath, Value};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::fs;
@@ -51,6 +51,14 @@ enum DrawingStatus {
     Ready { piece_count: usize },
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     Unavailable { message: String },
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Navigation {
+    ZoomIn,
+    ZoomOut,
+    Fit,
 }
 
 fn project_directory(root: &Path, path: &str) -> Result<PathBuf, ProjectError> {
@@ -153,6 +161,22 @@ async fn inspect_project(
     }
 }
 
+#[tauri::command]
+async fn navigate_viewport(action: Navigation, app: AppHandle) -> Result<(), ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::navigate(app, action).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (action, app);
+        Err(ProjectError::new(
+            "viewport",
+            "The viewport is unavailable.",
+        ))
+    }
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let root = std::env::current_dir()?.canonicalize()?;
     if !root.join("apps/desktop/tauri.conf.json").is_file() {
@@ -164,7 +188,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let runtime = root.join("target/desktop/runtime");
     tauri::Builder::default()
         .manage(Workspace(root))
-        .invoke_handler(tauri::generate_handler![inspect_project])
+        .invoke_handler(tauri::generate_handler![inspect_project, navigate_viewport])
         .setup(move |app| {
             #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
             canvas::attach(app, runtime)?;

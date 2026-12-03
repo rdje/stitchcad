@@ -59,6 +59,12 @@ viewport also draws grain and internal construction lines. Resize the window
 to fit the pattern into the new canvas area. The drawing is arranged for
 inspection. For a print at actual size, use the [PDF export](pdf-output.md).
 
+After opening a draft, use **+** and **−** in the top bar to zoom around the
+centre of the canvas. Choose **Fit pattern** to bring all pieces back into view.
+On macOS, the revised skirt grew around the centre and returned to its original
+framing with either **−** after **+**, or **Fit pattern**. The app kept revision
+`1` and all five pieces, and both saved test projects matched their original files.
+
 Paths are relative to the checkout. The shell checks real directories inside
 the repository and on the workspace volume on macOS. Windows project paths
 refuse reparse points, including directory junctions. A missing folder or
@@ -107,5 +113,6 @@ hardware rendering measurements, interactive drafting and installation.
 | `apps/desktop/gen/` | Ignored directory where Tauri generates capability schemas |
 | `target/projects/skirt` | Example local directory holding the saved reference skirt |
 | `inspect_project` | Desktop command that opens the saved project through `sc-api` and prepares its view |
+| `navigate_viewport` | Desktop command for centred zoom and fit |
 | `dirs-sys` | Transitive native library that resolves OS user directories |
 | `hexf-parse` | Hexadecimal number parser removed from the native shader dependency graph |

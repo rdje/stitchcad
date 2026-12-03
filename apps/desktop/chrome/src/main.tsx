@@ -7,27 +7,33 @@ type Drawing =
   | { status: "ready"; piece_count: number }
   | { status: "unavailable"; message: string };
 type Project = { path: string; revision: string; drawing: Drawing | null };
+type Navigation = "zoom_in" | "zoom_out" | "fit";
 type OpenState =
   | { kind: "idle" }
   | { kind: "opening" }
   | { kind: "failed"; message: string };
 
-function errorMessage(error: unknown) {
+function errorMessage(error: unknown, fallback = "The saved project could not be opened.") {
   if (typeof error === "object" && error !== null && "message" in error
       && typeof error.message === "string") {
     return error.message;
   }
-  return typeof error === "string" ? error : "The saved project could not be opened.";
+  return typeof error === "string" ? error : fallback;
 }
 
 function App() {
   const [path, setPath] = useState("");
   const [project, setProject] = useState<Project | null>(null);
   const [state, setState] = useState<OpenState>({ kind: "idle" });
+  const [moving, setMoving] = useState(false);
+  const [viewError, setViewError] = useState<string | null>(null);
   const opening = state.kind === "opening";
+  const viewportReady = project?.drawing?.status === "ready" && project.drawing.piece_count > 0;
 
   async function openProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (opening || moving) return;
+    setViewError(null);
     setState({ kind: "opening" });
     try {
       setProject(await invoke<Project>("inspect_project", { path }));
@@ -37,9 +43,32 @@ function App() {
     }
   }
 
+  async function navigate(action: Navigation) {
+    if (!viewportReady || opening || moving) return;
+    setMoving(true);
+    setViewError(null);
+    try {
+      await invoke("navigate_viewport", { action });
+    } catch (error) {
+      setViewError(errorMessage(error, "The viewport movement failed."));
+    } finally {
+      setMoving(false);
+    }
+  }
+
   return (
     <>
-      <header className="bar">StitchCAD</header>
+      <header className="bar">
+        <span>StitchCAD</span>
+        {project?.drawing?.status === "ready" && (
+          <fieldset className="view-controls" aria-label="Viewport controls" aria-busy={moving}
+            disabled={!viewportReady || opening}>
+            <button type="button" aria-label="Zoom out" onClick={() => navigate("zoom_out")}>−</button>
+            <button type="button" aria-label="Zoom in" onClick={() => navigate("zoom_in")}>+</button>
+            <button type="button" onClick={() => navigate("fit")}>Fit pattern</button>
+          </fieldset>
+        )}
+      </header>
       <main>
         <section aria-labelledby="open-title">
           <h1 id="open-title">Open a project</h1>
@@ -50,7 +79,7 @@ function App() {
                 onChange={(event) => setPath(event.currentTarget.value)}
                 placeholder="target/projects/skirt" aria-describedby="path-hint"
                 autoComplete="off" spellCheck={false} required disabled={opening} />
-              <button type="submit" disabled={opening || !path.trim()}>Open</button>
+              <button type="submit" disabled={opening || moving || !path.trim()}>Open</button>
             </div>
             <p className="hint" id="path-hint">Use a path relative to the StitchCAD checkout.</p>
           </form>
@@ -68,9 +97,12 @@ function App() {
             </dl>
           )}
           {project?.drawing?.status === "ready" && (
-            <ul className="legend" aria-label="Pattern lines">
-              <li>Cut</li><li>Sew</li><li>Notch</li>
-            </ul>
+            <>
+              <ul className="legend" aria-label="Pattern lines">
+                <li>Cut</li><li>Sew</li><li>Notch</li>
+              </ul>
+              {viewError && <p className="error">{viewError}</p>}
+            </>
           )}
           {project?.drawing?.status === "unavailable" && (
             <p className="error">Drawing unavailable. {project.drawing.message}</p>

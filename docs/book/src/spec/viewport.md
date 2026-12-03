@@ -13,6 +13,7 @@ Open a drafted project in the [browser app](browser-capabilities.md). Drag the
 canvas to move the pattern. Roll the wheel over a seam to zoom around that point.
 The **+** and **−** controls zoom around the centre of the viewport. Choose
 **Fit pattern** to bring all the pieces back into view.
+[Native desktop zoom and fit](native-desktop.md#open-a-saved-project)
 
 With the viewport focused, the arrow keys pan in 32-pixel steps, **+** and **−**
 zoom, and **Home** or **0** fits the pattern. For example, focus the skirt's
@@ -94,5 +95,6 @@ zoom ladder, and 1,000 round trips return to exactly the same view.
 | --- | --- |
 | `sc-viewport` | The crate |
 | `PatternScene::from_pattern` | Arranges a draft to draw and inspect in a viewport |
+| `View::zoom_by` | Applies a relative zoom around a fixed screen point |
 | `pick` | The edge within reach of a point |
 | `snap` | The vertex nearest a point |

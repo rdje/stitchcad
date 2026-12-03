@@ -201,7 +201,22 @@ impl View {
     /// # Errors
     /// The zoom is not a positive fraction, or a value does not fit exact arithmetic.
     pub fn zoom_about(self, zoom: (i64, i64), x: i64, y: i64) -> Result<Self, ViewError> {
-        let scale = scale_of(zoom)?;
+        self.scale_about(scale_of(zoom)?, x, y)
+    }
+
+    /// Scale the current zoom by a ratio while keeping the world point at `(x, y)` fixed.
+    ///
+    /// # Errors
+    /// The ratio is not positive, or a value does not fit exact arithmetic.
+    pub fn zoom_by(self, ratio: (i64, i64), x: i64, y: i64) -> Result<Self, ViewError> {
+        if ratio.0 <= 0 || ratio.1 <= 0 {
+            return Err(ViewError::BadZoom);
+        }
+        let ratio = Exact::new(i128::from(ratio.0), i128::from(ratio.1))?;
+        self.scale_about(self.scale.mul(ratio)?, x, y)
+    }
+
+    fn scale_about(self, scale: Exact, x: i64, y: i64) -> Result<Self, ViewError> {
         let (world_x, world_y) = self.exact_world(x, y)?;
         let inverse = Exact::new(scale.bottom, scale.top)?;
         Ok(Self {

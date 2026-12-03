@@ -9,7 +9,11 @@
 body { margin: 0; }
 
 .bar {
-  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding: 4px 24px;
   color: #f6f7f3;
   background: #25332e;
   font-weight: 650;
@@ -73,3 +77,15 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .legend li::before { content: ""; width: 16px; border-top: 2px solid #2e443e; }
 .legend li:nth-child(2)::before { border-color: #849b91; border-top-style: dashed; }
 .legend li:nth-child(3)::before { border-color: #bd6f2e; }
+.view-controls { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; }
+.view-controls button {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 2px 8px;
+  color: #25332e;
+  background: #f2f6f2;
+  border-color: #c3d6c9;
+}
+.view-controls button:hover:enabled { background: #dce8df; }
+.view-controls button:disabled { opacity: .55; }
+.view-controls button:focus-visible { outline-color: #fff; }

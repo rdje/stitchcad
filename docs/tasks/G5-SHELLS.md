@@ -4,17 +4,14 @@
 
 - Tree ID: `G5-SHELLS`
 - Status: `active`
-- Roadmap lane: `ROADMAP.md` §11 gate **G5 — Application shells & validated 2D UX** (sources: §7.3
-  runtime profiles, §7.5 tech pack, §7.6 i18n shipping, §4.2 viewport precision, §7.8 parity, §2.8 no-code,
-  ADR-0002)
+- Roadmap lane: `ROADMAP.md` §11 gate **G5 — Application shells & validated 2D UX**
+  Sources: §7.3 profiles, §7.5 tech pack, §7.6 i18n, §4.2 viewport precision, §7.8 parity, §2.8 no-code, ADR-0002.
 - Created: `2026-09-29`
 - Owner: repo-local workflow
 
 ## Goal
 
 Implement the native and web UX over the Rust bus and prove UI↔API↔MCP parity. G6 owns conformance and pilots. G7 owns release.
-
-## Entry criteria
 
 `G4-PROFILES.14` admits G5. Reuse the `G1-SLICE.13` canvas topology and replace the dev viewer at workflow parity.
 
@@ -136,11 +133,19 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.3.nav.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1162. Exact navigation and citation D485. D486 fixed app sources bypassing task gates through the shared classifier.
+  Evidence: `git show e16f6cca -- docs/tasks/G5-SHELLS.md`. Navigation and D485–D486.
 
 - ID: `G5-SHELLS.3.nav.native`
+  Status: `in_progress`
+  Goal: native viewport navigation across the control surface and canvas.
+
+- ID: `G5-SHELLS.3.nav.native.controls`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1163. Native zoom and fit verified on macOS. D487 moved clipped controls to the top bar.
+
+- ID: `G5-SHELLS.3.nav.native.pointer`
   Status: `pending`
-  Goal: bring the same navigation to the native application.
+  Goal: add pointer zoom and pan to the native canvas.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -222,18 +227,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.nav.native` | `pending` | native viewport navigation |
+| 1 | `G5-SHELLS.3.nav.native.pointer` | `pending` | native canvas pointer |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show b91325ca:apps/web/index.html` `rc=0` showed a viewport with no navigation controls.
-- [x] Addressed — Chrome 158 preserved the wheel anchor, panned outside the canvas and restored the fit (`rc=0`).
-- [x] No regression — both renderers preserved saved bytes, and undrafted controls stayed disabled (`rc=0`). D486 stage controls refused unowned app changes and passed owned changes and prose.
+- [x] Root cause — `git show e16f6cca:apps/desktop/src/canvas/renderer.rs` `rc=0` showed every draw recomputing fit.
+- [x] Addressed — macOS opened revision 1 with five pieces, zoomed in and out, and restored fit. Native build `rc=0`.
+- [x] No regression — eight viewport tests and both saved project comparisons passed (`rc=0`). Undrafted canvas cleared.
 
 ## Verification Log
 
-2026-12-03 `.3.nav.web`: Chrome pointer and keyboard on both renderers, book `rc=0`.
+2026-12-03 `.3.nav.native.controls`: macOS window, viewport tests and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.nav.web` STITCHCAD-G1-1162.
+Tree seed `0e468ab0`. `.3.nav.native.controls` STITCHCAD-G1-1163.

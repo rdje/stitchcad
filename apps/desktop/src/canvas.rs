@@ -4,7 +4,7 @@
 mod gtk_viewport;
 mod renderer;
 
-use super::{open_saved_project, DrawingStatus, ProjectError, ProjectSummary};
+use super::{open_saved_project, DrawingStatus, Navigation, ProjectError, ProjectSummary};
 use renderer::Renderer;
 use sc_store::Value;
 use sc_viewport::PatternScene;
@@ -146,6 +146,22 @@ pub(super) async fn open(
         }
         Err(message) => (None, DrawingStatus::Unavailable { message }),
     };
+    apply_view(&app, &canvas, move |renderer| renderer.show(scene)).await?;
+    summary.drawing = Some(status);
+    Ok(summary)
+}
+
+pub(super) async fn navigate(app: AppHandle, action: Navigation) -> Result<(), ProjectError> {
+    let canvas = app.state::<Canvas>();
+    let _opening = canvas.opening.lock().await;
+    apply_view(&app, &canvas, move |renderer| renderer.navigate(action)).await
+}
+
+async fn apply_view(
+    app: &AppHandle,
+    canvas: &Canvas,
+    action: impl FnOnce(&mut Renderer) -> Result<(), Box<dyn Error>> + Send + 'static,
+) -> Result<(), ProjectError> {
     let renderer = Arc::clone(&canvas.renderer);
     let (send, mut receive) = async_runtime::channel(1);
     app.run_on_main_thread(move || {
@@ -153,11 +169,10 @@ pub(super) async fn open(
             .lock()
             .map_err(|error| error.to_string())
             .and_then(|mut renderer| {
-                renderer
+                let renderer = renderer
                     .as_mut()
-                    .ok_or_else(|| "The viewport is closed.".to_owned())?
-                    .show(scene)
-                    .map_err(|error| error.to_string())
+                    .ok_or_else(|| "The viewport is closed.".to_owned())?;
+                action(renderer).map_err(|error| error.to_string())
             });
         let _ = send.try_send(result);
     })
@@ -168,10 +183,8 @@ pub(super) async fn open(
         .ok_or_else(|| {
             ProjectError::new(
                 "viewport",
-                "The viewport closed before drawing this project.",
+                "The viewport closed before it could draw the frame.",
             )
         })?
-        .map_err(|error| ProjectError::new("viewport", error))?;
-    summary.drawing = Some(status);
-    Ok(summary)
+        .map_err(|error| ProjectError::new("viewport", error))
 }
