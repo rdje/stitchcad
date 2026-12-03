@@ -33,18 +33,40 @@ pub struct Tool {
 }
 
 const NOTHING: &str = r#"{"type":"object","properties":{},"additionalProperties":false}"#;
+macro_rules! release_request_properties {
+    () => {
+        r#""target":{"type":"string","enum":["dxf-aama-named","plt","pdf-a0"]},"roll_width_um":{"type":"integer","minimum":1},"layout":{"type":"string","enum":["a0","a0_tiled","a3_tiled","a4_tiled"]},"factory_profile":{"type":"object","properties":{"path":{"type":"string"},"profile_id":{"type":"string"},"schema_version":{"type":"string"},"content_version":{"type":"string"},"layers":{"type":"array"}},"required":["path","profile_id","schema_version","content_version"],"additionalProperties":false}"#
+    };
+}
 macro_rules! release_request_schema {
     () => {
-        r#"{"type":"object","properties":{"target":{"enum":["dxf-aama-named","plt","pdf-a0"]},"roll_width_um":{"type":"integer","minimum":1},"layout":{"type":"string","enum":["a0","a0_tiled","a3_tiled","a4_tiled"]},"factory_profile":{"type":"object","properties":{"path":{"type":"string"},"profile_id":{"type":"string"},"schema_version":{"type":"string"},"content_version":{"type":"string"},"layers":{"type":"array"}},"required":["path","profile_id","schema_version","content_version"],"additionalProperties":false}},"required":["target","factory_profile"],"allOf":[{"if":{"properties":{"target":{"const":"pdf-a0"}}},"then":{"required":["layout"]}},{"if":{"properties":{"target":{"const":"plt"}}},"then":{"required":["roll_width_um"]}}],"additionalProperties":false}"#
+        concat!(
+            r#"{"type":"object","properties":{"#,
+            release_request_properties!(),
+            r#"},"required":["target","factory_profile"],"allOf":[{"if":{"properties":{"target":{"const":"pdf-a0"}}},"then":{"required":["layout"]}},{"if":{"properties":{"target":{"const":"plt"}}},"then":{"required":["roll_width_um"]}}],"additionalProperties":false}"#,
+        )
+    };
+}
+macro_rules! release_artifacts_property {
+    () => {
+        concat!(
+            r#""artifacts":{"type":"array","minItems":1,"maxItems":3,"items":"#,
+            release_request_schema!(),
+            "}",
+        )
     };
 }
 const PROFILE_RELEASE: &str = release_request_schema!();
 const PREPARE_RELEASE: &str = concat!(
-    r#"{"oneOf":["#,
+    r#"{"type":"object","properties":{"#,
+    release_request_properties!(),
+    ",",
+    release_artifacts_property!(),
+    r#"},"oneOf":["#,
     release_request_schema!(),
-    r#",{"type":"object","properties":{"artifacts":{"type":"array","minItems":1,"maxItems":3,"items":"#,
-    release_request_schema!(),
-    r#"}},"required":["artifacts"],"additionalProperties":false}]}"#,
+    r#",{"type":"object","properties":{"#,
+    release_artifacts_property!(),
+    r#"},"required":["artifacts"],"additionalProperties":false}]}"#,
 );
 
 /// Every tool. A test holds this list against the bus's own list of steps.
@@ -77,7 +99,7 @@ pub const TOOLS: [Tool; 35] = [
     Tool { name: "stage_profile", description: "Validates and stages one Factory Profile version at its project path. Returns that path. A changed profile needs a higher content version. Use save_project to write it.", authority: CommandAuthority::Commit, schema: r#"{"type":"object","properties":{"profile":{"type":"object"}},"required":["profile"],"additionalProperties":false}"#, step: Some("stage_profile") },
     Tool { name: "check_profile_release", description: "Checks named DXF, HPGL or PDF geometry and inputs against production policy and an exact saved Factory Profile pin. The plt target requires a usable roll_width_um and pdf-a0 requires a layout. Returns an unapproved policy record with the selected inputs and hashes of the profile, artifact and companion.", authority: CommandAuthority::Generate, schema: PROFILE_RELEASE, step: Some("check_profile_release") },
     Tool { name: "preview_release_manifest", description: "Previews the nine release manifest fields for one checked artifact and its companion. Takes the same target, saved Factory Profile pin and settings as check_profile_release. Shows checked inputs, exact file hashes and unresolved construction scope.", authority: CommandAuthority::Generate, schema: PROFILE_RELEASE, step: Some("preview_release_manifest") },
-    Tool { name: "prepare_release", description: "Seals and stages an unapproved PDF, named R12 DXF or HPGL package for declared flat pieces with full cut contours and an empty hardware inventory. Give one target or an ordered artifacts list of distinct targets, each with its settings and saved Factory Profile pin. Returns the manifest path and digest. Save the project to persist the complete candidate.", authority: CommandAuthority::Generate, schema: PREPARE_RELEASE, step: Some("prepare_release") },
+    Tool { name: "prepare_release", description: "Seals and stages an unapproved release candidate for one declared size with full cut contours. PDF supports folds, buttons, centred zippers and hook-and-bar placements. Named R12 DXF and HPGL require flat pieces and an empty hardware inventory. Give one target or an ordered artifacts list of distinct targets, each with its settings and saved Factory Profile pin. Returns the manifest path and digest. Save the project to persist the complete candidate.", authority: CommandAuthority::Generate, schema: PREPARE_RELEASE, step: Some("prepare_release") },
     Tool { name: "preview_profile_share", description: "Shows the exact sanitized public payload for a saved Factory Profile edition and its digest. Stages no file.", authority: CommandAuthority::Inspect, schema: r#"{"type":"object","properties":{"profile_id":{"type":"string"},"content_version":{"type":"string"}},"required":["profile_id","content_version"],"additionalProperties":false}"#, step: Some("preview_profile_share") },
     Tool { name: "prepare_profile_share", description: "Stages a local review packet from a saved edition only if its public preview has the supplied SHA-256. Use save_project to write it. Does not approve or send it.", authority: CommandAuthority::Commit, schema: r#"{"type":"object","properties":{"profile_id":{"type":"string"},"content_version":{"type":"string"},"sha256":{"type":"string"}},"required":["profile_id","content_version","sha256"],"additionalProperties":false}"#, step: Some("prepare_profile_share") },
     Tool { name: "save_project", description: "Saves the project as one crash-consistent commit.", authority: CommandAuthority::Commit, schema: NOTHING, step: Some("save") },

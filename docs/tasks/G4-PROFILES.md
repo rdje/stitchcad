@@ -155,10 +155,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Result: exact versioned citations. `git show 26a160fa -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7`
-  Status: `in_progress`
-  Goal: enforce release §8 per requested artifact without substituting defaults.
-  Acceptance: exercise all matrix cells, prove an unrelated unknown does not block, report
-  the blocked field and resolution path, and validate symbolic field kinds before physical export.
+  Status: `done`
+  Result: release §8 enforced without default substitution. `.7.verify` checks all cells, scoped unknowns, resolution paths and symbolic field kinds.
 
 - ID: `G4-PROFILES.7.effects`
   Status: `done`
@@ -221,16 +219,18 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Result: compensation and fixed-scale square. `git show 53619132 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.verify`
-  Status: `pending`
-  Goal: cross-target policy and release checks after implementing the agreed artifact policy.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): First native admission run 56 passed, 1 failed, rc=101. `git grep -F 'r#"{"oneOf":[' e31f5ec0 -- crates/sc-api/src/lib.rs`, 1 match. The list schema replaced the MCP root object (D462). Git also showed old flat-only tool metadata and pending reference sealing (D463).
+  - [x] ADDRESSED: Scoped suites `artifact_policy`, `schema`, `artifact_profile` and `admission` passed 4, 37, 41 and 57 cases, rc=0. Both request forms have discoverable object properties. Local book and G4-03 reflect the checked package scope.
+  - [x] NO REGRESSION: DXF, HPGL and PDF writer suites passed 9, 10 and 13 cases, rc=0. Two CLI reference replays in UTC and Pacific/Auckland reproduced `ec6538772937cb76049a381ecf954be5f6347da43c0d2839fc496a0336244cf6` and both exact members. Strict lint and book passed. Commit STITCHCAD-G1-1145.
 
 - ID: `G4-PROFILES.7.pdf.labels`
   Status: `done`
   Result: D442 caption clearance. `git show a875314a -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols`
-  Status: `in_progress`
-  Goal: resolve each physical role against the selected Factory Profile.
+  Status: `done`
+  Result: supported physical roles resolve against the selected Factory Profile. Receiver-specific encodings remain in `.13.target-geometry`.
 
 - ID: `G4-PROFILES.7.symbols.registry`
   Status: `done`
@@ -281,8 +281,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Result: pinned HPGL role scope, strokes and used pens. `git show a3b1dbf4 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release`
-  Status: `in_progress`
-  Goal: complete production policy and packages.
+  Status: `done`
+  Result: saved-pin checks and immutable locally verified candidates for all three native targets.
 
 - ID: `G4-PROFILES.7.release.dxf.policy`
   Status: `done`
@@ -301,9 +301,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Result: scoped PDF inputs and true-scale layout. `git show 82714c84 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package`
-  Status: `in_progress`
-  Goal: prepare an immutable, complete, unapproved candidate under roadmap §9.
-  Children: `.files`, `.manifest`, `.scope`, `.prepare`; cross-target verification is `.7.verify`.
+  Status: `done`
+  Result: one-size candidates under roadmap §9. PDF supports folds and checked hardware. Named R12 DXF and HPGL carry the flat construction scope.
 
 - ID: `G4-PROFILES.7.release.package.files`
   Status: `done`
@@ -403,9 +402,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.button-pdf`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): Native `draft_pattern` accepted a 60 mm hole through open space in a U-shaped piece, rc=0 (D461). `git grep -F 'on(&hole_piece, pieces, hole_to, "hole")?;' b3fd5d6d -- crates/sc-cli/src/draft.rs`, 1 match. Only endpoints were checked.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release`, 22 passed, rc=0. Crossing refuses atomically. The A0 PDF seals a 12.5 mm compensated hole and button centre. Xpdf 120 dpi showed separated marks and the legend.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 13 passed, rc=0. Strict lint for geometry, artifacts and CLI, book build and censuses passed. Commit STITCHCAD-G1-1144.
+  Result: checked button and buttonhole marks. Native concave-span defect D461 fixed. `git show e31f5ec0 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -653,7 +650,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.verify` | `pending` | review the implemented policy and candidate checks across local targets |
+| 1 | `G4-PROFILES.14` | `pending` | review all eight exit clauses and hand the product frontier to G5 |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

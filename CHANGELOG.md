@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1145 — verify the native artifact policy and repair MCP discovery
+
+All 24 matrix cells and scoped release paths passed. MCP lists both object request forms and the current construction scope (D462/D463). Two reference A0 replays matched exactly.
+
 ## STITCHCAD-G1-1144 — print the checked button and buttonhole on prepared PDFs
 
 Each inventoried pair binds the printed button centre and compensated hole span. Drafting rejects a buttonhole crossing a concave sew boundary (D461).
@@ -795,23 +799,19 @@ The ruling that work stays on the roadmap through G6,with commercial CAD parked,
 
 ## STITCHCAD-G1-0981 — the handoff census waits for a passing reader (D391)
 
-The census now blocks only on a process present on every look across about a minute;a terminal's status-bar read no longer fails a
-probe run. No process name is exempted,and a real held file still blocks. No product code changes.
+Handoff blocks on a sustained reader. `git show 224a9805 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0980 — bring six stale checks back to what they watch (D390)
 
-The pre-push probes found them:ci_environment had not run whole since0564. No check is removed or loosened;0974's late chapter read is
-corrected by pinning the example count. No product code,book or README text changes.
+Repaired six stale checks found before push. `git show 471510f5 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0979 — state the input-check hold in the semantic recipe chapter (D389)
 
-Three sentences still called held binder work the next implementation;they now state the hold. Prose only,no code fence moved.
-D389 logs the worked-examples status line,which no product test has settled either way.
+The recipe chapter reflects the input-check hold. `git show 5f14c2b5 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0978 — return feature work to the roadmap's owners (D388)
 
-Director 2026-11-06 adopted the feature characterization and pointed it back at the roadmap,task tree and book.
-0977's six parallel leaves are gone;`.8` is next by the roadmap's clause order. The book table now shows the seven G1 exit clauses.
+The director routed feature work to the roadmap owners. `git show 7ba05987 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0977 — hold input checks and open the thin executing path (D387)
 

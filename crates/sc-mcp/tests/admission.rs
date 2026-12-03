@@ -180,13 +180,27 @@ fn it_speaks_the_protocol_a_host_expects() {
     assert_eq!(tools.len(), TOOLS.len());
     for tool in &tools {
         let tool = tool.as_object().expect("a tool");
-        assert!(
-            tool["inputSchema"]
-                .as_object()
-                .expect("a schema")
-                .contains_key("type"),
+        let schema = tool["inputSchema"].as_object().expect("a schema");
+        assert_eq!(
+            schema.get("type").and_then(Value::as_text),
+            Some("object"),
             "{tool:?}"
         );
+        if tool["name"].as_text() == Some("prepare_release") {
+            let properties = schema["properties"].as_object().expect("release inputs");
+            for name in [
+                "target",
+                "factory_profile",
+                "layout",
+                "roll_width_um",
+                "artifacts",
+            ] {
+                assert!(
+                    properties.contains_key(name),
+                    "missing release input {name}"
+                );
+            }
+        }
         assert!(!tool["description"].as_text().expect("text").is_empty());
     }
     let missing = server.request("no/such", "{}");

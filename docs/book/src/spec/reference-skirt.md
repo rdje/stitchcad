@@ -446,7 +446,7 @@ digest and identical PDF and companion bytes. The candidate earns
 | Allowances included and excluded | The net line's coordinates do not move when the cut layer swaps, read out of both files | The Factory Profile that chooses is G4 |
 | Fold, label, internal line | Read out of the written DXF, not only the model | — |
 | Interfacing | No allowance on any edge, no fold, no label saying so, and in no seam | — |
-| Package completeness | 5 pieces, the side-seam and zipper notches, [each named fault](mutation-tests.md), and native checks of zipper and hook-and-bar placements and counts | Package sealing against the full reference declarations |
+| Package completeness | The prepared PDF replay seals all five pieces, the fold, cut instructions and both closures. Focused native tests exercise missing declarations and unsupported targets | Independent inspection and physical acceptance |
 
 ### The drawing, pinned
 

@@ -467,6 +467,11 @@ a partial package ([envelope §10](feature-matrix.md)).
 
 ## 10. Verification status of the claims in this chapter
 
+- The native suites exercise all 24 matrix cells, reachable policy inputs, and
+  refusal and staging for each supported target. The reference skirt's one-sheet
+  A0 candidate reproduced its manifest and exact file pair in two fresh project
+  directories under different time zones. The candidate is internally checked
+  and unapproved. [Reference replay](reference-skirt.md#prepare-the-complete-reference-pdf-candidate)
 - The census compares fields, ladder and policy vocabulary with roadmap9/8.2 and guards D239's declared placement.
   Original list-only receipt: `docs/history/stitchcad-devnotes-part484.md`; C7 checks the skeleton, not runtime hashing/authentication.
 - **The policy matrix's cells, the four dispositions, the diagnostics, the scope axes and every rule in

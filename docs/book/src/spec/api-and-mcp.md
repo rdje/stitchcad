@@ -50,6 +50,14 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `trace` | `inspect` | Every step that changed anything, and who took it |
 | `approve_release` | `approve` | Says that approval is a person's |
 
+The `prepare_release` input is advertised as an object in `tools/list`.
+Its top-level properties expose the single-target settings and the `artifacts`
+list. Send one of those request forms with the saved profile pin for each
+target. A prepared PDF can carry checked folds and hardware. Named R12 DXF and
+HPGL preparation requires flat pieces and an empty hardware inventory.
+[Release request examples](command-line.md#preparing-a-pdf-release-candidate).
+[MCP tool input schema](https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/schema/2025-03-26/schema.ts).
+
 The [share preview and packet commands](command-line.md#previewing-public-factory-profile-data)
 use fixed refusals that leave out submitted pins, private values and errors from reading
 the private file. Preparing the packet puts it in the local project. Invalid profile
