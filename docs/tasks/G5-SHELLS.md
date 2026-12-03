@@ -92,9 +92,8 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: run the build matrix and junction test after the authorized push (`SPINE.24` first). Execute the skirt on a Windows desktop when a display session is available.
 
 - ID: `G5-SHELLS.2`
-  Status: `in_progress`
-  Goal: the `wasm-viewer` app loads, evaluates, draws and exports with file and IndexedDB persistence.
-  Acceptance: measure WebGPU, fallback, COOP/COEP, startup and cancellation. Display unavailable capabilities.
+  Status: `done`
+  Result: the browser opens, draws, exports, saves and reopens projects. Chrome profile evidence is in `.2.verify`.
 
 - ID: `G5-SHELLS.2.open`
   Status: `done`
@@ -122,11 +121,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.2.cancel`
   Status: `done`
-  Evidence: STITCHCAD-G1-1160. Cancel a pending worker and keep the active project.
+  Evidence: `git show 68d9b8d9 -- docs/tasks/G5-SHELLS.md`. Pending open canceled and active project retained.
 
 - ID: `G5-SHELLS.2.verify`
-  Status: `pending`
-  Goal: measure product startup, WebGPU, fallback, isolation headers and cancellation after implementation.
+  Status: `done`
+  Evidence: STITCHCAD-G1-1161. Chrome WebGPU and 2D, isolation, WASM size and nine downloads verified.
 
 - ID: `G5-SHELLS.3`
   Status: `pending`
@@ -168,8 +167,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending`
   Goal: the export wizard — artifact selection per profile `accepts`, mode selection (dialect, grading
   mode, cut/sew mapping), the policy-matrix verdict per artifact, and the release package preview.
-  Acceptance: the wizard cannot produce an artifact the policy matrix blocks; every choice it makes is
-  recorded in the manifest; a preview shows exactly what will be written.
+  Acceptance: blocked artifacts stay blocked. Record every choice in the manifest, preview every file, and make long exports report progress and support cancellation.
 
 - ID: `G5-SHELLS.9`
   Status: `pending`
@@ -190,8 +188,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending`
   Goal: the supported OS/browser matrix plus installer and update behaviour (install, upgrade,
   rollback, first-run).
-  Acceptance: the matrix is published with tested versions; installer and update paths are exercised on
-  each supported OS; an unsupported platform fails with a diagnostic, not a crash.
+  Acceptance: publish tested versions and startup and resource limits. Exercise install and update on each supported OS. Unsupported platforms produce a diagnostic.
 
 - ID: `G5-SHELLS.12`
   Status: `pending`
@@ -220,7 +217,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.2.verify` | `pending` | browser capability matrix |
+| 1 | `G5-SHELLS.3` | `pending` | product viewport interactions |
 
 ## Open Questions
 
@@ -228,14 +225,13 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show c7c16b16:apps/web/app.js` `rc=0` showed the open call running on the page thread.
-- [x] Addressed — Chrome 158 canceled a posted worker request with an 8 MiB attachment. The skirt kept five pieces and revision 1 (`rc=0`).
-- [x] No regression — the retained project saved and the next open succeeded. The portable and browser-copy round trips matched seven files (`rc=0`).
+- [x] Chrome 158 WebGPU and 2D drew five pieces before and after resize (`rc=0`). Default and isolated WebGPU matched.
+- [x] The served WASM was 5,288,974 bytes with zero imports. Nine browser downloads matched native bytes (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.2.cancel`: Chrome cancellation, file and browser-copy checks and book `rc=0`.
+2026-12-03 `.2.verify`: product browser matrix and book `rc=0`. `.11` owns broader platform proof.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.2.cancel` STITCHCAD-G1-1160.
+Tree seed `0e468ab0`. `.2.verify` STITCHCAD-G1-1161.

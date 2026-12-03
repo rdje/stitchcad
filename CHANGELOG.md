@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1161 — verify the product browser profile
+
+Chrome drew and refit the skirt through WebGPU and Canvas 2D. Both isolation settings worked, the served WASM had zero imports, and nine draft downloads matched native bytes.
+
 ## STITCHCAD-G1-1160 — cancel a browser project opening and retain the current project
 
 Browser project commands run in a worker. Chrome canceled an opening with an 8 MiB attachment, saved the still-open skirt and opened a different project afterward.
@@ -481,23 +485,19 @@ the draft asks for a width when a V has only the legacy sample value.
 
 ## STITCHCAD-G1-1064 — apply Factory Profile slit depth in named DXF drafts
 
-Each slit keeps its authored anchor and direction and uses the selected profile depth. A field-linked
-refusal identifies unavailable geometry. This closes D429.
+Each slit keeps its anchor and direction and uses the profile depth. Unavailable geometry names the field (D429, `25b8ce1f`).
 
 ## STITCHCAD-G1-1063 — apply selected seam allowance ownership in named drafts
 
-A receiver generating allowances gets the sew boundary on its cut layer. The record carries
-the selected ownership, assumptions and overridden preferences. This closes D428.
+A receiver generating allowances gets the sew boundary on its cut layer. The record keeps ownership and provenance (D428, `90b8fbf4`).
 
 ## STITCHCAD-G1-1062 — apply unresolved allowance policy in named DXF drafts
 
-Open ownership leaves the sew boundary in its selected layer and records the missing cut and
-dependent notch strokes. Explicit blocks prevent both draft files.
+Open ownership preserves the sew boundary and records missing cut and notch strokes. Draft blocks refuse both files (`799d33bc`).
 
 ## STITCHCAD-G1-1061 — apply unresolved notch policy in named DXF drafts
 
-When unresolved profile geometry affects a drawing, the draft omits the notch strokes and records
-the affected pieces. An explicit block prevents both files. Drill output remains available.
+Unresolved notch geometry omits its strokes and records affected pieces. An explicit block prevents both files (`c924ded6`).
 
 ## STITCHCAD-G1-1060 — export a named Factory Profile draft from a session
 

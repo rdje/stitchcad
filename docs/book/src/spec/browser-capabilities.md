@@ -34,11 +34,8 @@ Chrome 158.0.8127.91 canceled a pending folder open with an 8 MiB attachment.
 The original skirt kept its five pieces and revision `1`, and the browser saved
 it again before opening another project.
 
-Headless Chrome 158.0.8127.91 opened the edited skirt and kept all five pieces
-visible when the page resized from 1120 × 780 to 840 × 620. The same check passed
-with WebGPU and with Canvas 2D after disabling GPU acceleration. This opening
-workflow shows cut edges, dashed sew edges, notches, grain and internal lines.
-Interactive annotations follow in G5.
+The viewport shows cut edges, dashed sew edges, notches, grain and internal
+lines. Interactive annotations follow in G5.
 
 ## Save and reopen a project image
 
@@ -100,6 +97,33 @@ PDFs from revision `1`. All five drafts and the four records matched a native
 CLI export byte for byte. Opening an undrafted project hid the previous links
 and disabled export preparation.
 
+## The product browser matrix
+
+These checks use the checkout launcher and the edited skirt in headless Chrome
+158.0.8127.91 on macOS ARM64. Each drawing check starts at 1120 × 780 and
+resizes to 840 × 620. The pixel counts cover the interior of the viewport.
+
+| Check | Observed behavior |
+| --- | --- |
+| WebGPU | Five pieces at revision `1`, with 13,307 dark pixels at first fit and 8,752 after resize |
+| Canvas 2D with GPU acceleration disabled | The same five pieces and revision, with 13,278 dark pixels at first fit and 8,757 after resize |
+| Failed opening | A bad folder leaves the skirt drawn. An undrafted project opens with revision `0`, its diagnostic, and a clear canvas |
+| Startup module | The release module is 5,288,974 bytes over loopback, uncompressed. It compiles with zero host imports and the picker becomes available |
+| Cross-origin isolation | The default server leaves isolation off. A test proxy supplied `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Chrome entered cross-origin isolation and produced the same WebGPU pixel counts |
+| Cancellation | **Cancel opening** stopped the pending worker and left the already opened skirt available for saving |
+
+Run the checkout launcher and open the saved skirt to check the drawing. For
+the delivered module size and isolation headers, use the loopback address that
+the launcher prints. For example, with the default port:
+
+```sh
+curl -sSI http://127.0.0.1:8766/
+curl -sSI http://127.0.0.1:8766/sc_viewer.wasm
+```
+
+Other browsers, startup performance targets and supported-device limits remain
+part of the supported-platform review. The byte count describes this build.
+
 ## The G1 browser run
 
 The G1 run was in **Google Chrome 156.0.8078.80** on **Darwin arm64**, headless, serving from `127.0.0.1` with no special
@@ -150,7 +174,7 @@ job. Export writes SVG, because DXF and PDF are G2's too. The run shows the path
 works in a browser, not that the picture is a pattern. Headless Chrome paints offscreen, so a test counted dark pixels
 and nobody looked at it.
 
-## The matrix
+## The G1 spike matrix
 
 | Capability | State | What the run shows, or why not | Owner of what remains |
 | --- | --- | --- | --- |
