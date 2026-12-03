@@ -4,9 +4,9 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Public Factory Profile review decisions
 
-The native reviewer emits role-specific statements after verifying the public digest. An
-independent OpenSSH check accepts the expert's statement and rejects a different role.
-Library authorization remains tied to current human principals (`d738d31c`).
+The native adapter checks the exact role statements with OpenSSH and an operator-trusted
+policy. Shared reviewer keys and principals refuse. Successful stdout contains the packet
+alone. Errors use stderr, so a failed approval emits no public packet bytes.
 
 ## Versioned profile staging
 

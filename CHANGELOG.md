@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1099 — verify detached Factory Profile approval signatures
+
+The native reviewer emits the canonical public packet after checking contributor consent
+and distinct expert and maintainer signatures against operator-trusted keys.
+
 ## STITCHCAD-G1-1098 — prepare native Factory Profile review statements
 
 The command line emits the contributor, domain expert or maintainer statement for a

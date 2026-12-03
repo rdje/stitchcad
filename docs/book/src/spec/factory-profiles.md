@@ -92,8 +92,9 @@ prints those exact bytes after verifying the packet.
 An application supplies the trusted verifier, which authenticates the signer of each
 exact statement and checks the person's current role. The library requires three human
 decisions and different people for the domain and maintainer seats. It reports the
-missing role when a decision is unavailable. Authenticated signature intake remains
-to be connected.
+missing role when a decision is unavailable. The [native approval command](command-line.md#checking-approvals-for-publication)
+checks detached OpenSSH signatures against the operator's trusted signers and yields
+only the approved canonical public bytes.
 
 ## A mistake names its field
 

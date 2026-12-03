@@ -460,19 +460,24 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Evidence: `git show d738d31c -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review.signatures`
-  Status: `in_progress`
-  Goal: connect native review to authenticated detached decisions and a separately trusted role policy.
+  Status: `done`
+  Result: three OpenSSH signatures against trusted roles yield the approved packet.
 
 - ID: `G4-PROFILES.11.review.signatures.statement`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile-share-statement d738d31c -- crates/sc-cli/src/main.rs`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_share`, 1 passed, rc=0. The CLI writes each role's exact statement and refuses invalid role or digest.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_share`, detached packet still opens, rc=0. The `ssh-keygen -Y verify` probe accepted the synthetic expert statement and refused the same signature for maintainer, probe rc=0.
-  Commit: STITCHCAD-G1-1098.
+  Result: native statements match the public digest. OpenSSH independently checks each role.
+  Evidence: `git show 796f1222 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review.signatures.verify`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n verify-profile-share-approvals 796f1222 -- crates/sc-cli/src/main.rs`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_share -- --include-ignored`, 2 passed, rc=0. OpenSSH 10.5p1 with synthetic signers verifies exact bytes and rejects missing, stale or wrong signatures and shared reviewers.
+  - [x] NO REGRESSION: the same command passes detached preview and statement checks, rc=0. Refusals emit zero stdout bytes.
+  Commit: STITCHCAD-G1-1099.
+
+- ID: `G4-PROFILES.11.review.handoff`
   Status: `pending`
-  Goal: verify detached signatures against operator-trusted human roles through the native reviewer.
+  Goal: verify exact human contributor consent before yielding the public packet for external review.
 
 - ID: `G4-PROFILES.11.redaction`
   Status: `done`
@@ -547,7 +552,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.11.review.signatures.verify` | `pending` | verify submitted signatures against trusted roles |
+| 1 | `G4-PROFILES.11.review.handoff` | `pending` | authorize the exact packet for reviewer handoff |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

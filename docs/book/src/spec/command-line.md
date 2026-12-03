@@ -205,6 +205,44 @@ printing the unsigned statement. It includes the role, the exact digest and the 
 The contributor's action records consent to share. The expert and maintainer each approve
 publication in their own role. A changed packet needs new statements.
 
+When a person approves, they sign their statement with their authorized Ed25519 key.
+For example, set `review_key` to the domain expert's signing key and run OpenSSH:
+
+```text
+$ ssh-keygen -Y sign -n stitchcad-profile-share -f "$review_key" profile-review/domain-expert.json
+```
+
+The signature goes beside the statement as `domain-expert.json.sig`. The other roles
+use `contributor.json.sig` and `maintainer.json.sig`. Keep private keys with their owners.
+See the [OpenSSH signing and verification manual](https://man.openbsd.org/ssh-keygen.1).
+
+## Checking approvals for publication
+
+The review operator maintains a separate trusted signers file and records the actual
+people assigned to the three roles. Write one role and principal per line, followed by
+`ssh-ed25519` and that person's public key body. For example:
+
+```text
+contributor:reina ssh-ed25519 <reina-public-key>
+domain-expert:sona ssh-ed25519 <sona-public-key>
+maintainer:sam ssh-ed25519 <sam-public-key>
+```
+
+Copy each public key body from the corresponding public key file. The editor or packet
+sender supplies only the statements and signatures. The operator supplies the trust file
+from their own records. Use the same principal for one person across roles. The domain
+expert and maintainer must have different principals and keys. Removing a key removes
+its acceptance for subsequent checks.
+
+```text
+$ stitchcad verify-profile-share-approvals profile-review/received.json "$preview_sha256" review-policy/trusted-signers profile-review > profile-review/approved-public.json
+```
+
+The command uses the operator's OpenSSH `ssh-keygen` with `-Y verify` support. It checks
+the packet, expected digest and all three role signatures. On success stdout contains
+exactly the canonical public packet. On refusal stdout is empty, the process exits
+nonzero and stderr gives a fixed diagnostic. These steps are local.
+
 ## A stale edit is refused
 
 A change can state the revision it was made against. The bus compares that with the Design's revision and refuses
@@ -587,6 +625,7 @@ plot as 250 and 160 plotter units. The writer refuses a V whose mouth collapses 
 | `contributor` | The role that consents to release the previewed packet |
 | `domain-expert` | The role judging whether the packet is suitable for the cutting room |
 | `maintainer` | The role judging whether the packet can be published |
+| `review_key` | The person's authorized signing key used by OpenSSH |
 | `content_version` | The exact edition of a saved Factory Profile |
 | `layers` | Optional sourced declarations for fields the pinned draft uses |
 | `blocks_all` | A Factory Profile effect requiring resolution before any artifact that uses the field |

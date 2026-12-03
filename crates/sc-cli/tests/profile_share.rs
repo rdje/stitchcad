@@ -4,8 +4,9 @@
 use sc_cli::Running;
 use sc_profiles::{verify_profile_share_packet, ProfileShareRole, MAX_PROFILE_SHARE_PACKET_BYTES};
 use sc_store::{parse, sha256_hex, DirectoryRepository, Value};
+use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
 
 const SKIRT: &str = include_str!("../../../conformance/reference-skirt/session.json");
 
@@ -25,8 +26,18 @@ fn packet_command(directory: &Path, verb: &str, digest: &str, extra: &[&str]) ->
 fn refusal(output: Output, expected_code: &str) {
     assert!(!output.status.success());
     assert!(output.stderr.is_empty());
-    let response = String::from_utf8(output.stdout).expect("refusal text");
-    let fields = parse(&response).expect("canonical refusal");
+    check_refusal(&output.stdout, expected_code);
+}
+
+fn approval_refusal(output: Output, expected_code: &str) {
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty(), "a refusal must release no bytes");
+    check_refusal(&output.stderr, expected_code);
+}
+
+fn check_refusal(bytes: &[u8], expected_code: &str) {
+    let response = std::str::from_utf8(bytes).expect("refusal text");
+    let fields = parse(response).expect("canonical refusal");
     let fields = fields.as_object().expect("refusal object");
     assert_eq!(fields["failed"].as_text(), Some(expected_code));
     assert!(!fields.contains_key("public_profile"));
@@ -153,4 +164,132 @@ fn check_statements(reviewer: &Path, canonical: &str, digest: &str) {
         ),
         "profile_share_digest_mismatch",
     );
+}
+
+fn make_test_signer(root: &Path, role: ProfileShareRole) -> (PathBuf, String) {
+    let key = root.join(role.token());
+    let status = Command::new("ssh-keygen")
+        .args(["-q", "-t", "ed25519", "-N", "", "-f"])
+        .arg(&key)
+        .status()
+        .expect("OpenSSH is available");
+    assert!(status.success());
+    let public = std::fs::read_to_string(key.with_extension("pub")).expect("test public key");
+    (key, public)
+}
+
+fn sign_statement(key: &Path, statement: &[u8]) -> Vec<u8> {
+    let mut child = Command::new("ssh-keygen")
+        .args(["-Y", "sign", "-n", "stitchcad-profile-share", "-f"])
+        .arg(key)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("OpenSSH can sign");
+    child
+        .stdin
+        .take()
+        .expect("signer input")
+        .write_all(statement)
+        .expect("writes the exact statement");
+    let output = child.wait_with_output().expect("signs");
+    assert!(output.status.success());
+    output.stdout
+}
+
+#[test]
+#[ignore = "requires OpenSSH with ssh-keygen -Y support"]
+fn the_native_reviewer_requires_three_trusted_signatures_before_releasing_bytes() {
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("signed-profile-share");
+    if root.exists() {
+        std::fs::remove_dir_all(&root).expect("clears the last test");
+    }
+    let signer_root = root.join("synthetic-signers");
+    let received = root.join("received");
+    std::fs::create_dir_all(&signer_root).expect("test signer directory");
+    std::fs::create_dir(&received).expect("received review directory");
+    let packet = parse(
+        r#"{"format":"public-factory-profile-1","accepts":["dxf-aama-named"],"parameters":{"units":"mm"}}"#,
+    )
+    .expect("test public packet")
+    .to_text();
+    let digest = sha256_hex(packet.as_bytes());
+    std::fs::write(received.join("received.json"), &packet).expect("received packet");
+    let people = ["test-contributor", "test-sewist", "test-maintainer"];
+    let signers = ProfileShareRole::ALL.map(|role| make_test_signer(&signer_root, role));
+    let mut policy = String::new();
+    for (index, role) in ProfileShareRole::ALL.into_iter().enumerate() {
+        let (key, public) = &signers[index];
+        let person = people[index];
+        policy.push_str(&format!("{}:{person} {public}", role.token()));
+        let output = packet_command(
+            &received,
+            "profile-share-statement",
+            &digest,
+            &[role.token()],
+        );
+        assert!(output.status.success(), "{output:?}");
+        let signature = sign_statement(key, &output.stdout);
+        std::fs::write(
+            received.join(format!("{}.json.sig", role.token())),
+            signature,
+        )
+        .expect("received signature");
+    }
+    let policy_path = root.join("trusted-signers");
+    std::fs::write(&policy_path, &policy).expect("operator's trusted policy");
+    let verify = |digest: &str| {
+        packet_command(
+            &received,
+            "verify-profile-share-approvals",
+            digest,
+            &[policy_path.to_str().expect("policy path"), "."],
+        )
+    };
+    let output = verify(&digest);
+    assert!(output.status.success(), "{output:?}");
+    assert!(output.stderr.is_empty());
+    assert_eq!(output.stdout, packet.as_bytes());
+
+    let maintainer = received.join("maintainer.json.sig");
+    let original = std::fs::read(&maintainer).expect("maintainer signature");
+    std::fs::remove_file(&maintainer).expect("signature is missing");
+    approval_refusal(verify(&digest), "profile_share_approval_missing");
+    std::fs::copy(received.join("domain-expert.json.sig"), &maintainer).expect("wrong signature");
+    approval_refusal(verify(&digest), "profile_share_approval_missing");
+    let output = packet_command(
+        &received,
+        "profile-share-statement",
+        &digest,
+        &["maintainer"],
+    );
+    assert!(output.status.success());
+    std::fs::write(&maintainer, sign_statement(&signers[0].0, &output.stdout))
+        .expect("the wrong key signed the correct statement");
+    approval_refusal(verify(&digest), "profile_share_approval_missing");
+    std::fs::write(&maintainer, original).expect("restores the original signature");
+
+    let without_maintainer = policy
+        .lines()
+        .filter(|line| !line.starts_with("maintainer:"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    std::fs::write(&policy_path, without_maintainer).expect("maintainer key was removed");
+    approval_refusal(verify(&digest), "profile_share_approval_missing");
+    let alternate = policy.replace(&signers[2].1, &signers[1].1);
+    std::fs::write(&policy_path, alternate).expect("one key is registered for both reviewers");
+    approval_refusal(verify(&digest), "profile_share_reviewers_not_distinct");
+    let alternate = policy.replace(people[2], people[1]);
+    std::fs::write(&policy_path, alternate).expect("one person is named for both reviewers");
+    approval_refusal(verify(&digest), "profile_share_reviewers_not_distinct");
+    std::fs::write(&policy_path, policy).expect("restores trusted policy");
+
+    let changed = packet.replace("\"mm\"", "\"cm\"");
+    std::fs::write(received.join("received.json"), &changed).expect("changed contribution");
+    approval_refusal(
+        verify(&sha256_hex(changed.as_bytes())),
+        "profile_share_approval_missing",
+    );
+    std::fs::remove_dir_all(&signer_root).expect("removes ephemeral private test keys");
 }

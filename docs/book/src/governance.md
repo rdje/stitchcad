@@ -118,8 +118,8 @@ default, and contribution is an explicit share action with a preview of exactly 
 
 The [public preview](spec/factory-profiles.md#public-share-preview) derives the exact
 candidate and digest from a saved edition. Passing that digest to the preparation
-command stages the previewed bytes for local review. Contributor approval and the
-two-step contribution review precede publication and remain open.
+command stages the previewed bytes for local review. Contributor consent and the
+two-step contribution review precede publication.
 
 The [review command](spec/command-line.md#checking-a-packet-for-review) checks a received
 packet against the expected digest. It presents only the validated public content, so
@@ -127,10 +127,10 @@ the reviewer can inspect it without access to the private project.
 
 The [decision contract](spec/factory-profiles.md#contribution-decisions) binds contributor
 consent and each approval to that digest. The expert and maintainer must be different
-people. The library checks those conditions against a trusted host's authenticated
-decisions. A [native command](spec/command-line.md#preparing-a-statement-for-signature)
-prepares each unsigned statement. An operational verifier and named review seats
-are still needed.
+people. The [native verifier](spec/command-line.md#checking-approvals-for-publication)
+accepts all three decisions only for separately trusted keys and emits the same
+public bytes that were previewed. Appointing the actual human reviewers remains
+a governance decision.
 
 Profile admission replies describe errors with schema locations and allowed choices.
 The [native checks](spec/api-and-mcp.md#what-the-local-stdio-profile-admits) verify that

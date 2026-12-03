@@ -5,16 +5,19 @@ use sc_profiles::{
     MAX_PROFILE_SHARE_PACKET_BYTES,
 };
 use sc_store::{parse, DirectoryRepository};
-use std::io::Read;
+use std::path::Path;
 use std::process::ExitCode;
 
 mod profile_interview;
+mod profile_review;
 
+const VERIFY_APPROVALS: &str = "verify-profile-share-approvals";
 const USAGE: &str = concat!(
     "usage: stitchcad replay <session.json> <project-directory>\n",
     "       stitchcad profile <project-directory>\n",
     "       stitchcad verify-profile-share <packet.json> <sha256>\n",
-    "       stitchcad profile-share-statement <packet.json> <sha256> <role>"
+    "       stitchcad profile-share-statement <packet.json> <sha256> <role>\n",
+    "       stitchcad verify-profile-share-approvals <packet.json> <sha256> <trusted-signers> <signature-directory>"
 );
 
 fn run(arguments: &[String]) -> Result<String, Failure> {
@@ -25,6 +28,10 @@ fn run(arguments: &[String]) -> Result<String, Failure> {
         }
         [command, packet, digest, role] if command == "profile-share-statement" => {
             approval_statement(packet, digest, role)
+        }
+        [command, packet, digest, signers, signatures] if command == VERIFY_APPROVALS => {
+            let packet = read_review_file(packet, digest)?;
+            profile_review::approved_packet(&packet, Path::new(signers), Path::new(signatures))
         }
         _ => Err(Failure::usage(USAGE)),
     }
@@ -59,14 +66,9 @@ fn read_review_file(path: &str, expected_digest: &str) -> Result<ProfileSharePre
             message: "open a regular file containing the public review packet".to_owned(),
         })
     };
-    if !std::fs::metadata(path).map_err(|_| unreadable())?.is_file() {
-        return Err(unreadable());
-    }
     let limit = u64::from(MAX_PROFILE_SHARE_PACKET_BYTES) + 1;
-    let mut bytes = Vec::new();
-    std::fs::File::open(path)
-        .and_then(|file| file.take(limit).read_to_end(&mut bytes))
-        .map_err(|_| unreadable())?;
+    let bytes =
+        profile_review::read_regular_file(Path::new(path), limit).map_err(|_| unreadable())?;
     verify_profile_share_packet(&bytes, expected_digest).map_err(|refusal| Failure::from(&refusal))
 }
 
@@ -87,7 +89,15 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(failure) => {
-            print!("{}", failure.to_value().to_text());
+            let diagnostic = failure.to_value().to_text();
+            if arguments
+                .first()
+                .is_some_and(|command| command == VERIFY_APPROVALS)
+            {
+                eprint!("{diagnostic}");
+            } else {
+                print!("{diagnostic}");
+            }
             ExitCode::FAILURE
         }
     }
