@@ -89,6 +89,14 @@ contributes a decision, the composition record retains its separate source.
 the identity changes if any byte of any artifact changes. Approval binds to that identity and to nothing
 else — not to a design, not to a style number, not to "the latest".
 
+The [native preparation command](command-line.md#preparing-a-pdf-release-candidate)
+seals one full-contour PDF and its provenance companion for a declared flat
+construction. It checks completeness within this scope and verifies identical
+bytes from two production renders. The manifest records `generated` and
+`internally checked`. Saving stores all three members under
+`release-candidates/<sha256>/`. A repeated preparation verifies the existing
+inventory and bytes. A conflicting member refuses the whole operation.
+
 D239's director ruling fixes `approval_binding` as a stable detached descriptor. It contains no human
 values, record list or self digest. A separate immutable approval record names the exact candidate,
 authenticated human, reviewed scope and date of that human act. No record means no approval.
@@ -395,7 +403,7 @@ For example, the PDF pair uses `artifacts/pattern.pdf` and
 | Token | Raised when | Required arguments |
 | --- | --- | --- |
 | `release_manifest_field_missing` | a manifest field is absent rather than present and unresolved | the field, the package identity |
-| `release_target_unsupported` | a native preflight asks for an unavailable target | the supported targets |
+| `release_target_unsupported` | preflight or preparation asks for a target it cannot carry | the supported targets |
 | `release_profile_unsaved` | the selected edition is absent from the saved project | the save requirement |
 | `release_notch_context_invalid` | preflight receives a context other than production | the required production context |
 | `release_reference_repair` | the drawing still has orphaned references | the carriers requiring repair |
@@ -410,6 +418,8 @@ For example, the PDF pair uses `artifacts/pattern.pdf` and
 | `release_notions_scope_invalid` | a notion count or kind disagrees with the available closure placements | the closure name and the reason |
 | `release_identity_changed` | an approval is offered for a candidate whose identity is not the approved one | both identities, the fields that differ |
 | `release_incomplete` | a completeness check of §4 fails | the check, what is missing, what declared it |
+| `release_replay_mismatch` | the candidate's two production renders differ | the member inventory to compare |
+| `release_package_conflict` | files already occupy the candidate identity with different contents | the candidate directory and reason |
 | `release_state_unearned` | an acceptance state is claimed without a rung below it | the state claimed, the rung missing, the evidence owed |
 | `release_scope_widened` | a claim's scope exceeds the intersection of its evidence | the claim, the evidence scopes, the axis that widened |
 | `release_approver_not_human` | the approver field is not a human identity | the field's value, the authority level it would need |

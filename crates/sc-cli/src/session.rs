@@ -6,8 +6,9 @@ use crate::artifact_profile::{
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
 use crate::release_manifest::{
-    check_attachments, declared_cut_scope, declared_ease_scope, declared_material_scope,
-    declared_size_scope, notion_scope, sewing_scope, ManifestScope, ProductionCheck,
+    candidate_path, check_attachments, check_pdf_candidate, declared_cut_scope,
+    declared_ease_scope, declared_material_scope, declared_size_scope, notion_scope, sewing_scope,
+    stage_pdf_candidate, ManifestScope, ProductionCheck,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -639,7 +640,7 @@ impl<R: Repository> Session<R> {
             let mut whole = BTreeMap::new();
             whole.insert("sample".to_owned(), Value::Text(sizes.sample.clone()));
             whole.insert("sizes".to_owned(), Value::List(family));
-            let path = sc_store::FilePath::new(target).map_err(|error| fail(error.to_string()))?;
+            let path = output_path(target).map_err(fail)?;
             self.base
                 .set_file(path, Value::Object(whole).to_text())
                 .map_err(|error| fail(error.to_string()))?;
@@ -835,9 +836,14 @@ impl<R: Repository> Session<R> {
                     first.contour, first.here, first.size, first.at_sample
                 )));
             }
+            for name in ["path", "equivalence_path", "rules_path", "rul"] {
+                if let Some(target) = fields.get(name).and_then(Value::as_text) {
+                    output_path(target).map_err(fail)?;
+                }
+            }
         }
         let write = |project: &mut sc_store::Project, target: &str, bytes: String| {
-            let path = sc_store::FilePath::new(target).map_err(|error| fail(error.to_string()))?;
+            let path = output_path(target).map_err(fail)?;
             project
                 .set_file(path, bytes)
                 .map_err(|error| fail(error.to_string()))
@@ -1115,7 +1121,7 @@ impl<R: Repository> Session<R> {
         }
         .map_err(|error| fail(error.to_string()))?;
         let write = |project: &mut sc_store::Project, name: String, bytes: String| {
-            let path = sc_store::FilePath::new(&name).map_err(|error| fail(error.to_string()))?;
+            let path = output_path(&name).map_err(fail)?;
             project
                 .set_file(path, bytes)
                 .map_err(|error| fail(error.to_string()))
@@ -1637,7 +1643,7 @@ impl<R: Repository> Session<R> {
             other => return Err(fail(format!("no format is named {other}"))),
         };
         let digest = sc_store::sha256_hex(&bytes);
-        let path = FilePath::new(target).map_err(|error| fail(error.to_string()))?;
+        let path = output_path(target).map_err(fail)?;
         let companion = record
             .map(|record| {
                 FilePath::new(&format!("{target}.record.json")).map(|path| (path, record))
@@ -1839,16 +1845,13 @@ impl<R: Repository> Session<R> {
             production_policy_fields(&record).map_err(|error| Failure::profile(step, &error))?;
         record.insert("profile_content_sha256".to_owned(), Value::Text(digest));
         let companion = Value::Object(record.clone()).to_text();
-        let files = BTreeMap::from([
-            (path.to_owned(), release_file_record(&artifact)),
-            (
-                format!("{path}.record.json"),
-                release_file_record(companion.as_bytes()),
-            ),
+        let members = BTreeMap::from([
+            (path.to_owned(), artifact),
+            (format!("{path}.record.json"), companion.into_bytes()),
         ]);
         Ok(ProductionCheck {
             policy: record,
-            files,
+            members,
         })
     }
 
@@ -1858,6 +1861,14 @@ impl<R: Repository> Session<R> {
         fields: &BTreeMap<String, Value>,
     ) -> Result<Value, Failure> {
         let checked = self.check_profile_release(step, fields)?;
+        self.release_manifest_for(step, &checked)
+    }
+
+    fn release_manifest_for(
+        &self,
+        step: usize,
+        checked: &ProductionCheck,
+    ) -> Result<Value, Failure> {
         let fail = |message| Failure::at(step, "preview_release_manifest", message);
         let drawing = self
             .pattern
@@ -1904,6 +1915,30 @@ impl<R: Repository> Session<R> {
                 notions,
             },
         ))
+    }
+
+    fn prepare_release(
+        &mut self,
+        step: usize,
+        fields: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        if fields.get("target").and_then(Value::as_text) != Some(sc_artifacts::PDF_TARGET) {
+            return Err(Failure::at(
+                step,
+                "release_target_unsupported",
+                "select pdf-a0 for package preparation",
+            ));
+        }
+        let checked = self.check_profile_release(step, fields)?;
+        let manifest = self.release_manifest_for(step, &checked)?;
+        let drawing = self.pattern.as_ref().ok_or_else(|| {
+            Failure::at(step, "prepare_release", "package preparation needs a draft")
+        })?;
+        check_pdf_candidate(drawing, &checked, &manifest)
+            .map_err(|error| Failure::profile(step, &error))?;
+        let replayed = self.check_profile_release(step, fields)?;
+        stage_pdf_candidate(&mut self.base, checked, &replayed, manifest)
+            .map_err(|error| Failure::profile(step, &error))
     }
 
     fn prepare_profile_pdf(
@@ -2223,7 +2258,7 @@ impl<R: Repository> Session<R> {
             .get("path")
             .and_then(Value::as_text)
             .ok_or_else(|| fail("export needs a path".to_owned()))?;
-        let path = sc_store::FilePath::new(target).map_err(|error| fail(error.to_string()))?;
+        let path = output_path(target).map_err(fail)?;
         let drawing = self
             .drawing
             .clone()
@@ -2518,6 +2553,16 @@ impl<R: Repository> Session<R> {
 // A size, and every length a session can name there.
 type SizedLengths = (String, BTreeMap<String, i64>);
 
+fn output_path(name: &str) -> Result<FilePath, String> {
+    let path = FilePath::new(name).map_err(|error| error.to_string())?;
+    if candidate_path(&path) {
+        return Err(
+            "the release-candidates directory belongs to immutable release packages".to_owned(),
+        );
+    }
+    Ok(path)
+}
+
 fn pdf_layout(fields: &BTreeMap<String, Value>) -> Option<sc_artifacts::PageLayout> {
     use sc_artifacts::{PageLayout, Sheet};
     let sheet = match fields.get("layout").and_then(Value::as_text)? {
@@ -2531,19 +2576,6 @@ fn pdf_layout(fields: &BTreeMap<String, Value>) -> Option<sc_artifacts::PageLayo
         sheet,
         overlap: 10_000,
     })
-}
-
-fn release_file_record(bytes: &[u8]) -> Value {
-    Value::Object(BTreeMap::from([
-        (
-            "sha256".to_owned(),
-            Value::Text(sc_store::sha256_hex(bytes)),
-        ),
-        (
-            "byte_length".to_owned(),
-            Value::Int(i64::try_from(bytes.len()).unwrap_or(i64::MAX)),
-        ),
-    ]))
 }
 
 // The recipe with its asserts taken out. A statement ends where the next one starts.
@@ -2765,7 +2797,7 @@ fn solve(
 }
 
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 28] = [
+pub const STEPS: [&str; 29] = [
     "evaluate",
     "preview",
     "closures",
@@ -2788,6 +2820,7 @@ pub const STEPS: [&str; 28] = [
     "export_pattern",
     "check_profile_release",
     "preview_release_manifest",
+    "prepare_release",
     "export",
     "stage_profile",
     "preview_profile_share",
@@ -2879,7 +2912,8 @@ fn required(step: &str) -> Option<CommandAuthority> {
         | "grade"
         | "check_extremes"
         | "check_profile_release"
-        | "preview_release_manifest" => Some(CommandAuthority::Generate),
+        | "preview_release_manifest"
+        | "prepare_release" => Some(CommandAuthority::Generate),
         _ => None,
     }
 }
@@ -3074,6 +3108,7 @@ impl<R: Repository> Running<R> {
             "export_pattern" => state.export_pattern(step, item)?,
             "check_profile_release" => state.check_profile_release(step, item)?.into_report(),
             "preview_release_manifest" => state.preview_release_manifest(step, item)?,
+            "prepare_release" => state.prepare_release(step, item)?,
             "export" => state.export(step, item)?,
             "stage_profile" => state.stage_profile(step, item)?,
             "preview_profile_share" => state.read_profile_share(step, item, &[])?.into_value(),

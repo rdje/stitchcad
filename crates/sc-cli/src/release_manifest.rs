@@ -11,11 +11,13 @@ mod cut;
 mod ease;
 mod material;
 mod notions;
+mod package;
 mod sewing;
 pub(super) use cut::declared_cut_scope;
 pub(super) use ease::declared_ease_scope;
 pub(super) use material::declared_material_scope;
 pub(super) use notions::notion_scope;
+pub(super) use package::{candidate_path, check_pdf_candidate, stage_pdf_candidate};
 pub(super) use sewing::{check_attachments, sewing_scope};
 
 pub(crate) struct DeclarationScope {
@@ -75,18 +77,36 @@ pub(super) fn declared_size_scope(
 
 pub(super) struct ProductionCheck {
     pub(super) policy: BTreeMap<String, Value>,
-    pub(super) files: BTreeMap<String, Value>,
+    pub(super) members: BTreeMap<String, Vec<u8>>,
 }
 
 impl ProductionCheck {
     pub(super) fn into_report(mut self) -> Value {
-        self.policy
-            .insert("artifact_hashes".to_owned(), Value::Object(self.files));
+        let files = self.file_records();
+        self.policy.insert("artifact_hashes".to_owned(), files);
         Value::Object(self.policy)
     }
 
+    fn file_records(&self) -> Value {
+        Value::Object(
+            self.members
+                .iter()
+                .map(|(path, bytes)| {
+                    let record = object([
+                        ("sha256", Value::Text(sc_store::sha256_hex(bytes))),
+                        (
+                            "byte_length",
+                            Value::Int(i64::try_from(bytes.len()).unwrap_or(i64::MAX)),
+                        ),
+                    ]);
+                    (path.clone(), record)
+                })
+                .collect(),
+        )
+    }
+
     pub(super) fn manifest_preview(
-        self,
+        &self,
         drawing: &Pattern,
         measurements: Value,
         recipe: &str,
@@ -238,7 +258,7 @@ impl ProductionCheck {
                     ("exporter", Value::Object(config)),
                 ]),
             ),
-            ("artifact_hashes", Value::Object(self.files)),
+            ("artifact_hashes", self.file_records()),
             (
                 "validation_results",
                 object([

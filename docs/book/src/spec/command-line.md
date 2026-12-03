@@ -962,6 +962,39 @@ point. On single-copy pieces one inventory unit means one hook plus one bar.
 The preview shows both evaluated attachment points and directions in the flat
 pattern. Physical fit and sourcing require separate evidence.
 
+## Preparing a PDF release candidate
+
+After saving the Factory Profile and drafting a complete construction, use
+`prepare_release` with its exact saved pin and the paper layout.
+
+```json
+{
+  "do": "prepare_release",
+  "target": "pdf-a0",
+  "layout": "a4_tiled",
+  "factory_profile": {
+    "path": "profiles/workroom/1.0.0.json",
+    "profile_id": "workroom",
+    "schema_version": "2.0",
+    "content_version": "1.0.0"
+  }
+}
+```
+
+The first supported package is one drawn size of flat pieces with full cut
+contours, printable ASCII drawing labels and an explicit empty hardware
+inventory. The draft must declare its size scope, ease set, material
+assignments, cutting instructions and sewing accounts. For a two-panel item,
+declare both pieces in the joining seam and give both a material and cut plan.
+
+Preparation checks the production policy and completeness, compares two
+renders byte for byte, and stages the PDF, companion and canonical manifest.
+It returns `manifest_path` and `package_identity`. Run the `save` step to
+persist all three together. The manifest's SHA-256 digest names the candidate
+directory. A retry of the same request reuses the exact candidate. A changed
+design or export creates a new digest, with the earlier candidate intact.
+Package preparation records machine checks and leaves the approval detached.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -988,6 +1021,9 @@ pattern. Physical fit and sourcing require separate evidence.
 | `export_pattern` | The step that writes the drafted pattern |
 | `check_profile_release` | Check used named DXF, HPGL or PDF requirements under production policy against a saved pin |
 | `preview_release_manifest` | Inspect the nine release fields for the checked file pair and current source scope |
+| `prepare_release` | Check and stage one complete unapproved PDF release candidate |
+| `manifest_path` | The project-relative path to the candidate's canonical manifest |
+| `package_identity` | The digest algorithm and exact digest of the canonical manifest |
 | `artifact_hashes` | Package-relative paths, SHA-256 digests and lengths of the checked output and companion |
 | `declared_sizes` | The draft's size names and input overrides in their authored order |
 | `artifact_sizes` | The size labels carried by the checked artifacts |

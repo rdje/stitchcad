@@ -356,15 +356,23 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.owners`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-mcp --test admission release_manifest_preview_binds_exact_files_and_reports_missing_scope`, 1 failed, rc=101. D453: the manifest omitted the blocker owner.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 12 passed, rc=0. Open ease names its design revision; assumed shrinkage names its exact saved profile.
-  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, rendered owner examples and clean censuses, rc=0.
-  Commit: STITCHCAD-G1-1132.
+  Result: explicit source owners and D453 fixed. `git show 042de873 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.prepare`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -F '("package_completeness", text("pending"))' 042de873 -- crates/sc-cli/src/release_manifest.rs`, 1 match, rc=0. Preview could not seal.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- prepare_release`, 1 passed, rc=0. Exact member bytes, fold, overwrite and conflict refusal. The combined native run passed 16.
+  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, rendered preparation chapter and clean censuses, rc=0.
+  Visual QA: `pdftopng -r 120` showed both A4 tiles, cut labels, scale square and unapproved badges.
+  Commit: STITCHCAD-G1-1133.
+
+- ID: `G4-PROFILES.7.release.package.targets`
   Status: `pending`
-  Goal: native preparation rejects incomplete scope and stages a complete candidate atomically.
-  Check target fold paths and fastener marks. HPGL uses closed cuts; zipper placement leaves authored notches separate.
+  Goal: seal named DXF and HPGL and support an explicit multi-artifact inventory.
+
+- ID: `G4-PROFILES.7.release.package.construction`
+  Status: `pending`
+  Goal: seal reference folds and hardware marks. HPGL uses closed cuts; zipper placement leaves notches separate.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -408,8 +416,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.9`
   Status: `done`
-  Result: the Fluent interview produces typed rules and saves through the same public commands as the API.
-  Evidence: `git show 31273cc4 -- docs/tasks/G4-PROFILES.md`. Human observation remains .12.
+  Result: native typed interview. `git show 31273cc4 -- docs/tasks/G4-PROFILES.md`. Human observation in .12.
 
 - ID: `G4-PROFILES.9.command`
   Status: `done`
@@ -551,13 +558,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.11.review.handoff`
   Status: `done`
-  Result: verified consent gates handoff and two further approvals gate publication. The overview's stale garment claim was fixed (D440).
-  Evidence: `git show 51cfb536 -- docs/tasks/G4-PROFILES.md`.
+  Result: consent and publication gates, D440 fixed. `git show 51cfb536 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.redaction`
   Status: `done`
-  Result: D439 fixed. Native profile admission reports locations without rejected private text or extra output.
-  Evidence: `git show c71653fd -- docs/tasks/G4-PROFILES.md`.
+  Result: redacted admission diagnostics (D439). `git show c71653fd -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.12`
   Status: `pending`
@@ -621,7 +626,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.prepare` | `pending` | prepare an exact, complete release candidate |
+| 1 | `G4-PROFILES.7.release.package.targets` | `pending` | seal named DXF and HPGL and combine targets |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

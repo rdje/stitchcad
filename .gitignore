@@ -9,6 +9,7 @@ git_message_brief.txt
 /generated
 /KNOWLEDGE_MAP.md
 profile-review/
+release-candidates/
 /conformance/profiles/acme-cmt-pt/profile.json
 __pycache__/
 *.py[cod]

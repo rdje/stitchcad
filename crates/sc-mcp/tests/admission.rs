@@ -2343,6 +2343,219 @@ fn release_manifest_preview_binds_exact_files_and_reports_missing_scope() {
 }
 
 #[test]
+fn prepare_release_seals_exact_pdf_members_and_preserves_a_saved_candidate() {
+    let directory = project("prepare-release-pdf");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "package-pdf",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
+      "path":"profiles/package-pdf/1.0.0.json","profile_id":"package-pdf",
+      "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("release request"),
+    );
+    let (code, message) = server
+        .call("prepare_release", &request)
+        .expect_err("refuses an incomplete package");
+    assert_eq!(code, "release_incomplete");
+    assert!(message.contains("inputs.ease_set"), "{message}");
+    assert!(!directory.join("release-candidates").exists());
+
+    let source = std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing");
+    let Value::Object(mut draft) = parse(&source).expect("panel draft") else {
+        panic!("draft arguments")
+    };
+    let declarations = parse(r#"{
+      "sizes":{"sample":"M","list":[{"name":"M"}]},
+      "seams":[{"name":"join",
+        "a":{"piece":"panel","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}},
+        "b":{"piece":"back","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}}}],
+      "release_ease":{"id":"0000000000000000000000000A","source":"0000000000000000000000000B","revision":1,"mappings":[]},
+      "release_materials":{
+        "declarations":[{"id":"0000000000000000000000000C","source":"0000000000000000000000000D","revision":1,"name":"Main cloth"}],
+        "assignments":{"panel":{"material_id":"0000000000000000000000000C"},"back":{"material_id":"0000000000000000000000000C"}}},
+      "release_notions":[]
+    }"#).expect("complete construction declarations");
+    draft.extend(declarations.as_object().expect("declarations").clone());
+    let Some(Value::List(pieces)) = draft.get_mut("pieces") else {
+        panic!("pieces")
+    };
+    pieces.push(parse(r#"{"name":"back","mirror_of":"panel","quantity":1}"#).expect("back piece"));
+    let cut = parse(r#"{"cutting_side":"face","mirroring":"single","fold_edge":null,"fabric":"Main cloth","colorway":"natural"}"#)
+        .expect("cut instructions");
+    for piece in pieces {
+        let Value::Object(fields) = piece else {
+            panic!("piece")
+        };
+        fields.insert("cut_instructions".to_owned(), cut.clone());
+    }
+    let write = |server: &mut Server, fields: &std::collections::BTreeMap<String, Value>| {
+        server.call("draft_pattern", &compact(&Value::Object(fields.clone())))
+    };
+    let mut folded = draft.clone();
+    let Some(Value::List(pieces)) = folded.get_mut("pieces") else {
+        panic!("pieces")
+    };
+    let Some(Value::Object(panel)) = pieces.first_mut() else {
+        panic!("panel")
+    };
+    let Some(Value::List(edges)) = panel.get_mut("edges") else {
+        panic!("edges")
+    };
+    let Some(Value::Object(edge)) = edges.last_mut() else {
+        panic!("fold edge")
+    };
+    edge.insert("name".to_owned(), Value::Text("fold".to_owned()));
+    edge.insert("width".to_owned(), Value::Text("zero".to_owned()));
+    let Some(Value::Object(cut)) = panel.get_mut("cut_instructions") else {
+        panic!("cut instructions")
+    };
+    cut.insert("fold_edge".to_owned(), Value::Text("fold".to_owned()));
+    write(&mut server, &folded).expect("draws a live fold");
+    let (code, message) = server
+        .call("prepare_release", &request)
+        .expect_err("sealing must preserve the fold instruction");
+    assert_eq!(code, "release_incomplete");
+    assert!(
+        message.contains("preserves panel's fold instruction"),
+        "{message}"
+    );
+    assert!(!directory.join("release-candidates").exists());
+
+    write(&mut server, &draft).expect("draws the complete construction");
+    let check = server
+        .call("check_profile_release", &request)
+        .expect("checks the requested PDF");
+    let check = check.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("policy report");
+    let prepare = |server: &mut Server| {
+        server
+            .call("prepare_release", &request)
+            .expect("prepares a package")
+            .as_object()
+            .expect("transcript")["result"]
+            .as_object()
+            .expect("package handle")
+            .clone()
+    };
+    let candidate = prepare(&mut server);
+    assert_eq!(candidate["approval"].as_text(), Some("unapproved"));
+    assert_eq!(prepare(&mut server), candidate);
+    let manifest_path = candidate["manifest_path"].as_text().expect("manifest path");
+    let digest = candidate["package_identity"].as_object().expect("identity")["digest"]
+        .as_text()
+        .expect("digest");
+    assert_eq!(
+        manifest_path,
+        format!("release-candidates/{digest}/manifest.json")
+    );
+    assert!(
+        !directory.join(manifest_path).exists(),
+        "save persists the complete candidate"
+    );
+    let replacement = format!(
+        r#"{{"format":"canonical","path":"{}","replace":true}}"#,
+        manifest_path.replace("release-candidates", "RELEASE-CANDIDATES")
+    );
+    let (_, message) = server
+        .call("export_pattern", &replacement)
+        .expect_err("an export cannot change a package member");
+    assert!(message.contains("immutable release packages"), "{message}");
+    server
+        .call("save_project", "{}")
+        .expect("saves the package as one unit");
+    let manifest_file = directory.join(manifest_path);
+    let manifest_bytes = std::fs::read(&manifest_file).expect("saved manifest bytes");
+    assert_eq!(sc_store::sha256_hex(&manifest_bytes), digest);
+    let value = parse(std::str::from_utf8(&manifest_bytes).expect("UTF-8 manifest"))
+        .expect("canonical manifest");
+    assert_eq!(value.to_text().as_bytes(), manifest_bytes);
+    let manifest = value.as_object().expect("manifest fields");
+    assert_eq!(manifest["artifact_hashes"], check["artifact_hashes"]);
+    let checks = manifest["validation_results"]
+        .as_object()
+        .expect("sealed checks");
+    assert_eq!(checks["package_completeness"].as_text(), Some("passed"));
+    assert_eq!(checks["deterministic_replay"].as_text(), Some("matched"));
+    assert_eq!(
+        checks["earned_states"],
+        parse(r#"["generated","internally checked"]"#).expect("earned evidence")
+    );
+    let files = manifest["artifact_hashes"]
+        .as_object()
+        .expect("member inventory");
+    assert_eq!(files.len(), 2);
+    let package_dir = manifest_file.parent().expect("package directory");
+    for (name, record) in files {
+        let bytes = std::fs::read(package_dir.join(name)).expect("saved member");
+        let record = record.as_object().expect("member record");
+        assert_eq!(
+            record["byte_length"].as_int(),
+            i64::try_from(bytes.len()).ok()
+        );
+        assert_eq!(
+            record["sha256"].as_text(),
+            Some(sc_store::sha256_hex(&bytes).as_str())
+        );
+    }
+    let pdf_path = package_dir.join("artifacts/pattern.pdf");
+    let pdf = std::fs::read(&pdf_path).expect("original PDF");
+    assert!(pdf.starts_with(b"%PDF-"));
+    server
+        .call("reopen_project", "{}")
+        .expect("reopens the complete candidate");
+    server
+        .call("draft_pattern", "{}")
+        .expect("rebuilds the same design");
+    assert_eq!(prepare(&mut server), candidate);
+
+    draft.insert("style".to_owned(), Value::Text("panel revised".to_owned()));
+    write(&mut server, &draft).expect("draws a changed design");
+    assert_ne!(
+        prepare(&mut server)["package_identity"],
+        candidate["package_identity"]
+    );
+    assert_eq!(
+        std::fs::read(&manifest_file).expect("old manifest"),
+        manifest_bytes
+    );
+    assert_eq!(std::fs::read(&pdf_path).expect("old PDF"), pdf);
+    server.close();
+
+    let companion_path = package_dir.join("artifacts/pattern.pdf.record.json");
+    std::fs::write(&companion_path, b"corrupt").expect("simulates an externally changed file");
+    let mut reopened = Server::start(&directory, &[]);
+    reopened
+        .call("open_project", "{}")
+        .expect("opens the saved project");
+    reopened
+        .call("draft_pattern", "{}")
+        .expect("redraws the saved design");
+    let (code, _) = reopened
+        .call("prepare_release", &request)
+        .expect_err("a conflicting identity stays intact");
+    assert_eq!(code, "release_package_conflict");
+    assert_eq!(
+        std::fs::read(&companion_path).expect("conflicting file"),
+        b"corrupt"
+    );
+    reopened.close();
+}
+
+#[test]
 fn release_manifest_preview_binds_declared_sizes_to_the_drawn_sample() {
     let directory = project("release-manifest-size-scope");
     let mut server = Server::start(&directory, &[]);

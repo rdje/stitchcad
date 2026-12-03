@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1133 — seal the first complete PDF release candidate
+
+`prepare_release` stages a digest-bound manifest, PDF and companion for a flat
+construction after matching two production renders. Save persists the candidate
+atomically. Incomplete construction and conflicting files are refused.
+
 ## STITCHCAD-G1-1132 — identify the owners of open release dependencies
 
 Each open source points to the exact design revision or the saved profile
