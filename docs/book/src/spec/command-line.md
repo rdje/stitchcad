@@ -627,6 +627,10 @@ A centimetre profile changes the label to 10 cm per side. An open units field bl
 the preview even if the profile offers a default. The page notice and companion
 show the assumptions or preferences that the preview used.
 
+For example, an open allowance in the pinned profile leaves the sew drawing and
+marks the page **CUT CONTOUR OPEN**. Resave the observation in a higher profile
+version and pin that edition to review the resolved contour. [PDF output](pdf-output.md#factory-profile-previews)
+
 ## Names used in this chapter
 
 | Name | Meaning |

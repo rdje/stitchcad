@@ -18,10 +18,34 @@ pub const SCALE_SQUARE: i64 = 100_000;
 const MARGIN: i64 = 10_000;
 const GAP: i64 = 10_000;
 const REGISTRATION: i64 = 5_000;
+const DRILL_HALF_SIDE: i64 = 1_000;
 
-/// Labels on a profile-scoped PDF preview.
+/// The boundary shown by a profile-scoped PDF preview.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PdfPreviewContour {
+    /// Show the authored cut outline and the sew line.
+    #[default]
+    WithAllowance,
+    /// Show the sew outline as the net boundary for downstream allowance.
+    Net,
+    /// Show the sew line while the cut allowance decision is open.
+    SewOnly,
+}
+
+impl PdfPreviewContour {
+    fn boundary(self, piece: &DrawnPiece) -> &[Point] {
+        match self {
+            Self::WithAllowance => &piece.cut,
+            Self::Net | Self::SewOnly => &piece.sew,
+        }
+    }
+}
+
+/// Geometry and labels on a profile-scoped PDF preview.
 #[derive(Clone, Copy, Debug)]
-pub struct PdfPreviewLabels<'a> {
+pub struct PdfPreviewOptions<'a> {
+    /// Which boundary is ready to preview.
+    pub contour: PdfPreviewContour,
     /// The physical scale-square dimension in the selected review units.
     pub scale_square: &'a str,
     /// The approval and qualification notice printed on each page.
@@ -93,6 +117,11 @@ pub enum PdfError {
         /// The piece.
         piece: String,
     },
+    /// A preview has no sew boundary to draw.
+    MissingSewBoundary {
+        /// The piece.
+        piece: String,
+    },
 }
 
 impl fmt::Display for PdfError {
@@ -104,6 +133,7 @@ impl fmt::Display for PdfError {
             ),
             Self::BadOverlap { overlap } => write!(f, "an overlap of {overlap} micrometres leaves a tiled sheet nothing new"),
             Self::EmptyPiece { piece } => write!(f, "piece {piece} has no cut boundary"),
+            Self::MissingSewBoundary { piece } => write!(f, "piece {piece} has no sew boundary"),
         }
     }
 }
@@ -148,24 +178,42 @@ struct Placed<'a> {
     dy: i64,
 }
 
-fn bounds(points: &[Point]) -> (i64, i64, i64, i64) {
+fn bounds(piece: &DrawnPiece, contour: PdfPreviewContour) -> (i64, i64, i64, i64) {
     let (mut low_x, mut low_y, mut high_x, mut high_y) = (i64::MAX, i64::MAX, i64::MIN, i64::MIN);
-    for at in points {
-        low_x = low_x.min(at.x());
-        low_y = low_y.min(at.y());
-        high_x = high_x.max(at.x());
-        high_y = high_y.max(at.y());
+    let mut include = |at: Point, margin: i64| {
+        low_x = low_x.min(at.x() - margin);
+        low_y = low_y.min(at.y() - margin);
+        high_x = high_x.max(at.x() + margin);
+        high_y = high_y.max(at.y() + margin);
+    };
+    for &at in contour.boundary(piece) {
+        include(at, 0);
+    }
+    if contour != PdfPreviewContour::WithAllowance {
+        for line in std::iter::once(&piece.grain).chain(&piece.internal) {
+            include(line.from, 0);
+            include(line.to, 0);
+        }
+        for mark in &piece.marks {
+            if mark.kind == MarkKind::Drill {
+                include(mark.at, DRILL_HALF_SIDE);
+            }
+        }
     }
     (low_x, low_y, high_x, high_y)
 }
 
 // Lays pieces in rows in canonical order, with the scale square first. Returns the pieces and the drawing's size.
-fn lay_out<'a>(pieces: &[&'a DrawnPiece], row_width: i64) -> (Vec<Placed<'a>>, i64, i64) {
+fn lay_out<'a>(
+    pieces: &[&'a DrawnPiece],
+    row_width: i64,
+    contour: PdfPreviewContour,
+) -> (Vec<Placed<'a>>, i64, i64) {
     let mut placed = Vec::with_capacity(pieces.len());
     let (mut x, mut y, mut row_height, mut width) =
         (SCALE_SQUARE + GAP, 0, SCALE_SQUARE, SCALE_SQUARE);
     for piece in pieces {
-        let (low_x, low_y, high_x, high_y) = bounds(&piece.cut);
+        let (low_x, low_y, high_x, high_y) = bounds(piece, contour);
         let (w, h) = (high_x - low_x, high_y - low_y);
         if x > 0 && x + w > row_width {
             y += row_height + GAP;
@@ -223,45 +271,61 @@ fn square(out: &mut String, x: i64, y: i64, side: i64) {
 }
 
 // The whole drawing, in the drawing's own coordinates. Sheets shift it into place.
-fn drawing(placed: &[Placed<'_>], style: &str, scale_label: &str) -> Result<String, PdfError> {
+fn drawing(
+    placed: &[Placed<'_>],
+    style: &str,
+    scale_label: &str,
+    contour: PdfPreviewContour,
+) -> String {
     let mut out = String::new();
     out.push_str("0.25 w\n0 G\n");
     square(&mut out, 0, 0, SCALE_SQUARE);
     label(&mut out, 5_000, 5_000, 10, scale_label);
     for item in placed {
         let piece = item.piece;
-        if piece.cut.len() < 3 {
-            return Err(PdfError::EmptyPiece {
-                piece: piece.name.clone(),
-            });
-        }
         let (dx, dy) = (item.dx, item.dy);
-        out.push_str("0.5 w\n");
-        // The canonical first point, so one pattern gives one file however it was reached.
-        path(&mut out, &from_lowest(&piece.cut), dx, dy, true);
-        out.push_str("0.25 w\n[3 2] 0 d\n");
-        path(&mut out, &from_lowest(&piece.sew), dx, dy, true);
-        out.push_str("[] 0 d\n");
+        if contour != PdfPreviewContour::SewOnly {
+            out.push_str("0.5 w\n");
+            // The canonical first point, so the file is stable under rotation of the contour.
+            path(
+                &mut out,
+                &from_lowest(contour.boundary(piece)),
+                dx,
+                dy,
+                true,
+            );
+        }
+        out.push_str("0.25 w\n");
+        if contour != PdfPreviewContour::Net {
+            out.push_str("[3 2] 0 d\n");
+            path(&mut out, &from_lowest(&piece.sew), dx, dy, true);
+            out.push_str("[] 0 d\n");
+        }
         draw_line(&mut out, piece.grain, dx, dy);
         for line in &piece.internal {
             draw_line(&mut out, *line, dx, dy);
         }
         for mark in &piece.marks {
             match mark.kind {
-                MarkKind::VNotch | MarkKind::SlitNotch => draw_line(
-                    &mut out,
-                    Line {
-                        from: mark.at,
-                        to: mark.toward,
-                    },
-                    dx,
-                    dy,
-                ),
+                MarkKind::VNotch | MarkKind::SlitNotch
+                    if contour == PdfPreviewContour::WithAllowance =>
+                {
+                    draw_line(
+                        &mut out,
+                        Line {
+                            from: mark.at,
+                            to: mark.toward,
+                        },
+                        dx,
+                        dy,
+                    );
+                }
+                MarkKind::VNotch | MarkKind::SlitNotch => {}
                 MarkKind::Drill => square(
                     &mut out,
-                    mark.at.x() + dx - 1_000,
-                    mark.at.y() + dy - 1_000,
-                    2_000,
+                    mark.at.x() + dx - DRILL_HALF_SIDE,
+                    mark.at.y() + dy - DRILL_HALF_SIDE,
+                    2 * DRILL_HALF_SIDE,
                 ),
             }
         }
@@ -280,7 +344,7 @@ fn drawing(placed: &[Placed<'_>], style: &str, scale_label: &str) -> Result<Stri
             label(&mut out, text.at.x() + dx, text.at.y() + dy, 8, &text.text);
         }
     }
-    Ok(out)
+    out
 }
 
 // One sheet's content: the drawing moved into place and clipped to the printable area, with marks to align it by.
@@ -453,28 +517,36 @@ pub fn write_pdf(pattern: &Pattern, layout: PageLayout) -> Result<PdfArtifact, P
     write_pdf_artifact(pattern, layout, None)
 }
 
-/// Writes a true-scale review PDF with its selected scale label and page notice.
+/// Writes a true-scale review PDF with its selected contour, scale label and page notice.
 ///
 /// # Errors
-/// Refuses the same invalid layouts or contours as [`write_pdf`].
+/// Refuses invalid layouts or a missing selected contour.
 pub fn write_pdf_preview(
     pattern: &Pattern,
     layout: PageLayout,
-    labels: PdfPreviewLabels<'_>,
+    options: PdfPreviewOptions<'_>,
 ) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(pattern, layout, Some(labels))
+    write_pdf_artifact(pattern, layout, Some(options))
 }
 
 fn write_pdf_artifact(
     pattern: &Pattern,
     layout: PageLayout,
-    labels: Option<PdfPreviewLabels<'_>>,
+    options: Option<PdfPreviewOptions<'_>>,
 ) -> Result<PdfArtifact, PdfError> {
+    let contour = options.map_or(PdfPreviewContour::WithAllowance, |options| options.contour);
     let mut pieces: Vec<&DrawnPiece> = pattern.pieces.iter().collect();
     pieces.sort_by(|a, b| (&a.name, &a.size).cmp(&(&b.name, &b.size)));
-    if let Some(piece) = pieces.iter().find(|piece| piece.cut.is_empty()) {
-        return Err(PdfError::EmptyPiece {
-            piece: piece.name.clone(),
+    if let Some(piece) = pieces
+        .iter()
+        .find(|piece| contour.boundary(piece).len() < 3)
+    {
+        let piece = piece.name.clone();
+        return Err(match contour {
+            PdfPreviewContour::WithAllowance => PdfError::EmptyPiece { piece },
+            PdfPreviewContour::Net | PdfPreviewContour::SewOnly => {
+                PdfError::MissingSewBoundary { piece }
+            }
         });
     }
     let (sheet, overlap) = match layout {
@@ -486,11 +558,11 @@ fn write_pdf_artifact(
     let (placed, width, height, size) = match layout {
         PageLayout::Single(_) => {
             // A sheet turned on its side is the same sheet at the same scale, so that is tried before refusing.
-            let upright = lay_out(&pieces, usable_x);
+            let upright = lay_out(&pieces, usable_x, contour);
             if upright.1 <= usable_x && upright.2 <= usable_y {
                 (upright.0, upright.1, upright.2, portrait)
             } else {
-                let turned = lay_out(&pieces, usable_y);
+                let turned = lay_out(&pieces, usable_y, contour);
                 if turned.1 > usable_y || turned.2 > usable_x {
                     return Err(PdfError::DoesNotFit {
                         sheet: sheet.token(),
@@ -502,15 +574,15 @@ fn write_pdf_artifact(
             }
         }
         PageLayout::Tiled { .. } => {
-            let tiled = lay_out(&pieces, usable_x * 4);
+            let tiled = lay_out(&pieces, usable_x * 4, contour);
             (tiled.0, tiled.1, tiled.2, portrait)
         }
     };
-    let scale_label = labels.map_or("scale square: 100 mm on each side", |labels| {
-        labels.scale_square
+    let scale_label = options.map_or("scale square: 100 mm on each side", |options| {
+        options.scale_square
     });
-    let notice = labels.map(|labels| labels.notice);
-    let picture = drawing(&placed, &pattern.style, scale_label)?;
+    let notice = options.map(|options| options.notice);
+    let picture = drawing(&placed, &pattern.style, scale_label, contour);
     let contents = match layout {
         PageLayout::Single(_) => vec![sheet_content(&picture, (0, 0), size, None, notice)],
         PageLayout::Tiled { .. } => {

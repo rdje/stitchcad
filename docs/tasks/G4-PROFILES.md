@@ -248,24 +248,28 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.pdf.units`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile_pdf_preview 51cfb536 -- crates/sc-cli/src/session.rs crates/sc-api/src/lib.rs`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_pdf_preview_uses_scoped_units_and_keeps_true_scale`, 1 passed, rc=0. Known cm, assumed mm, solver-selected mm, open refusal and companion protection.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 8 passed, rc=0. Named DXF and HPGL native probes pass. `pdftopng` rendered landscape A0 and the first and last of 30 A4 pages, rc=0. The footer is legible.
-  Commit: STITCHCAD-G1-1101.
+  Result: scoped units and a legible page notice on A0 and A4. The physical vector square remains 100 mm per side.
+  Evidence: `git show 37e4c48a -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.pdf.allowance`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git show 37e4c48a:crates/sc-cli/src/artifact_profile/pdf.rs | rg 'select_preview_values|write_pdf_preview'`, rc=0. Only legend units reached the solver and writer.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 2 passed, rc=0. Authored, selected net, and open contours save. Mandatory open allowance refuses both files.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 9 passed, rc=0. `cargo test -p sc-mcp --test admission profile_hpgl_export_keeps_review_paths_when_allowance_is_open`, 1 passed, rc=0. `pdftopng` rendered both A0 variants and the first two A4 tiles, rc=0. Inspected geometry and legible notices.
+  Commit: STITCHCAD-G1-1102.
+
+- ID: `G4-PROFILES.7.pdf.notches`
   Status: `pending`
-  Goal: show the selected allowance contour and visibly qualify an open PDF allowance.
+  Goal: apply profile notch sizes or omit and visibly qualify unresolved marks.
+
+- ID: `G4-PROFILES.7.verify`
+  Status: `pending`
+  Goal: cross-target policy and release checks after implementing the agreed artifact policy.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
-  Goal: profile composition and precedence (§8.1) — hard restrictions > factory overrides >
-  preferences > defaults, with conflicts visible rather than silently resolved.
-  Acceptance: a conflict between two layers is reported with both sources; precedence is a tested
-  property over generated layer combinations; the resolved value carries its provenance layer.
-  Verification: 8 composition tests and 38 named export tests, including all 16 layer subsets and
-  conflicts with both sources. Evidence in .8.layers through .8.scope.notches.
-  Commit: STITCHCAD-G1-1075.
+  Result: four-stage precedence, sourced conflicts and retained provenance. Tests cover all 16 layer subsets.
+  Evidence: `git show bdee2097 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.layers`
   Status: `done`
@@ -555,7 +559,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.pdf.allowance` | `pending` | apply allowance policy to PDF review |
+| 1 | `G4-PROFILES.7.pdf.notches` | `pending` | apply notch policy to PDF review |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

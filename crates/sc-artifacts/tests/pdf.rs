@@ -7,7 +7,8 @@
     clippy::cast_possible_truncation
 )]
 use sc_artifacts::{
-    write_pdf, DrawnPiece, Line, PageLayout, Pattern, PdfError, Sheet, SCALE_SQUARE,
+    write_pdf, write_pdf_preview, DrawnPiece, Line, Mark, MarkKind, PageLayout, Pattern, PdfError,
+    PdfPreviewContour, PdfPreviewOptions, Sheet, SCALE_SQUARE,
 };
 use sc_geometry::Point;
 use sc_store::parse;
@@ -193,6 +194,61 @@ fn a_drawing_that_does_not_fit_is_refused_and_never_shrunk() {
     }
     let (a, _) = first_square(&sheets[0].1);
     assert!(close(a, 100.0, 0.0001), "still true scale: {a}");
+}
+
+#[test]
+fn previews_fit_the_retained_geometry_and_draw_the_net_boundary_once() {
+    let mut panel = rectangle("front", 200_000, 300_000);
+    panel.cut[1] = p(2_000_000, 0);
+    panel.cut[2] = p(2_000_000, 300_000);
+    panel.marks = vec![
+        Mark {
+            kind: MarkKind::SlitNotch,
+            at: p(2_000_000, 1_000),
+            toward: p(1_990_000, 1_000),
+        },
+        Mark {
+            kind: MarkKind::Drill,
+            at: p(210_000, 50_000),
+            toward: p(210_000, 50_000),
+        },
+    ];
+    let pattern = pattern(vec![panel]);
+    let layout = PageLayout::Single(Sheet::A0);
+    assert!(matches!(
+        write_pdf(&pattern, layout),
+        Err(PdfError::DoesNotFit { .. })
+    ));
+
+    for (contour, dashed) in [
+        (PdfPreviewContour::Net, false),
+        (PdfPreviewContour::SewOnly, true),
+    ] {
+        let artifact = write_pdf_preview(
+            &pattern,
+            layout,
+            PdfPreviewOptions {
+                contour,
+                scale_square: "100 mm",
+                notice: "UNAPPROVED",
+            },
+        )
+        .expect("retained geometry fits");
+        let record = parse(&artifact.record).expect("record");
+        let fields = record.as_object().expect("fields");
+        // 110 mm before the piece, 210 mm from the sew edge to the outer side of the drill.
+        assert_eq!(fields["drawing_width_um"].as_int(), Some(320_000));
+        let sheets = read(&artifact.bytes);
+        let content = &sheets[0].1;
+        assert_eq!(content.lines().filter(|line| *line == "s").count(), 1);
+        assert_eq!(content.contains("[3 2] 0 d"), dashed);
+        assert_eq!(
+            content.lines().filter(|line| *line == "S").count(),
+            1,
+            "grain only"
+        );
+        assert!(content.contains("5.6693 5.6693 re S"), "2 mm drill square");
+    }
 }
 
 #[test]

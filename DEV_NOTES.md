@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Profile-controlled PDF units
+## Profile-controlled PDF allowance
 
-The selected unit changes the scale legend, leaving its 100 mm vectors unchanged.
-The native record keeps the used edition and scoped fields. Xpdf renders the A0 preview
-and A4 notices clearly. The public review and redaction checks remain in `51cfb536`.
+A downstream allowance plots the net contour once. Open allowance keeps the sew
+line and independent drill, and records the omitted cut marks. Layout uses the
+retained drawing. The unit legend and physical square checks remain in `37e4c48a`.
 
 ## Versioned profile staging
 

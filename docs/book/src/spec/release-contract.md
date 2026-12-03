@@ -263,6 +263,11 @@ and fields needed by its profile rules. An unknown legend unit blocks the file. 
 page notice marks assumptions and preferences from the accepted scope. The companion
 keeps that scope and the selected unit.
 
+For an open allowance that permits preview, the page notice marks the missing cut
+contour. The sew drawing and independent drill marks remain available for review.
+The companion records the open observation and omitted cut marks. A profile that
+requires the observation for all artifacts blocks the preview.
+
 `DxfProfileInputs::bind` checks the profile ID, schema version, content version and accepted DXF
 target on a typed DXF request. It borrows the declared coordinate unit, DXF version and cut/sew
 mapping after checking their kinds. An unknown coordinate unit still has no value and retains its

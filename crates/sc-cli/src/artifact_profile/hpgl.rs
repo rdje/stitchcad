@@ -1,11 +1,10 @@
 //! Factory Profile settings used by the HPGL draft writer.
 
-use super::cut::{CutContour, ALLOWANCE_FIELD, KNIFE_FIELD};
+use super::cut::{CutContour, ProfileAllowance, ALLOWANCE_FIELD, KNIFE_FIELD};
 use super::{
-    concrete_value, factory_format_record, field_decision, format_record, format_refusal,
-    geometry_resolution, notch_count, optional_field, require_profile_pin, required_field,
-    resolved_notch_geometry, scalar_candidate_fields, unresolved_record, DraftGeometry,
-    DraftShrinkage, DxfFieldDecision,
+    factory_format_record, field_decision, format_record, format_refusal, geometry_resolution,
+    notch_count, optional_field, require_profile_pin, required_field, resolved_notch_geometry,
+    scalar_candidate_fields, unresolved_record, DraftGeometry, DraftShrinkage, DxfFieldDecision,
 };
 use sc_artifacts::{
     write_hpgl_draft_with_notch_geometry, write_hpgl_review, Flattening, HpglArtifact,
@@ -19,7 +18,7 @@ use sc_core::{
 };
 use sc_profiles::{
     check_cutting_width, CandidateOutcome, GeometryRejection, Kind, ParamValue, Profile, Refusal,
-    Resolve, State,
+    State,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -53,7 +52,7 @@ pub(crate) fn write_profile_hpgl_draft(
         ));
     };
 
-    let allowance = PlotAllowance::bind(profile)?;
+    let allowance = ProfileAllowance::bind(profile, ArtifactStage::Draft)?;
     let shrinkage = DraftShrinkage::bind(profile)?;
     let PreparedPlot {
         drawing,
@@ -92,7 +91,7 @@ pub(crate) fn write_profile_hpgl_draft(
             policy
         }
     };
-    if let PlotAllowance::Open(field, resolve) = allowance {
+    if let ProfileAllowance::Open(field, resolve) = allowance {
         notices.push(HpglDraftNotice::OpenCutContours);
         unresolved.push(unresolved_record(
             &field,
@@ -209,13 +208,8 @@ pub(crate) fn write_profile_hpgl_draft(
             Value::List(unresolved),
         );
     }
-    if !matches!(allowance, PlotAllowance::Undeclared) {
-        let mode = match contour {
-            CutContour::Omitted => "open",
-            CutContour::WithAllowance => "included_in_contour",
-            CutContour::Net => "generated_downstream",
-        };
-        record.insert("seam_allowance".to_owned(), Value::Text(mode.to_owned()));
+    if !matches!(allowance, ProfileAllowance::Undeclared) {
+        record.insert("seam_allowance".to_owned(), contour.allowance_record());
     }
     if let (CutContour::Net, Some(Value::List(losses))) = (contour, record.get_mut("losses")) {
         losses.push(Value::Text(
@@ -224,57 +218,6 @@ pub(crate) fn write_profile_hpgl_draft(
     }
     artifact.record = Value::Object(record).to_text();
     Ok(artifact)
-}
-
-#[derive(Clone, Copy)]
-enum PlotAllowance<'a> {
-    Undeclared,
-    Open(DxfFieldDecision<'a>, Resolve),
-    Declared(DxfFieldDecision<'a>),
-}
-
-impl<'a> PlotAllowance<'a> {
-    fn bind(profile: &'a Profile) -> Result<Self, Refusal> {
-        let Some(parameter) = optional_field(profile, ALLOWANCE_FIELD, Kind::Enum)? else {
-            return Ok(Self::Undeclared);
-        };
-        let field = field_decision(
-            parameter,
-            ArtifactStage::Draft,
-            Some(ArtifactImpact::Allowance),
-        );
-        if parameter.state == State::Unknown {
-            let resolve = geometry_resolution(&field, "seam allowance policy")?;
-            Ok(Self::Open(field, resolve))
-        } else {
-            Ok(Self::Declared(field))
-        }
-    }
-
-    fn select(
-        self,
-        solution: &Solution,
-    ) -> Result<(CutContour, Option<(DxfFieldDecision<'a>, Value)>), Refusal> {
-        match self {
-            Self::Undeclared => Ok((CutContour::WithAllowance, None)),
-            Self::Open(..) => Ok((CutContour::Omitted, None)),
-            Self::Declared(mut field) => {
-                let value = concrete_value(&mut field, Some(solution))?;
-                let contour = match value.as_text() {
-                    Some("included") => CutContour::WithAllowance,
-                    Some("excluded") => CutContour::Net,
-                    _ => {
-                        return Err(format_refusal(
-                            &field,
-                            "profile_type_mismatch",
-                            "choose included or excluded allowance",
-                        ))
-                    }
-                };
-                Ok((contour, Some((field, value))))
-            }
-        }
-    }
 }
 
 fn select_notches<'a>(
@@ -420,7 +363,7 @@ fn check_candidate<'a>(
     profile: &'a Profile,
     flattening: Flattening,
     shrinkage: &DraftShrinkage<'_>,
-    allowance: PlotAllowance<'a>,
+    allowance: ProfileAllowance<'a>,
     mut redraw: impl FnMut(
         &Solution,
         &DraftShrinkage<'_>,
@@ -439,7 +382,7 @@ fn check_candidate<'a>(
             message,
         )
     };
-    let plot_cut = !matches!(allowance, PlotAllowance::Open(..));
+    let plot_cut = !matches!(allowance, ProfileAllowance::Open(..));
     let mut roots: Vec<_> = ["max_cutting_width_mm", KNIFE_FIELD]
         .into_iter()
         .filter(|field| {
@@ -450,7 +393,7 @@ fn check_candidate<'a>(
                     .any(|parameter| parameter.name == *field)
         })
         .collect();
-    if matches!(allowance, PlotAllowance::Declared(_)) {
+    if matches!(allowance, ProfileAllowance::Declared(_)) {
         roots.push(ALLOWANCE_FIELD);
     }
     let mut checked = None;

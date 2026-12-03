@@ -1,9 +1,11 @@
+use super::cut::{CutContour, ProfileAllowance, ALLOWANCE_FIELD};
 use super::{
     concrete_value, factory_format_record, field_decision, format_record, format_refusal,
-    require_profile_pin, required_field, scalar_candidate_fields,
+    notch_count, require_profile_pin, required_field, scalar_candidate_fields, unresolved_record,
 };
 use sc_artifacts::{
-    write_pdf_preview, PageLayout, Pattern, PdfArtifact, PdfPreviewLabels, PDF_TARGET,
+    write_pdf_preview, PageLayout, Pattern, PdfArtifact, PdfPreviewContour, PdfPreviewOptions,
+    PDF_TARGET,
 };
 use sc_constraints::{Limits, Origin, Outcome, Solution};
 use sc_core::command::{ArtifactImpact, ArtifactStage};
@@ -35,8 +37,18 @@ pub(crate) fn write_profile_pdf_preview(
         ));
     }
 
-    let solution = select_preview_values(profile)?;
+    let allowance = if pattern.pieces.is_empty() {
+        ProfileAllowance::Undeclared
+    } else {
+        ProfileAllowance::bind(profile, ArtifactStage::Preview)?
+    };
+    let mut roots = vec![UNITS];
+    if matches!(allowance, ProfileAllowance::Declared(_)) {
+        roots.push(ALLOWANCE_FIELD);
+    }
+    let solution = select_preview_values(profile, &roots)?;
     let units = concrete_value(&mut decision, Some(&solution))?;
+    let (contour, selected_allowance) = allowance.select(&solution)?;
     let scale_square = match units.as_text() {
         Some("mm") => "scale square: 100 mm on each side",
         Some("cm") => "scale square: 10 cm on each side",
@@ -65,11 +77,23 @@ pub(crate) fn write_profile_pdf_preview(
     {
         notice.push_str(" - PROFILE PREFERENCE");
     }
-    let labels = PdfPreviewLabels {
+    let writer_contour = match contour {
+        CutContour::WithAllowance => PdfPreviewContour::WithAllowance,
+        CutContour::Net => {
+            notice.push_str(" - ADD ALLOWANCE DOWNSTREAM");
+            PdfPreviewContour::Net
+        }
+        CutContour::Omitted => {
+            notice.push_str(" - CUT CONTOUR OPEN");
+            PdfPreviewContour::SewOnly
+        }
+    };
+    let options = PdfPreviewOptions {
+        contour: writer_contour,
         scale_square,
         notice: &notice,
     };
-    let mut artifact = write_pdf_preview(pattern, layout, labels)
+    let mut artifact = write_pdf_preview(pattern, layout, options)
         .map_err(|error| refusal("drawing", error.to_string()))?;
     let Value::Object(mut record) =
         sc_store::parse(&artifact.record).map_err(|error| refusal("record", error.to_string()))?
@@ -79,17 +103,44 @@ pub(crate) fn write_profile_pdf_preview(
             "the PDF record must be an object".to_owned(),
         ));
     };
+    let mut fields = BTreeMap::from([(UNITS.to_owned(), format_record(&decision, units))]);
+    if let Some((field, value)) = selected_allowance {
+        fields.insert(ALLOWANCE_FIELD.to_owned(), format_record(&field, value));
+    }
+    if let ProfileAllowance::Open(field, resolve) = allowance {
+        record.insert(
+            "factory_unresolved_fields".to_owned(),
+            Value::List(vec![unresolved_record(
+                &field,
+                resolve,
+                "cut_boundary_and_notch_strokes_omitted",
+                pattern
+                    .pieces
+                    .iter()
+                    .map(|piece| (piece, Some(notch_count(piece))))
+                    .collect(),
+            )]),
+        );
+    }
+    if !matches!(allowance, ProfileAllowance::Undeclared) {
+        record.insert("seam_allowance".to_owned(), contour.allowance_record());
+    }
+    if contour == CutContour::Net {
+        record.insert(
+            "losses".to_owned(),
+            Value::List(vec![Value::Text(
+                "cut_boundary_and_cut_notch_strokes_omitted_for_downstream_allowance".to_owned(),
+            )]),
+        );
+    }
     record.insert(
         "factory_format".to_owned(),
-        factory_format_record(
-            profile,
-            BTreeMap::from([(UNITS.to_owned(), format_record(&decision, units))]),
-        ),
+        factory_format_record(profile, fields),
     );
     record.insert(
         "factory_candidate_fields".to_owned(),
         Value::Object(scalar_candidate_fields(profile, &solution, |name| {
-            name == UNITS
+            roots.contains(&name)
         })),
     );
     record.insert(
@@ -101,9 +152,9 @@ pub(crate) fn write_profile_pdf_preview(
     Ok(artifact)
 }
 
-fn select_preview_values(profile: &Profile) -> Result<Solution, Refusal> {
+fn select_preview_values(profile: &Profile, roots: &[&str]) -> Result<Solution, Refusal> {
     let outcome = profile
-        .check_artifact_candidates(PDF_TARGET, &[UNITS], Limits::default(), 1, |_| Ok(()))
+        .check_artifact_candidates(PDF_TARGET, roots, Limits::default(), 1, |_| Ok(()))
         .map_err(|error| refusal("constraints_ast", error.to_string()))?;
     let resolution = match outcome {
         CandidateOutcome::Accepted { resolution, .. } | CandidateOutcome::Discrete(resolution) => {

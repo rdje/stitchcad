@@ -1144,7 +1144,7 @@ fn profile_hpgl_export_compensates_before_cutting_checks_and_qualifies_open_mate
     }
 }
 
-fn draft_skirt_with_plotter_drill(server: &mut Server) {
+fn draft_skirt_with_drill(server: &mut Server) {
     server.call("start_design", &opening()).expect("opens");
     let Value::Object(mut draft) = parse(&drawing()).expect("skirt draft") else {
         unreachable!("draft fields");
@@ -1166,10 +1166,141 @@ fn draft_skirt_with_plotter_drill(server: &mut Server) {
 }
 
 #[test]
+fn profile_pdf_preview_uses_the_selected_allowance_contour() {
+    let directory = project("profile-pdf-allowance");
+    let mut server = Server::start(&directory, &[]);
+    draft_skirt_with_drill(&mut server);
+    for (edition, parameter, rule) in [
+        ("1.0.0", r#""state":"known","value":"included""#, ""),
+        (
+            "1.1.0",
+            r#""state":"choice""#,
+            r#"{"ast_version":1,"id":"allowance-at-receiver","scope":{"artifact":"pdf-a0"},
+                "status":"hard","provenance":[],"template":[{"text":"Add allowance downstream."}],
+                "condition":{"op":"is","parameter":"seam_allowance_policy","value":"excluded"}}"#,
+        ),
+        (
+            "1.2.0",
+            r#""state":"unknown","resolve":"ask_human","default":"included","artifact_effect":"blocks_release""#,
+            "",
+        ),
+        (
+            "1.3.0",
+            r#""state":"unknown","resolve":"ask_human","default":"included","artifact_effect":"blocks_all""#,
+            "",
+        ),
+    ] {
+        let profile = format!(
+            r#"{{"profile":{{
+                "profile_id":"paper-allowance","schema_version":"2.0","content_version":"{edition}",
+                "system":{{"vendor":"Sample","product":"Paper review","version_range":["1.x"]}},
+                "accepts":["pdf-a0"],
+                "parameters":[
+                    {{"name":"units","type":"enum","domain":["mm","cm"],"state":"known","value":"mm"}},
+                    {{"name":"seam_allowance_policy","type":"enum","domain":["included","excluded"],{parameter}}}
+                ],
+                "constraints_ast":[{rule}],
+                "composition":{{"precedence":["hard_restriction","factory_override","preference","default"]}}
+            }}}}"#
+        );
+        server
+            .call(
+                "stage_profile",
+                &compact(&parse(&profile).expect("profile arguments")),
+            )
+            .expect("stages edition");
+    }
+    server
+        .call("save_project", "{}")
+        .expect("saves all profiles");
+    let request = |edition: &str, file: &str, layout: &str| {
+        let arguments = format!(
+            r#"{{"format":"profile_pdf_preview","path":"exports/{file}.pdf","layout":"{layout}",
+              "factory_profile":{{"path":"profiles/paper-allowance/{edition}.json","profile_id":"paper-allowance",
+                  "schema_version":"2.0","content_version":"{edition}"}}}}"#
+        );
+        compact(&parse(&arguments).expect("PDF request"))
+    };
+    for (edition, file, layout) in [
+        ("1.0.0", "included", "a0"),
+        ("1.1.0", "net", "a0"),
+        ("1.2.0", "open", "a4_tiled"),
+    ] {
+        server
+            .call("export_pattern", &request(edition, file, layout))
+            .expect("writes preview");
+    }
+    let (code, message) = server
+        .call("export_pattern", &request("1.3.0", "blocked", "a0"))
+        .expect_err("blocks_all refuses a preview");
+    assert_eq!(code, "release_unknown_blocking");
+    assert!(message.contains("parameters[seam_allowance_policy].value"));
+    server.call("save_project", "{}").expect("saves previews");
+    server.close();
+
+    for (file, policy, selected, notice) in [
+        ("included", "included_in_contour", Some("included"), ""),
+        (
+            "net",
+            "generated_downstream",
+            Some("excluded"),
+            "ADD ALLOWANCE DOWNSTREAM",
+        ),
+        ("open", "open", None, "CUT CONTOUR OPEN"),
+    ] {
+        let pdf =
+            std::fs::read_to_string(directory.join(format!("exports/{file}.pdf"))).expect("PDF");
+        let companion =
+            std::fs::read_to_string(directory.join(format!("exports/{file}.pdf.record.json")))
+                .expect("companion");
+        let companion = parse(&companion).expect("canonical record");
+        let record = companion.as_object().expect("record");
+        assert_eq!(record["seam_allowance"].as_text(), Some(policy));
+        let profile = record["factory_format"].as_object().expect("profile");
+        let fields = profile["fields"].as_object().expect("used fields");
+        assert_eq!(
+            fields
+                .get("seam_allowance_policy")
+                .and_then(Value::as_object)
+                .and_then(|field| field["value"].as_text()),
+            selected,
+        );
+        assert_eq!(pdf.contains("0.5 w"), file != "open");
+        assert_eq!(pdf.contains("[3 2] 0 d"), file != "net");
+        assert!(pdf.contains("5.6693 5.6693 re S"), "independent drill");
+        if !notice.is_empty() {
+            assert_eq!(
+                i64::try_from(pdf.matches(notice).count()).expect("page labels"),
+                record["sheets"].as_int().expect("sheet count"),
+            );
+        }
+        if file == "open" {
+            let unresolved = record["factory_unresolved_fields"]
+                .as_list()
+                .expect("open fields");
+            let allowance = unresolved[0].as_object().expect("allowance");
+            assert_eq!(allowance["disposition"].as_text(), Some("badge"));
+            assert_eq!(allowance["resolve"].as_text(), Some("ask_human"));
+            assert!(!allowance.contains_key("value"));
+            assert!(allowance["affected_pieces"]
+                .as_list()
+                .expect("affected")
+                .iter()
+                .any(|piece| piece.as_object().expect("piece")["marks_omitted"]
+                    .as_int()
+                    .is_some_and(|count| count > 0)));
+        }
+    }
+    for file in ["blocked.pdf", "blocked.pdf.record.json"] {
+        assert!(!directory.join("exports").join(file).exists());
+    }
+}
+
+#[test]
 fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
     let directory = project("profile-plotter-open-cut");
     let mut server = Server::start(&directory, &[]);
-    draft_skirt_with_plotter_drill(&mut server);
+    draft_skirt_with_drill(&mut server);
     for (edition, effect) in [("1.0.0", "blocks_release"), ("1.0.1", "blocks_all")] {
         let fields = format!(
             r#"{{"name":"hpgl_pens","type":"pen_map","state":"known","value":{{"draw":9,"drill":4}}}},
@@ -1242,7 +1373,7 @@ fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
 fn profile_hpgl_export_qualifies_and_scopes_open_notches() {
     let directory = project("profile-plotter-open-notch");
     let mut server = Server::start(&directory, &[]);
-    draft_skirt_with_plotter_drill(&mut server);
+    draft_skirt_with_drill(&mut server);
     for (edition, effect) in [("1.0.0", "blocks_release"), ("1.0.1", "blocks_all")] {
         let fields = format!(
             r#"{{"name":"hpgl_pens","type":"pen_map","state":"known","value":{{"cut":7,"draw":9,"drill":4}}}},

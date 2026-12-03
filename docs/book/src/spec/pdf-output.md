@@ -55,6 +55,17 @@ profile edition, selected units and the scope of the applicable rules. An open u
 field blocks the PDF and companion until a person records the units. A DXF setting
 outside the preview's rules stays outside its decisions.
 
+When the profile includes allowance in the contour, the preview draws the cut line
+and cut notches as authored. With downstream allowance, it draws the net boundary
+once, with a solid stroke, and leaves off the cut notches. Each page tells the reader
+that allowance is added downstream.
+
+An open allowance normally leaves the dashed sew line, grain, internal lines, and
+drills. Each page carries a **CUT CONTOUR OPEN** notice. The companion identifies
+each affected piece and counts the omitted cut marks there. An offered default
+stays out of the preview. If the profile blocks all artifacts until the allowance
+is known, the request produces neither file.
+
 The reference skirt preview was rendered on one landscape A0 page and across 30
 A4 tiles. The first and last tiles kept their review notice clear of the drawing
 and registration marks. The three test previews retain a 100 mm vector scale square.
@@ -101,7 +112,7 @@ Every one is within a pixel, and the error does not grow with distance, so no sc
 | Name | Meaning |
 | --- | --- |
 | `write_pdf` | Writes a pattern at true scale, with its record |
-| `write_pdf_preview` | Writes a true-scale preview with a scale legend and page notice |
+| `write_pdf_preview` | Writes a true-scale preview with the selected contour, scale legend and page notice |
 | `pdf-writer` | A PDF library the roadmap names as a candidate |
 | `printpdf` | A PDF library the roadmap names as a candidate |
 | `pdftoppm` | A PDF renderer from xpdf or poppler |
