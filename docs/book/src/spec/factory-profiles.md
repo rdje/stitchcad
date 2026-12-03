@@ -96,6 +96,10 @@ missing role when a decision is unavailable. The [native approval command](comma
 checks detached OpenSSH signatures against the operator's trusted signers and yields
 only the approved canonical public bytes.
 
+The [review handoff command](command-line.md#authorizing-the-packet-for-review) takes
+the exact same packet and verifies contributor consent before it yields the bytes for
+review. The expert and maintainer can then inspect that public file and approve it.
+
 ## A mistake names its field
 
 Every mistake is reported at once, in the order of the file, with a stable code. A person
@@ -599,6 +603,7 @@ $ cargo test -p sc-profiles --test schema
 | `approval_statement` | Writes the exact canonical action, role and public packet digest |
 | `ProfileShareAuthority` | Supplies an application's trusted identity and role verification |
 | `authorize_profile_share` | Requires matching human decisions and different reviewers |
+| `authorize_profile_share_handoff` | Requires human contributor consent for sharing the packet with reviewers |
 | `compose_parameter` | Composes one field from explicitly ranked declarations with named sources |
 | `LayerDeclaration` | A declaration, its precedence layer and the source that supplied it |
 | `ComposedParameter` | The chosen declaration, permitted domain and decisions for the other declarations |

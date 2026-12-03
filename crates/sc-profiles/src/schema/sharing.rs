@@ -115,7 +115,7 @@ pub enum ProfileShareSigner<'a> {
 ///
 /// The host verifies the exact statement, current role assignment and signer identity before
 /// returning a signer. A name, caller label or assertion supplied by the contributor grants no
-/// authority. The host supplies consistent facts across the three lookups for one packet.
+/// authority. The host supplies consistent facts across the decisions for one operation.
 pub trait ProfileShareAuthority {
     /// Returns the signer of the precise approval statement, when that signer holds the role.
     fn authenticated_signer(
@@ -123,6 +123,38 @@ pub trait ProfileShareAuthority {
         role: ProfileShareRole,
         statement: &[u8],
     ) -> Option<ProfileShareSigner<'_>>;
+}
+
+fn require_human<'a>(
+    packet: &ProfileSharePreview,
+    authority: &'a impl ProfileShareAuthority,
+    role: ProfileShareRole,
+) -> Result<&'a str, Refusal> {
+    let statement = packet.approval_statement(role);
+    match authority.authenticated_signer(role, statement.as_bytes()) {
+        Some(ProfileShareSigner::Human(principal)) if !principal.is_empty() => Ok(principal),
+        Some(ProfileShareSigner::Agent) => Err(Refusal {
+            code: "profile_share_human_required",
+            field: role.token().to_owned(),
+            message: "only a human may make this contribution decision".to_owned(),
+        }),
+        _ => Err(Refusal {
+            code: "profile_share_approval_missing",
+            field: role.token().to_owned(),
+            message: "this role has no verified decision for the packet".to_owned(),
+        }),
+    }
+}
+
+/// Checks current contributor consent before the exact public packet goes to reviewers.
+///
+/// # Errors
+/// Refuses missing consent or an automated signer.
+pub fn authorize_profile_share_handoff(
+    packet: &ProfileSharePreview,
+    authority: &impl ProfileShareAuthority,
+) -> Result<(), Refusal> {
+    require_human(packet, authority, ProfileShareRole::Contributor).map(|_| ())
 }
 
 /// Checks current contributor consent and both review approvals for this packet.
@@ -134,25 +166,9 @@ pub fn authorize_profile_share(
     packet: &ProfileSharePreview,
     authority: &impl ProfileShareAuthority,
 ) -> Result<(), Refusal> {
-    let require_human = |role: ProfileShareRole| {
-        let statement = packet.approval_statement(role);
-        match authority.authenticated_signer(role, statement.as_bytes()) {
-            Some(ProfileShareSigner::Human(principal)) if !principal.is_empty() => Ok(principal),
-            Some(ProfileShareSigner::Agent) => Err(Refusal {
-                code: "profile_share_human_required",
-                field: role.token().to_owned(),
-                message: "only a human may make this contribution decision".to_owned(),
-            }),
-            _ => Err(Refusal {
-                code: "profile_share_approval_missing",
-                field: role.token().to_owned(),
-                message: "this role has no verified decision for the packet".to_owned(),
-            }),
-        }
-    };
-    require_human(ProfileShareRole::Contributor)?;
-    let domain = require_human(ProfileShareRole::DomainExpert)?;
-    let maintainer = require_human(ProfileShareRole::Maintainer)?;
+    authorize_profile_share_handoff(packet, authority)?;
+    let domain = require_human(packet, authority, ProfileShareRole::DomainExpert)?;
+    let maintainer = require_human(packet, authority, ProfileShareRole::Maintainer)?;
     if domain == maintainer {
         return Err(Refusal {
             code: "profile_share_reviewers_not_distinct",

@@ -1,10 +1,11 @@
 # What you can use today
 
-StitchCAD currently provides eight Rust libraries and [a headless command line](spec/command-line.md). They
-implement numerical and structural foundations; they do not yet generate a garment pattern or provide an
-end-user application.
-G0 contract review is mostly complete, and G1's seven exit clauses are met with stated limits. Human closure of both is
-unapproved. G2 is in progress.
+The [headless command line](spec/command-line.md) drafts, grades and exports the
+reference garments. The [local MCP server](spec/api-and-mcp.md) exposes the drafting,
+grading and export commands.
+Factory Profiles guide draft exports and let people review the exact public packet
+before sharing. The tables below record the verified capabilities and the open work
+on the application, physical conformance and production release.
 
 ## Distance to the finished product
 
@@ -17,7 +18,7 @@ real product path passes its check. Commits and leaves do not move it.
 | G1 | 7 | 7 | The architecture runs for real in a browser |
 | G2 | 7 | 8 | A reference skirt is drafted and exported correctly |
 | G3 | 10 | 11 | Every garment the roadmap names drafts, grades and exports |
-| G4 | 3 | 8 | Factory profiles work, including what is still unknown |
+| G4 | 4 | 8 | Factory profiles work, including what is still unknown |
 | G5 | 0 | 6 | The native and browser applications exist |
 | G6 | 0 | 7 | The conformance lab shows it holds up outside this repository |
 
@@ -29,10 +30,10 @@ G0: 18 of 19 clauses met
 G1: 7 of 7 clauses met
 G2: 7 of 8 clauses met
 G3: 10 of 11 clauses met
-G4: 3 of 8 clauses met
+G4: 4 of 8 clauses met
 G5: 0 of 6 clauses met
 G6: 0 of 7 clauses met
-gauge: 45 of 66 clauses met through G6
+gauge: 46 of 66 clauses met through G6
 ```
 
 A count here comes from the clause tables, and a clause counts as met only when its check runs a real
@@ -53,7 +54,7 @@ G4 is the earliest open gate that software can close. [G3](#distance-to-the-g3-e
 | `G4-04` | A per-claim evidence store | met | [Project evidence](spec/factory-profiles.md) retains exact claims, supersession, withdrawals and citation checks | `G4-PROFILES.6` |
 | `G4-05` | Profile composition | met | Layer precedence and source conflicts are tested through named DXF export. The draft composes the fields it uses, including notch geometry when it emits cut marks. [Factory Profiles](spec/factory-profiles.md) | `G4-PROFILES.8` |
 | `G4-06` | An HPGL writer | not met | [Pinned HPGL drafts](spec/interchange-dialects.md) pass local checks. Receiver comparison needs a known-good plot and its provenance. | `G4-PROFILES.10` |
-| `G4-07` | Private and public profile paths | not met | Native signatures gate approved public bytes. Contributor-authorized reviewer handoff and named review seats remain open. | `G4-PROFILES.11` |
+| `G4-07` | Private and public profile paths | met | Native tests prove exact consent, two distinct publication approvals and private diagnostic redaction. Tests use synthetic signers. [Contribution workflow](spec/command-line.md#authorizing-the-packet-for-review) | `G4-PROFILES.11` |
 | `G4-08` | A sewing expert creates a profile unaided | not met | Needs a person, and not yet | `G4-PROFILES.12` |
 
 ## Distance to the G3 exit

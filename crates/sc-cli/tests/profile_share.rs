@@ -239,14 +239,33 @@ fn the_native_reviewer_requires_three_trusted_signatures_before_releasing_bytes(
     }
     let policy_path = root.join("trusted-signers");
     std::fs::write(&policy_path, &policy).expect("operator's trusted policy");
-    let verify = |digest: &str| {
+    let check = |verb: &str, digest: &str| {
         packet_command(
             &received,
-            "verify-profile-share-approvals",
+            verb,
             digest,
             &[policy_path.to_str().expect("policy path"), "."],
         )
     };
+    let verify = |digest| check("verify-profile-share-approvals", digest);
+    let handoff = |digest| check("verify-profile-share-consent", digest);
+    let contributor_only = policy.lines().next().expect("contributor policy row");
+    std::fs::write(&policy_path, contributor_only).expect("only contributor authority");
+    let output = handoff(&digest);
+    assert!(output.status.success(), "{output:?}");
+    assert!(output.stderr.is_empty());
+    assert_eq!(output.stdout, packet.as_bytes());
+    approval_refusal(verify(&digest), "profile_share_approval_missing");
+
+    let contributor = received.join("contributor.json.sig");
+    let consent = std::fs::read(&contributor).expect("contributor signature");
+    std::fs::remove_file(&contributor).expect("consent has not been supplied");
+    approval_refusal(handoff(&digest), "profile_share_approval_missing");
+    std::fs::copy(received.join("domain-expert.json.sig"), &contributor).expect("wrong signature");
+    approval_refusal(handoff(&digest), "profile_share_approval_missing");
+    std::fs::write(&contributor, consent).expect("restores consent");
+    std::fs::write(&policy_path, &policy).expect("restores all roles");
+
     let output = verify(&digest);
     assert!(output.status.success(), "{output:?}");
     assert!(output.stderr.is_empty());
@@ -289,6 +308,10 @@ fn the_native_reviewer_requires_three_trusted_signatures_before_releasing_bytes(
     std::fs::write(received.join("received.json"), &changed).expect("changed contribution");
     approval_refusal(
         verify(&sha256_hex(changed.as_bytes())),
+        "profile_share_approval_missing",
+    );
+    approval_refusal(
+        handoff(&sha256_hex(changed.as_bytes())),
         "profile_share_approval_missing",
     );
     std::fs::remove_dir_all(&signer_root).expect("removes ephemeral private test keys");

@@ -121,6 +121,10 @@ candidate and digest from a saved edition. Passing that digest to the preparatio
 command stages the previewed bytes for local review. Contributor consent and the
 two-step contribution review precede publication.
 
+The [handoff command](spec/command-line.md#authorizing-the-packet-for-review) verifies
+the contributor's consent before yielding the public file for outside review. The domain
+expert and maintainer add their decisions before the publication command yields the bytes.
+
 The [review command](spec/command-line.md#checking-a-packet-for-review) checks a received
 packet against the expected digest. It presents only the validated public content, so
 the reviewer can inspect it without access to the private project.

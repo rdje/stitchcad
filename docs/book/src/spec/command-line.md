@@ -179,8 +179,9 @@ the [review policy](../governance.md#5-what-is-public-and-what-never-is).
 
 ## Checking a packet for review
 
-Give the reviewer a copy of the public packet and the digest from the contributor's
-preview. In the example below, set `preview_sha256` to that expected digest.
+After the contributor has authorized review, give the reviewer the public packet
+and the digest from the contributor's preview. In the example below, set
+`preview_sha256` to that expected digest.
 
 ```text
 $ stitchcad verify-profile-share received.json "$preview_sha256"
@@ -206,7 +207,7 @@ The contributor's action records consent to share. The expert and maintainer eac
 publication in their own role. A changed packet needs new statements.
 
 When a person approves, they sign their statement with their authorized Ed25519 key.
-For example, set `review_key` to the domain expert's signing key and run OpenSSH:
+Set `review_key` to the domain expert's signing key and run OpenSSH.
 
 ```text
 $ ssh-keygen -Y sign -n stitchcad-profile-share -f "$review_key" profile-review/domain-expert.json
@@ -216,11 +217,26 @@ The signature goes beside the statement as `domain-expert.json.sig`. The other r
 use `contributor.json.sig` and `maintainer.json.sig`. Keep private keys with their owners.
 See the [OpenSSH signing and verification manual](https://man.openbsd.org/ssh-keygen.1).
 
+## Authorizing the packet for review
+
+The contributor signs their consent statement before the packet is handed to a reviewer.
+Use the separately trusted signers file described below. At this stage the file needs
+the contributor's row and the signature directory needs `contributor.json.sig`.
+
+```text
+$ stitchcad verify-profile-share-consent profile-review/received.json "$preview_sha256" review-policy/trusted-signers profile-review > profile-review/for-review.json
+```
+
+The resulting file contains exactly the previewed public packet. Send it with the
+preview digest for review. A missing, wrong or stale signature leaves stdout empty
+and reports the refusal on stderr. Publication requires both review approvals below.
+
 ## Checking approvals for publication
 
 The review operator maintains a separate trusted signers file and records the actual
 people assigned to the three roles. Write one role and principal per line, followed by
-`ssh-ed25519` and that person's public key body. For example:
+`ssh-ed25519` and that person's public key body. Replace each placeholder below with
+the corresponding public key body.
 
 ```text
 contributor:reina ssh-ed25519 <reina-public-key>
@@ -228,8 +244,7 @@ domain-expert:sona ssh-ed25519 <sona-public-key>
 maintainer:sam ssh-ed25519 <sam-public-key>
 ```
 
-Copy each public key body from the corresponding public key file. The editor or packet
-sender supplies only the statements and signatures. The operator supplies the trust file
+The editor or packet sender supplies the statements and signatures. The operator supplies the trust file
 from their own records. Use the same principal for one person across roles. The domain
 expert and maintainer must have different principals and keys. Removing a key removes
 its acceptance for subsequent checks.

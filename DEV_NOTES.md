@@ -4,9 +4,9 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Public Factory Profile review decisions
 
-The native adapter checks the exact role statements with OpenSSH and an operator-trusted
-policy. Shared reviewer keys and principals refuse. Successful stdout contains the packet
-alone. Errors use stderr, so a failed approval emits no public packet bytes.
+OpenSSH verifies contributor consent for handoff and all three signatures for publication.
+The verifier prints the same public bytes in both cases and uses stderr for refusals.
+Native tests use synthetic signers. G4-07 also reruns the private diagnostic test.
 
 ## Versioned profile staging
 

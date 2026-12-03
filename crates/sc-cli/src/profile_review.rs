@@ -1,8 +1,8 @@
 //! Native signature verification for a separately trusted public-profile review policy.
 use sc_cli::Failure;
 use sc_profiles::{
-    authorize_profile_share, ProfileShareAuthority, ProfileSharePreview, ProfileShareRole,
-    ProfileShareSigner, Refusal,
+    authorize_profile_share, authorize_profile_share_handoff, ProfileShareAuthority,
+    ProfileSharePreview, ProfileShareRole, ProfileShareSigner, Refusal,
 };
 use std::cell::Cell;
 use std::fs::File;
@@ -137,10 +137,17 @@ fn refusal(code: &'static str, field: &str, message: &str) -> Failure {
     })
 }
 
-pub(super) fn approved_packet(
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ReviewPurpose {
+    Handoff,
+    Publication,
+}
+
+pub(super) fn authorized_packet(
     packet: &ProfileSharePreview,
     policy_path: &Path,
     signature_dir: &Path,
+    purpose: ReviewPurpose,
 ) -> Result<String, Failure> {
     let invalid_policy = || {
         refusal(
@@ -162,9 +169,10 @@ pub(super) fn approved_packet(
     let maintainer = signers
         .iter()
         .find(|signer| signer.role == ProfileShareRole::Maintainer);
-    if domain
-        .zip(maintainer)
-        .is_some_and(|(domain, maintainer)| domain.key == maintainer.key)
+    if purpose == ReviewPurpose::Publication
+        && domain
+            .zip(maintainer)
+            .is_some_and(|(domain, maintainer)| domain.key == maintainer.key)
     {
         return Err(refusal(
             "profile_share_reviewers_not_distinct",
@@ -179,7 +187,10 @@ pub(super) fn approved_packet(
         signature_dir,
         verifier_unavailable: Cell::new(false),
     };
-    let result = authorize_profile_share(packet, &authority);
+    let result = match purpose {
+        ReviewPurpose::Handoff => authorize_profile_share_handoff(packet, &authority),
+        ReviewPurpose::Publication => authorize_profile_share(packet, &authority),
+    };
     if authority.verifier_unavailable.get() {
         return Err(refusal(
             "profile_share_verifier_unavailable",

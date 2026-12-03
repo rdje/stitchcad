@@ -12,12 +12,14 @@ mod profile_interview;
 mod profile_review;
 
 const VERIFY_APPROVALS: &str = "verify-profile-share-approvals";
+const VERIFY_CONSENT: &str = "verify-profile-share-consent";
 const USAGE: &str = concat!(
     "usage: stitchcad replay <session.json> <project-directory>\n",
     "       stitchcad profile <project-directory>\n",
     "       stitchcad verify-profile-share <packet.json> <sha256>\n",
     "       stitchcad profile-share-statement <packet.json> <sha256> <role>\n",
-    "       stitchcad verify-profile-share-approvals <packet.json> <sha256> <trusted-signers> <signature-directory>"
+    "       stitchcad verify-profile-share-approvals <packet.json> <sha256> <trusted-signers> <signature-directory>\n",
+    "       stitchcad verify-profile-share-consent <packet.json> <sha256> <trusted-signers> <signature-directory>"
 );
 
 fn run(arguments: &[String]) -> Result<String, Failure> {
@@ -29,9 +31,21 @@ fn run(arguments: &[String]) -> Result<String, Failure> {
         [command, packet, digest, role] if command == "profile-share-statement" => {
             approval_statement(packet, digest, role)
         }
-        [command, packet, digest, signers, signatures] if command == VERIFY_APPROVALS => {
+        [command, packet, digest, signers, signatures]
+            if matches!(command.as_str(), VERIFY_APPROVALS | VERIFY_CONSENT) =>
+        {
             let packet = read_review_file(packet, digest)?;
-            profile_review::approved_packet(&packet, Path::new(signers), Path::new(signatures))
+            let purpose = if command == VERIFY_APPROVALS {
+                profile_review::ReviewPurpose::Publication
+            } else {
+                profile_review::ReviewPurpose::Handoff
+            };
+            profile_review::authorized_packet(
+                &packet,
+                Path::new(signers),
+                Path::new(signatures),
+                purpose,
+            )
         }
         _ => Err(Failure::usage(USAGE)),
     }
@@ -90,10 +104,9 @@ fn main() -> ExitCode {
         }
         Err(failure) => {
             let diagnostic = failure.to_value().to_text();
-            if arguments
-                .first()
-                .is_some_and(|command| command == VERIFY_APPROVALS)
-            {
+            if arguments.first().is_some_and(|command| {
+                matches!(command.as_str(), VERIFY_APPROVALS | VERIFY_CONSENT)
+            }) {
                 eprint!("{diagnostic}");
             } else {
                 print!("{diagnostic}");

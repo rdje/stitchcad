@@ -242,6 +242,10 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Result: D438 fixed. Width and knife radius check the selected contour. Open cuts omit both checks.
   Evidence: `git show 489b4d2f -- docs/tasks/G4-PROFILES.md`.
 
+- ID: `G4-PROFILES.7.pdf`
+  Status: `pending`
+  Goal: apply the scoped Factory Profile policy to a full-scale PDF review artifact.
+
 - ID: `G4-PROFILES.8`
   Status: `done`
   Goal: profile composition and precedence (§8.1) — hard restrictions > factory overrides >
@@ -424,15 +428,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Compare geometry, scale, pen roles, marks and labels. Keep supplied generated plots ignored and retain provenance and the repeatable recipe.
 
 - ID: `G4-PROFILES.11`
-  Status: `in_progress`
-  Goal: private-vs-public profile paths (§8.1, §12) — profiles private by default; sharing is an
-  explicit action with a preview of exactly what leaves the machine; the sanitized public subset is a
-  separate, reviewed artifact.
-  Acceptance: a share preview lists every field that will be published; no customer measurement, body
-  scan or commercial secret can reach a public artifact (asserted by a redaction test over the
-  diagnostics/telemetry path as well); contribution requires the two-step domain + maintainer review.
-  Verification: `pending`
-  Commit: `pending`
+  Status: `done`
+  Result: private by default (§8.1, §12). The exact preview requires contributor consent for handoff
+  and expert plus maintainer approval for publication. Native tests cover signatures and redaction of
+  private content in the packet, diagnostics and telemetry. Appointing the review seats remains external.
+  Commit: STITCHCAD-G1-1100.
 
 - ID: `G4-PROFILES.11.preview`
   Status: `done`
@@ -445,9 +445,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Evidence: `git show 62535a3e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review`
-  Status: `in_progress`
-  Goal: require independent domain and maintainer decisions for the exact public packet.
-  Use trusted authenticated human identity and role. A tool argument or local caller label grants neither.
+  Status: `done`
+  Result: trusted contributor consent gates handoff. Two distinct reviewers additionally gate publication.
 
 - ID: `G4-PROFILES.11.review.packet`
   Status: `done`
@@ -470,14 +469,16 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.11.review.signatures.verify`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n verify-profile-share-approvals 796f1222 -- crates/sc-cli/src/main.rs`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_share -- --include-ignored`, 2 passed, rc=0. OpenSSH 10.5p1 with synthetic signers verifies exact bytes and rejects missing, stale or wrong signatures and shared reviewers.
-  - [x] NO REGRESSION: the same command passes detached preview and statement checks, rc=0. Refusals emit zero stdout bytes.
-  Commit: STITCHCAD-G1-1099.
+  Result: OpenSSH 10.5p1 proves exact bytes, revoked and wrong signatures, and distinct reviewers.
+  Evidence: `git show 6697b63c -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review.handoff`
-  Status: `pending`
-  Goal: verify exact human contributor consent before yielding the public packet for external review.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n verify-profile-share-consent 6697b63c -- crates/sc-cli/src/main.rs`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_share -- --include-ignored`, 2 passed, rc=0. Exact consent permits handoff only. Missing, stale and wrong consent emit zero bytes.
+  - [x] NO REGRESSION: the same test keeps both publication reviews required, rc=0. `cargo test -p sc-mcp --test admission profile_staging_diagnostics_keep_private_content_out_of_native_replies`, 1 passed, rc=0.
+  D440 fixed: availability still denied garment output (`git blame -L 3,7 HEAD -- docs/book/src/availability.md`). The overview now matches the tested paths.
+  Commit: STITCHCAD-G1-1100.
 
 - ID: `G4-PROFILES.11.redaction`
   Status: `done`
@@ -552,7 +553,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.11.review.handoff` | `pending` | authorize the exact packet for reviewer handoff |
+| 1 | `G4-PROFILES.7.pdf` | `pending` | apply profile policy to a PDF review artifact |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
