@@ -1057,6 +1057,84 @@ fn named_draft_composes_layers_for_the_bound_notch_roles_it_uses() {
 }
 
 #[test]
+fn named_dxf_production_policy_checks_only_the_inputs_it_uses() {
+    let (session, draft, base) = bound_dxf_fixture();
+    let profile = with_bound_sample(
+        &base,
+        r#"{"name":"sample_notch_geometry","type":"notch_spec","state":"unknown","resolve":"ask_human",
+            "artifact_effect":"blocks_all","default":{"code":"V","depth_mm":9,"width_mm":9,"sample_mm":2}}"#,
+    );
+    let mut running = Running::open(&session, MemoryRepository::new()).expect("open drawing");
+    running.step(&draft).expect("drafts the two marks");
+    let drawing = running.pattern().expect("drawing");
+    let request = request(DxfTarget::AamaNamedR12, "factory-a", "2.0", "1.3.0");
+    let check = |profile: &Profile, drawing: &Pattern| {
+        DxfProfileInputs::bind(&request, profile)
+            .expect("profile pin and format")
+            .check_named_production_policy(drawing, FLATTENING)
+    };
+    let record = check(&profile, drawing)
+        .expect("an open sample and an open HPGL pen map do not affect these DXF inputs");
+    let record = record.as_object().expect("checked fields");
+    assert_eq!(
+        record["artifact_policy_stage"].as_text(),
+        Some("production")
+    );
+    assert_eq!(record["approval"].as_text(), Some("unapproved"));
+    let logical = record["factory_logical_notches"]
+        .as_object()
+        .expect("used bound roles");
+    assert_eq!(logical["context"].as_text(), Some("production"));
+
+    let mut missing_depth = drawing.clone();
+    for mark in &mut missing_depth.pieces[0].marks {
+        if let MarkKind::ProfileNotch(ref mut bindings) = mark.kind {
+            bindings.production.depth = bindings.sample.depth;
+        }
+    }
+    let mut unobserved = profile.clone();
+    unobserved
+        .parameters
+        .iter_mut()
+        .find(|field| field.name == "sample_notch_geometry")
+        .expect("open declaration")
+        .artifact_effect = None;
+    let blocked = check(&unobserved, &missing_depth)
+        .expect_err("the offered default is no substitute for production depth");
+    assert_eq!(blocked.code, "release_unknown_blocking");
+    assert_eq!(blocked.field, "notch.production.depth");
+
+    let mut net = with_parameter(&profile, parse(r#"{"name":"seam_allowance_policy","type":"enum","state":"known","value":"excluded","domain":["included","excluded"]}"#).expect("known downstream allowance"));
+    net.parameters
+        .iter_mut()
+        .find(|field| field.name == "cut_sew_swap")
+        .expect("net boundary mapping")
+        .value = Some(ParamValue::Bool(true));
+    let net = check(&net, &missing_depth).expect("the net contour has no cut-notch dependency");
+    assert!(!net
+        .as_object()
+        .expect("net decisions")
+        .contains_key("factory_logical_notches"));
+
+    for (field, parameter) in [
+        (
+            "seam_allowance_policy",
+            r#"{"name":"seam_allowance_policy","type":"enum","state":"unknown","resolve":"ask_human","domain":["included","excluded"]}"#,
+        ),
+        (
+            "shrinkage_xy_pct",
+            r#"{"name":"shrinkage_xy_pct","type":"vec2f","state":"unknown","resolve":"ask_human","transformation_stage":"post_grade_pre_export"}"#,
+        ),
+    ] {
+        let profile = with_parameter(&profile, parse(parameter).expect("open observation"));
+        let refusal =
+            check(&profile, drawing).expect_err("production policy blocks the used observation");
+        assert_eq!(refusal.code, "release_unknown_blocking");
+        assert!(refusal.field.contains(field), "{refusal}");
+    }
+}
+
+#[test]
 fn a_profile_replaces_authored_slit_depth_at_export() {
     let profile = resolved_notch_profile("slit", "6.25");
     let artifact = saved_profile_draft(&profile);

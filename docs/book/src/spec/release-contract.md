@@ -301,7 +301,14 @@ decisions and carries their qualifiers in the artifact and record. The session c
 scalar candidate before writing. Open notch geometry omits affected strokes. Open allowance
 ownership omits the cut boundary and its dependent notch strokes, preserving the sew boundary.
 The companion records each omission. A profile's stronger `blocks_all` effect refuses a request
-that uses the open field. Resolved transformations and production release policy remain open in G4.
+that uses the open field. A recorded shrinkage pair compensates the geometry before writing.
+
+`DxfProfileInputs::check_named_production_policy` applies the production column to the
+format, allowance, material and notch declarations used by a supplied named DXF drawing.
+It uses the production dimensional roles for bound marks. An open sample notch can coexist
+with resolved production dimensions. An open depth used by production blocks the check,
+including when the profile offers a default. A net contour leaves its cut notches outside
+the check. The method returns a policy record with the production stage and unapproved state.
 
 | API token | Meaning |
 | --- | --- |
@@ -309,6 +316,7 @@ that uses the open field. Resolved transformations and production release policy
 | `evaluate_artifact_dependencies` | Evaluates the requested roots and their transitive dependencies |
 | `DxfProfileInputs::bind` | Checks the selected profile pin and finds typed DXF format declarations |
 | `DxfProfileInputs::format_decisions` | Reports the disposition and any resolution path for each DXF format input |
+| `DxfProfileInputs::check_named_production_policy` | Checks the used named DXF profile inputs under production policy |
 | `blocks_all` | A profile effect requiring a value in any artifact that uses the field |
 
 ## 9. Diagnostics

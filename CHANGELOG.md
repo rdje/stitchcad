@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1118 — check used named DXF fields under production policy
+
+The named DXF library checks used format, allowance, material and notch declarations under
+production policy. Its returned record identifies the production stage and unapproved state.
+
 ## STITCHCAD-G1-1117 — prepare bound notches in pinned HPGL drafts
 
 Pinned HPGL uses the requested notch dimensions and selects pens for the strokes it emits.

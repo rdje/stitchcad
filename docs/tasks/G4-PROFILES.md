@@ -56,8 +56,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.1`
   Status: `done`
-  Result: the §8 typed example round-trips, schema and content versions stay separate, and refusals name their fields.
-  Evidence: `git show 1a14d78b -- docs/tasks/G4-PROFILES.md`.
+  Result: typed profiles and versioned round-trip. `git show 1a14d78b -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.1.resource-admission`
   Status: `pending`
@@ -94,13 +93,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.3.solve`
   Status: `done`
-  Result: 20 schema tests cover four outcomes, DXF and PDF scopes, field explanations and exact overflow.
-  Evidence: `git show f1816523 -- docs/tasks/G4-PROFILES.md`.
+  Result: scoped solving and field explanations. `git show f1816523 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.3.candidates`
   Status: `done`
-  Result: 23 schema tests cover deterministic retries, solver and attempt limits, and open facts.
-  Evidence: `git show 3a90eed7 -- docs/tasks/G4-PROFILES.md`.
+  Result: bounded retries and open facts. `git show 3a90eed7 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.4`
   Status: `in_progress`
@@ -144,13 +141,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.5.radius.cubic`
   Status: `done`
-  Result: 28 tests cover a 3 mm source cubic interior radius and 5 mm after offset (D424).
-  Evidence: `git show 8cf028b6 -- docs/tasks/G4-PROFILES.md`.
+  Result: cubic radius before and after offset. `git show 8cf028b6 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.5.pipeline`
   Status: `done`
-  Result: session preparation reruns the reference skirt, rejects 1 mm and accepts 1520 mm.
-  Evidence: `git show b7ecc9f9 -- docs/tasks/G4-PROFILES.md`.
+  Result: checked session redraw and width. `git show b7ecc9f9 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.6`
   Status: `done`
@@ -164,13 +159,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.6.ledger`
   Status: `done`
-  Result: 34 tests cover append-only evidence, save/reopen, withdrawal and scoped badges.
-  Evidence: `git show b9fed5c5 -- docs/tasks/G4-PROFILES.md`.
+  Result: durable evidence and scoped badges. `git show b9fed5c5 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.6.links`
   Status: `done`
-  Result: 36 tests cover exact citations and historical version scope.
-  Evidence: `git show 26a160fa -- docs/tasks/G4-PROFILES.md`.
+  Result: exact versioned citations. `git show 26a160fa -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7`
   Status: `in_progress`
@@ -204,8 +197,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.dxf-session`
   Status: `done`
-  Result: 10 tests cover pinned retries, save/reopen, open units and atomic path refusal (D427).
-  Evidence: `git show 7cf06236 -- docs/tasks/G4-PROFILES.md`.
+  Result: pinned retries and save protection (D427). `git show 7cf06236 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.notch-policy`
   Status: `done`
@@ -297,14 +289,23 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.symbols.hpgl.session`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n requested_notch_context a0dea532 -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=1. Native drafts lacked bound role preparation.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export`, 10 passed, rc=0. Sample and production strokes, omission without pen, three refusals, and unused net context.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_pdf_preview_resolves_native_logical_notches_by_context`, 1 passed, rc=0. Shared role preparation stays scoped.
-  Commit: STITCHCAD-G1-1117.
+  Result: pinned HPGL role scope, strokes and used pens. `git show a3b1dbf4 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release`
-  Status: `pending`
+  Status: `in_progress`
   Goal: bind production artifact policy to used dependencies before release package preparation.
+
+- ID: `G4-PROFILES.7.release.dxf.policy`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n check_named_production_policy a3b1dbf4 -- crates/sc-cli/src/artifact_profile.rs`, rc=1. Named DXF checked draft policy only.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile named_dxf_production_policy`, 1 passed, rc=0. Used depth, allowance and material block. Sample and net omissions stay scoped.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test artifact_profile notch`, 10 passed, rc=0. Draft effects remain intact.
+  D444 fixed: release §8's stale transformation claim came from 799d33bc. Book checks pass.
+  Commit: STITCHCAD-G1-1118.
+
+- ID: `G4-PROFILES.7.release.dxf.session`
+  Status: `pending`
+  Goal: check a named DXF production candidate against a saved pin through native commands.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -599,7 +600,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release` | `pending` | enforce the production policy before packaging |
+| 1 | `G4-PROFILES.7.release.dxf.session` | `pending` | run named DXF production preflight in session |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

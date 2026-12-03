@@ -69,6 +69,7 @@ pub(crate) struct DxfDraftPlan<'a> {
     allowance: DxfAllowancePolicy,
     open_allowance: Option<Value>,
     notch_context: Option<NotchContext>,
+    stage: ArtifactStage,
 }
 
 impl DxfDraftPlan<'_> {
@@ -252,12 +253,50 @@ impl<'a> DxfProfileInputs<'a> {
         drawing: &Pattern,
         flattening: Flattening,
     ) -> Result<DxfArtifact, Refusal> {
+        self.write_named_with_policy(drawing, flattening, ArtifactStage::Draft)
+    }
+
+    /// Checks the named DXF profile inputs used by the supplied drawing under production policy.
+    ///
+    /// Returns only the checked format and geometry decisions from the in-memory writer.
+    /// The caller supplies the drawing, flattening and any required source geometry checks.
+    ///
+    /// # Errors
+    /// Refuses a blocking profile field, an unsupported request or invalid drawing geometry.
+    pub fn check_named_production_policy(
+        &self,
+        drawing: &Pattern,
+        flattening: Flattening,
+    ) -> Result<Value, Refusal> {
+        let checked =
+            self.write_named_with_policy(drawing, flattening, ArtifactStage::Production)?;
+        let Value::Object(mut record) = sc_store::parse(&checked.record)
+            .map_err(|error| draft_refusal("record", error.to_string()))?
+        else {
+            return Err(draft_refusal(
+                "record",
+                "the DXF record must be an object".to_owned(),
+            ));
+        };
+        record.insert(
+            "artifact_policy_stage".to_owned(),
+            Value::Text("production".to_owned()),
+        );
+        Ok(Value::Object(record))
+    }
+
+    fn write_named_with_policy(
+        &self,
+        drawing: &Pattern,
+        flattening: Flattening,
+        stage: ArtifactStage,
+    ) -> Result<DxfArtifact, Refusal> {
         let shrinkage = if drawing.pieces.is_empty() {
             DraftShrinkage::Undeclared
         } else {
-            DraftShrinkage::bind(self.profile, ArtifactStage::Draft)?
+            DraftShrinkage::bind(self.profile, stage)?
         };
-        let plan = self.plan_draft(drawing, None, None)?;
+        let plan = self.plan_draft(drawing, None, None, stage)?;
         self.write_draft(
             drawing,
             flattening,
@@ -273,6 +312,7 @@ impl<'a> DxfProfileInputs<'a> {
         drawing: &Pattern,
         solution: Option<&Solution>,
         notch_context: Option<&Value>,
+        stage: ArtifactStage,
     ) -> Result<DxfDraftPlan<'a>, Refusal> {
         if self.target != DxfTarget::AamaNamedR12 || !self.single_size {
             return Err(Refusal {
@@ -281,7 +321,7 @@ impl<'a> DxfProfileInputs<'a> {
                 message: "this draft writer needs dxf-aama-named and a single size".to_owned(),
             });
         }
-        let [mut units, mut version, mut swap] = self.format_decisions(ArtifactStage::Draft);
+        let [mut units, mut version, mut swap] = self.format_decisions(stage);
         let unit = concrete_value(&mut units, solution)?;
         require_token(&units, &unit, "mm")?;
         let dialect = concrete_value(&mut version, solution)?;
@@ -304,7 +344,7 @@ impl<'a> DxfProfileInputs<'a> {
             (swap, Value::Bool(swap_value)),
         ];
         let (allowance, open_allowance) = self
-            .bind_allowance(drawing, semantics, solution)?
+            .bind_allowance(drawing, semantics, stage, solution)?
             .for_writer(
                 DxfAllowancePolicy::IncludedInContour,
                 DxfAllowancePolicy::Open,
@@ -315,7 +355,12 @@ impl<'a> DxfProfileInputs<'a> {
             semantics,
             allowance,
             open_allowance,
-            notch_context: requested_notch_context(notch_context),
+            notch_context: if stage == ArtifactStage::Production {
+                Some(NotchContext::Production)
+            } else {
+                requested_notch_context(notch_context)
+            },
+            stage,
         })
     }
 
@@ -335,6 +380,7 @@ impl<'a> DxfProfileInputs<'a> {
             allowance,
             open_allowance,
             notch_context,
+            stage,
         } = plan;
         let composed_values: BTreeMap<_, _> = composition
             .notch_fields()
@@ -360,19 +406,15 @@ impl<'a> DxfProfileInputs<'a> {
             None
         };
         let (notches, open_notches) = self
-            .bind_notches(drawing, allowance, notch_parameter)?
+            .bind_notches(drawing, allowance, notch_parameter, stage)?
             .for_writer(DxfNotchPolicy::Authored, DxfNotchPolicy::Open, &mut fields);
         let logical = if contour == CutContour::WithAllowance {
             prepare_logical_notches(drawing, notch_context, |bindings, context| {
-                self.profile.notch_artifact_scope_using(
-                    bindings,
-                    context,
-                    ArtifactStage::Draft,
-                    |parameter| {
+                self.profile
+                    .notch_artifact_scope_using(bindings, context, stage, |parameter| {
                         Ok(composed_notch(&parameter.name)?
                             .map_or(parameter, |(selected, _)| selected))
-                    },
-                )
+                    })
             })?
         } else {
             None
@@ -557,6 +599,7 @@ impl<'a> DxfProfileInputs<'a> {
         drawing: &Pattern,
         allowance: DxfAllowancePolicy,
         composed: Option<&'draft Parameter>,
+        stage: ArtifactStage,
     ) -> Result<DraftGeometry<'draft, DxfNotchPolicy>, Refusal> {
         if allowance != DxfAllowancePolicy::IncludedInContour {
             return Ok(DraftGeometry::Authored);
@@ -580,7 +623,7 @@ impl<'a> DxfProfileInputs<'a> {
         let Some(parameter) = parameter else {
             return Ok(DraftGeometry::Authored);
         };
-        let field = field_decision(parameter, ArtifactStage::Draft, Some(ArtifactImpact::Notch));
+        let field = field_decision(parameter, stage, Some(ArtifactImpact::Notch));
         match parameter.state {
             State::Unknown => {
                 let resolve = geometry_resolution(&field, "notch geometry")?;
@@ -611,6 +654,7 @@ impl<'a> DxfProfileInputs<'a> {
         &self,
         drawing: &Pattern,
         semantics: LineSemantics,
+        stage: ArtifactStage,
         solution: Option<&Solution>,
     ) -> Result<DraftGeometry<'a, DxfAllowancePolicy>, Refusal> {
         if drawing.pieces.is_empty() {
@@ -620,11 +664,7 @@ impl<'a> DxfProfileInputs<'a> {
         else {
             return Ok(DraftGeometry::Authored);
         };
-        let mut field = field_decision(
-            parameter,
-            ArtifactStage::Draft,
-            Some(ArtifactImpact::Allowance),
-        );
+        let mut field = field_decision(parameter, stage, Some(ArtifactImpact::Allowance));
         if parameter.state == State::Unknown {
             let resolve = geometry_resolution(&field, "seam allowance policy")?;
             let affected = drawing

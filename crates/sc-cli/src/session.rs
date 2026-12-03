@@ -1845,7 +1845,12 @@ impl<R: Repository> Session<R> {
                         rejection
                     };
                     let plan = binding
-                        .plan_draft(current, Some(solution), notch_context)
+                        .plan_draft(
+                            current,
+                            Some(solution),
+                            notch_context,
+                            sc_core::command::ArtifactStage::Draft,
+                        )
                         .map_err(&mut refuse)?;
                     let contour = plan.contour();
                     let drawing = self.check_profile_candidate(
