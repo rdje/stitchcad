@@ -5,7 +5,7 @@ use crate::artifact_profile::{
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
-use crate::release_manifest::{declared_size_scope, ProductionCheck};
+use crate::release_manifest::{declared_material_scope, declared_size_scope, ProductionCheck};
 use core::cell::RefCell;
 use core::fmt;
 use sc_constraints::{
@@ -1483,13 +1483,16 @@ impl<R: Repository> Session<R> {
         };
         let known = self.lengths_for(step, Some(&description))?;
         // Refused here, before anything changes, if it cannot be drawn.
-        crate::draft::draft(
+        let prospective = crate::draft::draft(
             &known,
             &description,
             &self.design_text,
             &self.revision_text(),
         )
         .map_err(fail)?;
+        declared_material_scope(&prospective, &description)
+            .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
+        drop(prospective);
         let text = Value::Object(description.clone()).to_text();
         if self.bus.state().definition().drafting.is_empty() {
             self.install_document(step, &text)?;
@@ -1850,12 +1853,15 @@ impl<R: Repository> Session<R> {
             .ok_or_else(|| fail("the manifest preview needs a current drawing description"))?;
         let size_set = declared_size_scope(drawing, &description, &self.inputs)
             .map_err(|error| Failure::at(step, "release_size_scope_invalid", error))?;
+        let materials = declared_material_scope(drawing, &description)
+            .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
         Ok(checked.manifest_preview(
             drawing,
             self.measurement_records(),
             &self.recipe,
             &self.bus.state().definition().drafting,
             size_set,
+            materials,
         ))
     }
 

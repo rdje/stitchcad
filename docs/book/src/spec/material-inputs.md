@@ -84,6 +84,11 @@ If unused Material200 loses its width target, targeted inspection of a Piece ass
 succeed; the whole query still reports200's original cause. Neither query is artifact-policy closure,
 full Design validation, source truth, geometry or readiness. Other entity roles remain the Design's check.
 
+Native release previews bind the material and source identities, revision, and
+piece assignment written in the draft. The versioned source owns the material's
+property declarations. The preview carries the assignment and marks each unresolved
+piece. [Draft material references](command-line.md#previewing-the-release-manifest)
+
 ## Layer assignments
 
 LayerInventory::material_assignments(&materials, &canonical) checks all current Materials, then

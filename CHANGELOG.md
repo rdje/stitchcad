@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1125 — bind authored material references to release piece assignments
+
+The native draft retains material references with their source and revision. The
+manifest reports the assignments and preserves unresolved pieces.
+
 ## STITCHCAD-G1-1124 — bind declared size sets to the release manifest preview
 
 The preview validates a size declaration and its overrides, records the source revision

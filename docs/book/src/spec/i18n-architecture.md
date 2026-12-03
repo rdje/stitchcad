@@ -197,7 +197,7 @@ Every id this product can emit, by family, with the table it comes from. The cou
 | `geom_*` | 1 | [envelope §10](feature-matrix.md) | `standard` |
 | `formula_*` | 12 | [formula language §5.2](formula-language.md) | `strict` |
 | `dialect_*` | 5 | [interchange §11](interchange-dialects.md) | `safety` for the line-semantics rows, else `standard` |
-| `release_*` | 16 | [release §9](release-contract.md) | `strict` |
+| `release_*` | 17 | [release §9](release-contract.md) | `strict` |
 | `unit_*` | 5 | `crates/sc-units/src/error.rs`, the `UnitError` variants | `strict` |
 | `i18n_*` | 5 | §11 below | `standard` |
 

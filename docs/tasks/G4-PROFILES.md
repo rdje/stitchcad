@@ -326,15 +326,14 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.sizes`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n '("size_set", open())' cbbadcba -- crates/sc-cli/src/release_manifest.rs`, 1 match, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 5 passed, rc=0. Reopened S/M/L scope reports the M artifact and refuses an invalid override.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 5 passed, rc=0. Open-scope preview and all three preflights still pass.
-  D449: register the seven previously missing native release codes.
-  Commit: STITCHCAD-G1-1124.
+  Result: declared sizes, carried sample and D449 fixed. `git show a66e41fe -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.materials`
-  Status: `pending`
-  Goal: bind authored material declarations and per-piece assignments.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n '("materials", open())' a66e41fe -- crates/sc-cli/src/release_manifest.rs`, 1 match, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 6 passed, rc=0. Authored pins survive reopen, unknown facing stays open, and invalid assignment changes nothing.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 6 passed, rc=0. Sizes and three production checks still pass.
+  Commit: STITCHCAD-G1-1125.
 
 - ID: `G4-PROFILES.7.release.package.cut`
   Status: `pending`
@@ -618,7 +617,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.materials` | `pending` | bind declared materials and assignments |
+| 1 | `G4-PROFILES.7.release.package.cut` | `pending` | bind cut instructions to the actual draft pieces |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

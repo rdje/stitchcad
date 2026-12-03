@@ -68,10 +68,11 @@ design revision and measurements, the recipe and drawing description digests,
 the exact saved profile decisions, and the engine and writer settings. It groups
 the drawn pieces by size and records their quantities. A validated native
 size set carries its design revision, the authoring order, the input overrides
-and the size labels carried by the checked artifacts. Material and cut declarations
-remain open in native sessions, so the preview records package completeness as
-pending. The detached binding is present for review. The preview keeps the file
-pair in memory.
+and the size labels carried by the checked artifacts. Authored material references
+carry the identity, source and revision used per piece. A facing without an
+assignment appears as an open production dependency. Cut declarations remain
+open, so the preview records package completeness as pending. The detached binding
+is present for review. The preview keeps the file pair in memory.
 
 ## 3. Identity, approval and stale-ification
 
@@ -365,6 +366,7 @@ For example, the PDF pair uses `artifacts/pattern.pdf` and
 | `release_pdf_layout_required` | a PDF check lacks a supported paper layout | the layout choices |
 | `release_policy_record_invalid` | a checked writer fails to provide a readable policy object | the record and parsing reason |
 | `release_size_scope_invalid` | a native size declaration or override cannot be bound to the drawing | the invalid declaration and its reason |
+| `release_material_scope_invalid` | a native material declaration or assignment is malformed or names a missing piece or material | the field and the reason |
 | `release_identity_changed` | an approval is offered for a candidate whose identity is not the approved one | both identities, the fields that differ |
 | `release_incomplete` | a completeness check of §4 fails | the check, what is missing, what declared it |
 | `release_state_unearned` | an acceptance state is claimed without a rung below it | the state claimed, the rung missing, the evidence owed |

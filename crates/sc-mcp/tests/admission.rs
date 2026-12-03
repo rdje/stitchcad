@@ -2424,6 +2424,178 @@ fn release_manifest_preview_binds_declared_sizes_to_the_drawn_sample() {
 }
 
 #[test]
+fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
+    let directory = project("release-manifest-material-scope");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "release-materials",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let mut draft = parse(
+        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
+    )
+    .expect("canonical draft");
+    let Value::Object(ref mut description) = draft else {
+        panic!("drawing description must be an object");
+    };
+    let Some(Value::List(pieces)) = description.get_mut("pieces") else {
+        panic!("drawing description must have pieces");
+    };
+    pieces.push(parse(r#"{"name":"facing","mirror_of":"panel","quantity":1}"#).expect("facing"));
+    let material_id = "0000000000000000000000000A";
+    let mut scope = parse(
+        r#"{"declarations":[
+          {"id":"0000000000000000000000000A","source":"0000000000000000000000000B","revision":7,"name":"Main cloth"},
+          {"id":"0000000000000000000000000C","source":"0000000000000000000000000D","revision":2,"name":"Spare cloth"}
+        ],"assignments":{
+          "panel":{"material_id":"0000000000000000000000000a"},
+          "facing":{"unresolved":"choose facing cloth"}
+        }}"#,
+    )
+    .expect("material scope");
+    description.insert("release_materials".to_owned(), scope.clone());
+    server
+        .call("draft_pattern", &compact(&draft))
+        .expect("accepts authored material scope");
+    server
+        .call("save_project", "{}")
+        .expect("saves the material references");
+    server
+        .call("reopen_project", "{}")
+        .expect("reopens the saved material references");
+    server
+        .call("draft_pattern", "{}")
+        .expect("redraws with saved references");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
+              "path":"profiles/release-materials/1.0.0.json","profile_id":"release-materials",
+              "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("manifest arguments"),
+    );
+    let output = server
+        .call("preview_release_manifest", &request)
+        .expect("material scope preview");
+    let manifest = output.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("manifest");
+    let materials = manifest["inputs"].as_object().expect("inputs")["materials"]
+        .as_object()
+        .expect("materials");
+    assert_eq!(materials["state"].as_text(), Some("unknown"));
+    assert_eq!(
+        materials["design_revision"],
+        manifest["design_revision"]
+            .as_object()
+            .expect("design scope")["revision"]
+    );
+    let records = materials["declarations"]
+        .as_object()
+        .expect("used declarations");
+    assert_eq!(records.len(), 1);
+    let cloth = records[material_id].as_object().expect("used cloth");
+    assert_eq!(cloth["revision"].as_int(), Some(7));
+    assert_eq!(
+        cloth["source"].as_text(),
+        Some("0000000000000000000000000B")
+    );
+    let assignments = materials["assignments"]
+        .as_object()
+        .expect("piece assignments");
+    assert_eq!(
+        assignments["panel"].as_object().expect("panel")["material_id"].as_text(),
+        Some(material_id)
+    );
+    assert_eq!(
+        assignments["facing"].as_object().expect("facing")["reason"].as_text(),
+        Some("choose facing cloth")
+    );
+    assert!(manifest["unresolved_assumptions"]
+        .as_list()
+        .expect("open sources")
+        .iter()
+        .any(|entry| {
+            entry.as_object().expect("source")["field"].as_text()
+                == Some("inputs.materials.assignments[facing]")
+        }));
+
+    let trace = server.call("trace", "{}").expect("audit before refusal");
+    let Value::Object(ref mut scope_fields) = scope else {
+        panic!("material scope must be an object");
+    };
+    scope_fields.insert(
+        "assignments".to_owned(),
+        parse(r#"{"panel":{"material_id":"0000000000000000000000000E"}}"#)
+            .expect("unknown material"),
+    );
+    let Value::Object(ref mut description) = draft else {
+        panic!("drawing description must be an object");
+    };
+    description.insert("release_materials".to_owned(), scope);
+    let (code, message) = server
+        .call("draft_pattern", &compact(&draft))
+        .expect_err("an assignment must resolve in the declared materials");
+    assert_eq!(code, "release_material_scope_invalid");
+    assert!(message.contains("assignments[panel]"), "{message}");
+    assert_eq!(
+        server.call("trace", "{}").expect("audit after refusal"),
+        trace
+    );
+    let unchanged = server
+        .call("preview_release_manifest", &request)
+        .expect("keeps the previous draft");
+    assert_eq!(
+        &unchanged.as_object().expect("transcript")["result"],
+        &output.as_object().expect("transcript")["result"]
+    );
+    let Value::Object(ref mut description) = draft else {
+        panic!("drawing description must be an object");
+    };
+    let Some(Value::Object(materials)) = description.get_mut("release_materials") else {
+        panic!("drawing description must have material scope");
+    };
+    materials.insert(
+        "assignments".to_owned(),
+        parse(
+            r#"{"panel":{"material_id":"0000000000000000000000000A"},
+                "facing":{"material_id":"0000000000000000000000000A"}}"#,
+        )
+        .expect("complete assignment"),
+    );
+    server
+        .call("draft_pattern", &compact(&draft))
+        .expect("records the facing assignment");
+    let complete = server
+        .call("preview_release_manifest", &request)
+        .expect("previews the complete assignments");
+    let manifest = complete.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("manifest");
+    let materials = manifest["inputs"].as_object().expect("inputs")["materials"]
+        .as_object()
+        .expect("material scope");
+    assert_eq!(materials["state"].as_text(), Some("known"));
+    assert!(manifest["unresolved_assumptions"]
+        .as_list()
+        .expect("open sources")
+        .iter()
+        .all(|entry| !entry.as_object().expect("source")["field"]
+            .as_text()
+            .expect("field")
+            .starts_with("inputs.materials")));
+    server.close();
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

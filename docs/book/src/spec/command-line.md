@@ -778,9 +778,9 @@ The preview shows the nine [release manifest fields](release-contract.md#2-the-m
 For a size M panel with cut quantity one, the result records the panel and its
 quantity against the current design revision. It uses the file hashes from the
 same production writer and preserves an assumed shrinkage pair and its
-disposition. Native sessions currently leave the material, cut plan, sewing
-accounts and notions as unresolved declarations. The preview leaves package
-completeness pending and retains the detached approval binding.
+disposition. Native sessions currently leave the cut plan, sewing accounts and
+notions as unresolved declarations. The preview leaves package completeness
+pending and retains the detached approval binding.
 
 The preview validates a draft's `sizes` declaration against its current input
 names and records it at the design revision. For example, a declaration of
@@ -788,6 +788,35 @@ S, M and L with an M sample puts all three names in `declared_sizes` and M
 in `artifact_sizes`. A draft with no size declaration reports an unknown
 size set. A declared size whose override names a missing input returns
 `release_size_scope_invalid`.
+
+To bind material references, add `release_materials` to an explicit draft
+description with its pieces. This example assigns revision 7 of the main
+cloth to the panel and keeps the facing assignment open.
+
+```json
+{
+  "release_materials": {
+    "declarations": [
+      {
+        "id": "0000000000000000000000000A",
+        "source": "0000000000000000000000000B",
+        "revision": 7,
+        "name": "Main cloth"
+      }
+    ],
+    "assignments": {
+      "panel": { "material_id": "0000000000000000000000000A" },
+      "facing": { "unresolved": "Choose facing cloth" }
+    }
+  }
+}
+```
+
+Save and reopen to retain the references in the drawing description. The
+manifest identifies the used material revisions, their source identities and
+the piece assignments. An omitted assignment remains open. A reference to a
+missing declaration or piece returns `release_material_scope_invalid` before
+the draft edit takes effect.
 
 ## Names used in this chapter
 
@@ -818,6 +847,8 @@ size set. A declared size whose override names a missing input returns
 | `artifact_hashes` | Package-relative paths, SHA-256 digests and lengths of the checked output and companion |
 | `declared_sizes` | The draft's size names and input overrides in their authored order |
 | `artifact_sizes` | The size labels carried by the checked artifacts |
+| `release_materials` | The material reference declarations and piece assignments authored with the draft |
+| `material_id` | The ULID of a material declared in the same draft |
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |

@@ -7,6 +7,9 @@ use sc_profiles::State;
 use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+mod material;
+pub(super) use material::declared_material_scope;
+
 pub(super) fn declared_size_scope(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
@@ -67,21 +70,31 @@ impl ProductionCheck {
         recipe: &str,
         drafting: &str,
         size_set: Option<Value>,
+        materials: Option<material::MaterialScope>,
     ) -> Value {
         let mut open_sources = vec![
-            "inputs.materials",
-            "sizes_and_pieces.cut_plan",
-            "sizes_and_pieces.sewing_accounts",
-            "sizes_and_pieces.notions",
+            "sizes_and_pieces.cut_plan".to_owned(),
+            "sizes_and_pieces.sewing_accounts".to_owned(),
+            "sizes_and_pieces.notions".to_owned(),
         ];
         if size_set.is_none() {
-            open_sources.push("sizes_and_pieces.size_set");
+            open_sources.push("sizes_and_pieces.size_set".to_owned());
+        }
+        if let Some(scope) = &materials {
+            open_sources.extend(
+                scope
+                    .unresolved_pieces
+                    .iter()
+                    .map(|piece| format!("inputs.materials.assignments[{piece}]")),
+            );
+        } else {
+            open_sources.push("inputs.materials".to_owned());
         }
         let mut assumptions: Vec<_> = open_sources
             .into_iter()
             .map(|field| {
                 object([
-                    ("field", text(field)),
+                    ("field", Value::Text(field)),
                     ("state", text(State::Unknown.token())),
                     ("disposition", text(ArtifactDisposition::Block.token())),
                 ])
@@ -139,7 +152,10 @@ impl ProductionCheck {
                 object([
                     ("measurements", measurements),
                     ("ease_set", open()),
-                    ("materials", open()),
+                    (
+                        "materials",
+                        materials.map_or_else(open, |scope| scope.record),
+                    ),
                     (
                         "recipe_sha256",
                         Value::Text(sc_store::sha256_hex(recipe.as_bytes())),
