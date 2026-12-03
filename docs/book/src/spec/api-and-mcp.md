@@ -38,7 +38,7 @@ $ stitchcad-mcp --project DIR --book docs/book/src
 | `list_references` | `inspect` | What holds an edge, where it lands now, and any repair tasks |
 | `repair_reference` | `commit` | Says where an orphaned reference goes, as one edit |
 | `true_seam` | `commit` | Makes a seam's sides match, as one edit, within a stated limit |
-| `export_pattern` | `generate` | Writes canonical text, DXF, PDF or a pinned Factory Profile draft for DXF or HPGL |
+| `export_pattern` | `generate` | Writes canonical text, DXF, PDF, or a pinned Factory Profile draft for DXF, HPGL or PDF review |
 | `stage_profile` | `commit` | Validates and stages a Factory Profile edition. Returns its path for a later `save_project` |
 | `preview_profile_share` | `inspect` | Shows the public payload and its digest for the saved edition specified by `profile_id` and `content_version` |
 | `prepare_profile_share` | `commit` | Takes the same pin and the shown `sha256`. Stages only the matching public bytes for a later `save_project` |

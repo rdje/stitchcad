@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1101 — use pinned drawing units in PDF previews
+
+Factory Profile previews show the selected units and the qualifications on each sheet.
+The square keeps its 100 mm sides. Open drawing units refuse the PDF and companion.
+
 ## STITCHCAD-G1-1100 — authorize exact public packets for reviewer handoff
 
 The contributor's verified signature allows a reviewer to receive the exact preview.

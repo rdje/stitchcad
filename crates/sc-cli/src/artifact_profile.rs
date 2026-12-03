@@ -21,10 +21,12 @@ use std::collections::BTreeMap;
 mod composition;
 mod cut;
 mod hpgl;
+mod pdf;
 mod shrinkage;
 pub(crate) use composition::{compose_named_fields, DraftComposition};
 use cut::CutContour;
 pub(crate) use hpgl::write_profile_hpgl_draft;
+pub(crate) use pdf::write_profile_pdf_preview;
 use shrinkage::Shrinkage;
 
 /// The three Factory Profile fields selecting the DXF unit, dialect and boundary layer mapping.
@@ -455,21 +457,7 @@ impl<'a> DxfProfileInputs<'a> {
         let candidate_fields = solution.map(|solution| {
             scalar_candidate_fields(self.profile, solution, |name| policy_map.contains_key(name))
         });
-        let format_record = Value::Object(BTreeMap::from([
-            (
-                "profile_id".to_owned(),
-                Value::Text(self.profile.profile_id.clone()),
-            ),
-            (
-                "schema_version".to_owned(),
-                Value::Text(SCHEMA_VERSION.to_owned()),
-            ),
-            (
-                "content_version".to_owned(),
-                Value::Text(self.profile.content_version.to_string()),
-            ),
-            ("fields".to_owned(), Value::Object(policy_map)),
-        ]));
+        let format_record = factory_format_record(self.profile, policy_map);
         let Value::Object(mut record) = sc_store::parse(&artifact.record)
             .map_err(|error| draft_refusal("record", error.to_string()))?
         else {
@@ -935,6 +923,24 @@ fn require_token(
             "a format token is required",
         )),
     }
+}
+
+fn factory_format_record(profile: &Profile, fields: BTreeMap<String, Value>) -> Value {
+    Value::Object(BTreeMap::from([
+        (
+            "profile_id".to_owned(),
+            Value::Text(profile.profile_id.clone()),
+        ),
+        (
+            "schema_version".to_owned(),
+            Value::Text(SCHEMA_VERSION.to_owned()),
+        ),
+        (
+            "content_version".to_owned(),
+            Value::Text(profile.content_version.to_string()),
+        ),
+        ("fields".to_owned(), Value::Object(fields)),
+    ]))
 }
 
 fn format_record(field: &DxfFieldDecision<'_>, value: Value) -> Value {

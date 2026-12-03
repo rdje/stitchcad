@@ -42,6 +42,23 @@ assert!(tiled.sheets > 5);
 - **Each piece**, in name order: the cut boundary in a heavier line, the sew line dashed, the grainline, internal lines, notches and drill marks, with its name, size and cut quantity.
 - **On tiled sheets:** registration marks at the printable corners, the sheet's number and its row and column, and the overlap you asked for, so neighbours can be aligned and taped.
 
+## Factory Profile previews
+
+The [pinned preview command](command-line.md#exporting-a-factory-profile-pdf-preview)
+uses the chosen profile's drawing units in the scale-square label. A centimetre
+profile labels the square as 10 cm per side. A millimetre profile labels it as 100 mm.
+Both use the same physical square and the same page scale.
+
+Each page carries an unapproved Factory Profile preview notice. The notice identifies
+assumptions and preferences that affected the preview. The companion record names the
+profile edition, selected units and the scope of the applicable rules. An open units
+field blocks the PDF and companion until a person records the units. A DXF setting
+outside the preview's rules stays outside its decisions.
+
+The reference skirt preview was rendered on one landscape A0 page and across 30
+A4 tiles. The first and last tiles kept their review notice clear of the drawing
+and registration marks. The three test previews retain a 100 mm vector scale square.
+
 ## Precision
 
 Coordinates are written in points to four decimal places, about 0.035 micrometres, computed from whole micrometres without floating point. The record publishes that. A printer has its own error, far larger, which is what the scale square exists to catch.
@@ -84,6 +101,7 @@ Every one is within a pixel, and the error does not grow with distance, so no sc
 | Name | Meaning |
 | --- | --- |
 | `write_pdf` | Writes a pattern at true scale, with its record |
+| `write_pdf_preview` | Writes a true-scale preview with a scale legend and page notice |
 | `pdf-writer` | A PDF library the roadmap names as a candidate |
 | `printpdf` | A PDF library the roadmap names as a candidate |
 | `pdftoppm` | A PDF renderer from xpdf or poppler |

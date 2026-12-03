@@ -19,6 +19,15 @@ const MARGIN: i64 = 10_000;
 const GAP: i64 = 10_000;
 const REGISTRATION: i64 = 5_000;
 
+/// Labels on a profile-scoped PDF preview.
+#[derive(Clone, Copy, Debug)]
+pub struct PdfPreviewLabels<'a> {
+    /// The physical scale-square dimension in the selected review units.
+    pub scale_square: &'a str,
+    /// The approval and qualification notice printed on each page.
+    pub notice: &'a str,
+}
+
 /// A sheet's size, in micrometres.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sheet {
@@ -214,17 +223,11 @@ fn square(out: &mut String, x: i64, y: i64, side: i64) {
 }
 
 // The whole drawing, in the drawing's own coordinates. Sheets shift it into place.
-fn drawing(placed: &[Placed<'_>], style: &str) -> Result<String, PdfError> {
+fn drawing(placed: &[Placed<'_>], style: &str, scale_label: &str) -> Result<String, PdfError> {
     let mut out = String::new();
     out.push_str("0.25 w\n0 G\n");
     square(&mut out, 0, 0, SCALE_SQUARE);
-    label(
-        &mut out,
-        5_000,
-        5_000,
-        10,
-        "scale square: 100 mm on each side",
-    );
+    label(&mut out, 5_000, 5_000, 10, scale_label);
     for item in placed {
         let piece = item.piece;
         if piece.cut.len() < 3 {
@@ -286,6 +289,7 @@ fn sheet_content(
     offset: (i64, i64),
     sheet: (i64, i64),
     page: Option<(usize, usize, usize, usize)>,
+    notice: Option<&str>,
 ) -> String {
     let (width, height) = sheet;
     let mut out = String::new();
@@ -339,6 +343,9 @@ fn sheet_content(
             points(MARGIN + 2_000),
             points(height - MARGIN + 1_000)
         );
+    }
+    if let Some(notice) = notice {
+        label(&mut out, MARGIN + 10_000, 6_000, 8, notice);
     }
     out
 }
@@ -443,6 +450,26 @@ fn record(
 /// # Errors
 /// See [`PdfError`]. A drawing that fits one sheet neither upright nor on its side is refused and never shrunk.
 pub fn write_pdf(pattern: &Pattern, layout: PageLayout) -> Result<PdfArtifact, PdfError> {
+    write_pdf_artifact(pattern, layout, None)
+}
+
+/// Writes a true-scale review PDF with its selected scale label and page notice.
+///
+/// # Errors
+/// Refuses the same invalid layouts or contours as [`write_pdf`].
+pub fn write_pdf_preview(
+    pattern: &Pattern,
+    layout: PageLayout,
+    labels: PdfPreviewLabels<'_>,
+) -> Result<PdfArtifact, PdfError> {
+    write_pdf_artifact(pattern, layout, Some(labels))
+}
+
+fn write_pdf_artifact(
+    pattern: &Pattern,
+    layout: PageLayout,
+    labels: Option<PdfPreviewLabels<'_>>,
+) -> Result<PdfArtifact, PdfError> {
     let mut pieces: Vec<&DrawnPiece> = pattern.pieces.iter().collect();
     pieces.sort_by(|a, b| (&a.name, &a.size).cmp(&(&b.name, &b.size)));
     if let Some(piece) = pieces.iter().find(|piece| piece.cut.is_empty()) {
@@ -479,9 +506,13 @@ pub fn write_pdf(pattern: &Pattern, layout: PageLayout) -> Result<PdfArtifact, P
             (tiled.0, tiled.1, tiled.2, portrait)
         }
     };
-    let picture = drawing(&placed, &pattern.style)?;
+    let scale_label = labels.map_or("scale square: 100 mm on each side", |labels| {
+        labels.scale_square
+    });
+    let notice = labels.map(|labels| labels.notice);
+    let picture = drawing(&placed, &pattern.style, scale_label)?;
     let contents = match layout {
-        PageLayout::Single(_) => vec![sheet_content(&picture, (0, 0), size, None)],
+        PageLayout::Single(_) => vec![sheet_content(&picture, (0, 0), size, None, notice)],
         PageLayout::Tiled { .. } => {
             if overlap < 0 || overlap >= usable_x || overlap >= usable_y {
                 return Err(PdfError::BadOverlap { overlap });
@@ -503,6 +534,7 @@ pub fn write_pdf(pattern: &Pattern, layout: PageLayout) -> Result<PdfArtifact, P
                         (column * step_x, row * step_y),
                         size,
                         Some((number, total, at.0, at.1)),
+                        notice,
                     ));
                 }
             }

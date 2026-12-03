@@ -1,7 +1,7 @@
 //! Replays a session: every change goes through the command bus, with revision checks and undo.
 use crate::artifact_profile::{
-    compose_named_fields, write_profile_hpgl_draft, DraftComposition, DraftShrinkage,
-    DxfProfileInputs,
+    compose_named_fields, write_profile_hpgl_draft, write_profile_pdf_preview, DraftComposition,
+    DraftShrinkage, DxfProfileInputs,
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
@@ -1614,7 +1614,7 @@ impl<R: Repository> Session<R> {
                 .map_err(|error| Failure::profile(step, &error))?;
                 (artifact.text.into_bytes(), Some(artifact.record))
             }
-            "pdf" => {
+            "pdf" | "profile_pdf_preview" => {
                 let layout = match fields.get("layout").and_then(Value::as_text) {
                     Some("a0") => sc_artifacts::PageLayout::Single(sc_artifacts::Sheet::A0),
                     Some("a0_tiled") => sc_artifacts::PageLayout::Tiled {
@@ -1636,8 +1636,22 @@ impl<R: Repository> Session<R> {
                         ))
                     }
                 };
-                let artifact = sc_artifacts::write_pdf(pattern, layout)
-                    .map_err(|error| fail(error.to_string()))?;
+                let artifact = if format == "profile_pdf_preview" {
+                    let request =
+                        self.read_factory_draft(step, fields, target, "profile_pdf_preview")?;
+                    if request.fields.contains_key("layers") {
+                        return Err(Failure::at(
+                            step,
+                            "profile_pdf_preview",
+                            "a PDF preview uses the fields from its pinned profile",
+                        ));
+                    }
+                    write_profile_pdf_preview(&request.pin, &request.profile, pattern, layout)
+                        .map_err(|error| Failure::profile(step, &error))?
+                } else {
+                    sc_artifacts::write_pdf(pattern, layout)
+                        .map_err(|error| fail(error.to_string()))?
+                };
                 (artifact.bytes, Some(artifact.record))
             }
             other => return Err(fail(format!("no format is named {other}"))),

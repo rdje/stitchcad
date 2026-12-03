@@ -243,8 +243,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Evidence: `git show 489b4d2f -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.pdf`
-  Status: `pending`
+  Status: `in_progress`
   Goal: apply the scoped Factory Profile policy to a full-scale PDF review artifact.
+
+- ID: `G4-PROFILES.7.pdf.units`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile_pdf_preview 51cfb536 -- crates/sc-cli/src/session.rs crates/sc-api/src/lib.rs`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_pdf_preview_uses_scoped_units_and_keeps_true_scale`, 1 passed, rc=0. Known cm, assumed mm, solver-selected mm, open refusal and companion protection.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 8 passed, rc=0. Named DXF and HPGL native probes pass. `pdftopng` rendered landscape A0 and the first and last of 30 A4 pages, rc=0. The footer is legible.
+  Commit: STITCHCAD-G1-1101.
+
+- ID: `G4-PROFILES.7.pdf.allowance`
+  Status: `pending`
+  Goal: show the selected allowance contour and visibly qualify an open PDF allowance.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -301,14 +312,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.9`
   Status: `done`
-  Goal: the minimal guided Profile Editor (§2.8, G4 exit) — a CLI interview or a single-page form over
-  `sc-api` that produces the typed AST; plain-language questions; machine tokens never rendered raw;
-  strings externalised per the i18n architecture chosen at G0.
-  Acceptance: a user never types JSON or a constraint expression; every question maps to a parameter
-  and its diagnostic template; the editor writes through the same commands the API exposes (no private
-  mutation path).
-  Verification: the native CLI saves and uses a typed profile. API parity in .9.command. Human observation remains .12.
-  Commit: STITCHCAD-G1-1079.
+  Result: the Fluent interview produces typed rules and saves through the same public commands as the API.
+  Evidence: `git show 31273cc4 -- docs/tasks/G4-PROFILES.md`. Human observation remains .12.
 
 - ID: `G4-PROFILES.9.command`
   Status: `done`
@@ -474,11 +479,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.11.review.handoff`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n verify-profile-share-consent 6697b63c -- crates/sc-cli/src/main.rs`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_share -- --include-ignored`, 2 passed, rc=0. Exact consent permits handoff only. Missing, stale and wrong consent emit zero bytes.
-  - [x] NO REGRESSION: the same test keeps both publication reviews required, rc=0. `cargo test -p sc-mcp --test admission profile_staging_diagnostics_keep_private_content_out_of_native_replies`, 1 passed, rc=0.
-  D440 fixed: availability still denied garment output (`git blame -L 3,7 HEAD -- docs/book/src/availability.md`). The overview now matches the tested paths.
-  Commit: STITCHCAD-G1-1100.
+  Result: verified consent gates handoff and two further approvals gate publication. The overview's stale garment claim was fixed (D440).
+  Evidence: `git show 51cfb536 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.redaction`
   Status: `done`
@@ -553,7 +555,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.pdf` | `pending` | apply profile policy to a PDF review artifact |
+| 1 | `G4-PROFILES.7.pdf.allowance` | `pending` | apply allowance policy to PDF review |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

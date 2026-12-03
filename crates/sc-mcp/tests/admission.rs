@@ -244,6 +244,124 @@ fn factory_profile(version: &str, units: &str) -> String {
 }
 
 #[test]
+fn profile_pdf_preview_uses_scoped_units_and_keeps_true_scale() {
+    let directory = project("profile-pdf-preview");
+    let mut server = Server::start(&directory, &[]);
+    server.call("start_design", &opening()).expect("opens");
+    server.call("draft_pattern", &drawing()).expect("draws");
+    let cases = [
+        ("1.0.0", r#""state":"known","value":"cm""#, ""),
+        ("1.1.0", r#""state":"assumed","value":"mm""#, ""),
+        (
+            "1.2.0",
+            r#""state":"unknown","default":"mm","resolve":"ask_human""#,
+            "",
+        ),
+        (
+            "1.3.0",
+            r#""state":"choice""#,
+            r#"{"ast_version":1,"id":"review-unit","scope":{"artifact":"pdf-a0"},"status":"hard",
+                "provenance":[],"template":[{"text":"Use millimetres on this review."}],
+                "condition":{"op":"is","parameter":"units","value":"mm"}}"#,
+        ),
+    ];
+    for (version, units, rule) in cases {
+        let edition = format!(
+            r#"{{"profile":{{
+                "profile_id":"paper-review","schema_version":"2.0","content_version":"{version}",
+                "system":{{"vendor":"Sample","product":"Paper review","version_range":["1.x"]}},
+                "accepts":["pdf-a0","dxf-aama-named"],
+                "parameters":[
+                    {{"name":"units","type":"enum","domain":["cm","mm"],{units}}},
+                    {{"name":"dxf_version_target","type":"enum","domain":["r12","r13"],
+                      "state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all"}}
+                ],
+                "constraints_ast":[{rule}],
+                "composition":{{"precedence":["hard_restriction","factory_override","preference","default"]}}
+            }}}}"#
+        );
+        server
+            .call(
+                "stage_profile",
+                &compact(&parse(&edition).expect("profile arguments")),
+            )
+            .expect("stages edition");
+    }
+    server
+        .call("save_project", "{}")
+        .expect("saves profile editions");
+    let request = |edition: &str, file: &str, layout: &str| {
+        let arguments = format!(
+            r#"{{"format":"profile_pdf_preview","path":"exports/{file}.pdf","layout":"{layout}",
+              "factory_profile":{{"path":"profiles/paper-review/{edition}.json","profile_id":"paper-review",
+                  "schema_version":"2.0","content_version":"{edition}"}}}}"#
+        );
+        compact(&parse(&arguments).expect("PDF request"))
+    };
+    for (edition, file, layout) in [
+        ("1.0.0", "known", "a0"),
+        ("1.1.0", "assumed", "a4_tiled"),
+        ("1.3.0", "selected", "a0"),
+    ] {
+        server
+            .call("export_pattern", &request(edition, file, layout))
+            .expect("writes a profile preview");
+    }
+    let (code, message) = server
+        .call("export_pattern", &request("1.2.0", "open", "a0"))
+        .expect_err("using offered units would be guessing");
+    assert_eq!(code, "release_unknown_blocking");
+    assert!(message.contains("parameters[units].value"));
+    assert!(message.contains("ask a person"));
+    server
+        .call(
+            "export_pattern",
+            r#"{"format":"canonical","path":"exports/protected.pdf.record.json"}"#,
+        )
+        .expect("an existing companion");
+    let (code, _) = server
+        .call("export_pattern", &request("1.0.0", "protected", "a0"))
+        .expect_err("protects the existing companion");
+    assert_eq!(code, "would_overwrite");
+    server.call("save_project", "{}").expect("saves previews");
+    server.close();
+
+    for (file, unit, length, state) in [
+        ("known", "cm", 10, "known"),
+        ("assumed", "mm", 100, "assumed"),
+        ("selected", "mm", 100, "choice"),
+    ] {
+        let path = directory.join(format!("exports/{file}.pdf"));
+        let pdf = std::fs::read_to_string(path).expect("canonical ASCII PDF");
+        let record =
+            std::fs::read_to_string(directory.join(format!("exports/{file}.pdf.record.json")))
+                .expect("companion");
+        let record = parse(&record).expect("canonical companion");
+        let fields = record.as_object().expect("record");
+        assert_eq!(fields["unit"].as_text(), Some("point"));
+        assert_eq!(fields["scale_square_um"].as_int(), Some(100_000));
+        assert_eq!(fields["approval"].as_text(), Some("unapproved"));
+        let factory = fields["factory_format"].as_object().expect("profile");
+        let applied = factory["fields"].as_object().expect("used fields");
+        assert_eq!(applied.len(), 1);
+        let units = applied["units"].as_object().expect("used unit");
+        assert_eq!(units["value"].as_text(), Some(unit));
+        assert_eq!(units["state"].as_text(), Some(state));
+        assert!(pdf.contains(&format!("scale square: {length} {unit} on each side")));
+        let count = fields["sheets"].as_int().expect("sheet count");
+        assert_eq!(
+            i64::try_from(pdf.matches("UNAPPROVED FACTORY PROFILE PREVIEW").count())
+                .expect("page labels"),
+            count
+        );
+        assert_eq!(pdf.contains("ASSUMED PROFILE VALUES"), state == "assumed");
+    }
+    for file in ["open.pdf", "open.pdf.record.json", "protected.pdf"] {
+        assert!(!directory.join("exports").join(file).exists());
+    }
+}
+
+#[test]
 fn profile_share_preview_uses_only_saved_public_values_and_redacts_refusals() {
     let directory = project("profile-share-preview");
     let mut server = Server::start(&directory, &[]);

@@ -258,6 +258,11 @@ inputs supplied by its resolver. It records each reachable field once and report
 field or cycle if one affects those roots. A label-only proof can carry a cosmetic badge while
 an unrelated DXF unit is open. An artifact that asks for that unit blocks.
 
+The [pinned PDF preview](pdf-output.md#factory-profile-previews) reads its legend units
+and fields needed by its profile rules. An unknown legend unit blocks the file. The
+page notice marks assumptions and preferences from the accepted scope. The companion
+keeps that scope and the selected unit.
+
 `DxfProfileInputs::bind` checks the profile ID, schema version, content version and accepted DXF
 target on a typed DXF request. It borrows the declared coordinate unit, DXF version and cut/sew
 mapping after checking their kinds. An unknown coordinate unit still has no value and retains its

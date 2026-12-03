@@ -76,7 +76,7 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
 | `reopen` | Rebuilds the Design from the saved project, checking that its identity matches the session |
 | `draft` | Draws the pattern's pieces from the evaluated lengths, below. It changes nothing in the Design, and any later change clears the drawing. With no `pieces`, it draws what the project saved |
-| `export_pattern` | Adds the drafted pattern to the project and reports its digest. It supports canonical, DXF, PDF and Factory Profile DXF and HPGL drafts. The next `save` writes the files |
+| `export_pattern` | Adds the drafted pattern to the project and reports its digest. It supports canonical, DXF, PDF and pinned Factory Profile exports. The next `save` writes the files |
 
 ## An edit, an undo, and a saved project
 
@@ -412,10 +412,10 @@ joins put the cut line, so it moves onto that line. More than `NOTCH_REACH` away
 
 | Export field | What it holds |
 | --- | --- |
-| `format` | `canonical`, `dxf`, `pdf`, `profile_dxf_draft` or `profile_hpgl_draft` |
+| `format` | `canonical`, `dxf`, `pdf`, `profile_dxf_draft`, `profile_hpgl_draft` or `profile_pdf_preview` |
 | `semantics` | For `dxf`, which line is on the cut layer: `cut_as_1` or `sew_as_1`. There is no default, because the wrong one cuts a whole order short |
-| `layout` | For `pdf`: `a0`, `a0_tiled`, `a3_tiled` or `a4_tiled` |
-| `factory_profile` | For either profile draft, the project file and its exact Factory Profile pin |
+| `layout` | For either PDF format, choose `a0`, `a0_tiled`, `a3_tiled` or `a4_tiled` |
+| `factory_profile` | The project file and exact Factory Profile pin for a profile export |
 | `roll_width_um` | For HPGL, the usable width of the roll in whole micrometres |
 
 ```rust
@@ -602,6 +602,31 @@ depth. A `V` also needs a width. On a horizontal notch, 6.25 mm depth and 4 mm w
 plot as 250 and 160 plotter units. The writer refuses a V whose mouth collapses at plotter resolution.
 [HPGL output](interchange-dialects.md)
 
+### Exporting a Factory Profile PDF preview
+
+After drafting, pin a profile that accepts `pdf-a0` and choose a PDF layout. This
+example uses a tiled A4 preview.
+
+```json
+{
+  "do": "export_pattern",
+  "format": "profile_pdf_preview",
+  "path": "exports/paper-review.pdf",
+  "layout": "a4_tiled",
+  "factory_profile": {
+    "path": "profiles/paper-review/1.0.0.json",
+    "profile_id": "paper-review",
+    "schema_version": "2.0",
+    "content_version": "1.0.0"
+  }
+}
+```
+
+Save to write the PDF and companion. The printed scale square is 100 mm per side.
+A centimetre profile changes the label to 10 cm per side. An open units field blocks
+the preview even if the profile offers a default. The page notice and companion
+show the assumptions or preferences that the preview used.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -629,6 +654,7 @@ plot as 250 and 160 plotter units. The writer refuses a V whose mouth collapses 
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |
+| `profile_pdf_preview` | Writes a true-scale PDF preview with a pinned profile and its unit legend |
 | `roll_width_um` | Usable plotter roll width in whole micrometres |
 | `factory_candidate_fields` | The resolved scalar values and field policies used for the written candidate |
 | `factory_profile` | Exact profile pin and source file for the draft |

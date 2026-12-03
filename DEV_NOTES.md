@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Public Factory Profile review decisions
+## Profile-controlled PDF units
 
-OpenSSH verifies contributor consent for handoff and all three signatures for publication.
-The verifier prints the same public bytes in both cases and uses stderr for refusals.
-Native tests use synthetic signers. G4-07 also reruns the private diagnostic test.
+The selected unit changes the scale legend, leaving its 100 mm vectors unchanged.
+The native record keeps the used edition and scoped fields. Xpdf renders the A0 preview
+and A4 notices clearly. The public review and redaction checks remain in `51cfb536`.
 
 ## Versioned profile staging
 

@@ -2,9 +2,10 @@
 
 use super::cut::{CutContour, ALLOWANCE_FIELD, KNIFE_FIELD};
 use super::{
-    concrete_value, field_decision, format_record, format_refusal, geometry_resolution,
-    notch_count, optional_field, require_profile_pin, required_field, resolved_notch_geometry,
-    scalar_candidate_fields, unresolved_record, DraftGeometry, DraftShrinkage, DxfFieldDecision,
+    concrete_value, factory_format_record, field_decision, format_record, format_refusal,
+    geometry_resolution, notch_count, optional_field, require_profile_pin, required_field,
+    resolved_notch_geometry, scalar_candidate_fields, unresolved_record, DraftGeometry,
+    DraftShrinkage, DxfFieldDecision,
 };
 use sc_artifacts::{
     write_hpgl_draft_with_notch_geometry, write_hpgl_review, Flattening, HpglArtifact,
@@ -18,7 +19,7 @@ use sc_core::{
 };
 use sc_profiles::{
     check_cutting_width, CandidateOutcome, GeometryRejection, Kind, ParamValue, Profile, Refusal,
-    Resolve, State, SCHEMA_VERSION,
+    Resolve, State,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -200,21 +201,7 @@ pub(crate) fn write_profile_hpgl_draft(
     );
     record.insert(
         "factory_format".to_owned(),
-        Value::Object(BTreeMap::from([
-            (
-                "profile_id".to_owned(),
-                Value::Text(profile.profile_id.clone()),
-            ),
-            (
-                "schema_version".to_owned(),
-                Value::Text(SCHEMA_VERSION.to_owned()),
-            ),
-            (
-                "content_version".to_owned(),
-                Value::Text(profile.content_version.to_string()),
-            ),
-            ("fields".to_owned(), Value::Object(fields)),
-        ])),
+        factory_format_record(profile, fields),
     );
     if !unresolved.is_empty() {
         record.insert(
