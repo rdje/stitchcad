@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1162 — navigate the browser pattern with wheel, drag and keyboard
+
+Chrome centered wheel zoom on the pointer, panned outside the canvas and restored the fit. Both renderers preserved project bytes. D485 corrects the roadmap citation, and D486 brings app source into the task-tree checks.
+
 ## STITCHCAD-G1-1161 — verify the product browser profile
 
 Chrome drew and refit the skirt through WebGPU and Canvas 2D. Both isolation settings worked, the served WASM had zero imports, and nine draft downloads matched native bytes.
@@ -465,23 +469,19 @@ reports conflicts and keeps factory observations open while narrowing their doma
 
 ## STITCHCAD-G1-1068 — check compensated knife bends in named DXF session exports
 
-The session checks source bends after shrinkage compensation. For unequal axis factors it
-accepts a sufficient lower bound and reports when the selected knife radius remains unresolved.
+The session checks compensated source bends and uses a lower bound for unequal axis factors (`7e339fdb`).
 
 ## STITCHCAD-G1-1067 — compensate named DXF drafts for recorded material shrinkage
 
-The export uses each signed percentage to compensate coordinates. It checks the scaled
-boundaries, flattening and cutting width before staging the files.
+Shrinkage compensation checks the scaled boundaries, flattening and cutting width before staging (`8f1a34b9`).
 
 ## STITCHCAD-G1-1066 — enforce the material uncertainty policy in named DXF drafts
 
-Open shrinkage badges the uncompensated drawing and records the observation needed. A
-profile's explicit draft block refuses both files.
+Open shrinkage marks the draft and records the needed observation. An explicit block prevents both files (`d9d97998`).
 
 ## STITCHCAD-G1-1065 — render named V notches from an explicit profile width
 
-Named drafts draw a V using the recorded width and depth. Older profiles retain their bytes and
-the draft asks for a width when a V has only the legacy sample value.
+Named drafts use the recorded V-notch width and depth, with a prompt for the missing width in legacy profiles (`3dcbe63d`).
 
 ## STITCHCAD-G1-1064 — apply Factory Profile slit depth in named DXF drafts
 

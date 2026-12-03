@@ -604,6 +604,10 @@ the separate shared-case and actual fault proof.
 
 ## Book rules at every commit
 
+The ownership and acceptance checks use one path list for staged source
+changes. Browser and desktop code, styles, and shaders require a task-tree
+record and fresh evidence. An mdBook-only edit still runs the book checks.
+
 The commit gate runs `scripts/check_book_censuses.sh`. It refuses a commit when a chapter uses a name
 in code style that nothing declares, when a formula span breaks the grammar, when a registered chapter
 has no topic-index row, or when a chapter links outside the book's source tree. A refusal names the

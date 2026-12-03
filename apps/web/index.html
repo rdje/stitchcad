@@ -21,6 +21,11 @@
         <button id="open-browser-copy" type="button" hidden disabled>Open browser copy</button>
         <button id="save-browser-copy" type="button" hidden disabled>Save browser copy</button>
       </div>
+      <fieldset id="viewport-controls" aria-label="Viewport controls" disabled>
+        <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button id="fit-pattern" type="button">Fit pattern</button>
+      </fieldset>
       <form id="export-form">
         <fieldset id="export-controls" disabled>
           <label for="export-format">Draft format</label>
@@ -40,7 +45,7 @@
         <div><dt>Pieces</dt><dd id="piece-count"></dd></div>
       </dl>
     </header>
-    <main id="stage" aria-label="Pattern viewport">
+    <main id="stage" aria-label="Pattern viewport" tabindex="-1">
       <canvas id="surface"></canvas>
       <p id="empty">Choose a saved StitchCAD project folder or image.</p>
     </main>

@@ -4,8 +4,26 @@ The `sc-viewport` crate maps between a pattern's coordinates and the screen,
 answers what is under the pointer, and arranges a draft for inspection. The
 [development viewer](dev-shell.md) consumes that arrangement. The
 [canvas-hosting spike](canvas-hosting.md) measured the shared coordinate math,
-picking and snapping. The [macOS desktop](native-desktop.md) fits this same
+picking and snapping. The [desktop app](native-desktop.md) fits this same
 drawing in a native wgpu surface.
+
+## Navigate a pattern
+
+Open a drafted project in the [browser app](browser-capabilities.md). Drag the
+canvas to move the pattern. Roll the wheel over a seam to zoom around that point.
+The **+** and **−** controls zoom around the centre of the viewport. Choose
+**Fit pattern** to bring all the pieces back into view.
+
+With the viewport focused, the arrow keys pan in 32-pixel steps, **+** and **−**
+zoom, and **Home** or **0** fits the pattern. For example, focus the skirt's
+viewport, press the right arrow to look farther right, and press **Home** to
+return to the whole skirt. An undrafted project displays its drawing diagnostic
+and disables the viewport controls.
+
+In Chrome 158.0.8127.91, the wheel kept a cut vertex under the pointer and the
+reverse wheel movement restored the same drawing. A drag continued outside the
+viewport and **Fit pattern** restored the original framing. The saved project
+images before and after navigation matched byte for byte with both renderers.
 
 ## Arrange a draft for inspection
 

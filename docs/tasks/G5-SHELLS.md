@@ -5,23 +5,18 @@
 - Tree ID: `G5-SHELLS`
 - Status: `active`
 - Roadmap lane: `ROADMAP.md` §11 gate **G5 — Application shells & validated 2D UX** (sources: §7.3
-  runtime profiles, §7.5 tech pack, §7.6 i18n shipping, §7.7 viewport, §7.8 parity, §2.8 no-code,
+  runtime profiles, §7.5 tech pack, §7.6 i18n shipping, §4.2 viewport precision, §7.8 parity, §2.8 no-code,
   ADR-0002)
 - Created: `2026-09-29`
 - Owner: repo-local workflow
 
 ## Goal
 
-Implement the native and web UX over the shared Rust bus and prove UI↔API↔MCP parity.
+Implement the native and web UX over the Rust bus and prove UI↔API↔MCP parity. G6 owns conformance and pilots. G7 owns release.
 
 ## Entry criteria
 
-- `G4-PROFILES.14` records verified contracts, remaining evidence and the ruling allowing G5 to start.
-- Reuse the canvas topology measured in `G1-SLICE.13` and replace the dev viewer at workflow parity.
-
-## Non-Goals
-
-G6 owns conformance and pilots. G7 owns release. Shells delegate to Rust (ADR-0002).
+`G4-PROFILES.14` admits G5. Reuse the `G1-SLICE.13` canvas topology and replace the dev viewer at workflow parity.
 
 ## Acceptance Criteria
 
@@ -125,15 +120,27 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.2.verify`
   Status: `done`
-  Evidence: STITCHCAD-G1-1161. Chrome WebGPU and 2D, isolation, WASM size and nine downloads verified.
+  Evidence: `git show b91325ca -- docs/tasks/G5-SHELLS.md`. Chrome profile measured.
 
 - ID: `G5-SHELLS.3`
-  Status: `pending`
+  Status: `in_progress`
   Goal: the 2D drafting canvas as product UX — zoom/pan at pattern scale, snapping, picking,
   annotations, measurement feedback in the user's units, over the dev shell's command coverage.
   D481: the skirt's printed labels overlap at the default browser fit. Place annotations legibly across zoom levels.
   Acceptance: the UX spec chapter in the book is implemented feature-for-feature; every interaction is
   a bus command; precision at micron scale is demonstrated, not asserted (ADR-0002's coordinate concern).
+
+- ID: `G5-SHELLS.3.nav`
+  Status: `in_progress`
+  Goal: zoom, pan and fit through the shared Rust viewport contract.
+
+- ID: `G5-SHELLS.3.nav.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1162. Exact navigation and citation D485. D486 fixed app sources bypassing task gates through the shared classifier.
+
+- ID: `G5-SHELLS.3.nav.native`
+  Status: `pending`
+  Goal: bring the same navigation to the native application.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -195,9 +202,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: the first complete language pack — reviewed, with review-coverage thresholds by importance
   (units, construction and approval warnings strictest) — and RTL verified: layout mirrored, geometry
   untouched.
-  Acceptance: coverage thresholds are measured per category; a RTL locale mirrors layout while grain,
-  winding and orientation are provably unchanged (a geometry-diff test, not a screenshot); machine
-  tokens never render raw.
+  Acceptance: review the first language and safety terms, measure category coverage, use readable tokens, and prove RTL mirroring preserves grain, winding and orientation in a geometry diff.
 
 - ID: `G5-SHELLS.13`
   Status: `pending`
@@ -217,21 +222,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3` | `pending` | product viewport interactions |
-
-## Open Questions
-
-- Web editing scope follows the measured `.2` matrix. The first language needs a reviewer and safety-term coverage (`.12`).
+| 1 | `G5-SHELLS.3.nav.native` | `pending` | native viewport navigation |
 
 ## Acceptance Checklist
 
-- [x] Chrome 158 WebGPU and 2D drew five pieces before and after resize (`rc=0`). Default and isolated WebGPU matched.
-- [x] The served WASM was 5,288,974 bytes with zero imports. Nine browser downloads matched native bytes (`rc=0`).
+- [x] Root cause — `git show b91325ca:apps/web/index.html` `rc=0` showed a viewport with no navigation controls.
+- [x] Addressed — Chrome 158 preserved the wheel anchor, panned outside the canvas and restored the fit (`rc=0`).
+- [x] No regression — both renderers preserved saved bytes, and undrafted controls stayed disabled (`rc=0`). D486 stage controls refused unowned app changes and passed owned changes and prose.
 
 ## Verification Log
 
-2026-12-03 `.2.verify`: product browser matrix and book `rc=0`. `.11` owns broader platform proof.
+2026-12-03 `.3.nav.web`: Chrome pointer and keyboard on both renderers, book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.2.verify` STITCHCAD-G1-1161.
+Tree seed `0e468ab0`. `.3.nav.web` STITCHCAD-G1-1162.

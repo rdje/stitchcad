@@ -23,6 +23,9 @@ revision, piece count and drawing backend. Resize the page to refit the pattern.
 A refused folder leaves the open project available. An undrafted project opens
 with its saved revision and a drawing diagnostic. [Directory picker contract](https://wicg.github.io/entries-api/#dom-htmlinputelement-webkitdirectory)
 
+Use the wheel, drag the canvas, or choose **Fit pattern** to change the view.
+[Viewport controls and keyboard shortcuts](viewport.md#navigate-a-pattern)
+
 While a project is opening, **Cancel opening** remains available. For example,
 open the skirt and then choose a larger project. Cancel that opening to keep the
 skirt and its saved revision available for drawing, saving and export. The
@@ -99,7 +102,7 @@ and disabled export preparation.
 
 ## The product browser matrix
 
-These checks use the checkout launcher and the edited skirt in headless Chrome
+These checks use the app at `68d9b8d9` and the edited skirt in headless Chrome
 158.0.8127.91 on macOS ARM64. Each drawing check starts at 1120 × 780 and
 resizes to 840 × 620. The pixel counts cover the interior of the viewport.
 

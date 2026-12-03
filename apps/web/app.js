@@ -12,6 +12,7 @@ const projectName = document.getElementById("project-name");
 const revision = document.getElementById("project-revision");
 const pieceCount = document.getElementById("piece-count");
 const cancelOpening = document.getElementById("cancel-opening");
+const viewportControls = document.getElementById("viewport-controls");
 const status = document.getElementById("status");
 const backend = document.getElementById("backend");
 const empty = document.getElementById("empty");
@@ -148,6 +149,7 @@ async function start() {
   let state = null;
   let active = null;
   let opening = null;
+  let drag = null;
 
   function paint() {
     revision.textContent = state.revision;
@@ -197,6 +199,7 @@ async function start() {
   }
 
   function setBusy(busy) {
+    if (busy) releaseDrag();
     folder.disabled = busy;
     imageFile.disabled = busy;
     saveProject.disabled = busy || state === null;
@@ -204,6 +207,9 @@ async function start() {
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
     cancelOpening.hidden = opening === null;
+    viewportControls.disabled = busy || !state?.piece_count;
+    stage.tabIndex = viewportControls.disabled ? -1 : 0;
+    stage.dataset.navigable = String(!viewportControls.disabled);
   }
 
   async function projectOperation(message, operation) {
@@ -286,20 +292,91 @@ async function start() {
     });
   });
 
-  async function refit() {
+  async function moveView(action) {
     const worker = active;
-    const {clientWidth: width, clientHeight: height} = stage;
-    if (worker === null || width === 0 || height === 0) return;
+    if (worker === null) return;
     try {
-      const resized = await worker.request("act", {do: "resize", width, height});
+      const moved = await worker.request("act", action);
       if (worker !== active) return;
-      state = resized;
+      state = moved;
       paint();
     } catch (error) {
       if (worker === active) showStatus(error.message, true);
     }
   }
+
+  function refit() {
+    const {clientWidth: width, clientHeight: height} = stage;
+    if (width > 0 && height > 0) moveView({do: "resize", width, height});
+  }
   new ResizeObserver(refit).observe(stage);
+
+  function zoomAtCenter(closer) {
+    const x = Math.round(stage.clientWidth / 2);
+    const y = Math.round(stage.clientHeight / 2);
+    moveView({do: "zoom", closer, x, y});
+  }
+
+  function fit() {
+    moveView({do: "fit"});
+  }
+
+  document.getElementById("zoom-in").addEventListener("click", () => zoomAtCenter(true));
+  document.getElementById("zoom-out").addEventListener("click", () => zoomAtCenter(false));
+  document.getElementById("fit-pattern").addEventListener("click", fit);
+
+  stage.addEventListener("wheel", (event) => {
+    if (viewportControls.disabled || event.deltaY === 0) return;
+    event.preventDefault();
+    const box = stage.getBoundingClientRect();
+    const x = Math.round(event.clientX - box.left);
+    const y = Math.round(event.clientY - box.top);
+    moveView({do: "zoom", closer: event.deltaY < 0, x, y});
+  }, {passive: false});
+
+  function releaseDrag() {
+    if (!drag) return;
+    const {id} = drag;
+    drag = null;
+    stage.classList.remove("panning");
+    if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+  }
+
+  stage.addEventListener("pointerdown", (event) => {
+    if (viewportControls.disabled || drag || event.button !== 0) return;
+    stage.focus({preventScroll: true});
+    stage.setPointerCapture(event.pointerId);
+    drag = {id: event.pointerId, x: Math.round(event.clientX), y: Math.round(event.clientY)};
+    stage.classList.add("panning");
+  });
+  stage.addEventListener("pointermove", (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const x = Math.round(event.clientX);
+    const y = Math.round(event.clientY);
+    if (x === drag.x && y === drag.y) return;
+    moveView({do: "pan", x: drag.x - x, y: drag.y - y});
+    drag.x = x;
+    drag.y = y;
+  });
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    stage.addEventListener(event, ({pointerId}) => {
+      if (drag?.id === pointerId) releaseDrag();
+    });
+  }
+
+  const arrowPans = new Map([
+    ["ArrowLeft", {x: -32, y: 0}], ["ArrowRight", {x: 32, y: 0}],
+    ["ArrowUp", {x: 0, y: -32}], ["ArrowDown", {x: 0, y: 32}],
+  ]);
+  stage.addEventListener("keydown", (event) => {
+    if (viewportControls.disabled || event.ctrlKey || event.metaKey || event.altKey) return;
+    const pan = arrowPans.get(event.key);
+    if (pan) moveView({do: "pan", ...pan});
+    else if (event.key === "+" || event.key === "-") zoomAtCenter(event.key === "+");
+    else if (event.key === "Home" || event.key === "0") fit();
+    else return;
+    event.preventDefault();
+  });
 
   setBusy(false);
   const storageRefused = Boolean(storageToken) && !browserStorage;
