@@ -52,7 +52,7 @@ pub(crate) fn write_profile_hpgl_draft(
     };
 
     let allowance = ProfileAllowance::bind(profile, ArtifactStage::Draft)?;
-    let shrinkage = DraftShrinkage::bind(profile)?;
+    let shrinkage = DraftShrinkage::bind(profile, ArtifactStage::Draft)?;
     let PreparedPlot {
         drawing,
         flattening,
@@ -387,7 +387,7 @@ fn check_candidate<'a>(
             };
             let (drawing, flattening) = match *shrinkage {
                 DraftShrinkage::Resolved(_, _, scale) if !scale.is_identity() => scale
-                    .drawing(&drawing, flattening, plot_cut)
+                    .drawing(&drawing, flattening, plot_cut, true)
                     .map_err(reject)?,
                 _ => (drawing, flattening),
             };

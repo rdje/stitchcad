@@ -3,10 +3,10 @@ use super::cut::{select_cut_notches, CutContour, ProfileAllowance, ALLOWANCE_FIE
 use super::{
     concrete_value, factory_format_record, field_decision, format_record, format_refusal,
     notch_count, require_profile_pin, required_field, scalar_candidate_fields, unresolved_record,
-    DraftGeometry,
+    DraftGeometry, DraftShrinkage,
 };
 use sc_artifacts::{
-    write_pdf_preview, NotchGeometry, PageLayout, Pattern, PdfArtifact, PdfError,
+    write_pdf_preview, Flattening, NotchGeometry, PageLayout, Pattern, PdfArtifact, PdfError,
     PdfPreviewContour, PdfPreviewOptions, PDF_TARGET,
 };
 use sc_constraints::{Limits, Origin, Outcome, Solution};
@@ -134,13 +134,64 @@ pub(crate) fn write_profile_pdf_preview(
             policy
         }
     };
+    let shrinkage = if pattern.pieces.is_empty() {
+        DraftShrinkage::Undeclared
+    } else {
+        DraftShrinkage::bind(profile, ArtifactStage::Preview)?
+    };
+    let compensated = match shrinkage {
+        DraftShrinkage::Undeclared => None,
+        DraftShrinkage::Open(field, resolve) => {
+            notice.push_str("\nUNCOMPENSATED MATERIAL SHRINKAGE");
+            unresolved.push(unresolved_record(
+                &field,
+                resolve,
+                "shrinkage_compensation_omitted",
+                pattern.pieces.iter().map(|piece| (piece, None)).collect(),
+            ));
+            None
+        }
+        DraftShrinkage::Resolved(field, value, scale) => {
+            let material_notice = if field.policy.disposition() == ArtifactDisposition::Badge {
+                "\nASSUMED SHRINKAGE COMPENSATION"
+            } else if field.policy.preference_badge() {
+                "\nPREFERRED SHRINKAGE COMPENSATION"
+            } else {
+                "\nMATERIAL SHRINKAGE COMPENSATED"
+            };
+            notice.push_str(material_notice);
+            fields.insert(
+                field.parameter.name.clone(),
+                format_record(&field, value.to_value()),
+            );
+            if scale.is_identity() {
+                None
+            } else {
+                let flattening = Flattening {
+                    bound: 100,
+                    achieved: crate::draft::TOLERANCE + 1,
+                };
+                Some(
+                    scale
+                        .drawing(
+                            pattern,
+                            flattening,
+                            contour == CutContour::WithAllowance,
+                            notch_geometry != NotchGeometry::Open,
+                        )?
+                        .0,
+                )
+            }
+        }
+    };
     let options = PdfPreviewOptions {
         contour: writer_contour,
         notch_geometry,
         scale_square,
         notice: &notice,
     };
-    let mut artifact = write_pdf_preview(pattern, layout, options).map_err(|error| {
+    let drawing = compensated.as_ref().unwrap_or(pattern);
+    let mut artifact = write_pdf_preview(drawing, layout, options).map_err(|error| {
         let field = match error {
             PdfError::InvalidNotch { .. } => "parameters[notch_geometry]",
             _ => "drawing",

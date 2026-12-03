@@ -84,7 +84,7 @@ pub(crate) enum DraftShrinkage<'a> {
 }
 
 impl<'a> DraftShrinkage<'a> {
-    pub(crate) fn bind(profile: &'a Profile) -> Result<Self, Refusal> {
+    pub(crate) fn bind(profile: &'a Profile, stage: ArtifactStage) -> Result<Self, Refusal> {
         let Some(parameter) = optional_field(profile, shrinkage::FIELD, Kind::Vec2f)? else {
             return Ok(Self::Undeclared);
         };
@@ -95,11 +95,7 @@ impl<'a> DraftShrinkage<'a> {
                 message: "material shrinkage needs the post_grade_pre_export stage".to_owned(),
             });
         }
-        let field = field_decision(
-            parameter,
-            ArtifactStage::Draft,
-            Some(ArtifactImpact::Material),
-        );
+        let field = field_decision(parameter, stage, Some(ArtifactImpact::Material));
         if parameter.state == State::Unknown {
             let resolve = geometry_resolution(&field, "material shrinkage")?;
             return Ok(Self::Open(field, resolve));
@@ -255,7 +251,7 @@ impl<'a> DxfProfileInputs<'a> {
         let shrinkage = if drawing.pieces.is_empty() {
             DraftShrinkage::Undeclared
         } else {
-            DraftShrinkage::bind(self.profile)?
+            DraftShrinkage::bind(self.profile, ArtifactStage::Draft)?
         };
         let plan = self.plan_draft(drawing, None)?;
         self.write_draft(
@@ -378,6 +374,7 @@ impl<'a> DxfProfileInputs<'a> {
                         drawing,
                         flattening,
                         contour == CutContour::WithAllowance,
+                        true,
                     )?)
                 };
                 (None, DxfShrinkagePolicy::Compensated, compensated)

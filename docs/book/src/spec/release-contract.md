@@ -273,6 +273,10 @@ strokes. The cut contour and drills remain visible. A known slit or V uses its
 recorded dimensions. A preview of the downstream net contour has no cut notches,
 so an unrelated notch observation cannot block it.
 
+Open material shrinkage that permits preview keeps the uncompensated drawing and
+adds a notice. A recorded pair adjusts the pattern in X and Y before layout and is
+recorded in the companion. The PDF scale square remains a fixed physical reference.
+
 `DxfProfileInputs::bind` checks the profile ID, schema version, content version and accepted DXF
 target on a typed DXF request. It borrows the declared coordinate unit, DXF version and cut/sew
 mapping after checking their kinds. An unknown coordinate unit still has no value and retains its

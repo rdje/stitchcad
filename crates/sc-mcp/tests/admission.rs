@@ -1451,6 +1451,144 @@ fn profile_pdf_preview_uses_notch_dimensions_and_qualifies_omissions() {
 }
 
 #[test]
+fn profile_pdf_preview_compensates_material_at_true_scale() {
+    let directory = project("profile-pdf-material");
+    let mut server = Server::start(&directory, &[]);
+    draft_plotter_arc_panel(&mut server, 1);
+    for (edition, material) in [
+        ("1.0.0", ""),
+        (
+            "1.1.0",
+            r#",{"name":"shrinkage_xy_pct","type":"vec2f","state":"assumed","value":[20,-25],"transformation_stage":"post_grade_pre_export"}"#,
+        ),
+        (
+            "1.2.0",
+            r#",{"name":"shrinkage_xy_pct","type":"vec2f","state":"unknown","default":[20,-25],"resolve":"ask_human","transformation_stage":"post_grade_pre_export"}"#,
+        ),
+        (
+            "1.3.0",
+            r#",{"name":"shrinkage_xy_pct","type":"vec2f","state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all","transformation_stage":"post_grade_pre_export"}"#,
+        ),
+    ] {
+        let profile = format!(
+            r#"{{"profile":{{
+                "profile_id":"paper-material","schema_version":"2.0","content_version":"{edition}",
+                "system":{{"vendor":"Sample","product":"Paper review","version_range":["1.x"]}},
+                "accepts":["pdf-a0"],
+                "parameters":[{{"name":"units","type":"enum","domain":["mm"],"state":"known","value":"mm"}}{material}],
+                "constraints_ast":[],
+                "composition":{{"precedence":["hard_restriction","factory_override","preference","default"]}}
+            }}}}"#
+        );
+        server
+            .call(
+                "stage_profile",
+                &compact(&parse(&profile).expect("profile arguments")),
+            )
+            .expect("stages edition");
+    }
+    let request = |edition: &str, file: &str| {
+        let arguments = format!(
+            r#"{{"format":"profile_pdf_preview","path":"exports/{file}.pdf","layout":"a4_tiled",
+              "factory_profile":{{"path":"profiles/paper-material/{edition}.json","profile_id":"paper-material",
+                  "schema_version":"2.0","content_version":"{edition}"}}}}"#
+        );
+        compact(&parse(&arguments).expect("PDF request"))
+    };
+    for (edition, file) in [
+        ("1.0.0", "original"),
+        ("1.1.0", "assumed"),
+        ("1.2.0", "open"),
+    ] {
+        server
+            .call("export_pattern", &request(edition, file))
+            .expect("writes review");
+    }
+    let (code, message) = server
+        .call("export_pattern", &request("1.3.0", "blocked"))
+        .expect_err("a required observation");
+    assert_eq!(code, "release_unknown_blocking");
+    assert!(message.contains("parameters[shrinkage_xy_pct].value"));
+    server.call("save_project", "{}").expect("saves previews");
+    server.close();
+
+    let span = |pdf: &str| {
+        let path = pdf.split_once("0.5 w\n").expect("the cut path").1;
+        let path = path.split_once("\ns\n").expect("one path").0;
+        path.lines().fold(
+            ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]),
+            |(mut low, mut high), line| {
+                for (axis, number) in line.split_whitespace().take(2).enumerate() {
+                    let mm = number.parse::<f64>().expect("points") * 25.4 / 72.0;
+                    low[axis] = low[axis].min(mm);
+                    high[axis] = high[axis].max(mm);
+                }
+                (low, high)
+            },
+        )
+    };
+    let read =
+        |file: &str| std::fs::read_to_string(directory.join("exports").join(file)).expect(file);
+    let original = read("original.pdf");
+    let dimensions = |pdf: &str| {
+        let (low, high) = span(pdf);
+        [high[0] - low[0], high[1] - low[1]]
+    };
+    let baseline = dimensions(&original);
+    for (file, notice, factors) in [
+        ("assumed", "ASSUMED SHRINKAGE COMPENSATION", [1.25, 0.8]),
+        ("open", "UNCOMPENSATED MATERIAL SHRINKAGE", [1.0, 1.0]),
+    ] {
+        let pdf = read(&format!("{file}.pdf"));
+        let actual = dimensions(&pdf);
+        for axis in 0..2 {
+            assert!(
+                (actual[axis] - baseline[axis] * factors[axis]).abs() <= 0.001,
+                "axis {axis}"
+            );
+        }
+        assert!(pdf.contains("283.4646 283.4646 re S"), "100 mm square");
+        assert!(
+            pdf.contains("56.6929 28.3465 Td"),
+            "the second line is apart from the first"
+        );
+        assert!(pdf.contains(notice));
+        let companion = parse(&read(&format!("{file}.pdf.record.json"))).expect("canonical record");
+        let record = companion.as_object().expect("record");
+        assert_eq!(record["scale_square_um"].as_int(), Some(100_000));
+        if file == "open" {
+            let unresolved = record["factory_unresolved_fields"]
+                .as_list()
+                .expect("open material");
+            let material = unresolved[0].as_object().expect("source");
+            assert_eq!(
+                material["effect"].as_text(),
+                Some("shrinkage_compensation_omitted")
+            );
+            assert_eq!(
+                material["transformation_stage"].as_text(),
+                Some("post_grade_pre_export")
+            );
+            assert!(!material.contains_key("value"));
+        } else {
+            let factory = record["factory_format"].as_object().expect("profile");
+            let fields = factory["fields"].as_object().expect("used fields");
+            let material = fields["shrinkage_xy_pct"]
+                .as_object()
+                .expect("exact material pair");
+            assert_eq!(material["state"].as_text(), Some("assumed"));
+            assert_eq!(
+                material["value"],
+                Value::List(vec![Value::Int(20), Value::Int(-25)])
+            );
+        }
+    }
+    for file in ["blocked.pdf", "blocked.pdf.record.json"] {
+        assert!(!directory.join("exports").join(file).exists());
+    }
+}
+
+#[test]
 fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
     let directory = project("profile-plotter-open-cut");
     let mut server = Server::start(&directory, &[]);

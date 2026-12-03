@@ -258,14 +258,15 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.pdf.notches`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git show f47448b3:crates/sc-cli/src/artifact_profile/pdf.rs | rg PdfPreviewOptions`, rc=0. Writer options had no notch policy.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 3 passed, rc=0. Native PDF strokes measure 6.25 mm deep and 4 mm across. Open omissions, mandatory refusal, irrelevant net field and sub-micrometre depth refusal pass.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 9 passed, rc=0. `cargo test -p sc-mcp --test admission profile_hpgl_export`, 9 passed, rc=0. Xpdf rendered the V and open review, rc=0, with legible notices.
-  Commit: STITCHCAD-G1-1104.
+  Result: physical slit and V strokes, open omissions and target-specific refusal. Native PDF vectors and rendered notices verified.
+  Evidence: `git show 3062affe -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.pdf.material`
-  Status: `pending`
-  Goal: preview exact material compensation or badge the uncompensated drawing.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n DraftShrinkage 3062affe -- crates/sc-cli/src/artifact_profile/pdf.rs`, rc=1. The preview rendered the session geometry directly.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 4 passed, rc=0. Signed compensation, exact record, fixed square, open badge, and mandatory refusal.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 9 passed, rc=0. `cargo test -p sc-cli --test artifact_profile shrinkage`, 5 passed, rc=0. `cargo test -p sc-mcp --test admission profile_hpgl_export_compensates_before_cutting_checks_and_qualifies_open_material`, 1 passed, rc=0. Xpdf rendered both material notices, rc=0.
+  Commit: STITCHCAD-G1-1105.
 
 - ID: `G4-PROFILES.7.verify`
   Status: `pending`
@@ -273,7 +274,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.pdf.labels`
   Status: `pending`
-  D442 (P2, after PDF material): a small piece's default label crosses its cut line. Render the `v.pdf` and `open.pdf` outputs of the native notch probe. The writer puts a fixed 10-point label by the grain start with no fit calculation. Place the label clear of the boundary while keeping it associated with the piece.
+  D442 (P2): render the native notch probe's `v.pdf` or `open.pdf`. The fixed label by the grain start crosses the small piece's cut line. Reserve clear space beside the piece.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -568,7 +569,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.pdf.material` | `pending` | apply material policy to PDF review |
+| 1 | `G4-PROFILES.7.pdf.labels` | `pending` | keep the automatic piece caption clear of the boundary (D442) |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -20,6 +20,7 @@ const MARGIN: i64 = 10_000;
 const GAP: i64 = 10_000;
 const REGISTRATION: i64 = 5_000;
 const DRILL_HALF_SIDE: i64 = 1_000;
+const TWO_NOTICE_BOTTOM_MARGIN: i64 = 14_000;
 
 /// The boundary shown by a profile-scoped PDF preview.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -51,7 +52,7 @@ pub struct PdfPreviewOptions<'a> {
     pub notch_geometry: NotchGeometry,
     /// The physical scale-square dimension in the selected review units.
     pub scale_square: &'a str,
-    /// The approval and qualification notice printed on each page.
+    /// The approval and qualification notice printed on each page, with an optional second line.
     pub notice: &'a str,
 }
 
@@ -404,7 +405,8 @@ fn sheet_content(
     offset: (i64, i64),
     sheet: (i64, i64),
     page: Option<(usize, usize, usize, usize)>,
-    notice: Option<&str>,
+    notice: Option<(&str, &str)>,
+    bottom_margin: i64,
 ) -> String {
     let (width, height) = sheet;
     let mut out = String::new();
@@ -413,15 +415,15 @@ fn sheet_content(
         out,
         "{} {} {} {} re W n",
         points(MARGIN),
-        points(MARGIN),
+        points(bottom_margin),
         points(width - 2 * MARGIN),
-        points(height - 2 * MARGIN)
+        points(height - MARGIN - bottom_margin)
     );
     let _ = writeln!(
         out,
         "1 0 0 1 {} {} cm",
         points(MARGIN - offset.0),
-        points(MARGIN - offset.1)
+        points(bottom_margin - offset.1)
     );
     out.push_str(picture);
     out.push_str("Q\n");
@@ -429,8 +431,8 @@ fn sheet_content(
         // Registration marks at the printable corners, which neighbouring sheets share within their overlap.
         out.push_str("0.25 w\n0 G\n");
         for (x, y) in [
-            (MARGIN, MARGIN),
-            (width - MARGIN, MARGIN),
+            (MARGIN, bottom_margin),
+            (width - MARGIN, bottom_margin),
             (width - MARGIN, height - MARGIN),
             (MARGIN, height - MARGIN),
         ] {
@@ -459,7 +461,10 @@ fn sheet_content(
             points(height - MARGIN + 1_000)
         );
     }
-    if let Some(notice) = notice {
+    if let Some((notice, extra)) = notice {
+        if !extra.is_empty() {
+            label(&mut out, MARGIN + 10_000, 10_000, 8, extra);
+        }
         label(&mut out, MARGIN + 10_000, 6_000, 8, notice);
     }
     out
@@ -587,6 +592,17 @@ fn write_pdf_artifact(
 ) -> Result<PdfArtifact, PdfError> {
     let contour = options.map_or(PdfPreviewContour::WithAllowance, |options| options.contour);
     let geometry = options.map_or(NotchGeometry::Authored, |options| options.notch_geometry);
+    let notice = options.map(|options| {
+        options
+            .notice
+            .split_once('\n')
+            .unwrap_or((options.notice, ""))
+    });
+    let bottom_margin = if notice.is_some_and(|(_, extra)| !extra.is_empty()) {
+        TWO_NOTICE_BOTTOM_MARGIN
+    } else {
+        MARGIN
+    };
     let mut pieces: Vec<&DrawnPiece> = pattern.pieces.iter().collect();
     pieces.sort_by(|a, b| (&a.name, &a.size).cmp(&(&b.name, &b.size)));
     if let Some(piece) = pieces
@@ -610,7 +626,7 @@ fn write_pdf_artifact(
         PageLayout::Tiled { sheet, overlap } => (sheet, overlap),
     };
     let portrait = sheet.size();
-    let (usable_x, usable_y) = (portrait.0 - 2 * MARGIN, portrait.1 - 2 * MARGIN);
+    let (usable_x, usable_y) = (portrait.0 - 2 * MARGIN, portrait.1 - MARGIN - bottom_margin);
     let (placed, width, height, size) = match layout {
         PageLayout::Single(_) => {
             // A sheet turned on its side is the same sheet at the same scale, so that is tried before refusing.
@@ -618,8 +634,10 @@ fn write_pdf_artifact(
             if upright.1 <= usable_x && upright.2 <= usable_y {
                 (upright.0, upright.1, upright.2, portrait)
             } else {
-                let turned = lay_out(&pieces, usable_y);
-                if turned.1 > usable_y || turned.2 > usable_x {
+                let turned_width = portrait.1 - 2 * MARGIN;
+                let turned_height = portrait.0 - MARGIN - bottom_margin;
+                let turned = lay_out(&pieces, turned_width);
+                if turned.1 > turned_width || turned.2 > turned_height {
                     return Err(PdfError::DoesNotFit {
                         sheet: sheet.token(),
                         width: upright.1,
@@ -637,10 +655,16 @@ fn write_pdf_artifact(
     let scale_label = options.map_or("scale square: 100 mm on each side", |options| {
         options.scale_square
     });
-    let notice = options.map(|options| options.notice);
     let picture = drawing(&placed, &pattern.style, scale_label, contour);
     let contents = match layout {
-        PageLayout::Single(_) => vec![sheet_content(&picture, (0, 0), size, None, notice)],
+        PageLayout::Single(_) => vec![sheet_content(
+            &picture,
+            (0, 0),
+            size,
+            None,
+            notice,
+            bottom_margin,
+        )],
         PageLayout::Tiled { .. } => {
             if overlap < 0 || overlap >= usable_x || overlap >= usable_y {
                 return Err(PdfError::BadOverlap { overlap });
@@ -663,6 +687,7 @@ fn write_pdf_artifact(
                         size,
                         Some((number, total, at.0, at.1)),
                         notice,
+                        bottom_margin,
                     ));
                 }
             }

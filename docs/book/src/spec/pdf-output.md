@@ -75,6 +75,17 @@ counts the affected marks per piece. A notch observation that blocks all artifac
 refuses a preview that would draw those notches. A downstream net preview can
 still be drawn.
 
+With a recorded X/Y shrinkage pair, the preview compensates the retained pattern
+geometry before laying out the page. A pair of 20% and −25% multiplies X by 1.25
+and Y by 0.8. For example, 80 mm across X and 125 mm along Y each become 100 mm.
+The scale square still has 100 mm sides. Profile-specified notches keep their
+physical dimensions at the compensated anchors.
+
+Each page adds a material line beneath the drawing, and the companion records
+the exact pair and its stage. Open material keeps the authored coordinates and
+adds **UNCOMPENSATED MATERIAL SHRINKAGE**. If the profile requires the observation
+for all artifacts, the preview produces neither file.
+
 The reference skirt preview was rendered on one landscape A0 page and across 30
 A4 tiles. The first and last tiles kept their review notice clear of the drawing
 and registration marks. The three test previews retain a 100 mm vector scale square.

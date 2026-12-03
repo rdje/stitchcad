@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Profile-controlled PDF notches
+## Profile-controlled PDF material compensation
 
-The writer shares slit and V geometry with the factory drafts. A PDF test measures
-the 6.25 mm depth and 4 mm mouth directly in points. Unknown geometry skips the
-strokes while keeping the outline. The allowance checks remain in `ad5261f3`.
+A signed material pair transforms the retained geometry before page layout.
+The first panel test grows along X and contracts along Y. The 100 mm square is
+unchanged. A second footer line qualifies material without obscuring the pattern.
 
 ## Versioned profile staging
 

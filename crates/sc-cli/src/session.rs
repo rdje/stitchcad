@@ -1779,7 +1779,8 @@ impl<R: Repository> Session<R> {
             .ok_or_else(|| fail("a profile DXF export needs a draft first".to_owned()))?;
         let has_pieces = !current.pieces.is_empty();
         let shrinkage = if has_pieces {
-            DraftShrinkage::bind(profile).map_err(|error| Failure::profile(step, &error))?
+            DraftShrinkage::bind(profile, sc_core::command::ArtifactStage::Draft)
+                .map_err(|error| Failure::profile(step, &error))?
         } else {
             DraftShrinkage::Undeclared
         };
