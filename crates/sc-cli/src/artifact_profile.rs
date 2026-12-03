@@ -3,7 +3,7 @@ use sc_artifacts::{
     DrawnPiece, DxfAllowancePolicy, DxfArtifact, DxfDraftNotices, DxfError, DxfNotchPolicy,
     DxfShrinkagePolicy, Flattening, LineSemantics, MarkKind, Pattern,
 };
-use sc_constraints::{Origin, Rational, Solution, Value as Operand};
+use sc_constraints::{Origin, Solution, Value as Operand};
 use sc_core::command::{
     ArtifactDisposition, ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage,
     DxfGrading, DxfTarget, ExportDxf,
@@ -12,8 +12,8 @@ use sc_core::ontology::SelectedProfilePin;
 use sc_geometry::Offset;
 use sc_profiles::{
     check_cutting_width, check_offset_knife_radius, check_sew_cutting_width,
-    check_transformed_offset_knife_radius, GeometryRejection, Kind, ParamValue, Parameter, Profile,
-    Refusal, Resolve, Stage, State, SCHEMA_VERSION,
+    check_transformed_offset_knife_radius, notch_dimension_um, GeometryRejection, Kind, ParamValue,
+    Parameter, Profile, Refusal, Resolve, Stage, State, SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -635,20 +635,6 @@ fn resolved_notch_geometry<'a>(
         sc_artifacts::NotchGeometry::Slit { depth_um }
     };
     Ok((geometry, value))
-}
-
-fn notch_dimension_um(dimension_mm: Rational) -> Option<i64> {
-    let dimension = dimension_mm.checked_mul(Rational::int(1_000))?;
-    let denominator = dimension.denominator();
-    let numerator = dimension.numerator();
-    if numerator <= 0 {
-        return None;
-    }
-    let remainder = numerator % denominator;
-    let rounded = numerator / denominator + i128::from(remainder >= denominator - remainder);
-    i64::try_from(rounded)
-        .ok()
-        .filter(|dimension| (1..=sc_geometry::MAX_COORDINATE).contains(dimension))
 }
 
 fn require_profile_pin(

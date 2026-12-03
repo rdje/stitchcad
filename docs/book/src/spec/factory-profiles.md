@@ -433,6 +433,13 @@ reads width. For example, an unobserved width that blocks all artifacts stays
 outside a slit scope when the slit uses a separate depth declaration. For a V,
 the same width is part of the decision.
 
+The checked scope can prepare drawn strokes in whole micrometres. For example,
+a V with 6.25 mm depth and a 4 mm width supplies 6,250 and 4,000 micrometres to
+the writer. The scope still carries the declarations and their provenance.
+An observation that allows omission supplies no stroke dimensions. A blocking
+observation names the role that needs an answer. The drawn-stroke preparation
+refuses a request for coded points.
+
 | Name | Type | Values |
 | --- | --- | --- |
 | `seam_allowance_policy` | `enum` | `included`, `excluded` |
@@ -674,6 +681,7 @@ $ cargo test -p sc-profiles --test schema
 | `sample_notch_geometry` | Independent notch dimensions for a selected sample binding |
 | `notch_encoding` | Registered physical representation selected by a bound encoding role |
 | `notch_artifact_scope` | Checks the used logical notch fields and returns their artifact dispositions |
+| `drawn_notch_geometry` | Prepares exact stroke dimensions or reports an omission or refusal |
 | `coded_point` | Encode the notch as a point and related attributes |
 | `drawn_geometry` | Encode the notch as explicit strokes |
 | `included` | The allowance is in the outline |

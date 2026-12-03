@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1110 — prepare physical notch settings from logical fields
+
+The checked scope prepares exact drawn slit and V dimensions. It retains each field's
+provenance and reports open omissions, blocking observations and unsupported encodings.
+
 ## STITCHCAD-G1-1109 — scope uncertainty to the active logical notch fields
 
 The artifact policy uses the requested sample or production dimensions, reads width

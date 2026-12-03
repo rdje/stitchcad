@@ -1,6 +1,6 @@
 //! The Factory Profile file: the roadmap's own example, and what a mistake in one is told.
 #![allow(clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
-use sc_artifacts::{DrawnPiece, Line, Pattern};
+use sc_artifacts::{DrawnPiece, Line, NotchGeometry, Pattern};
 use sc_constraints::{
     CoreItem, Expr, Limits, Outcome, Rational, Scope, Status, TemplatePart, Value as Operand,
 };
@@ -285,6 +285,76 @@ fn logical_notch_policy_follows_scope_stage_and_physical_style() {
     assert_eq!(open.fields.len(), 1);
     assert_eq!(open.fields[0].role, "notch.style");
     assert!(open.fields[0].parameter.value.is_none());
+}
+
+#[test]
+fn logical_notch_settings_retain_physical_dimensions_and_policy() {
+    let (mut file, bindings) = notch_binding_fixture();
+    let Some(Value::Object(production)) = parameter(&mut file, "notch_geometry").get_mut("value")
+    else {
+        panic!("production dimensions");
+    };
+    production.insert("width_mm".to_owned(), Value::Int(4));
+    let profile = Profile::read(&file, &evidence()).expect("both dimensions are recorded");
+    let sample = profile
+        .notch_artifact_scope(bindings, NotchContext::Sample, ArtifactStage::Preview)
+        .expect("sample decisions");
+    assert_eq!(sample.policy.disposition(), ArtifactDisposition::Badge);
+    assert_eq!(
+        sample.drawn_notch_geometry().expect("assumed dimensions"),
+        NotchGeometry::V {
+            depth_um: 2_000,
+            width_um: 3_000
+        }
+    );
+    let production = profile
+        .notch_artifact_scope(bindings, NotchContext::Production, ArtifactStage::Draft)
+        .expect("production dimensions for a draft");
+    assert_eq!(
+        production
+            .drawn_notch_geometry()
+            .expect("resolved dimensions"),
+        NotchGeometry::V {
+            depth_um: 5_000,
+            width_um: 4_000
+        }
+    );
+
+    let sample = parameter(&mut file, "sample_notch_geometry");
+    let offered = sample.remove("value").expect("offered dimensions");
+    sample.insert("default".to_owned(), offered);
+    sample.insert("state".to_owned(), text("unknown"));
+    sample.insert("resolve".to_owned(), text("ask_human"));
+    let profile = Profile::read(&file, &evidence()).expect("sample dimensions remain open");
+    let optional = profile
+        .notch_artifact_scope(bindings, NotchContext::Sample, ArtifactStage::Draft)
+        .expect("open dimensions qualify the draft");
+    assert_eq!(optional.policy.disposition(), ArtifactDisposition::Sidecar);
+    assert_eq!(
+        optional.drawn_notch_geometry().expect("omits strokes"),
+        NotchGeometry::Open
+    );
+    let mandatory = profile
+        .notch_artifact_scope(bindings, NotchContext::Sample, ArtifactStage::Production)
+        .expect("recorded refusal policy")
+        .drawn_notch_geometry()
+        .expect_err("production is blocked");
+    assert_eq!(
+        (mandatory.code, mandatory.field.as_str()),
+        ("release_unknown_blocking", "notch.sample.depth")
+    );
+
+    parameter(&mut file, "notch_encoding").insert("value".to_owned(), text("coded_point"));
+    let profile = Profile::read(&file, &evidence()).expect("the encoding itself is registered");
+    let unsupported = profile
+        .notch_artifact_scope(bindings, NotchContext::Production, ArtifactStage::Preview)
+        .expect("encoding in scope")
+        .drawn_notch_geometry()
+        .expect_err("coded points need another writer");
+    assert_eq!(
+        (unsupported.code, unsupported.field.as_str()),
+        ("dialect_notch_encoding_unavailable", "notch.encoding")
+    );
 }
 
 fn evidence() -> BTreeSet<String> {

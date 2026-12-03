@@ -279,6 +279,10 @@ keeps an unresolved width outside its scope. A V uses the width and applies that
 stage's disposition. An open style leaves the dependent dimensions and encoding
 outside the scope until a person records the style.
 
+Drawn notch preparation consumes that scope. A permitted open value omits the
+mark, a blocking value names the role that needs resolution, and a resolved
+value supplies the declared dimensions to the stroke writer.
+
 Open material shrinkage that permits preview keeps the uncompensated drawing and
 adds a notice. A recorded pair adjusts the pattern in X and Y before layout and is
 recorded in the companion. The PDF scale square remains a fixed physical reference.

@@ -278,14 +278,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.symbols.policy`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n notch_artifact_scope a041dc27 -- crates/sc-profiles/src`, rc=1. Role lookup had no used-field policy.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 36 passed, rc=0. Independent context/stage, V width, open style and irrelevant slit width.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test artifact_profile`, 38 passed, rc=0. Named writer policy now calls the same declaration method.
-  Commit: STITCHCAD-G1-1109.
+  Result: independent contexts and stages, V-only width, and shared declaration policy across draft writers.
+  Evidence: `git show 7bb7030e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.geometry`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n drawn_notch_geometry 7bb7030e -- crates/sc-profiles/src`, rc=1. The checked scope had dispositions alone.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 37 passed, rc=0. Exact sample and production settings, draft omission, production refusal, and coded-point refusal.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test artifact_profile notch`, 8 passed, rc=0. The legacy named writer shares the exact micrometre conversion.
+  Commit: STITCHCAD-G1-1110.
+
+- ID: `G4-PROFILES.7.symbols.source`
   Status: `pending`
-  Goal: turn resolved logical fields into physical notch settings, preserving the used provenance and unresolved disposition.
+  Goal: carry each logical notch's bindings with its anchor and direction through drawing and storage.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -580,7 +585,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.symbols.geometry` | `pending` | carry checked notch fields into physical settings |
+| 1 | `G4-PROFILES.7.symbols.source` | `pending` | retain each notch's bindings in the drawing |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

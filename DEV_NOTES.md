@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Scoped logical notch policy
+## Physical settings for logical notches
 
-The dimension context and artifact stage are independent. A slit keeps width
-outside its scope, and an open style has no active dimensions. Named DXF, HPGL
-and PDF use the same policy for each declaration.
+The scope prepares exact slit or V dimensions and retains provenance. It
+returns an omission for a permitted open value and a role-linked refusal for
+a blocking value. The named drafts use the same micrometre conversion.
 
 ## Versioned profile staging
 

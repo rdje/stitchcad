@@ -1,6 +1,11 @@
 use super::{Kind, ParamValue, Parameter, Profile, Refusal, State};
-use sc_core::command::{ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage};
+use sc_artifacts::NotchGeometry;
+use sc_constraints::Rational;
+use sc_core::command::{
+    ArtifactDisposition, ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage,
+};
 use sc_core::ontology::{NotchProfileBindings, ProfileParameterRef};
+use sc_geometry::MAX_COORDINATE;
 
 /// Which dimensional declarations this artifact reads from a logical notch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,10 +54,132 @@ pub struct NotchArtifactField<'a> {
 /// The fields used by a notch artifact and their combined disposition.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NotchArtifactScope<'a> {
+    /// The dimensional context chosen for this notch.
+    pub context: NotchContext,
     /// The actual declarations that affect this notch in the requested context.
     pub fields: Vec<NotchArtifactField<'a>>,
     /// The strictest disposition, including preference qualifications.
     pub policy: ArtifactPolicy,
+}
+
+impl NotchArtifactScope<'_> {
+    /// Prepares the physical stroke geometry while leaving the scoped provenance available.
+    ///
+    /// A permitted open observation yields [`NotchGeometry::Open`].
+    ///
+    /// # Errors
+    /// Refuses a blocking observation, an unsupported encoding or an invalid dimension.
+    pub fn drawn_notch_geometry(&self) -> Result<NotchGeometry, Refusal> {
+        if let Some(blocked) = self
+            .fields
+            .iter()
+            .find(|field| field.policy.disposition() == ArtifactDisposition::Block)
+        {
+            let (code, message) = if blocked.parameter.state == State::Choice {
+                (
+                    "profile_choice_unresolved",
+                    "select a value for this notch field",
+                )
+            } else {
+                (
+                    "release_unknown_blocking",
+                    "ask a person to record this notch field",
+                )
+            };
+            return Err(notch_refusal(code, blocked.role, message));
+        }
+        if self
+            .fields
+            .iter()
+            .any(|field| field.parameter.state == State::Unknown)
+        {
+            return Ok(NotchGeometry::Open);
+        }
+        match self.observed_value("notch.encoding")? {
+            ParamValue::Symbol(encoding) if encoding == "drawn_geometry" => {}
+            _ => {
+                return Err(notch_refusal(
+                    "dialect_notch_encoding_unavailable",
+                    "notch.encoding",
+                    "choose drawn geometry for this writer",
+                ))
+            }
+        }
+        let (depth, width) = self.context.dimension_fields();
+        let depth_um = notch_dimension_um(self.dimensions(depth)?.depth_mm).ok_or_else(|| {
+            notch_refusal(
+                "profile_notch_depth_invalid",
+                depth,
+                "record a depth that rounds to a positive micrometre length",
+            )
+        })?;
+        match self.dimensions("notch.style")?.code.as_str() {
+            "slit" => Ok(NotchGeometry::Slit { depth_um }),
+            "V" => {
+                let width_um = self
+                    .dimensions(width)?
+                    .width_mm
+                    .and_then(notch_dimension_um)
+                    .ok_or_else(|| {
+                        notch_refusal(
+                            "profile_notch_width_invalid",
+                            width,
+                            "record a width that rounds to a positive micrometre length",
+                        )
+                    })?;
+                Ok(NotchGeometry::V { depth_um, width_um })
+            }
+            _ => Err(notch_refusal(
+                "dialect_notch_geometry_unavailable",
+                "notch.style",
+                "choose a slit or V for the drawn notch",
+            )),
+        }
+    }
+
+    fn observed_value(&self, role: &'static str) -> Result<&ParamValue, Refusal> {
+        self.fields
+            .iter()
+            .find(|field| field.role == role)
+            .and_then(|field| field.parameter.value.as_ref())
+            .ok_or_else(|| notch_refusal("profile_field_missing", role, "record the notch value"))
+    }
+
+    fn dimensions(&self, role: &'static str) -> Result<&super::NotchSpec, Refusal> {
+        let ParamValue::Notch(spec) = self.observed_value(role)? else {
+            return Err(notch_refusal(
+                "profile_binding_role_mismatch",
+                role,
+                "record a notch shape declaration",
+            ));
+        };
+        Ok(spec)
+    }
+}
+
+fn notch_refusal(code: &'static str, field: &str, message: &str) -> Refusal {
+    Refusal {
+        code,
+        field: field.to_owned(),
+        message: message.to_owned(),
+    }
+}
+
+/// Converts an exact millimetre dimension to a positive, in-range notch length.
+/// Rounds to the nearest micrometre, with ties away from zero.
+#[must_use]
+pub fn notch_dimension_um(dimension_mm: Rational) -> Option<i64> {
+    let dimension = dimension_mm.checked_mul(Rational::int(1_000))?;
+    let denominator = dimension.denominator();
+    let numerator = dimension.numerator();
+    if numerator <= 0 {
+        return None;
+    }
+    let remainder = numerator % denominator;
+    let rounded = numerator / denominator + i128::from(remainder >= denominator - remainder);
+    i64::try_from(rounded)
+        .ok()
+        .filter(|dimension| (1..=MAX_COORDINATE).contains(dimension))
 }
 
 impl Profile {
@@ -143,7 +270,11 @@ impl Profile {
         }
         let policies: Vec<_> = fields.iter().map(|field| field.policy).collect();
         let policy = ArtifactPolicy::evaluate(stage, ArtifactInputState::Derived(&policies));
-        Ok(NotchArtifactScope { fields, policy })
+        Ok(NotchArtifactScope {
+            context,
+            fields,
+            policy,
+        })
     }
 
     fn checked_binding(

@@ -26,7 +26,9 @@ pub use evidence::{
     ClaimScope, EvidenceBadge, EvidenceLedger, EvidenceRecord, ObservationResult, RevocationRecord,
     EVIDENCE_LEDGER_PATH,
 };
-pub use notch_binding::{NotchArtifactField, NotchArtifactScope, NotchBindingFields, NotchContext};
+pub use notch_binding::{
+    notch_dimension_um, NotchArtifactField, NotchArtifactScope, NotchBindingFields, NotchContext,
+};
 pub use sharing::{
     authorize_profile_share, authorize_profile_share_handoff, preview_profile_share,
     verify_profile_share_packet, ProfileShareAuthority, ProfileSharePreview, ProfileShareRole,
