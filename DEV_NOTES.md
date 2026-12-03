@@ -5,8 +5,8 @@ Detailed technical notes — root cause, implementation, validation — per slic
 ## Physical settings for logical notches
 
 Pinned drafts use explicit notch contexts. Named DXF records sourced layer decisions, and HPGL
-checks each V mouth after quantization. The named DXF library also checks production inputs
-against the selected contour. Release §8 now describes applied shrinkage accurately (D444).
+checks each V mouth after quantization. Native named DXF preflight reads the saved profile and ledger,
+checks candidate geometry under production policy and returns an unapproved record without writing files.
 
 ## Versioned profile staging
 

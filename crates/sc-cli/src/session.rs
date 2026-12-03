@@ -13,7 +13,7 @@ use sc_constraints::{
 };
 use sc_core::{
     command::{
-        ChangeDrafting, ChangeMeasurement, CommandActorClaim, CommandAuditSequence,
+        ArtifactStage, ChangeDrafting, ChangeMeasurement, CommandActorClaim, CommandAuditSequence,
         CommandAuthority, CommandAuthoritySnapshot, CommandAuthoritySource, CommandBus,
         CommandGrant, CommandGrantStatus, CommandGroupId, CommandHistoryDirection,
         CommandHistoryRequest, CommandId, CommandIdempotencyKey, CommandMutation,
@@ -193,6 +193,12 @@ struct FactoryDraftRequest<'a> {
     fields: &'a BTreeMap<String, Value>,
     pin: SelectedProfilePin,
     profile: Profile,
+}
+
+struct FactoryProfileSelection<'a> {
+    fields: &'a BTreeMap<String, Value>,
+    pin: SelectedProfilePin,
+    path: FilePath,
 }
 
 impl<R: Repository> Session<R> {
@@ -1682,31 +1688,39 @@ impl<R: Repository> Session<R> {
         Ok(Value::Text(digest))
     }
 
-    fn read_factory_draft<'a>(
-        &self,
+    fn select_factory_profile<'a>(
         step: usize,
         fields: &'a BTreeMap<String, Value>,
-        output: &str,
         format: &'static str,
-    ) -> Result<FactoryDraftRequest<'a>, Failure> {
+        output: Option<&str>,
+    ) -> Result<FactoryProfileSelection<'a>, Failure> {
         let fail = |message: String| Failure::at(step, format, message);
         let request = fields
             .get("factory_profile")
             .and_then(Value::as_object)
-            .ok_or_else(|| fail("a profile draft needs a factory_profile object".to_owned()))?;
+            .ok_or_else(|| {
+                fail(if output.is_some() {
+                    "a profile draft needs a factory_profile object".to_owned()
+                } else {
+                    "the production check needs a factory_profile object".to_owned()
+                })
+            })?;
         let text = |name| {
             request
                 .get(name)
                 .and_then(Value::as_text)
                 .ok_or_else(|| fail(format!("factory_profile.{name} must be text")))
         };
-        let source = FilePath::new(text("path")?).map_err(|error| fail(error.to_string()))?;
-        let companion = format!("{output}.record.json");
-        for protected in [source.as_str(), sc_profiles::EVIDENCE_LEDGER_PATH] {
-            if [output, companion.as_str()].contains(&protected) {
-                return Err(fail(
-                    "the draft cannot replace its Factory Profile or evidence ledger".to_owned(),
-                ));
+        let path = FilePath::new(text("path")?).map_err(|error| fail(error.to_string()))?;
+        if let Some(output) = output {
+            let companion = format!("{output}.record.json");
+            for protected in [path.as_str(), sc_profiles::EVIDENCE_LEDGER_PATH] {
+                if [output, companion.as_str()].contains(&protected) {
+                    return Err(fail(
+                        "the draft cannot replace its Factory Profile or evidence ledger"
+                            .to_owned(),
+                    ));
+                }
             }
         }
         let pin = SelectedProfilePin::new(SelectedProfilePinDefinition {
@@ -1715,6 +1729,26 @@ impl<R: Repository> Session<R> {
             content_version: text("content_version")?.to_owned(),
         })
         .map_err(|error| fail(error.to_string()))?;
+        Ok(FactoryProfileSelection {
+            fields: request,
+            pin,
+            path,
+        })
+    }
+
+    fn read_factory_draft<'a>(
+        &self,
+        step: usize,
+        fields: &'a BTreeMap<String, Value>,
+        output: &str,
+        format: &'static str,
+    ) -> Result<FactoryDraftRequest<'a>, Failure> {
+        let fail = |message: String| Failure::at(step, format, message);
+        let FactoryProfileSelection {
+            fields: request,
+            pin,
+            path: source,
+        } = Self::select_factory_profile(step, fields, format, Some(output))?;
         let bytes = self.base.file(&source).ok_or_else(|| {
             fail(format!(
                 "the project contains no Factory Profile at {source}"
@@ -1746,11 +1780,71 @@ impl<R: Repository> Session<R> {
         fields: &BTreeMap<String, Value>,
         output: &str,
     ) -> Result<sc_artifacts::DxfArtifact, Failure> {
+        let request = self.read_factory_draft(step, fields, output, "profile_dxf_draft")?;
+        self.prepare_named_dxf(step, request, ArtifactStage::Draft)
+    }
+
+    fn check_profile_release(
+        &mut self,
+        step: usize,
+        fields: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        const COMMAND: &str = "check_profile_release";
+        if fields.get("target").and_then(Value::as_text) != Some(sc_artifacts::TARGET) {
+            return Err(Failure::at(
+                step,
+                "release_target_unsupported",
+                "select dxf-aama-named for this production check",
+            ));
+        }
+        let request = Self::select_factory_profile(step, fields, COMMAND, None)?;
+        if request
+            .fields
+            .get("notch_context")
+            .is_some_and(|context| context.as_text() != Some("production"))
+        {
+            return Err(Failure::at(
+                step,
+                "release_notch_context_invalid",
+                "the production check uses production notch dimensions",
+            ));
+        }
+        let profile = Profile::read_saved(&mut self.store, &request.path)
+            .map_err(|error| Failure::profile(step, &error))?
+            .ok_or_else(|| {
+                Failure::at(
+                    step,
+                    "release_profile_unsaved",
+                    "save the selected Factory Profile edition before checking production inputs",
+                )
+            })?;
+        let digest = profile.content_digest();
+        let artifact = self.prepare_named_dxf(
+            step,
+            FactoryDraftRequest {
+                fields: request.fields,
+                pin: request.pin,
+                profile,
+            },
+            ArtifactStage::Production,
+        )?;
+        let mut record = DxfProfileInputs::production_policy_fields(&artifact.record)
+            .map_err(|error| Failure::profile(step, &error))?;
+        record.insert("profile_content_sha256".to_owned(), Value::Text(digest));
+        Ok(Value::Object(record))
+    }
+
+    fn prepare_named_dxf(
+        &self,
+        step: usize,
+        request: FactoryDraftRequest<'_>,
+        stage: ArtifactStage,
+    ) -> Result<sc_artifacts::DxfArtifact, Failure> {
         let FactoryDraftRequest {
             fields: request,
             pin,
             mut profile,
-        } = self.read_factory_draft(step, fields, output, "profile_dxf_draft")?;
+        } = request;
         let composition = if let Some(layers) = request.get("layers") {
             DxfProfileInputs::bind_named(&pin, &profile)
                 .map_err(|error| Failure::profile(step, &error))?;
@@ -1771,6 +1865,7 @@ impl<R: Repository> Session<R> {
             &binding,
             &composition,
             request.get("notch_context"),
+            stage,
         )
     }
 
@@ -1781,9 +1876,15 @@ impl<R: Repository> Session<R> {
         binding: &DxfProfileInputs<'_>,
         composition: &DraftComposition,
         notch_context: Option<&Value>,
+        stage: ArtifactStage,
     ) -> Result<sc_artifacts::DxfArtifact, Failure> {
         const MAX_CANDIDATES: usize = 16;
-        let fail = |message: String| Failure::at(step, "profile_dxf_draft", message);
+        let operation = if stage == ArtifactStage::Production {
+            "check_profile_release"
+        } else {
+            "profile_dxf_draft"
+        };
+        let fail = |message: String| Failure::at(step, operation, message);
         let description = self.document().ok_or_else(|| {
             fail("a profile DXF draft needs a current drawing description".to_owned())
         })?;
@@ -1793,8 +1894,7 @@ impl<R: Repository> Session<R> {
             .ok_or_else(|| fail("a profile DXF export needs a draft first".to_owned()))?;
         let has_pieces = !current.pieces.is_empty();
         let shrinkage = if has_pieces {
-            DraftShrinkage::bind(profile, sc_core::command::ArtifactStage::Draft)
-                .map_err(|error| Failure::profile(step, &error))?
+            DraftShrinkage::bind(profile, stage).map_err(|error| Failure::profile(step, &error))?
         } else {
             DraftShrinkage::Undeclared
         };
@@ -1845,12 +1945,7 @@ impl<R: Repository> Session<R> {
                         rejection
                     };
                     let plan = binding
-                        .plan_draft(
-                            current,
-                            Some(solution),
-                            notch_context,
-                            sc_core::command::ArtifactStage::Draft,
-                        )
+                        .plan_draft(current, Some(solution), notch_context, stage)
                         .map_err(&mut refuse)?;
                     let contour = plan.contour();
                     let drawing = self.check_profile_candidate(
@@ -2483,7 +2578,7 @@ fn solve(
 }
 
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 26] = [
+pub const STEPS: [&str; 27] = [
     "evaluate",
     "preview",
     "closures",
@@ -2504,6 +2599,7 @@ pub const STEPS: [&str; 26] = [
     "render",
     "draft",
     "export_pattern",
+    "check_profile_release",
     "export",
     "stage_profile",
     "preview_profile_share",
@@ -2587,8 +2683,14 @@ fn required(step: &str) -> Option<CommandAuthority> {
         | "preview_profile_share" => Some(CommandAuthority::Inspect),
         "preview" => Some(CommandAuthority::Propose),
         "save" | "stage_profile" | "prepare_profile_share" => Some(CommandAuthority::Commit),
-        "draft" | "export_pattern" | "render" | "export" | "regenerate" | "grade"
-        | "check_extremes" => Some(CommandAuthority::Generate),
+        "draft"
+        | "export_pattern"
+        | "render"
+        | "export"
+        | "regenerate"
+        | "grade"
+        | "check_extremes"
+        | "check_profile_release" => Some(CommandAuthority::Generate),
         _ => None,
     }
 }
@@ -2781,6 +2883,7 @@ impl<R: Repository> Running<R> {
             "render" => state.render(step, item)?,
             "draft" => state.draft(step, item)?,
             "export_pattern" => state.export_pattern(step, item)?,
+            "check_profile_release" => state.check_profile_release(step, item)?,
             "export" => state.export(step, item)?,
             "stage_profile" => state.stage_profile(step, item)?,
             "preview_profile_share" => state.read_profile_share(step, item, &[])?.into_value(),

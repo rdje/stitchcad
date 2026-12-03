@@ -310,6 +310,11 @@ with resolved production dimensions. An open depth used by production blocks the
 including when the profile offers a default. A net contour leaves its cut notches outside
 the check. The method returns a policy record with the production stage and unapproved state.
 
+The native [production check](command-line.md#checking-named-dxf-inputs-for-production)
+adds the exact saved profile pin and candidate geometry checks to this same policy.
+It reads the saved evidence ledger and includes the profile content digest in the
+unapproved record. A staged edition becomes eligible for checking after save.
+
 | API token | Meaning |
 | --- | --- |
 | `ArtifactPolicy::evaluate` | Determines one dependency's policy for an artifact stage |
@@ -317,6 +322,7 @@ the check. The method returns a policy record with the production stage and unap
 | `DxfProfileInputs::bind` | Checks the selected profile pin and finds typed DXF format declarations |
 | `DxfProfileInputs::format_decisions` | Reports the disposition and any resolution path for each DXF format input |
 | `DxfProfileInputs::check_named_production_policy` | Checks the used named DXF profile inputs under production policy |
+| `profile_content_sha256` | The checksum of the saved profile's canonical content before any job layer selection |
 | `blocks_all` | A profile effect requiring a value in any artifact that uses the field |
 
 ## 9. Diagnostics

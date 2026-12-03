@@ -270,8 +270,14 @@ impl<'a> DxfProfileInputs<'a> {
     ) -> Result<Value, Refusal> {
         let checked =
             self.write_named_with_policy(drawing, flattening, ArtifactStage::Production)?;
-        let Value::Object(mut record) = sc_store::parse(&checked.record)
-            .map_err(|error| draft_refusal("record", error.to_string()))?
+        Self::production_policy_fields(&checked.record).map(Value::Object)
+    }
+
+    pub(crate) fn production_policy_fields(
+        record: &str,
+    ) -> Result<BTreeMap<String, Value>, Refusal> {
+        let Value::Object(mut record) =
+            sc_store::parse(record).map_err(|error| draft_refusal("record", error.to_string()))?
         else {
             return Err(draft_refusal(
                 "record",
@@ -282,7 +288,7 @@ impl<'a> DxfProfileInputs<'a> {
             "artifact_policy_stage".to_owned(),
             Value::Text("production".to_owned()),
         );
-        Ok(Value::Object(record))
+        Ok(record)
     }
 
     fn write_named_with_policy(

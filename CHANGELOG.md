@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1119 — check saved named DXF production inputs through native commands
+
+Native preflight checks the current candidate's geometry and production policy against a saved pin.
+It returns an unapproved record and the profile content digest.
+
 ## STITCHCAD-G1-1118 — check used named DXF fields under production policy
 
 The named DXF library checks used format, allowance, material and notch declarations under

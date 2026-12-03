@@ -1823,6 +1823,105 @@ fn profile_hpgl_export_resolves_native_logical_notches_by_context() {
 }
 
 #[test]
+fn named_dxf_release_preflight_uses_saved_profile_and_checks_current_geometry() {
+    let directory = project("named-dxf-release-preflight");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    server
+        .call("save_project", "{}")
+        .expect("saves the current design");
+    let request = |edition: &str| {
+        let arguments = format!(
+            r#"{{"target":"dxf-aama-named","factory_profile":{{
+          "path":"profiles/release-check/{edition}.json","profile_id":"release-check",
+          "schema_version":"2.0","content_version":"{edition}"}}}}"#
+        );
+        compact(&parse(&arguments).expect("check arguments"))
+    };
+    let sample = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#;
+    let named_format = r#",{"name":"dxf_version_target","type":"enum","domain":["r12"],"state":"known","value":"r12"},
+        {"name":"cut_sew_swap","type":"bool","state":"known","value":false},
+        {"name":"max_cutting_width_mm","type":"f32","state":"choice","domain":[100,111]}"#;
+    stage_bound_notch_profile(
+        &mut server,
+        "release-check",
+        "1.0.0",
+        "dxf-aama-named",
+        sample,
+        named_format,
+    );
+    let (code, _) = server
+        .call("check_profile_release", &request("1.0.0"))
+        .expect_err("the staged pin has no saved source");
+    assert_eq!(code, "release_profile_unsaved");
+    let blocked = format!(
+        r#"{named_format},{{"name":"shrinkage_xy_pct","type":"vec2f","state":"unknown",
+        "resolve":"ask_human","transformation_stage":"post_grade_pre_export"}}"#
+    );
+    stage_bound_notch_profile(
+        &mut server,
+        "release-check",
+        "1.1.0",
+        "dxf-aama-named",
+        sample,
+        &blocked,
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves both profiles");
+    let manifest = std::fs::read(directory.join("project.json")).expect("saved design manifest");
+    let trace = server.call("trace", "{}").expect("audit before checking");
+    let output = server
+        .call("check_profile_release", &request("1.0.0"))
+        .expect("checks production inputs and geometry");
+    let checked = output.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("policy record");
+    assert_eq!(
+        checked["artifact_policy_stage"].as_text(),
+        Some("production")
+    );
+    assert_eq!(checked["approval"].as_text(), Some("unapproved"));
+    let digest = checked["profile_content_sha256"]
+        .as_text()
+        .expect("saved profile digest");
+    assert_eq!(digest.len(), 64);
+    assert!(digest
+        .bytes()
+        .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f')));
+    let geometry = checked["factory_candidate_fields"]
+        .as_object()
+        .expect("geometry decisions");
+    let width = geometry["max_cutting_width_mm"]
+        .as_object()
+        .expect("selected width");
+    assert_eq!(width["value"].as_text(), Some("111"));
+    let logical = checked["factory_logical_notches"]
+        .as_object()
+        .expect("used notch roles");
+    assert_eq!(logical["context"].as_text(), Some("production"));
+
+    let (code, message) = server
+        .call("check_profile_release", &request("1.1.0"))
+        .expect_err("open material blocks production");
+    assert_eq!(code, "release_unknown_blocking");
+    assert!(
+        message.contains("parameters[shrinkage_xy_pct]"),
+        "{message}"
+    );
+    assert_eq!(
+        server.call("trace", "{}").expect("audit after checking"),
+        trace
+    );
+    assert_eq!(
+        std::fs::read(directory.join("project.json")).expect("unchanged manifest"),
+        manifest
+    );
+    assert!(!directory.join("exports").exists());
+    server.close();
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

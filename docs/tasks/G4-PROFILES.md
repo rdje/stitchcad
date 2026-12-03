@@ -297,15 +297,18 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.dxf.policy`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n check_named_production_policy a3b1dbf4 -- crates/sc-cli/src/artifact_profile.rs`, rc=1. Named DXF checked draft policy only.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile named_dxf_production_policy`, 1 passed, rc=0. Used depth, allowance and material block. Sample and net omissions stay scoped.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test artifact_profile notch`, 10 passed, rc=0. Draft effects remain intact.
-  D444 fixed: release §8's stale transformation claim came from 799d33bc. Book checks pass.
-  Commit: STITCHCAD-G1-1118.
+  Result: scoped DXF production inputs and D444 corrected. `git show df20a27f -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.dxf.session`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n check_profile_release df20a27f -- crates/sc-cli/src/session.rs crates/sc-api/src/lib.rs`, rc=1. Native callers lacked a production check.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission named_dxf_release_preflight`, 1 passed, rc=0. Saved pin, width retry to 111 mm, blocked material and unchanged project.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_share`, 2 passed, rc=0. Saved profile sharing and redaction remain exact.
+  Commit: STITCHCAD-G1-1119.
+
+- ID: `G4-PROFILES.7.release.hpgl`
   Status: `pending`
-  Goal: check a named DXF production candidate against a saved pin through native commands.
+  Goal: apply production policy and current geometry checks to a pinned HPGL preflight.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -600,7 +603,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.dxf.session` | `pending` | run named DXF production preflight in session |
+| 1 | `G4-PROFILES.7.release.hpgl` | `pending` | run HPGL production preflight against a saved pin |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

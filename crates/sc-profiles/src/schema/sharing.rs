@@ -1,7 +1,4 @@
-use super::{
-    content_version, id_is_good, EvidenceLedger, ParamValue, Profile, Refusal, State,
-    EVIDENCE_LEDGER_PATH,
-};
+use super::{content_version, id_is_good, ParamValue, Profile, Refusal, State};
 use crate::registry::{spec_of, Kind, ACCEPTS};
 use sc_store::{parse, sha256_hex, FilePath, ProjectStore, Repository, Value};
 use std::collections::BTreeMap;
@@ -216,8 +213,7 @@ pub fn preview_profile_share<R: Repository>(
     }
     let path = FilePath::new(&format!("profiles/{profile_id}/{edition}.json"))
         .map_err(|_| invalid_pin())?;
-    let source = store
-        .read_saved_file(&path)
+    let profile = Profile::read_saved(store, &path)
         .map_err(|_| unreadable())?
         .ok_or_else(|| {
             refuse(
@@ -225,20 +221,6 @@ pub fn preview_profile_share<R: Repository>(
                 "the project has no saved profile at that edition",
             )
         })?;
-    let decode = |bytes: &[u8]| {
-        let text = std::str::from_utf8(bytes).map_err(|_| unreadable())?;
-        parse(text).map_err(|_| unreadable())
-    };
-    let ledger_path = FilePath::new(EVIDENCE_LEDGER_PATH).map_err(|_| unreadable())?;
-    let ledger = match store
-        .read_saved_file(&ledger_path)
-        .map_err(|_| unreadable())?
-    {
-        Some(bytes) => EvidenceLedger::read(&decode(&bytes)?).map_err(|_| unreadable())?,
-        None => EvidenceLedger::default(),
-    };
-    let profile =
-        Profile::read_with_ledger(&decode(&source)?, &ledger).map_err(|_| unreadable())?;
     if profile.profile_id != profile_id || profile.content_version != version {
         return Err(unreadable());
     }

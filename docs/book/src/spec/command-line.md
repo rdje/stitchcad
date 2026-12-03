@@ -585,6 +585,36 @@ the companion names the selected source. An open factory observation still needs
 The next `save` persists both export files together. A failed path or profile check stages
 neither file. See [DXF output](dxf-output.md).
 
+### Checking named DXF inputs for production
+
+Save the selected Factory Profile edition and draft the design. Run the
+`check_profile_release` replay step or MCP tool with the `dxf-aama-named` target
+and the exact saved profile pin.
+
+```json
+{
+  "do": "check_profile_release",
+  "target": "dxf-aama-named",
+  "factory_profile": {
+    "path": "profiles/factory-a/1.3.0.json",
+    "profile_id": "factory-a",
+    "schema_version": "2.0",
+    "content_version": "1.3.0"
+  }
+}
+```
+
+The check evaluates the current design with the named DXF candidate search and
+the production policy column. It uses production notch dimensions and the used
+material and allowance declarations. For example, a 110 mm panel can pass after
+the solver rejects a 100 mm width choice and selects 111 mm. A used open material
+value returns its field and asks for an observation.
+
+The result is an unapproved policy record with the selected inputs, design revision,
+and the SHA-256 of the saved profile's canonical content. The operation retains the
+current project and drawing. The [release contract](release-contract.md) specifies
+the later package and approval steps.
+
 ### Exporting a Factory Profile HPGL draft
 
 Use the draft step first. Give the plotter roll's usable width and a saved profile
@@ -700,6 +730,7 @@ its unapproved notice in either case. [Bound notch settings](pdf-output.md#facto
 | `path` | Where an `export` step puts the drawing in the project |
 | `draft` | The step that draws the pieces |
 | `export_pattern` | The step that writes the drafted pattern |
+| `check_profile_release` | Check used named DXF requirements under production policy against a saved pin |
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |

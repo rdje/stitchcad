@@ -5,7 +5,7 @@ use core::fmt;
 use sc_constraints::{Rational, Rule};
 use sc_core::command::{ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage};
 use sc_core::ontology::{EntityId, ProfileParameterRef};
-use sc_store::{sha256_hex, Value};
+use sc_store::{parse, sha256_hex, FilePath, ProjectStore, Repository, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod candidates;
@@ -1123,6 +1123,42 @@ impl Parameter {
 }
 
 impl Profile {
+    /// Reads a stored profile and validates its citations against the saved evidence ledger.
+    ///
+    /// Reads the requested files without migrating the project or consuming staged changes.
+    ///
+    /// # Errors
+    /// Refuses an unreadable saved project, an invalid profile or an invalid evidence ledger.
+    pub fn read_saved<R: Repository>(
+        store: &mut ProjectStore<R>,
+        path: &FilePath,
+    ) -> Result<Option<Self>, Refusal> {
+        let unreadable = || Refusal {
+            code: "profile_saved_unavailable",
+            field: "factory_profile.path".to_owned(),
+            message: "the saved private profile and evidence ledger could not be verified"
+                .to_owned(),
+        };
+        let Some(source) = store.read_saved_file(path).map_err(|_| unreadable())? else {
+            return Ok(None);
+        };
+        let decode = |bytes: &[u8]| {
+            let text = std::str::from_utf8(bytes).map_err(|_| unreadable())?;
+            parse(text).map_err(|_| unreadable())
+        };
+        let ledger_path = FilePath::new(EVIDENCE_LEDGER_PATH).map_err(|_| unreadable())?;
+        let ledger = match store
+            .read_saved_file(&ledger_path)
+            .map_err(|_| unreadable())?
+        {
+            Some(bytes) => EvidenceLedger::read(&decode(&bytes)?).map_err(|_| unreadable())?,
+            None => EvidenceLedger::default(),
+        };
+        Self::read_with_ledger(&decode(&source)?, &ledger)
+            .map(Some)
+            .map_err(|_| unreadable())
+    }
+
     /// Reads and checks a profile file, except that evidence references are not followed. See [`Profile::read`].
     ///
     /// # Errors
