@@ -47,6 +47,9 @@ target/inverse_threshold_certificate/ and target/irrational_platform_certificate
 including .bin payloads,checkpoints,frozen sources,executables and original browser captures.
 Legacy native roots root_body_faults,arc_body_faults,forward_body_faults,inverse_body_faults,
 tangent_body_faults and tangent_resource_body_faults directly under target are also protected.
+Saved project folders under `target/projects/` and managed Chrome storage under
+`target/browser_app/managed/` are protected. A project attachment may end in `.bin`, and Chrome
+uses `.log` for the IndexedDB transaction log. Both can contain parts of a user's saved project.
 Retained archive/search workspace families are protected below. Generic cleanup cannot retire those records;
 any later retirement needs its own task and evidence. Unsafe entries appear in skipped with a reason; they are never followed or
 removed. Nested Git markers, symlinks, foreign devices, special files, nonignored paths and tracked
@@ -76,8 +79,8 @@ plus two ordinary outputs. Four compiled actual omissions independently expose n
 removal,family predicate removal,direct-inspector guard removal and census-prune removal.
 The intact inspector/census refuses the retained roots and never traverses them;all fixture and
 source bytes remain exact. These controls never call project cleanup apply. The legacy policy
-comparator admits exactly the two family guards and checks the original bodies/constants after
-those explicit adapters,plus the three explicitly admitted numerical stores. It pins all five family prefixes.
+comparator checks the original bodies and constants through documented exceptions for protected
+stores and both family guards. It pins all five family prefixes.
 
 A new retained proof workspace must use one of these families or receive an explicit protected
 root before creation. Every actual cleanup still requires frozen-plan review and preservation

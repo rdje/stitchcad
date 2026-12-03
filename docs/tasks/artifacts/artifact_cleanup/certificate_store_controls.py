@@ -24,9 +24,13 @@ LEGACY_NATIVE = ('target/root_body_faults', 'target/arc_body_faults',
 WORKSPACES = ('target/history-capture-future', 'target/history-generations-future',
     'target/history-proof-future', 'target/history-review-future', 'target/book_search_future')
 STORES = (*CERTIFICATES, *LEGACY_NATIVE, *WORKSPACES)
+PROJECT_STORES = ('target/browser_app/managed', 'target/projects')
+PROJECT_FILES = (PROJECT_STORES[0] + '/8766/profile/Default/IndexedDB/project.leveldb/000003.log',
+                 PROJECT_STORES[1] + '/skirt/notes/fitting.bin')
 ORDINARY = ('target/ordinary.log', 'target/other/book_search_future/ordinary.log')
-NAMES = (*(store + ('/retained.log' if store in LEGACY_NATIVE else '/retained.bin')
-           for store in STORES), *ORDINARY)
+RETAINED = (*(store + ('/retained.log' if store in LEGACY_NATIVE else '/retained.bin')
+              for store in STORES), *PROJECT_FILES)
+NAMES = (*RETAINED, *ORDINARY)
 
 
 def main():
@@ -67,7 +71,7 @@ def main():
             return actual_run(command, *args, **kwargs)
 
         def require_protected(selected):
-            for name in NAMES[:len(STORES)]:
+            for name in RETAINED:
                 try:
                     selected['inspect'](name, set())
                 except selected['Refusal'] as error:
@@ -77,7 +81,7 @@ def main():
             census = selected['census']()
             assert {row['path'] for row in census['candidates']} == {*ORDINARY, 'target/scratch'}, 'certificate census was not pruned or ordinary cleanup changed'
             assert not any(row['path'] == store or row['path'].startswith(store + '/')
-                for row in census['skipped'] for store in STORES), 'retained workspace traversed by census'
+                for row in census['skipped'] for store in (*STORES, *PROJECT_STORES)), 'retained workspace traversed by census'
             scratch = next(row for row in census['candidates'] if row['path'] == 'target/scratch')
             # Git's platform launcher may create SDK cache data in the prepared local scratch.
             # That ordinary regenerable tree remains eligible; do not assume it stays empty.
@@ -179,7 +183,7 @@ def main():
                 require_protected(module)
         assert {name: hashlib.sha256((BASE / name).read_bytes()).hexdigest() for name in NAMES} == saved
         assert all(source.read_bytes() == destination.read_bytes() for source, destination in mapping.items())
-        print('retained cleanup: protected14/ordinary-strays2/actual omission-reds5/restored1; all data/source bytes unchanged, rc=0')
+        print(f'retained cleanup: protected{len(RETAINED)}/ordinary-strays2/actual omission-reds5/restored1; all data/source bytes unchanged, rc=0')
     finally:
         if BASE.exists() or BASE.is_symlink():
             profile['plan_producer'](ROOT, directories=(BASE,))

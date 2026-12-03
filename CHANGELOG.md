@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1159 — reopen a project in checkout-local browser storage
+
+Managed Chrome reopened a byte-identical project after restart. An aborted save kept the earlier copy. Cleanup now preserves IndexedDB transaction logs and project attachments (D482, D484).
+
 ## STITCHCAD-G1-1158 — save and reopen portable project images in the browser
 
 Chrome reopened the downloaded skirt at revision 1. Its seven files matched native bytes. Undrafted projects reopen with their diagnostic, and invalid UTF-8 leaves the active project available.
@@ -509,23 +513,19 @@ Open format fields carry their resolution paths, and assumptions and preferences
 
 ## STITCHCAD-G1-1056 — bind DXF requests to typed profile declarations
 
-DXF binding checks the exact profile pin and target, then finds the declared unit, dialect
-and cut/sew mapping. Open values retain their resolution paths.
+DXF binding checks the exact profile pin, target and declared fields, retaining open fields' resolution paths (`03448552`).
 
 ## STITCHCAD-G1-1055 — evaluate each requested artifact's dependency closure
 
-The policy walker visits only the fields needed by the requested artifact. It keeps derived
-dispositions and reports cycles or missing inputs within that closure.
+The policy walker checks the requested artifact's fields, reports cycles and retains derived dispositions (`3547d55e`).
 
 ## STITCHCAD-G1-1054 — implement artifact uncertainty dispositions
 
-The release matrix assigns a disposition for each unknown and artifact stage. Derived values
-inherit the strictest input decision and retain preference provenance.
+The release matrix assigns a disposition by stage. Derived values inherit the strictest input decision and retain provenance (`6ad4ec99`).
 
 ## STITCHCAD-G1-1053 — validate Factory Profile evidence citations
 
-Citations are checked against saved claims and must match the profile field, value and receiver.
-Historical observations retain the content version they were recorded against.
+Citations match the saved field, value and receiver. Historical observations retain their content version (`26a160fa`).
 
 ## STITCHCAD-G1-1052 — preserve Factory Profile evidence history
 

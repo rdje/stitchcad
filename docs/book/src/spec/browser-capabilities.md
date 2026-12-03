@@ -41,12 +41,38 @@ project too. The originally chosen folder stays untouched.
 In a new tab or browser session, use **Open project image** to select the file.
 The app restores its revision and redraws its pieces, or shows the saved revision
 with a drawing diagnostic if the project is undrafted. A refused image leaves
-the previously opened project available. IndexedDB persistence follows in G5.
+the previously opened project available.
 
 Chrome 158.0.8127.91 reopened the downloaded skirt at revision `1` after a page
 reload. It showed all five pieces, and all seven files in the image matched the
 native project bytes. It also reopened an undrafted image at revision `0` and
 kept the open skirt when an image contained invalid UTF-8.
+
+## Save a browser copy
+
+Pass the installed Chrome or Chromium executable to the launcher. For example,
+when `google-chrome` is on your command search path, run:
+
+```sh
+python3 -I -B scripts/run_browser.py --chrome google-chrome
+```
+
+Open the reference skirt and choose **Save browser copy**. This saves one copy
+for this checkout and port. Saving another project replaces that copy. Close
+Chrome, run the same command again, then choose **Open browser copy** to restore
+the saved revision. Use the same port on each launch. The managed profile, its
+IndexedDB files and its cache live under `target/browser_app/managed/8766/` at
+the default port. [Chrome profile directory](https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md)
+
+The app reports a save after the IndexedDB transaction completes. The same
+project can also be saved as an image file. Opening the plain loopback URL in
+your usual browser gives you the file workflow. The local server instructs the
+browser to skip HTTP asset caching. [IndexedDB transactions](https://w3c.github.io/IndexedDB/#transaction-construct)
+
+Chrome 158.0.8127.91 reopened the revision `1` skirt from a second browser
+process. It restored five pieces and the same seven project files. A write
+aborted in the first process left the earlier copy available. Quota and
+eviction checks belong to the supported-browser matrix.
 
 ## Download a draft
 
@@ -133,7 +159,7 @@ and nobody looked at it.
 | Export through a Blob | tested | The Blob's bytes equal the native file. The link was built and not clicked, since headless Chrome has no download prompt | G5-SHELLS.11 |
 | Cancellation | not implemented | A session runs to its end on the main thread. These take 15.5 ms and 9.6 ms, too short to need it yet | G5-SHELLS.11 |
 
-## Limitations to carry into G5
+## Limitations of the G1 browser run
 
 - **Bytes cross one at a time.** That is fine for a small project and slow for a real one. [The runtime profiles chapter](runtime-profiles.md)
   explains why, and a real front end will replace it.

@@ -4,6 +4,8 @@ const stage = document.getElementById("stage");
 const folder = document.getElementById("project-folder");
 const imageFile = document.getElementById("project-image");
 const saveProject = document.getElementById("save-project");
+const openBrowserCopy = document.getElementById("open-browser-copy");
+const saveBrowserCopy = document.getElementById("save-browser-copy");
 const projectDownload = document.getElementById("project-download");
 const project = document.getElementById("project");
 const projectName = document.getElementById("project-name");
@@ -83,6 +85,48 @@ async function projectImage(files) {
   return {name, bytes: encoder.encode(JSON.stringify(image))};
 }
 
+async function browserStorageAllowed(token) {
+  if (!token) return false;
+  try {
+    if (!globalThis.indexedDB) return false;
+    const response = await fetch("browser-storage", {headers: {"X-StitchCAD-Storage": token}});
+    return response.status === 204;
+  } catch {
+    return false;
+  }
+}
+
+function openBrowserStorage() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("stitchcad-projects", 1);
+    let blocked = false;
+    request.onupgradeneeded = () => request.result.createObjectStore("images");
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => {
+      blocked = true;
+      reject(new Error("Close the other tabs using this browser copy and try again."));
+    };
+    request.onsuccess = () => {
+      if (blocked) request.result.close();
+      else resolve(request.result);
+    };
+  });
+}
+
+async function browserImage(mode, command) {
+  const database = await openBrowserStorage();
+  try {
+    return await new Promise((resolve, reject) => {
+      const transaction = database.transaction("images", mode, {durability: "strict"});
+      const request = command(transaction.objectStore("images"));
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onabort = () => reject(transaction.error ?? new Error("Browser storage did not finish."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
 async function start() {
   const response = await fetch("sc_viewer.wasm");
   if (!response.ok) throw new Error("The StitchCAD module could not be loaded.");
@@ -90,6 +134,8 @@ async function start() {
   const module = program.instance.exports;
   const viewport = await createPatternViewport(stage, document.getElementById("surface"), null,
     (name) => { backend.textContent = name; });
+  const storageToken = new URLSearchParams(location.hash.slice(1)).get("storage");
+  const browserStorage = await browserStorageAllowed(storageToken);
   let state = null;
 
   function sendBytes(bytes) {
@@ -128,28 +174,41 @@ async function start() {
     showStatus(state.failed ? state.status : "", state.failed);
   }
 
-  function setOpening(opening) {
-    folder.disabled = opening;
-    imageFile.disabled = opening;
-    saveProject.disabled = opening || state === null;
-    exportControls.disabled = opening || !state?.piece_count;
+  function setBusy(busy) {
+    folder.disabled = busy;
+    imageFile.disabled = busy;
+    saveProject.disabled = busy || state === null;
+    exportControls.disabled = busy || !state?.piece_count;
+    openBrowserCopy.disabled = busy || !browserStorage;
+    saveBrowserCopy.disabled = busy || !browserStorage || state === null;
+  }
+
+  async function projectOperation(message, operation) {
+    setBusy(true);
+    showStatus(message);
+    try {
+      await operation();
+    } catch (error) {
+      showStatus(error.message, true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function savedImage() {
+    if (module.sc_shell_save_project() !== 0) throw new Error(output());
+    return output();
   }
 
   function openFrom(picker, read) {
     picker.addEventListener("change", async () => {
       const files = Array.from(picker.files);
       if (files.length === 0) return;
-      setOpening(true);
-      showStatus("Opening project…");
-      try {
+      picker.value = "";
+      await projectOperation("Opening project…", async () => {
         const {name, bytes} = await read(files);
         openProject(name, bytes);
-      } catch (error) {
-        showStatus(error.message, true);
-      } finally {
-        picker.value = "";
-        setOpening(false);
-      }
+      });
     });
   }
 
@@ -162,15 +221,29 @@ async function start() {
   saveProject.addEventListener("click", () => {
     clearDownload(projectDownload);
     try {
-      if (module.sc_shell_save_project() !== 0) throw new Error(output());
       const name = projectName.textContent;
       const filename = name.endsWith(imageSuffix) ? name : name + imageSuffix;
-      offerDownload(projectDownload, filename, output(), "application/json");
+      offerDownload(projectDownload, filename, savedImage(), "application/json");
       showStatus("Project image ready to download.");
     } catch (error) {
       showStatus(error.message, true);
     }
   });
+
+  if (browserStorage) {
+    openBrowserCopy.hidden = false;
+    saveBrowserCopy.hidden = false;
+    openBrowserCopy.addEventListener("click", () => projectOperation("Opening browser copy…", async () => {
+      const saved = await browserImage("readonly", (images) => images.get("project"));
+      if (saved === undefined) throw new Error("This browser profile has no saved project.");
+      openProject(saved.name, encoder.encode(saved.image));
+    }));
+    saveBrowserCopy.addEventListener("click", () => projectOperation("Saving browser copy…", async () => {
+      const copy = {name: projectName.textContent, image: savedImage()};
+      await browserImage("readwrite", (images) => images.put(copy, "project"));
+      showStatus("Browser copy saved.");
+    }));
+  }
 
   exportFormat.addEventListener("change", clearExports);
   exportForm.addEventListener("submit", (event) => {
@@ -208,8 +281,9 @@ async function start() {
     }
   }).observe(stage);
 
-  setOpening(false);
-  showStatus("");
+  setBusy(false);
+  const storageRefused = Boolean(storageToken) && !browserStorage;
+  showStatus(storageRefused ? "Browser storage is unavailable. Use a project image file." : "", storageRefused);
 }
 
 start().catch((error) => showStatus(error.message, true));

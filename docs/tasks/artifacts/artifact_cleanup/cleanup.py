@@ -23,7 +23,8 @@ PROTECTED = (AUDIT, 'target/cargo-home', 'target/scaffold_backup',
              'target/irrational_platform_certificate',
              'target/root_body_faults', 'target/arc_body_faults',
              'target/forward_body_faults', 'target/inverse_body_faults',
-             'target/tangent_body_faults', 'target/tangent_resource_body_faults')
+             'target/tangent_body_faults', 'target/tangent_resource_body_faults',
+             'target/browser_app/managed', 'target/projects')
 PROOF_FAMILIES = ('history-capture-', 'history-generations-', 'history-proof-',
                   'history-review-', 'book_search_')
 SUFFIXES = ('.log', '.bin', '.tmp', '.orig', '.rej')

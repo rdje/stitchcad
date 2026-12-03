@@ -21,8 +21,7 @@ Implement the native and web UX over the shared Rust bus and prove UI↔API↔MC
 
 ## Non-Goals
 
-Conformance and factory pilots belong to G6. Production and release policy belong to G7.
-The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
+G6 owns conformance and pilots. G7 owns release. Shells delegate to Rust (ADR-0002).
 
 ## Acceptance Criteria
 
@@ -110,17 +109,24 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `git show 2ec5d029 -- docs/tasks/G5-SHELLS.md`. Nine browser downloads matched the native CLI bytes.
 
 - ID: `G5-SHELLS.2.persist`
-  Status: `in_progress`
-  Goal: save and reopen the same project image through files and IndexedDB.
+  Status: `done`
+  Result: the same project image can reopen from a file or from IndexedDB.
 
 - ID: `G5-SHELLS.2.persist.image`
   Status: `done`
-  Evidence: STITCHCAD-G1-1158. Canonical project image verified. D483 corrected the stale implementation annex.
+  Evidence: `git show 75d927e8 -- docs/tasks/G5-SHELLS.md`. Portable images and D483.
 
 - ID: `G5-SHELLS.2.persist.indexeddb`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1159. A managed profile and no-store handling fix D482. D484 protects Chrome WALs and project attachments.
+
+- ID: `G5-SHELLS.2.cancel`
   Status: `pending`
-  Goal: save and reopen through IndexedDB in a checkout-local browser profile.
-  D482: ordinary Chrome can store IndexedDB and HTTP cache data off-volume. Use a managed local profile and disable HTTP asset caching.
+  Goal: cancel a slow project opening and keep the open project available.
+
+- ID: `G5-SHELLS.2.verify`
+  Status: `pending`
+  Goal: measure product startup, WebGPU, fallback, isolation headers and cancellation after implementation.
 
 - ID: `G5-SHELLS.3`
   Status: `pending`
@@ -214,7 +220,8 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.2.persist.indexeddb` | `pending` | checkout-local browser storage |
+| 1 | `G5-SHELLS.2.cancel` | `pending` | interrupt project opening |
+| 2 | `G5-SHELLS.2.verify` | `pending` | browser capability matrix |
 
 ## Open Questions
 
@@ -222,14 +229,14 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 2ec5d029:apps/web/index.html` `rc=0` showed folder opening without project images.
-- [x] Addressed — Chrome 158 saved two images and reopened both. Revision 1 restored five pieces and seven files matched native bytes (`rc=0`).
-- [x] No regression — 22 Rust tests passed. Invalid UTF-8 retained the previous project. The source folder bytes matched (`rc=0`).
+- [x] Root cause — `git show 75d927e8:scripts/run_browser.py` `rc=0` shows no pinned profile. D484 inspector admitted a real IndexedDB log.
+- [x] Addressed — Chrome 158 reopened revision 1 across two launches. Seven files matched and an aborted save kept the copy (`rc=0`).
+- [x] No regression — ordinary image round trip `rc=0`. Real log refused unchanged. Cleanup protected16/strays2/omission-reds5 (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.2.persist.image`: Chrome round trip, viewer tests and book `rc=0`.
+2026-12-03 `.2.persist.indexeddb`: Chrome, locality refusals, cleanup contract and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.2.persist.image` STITCHCAD-G1-1158.
+Tree seed `0e468ab0`. `.2.persist.indexeddb` STITCHCAD-G1-1159.

@@ -7,7 +7,7 @@ build the current entry points from a checkout.
 | --- | --- | --- | --- |
 | `native-full` | `python3 -I -B scripts/run_desktop.py --build-only` | Tauri and React controls, wgpu drawing and the shared Rust drafting API. The [desktop chapter](native-desktop.md) records where drawing has been verified | The SQLite catalog and complete native UX are roadmap work |
 | `native-headless` | `make profile-native-headless` | The `stitchcad` command line, for agents and CI | Any viewport, GUI or database, because a headless machine has no display |
-| `wasm-viewer` | `python3 -I -B scripts/run_browser.py` | Opens folders and project images, draws through WebGPU or Canvas 2D, and downloads drafts and project images in the [browser app](browser-capabilities.md) | IndexedDB and profile-based release controls follow in G5 |
+| `wasm-viewer` | `python3 -I -B scripts/run_browser.py` | Opens and saves project images, draws through WebGPU or Canvas 2D, and downloads drafts. `--chrome` enables [browser storage](browser-capabilities.md#save-a-browser-copy) | Profile-based release controls follow in G5 |
 
 `make profile-native-full` builds the root Rust workspace. `bash scripts/check_profiles.sh`
 checks that build, the headless CLI and the WebAssembly module. The desktop has a separate

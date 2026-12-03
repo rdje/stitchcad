@@ -9,6 +9,8 @@ Every cleanup needs a task-tree owner,verified evidence and a commit. History re
   and .log/.bin/.tmp/.orig/.rej/.DS_Store strays under target. Remove only proven safe data.
 - Preserve tracked files,package/dependency stores,scaffold backups and cleanup audit manifests.
   Keep target/debug/deps and target/release/deps;linked incremental binaries refuse safe removal.
+- Preserve target/projects/ and target/browser_app/managed/ as saved project stores. This includes
+  binary project attachments and IndexedDB transaction logs.
 - Numerical stores:target/trig_forward_certificate/,target/inverse_threshold_certificate/ and
   target/irrational_platform_certificate/. Payloads,inputs,binaries,captures and profiles are evidence.
 - Legacy native roots:target/root_body_faults/,target/arc_body_faults/,

@@ -10,8 +10,8 @@ and autosave keeps unsaved work beside the project. A drafted garment's saved de
 and drawing declarations, including its seams. Undo takes effect within an open session.
 The SQLite catalog is roadmap work. Schema 1 is the first schema, and migration tests supply older schema fixtures.
 
-The browser app saves and reopens a portable file containing one `MemoryRepository` image. The earlier G1 test stored
-an image in a single IndexedDB transaction. [Browser workflows](browser-capabilities.md)
+The browser app saves and reopens a portable file containing one `MemoryRepository` image. Managed Chrome can also
+keep one image in its checkout-local IndexedDB store. Each save uses one transaction. [Browser workflows](browser-capabilities.md)
 
 A directory-backed project uses actual files and directories for its contents.
 The store refuses symbolic links and Windows reparse points, including junctions,
