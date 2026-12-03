@@ -29,7 +29,7 @@ pub(crate) use composition::{compose_named_fields, DraftComposition};
 use cut::CutContour;
 pub(crate) use hpgl::write_profile_hpgl;
 use logical_notches::{prepare_logical_notches, requested_notch_context};
-pub(crate) use pdf::write_profile_pdf_preview;
+pub(crate) use pdf::write_profile_pdf;
 use shrinkage::Shrinkage;
 
 /// The three Factory Profile fields selecting the DXF unit, dialect and boundary layer mapping.

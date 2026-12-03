@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1121 — check saved PDF production inputs and true-scale layout
+
+Native PDF preflight checks the used units, allowance, material and production notches
+on the requested paper layout. The record identifies the saved pin and unapproved state.
+
 ## STITCHCAD-G1-1120 — check saved HPGL production inputs and refuse orphaned references
 
 Native HPGL preflight checks the used pens, production notch roles, profile limits and

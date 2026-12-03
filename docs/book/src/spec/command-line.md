@@ -736,6 +736,31 @@ If the included cut contour contains a named notch with logical bindings, add
 This selects the dimension declarations for the preview. The pinned preview keeps
 its unapproved notice in either case. [Bound notch settings](pdf-output.md#factory-profile-previews)
 
+### Checking PDF inputs for production
+
+Draft the design and save a Factory Profile edition that accepts `pdf-a0`.
+Give the production check the paper layout you intend to use.
+
+```json
+{
+  "do": "check_profile_release",
+  "target": "pdf-a0",
+  "layout": "a4_tiled",
+  "factory_profile": {
+    "path": "profiles/paper-review/1.0.0.json",
+    "profile_id": "paper-review",
+    "schema_version": "2.0",
+    "content_version": "1.0.0"
+  }
+}
+```
+
+The check uses production notch dimensions and the layout's true scale. It
+reports the paper size, tile overlap and 100 mm scale square. An unresolved
+allowance can produce a marked preview, but it blocks the production check
+when the drawing uses it. The check returns an unapproved record and the
+saved profile digest. It writes no PDF or companion.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -760,7 +785,7 @@ its unapproved notice in either case. [Bound notch settings](pdf-output.md#facto
 | `path` | Where an `export` step puts the drawing in the project |
 | `draft` | The step that draws the pieces |
 | `export_pattern` | The step that writes the drafted pattern |
-| `check_profile_release` | Check used named DXF or HPGL requirements under production policy against a saved pin |
+| `check_profile_release` | Check used named DXF, HPGL or PDF requirements under production policy against a saved pin |
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |

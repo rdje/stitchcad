@@ -13,26 +13,23 @@ use sc_artifacts::{
 use sc_constraints::{Limits, Origin, Outcome, Solution};
 use sc_core::command::{ArtifactDisposition, ArtifactImpact, ArtifactStage};
 use sc_core::ontology::SelectedProfilePin;
-use sc_profiles::{CandidateOutcome, Kind, Profile, Refusal, State};
+use sc_profiles::{CandidateOutcome, Kind, NotchContext, Profile, Refusal, State};
 use sc_store::Value;
 use std::collections::BTreeMap;
 
 const UNITS: &str = "units";
 
-pub(crate) fn write_profile_pdf_preview(
+pub(crate) fn write_profile_pdf(
     pin: &SelectedProfilePin,
     profile: &Profile,
     pattern: &Pattern,
     layout: PageLayout,
     notch_context: Option<&Value>,
+    stage: ArtifactStage,
 ) -> Result<PdfArtifact, Refusal> {
     require_profile_pin(pin, profile, PDF_TARGET)?;
     let parameter = required_field(profile, UNITS, Kind::Enum)?;
-    let mut decision = field_decision(
-        parameter,
-        ArtifactStage::Preview,
-        Some(ArtifactImpact::Units),
-    );
+    let mut decision = field_decision(parameter, stage, Some(ArtifactImpact::Units));
     if parameter.state == State::Unknown {
         return Err(format_refusal(
             &decision,
@@ -44,7 +41,7 @@ pub(crate) fn write_profile_pdf_preview(
     let allowance = if pattern.pieces.is_empty() {
         ProfileAllowance::Undeclared
     } else {
-        ProfileAllowance::bind(profile, ArtifactStage::Preview)?
+        ProfileAllowance::bind(profile, stage)?
     };
     let mut roots = vec![UNITS];
     if matches!(allowance, ProfileAllowance::Declared(_)) {
@@ -110,15 +107,16 @@ pub(crate) fn write_profile_pdf_preview(
         ));
     }
     let (authored, logical) = if contour == CutContour::WithAllowance {
+        let (context, operation) = if stage == ArtifactStage::Production {
+            (Some(NotchContext::Production), "PDF production check")
+        } else {
+            (requested_notch_context(notch_context), "PDF preview")
+        };
         (
-            select_cut_notches(profile, pattern, ArtifactStage::Preview, "PDF preview")?,
-            prepare_logical_notches(
-                pattern,
-                requested_notch_context(notch_context),
-                |bindings, context| {
-                    profile.notch_artifact_scope(bindings, context, ArtifactStage::Preview)
-                },
-            )?,
+            select_cut_notches(profile, pattern, stage, operation)?,
+            prepare_logical_notches(pattern, context, |bindings, context| {
+                profile.notch_artifact_scope(bindings, context, stage)
+            })?,
         )
     } else {
         (DraftGeometry::Authored, None)
@@ -156,7 +154,7 @@ pub(crate) fn write_profile_pdf_preview(
     let shrinkage = if pattern.pieces.is_empty() {
         DraftShrinkage::Undeclared
     } else {
-        DraftShrinkage::bind(profile, ArtifactStage::Preview)?
+        DraftShrinkage::bind(profile, stage)?
     };
     let compensated = match shrinkage {
         DraftShrinkage::Undeclared => None,

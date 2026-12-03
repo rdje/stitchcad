@@ -126,18 +126,15 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.5.boundaries`
   Status: `done`
-  Result: 25 tests cover field-linked gaps, crossings, overlaps and non-neighbour touches (D423).
-  Evidence: `git show 1082368c -- docs/tasks/G4-PROFILES.md`.
+  Result: boundary failures (D423). `git show 1082368c -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.5.radius`
   Status: `done`
-  Result: 26 tests cover the 5 mm bend limit, sharp corners, absence and schema round trip.
-  Evidence: `git show 90099217 -- docs/tasks/G4-PROFILES.md`.
+  Result: bend limit and sharp corners. `git show 90099217 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.5.radius.provenance`
   Status: `done`
-  Result: 27 tests cover retained circular bends, including an arc and lines with equal cut vertices.
-  Evidence: `git show a79638d2 -- docs/tasks/G4-PROFILES.md` (D424).
+  Result: retained bend provenance (D424). `git show a79638d2 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.5.radius.cubic`
   Status: `done`
@@ -305,14 +302,31 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.hpgl`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-mcp --test admission named_dxf_release_preflight`, 1 failed, rc=101. D445: delete and bridge the notch edge and redraw. Native DXF preflight bypassed the export guard and passed with the orphaned mark missing.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission release_preflight`, 2 passed, rc=0. Production rejects reference repairs, needs used pens and width, ignores an unused sample and writes no file.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_hpgl`, 10 passed, rc=0. Draft dispositions and strokes remain verified.
-  Commit: STITCHCAD-G1-1120.
+  Result: scoped plotter checks and D445 reference guard. `git show cce3bf4b -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.pdf`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n HPGL_TARGET cce3bf4b -- crates/sc-cli/src/session.rs`, rc=0. The dispatch admitted two targets and omitted PDF.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission release_preflight`, 3 passed, rc=0. PDF checks A0 and tiled A4 at true scale, blocks used open fields, and writes nothing.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 5 passed, rc=0. Preview dimensions, notices and omissions remain verified.
+  Commit: STITCHCAD-G1-1121.
+
+- ID: `G4-PROFILES.7.release.package`
   Status: `pending`
-  Goal: check pinned PDF production inputs and chosen true-scale layout.
+  Goal: prepare an immutable, complete, unapproved candidate under roadmap §9.
+  Children: `.files`, `.manifest`, `.prepare`; cross-target verification is `.7.verify`.
+
+- ID: `G4-PROFILES.7.release.package.files`
+  Status: `pending`
+  Goal: derive canonical member paths, hashes and lengths from production artifact and companion bytes.
+
+- ID: `G4-PROFILES.7.release.package.manifest`
+  Status: `pending`
+  Goal: bind all nine manifest fields to checked source scope and the exact content inventory.
+
+- ID: `G4-PROFILES.7.release.package.prepare`
+  Status: `pending`
+  Goal: native preparation rejects incomplete scope and stages a complete candidate atomically.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -552,33 +566,27 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.13.allowance`
   Status: `done`
-  Result: 17 named DXF tests cover selecting the downstream contour and detecting an invalid mapping (D428).
-  Evidence: `git show 90b8fbf4 -- docs/tasks/G4-PROFILES.md`.
+  Result: downstream contour and invalid mapping (D428). `git show 90b8fbf4 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.notch`
   Status: `done`
-  Result: 20 named DXF tests cover selected physical slit depth and shape refusals (D429).
-  Evidence: `git show 25b8ce1f -- docs/tasks/G4-PROFILES.md`.
+  Result: slit geometry (D429). `git show 25b8ce1f -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.notch-width`
   Status: `done`
-  Result: 22 named DXF tests cover explicit 4 mm V mouths and 6.25 mm tips. Legacy sample alone refuses.
-  Evidence: `git show 3dcbe63d -- docs/tasks/G4-PROFILES.md`.
+  Result: 4 mm V mouths and 6.25 mm tips. `git show 3dcbe63d -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.shrinkage-policy`
   Status: `done`
-  Result: 24 named DXF tests cover open material badges and hard blocking (D430).
-  Evidence: `git show d9d97998 -- docs/tasks/G4-PROFILES.md`.
+  Result: material qualifiers and refusals (D430). `git show d9d97998 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.shrinkage`
   Status: `done`
-  Result: 27 named DXF tests cover signed exported coordinates, width and tessellation.
-  Evidence: `git show 8f1a34b9 -- docs/tasks/G4-PROFILES.md`.
+  Result: signed material compensation. `git show 8f1a34b9 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.shrinkage-radius`
   Status: `done`
-  Result: 28 named DXF tests cover exact isotropic bend compensation and bounded anisotropy.
-  Evidence: `git show 7e339fdb -- docs/tasks/G4-PROFILES.md`.
+  Result: compensated bend limits. `git show 7e339fdb -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.13.target-geometry`
   Status: `pending`
@@ -596,7 +604,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.pdf` | `pending` | run PDF production preflight against a saved pin |
+| 1 | `G4-PROFILES.7.release.package.files` | `pending` | bind exact artifact and companion bytes in candidate inventory |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

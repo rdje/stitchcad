@@ -2047,6 +2047,94 @@ fn hpgl_release_preflight_checks_the_used_pens_and_usable_roll() {
 }
 
 #[test]
+fn pdf_release_preflight_checks_production_fields_and_true_scale_layout() {
+    let directory = project("pdf-release-preflight");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    let sample = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#;
+    let open_allowance = r#",{"name":"seam_allowance_policy","type":"enum","state":"unknown","resolve":"ask_human",
+        "domain":["included","excluded"],"default":"excluded"}"#;
+    let open_material = r#",{"name":"shrinkage_xy_pct","type":"vec2f","state":"unknown","resolve":"ask_human",
+        "transformation_stage":"post_grade_pre_export"}"#;
+    for (edition, extra) in [
+        ("1.0.0", ""),
+        ("1.1.0", open_allowance),
+        ("1.2.0", open_material),
+    ] {
+        stage_bound_notch_profile(
+            &mut server,
+            "release-paper",
+            edition,
+            "pdf-a0",
+            sample,
+            extra,
+        );
+    }
+    server
+        .call("save_project", "{}")
+        .expect("saves the profile pins");
+    let request = |edition: &str, layout: &str| {
+        let arguments = format!(
+            r#"{{"target":"pdf-a0","factory_profile":{{
+            "path":"profiles/release-paper/{edition}.json","profile_id":"release-paper",
+            "schema_version":"2.0","content_version":"{edition}"}}{layout}}}"#
+        );
+        compact(&parse(&arguments).expect("check arguments"))
+    };
+    let trace = server.call("trace", "{}").expect("audit before checking");
+    let manifest = std::fs::read(directory.join("project.json")).expect("saved manifest");
+    for (layout, sheet, overlap) in [
+        (r#","layout":"a0""#, "a0", 0),
+        (r#","layout":"a4_tiled""#, "a4", 10_000),
+    ] {
+        let checked = server
+            .call("check_profile_release", &request("1.0.0", layout))
+            .expect("checks the used inputs and requested layout");
+        let record = checked.as_object().expect("transcript")["result"]
+            .as_object()
+            .expect("policy record");
+        assert_eq!(record["target"].as_text(), Some("pdf-a0"));
+        assert_eq!(
+            record["artifact_policy_stage"].as_text(),
+            Some("production")
+        );
+        assert_eq!(record["approval"].as_text(), Some("unapproved"));
+        assert_eq!(record["sheet"].as_text(), Some(sheet));
+        assert_eq!(record["overlap_um"].as_int(), Some(overlap));
+        assert_eq!(record["scale_square_um"].as_int(), Some(100_000));
+        assert_eq!(record["scale"].as_text(), Some("true_scale_never_rescaled"));
+        let logical = record["factory_logical_notches"]
+            .as_object()
+            .expect("used notch roles");
+        assert_eq!(logical["context"].as_text(), Some("production"));
+    }
+    for (edition, field) in [
+        ("1.1.0", "seam_allowance_policy"),
+        ("1.2.0", "shrinkage_xy_pct"),
+    ] {
+        let (code, message) = server
+            .call(
+                "check_profile_release",
+                &request(edition, r#","layout":"a4_tiled""#),
+            )
+            .expect_err("the used production input is still open");
+        assert_eq!(code, "release_unknown_blocking");
+        assert!(message.contains(field), "{message}");
+    }
+    let (code, _) = server
+        .call("check_profile_release", &request("1.0.0", ""))
+        .expect_err("the check needs a layout");
+    assert_eq!(code, "release_pdf_layout_required");
+    assert_eq!(server.call("trace", "{}").expect("unchanged audit"), trace);
+    assert_eq!(
+        std::fs::read(directory.join("project.json")).expect("unchanged manifest"),
+        manifest
+    );
+    assert!(!directory.join("exports").exists());
+    server.close();
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

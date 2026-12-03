@@ -1,7 +1,7 @@
 //! Replays a session: every change goes through the command bus, with revision checks and undo.
 use crate::artifact_profile::{
     compose_named_fields, production_policy_fields, require_release_references, write_profile_hpgl,
-    write_profile_pdf_preview, DraftComposition, DraftShrinkage, DxfProfileInputs,
+    write_profile_pdf, DraftComposition, DraftShrinkage, DxfProfileInputs,
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
@@ -1593,45 +1593,22 @@ impl<R: Repository> Session<R> {
                 (artifact.text.into_bytes(), Some(artifact.record))
             }
             "pdf" | "profile_pdf_preview" => {
-                let layout = match fields.get("layout").and_then(Value::as_text) {
-                    Some("a0") => sc_artifacts::PageLayout::Single(sc_artifacts::Sheet::A0),
-                    Some("a0_tiled") => sc_artifacts::PageLayout::Tiled {
-                        sheet: sc_artifacts::Sheet::A0,
-                        overlap: 10_000,
-                    },
-                    Some("a3_tiled") => sc_artifacts::PageLayout::Tiled {
-                        sheet: sc_artifacts::Sheet::A3,
-                        overlap: 10_000,
-                    },
-                    Some("a4_tiled") => sc_artifacts::PageLayout::Tiled {
-                        sheet: sc_artifacts::Sheet::A4,
-                        overlap: 10_000,
-                    },
-                    _ => {
-                        return Err(fail(
-                            "a pdf export names its layout: a0, a0_tiled, a3_tiled or a4_tiled"
-                                .to_owned(),
-                        ))
-                    }
-                };
+                let layout = pdf_layout(fields).ok_or_else(|| {
+                    fail(
+                        "a pdf export names its layout: a0, a0_tiled, a3_tiled or a4_tiled"
+                            .to_owned(),
+                    )
+                })?;
                 let artifact = if format == "profile_pdf_preview" {
                     let request =
                         self.read_factory_draft(step, fields, target, "profile_pdf_preview")?;
-                    if request.fields.contains_key("layers") {
-                        return Err(Failure::at(
-                            step,
-                            "profile_pdf_preview",
-                            "a PDF preview uses the fields from its pinned profile",
-                        ));
-                    }
-                    write_profile_pdf_preview(
-                        &request.pin,
-                        &request.profile,
+                    Self::prepare_profile_pdf(
+                        step,
+                        request,
                         pattern,
                         layout,
-                        request.fields.get("notch_context"),
-                    )
-                    .map_err(|error| Failure::profile(step, &error))?
+                        ArtifactStage::Preview,
+                    )?
                 } else {
                     sc_artifacts::write_pdf(pattern, layout)
                         .map_err(|error| fail(error.to_string()))?
@@ -1762,12 +1739,16 @@ impl<R: Repository> Session<R> {
     ) -> Result<Value, Failure> {
         const COMMAND: &str = "check_profile_release";
         let target = match fields.get("target").and_then(Value::as_text) {
-            Some(target @ (sc_artifacts::TARGET | sc_artifacts::HPGL_TARGET)) => target,
+            Some(
+                target @ (sc_artifacts::TARGET
+                | sc_artifacts::HPGL_TARGET
+                | sc_artifacts::PDF_TARGET),
+            ) => target,
             _ => {
                 return Err(Failure::at(
                     step,
                     "release_target_unsupported",
-                    "select dxf-aama-named or plt for this production check",
+                    "select dxf-aama-named, plt or pdf-a0 for this production check",
                 ))
             }
         };
@@ -1803,27 +1784,70 @@ impl<R: Repository> Session<R> {
             profile,
         };
         let stage = ArtifactStage::Production;
-        let record = if target == sc_artifacts::HPGL_TARGET {
-            let roll_width = fields
-                .get("roll_width_um")
-                .and_then(Value::as_int)
-                .filter(|width| *width > 0)
-                .ok_or_else(|| {
+        let record = match target {
+            sc_artifacts::HPGL_TARGET => {
+                let roll_width = fields
+                    .get("roll_width_um")
+                    .and_then(Value::as_int)
+                    .filter(|width| *width > 0)
+                    .ok_or_else(|| {
+                        Failure::at(
+                            step,
+                            "release_roll_width_required",
+                            "give a positive usable roll_width_um in whole micrometres",
+                        )
+                    })?;
+                self.prepare_profile_hpgl(step, request, roll_width, stage)?
+                    .record
+            }
+            sc_artifacts::PDF_TARGET => {
+                let layout = pdf_layout(fields).ok_or_else(|| {
                     Failure::at(
                         step,
-                        "release_roll_width_required",
-                        "give a positive usable roll_width_um in whole micrometres",
+                        "release_pdf_layout_required",
+                        "give a PDF layout of a0, a0_tiled, a3_tiled or a4_tiled",
                     )
                 })?;
-            self.prepare_profile_hpgl(step, request, roll_width, stage)?
-                .record
-        } else {
-            self.prepare_named_dxf(step, request, stage)?.record
+                Self::prepare_profile_pdf(step, request, pattern, layout, stage)?.record
+            }
+            _ => self.prepare_named_dxf(step, request, stage)?.record,
         };
         let mut record =
             production_policy_fields(&record).map_err(|error| Failure::profile(step, &error))?;
         record.insert("profile_content_sha256".to_owned(), Value::Text(digest));
         Ok(Value::Object(record))
+    }
+
+    fn prepare_profile_pdf(
+        step: usize,
+        request: FactoryDraftRequest<'_>,
+        pattern: &sc_artifacts::Pattern,
+        layout: sc_artifacts::PageLayout,
+        stage: ArtifactStage,
+    ) -> Result<sc_artifacts::PdfArtifact, Failure> {
+        if request.fields.contains_key("layers") {
+            let (operation, message) = if stage == ArtifactStage::Production {
+                (
+                    "check_profile_release",
+                    "a PDF production check uses the fields from its pinned profile",
+                )
+            } else {
+                (
+                    "profile_pdf_preview",
+                    "a PDF preview uses the fields from its pinned profile",
+                )
+            };
+            return Err(Failure::at(step, operation, message));
+        }
+        write_profile_pdf(
+            &request.pin,
+            &request.profile,
+            pattern,
+            layout,
+            request.fields.get("notch_context"),
+            stage,
+        )
+        .map_err(|error| Failure::profile(step, &error))
     }
 
     fn prepare_profile_hpgl(
@@ -2397,6 +2421,21 @@ impl<R: Repository> Session<R> {
 
 // A size, and every length a session can name there.
 type SizedLengths = (String, BTreeMap<String, i64>);
+
+fn pdf_layout(fields: &BTreeMap<String, Value>) -> Option<sc_artifacts::PageLayout> {
+    use sc_artifacts::{PageLayout, Sheet};
+    let sheet = match fields.get("layout").and_then(Value::as_text)? {
+        "a0" => return Some(PageLayout::Single(Sheet::A0)),
+        "a0_tiled" => Sheet::A0,
+        "a3_tiled" => Sheet::A3,
+        "a4_tiled" => Sheet::A4,
+        _ => return None,
+    };
+    Some(PageLayout::Tiled {
+        sheet,
+        overlap: 10_000,
+    })
+}
 
 // The recipe with its asserts taken out. A statement ends where the next one starts.
 fn without_asserts(recipe: &str) -> String {

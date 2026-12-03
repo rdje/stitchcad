@@ -111,6 +111,13 @@ The reference skirt preview was rendered on one landscape A0 page and across 30
 A4 tiles. The first and last tiles kept their review notice clear of the drawing
 and registration marks. The three test previews retain a 100 mm vector scale square.
 
+The [PDF production check](command-line.md#checking-pdf-inputs-for-production)
+runs the same vector layout with a saved profile, production notch dimensions and
+production policy. For example, an A4 tiled check records 10 mm of overlap
+and a fixed 100 mm scale square. Used allowance and material observations must
+be resolved or have a recorded assumption. The check returns an unapproved
+record for the selected layout and stages no PDF.
+
 ## Precision
 
 Coordinates are written in points to four decimal places, about 0.035 micrometres, computed from whole micrometres without floating point. The record publishes that. A printer has its own error, far larger, which is what the scale square exists to catch.
