@@ -50,6 +50,15 @@ tangent_body_faults and tangent_resource_body_faults directly under target are a
 Saved project folders under `target/projects/` and managed Chrome storage under
 `target/browser_app/managed/` are protected. A project attachment may end in `.bin`, and Chrome
 uses `.log` for the IndexedDB transaction log. Both can contain parts of a user's saved project.
+Directories under `target/` with a `project.json` marker receive the same protection. This covers
+saved test projects opened outside the usual stores. The census prunes those directories and the
+inspector refuses both their files and any cleanup tree that contains a saved project. A malformed
+or linked marker also holds the directory for review.
+
+D497 reproduced this with 12 binary attachments in saved browser test projects. The first
+plan was withheld. The revised plan excluded all 12 attachments, and an independent census
+after cleanup verified their hashes and all 570 selected paths absent. The focused fixture
+also verifies that an ordinary scratch log beside a saved project remains eligible for cleanup.
 Retained archive/search workspace families are protected below. Generic cleanup cannot retire those records;
 any later retirement needs its own task and evidence. Unsafe entries appear in skipped with a reason; they are never followed or
 removed. Nested Git markers, symlinks, foreign devices, special files, nonignored paths and tracked

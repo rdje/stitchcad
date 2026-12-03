@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1177 — protect saved test projects during daily cleanup
+
+Cleanup preserved all 12 binary attachments and removed 570 reviewed paths (D497). Independent residue and tracked-content checks passed.
+
 ## STITCHCAD-G1-1176 — show draft annotations in the macOS viewport
 
 All six skirt labels follow navigation and stay clear of the measurement at two native sizes. Both Chrome renderers pass the shared label check.
@@ -214,23 +218,19 @@ describes the working command (D451).
 
 ## STITCHCAD-G1-1129 — locate a centred zipper on both sides of its sewing span
 
-Release review checks the evaluated zipper length against two actual straight
-sew lines and records one hardware unit for a single-copy placement.
+Release review checks zipper length against both straight sew lines and records one hardware unit for a single-copy placement.
 
 ## STITCHCAD-G1-1128 — validate release notion counts against placed buttons
 
-The native preview binds button counts to actual placements, preserves explicit
-empty inventories and keeps ambiguous repeated-copy counts open.
+Native preview validates button placements, preserves explicit empty inventories and keeps ambiguous repeated-copy counts open.
 
 ## STITCHCAD-G1-1127 — account for release pieces through walked seams and fused attachments
 
-The manifest preview records actual seam walks and declared fused attachments.
-The fixture judge and native preview refuse an unregistered attachment method (D450).
+The preview records walked seams and fused attachments. Fixture and native checks refuse unregistered methods (D450).
 
 ## STITCHCAD-G1-1126 — bind cut instructions to the current release drawing
 
-The manifest preview records each piece's cutting side, quantity, pairing, fold and
-label data. It refuses to transfer an edited-away fold to a replacement edge.
+The manifest records each piece's cutting side, quantity, pairing, fold and labels. It refuses to transfer a removed fold to a replacement edge.
 
 ## STITCHCAD-G1-1125 — bind authored material references to release piece assignments
 

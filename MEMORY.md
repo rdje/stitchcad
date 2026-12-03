@@ -6,4 +6,4 @@
 - Held,not cancelled:.5f.2 dependency/check/verify leaves are blocked;target/record-draft keeps the uncompiled .references.record drafts.
 - RAM:observe the trend,flag only a sustained rise above90%;no percentage stops work (docs/decisions/decision_ram-trend.md).
 - Producer inventory reconciled0966;.p.v/D156 runtime locality stay open.
-- Consult docs/ARTIFACT_CLEANUP.md before the next cleanup. Commit each slice, clear the brief, and run the OS-visible handoff check.
+- Cleanup completed 2026-12-03 (docs/ARTIFACT_CLEANUP.md). Commit each slice, clear the brief and run the OS-visible handoff check.

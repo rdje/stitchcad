@@ -458,9 +458,12 @@ def original_body_controls():
         def visit_Expr(self, node):
             if isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name):
                 if (self.function == 'inspect' and node.value.func.id == 'require'
-                        and ast.dump(node.value) == ast.dump(ast.parse(
-                            "require(not retained_proof(name), 'protected proof workspace: ' + name)",
-                            mode='eval').body)):
+                        and any(ast.dump(node.value) == ast.dump(ast.parse(guard, mode='eval').body)
+                            for guard in (
+                                "require(not retained_proof(name), 'protected proof workspace: ' + name)",
+                                "require(not any(saved_project_root(parent) for parent in path.parents), 'protected saved project: ' + name)",
+                                "require(not saved_project_root(entry), 'protected saved project: ' + rel)",
+                            ))):
                     return None
                 if (node.value.func.id == 'require' and node.value.args
                         and isinstance(node.value.args[0], ast.Compare)
@@ -474,6 +477,13 @@ def original_body_controls():
                             if self.function == 'main' else None)
             return self.generic_visit(node)
         def visit_If(self, node):
+            if self.function == 'census' and ast.dump(node) == ast.dump(ast.parse(
+                "if saved_project_root(Path(directory)):\n"
+                "    skipped.append({'path': rel, 'reason': 'protected saved project'})\n"
+                "    dirs[:] = []\n"
+                "    continue\n"
+            ).body[0]):
+                return None
             if (self.function == 'census' and isinstance(node.test, ast.BoolOp)
                     and isinstance(node.test.op, ast.Or) and len(node.test.values) == 2
                     and ast.dump(node.test.values[0]) == ast.dump(

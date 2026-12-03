@@ -27,10 +27,13 @@ STORES = (*CERTIFICATES, *LEGACY_NATIVE, *WORKSPACES)
 PROJECT_STORES = ('target/browser_app/managed', 'target/projects')
 PROJECT_FILES = (PROJECT_STORES[0] + '/8766/profile/Default/IndexedDB/project.leveldb/000003.log',
                  PROJECT_STORES[1] + '/skirt/notes/fitting.bin')
-ORDINARY = ('target/ordinary.log', 'target/other/book_search_future/ordinary.log')
+PROBE_PROJECT = 'target/browser_run/check/skirt'
+PROBE_FILES = (PROBE_PROJECT + '/project.json', PROBE_PROJECT + '/notes/fitting.bin')
+ORDINARY = ('target/ordinary.log', 'target/other/book_search_future/ordinary.log',
+            'target/browser_run/check/ordinary.log')
 RETAINED = (*(store + ('/retained.log' if store in LEGACY_NATIVE else '/retained.bin')
               for store in STORES), *PROJECT_FILES)
-NAMES = (*RETAINED, *ORDINARY)
+NAMES = (*RETAINED, *ORDINARY, *PROBE_FILES)
 
 
 def main():
@@ -82,12 +85,21 @@ def main():
             assert {row['path'] for row in census['candidates']} == {*ORDINARY, 'target/scratch'}, 'certificate census was not pruned or ordinary cleanup changed'
             assert not any(row['path'] == store or row['path'].startswith(store + '/')
                 for row in census['skipped'] for store in (*STORES, *PROJECT_STORES)), 'retained workspace traversed by census'
+            assert {'path': PROBE_PROJECT, 'reason': 'protected saved project'} in census['skipped']
+            assert not any(row['path'].startswith(PROBE_PROJECT + '/') for row in census['skipped'])
             scratch = next(row for row in census['candidates'] if row['path'] == 'target/scratch')
             # Git's platform launcher may create SDK cache data in the prepared local scratch.
             # That ordinary regenerable tree remains eligible; do not assume it stays empty.
             assert scratch['kind'] == 'tree'
 
         with patch.object(subprocess, 'run', local_git):
+            for name in (PROBE_FILES[1], PROBE_PROJECT, 'target/browser_run/check'):
+                try:
+                    module['inspect'](name, set())
+                except module['Refusal'] as error:
+                    assert 'protected saved project' in str(error), error
+                else:
+                    raise AssertionError('saved project attachment or ancestor admitted')
             require_protected(module)
         tree = ast.parse(copied.read_text())
         assignment = next(node for node in tree.body if isinstance(node, ast.Assign)
@@ -183,7 +195,9 @@ def main():
                 require_protected(module)
         assert {name: hashlib.sha256((BASE / name).read_bytes()).hexdigest() for name in NAMES} == saved
         assert all(source.read_bytes() == destination.read_bytes() for source, destination in mapping.items())
-        print(f'retained cleanup: protected{len(RETAINED)}/ordinary-strays2/actual omission-reds5/restored1; all data/source bytes unchanged, rc=0')
+        print(f'retained cleanup: protected{len(RETAINED) + len(PROBE_FILES)}/'
+              f'ordinary-strays{len(ORDINARY)}/actual omission-reds5/restored1; '
+              'all data/source bytes unchanged, rc=0')
     finally:
         if BASE.exists() or BASE.is_symlink():
             profile['plan_producer'](ROOT, directories=(BASE,))

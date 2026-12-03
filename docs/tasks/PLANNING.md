@@ -7,6 +7,7 @@
 - Created: `2026-09-29`
 - Owner: repo-local workflow
 
+D497 fixed in STITCHCAD-G1-1177 ([SPINE.21.20261203](SPINE.md)). Cleanup guards protect saved project attachments under target.
 D297 fixed0476; [whole workflow/independent-permission closure](../history/window23.md#stitchcad-devnotes-part631md).
 D295/D296 fixed0475; [whole discarded-context/tool-scope closure](../history/window23.md#stitchcad-devnotes-part630md).
 D294 fixed0473; [whole model/source runtime-boundary closure](../history/window23.md#stitchcad-devnotes-part628md).

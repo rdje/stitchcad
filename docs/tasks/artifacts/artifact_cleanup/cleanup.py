@@ -78,6 +78,11 @@ def retained_proof(name):
         parts[1].startswith(prefix) for prefix in PROOF_FAMILIES)
 
 
+def saved_project_root(path):
+    """Protect saved content even when the manifest is malformed or a link."""
+    return path.is_relative_to(ROOT / 'target') and os.path.lexists(path / 'project.json')
+
+
 def local(path):
     require(not path.is_absolute() and '..' not in path.parts and bool(path.parts), 'path locality')
     full = ROOT / path
@@ -96,6 +101,7 @@ def inspect(name, tracked_paths):
     path = local(Path(name))
     require(not retained_proof(name), 'protected proof workspace: ' + name)
     require(not any(under(name, p) for p in PROTECTED), 'protected output/store: ' + name)
+    require(not any(saved_project_root(parent) for parent in path.parents), 'protected saved project: ' + name)
     require(not any(under(p, name) for p in tracked_paths), 'tracked descendant: ' + name)
     environment = source_plan()
     require(subprocess.run(['git', '-C', str(ROOT), 'check-ignore', '-q', '--', name], env=environment).returncode == 0,
@@ -112,6 +118,7 @@ def inspect(name, tracked_paths):
         require(entry.is_file() or entry.is_dir(), 'special entry: ' + rel)
         digest.update((rel + '\0').encode())
         if entry.is_dir():
+            require(not saved_project_root(entry), 'protected saved project: ' + rel)
             digest.update(b'directory\0')
             entries.extend(sorted(entry.iterdir(), reverse=True))
         else:
@@ -159,6 +166,10 @@ def census():
     for directory, dirs, files in os.walk(ROOT / 'target', followlinks=False):
         rel = Path(directory).relative_to(ROOT).as_posix()
         if retained_proof(rel) or any(under(rel, prefix) for prefix in (*TREES, *PROTECTED)):
+            dirs[:] = []
+            continue
+        if saved_project_root(Path(directory)):
+            skipped.append({'path': rel, 'reason': 'protected saved project'})
             dirs[:] = []
             continue
         if '.git' in dirs or '.git' in files:

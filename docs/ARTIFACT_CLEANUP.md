@@ -11,6 +11,7 @@ Every cleanup needs a task-tree owner,verified evidence and a commit. History re
   Keep target/debug/deps and target/release/deps;linked incremental binaries refuse safe removal.
 - Preserve target/projects/ and target/browser_app/managed/ as saved project stores. This includes
   binary project attachments and IndexedDB transaction logs.
+- Preserve directories under target with a project.json marker, including saved test projects.
 - Numerical stores:target/trig_forward_certificate/,target/inverse_threshold_certificate/ and
   target/irrational_platform_certificate/. Payloads,inputs,binaries,captures and profiles are evidence.
 - Legacy native roots:target/root_body_faults/,target/arc_body_faults/,
@@ -34,4 +35,4 @@ Full guide:docs/book/src/annexes/artifact-cleanup.md. Probe controls never apply
 
 ## Latest cleanup
 
-- 2026-12-02 UTC, SPINE.21.20261202. Removed 3 trees and 2,266 stray logs. All 2,269 selected paths were absent. Byte-verified log copies are under `target/history-proof-cleanup-20261202/`.
+- 2026-12-03 UTC, SPINE.21.20261203. Removed 3 trees and 567 strays. All 570 paths were absent. Preserved 12 attachments and copied 519 logs byte for byte to `target/history-proof-cleanup-20261203/`.

@@ -338,23 +338,19 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
   finds them absent; `git ls-files` proves no tracked file was deleted; `make gate`, `make check`,
   `make book` and `make probes` are green afterwards, the last two regenerating exactly what was removed;
   `docs/ARTIFACT_CLEANUP.md` carries one entry, dated absolutely, and no history (that is git's).
-  Verification: recorded below and in the acceptance checklist — `target` went `40 648` KB → `10 808` KB
-  and `docs/book/book` `4 120` KB → absent, all nine paths found gone by the residue census, `0` stray
-  artifacts, `0` tracked artifact-shaped files before and after, `0` deleted tracked files, and all five
-  make targets green afterwards with the book and the incremental caches regenerated.
+  Verification: nine paths absent, no tracked deletions, five make targets passed. The book and incremental caches regenerated.
   Commit: `STITCHCAD-SPINE-0021`
 
 - ID: `SPINE.21.20261202`
   Status: `done`
-  Goal: discharge the daily cleanup and retain source-era logs for historical claims.
-  Paths: docs/ARTIFACT_CLEANUP.md,docs/book/src/annexes/artifact-cleanup.md.
-  - [x] ROOT CAUSE (WHY + WHERE): the latest record was 2026-11-07. The guarded plan selected 2,269 paths, rc=0.
-  - [x] ADDRESSED: `cleanup.py apply target/artifact_cleanup_audit/daily-20261202 --idle-cua` exited 0.
-    Three output trees and 2,266 logs were removed. All 4,601,799 log bytes matched the local copies before removal.
-  - [x] NO REGRESSION: independent path census found 0 of 2,269 selected paths present before rebuilding.
-    `git diff --exit-code` returned 0 before documentation edits. The mdBook regenerated through the normal build.
-  Commit: STITCHCAD-G1-1037.
-
+  Evidence: `git show 37748599 -- docs/tasks/SPINE.md`. Removed 3 trees and 2,266 logs with verified copies.
+- ID: `SPINE.21.20261203`
+  Status: `done`
+  Goal: daily cleanup and saved-project protection (D497, P1).
+  - [x] Root cause — initial plan `rc=0` selected 12 saved attachments. The focused fixture failed with `saved project attachment or ancestor admitted` (`rc=1`).
+  - [x] Addressed — marker-aware inspector and census passed the fixture and legacy comparator (`rc=0`). Revised plan omitted the 12 files. Guarded apply removed 3 trees and 567 strays (`rc=0`).
+  - [x] No regression — 570 absent paths, 5,937 preserved skips, 12 exact attachment hashes and 2,094 tracked files unchanged (`rc=0`). Verified 519 log copies.
+  Evidence: STITCHCAD-G1-1177. Audit at `target/artifact_cleanup_audit/daily-20261203-protected/`.
 - ID: `SPINE.21a`
   Status: `done`
   Goal:completed;[whole scope/proofs](../history/stitchcad-devnotes-part1095.md).
