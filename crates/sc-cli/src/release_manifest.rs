@@ -131,6 +131,11 @@ impl ProductionCheck {
                 open_sources.push(field.to_owned());
             }
         }
+        let design_owner = object([
+            ("kind", text("design")),
+            ("id", text(&drawing.design)),
+            ("revision", text(&drawing.revision)),
+        ]);
         let mut assumptions: Vec<_> = open_sources
             .into_iter()
             .map(|field| {
@@ -138,6 +143,7 @@ impl ProductionCheck {
                     ("field", Value::Text(field)),
                     ("state", text(State::Unknown.token())),
                     ("disposition", text(ArtifactDisposition::Block.token())),
+                    ("owner", design_owner.clone()),
                 ])
             })
             .collect();
@@ -248,18 +254,30 @@ impl ProductionCheck {
 }
 
 fn collect_profile_assumptions(policy: &BTreeMap<String, Value>, assumptions: &mut Vec<Value>) {
-    let format = policy
-        .get("factory_format")
-        .and_then(Value::as_object)
-        .and_then(|format| format.get("fields"));
+    let format = policy.get("factory_format").and_then(Value::as_object);
+    let mut source = BTreeMap::from([("kind".to_owned(), text("factory_profile"))]);
+    if let Some(format) = format {
+        for key in ["profile_id", "schema_version", "content_version"] {
+            if let Some(value) = format.get(key) {
+                source.insert(key.to_owned(), value.clone());
+            }
+        }
+    }
+    if let Some(digest) = policy.get("profile_content_sha256") {
+        source.insert("profile_content_sha256".to_owned(), digest.clone());
+    }
+    let owner = Value::Object(source);
     let candidate = policy.get("factory_candidate_fields");
     for (scope, fields) in [
-        ("factory_format.fields", format),
+        (
+            "factory_format.fields",
+            format.and_then(|format| format.get("fields")),
+        ),
         ("factory_candidate_fields", candidate),
     ] {
         if let Some(fields) = fields.and_then(Value::as_object) {
             for (name, decision) in fields {
-                push_assumption(assumptions, format!("{scope}.{name}"), decision);
+                push_assumption(assumptions, format!("{scope}.{name}"), decision, &owner);
             }
         }
     }
@@ -278,14 +296,14 @@ fn collect_profile_assumptions(policy: &BTreeMap<String, Value>, assumptions: &m
             for (role, field) in used {
                 if let Some(decision) = field.as_object().and_then(|field| field.get("decision")) {
                     let path = format!("factory_logical_notches.entries[{index}].fields.{role}");
-                    push_assumption(assumptions, path, decision);
+                    push_assumption(assumptions, path, decision, &owner);
                 }
             }
         }
     }
 }
 
-fn push_assumption(assumptions: &mut Vec<Value>, field: String, decision: &Value) {
+fn push_assumption(assumptions: &mut Vec<Value>, field: String, decision: &Value, owner: &Value) {
     let state = decision
         .as_object()
         .and_then(|fields| fields.get("state"))
@@ -294,6 +312,7 @@ fn push_assumption(assumptions: &mut Vec<Value>, field: String, decision: &Value
         assumptions.push(object([
             ("field", Value::Text(field)),
             ("decision", decision.clone()),
+            ("owner", owner.clone()),
         ]));
     }
 }

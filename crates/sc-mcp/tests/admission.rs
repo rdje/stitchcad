@@ -2281,10 +2281,27 @@ fn release_manifest_preview_binds_exact_files_and_reports_missing_scope() {
         assumption("inputs.ease_set")["disposition"].as_text(),
         Some("block")
     );
+    let owner = assumption("inputs.ease_set")
+        .get("owner")
+        .and_then(Value::as_object)
+        .expect("the open ease has a design owner");
+    let design = manifest["design_revision"].as_object().expect("design");
+    assert_eq!(owner["kind"].as_text(), Some("design"));
+    assert_eq!(owner["id"], design["design"]);
+    assert_eq!(owner["revision"], design["revision"]);
     let material = assumption("factory_format.fields.shrinkage_xy_pct");
     let decision = material["decision"].as_object().expect("used assumption");
     assert_eq!(decision["state"].as_text(), Some("assumed"));
     assert_eq!(decision["disposition"].as_text(), Some("badge"));
+    let owner = material["owner"].as_object().expect("saved profile owner");
+    assert_eq!(owner["kind"].as_text(), Some("factory_profile"));
+    assert_eq!(owner["profile_id"].as_text(), Some("release-preview"));
+    assert_eq!(owner["schema_version"].as_text(), Some("2.0"));
+    assert_eq!(owner["content_version"].as_text(), Some("1.0.0"));
+    assert_eq!(
+        owner["profile_content_sha256"],
+        policy["profile_content_sha256"]
+    );
     assert_eq!(server.call("trace", "{}").expect("unchanged audit"), trace);
     assert_eq!(
         std::fs::read(directory.join("project.json")).expect("unchanged manifest"),

@@ -78,6 +78,11 @@ the cutting side, quantity, pairing, fold and label data against each piece.
 The detached binding is present for review. Package completeness stays pending
 and the preview keeps the file pair in memory.
 
+Each open source carries an `owner` record. An omitted ease set names the
+design identity and revision to update. An assumed shrinkage value names the
+saved Factory Profile edition, including its content digest. Where a job layer
+contributes a decision, the composition record retains its separate source.
+
 ## 3. Identity, approval and stale-ification
 
 **A package's identity is the digest of its canonical manifest**, which includes every artifact hash, so

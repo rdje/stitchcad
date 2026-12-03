@@ -352,16 +352,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.ease`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-mcp --test admission release_manifest_preview_binds_exact_files_and_reports_missing_scope`, 1 failed, rc=101. D452: manifest builder omitted unknown ease from blockers.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight the_draft_tools_schema_admits_everything_a_draft_holds what_a_caller_did_replays_through_the_command_line_to_the_same_files`, 14 passed, rc=0. Saved ease, exact POM, compression, empty and missing cases.
-  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, book and censuses passed, rc=0.
-  Commit: STITCHCAD-G1-1131.
+  Result: revisioned ease scopes and D452 fixed. `git show 3451596b -- docs/tasks/G4-PROFILES.md`.
+
+- ID: `G4-PROFILES.7.release.package.owners`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-mcp --test admission release_manifest_preview_binds_exact_files_and_reports_missing_scope`, 1 failed, rc=101. D453: the manifest omitted the blocker owner.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 12 passed, rc=0. Open ease names its design revision; assumed shrinkage names its exact saved profile.
+  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, rendered owner examples and clean censuses, rc=0.
+  Commit: STITCHCAD-G1-1132.
 
 - ID: `G4-PROFILES.7.release.package.prepare`
   Status: `pending`
   Goal: native preparation rejects incomplete scope and stages a complete candidate atomically.
   Check target fold paths and fastener marks. HPGL uses closed cuts; zipper placement leaves authored notches separate.
-  D453: preview a draft without ease. The blocker has field/state/disposition and lacks the explicit owner required by release §2. Bind owners before sealing.
 
 - ID: `G4-PROFILES.8`
   Status: `done`

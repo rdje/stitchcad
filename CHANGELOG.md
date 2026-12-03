@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1132 — identify the owners of open release dependencies
+
+Each open source points to the exact design revision or the saved profile
+edition and content digest responsible for the field (D453).
+
 ## STITCHCAD-G1-1131 — carry revisioned ease into release review
 
 The preview validates body inputs, evaluated garment dimensions and declared
