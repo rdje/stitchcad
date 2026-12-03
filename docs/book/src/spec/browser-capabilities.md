@@ -23,6 +23,17 @@ revision, piece count and drawing backend. Resize the page to refit the pattern.
 A refused folder leaves the open project available. An undrafted project opens
 with its saved revision and a drawing diagnostic. [Directory picker contract](https://wicg.github.io/entries-api/#dom-htmlinputelement-webkitdirectory)
 
+While a project is opening, **Cancel opening** remains available. For example,
+open the skirt and then choose a larger project. Cancel that opening to keep the
+skirt and its saved revision available for drawing, saving and export. The
+browser reads and evaluates the new project in a separate worker. The worker
+becomes the active project only after opening succeeds. The same control works
+when opening an image file or a browser copy. Saves and exports run to completion.
+
+Chrome 158.0.8127.91 canceled a pending folder open with an 8 MiB attachment.
+The original skirt kept its five pieces and revision `1`, and the browser saved
+it again before opening another project.
+
 Headless Chrome 158.0.8127.91 opened the edited skirt and kept all five pieces
 visible when the page resized from 1120 × 780 to 840 × 620. The same check passed
 with WebGPU and with Canvas 2D after disabling GPU acceleration. This opening

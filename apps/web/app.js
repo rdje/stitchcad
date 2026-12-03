@@ -11,6 +11,7 @@ const project = document.getElementById("project");
 const projectName = document.getElementById("project-name");
 const revision = document.getElementById("project-revision");
 const pieceCount = document.getElementById("piece-count");
+const cancelOpening = document.getElementById("cancel-opening");
 const status = document.getElementById("status");
 const backend = document.getElementById("backend");
 const empty = document.getElementById("empty");
@@ -19,10 +20,7 @@ const exportControls = document.getElementById("export-controls");
 const exportFormat = document.getElementById("export-format");
 const exportFile = document.getElementById("export-file");
 const exportRecord = document.getElementById("export-record");
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
 const imageSuffix = ".stitchcad.json";
-const hexBytes = Array.from({length: 256}, (_unused, byte) => byte.toString(16).padStart(2, "0"));
 const formats = new Map([
   ["canonical", {format: "canonical", path: "exports/pattern.json", mime: "application/json"}],
   ["dxf", {format: "dxf", semantics: "cut_as_1", path: "exports/pattern.dxf", mime: "application/octet-stream"}],
@@ -62,27 +60,39 @@ function offerExport(link, file, mime) {
   offerDownload(link, file.path.split("/").at(-1), bytes, mime);
 }
 
-async function projectImage(files) {
-  const image = Object.create(null);
-  let name = null;
-  for (const file of files) {
-    const slash = file.webkitRelativePath.indexOf("/");
-    const parent = file.webkitRelativePath.slice(0, slash);
-    const path = file.webkitRelativePath.slice(slash + 1);
-    if (slash < 1 || !path || (name !== null && name !== parent)) {
-      throw new Error("Choose one saved project folder.");
-    }
-    if (Object.hasOwn(image, path)) {
-      throw new Error("The folder contains two entries for " + path + ".");
-    }
-    name = parent;
-    let hex = "";
-    for (const byte of new Uint8Array(await file.arrayBuffer())) {
-      hex += hexBytes[byte];
-    }
-    image[path] = hex;
+function createProjectWorker() {
+  const worker = new Worker("engine.js");
+  const requests = new Map();
+  let nextId = 0;
+  let stopped;
+
+  function close(reason = "The project worker closed.") {
+    stopped = new Error(reason);
+    worker.terminate();
+    for (const request of requests.values()) request.reject(stopped);
+    requests.clear();
   }
-  return {name, bytes: encoder.encode(JSON.stringify(image))};
+
+  worker.onmessage = ({data}) => {
+    const request = requests.get(data.id);
+    if (!request) return;
+    requests.delete(data.id);
+    if (data.error !== undefined) request.reject(new Error(data.error));
+    else request.resolve(data.result);
+  };
+  worker.onerror = () => close("The project worker could not run.");
+  worker.onmessageerror = () => close("The project worker returned an unreadable response.");
+
+  function request(command, input) {
+    if (stopped) return Promise.reject(stopped);
+    const id = ++nextId;
+    return new Promise((resolve, reject) => {
+      worker.postMessage({id, command, input});
+      requests.set(id, {resolve, reject});
+    });
+  }
+
+  return {close, request};
 }
 
 async function browserStorageAllowed(token) {
@@ -130,28 +140,14 @@ async function browserImage(mode, command) {
 async function start() {
   const response = await fetch("sc_viewer.wasm");
   if (!response.ok) throw new Error("The StitchCAD module could not be loaded.");
-  const program = await WebAssembly.instantiateStreaming(response, {});
-  const module = program.instance.exports;
+  const program = await WebAssembly.compileStreaming(response);
   const viewport = await createPatternViewport(stage, document.getElementById("surface"), null,
     (name) => { backend.textContent = name; });
   const storageToken = new URLSearchParams(location.hash.slice(1)).get("storage");
   const browserStorage = await browserStorageAllowed(storageToken);
   let state = null;
-
-  function sendBytes(bytes) {
-    module.sc_input_clear(1);
-    for (const byte of bytes) module.sc_input_push(1, byte);
-  }
-
-  function send(text) {
-    sendBytes(encoder.encode(text));
-  }
-
-  function output() {
-    const bytes = new Uint8Array(module.sc_output_len());
-    for (let at = 0; at < bytes.length; at += 1) bytes[at] = module.sc_output_byte(at);
-    return decoder.decode(bytes);
-  }
+  let active = null;
+  let opening = null;
 
   function paint() {
     revision.textContent = state.revision;
@@ -160,18 +156,44 @@ async function start() {
     viewport.paint(state);
   }
 
-  function openProject(name, bytes) {
-    sendBytes(bytes);
-    const width = BigInt(Math.max(1, stage.clientWidth));
-    const height = BigInt(Math.max(1, stage.clientHeight));
-    if (module.sc_shell_open_project(width, height) !== 0) throw new Error(output());
-    state = JSON.parse(output());
-    clearExports();
-    clearDownload(projectDownload);
-    projectName.textContent = name;
-    project.hidden = false;
-    paint();
-    showStatus(state.failed ? state.status : "", state.failed);
+  async function openProject(message, read) {
+    let next;
+    try {
+      next = createProjectWorker();
+    } catch (error) {
+      showStatus(error.message, true);
+      return;
+    }
+    opening = next;
+    setBusy(true);
+    showStatus(message);
+    try {
+      const source = await read();
+      if (opening !== next) return;
+      const width = Math.max(1, stage.clientWidth);
+      const height = Math.max(1, stage.clientHeight);
+      const opened = await next.request("open", {source, program, width, height});
+      if (opening !== next) return;
+      const previous = active;
+      active = next;
+      previous?.close();
+      state = opened.state;
+      clearExports();
+      clearDownload(projectDownload);
+      projectName.textContent = opened.name;
+      project.hidden = false;
+      paint();
+      showStatus(state.failed ? state.status : "", state.failed);
+      if (stage.clientWidth !== width || stage.clientHeight !== height) refit();
+    } catch (error) {
+      if (opening === next) showStatus(error.message, true);
+    } finally {
+      if (opening === next) {
+        opening = null;
+        if (active !== next) next.close();
+        setBusy(false);
+      }
+    }
   }
 
   function setBusy(busy) {
@@ -181,6 +203,7 @@ async function start() {
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
+    cancelOpening.hidden = opening === null;
   }
 
   async function projectOperation(message, operation) {
@@ -195,91 +218,88 @@ async function start() {
     }
   }
 
-  function savedImage() {
-    if (module.sc_shell_save_project() !== 0) throw new Error(output());
-    return output();
-  }
-
   function openFrom(picker, read) {
     picker.addEventListener("change", async () => {
       const files = Array.from(picker.files);
       if (files.length === 0) return;
       picker.value = "";
-      await projectOperation("Opening project…", async () => {
-        const {name, bytes} = await read(files);
-        openProject(name, bytes);
-      });
+      await openProject("Opening project…", () => read(files));
     });
   }
 
-  openFrom(folder, projectImage);
-  openFrom(imageFile, async ([file]) => ({
-    name: file.name,
-    bytes: new Uint8Array(await file.arrayBuffer()),
-  }));
+  openFrom(folder, (files) => ({files: files.map((file) => ({file, relativePath: file.webkitRelativePath}))}));
+  openFrom(imageFile, ([file]) => ({file}));
 
-  saveProject.addEventListener("click", () => {
-    clearDownload(projectDownload);
-    try {
-      const name = projectName.textContent;
-      const filename = name.endsWith(imageSuffix) ? name : name + imageSuffix;
-      offerDownload(projectDownload, filename, savedImage(), "application/json");
-      showStatus("Project image ready to download.");
-    } catch (error) {
-      showStatus(error.message, true);
-    }
+  cancelOpening.addEventListener("click", () => {
+    if (opening === null) return;
+    opening.close();
+    opening = null;
+    setBusy(false);
+    showStatus("Project opening canceled.");
   });
+
+  saveProject.addEventListener("click", () => projectOperation("Preparing project image…", async () => {
+    clearDownload(projectDownload);
+    const name = projectName.textContent;
+    const filename = name.endsWith(imageSuffix) ? name : name + imageSuffix;
+    const image = await active.request("save");
+    offerDownload(projectDownload, filename, image, "application/json");
+    showStatus("Project image ready to download.");
+  }));
 
   if (browserStorage) {
     openBrowserCopy.hidden = false;
     saveBrowserCopy.hidden = false;
-    openBrowserCopy.addEventListener("click", () => projectOperation("Opening browser copy…", async () => {
+    openBrowserCopy.addEventListener("click", () => openProject("Opening browser copy…", async () => {
       const saved = await browserImage("readonly", (images) => images.get("project"));
       if (saved === undefined) throw new Error("This browser profile has no saved project.");
-      openProject(saved.name, encoder.encode(saved.image));
+      return saved;
     }));
     saveBrowserCopy.addEventListener("click", () => projectOperation("Saving browser copy…", async () => {
-      const copy = {name: projectName.textContent, image: savedImage()};
+      const copy = {name: projectName.textContent, image: await active.request("save")};
       await browserImage("readwrite", (images) => images.put(copy, "project"));
       showStatus("Browser copy saved.");
     }));
   }
 
   exportFormat.addEventListener("change", clearExports);
-  exportForm.addEventListener("submit", (event) => {
+  exportForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const selection = formats.get(exportFormat.value);
     if (exportControls.disabled || !selection) return;
-    clearExports();
-    try {
-      const {mime, ...request} = selection;
-      send(JSON.stringify({do: "export_pattern", ...request}));
-      if (module.sc_shell_act() !== 0) throw new Error("Open a project before exporting.");
-      state = JSON.parse(output());
-      if (state.failed) {
-        showStatus(state.status, true);
-        return;
-      }
-      if (!state.file) throw new Error("The export returned no file.");
-      clearDownload(projectDownload);
-      offerExport(exportFile, state.file, mime);
-      exportFile.textContent = "Download " + exportFile.download;
-      if (state.file.record) offerExport(exportRecord, state.file.record, "application/json");
-      showStatus(state.status);
-    } catch (error) {
+    await projectOperation("Preparing export…", async () => {
       clearExports();
-      showStatus(error.message, true);
-    }
+      const {mime, ...request} = selection;
+      const result = await active.request("act", {do: "export_pattern", ...request});
+      if (result.failed) throw new Error(result.status);
+      if (!result.file) throw new Error("The export returned no file.");
+      clearDownload(projectDownload);
+      try {
+        offerExport(exportFile, result.file, mime);
+        exportFile.textContent = "Download " + exportFile.download;
+        if (result.file.record) offerExport(exportRecord, result.file.record, "application/json");
+      } catch (error) {
+        clearExports();
+        throw error;
+      }
+      showStatus(result.status);
+    });
   });
 
-  new ResizeObserver(() => {
-    if (!state || stage.clientWidth === 0 || stage.clientHeight === 0) return;
-    send(JSON.stringify({do: "resize", width: stage.clientWidth, height: stage.clientHeight}));
-    if (module.sc_shell_act() === 0) {
-      state = JSON.parse(output());
+  async function refit() {
+    const worker = active;
+    const {clientWidth: width, clientHeight: height} = stage;
+    if (worker === null || width === 0 || height === 0) return;
+    try {
+      const resized = await worker.request("act", {do: "resize", width, height});
+      if (worker !== active) return;
+      state = resized;
       paint();
+    } catch (error) {
+      if (worker === active) showStatus(error.message, true);
     }
-  }).observe(stage);
+  }
+  new ResizeObserver(refit).observe(stage);
 
   setBusy(false);
   const storageRefused = Boolean(storageToken) && !browserStorage;

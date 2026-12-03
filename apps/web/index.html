@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; worker-src 'self'">
     <title>StitchCAD</title>
     <link rel="stylesheet" href="app.css">
     <script defer src="viewport.js"></script>
@@ -46,6 +46,7 @@
     </main>
     <footer>
       <p id="status" role="status">Starting StitchCAD…</p>
+      <button id="cancel-opening" type="button" hidden>Cancel opening</button>
       <div class="downloads">
         <a id="project-download" hidden download>Download project image</a>
         <a id="export-file" hidden download></a>

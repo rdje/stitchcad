@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1160 — cancel a browser project opening and retain the current project
+
+Browser project commands run in a worker. Chrome canceled an opening with an 8 MiB attachment, saved the still-open skirt and opened a different project afterward.
+
 ## STITCHCAD-G1-1159 — reopen a project in checkout-local browser storage
 
 Managed Chrome reopened a byte-identical project after restart. An aborted save kept the earlier copy. Cleanup now preserves IndexedDB transaction logs and project attachments (D482, D484).
@@ -529,18 +533,15 @@ Citations match the saved field, value and receiver. Historical observations ret
 
 ## STITCHCAD-G1-1052 — preserve Factory Profile evidence history
 
-The project ledger retains observations, supersession links and withdrawals. The badge for an
-exact claim derives from the active records, and staging rejects changed history.
+The ledger retains observations, supersession and withdrawals. Active records set each claim badge (`b9fed5c5`).
 
 ## STITCHCAD-G1-1051 — record exact Factory Profile observations
 
-Each observation records one typed parameter value, receiver version, import settings, artifact
-digests, procedure, observer, date and result. Canonical serialization preserves the scope.
+Observations preserve typed claims, receiver scope, artifact digests, procedure and attribution (`7b627ba6`).
 
 ## STITCHCAD-G1-1050 — check cubic knife radius before flattening
 
-Factory Profile preparation checks the interior radius of source cubics and keeps shallow
-corners on line-only pieces. Allowance adjusts the radius of a surviving bend.
+Factory Profiles check interior cubic radius before flattening and account for allowance at surviving bends (`8cf028b6`).
 
 ## STITCHCAD-G1-1049 — prepare checked Factory Profile drafts in a session
 
@@ -580,8 +581,7 @@ Factory Profile rule templates display field labels and values while keeping unk
 
 ## STITCHCAD-G1-1040 — persist typed Factory Profile rules
 
-Factory Profiles persist versioned rules and validate declared fields, scope, units and templates.
-The original roadmap example keeps its canonical digest. `git show 4e3992e6 -- CHANGELOG.md`.
+Factory Profiles persist versioned rules and validate fields, scope, units and templates (`4e3992e6`).
 
 ## STITCHCAD-G1-1039 — assign deterministic handles to numbered DXF records
 

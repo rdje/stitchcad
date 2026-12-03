@@ -32,6 +32,8 @@ which browser, and what has not.
 Five replay functions pass bytes one at a time without raw pointers. The
 module also exports functions for the development viewer and canvas spike.
 The workspace allows `no_mangle` for these WebAssembly entry points.
+The browser app runs project commands in a dedicated worker and draws the
+returned geometry in the page. [Open and cancel a project](browser-capabilities.md#open-a-project-in-the-browser-app)
 
 | Name | What it does |
 | --- | --- |

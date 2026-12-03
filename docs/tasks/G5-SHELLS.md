@@ -118,11 +118,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.2.persist.indexeddb`
   Status: `done`
-  Evidence: STITCHCAD-G1-1159. A managed profile and no-store handling fix D482. D484 protects Chrome WALs and project attachments.
+  Evidence: `git show c7c16b16 -- docs/tasks/G5-SHELLS.md`. Restart, D482 and D484 passed.
 
 - ID: `G5-SHELLS.2.cancel`
-  Status: `pending`
-  Goal: cancel a slow project opening and keep the open project available.
+  Status: `done`
+  Evidence: STITCHCAD-G1-1160. Cancel a pending worker and keep the active project.
 
 - ID: `G5-SHELLS.2.verify`
   Status: `pending`
@@ -220,8 +220,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.2.cancel` | `pending` | interrupt project opening |
-| 2 | `G5-SHELLS.2.verify` | `pending` | browser capability matrix |
+| 1 | `G5-SHELLS.2.verify` | `pending` | browser capability matrix |
 
 ## Open Questions
 
@@ -229,14 +228,14 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 75d927e8:scripts/run_browser.py` `rc=0` shows no pinned profile. D484 inspector admitted a real IndexedDB log.
-- [x] Addressed — Chrome 158 reopened revision 1 across two launches. Seven files matched and an aborted save kept the copy (`rc=0`).
-- [x] No regression — ordinary image round trip `rc=0`. Real log refused unchanged. Cleanup protected16/strays2/omission-reds5 (`rc=0`).
+- [x] Root cause — `git show c7c16b16:apps/web/app.js` `rc=0` showed the open call running on the page thread.
+- [x] Addressed — Chrome 158 canceled a posted worker request with an 8 MiB attachment. The skirt kept five pieces and revision 1 (`rc=0`).
+- [x] No regression — the retained project saved and the next open succeeded. The portable and browser-copy round trips matched seven files (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.2.persist.indexeddb`: Chrome, locality refusals, cleanup contract and book `rc=0`.
+2026-12-03 `.2.cancel`: Chrome cancellation, file and browser-copy checks and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.2.persist.indexeddb` STITCHCAD-G1-1159.
+Tree seed `0e468ab0`. `.2.cancel` STITCHCAD-G1-1160.

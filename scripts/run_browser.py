@@ -114,7 +114,7 @@ def main():
     store = Path('target/browser_app')
     session = args.dev_session
     if session is None:
-        sources.update({name: WEB / name for name in ('index.html', 'app.css', 'app.js')})
+        sources.update({name: WEB / name for name in ('index.html', 'app.css', 'app.js', 'engine.js')})
     else:
         session = ROOT / session
         if not session.is_file():
