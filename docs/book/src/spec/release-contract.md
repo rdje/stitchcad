@@ -202,7 +202,10 @@ record both rendered openings, and the notion inventory binds the recipe length.
 A hook-and-bar inventory unit contains one placed hook and one placed bar.
 Both can attach to the same cut copy of a waistband. The preview checks two
 distinct attachment points on that piece, inside its sew boundary, and records
-the evaluated directions. Purchase specifications and evidence of the finished
+the evaluated directions. The [prepared PDF](pdf-output.md#hook-and-bar-marks)
+labels both anchors and shows their directions. Its companion records those
+placements in the drawing's coordinates after any material compensation.
+Purchase specifications and evidence of the finished
 assembly remain production review inputs.
 
 ## 5. The graduated acceptance states

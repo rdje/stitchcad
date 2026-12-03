@@ -160,6 +160,7 @@ pub(crate) fn write_profile_pdf(
     };
     let mut compensated_folds = BTreeMap::new();
     let mut compensated_zippers = Vec::new();
+    let mut compensated_hooks_and_bars = Vec::new();
     let compensated = match shrinkage {
         DraftShrinkage::Undeclared => None,
         DraftShrinkage::Open(field, resolve) => {
@@ -209,6 +210,21 @@ pub(crate) fn write_profile_pdf(
                     }
                     compensated_zippers.push(moved);
                 }
+                for hardware in construction.hooks_and_bars {
+                    let mut moved = hardware.clone();
+                    for anchor in [&mut moved.hook, &mut moved.bar] {
+                        anchor.direction = scale.line(anchor.direction).ok_or_else(|| {
+                            refusal(
+                                "release_fasteners",
+                                format!(
+                                    "the compensated hook and bar {} is out of range",
+                                    hardware.name
+                                ),
+                            )
+                        })?;
+                    }
+                    compensated_hooks_and_bars.push(moved);
+                }
                 let flattening = Flattening {
                     bound: 100,
                     achieved: crate::draft::TOLERANCE + 1,
@@ -242,12 +258,15 @@ pub(crate) fn write_profile_pdf(
         PdfConstruction {
             folds: &compensated_folds,
             zippers: &compensated_zippers,
+            hooks_and_bars: &compensated_hooks_and_bars,
         }
     } else {
         construction
     };
     let output = if contour == CutContour::WithAllowance
-        && !(construction.folds.is_empty() && construction.zippers.is_empty())
+        && !(construction.folds.is_empty()
+            && construction.zippers.is_empty()
+            && construction.hooks_and_bars.is_empty())
     {
         write_pdf_with_construction(
             drawing,
@@ -266,7 +285,9 @@ pub(crate) fn write_profile_pdf(
             PdfError::InvalidNotch { .. } => "parameters[notch_geometry]",
             PdfError::InvalidLogicalNotch { .. } => "notch",
             PdfError::InvalidFold { .. } => "cut_instructions",
-            PdfError::InvalidZipper { .. } => "release_fasteners",
+            PdfError::InvalidZipper { .. } | PdfError::InvalidHookAndBar { .. } => {
+                "release_fasteners"
+            }
             _ => "drawing",
         };
         refusal(field, error.to_string())

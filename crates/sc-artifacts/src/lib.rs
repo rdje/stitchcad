@@ -58,7 +58,7 @@ pub use pattern::{
 pub use pdf::{
     write_pdf, write_pdf_preview, write_pdf_preview_with_logical_notches,
     write_pdf_with_construction, write_pdf_with_folds, PageLayout, PdfArtifact, PdfConstruction,
-    PdfError, PdfPreviewContour, PdfPreviewOptions, PdfZipper, PdfZipperSide, Sheet, PDF_TARGET,
-    PDF_WRITER, SCALE_SQUARE,
+    PdfError, PdfFastenerAnchor, PdfHookAndBar, PdfPreviewContour, PdfPreviewOptions, PdfZipper,
+    PdfZipperSide, Sheet, PDF_TARGET, PDF_WRITER, SCALE_SQUARE,
 };
 pub use seams::{stretch, stretch_length, walk, WalkError, WalkReport, WALK_TOLERANCE};

@@ -1,7 +1,7 @@
 //! Notion counts matched to the physical placements represented by a native drawing.
 use super::{object, text, DeclarationScope};
 use crate::draft::Lengths;
-use sc_artifacts::{Pattern, PdfZipper};
+use sc_artifacts::{Pattern, PdfHookAndBar, PdfZipper};
 use sc_profiles::State;
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -52,11 +52,13 @@ struct Placement<'a> {
 enum Geometry<'a> {
     Record(Value),
     Zipper(fasteners::Zipper<'a>),
+    HookAndBar(fasteners::HookAndBar<'a>),
 }
 
 pub(crate) struct NotionScope {
     pub(crate) declaration: DeclarationScope,
     pub(crate) zippers: Vec<PdfZipper>,
+    pub(crate) hooks_and_bars: Vec<PdfHookAndBar>,
 }
 
 pub(crate) fn notion_scope<'lengths>(
@@ -95,6 +97,7 @@ pub(crate) fn notion_scope<'lengths>(
     let mut unresolved = Vec::new();
     let mut items = BTreeMap::new();
     let mut zippers = Vec::new();
+    let mut hooks_and_bars = Vec::new();
     let buttons = drawing.buttons.iter().map(|button| Placement {
         name: &button.name,
         kind: Kind::Button,
@@ -146,6 +149,12 @@ pub(crate) fn notion_scope<'lengths>(
                 }
                 zipper.to_value()
             }
+            Geometry::HookAndBar(hardware) => {
+                if state == State::Known {
+                    hooks_and_bars.push(hardware.pdf(name));
+                }
+                hardware.to_value()
+            }
         };
         let mut record = BTreeMap::from([
             ("state".to_owned(), text(state.token())),
@@ -192,6 +201,7 @@ pub(crate) fn notion_scope<'lengths>(
             unresolved,
         },
         zippers,
+        hooks_and_bars,
     }))
 }
 

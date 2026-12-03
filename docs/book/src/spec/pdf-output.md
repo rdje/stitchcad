@@ -155,6 +155,23 @@ marks span 144 mm each. The inventory still records one zipper and its
 Preparation refuses a zipper whose marks touch a cut boundary or whose
 inventory cannot account for one placed pair.
 
+### Hook and bar marks
+
+The prepared PDF labels the two attachment squares **H** for hook and
+**B** for bar. The arrow shows the evaluated direction from each anchor.
+For example, the waistband can carry a hook toward the right short end
+and a bar toward the left short end. The arrow uses a fixed printable length.
+The marks must have separate room on the piece and clear its cut outline.
+The automatic piece caption shifts clear of these marks while the attachment
+squares stay at their evaluated positions.
+
+| PDF companion field | Contents |
+| --- | --- |
+| `hook_and_bar_um` | Map from closure name to the two placed components. |
+| `hook`, `bar` | The piece, attachment point and direction point for each component. |
+| `at_um` | Attachment point in whole micrometres after any compensation and before page placement. |
+| `toward_um` | A second point, in the same coordinates, giving the arrow's direction. |
+
 ## Precision
 
 Coordinates are written in points to four decimal places, about 0.035 micrometres, computed from whole micrometres without floating point. The record publishes that. A printer has its own error, far larger, which is what the scale square exists to catch.

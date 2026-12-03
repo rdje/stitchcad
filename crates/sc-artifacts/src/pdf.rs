@@ -10,6 +10,9 @@ use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
+mod hardware;
+use hardware::HookBarMark;
+
 /// The registered target this writes.
 pub const PDF_TARGET: &str = "pdf-a0";
 /// The writer's identity, recorded with each artifact.
@@ -32,6 +35,7 @@ const ZIPPER_NOTICE: &str = "Zipper opening from filled to open square.";
 const FOLD_AND_ZIPPER_NOTICE: &str =
     "Dash-dot fold, do not cut. Zipper from filled to open square.";
 const ZIPPER_END_HALF_SIDE: i64 = 600;
+const HOOK_AND_BAR_NOTICE: &str = "H is hook, B is bar. Arrows mark direction.";
 
 /// The boundary shown by a profile-scoped PDF preview.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -85,6 +89,26 @@ pub struct PdfZipper {
     pub sides: [PdfZipperSide; 2],
 }
 
+/// An attachment anchor and its direction in drawing coordinates.
+#[derive(Clone, Debug)]
+pub struct PdfFastenerAnchor {
+    /// The piece receiving this sewing mark.
+    pub piece: String,
+    /// The anchor and a second point giving its direction.
+    pub direction: Line,
+}
+
+/// Two placed parts of one hook and bar closure.
+#[derive(Clone, Debug)]
+pub struct PdfHookAndBar {
+    /// The name of this placed closure.
+    pub name: String,
+    /// The position and direction of the hook.
+    pub hook: PdfFastenerAnchor,
+    /// The position and direction of the bar.
+    pub bar: PdfFastenerAnchor,
+}
+
 /// Construction marks from checked cutting and sewing instructions.
 #[derive(Clone, Copy, Debug)]
 pub struct PdfConstruction<'a> {
@@ -92,6 +116,8 @@ pub struct PdfConstruction<'a> {
     pub folds: &'a BTreeMap<String, Line>,
     /// Paired zipper openings with their placement identities.
     pub zippers: &'a [PdfZipper],
+    /// The checked hook and bar placements.
+    pub hooks_and_bars: &'a [PdfHookAndBar],
 }
 
 /// A sheet's size, in micrometres.
@@ -192,6 +218,13 @@ pub enum PdfError {
         /// The failed geometry requirement.
         reason: &'static str,
     },
+    /// A hook and bar placement cannot be represented clearly.
+    InvalidHookAndBar {
+        /// The placed closure.
+        name: String,
+        /// The failed geometry requirement.
+        reason: &'static str,
+    },
 }
 
 impl fmt::Display for PdfError {
@@ -210,6 +243,7 @@ impl fmt::Display for PdfError {
                 write!(f, "piece {piece}: {reason}")
             }
             Self::InvalidZipper { name, reason } => write!(f, "zipper {name}: {reason}"),
+            Self::InvalidHookAndBar { name, reason } => write!(f, "hook and bar {name}: {reason}"),
         }
     }
 }
@@ -270,6 +304,7 @@ impl Caption {
         style: &str,
         contour: PdfPreviewContour,
         bounds: &mut (i64, i64, i64, i64),
+        hooks_and_bars: &[HookBarMark],
     ) -> Self {
         let text = format!(
             "{} {} of {style}, cut {}",
@@ -297,6 +332,7 @@ impl Caption {
                 && area.2 <= bounds.2
                 && area.3 <= bounds.3
                 && !caption_touches(contour.boundary(piece), area)
+                && hooks_and_bars.iter().all(|mark| !mark.touches(area))
                 && (contour != PdfPreviewContour::WithAllowance
                     || !caption_touches(&piece.sew, area))
         });
@@ -357,7 +393,12 @@ struct PreparedPiece<'a> {
     bounds: (i64, i64, i64, i64),
     caption: Caption,
     folds: Option<FoldPaths>,
+    sewing: SewingMarks,
+}
+
+struct SewingMarks {
     zipper_openings: Vec<Line>,
+    hooks_and_bars: Vec<HookBarMark>,
 }
 
 struct FoldPath {
@@ -478,7 +519,7 @@ impl<'a> PreparedPiece<'a> {
         geometry: NotchGeometry,
         logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
         fold: Option<Line>,
-        zipper_openings: Vec<Line>,
+        sewing: SewingMarks,
     ) -> Result<Self, PdfError> {
         let mut marks = Vec::new();
         let invalid = |reason| PdfError::InvalidNotch {
@@ -517,14 +558,14 @@ impl<'a> PreparedPiece<'a> {
         let folds = fold
             .map(|fold| FoldPaths::check(drawing, fold, &marks))
             .transpose()?;
-        let caption = Caption::new(drawing, style, contour, &mut bounds);
+        let caption = Caption::new(drawing, style, contour, &mut bounds, &sewing.hooks_and_bars);
         Ok(Self {
             drawing,
             marks,
             bounds,
             caption,
             folds,
-            zipper_openings,
+            sewing,
         })
     }
 }
@@ -677,8 +718,11 @@ fn drawing(placed: &[Placed<'_>], scale_label: &str, contour: PdfPreviewContour)
                 ),
             }
         }
-        for &opening in &item.piece.zipper_openings {
+        for &opening in &item.piece.sewing.zipper_openings {
             draw_zipper(&mut out, opening, dx, dy);
+        }
+        for mark in &item.piece.sewing.hooks_and_bars {
+            mark.draw(&mut out, dx, dy);
         }
         let caption = &item.piece.caption;
         label(
@@ -862,8 +906,13 @@ fn record(
     dimensions: (i64, i64),
     turned: bool,
     pieces: &[PreparedPiece<'_>],
-    zippers: &[PdfZipper],
+    construction: PdfConstruction<'_>,
 ) -> String {
+    let PdfConstruction {
+        zippers,
+        hooks_and_bars,
+        ..
+    } = construction;
     let (width, height) = dimensions;
     let text = |value: &str| Value::Text(value.to_owned());
     let (sheet, overlap) = match layout {
@@ -932,6 +981,28 @@ fn record(
             Value::Object(zipper_openings),
         );
     }
+    if !hooks_and_bars.is_empty() {
+        let anchors = hooks_and_bars
+            .iter()
+            .map(|hardware| {
+                let anchor = |anchor: &PdfFastenerAnchor| {
+                    Value::Object(BTreeMap::from([
+                        ("piece".to_owned(), text(&anchor.piece)),
+                        ("at_um".to_owned(), at(anchor.direction.from)),
+                        ("toward_um".to_owned(), at(anchor.direction.to)),
+                    ]))
+                };
+                (
+                    hardware.name.clone(),
+                    Value::Object(BTreeMap::from([
+                        ("hook".to_owned(), anchor(&hardware.hook)),
+                        ("bar".to_owned(), anchor(&hardware.bar)),
+                    ])),
+                )
+            })
+            .collect();
+        fields.insert("hook_and_bar_um".to_owned(), Value::Object(anchors));
+    }
     Value::Object(fields).to_text()
 }
 
@@ -940,7 +1011,7 @@ fn record(
 /// # Errors
 /// See [`PdfError`]. A drawing that fits one sheet neither upright nor on its side is refused and never shrunk.
 pub fn write_pdf(pattern: &Pattern, layout: PageLayout) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(pattern, layout, None, None, &BTreeMap::new(), &[])
+    write_pdf_artifact(pattern, layout, None, None, None)
 }
 
 /// Writes a true-scale review PDF with its selected contour, scale label and page notice.
@@ -952,7 +1023,7 @@ pub fn write_pdf_preview(
     layout: PageLayout,
     options: PdfPreviewOptions<'_>,
 ) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(pattern, layout, Some(options), None, &BTreeMap::new(), &[])
+    write_pdf_artifact(pattern, layout, Some(options), None, None)
 }
 
 /// Writes a true-scale preview with prepared settings for each emitted logical notch.
@@ -965,14 +1036,7 @@ pub fn write_pdf_preview_with_logical_notches(
     options: PdfPreviewOptions<'_>,
     logical_notches: &BTreeMap<NotchProfileBindings, NotchGeometry>,
 ) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(
-        pattern,
-        layout,
-        Some(options),
-        Some(logical_notches),
-        &BTreeMap::new(),
-        &[],
-    )
+    write_pdf_artifact(pattern, layout, Some(options), Some(logical_notches), None)
 }
 
 /// Writes a full-cut, true-scale PDF with open cut paths and guides at declared folds.
@@ -993,6 +1057,7 @@ pub fn write_pdf_with_folds(
         PdfConstruction {
             folds,
             zippers: &[],
+            hooks_and_bars: &[],
         },
     )
 }
@@ -1007,7 +1072,11 @@ pub fn write_pdf_with_construction(
     logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
     construction: PdfConstruction<'_>,
 ) -> Result<PdfArtifact, PdfError> {
-    let PdfConstruction { folds, zippers } = construction;
+    let PdfConstruction {
+        folds,
+        zippers,
+        hooks_and_bars,
+    } = construction;
     if let Some(piece) = folds.keys().find(|&name| {
         options.contour != PdfPreviewContour::WithAllowance
             || !pattern.pieces.iter().any(|piece| piece.name == *name)
@@ -1027,13 +1096,29 @@ pub fn write_pdf_with_construction(
         }
         check_zipper(pattern, options.contour, zipper)?;
     }
+    for hardware in hooks_and_bars {
+        if options.contour != PdfPreviewContour::WithAllowance
+            || hardware.name.trim().is_empty()
+            || !names.insert(&hardware.name)
+            || [&hardware.hook, &hardware.bar].iter().any(|anchor| {
+                !pattern
+                    .pieces
+                    .iter()
+                    .any(|piece| piece.name == anchor.piece)
+            })
+        {
+            return Err(PdfError::InvalidHookAndBar {
+                name: hardware.name.clone(),
+                reason: "a named hook and bar needs the full cut contours of its pieces",
+            });
+        }
+    }
     write_pdf_artifact(
         pattern,
         layout,
         Some(options),
         logical_notches,
-        folds,
-        zippers,
+        Some(construction),
     )
 }
 
@@ -1094,9 +1179,19 @@ fn write_pdf_artifact(
     layout: PageLayout,
     options: Option<PdfPreviewOptions<'_>>,
     logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
-    folds: &BTreeMap<String, Line>,
-    zippers: &[PdfZipper],
+    construction: Option<PdfConstruction<'_>>,
 ) -> Result<PdfArtifact, PdfError> {
+    let empty_folds = BTreeMap::new();
+    let construction = construction.unwrap_or(PdfConstruction {
+        folds: &empty_folds,
+        zippers: &[],
+        hooks_and_bars: &[],
+    });
+    let PdfConstruction {
+        folds,
+        zippers,
+        hooks_and_bars,
+    } = construction;
     let contour = options.map_or(PdfPreviewContour::WithAllowance, |options| options.contour);
     let geometry = options.map_or(NotchGeometry::Authored, |options| options.notch_geometry);
     let notice = options.map(|options| {
@@ -1127,6 +1222,29 @@ fn write_pdf_artifact(
     let pieces = pieces
         .into_iter()
         .map(|piece| {
+            let mut marks = Vec::new();
+            for hardware in hooks_and_bars {
+                for (role, anchor) in [("H", &hardware.hook), ("B", &hardware.bar)] {
+                    if anchor.piece == piece.name {
+                        marks.push(HookBarMark::check(
+                            &hardware.name,
+                            piece,
+                            anchor,
+                            role,
+                            &marks,
+                        )?);
+                    }
+                }
+            }
+            let sewing = SewingMarks {
+                zipper_openings: zippers
+                    .iter()
+                    .flat_map(|zipper| &zipper.sides)
+                    .filter(|side| side.piece == piece.name)
+                    .map(|side| side.opening)
+                    .collect(),
+                hooks_and_bars: marks,
+            };
             PreparedPiece::new(
                 piece,
                 &pattern.style,
@@ -1134,12 +1252,7 @@ fn write_pdf_artifact(
                 geometry,
                 logical_notches,
                 folds.get(&piece.name).copied(),
-                zippers
-                    .iter()
-                    .flat_map(|zipper| &zipper.sides)
-                    .filter(|side| side.piece == piece.name)
-                    .map(|side| side.opening)
-                    .collect(),
+                sewing,
             )
         })
         .collect::<Result<Vec<_>, _>>()?;
@@ -1178,11 +1291,21 @@ fn write_pdf_artifact(
         options.scale_square
     });
     let picture = drawing(&placed, scale_label, contour);
-    let construction_notice = match (folds.is_empty(), zippers.is_empty()) {
-        (false, false) => Some(FOLD_AND_ZIPPER_NOTICE),
-        (false, true) => Some(FOLD_NOTICE),
-        (true, false) => Some(ZIPPER_NOTICE),
-        (true, true) => None,
+    let construction_notice = match (
+        folds.is_empty(),
+        zippers.is_empty(),
+        hooks_and_bars.is_empty(),
+    ) {
+        (false, false, false) => {
+            Some("Dash-dot fold, do not cut. Zip filled to open. H hook, B bar.")
+        }
+        (false, true, false) => Some("Dash-dot fold, do not cut. H hook, B bar."),
+        (true, false, false) => Some("Zip from filled to open square. H hook, B bar."),
+        (true, true, false) => Some(HOOK_AND_BAR_NOTICE),
+        (false, false, true) => Some(FOLD_AND_ZIPPER_NOTICE),
+        (false, true, true) => Some(FOLD_NOTICE),
+        (true, false, true) => Some(ZIPPER_NOTICE),
+        (true, true, true) => None,
     };
     let contents = match layout {
         PageLayout::Single(_) => vec![sheet_content(
@@ -1234,7 +1357,7 @@ fn write_pdf_artifact(
             (width, height),
             size.0 > size.1,
             &pieces,
-            zippers,
+            construction,
         ),
         sheets,
     })

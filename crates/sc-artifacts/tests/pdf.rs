@@ -7,11 +7,68 @@
     clippy::cast_possible_truncation
 )]
 use sc_artifacts::{
-    write_pdf, write_pdf_preview, DrawnPiece, Line, Mark, MarkKind, NotchGeometry, PageLayout,
-    Pattern, PdfError, PdfPreviewContour, PdfPreviewOptions, Sheet, SCALE_SQUARE,
+    write_pdf, write_pdf_preview, write_pdf_with_construction, DrawnPiece, Line, Mark, MarkKind,
+    NotchGeometry, PageLayout, Pattern, PdfConstruction, PdfError, PdfFastenerAnchor,
+    PdfHookAndBar, PdfPreviewContour, PdfPreviewOptions, Sheet, SCALE_SQUARE,
 };
 use sc_geometry::Point;
 use sc_store::parse;
+use std::collections::BTreeMap;
+
+#[test]
+fn hook_and_bar_symbols_need_clear_space() {
+    let band = pattern(vec![rectangle("band", 40_000, 20_000)]);
+    let anchor = |from, to| PdfFastenerAnchor {
+        piece: "band".to_owned(),
+        direction: Line {
+            from: p(from, 10_000),
+            to: p(to, 10_000),
+        },
+    };
+    let folds = BTreeMap::new();
+    for (hook, bar, expected) in [
+        (
+            anchor(38_000, 39_000),
+            anchor(9_000, 7_000),
+            "the attachment symbol must clear the cut outline",
+        ),
+        (
+            anchor(12_000, 15_000),
+            anchor(14_500, 13_000),
+            "the attachment symbols need separate space on the piece",
+        ),
+    ] {
+        let pair = [PdfHookAndBar {
+            name: "band_closure".to_owned(),
+            hook,
+            bar,
+        }];
+        let error = write_pdf_with_construction(
+            &band,
+            PageLayout::Single(Sheet::A0),
+            PdfPreviewOptions {
+                contour: PdfPreviewContour::WithAllowance,
+                notch_geometry: NotchGeometry::Authored,
+                scale_square: "scale square",
+                notice: "UNAPPROVED",
+            },
+            None,
+            PdfConstruction {
+                folds: &folds,
+                zippers: &[],
+                hooks_and_bars: &pair,
+            },
+        )
+        .expect_err("ambiguous symbols must be refused");
+        assert_eq!(
+            error,
+            PdfError::InvalidHookAndBar {
+                name: "band_closure".to_owned(),
+                reason: expected
+            }
+        );
+    }
+}
 
 fn p(x: i64, y: i64) -> Point {
     Point::new(x, y).expect("in range")

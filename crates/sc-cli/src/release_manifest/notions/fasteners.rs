@@ -1,7 +1,10 @@
 //! Resolve declared fasteners against the current drawing's construction geometry.
 use super::{object, text, Geometry, Kind, Placement};
 use crate::draft::{inside, length, point, point_along, ratio, Lengths};
-use sc_artifacts::{along, stretch, Line, Pattern, PdfZipper, PdfZipperSide, SeamSide};
+use sc_artifacts::{
+    along, stretch, Line, Pattern, PdfFastenerAnchor, PdfHookAndBar, PdfZipper, PdfZipperSide,
+    SeamSide,
+};
 use sc_geometry::{segment_crossing, Point, SegmentCrossing};
 use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -215,6 +218,35 @@ impl Anchor<'_> {
             ("toward_um", coordinates(self.toward)),
         ])
     }
+
+    fn pdf(&self) -> PdfFastenerAnchor {
+        PdfFastenerAnchor {
+            piece: self.piece.to_owned(),
+            direction: Line {
+                from: self.at,
+                to: self.toward,
+            },
+        }
+    }
+}
+
+pub(super) struct HookAndBar<'a> {
+    hook: Anchor<'a>,
+    bar: Anchor<'a>,
+}
+
+impl HookAndBar<'_> {
+    pub(super) fn to_value(&self) -> Value {
+        object([("hook", self.hook.to_value()), ("bar", self.bar.to_value())])
+    }
+
+    pub(super) fn pdf(&self, name: &str) -> PdfHookAndBar {
+        PdfHookAndBar {
+            name: name.to_owned(),
+            hook: self.hook.pdf(),
+            bar: self.bar.pdf(),
+        }
+    }
 }
 
 fn hook_and_bar<'a>(
@@ -241,7 +273,7 @@ fn hook_and_bar<'a>(
         name,
         kind: Kind::HookAndBar,
         pieces: [hook.piece, bar.piece],
-        geometry: Geometry::Record(object([("hook", hook.to_value()), ("bar", bar.to_value())])),
+        geometry: Geometry::HookAndBar(HookAndBar { hook, bar }),
     })
 }
 

@@ -204,6 +204,7 @@ struct FactoryDraftRequest<'a> {
 struct ProductionPdfConstruction {
     folds: BTreeMap<String, sc_artifacts::Line>,
     zippers: Vec<sc_artifacts::PdfZipper>,
+    hooks_and_bars: Vec<sc_artifacts::PdfHookAndBar>,
 }
 
 struct FactoryProfileSelection<'a> {
@@ -1643,6 +1644,7 @@ impl<R: Repository> Session<R> {
                         sc_artifacts::PdfConstruction {
                             folds: &BTreeMap::new(),
                             zippers: &[],
+                            hooks_and_bars: &[],
                         },
                     )?
                 } else {
@@ -1848,6 +1850,7 @@ impl<R: Repository> Session<R> {
                 let construction = sc_artifacts::PdfConstruction {
                     folds: &annotations.folds,
                     zippers: &annotations.zippers,
+                    hooks_and_bars: &annotations.hooks_and_bars,
                 };
                 let pdf =
                     Self::prepare_profile_pdf(step, request, pattern, layout, stage, construction)?;
@@ -1904,10 +1907,17 @@ impl<R: Repository> Session<R> {
             Ok(())
         })
         .map_err(invalid)?;
-        let zippers = notion_scope(pattern, &description, evaluated_lengths)
+        let (zippers, hooks_and_bars) = notion_scope(pattern, &description, evaluated_lengths)
             .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?
-            .map_or_else(Vec::new, |scope| scope.zippers);
-        Ok(ProductionPdfConstruction { folds, zippers })
+            .map_or_else(
+                || (Vec::new(), Vec::new()),
+                |scope| (scope.zippers, scope.hooks_and_bars),
+            );
+        Ok(ProductionPdfConstruction {
+            folds,
+            zippers,
+            hooks_and_bars,
+        })
     }
 
     fn preview_release_manifest(

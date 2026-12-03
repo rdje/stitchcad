@@ -384,14 +384,18 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.zipper-pdf`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'needs an explicit empty hardware inventory' dbe0663e -- crates/sc-cli/src/release_manifest/package.rs`, 1 match, rc=0. D456: native draft accepted two zipper counts on aliased physical openings.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release`, 19 passed, rc=0. Paired 12.5 mm marks, matching hashes, atomic D456 and cut-clearance refusals.
-  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, rc=0. Xpdf 4.06 at 120 dpi showed distinct endpoints and clear legend. Strict library lint passed.
-  Commit: STITCHCAD-G1-1139.
+  Result: paired zipper sewing marks and D456 fixed. `git show 3c4262ee -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.hook-bar-pdf`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -F 'Some("centred_zipper")' 3c4262ee -- crates/sc-cli/src/release_manifest/package.rs`, 1 match, rc=0. Only zipper marks could seal.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release`, 20 passed, rc=0. Matched saved PDF hashes and compensated anchors. Caption clears the hook glyph overlap found in the initial render.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 11 passed, rc=0. Cut and marker overlap refused. Xpdf 4.06 at 120 dpi showed distinct H and B arrows beside a clear caption. Book and censuses passed.
+  Commit: STITCHCAD-G1-1140.
+
+- ID: `G4-PROFILES.7.release.package.reference`
   Status: `pending`
-  Goal: draw the paired hook and bar placement in the prepared PDF.
+  Goal: seal the full reference skirt with its authored scope, fold and hardware.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -451,8 +455,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.9.interview`
   Status: `done`
-  Result: Fluent interview, typed rules, unknowns, cancellation and a saved R12 export.
-  Evidence: `git show 31273cc4 -- docs/tasks/G4-PROFILES.md`.
+  Result: typed CLI interview and saved R12 export. `git show 31273cc4 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10`
   Status: `in_progress`
@@ -645,7 +648,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.hook-bar-pdf` | `pending` | carry hook and bar positions on the PDF |
+| 1 | `G4-PROFILES.7.release.package.reference` | `pending` | seal the full reference skirt's PDF candidate |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions
@@ -659,9 +662,6 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 ## Open Questions
 
-- CLI interview vs single-page form for `.9`: the gate permits either. Decided at gate entry on
-  whether `sc-api` and the dev shell are far enough along to host a form; the CLI interview is the
-  fallback that cannot be blocked.
 - Who the "non-programmer sewing expert" is (`.12`) depends on the governance roles named at
   `G0-CONTRACT.14`; if unnamed by gate entry, the leaf records the blocker instead of substituting a
   developer.

@@ -2933,6 +2933,129 @@ fn prepare_release_seals_pdf_zipper_openings_on_both_pieces() {
 }
 
 #[test]
+fn prepare_release_seals_pdf_hook_and_bar_anchors_with_the_zipper() {
+    let directory = project("prepare-release-hook-bar");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "hook-bar-pdf",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        r#",{"name":"shrinkage_xy_pct","type":"vec2f","state":"known","value":[20,-25],"transformation_stage":"post_grade_pre_export"}"#,
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let mut draft = flat_release_draft(&directory);
+    draft.insert(
+        "release_fasteners".to_owned(),
+        parse(
+            r#"[
+            {"name":"join_zip","kind":"centred_zipper","seam":"join","length":"a"},
+            {"name":"panel_closure","kind":"hook_and_bar",
+             "hook":{"piece":"panel","at":["a","a"],"toward":["zero","a"]},
+             "bar":{"piece":"panel","at":["h","a"],"toward":["w","a"]}}
+        ]"#,
+        )
+        .expect("zipper and two anchors on one piece"),
+    );
+    draft.insert(
+        "release_notions".to_owned(),
+        parse(
+            r#"[
+            {"kind":"centred_zipper","closure":"join_zip","quantity":1},
+            {"kind":"hook_and_bar","closure":"panel_closure","quantity":1}
+        ]"#,
+        )
+        .expect("one zipper and one hook-and-bar set"),
+    );
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a0","factory_profile":{
+        "path":"profiles/hook-bar-pdf/1.0.0.json","profile_id":"hook-bar-pdf",
+        "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("PDF request"),
+    );
+    server
+        .call("draft_pattern", &compact(&Value::Object(draft)))
+        .expect("draws the complete construction");
+    let result = server
+        .call("check_profile_release", &request)
+        .expect("checks the sewing marks");
+    let preflight = result.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("preflight record");
+    let result = server
+        .call("prepare_release", &request)
+        .expect("seals both types of sewing marks");
+    let handle = result.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("package handle");
+    server
+        .call("save_project", "{}")
+        .expect("saves the candidate");
+    let path = directory.join(handle["manifest_path"].as_text().expect("manifest path"));
+    let manifest =
+        parse(&std::fs::read_to_string(&path).expect("manifest bytes")).expect("manifest");
+    let manifest = manifest.as_object().expect("manifest record");
+    assert_eq!(manifest["artifact_hashes"], preflight["artifact_hashes"]);
+    let exporter = manifest["engine_and_exporter_config"]
+        .as_object()
+        .expect("config")["exporter"]
+        .as_object()
+        .expect("PDF exporter config");
+    assert!(exporter["zipper_openings_um"]
+        .as_object()
+        .expect("zipper record")
+        .contains_key("join_zip"));
+    assert_eq!(
+        exporter["hook_and_bar_um"],
+        parse(
+            r#"{"panel_closure":{
+        "hook":{"piece":"panel","at_um":[12500,8000],"toward_um":[0,8000]},
+        "bar":{"piece":"panel","at_um":[75000,8000],"toward_um":[112500,8000]}
+    }}"#
+        )
+        .expect("compensated anchors and directions")
+    );
+    let package = path.parent().expect("candidate directory");
+    let bytes = std::fs::read(package.join("artifacts/pattern.pdf")).expect("saved PDF");
+    let members = manifest["artifact_hashes"]
+        .as_object()
+        .expect("file inventory");
+    assert_eq!(
+        members["artifacts/pattern.pdf"]
+            .as_object()
+            .expect("file record")["sha256"]
+            .as_text(),
+        Some(sc_store::sha256_hex(&bytes).as_str())
+    );
+    let text = String::from_utf8_lossy(&bytes);
+    for label in [
+        "(H) Tj ET",
+        "(B) Tj ET",
+        "Zip from filled to open square. H hook, B bar.",
+    ] {
+        assert!(text.contains(label), "{label}");
+    }
+    let label_y = |label| {
+        text.lines()
+            .find(|line| line.ends_with(&format!("({label}) Tj ET")))
+            .expect("label in the PDF stream")
+            .split_whitespace()
+            .nth(5)
+            .expect("label baseline")
+            .parse::<f64>()
+            .expect("PDF points")
+    };
+    assert!((label_y("H") - label_y("panel M of panel, cut 1")).abs() > 10.0);
+    server.close();
+}
+
+#[test]
 fn prepare_release_seals_named_dxf_with_full_contours_on_cut() {
     let directory = project("prepare-release-dxf");
     let mut server = Server::start(&directory, &[]);

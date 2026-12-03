@@ -983,7 +983,7 @@ After saving the Factory Profile and drafting a complete construction, use
 
 The supported PDF package draws one size with full seam allowances and
 printable ASCII drawing labels. Its hardware inventory can be empty or
-contain checked centred zippers. The draft must declare its size scope, ease set, material
+contain checked centred zippers and hook-and-bar sets. The draft must declare its size scope, ease set, material
 assignments, cutting instructions and sewing accounts. For a two-panel item,
 declare both pieces in the joining seam and give both a material and cut plan.
 
@@ -1000,6 +1000,12 @@ copy. The PDF carries the directed opening on each sew boundary. Read from the
 filled square at the start to the open square at the stop. The companion's
 `zipper_openings_um` field has the rendered coordinates, including any selected
 material compensation. The notion record retains the declared recipe length.
+
+For a hook and bar, supply each component's attachment and direction in
+`release_fasteners` and one matched set in `release_notions`. Both marks
+may appear on the same piece, such as a waistband. The PDF labels them
+**H** and **B** and points an arrow in each specified direction.
+The companion records the positions and directions in `hook_and_bar_um`.
 
 Preparation checks the production policy and completeness, compares two
 renders byte for byte, and stages the PDF, companion and canonical manifest.
@@ -1152,6 +1158,7 @@ one request gives the same candidate as that request on its own.
 | `fold_edge` | The named fold boundary edge, or null for a flat cut |
 | `fold_guides_um` | The endpoints of the prepared PDF's fold guide for each folded piece |
 | `zipper_openings_um` | Paired directed zipper openings in the prepared PDF's drawing coordinates |
+| `hook_and_bar_um` | Paired hook and bar attachment positions and directions in the prepared PDF's drawing coordinates |
 | `mirrored_pairs` | Cut half the declared quantity in each hand |
 | `companion` | The other named piece of a separately drawn pair |
 | `handedness` | Left or right for a paired piece |

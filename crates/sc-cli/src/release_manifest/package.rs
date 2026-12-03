@@ -183,14 +183,17 @@ pub(crate) fn check_candidate(
                 "give the checked hardware inventory".to_owned(),
             )
         })?;
-    let zippers = checked
-        .policy
-        .get("zipper_openings_um")
-        .and_then(Value::as_object);
     for (name, notion) in notions {
+        let field = match member(notion, &["kind"]).and_then(Value::as_text) {
+            Some("centred_zipper") => Some("zipper_openings_um"),
+            Some("hook_and_bar") => Some("hook_and_bar_um"),
+            _ => None,
+        };
+        let marks = field
+            .and_then(|field| checked.policy.get(field))
+            .and_then(Value::as_object);
         if target != Some(sc_artifacts::PDF_TARGET)
-            || member(notion, &["kind"]).and_then(Value::as_text) != Some("centred_zipper")
-            || !zippers.is_some_and(|openings| openings.contains_key(name))
+            || !marks.is_some_and(|marks| marks.contains_key(name))
         {
             return Err(incomplete(
                 "sizes_and_pieces.notions",
