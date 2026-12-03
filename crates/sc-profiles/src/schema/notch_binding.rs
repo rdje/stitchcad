@@ -1,4 +1,5 @@
-use super::{Kind, Parameter, Profile, Refusal};
+use super::{Kind, ParamValue, Parameter, Profile, Refusal, State};
+use sc_core::command::{ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage};
 use sc_core::ontology::{NotchProfileBindings, ProfileParameterRef};
 
 /// Which dimensional declarations this artifact reads from a logical notch.
@@ -8,6 +9,15 @@ pub enum NotchContext {
     Sample,
     /// Dimensions selected for production.
     Production,
+}
+
+impl NotchContext {
+    fn dimension_fields(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Sample => ("notch.sample.depth", "notch.sample.width"),
+            Self::Production => ("notch.production.depth", "notch.production.width"),
+        }
+    }
 }
 
 /// The role-checked declarations for one notch and one dimensional context.
@@ -25,6 +35,26 @@ pub struct NotchBindingFields<'a> {
     pub encoding: &'a Parameter,
 }
 
+/// One active logical notch field and its artifact policy.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NotchArtifactField<'a> {
+    /// The role in the requested notch, including dimension context when relevant.
+    pub role: &'static str,
+    /// The actual declaration in the selected edition.
+    pub parameter: &'a Parameter,
+    /// The artifact's disposition for this declaration.
+    pub policy: ArtifactPolicy,
+}
+
+/// The fields used by a notch artifact and their combined disposition.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NotchArtifactScope<'a> {
+    /// The actual declarations that affect this notch in the requested context.
+    pub fields: Vec<NotchArtifactField<'a>>,
+    /// The strictest disposition, including preference qualifications.
+    pub policy: ArtifactPolicy,
+}
+
 impl Profile {
     /// Looks up the shared style and encoding and the selected dimensional context.
     ///
@@ -37,14 +67,11 @@ impl Profile {
         bindings: NotchProfileBindings,
         context: NotchContext,
     ) -> Result<NotchBindingFields<'_>, Refusal> {
-        let (dimensions, depth, width) = match context {
-            NotchContext::Sample => (bindings.sample, "notch.sample.depth", "notch.sample.width"),
-            NotchContext::Production => (
-                bindings.production,
-                "notch.production.depth",
-                "notch.production.width",
-            ),
+        let dimensions = match context {
+            NotchContext::Sample => bindings.sample,
+            NotchContext::Production => bindings.production,
         };
+        let (depth, width) = context.dimension_fields();
         let geometry = |reference, field| {
             self.checked_binding(reference, field, |parameter| {
                 parameter.kind == Kind::NotchSpec
@@ -58,6 +85,65 @@ impl Profile {
                 parameter.name == "notch_encoding" && parameter.kind == Kind::Enum
             })?,
         })
+    }
+
+    /// Applies artifact uncertainty to the active roles for a logical slit or V notch.
+    ///
+    /// The requested dimensions are independent of the artifact policy stage.
+    /// An open style leaves dimensions and encoding outside the artifact's scope.
+    ///
+    /// # Errors
+    /// Refuses missing or wrong-kind declarations and unsupported physical styles.
+    pub fn notch_artifact_scope<'a>(
+        &'a self,
+        bindings: NotchProfileBindings,
+        context: NotchContext,
+        stage: ArtifactStage,
+    ) -> Result<NotchArtifactScope<'a>, Refusal> {
+        let bound = self.notch_binding_fields(bindings, context)?;
+        let (depth, width) = context.dimension_fields();
+        let field = |role, parameter: &'a Parameter| NotchArtifactField {
+            role,
+            parameter,
+            policy: parameter.artifact_policy(stage, Some(ArtifactImpact::Notch)),
+        };
+        let mut fields = vec![field("notch.style", bound.style)];
+        if !matches!(bound.style.state, State::Unknown | State::Choice) {
+            let Some(ParamValue::Notch(spec)) = &bound.style.value else {
+                return Err(Refusal {
+                    code: "profile_field_missing",
+                    field: "notch.style".to_owned(),
+                    message: "record the notch style".to_owned(),
+                });
+            };
+            match spec.code.as_str() {
+                "slit" => fields.push(field(depth, bound.depth)),
+                "V" => {
+                    if !matches!(bound.width.state, State::Unknown | State::Choice)
+                        && !matches!(&bound.width.value, Some(ParamValue::Notch(spec)) if spec.width_mm.is_some())
+                    {
+                        return Err(Refusal {
+                            code: "profile_field_missing",
+                            field: width.to_owned(),
+                            message: "record a width for the V notch".to_owned(),
+                        });
+                    }
+                    fields.push(field(depth, bound.depth));
+                    fields.push(field(width, bound.width));
+                }
+                _ => {
+                    return Err(Refusal {
+                        code: "dialect_notch_geometry_unavailable",
+                        field: "notch.style".to_owned(),
+                        message: "choose a slit or V for the drawn notch".to_owned(),
+                    })
+                }
+            }
+            fields.push(field("notch.encoding", bound.encoding));
+        }
+        let policies: Vec<_> = fields.iter().map(|field| field.policy).collect();
+        let policy = ArtifactPolicy::evaluate(stage, ArtifactInputState::Derived(&policies));
+        Ok(NotchArtifactScope { fields, policy })
     }
 
     fn checked_binding(

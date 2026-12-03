@@ -74,13 +74,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.2`
   Status: `done`
-  Goal: the typed constraint AST (§6.2) — versioned, stable rule ids, units, scope, hard/soft status,
-  provenance, diagnostic templates, and the pretty-printer that renders explanations as sentences.
-  Acceptance: no free-string constraints exist in the schema; each AST node round-trips through
-  canonical serialization; a pretty-printed explanation names the factory-visible field, not an
-  internal symbol.
-  Verification: versioned AST and explanation cases pass focused schema and lint checks.
-  Commit: STITCHCAD-G1-1040, STITCHCAD-G1-1041.
+  Result: the typed AST round-trips and explains each rule with factory-visible field names. Evidence in .2.syntax and .2.explanations.
 
 - ID: `G4-PROFILES.2.syntax`
   Status: `done`
@@ -279,14 +273,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.symbols.roles`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n notch_binding_fields fc720158 -- crates/sc-profiles/src`, rc=1. Logical lookup returned a field without role or context checks.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 35 passed, rc=0. Separate sample and production, preserved evidence, wrong-role and missing-binding refusals.
-  - [x] NO REGRESSION: `cargo test -p sc-profiles --test evidence`, 8 passed, rc=0. The schema suite retains the frozen legacy bytes.
-  Commit: STITCHCAD-G1-1108.
+  Result: sample and production resolve separately with exact role, state, and evidence.
+  Evidence: `git show a041dc27 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.policy`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n notch_artifact_scope a041dc27 -- crates/sc-profiles/src`, rc=1. Role lookup had no used-field policy.
+  - [x] ADDRESSED: `cargo test -p sc-profiles --test schema`, 36 passed, rc=0. Independent context/stage, V width, open style and irrelevant slit width.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test artifact_profile`, 38 passed, rc=0. Named writer policy now calls the same declaration method.
+  Commit: STITCHCAD-G1-1109.
+
+- ID: `G4-PROFILES.7.symbols.geometry`
   Status: `pending`
-  Goal: apply artifact uncertainty to the notch fields that are used.
+  Goal: turn resolved logical fields into physical notch settings, preserving the used provenance and unresolved disposition.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -581,7 +580,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.symbols.policy` | `pending` | resolve or qualify the geometry that the artifact uses |
+| 1 | `G4-PROFILES.7.symbols.geometry` | `pending` | carry checked notch fields into physical settings |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

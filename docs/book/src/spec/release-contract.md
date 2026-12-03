@@ -273,6 +273,12 @@ strokes. The cut contour and drills remain visible. A known slit or V uses its
 recorded dimensions. A preview of the downstream net contour has no cut notches,
 so an unrelated notch observation cannot block it.
 
+The logical notch policy receives an explicit sample or production dimensional
+context and a separate artifact stage. With a distinct depth declaration, a slit
+keeps an unresolved width outside its scope. A V uses the width and applies that
+stage's disposition. An open style leaves the dependent dimensions and encoding
+outside the scope until a person records the style.
+
 Open material shrinkage that permits preview keeps the uncompensated drawing and
 adds a notice. A recorded pair adjusts the pattern in X and Y before layout and is
 recorded in the companion. The PDF scale square remains a fixed physical reference.

@@ -12,8 +12,8 @@ use sc_core::ontology::SelectedProfilePin;
 use sc_geometry::Offset;
 use sc_profiles::{
     check_cutting_width, check_offset_knife_radius, check_sew_cutting_width,
-    check_transformed_offset_knife_radius, Effect, GeometryRejection, Kind, ParamValue, Parameter,
-    Profile, Refusal, Resolve, Stage, State, SCHEMA_VERSION,
+    check_transformed_offset_knife_radius, GeometryRejection, Kind, ParamValue, Parameter, Profile,
+    Refusal, Resolve, Stage, State, SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -1000,34 +1000,14 @@ fn field_decision(
     stage: ArtifactStage,
     impact: Option<ArtifactImpact>,
 ) -> DxfFieldDecision<'_> {
-    let evaluate = |state| ArtifactPolicy::evaluate(stage, state);
-    let (policy, resolution) = match parameter.state {
-        State::Known => (evaluate(ArtifactInputState::Known), None),
-        State::Assumed => (evaluate(ArtifactInputState::Assumed), None),
-        State::Preference => (evaluate(ArtifactInputState::Preference), None),
-        State::Unknown => {
-            let explicit_block = match parameter.artifact_effect {
-                Some(Effect::BlocksAll) => true,
-                Some(Effect::BlocksRelease) => stage == ArtifactStage::Production,
-                None => false,
-            };
-            let policy = if explicit_block {
-                ArtifactPolicy::requires_resolution()
-            } else {
-                impact.map_or_else(ArtifactPolicy::requires_resolution, |impact| {
-                    evaluate(ArtifactInputState::Unknown(impact))
-                })
-            };
-            (policy, parameter.resolve.map(DxfFieldResolution::Observe))
-        }
-        State::Choice => (
-            ArtifactPolicy::requires_resolution(),
-            Some(DxfFieldResolution::SolveChoice),
-        ),
+    let resolution = match parameter.state {
+        State::Unknown => parameter.resolve.map(DxfFieldResolution::Observe),
+        State::Choice => Some(DxfFieldResolution::SolveChoice),
+        State::Known | State::Assumed | State::Preference => None,
     };
     DxfFieldDecision {
         parameter,
-        policy,
+        policy: parameter.artifact_policy(stage, impact),
         resolution,
     }
 }

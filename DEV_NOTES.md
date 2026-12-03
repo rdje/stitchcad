@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Logical notch roles
+## Scoped logical notch policy
 
-The profile checks the shared style and encoding, then reads the selected
-sample or production dimensions. The borrowed fields retain their original
-state and evidence. Physical writers will consume the checked fields next.
+The dimension context and artifact stage are independent. A slit keeps width
+outside its scope, and an open style has no active dimensions. Named DXF, HPGL
+and PDF use the same policy for each declaration.
 
 ## Versioned profile staging
 

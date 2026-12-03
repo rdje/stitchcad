@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1109 — scope uncertainty to the active logical notch fields
+
+The artifact policy uses the requested sample or production dimensions, reads width
+for a V, and qualifies an open observation according to the stage.
+
 ## STITCHCAD-G1-1108 — check logical notch roles in the selected edition
 
 The profile verifies the declarations behind shared style and encoding plus the requested

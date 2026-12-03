@@ -14,10 +14,11 @@ pub use schema::{
     preview_profile_share, verify_profile_share_packet, CandidateOutcome, CandidateStop,
     ClaimScope, ComposedParameter, CompositionConflict, CompositionError, ContentVersion, Effect,
     EvidenceBadge, EvidenceLedger, EvidenceRecord, GeometryRejection, Layer, LayerDeclaration,
-    NotchBindingFields, NotchContext, NotchSpec, ObservationResult, ParamValue, Parameter, Profile,
-    ProfileResolution, ProfileShareAuthority, ProfileSharePreview, ProfileShareRole,
-    ProfileShareSigner, ProfileSolveError, Refusal, Resolve, RevocationRecord, Stage, State,
-    TargetSystem, EVIDENCE_LEDGER_PATH, MAX_PROFILE_SHARE_PACKET_BYTES, SCHEMA_VERSION,
+    NotchArtifactField, NotchArtifactScope, NotchBindingFields, NotchContext, NotchSpec,
+    ObservationResult, ParamValue, Parameter, Profile, ProfileResolution, ProfileShareAuthority,
+    ProfileSharePreview, ProfileShareRole, ProfileShareSigner, ProfileSolveError, Refusal, Resolve,
+    RevocationRecord, Stage, State, TargetSystem, EVIDENCE_LEDGER_PATH,
+    MAX_PROFILE_SHARE_PACKET_BYTES, SCHEMA_VERSION,
 };
 pub use topology::{
     check_curve_continuity, check_cut_intersections, check_cutting_width, check_knife_radius,

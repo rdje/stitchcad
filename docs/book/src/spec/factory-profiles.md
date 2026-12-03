@@ -426,6 +426,13 @@ and sample depth is 2 mm, a sample lookup returns the 2 mm declaration with
 its own state and evidence. The `notch_encoding` role requires that specific
 encoding field, even when another factory field also has an enum type.
 
+The notch artifact scope takes the dimensional context and artifact stage as
+separate inputs. A preview of production dimensions uses the production values
+and the preview policy column. A slit reads style, depth and encoding. A V also
+reads width. For example, an unobserved width that blocks all artifacts stays
+outside a slit scope when the slit uses a separate depth declaration. For a V,
+the same width is part of the decision.
+
 | Name | Type | Values |
 | --- | --- | --- |
 | `seam_allowance_policy` | `enum` | `included`, `excluded` |
@@ -666,6 +673,7 @@ $ cargo test -p sc-profiles --test schema
 | `logical_bindings` | Private map from stable logical identities to this edition's declared parameters |
 | `sample_notch_geometry` | Independent notch dimensions for a selected sample binding |
 | `notch_encoding` | Registered physical representation selected by a bound encoding role |
+| `notch_artifact_scope` | Checks the used logical notch fields and returns their artifact dispositions |
 | `coded_point` | Encode the notch as a point and related attributes |
 | `drawn_geometry` | Encode the notch as explicit strokes |
 | `included` | The allowance is in the outline |

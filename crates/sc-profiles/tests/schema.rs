@@ -4,6 +4,7 @@ use sc_artifacts::{DrawnPiece, Line, Pattern};
 use sc_constraints::{
     CoreItem, Expr, Limits, Outcome, Rational, Scope, Status, TemplatePart, Value as Operand,
 };
+use sc_core::command::{ArtifactDisposition, ArtifactStage};
 use sc_core::ontology::{
     EntityId, NotchDimensionBindings, NotchProfileBindings, ProfileParameterRef,
 };
@@ -94,8 +95,7 @@ fn malformed_missing_and_repeated_logical_bindings_are_refused() {
     }
 }
 
-#[test]
-fn logical_notch_roles_use_only_the_named_dimension_context() {
+fn notch_binding_fixture() -> (Value, NotchProfileBindings) {
     let id = |number| ProfileParameterRef::new(EntityId::from_bits(number));
     let mut file = fixture();
     let Some(Value::List(parameters)) = top(&mut file).get_mut("parameters") else {
@@ -129,8 +129,7 @@ fn logical_notch_roles_use_only_the_named_dimension_context() {
             .collect(),
         ),
     );
-    let profile = Profile::read(&file, &evidence()).expect("validated factory edition");
-    let mut bindings = NotchProfileBindings {
+    let bindings = NotchProfileBindings {
         style: id(1),
         sample: NotchDimensionBindings {
             depth: id(2),
@@ -142,6 +141,13 @@ fn logical_notch_roles_use_only_the_named_dimension_context() {
         },
         encoding: id(3),
     };
+    (file, bindings)
+}
+
+#[test]
+fn logical_notch_roles_use_only_the_named_dimension_context() {
+    let (file, mut bindings) = notch_binding_fixture();
+    let profile = Profile::read(&file, &evidence()).expect("validated factory edition");
     let sample = profile
         .notch_binding_fields(bindings, NotchContext::Sample)
         .expect("sample roles");
@@ -164,7 +170,8 @@ fn logical_notch_roles_use_only_the_named_dimension_context() {
     assert_eq!(production.depth.state, State::Known);
     assert_eq!(production.depth.evidence, ["ev:2026-07-14"]);
 
-    bindings.sample.width = id(4);
+    let unrelated = ProfileParameterRef::new(EntityId::from_bits(4));
+    bindings.sample.width = unrelated;
     let wrong = profile
         .notch_binding_fields(bindings, NotchContext::Sample)
         .expect_err("units are not notch geometry");
@@ -175,7 +182,7 @@ fn logical_notch_roles_use_only_the_named_dimension_context() {
     assert!(profile
         .notch_binding_fields(bindings, NotchContext::Production)
         .is_ok());
-    bindings.encoding = id(4);
+    bindings.encoding = unrelated;
     let wrong = profile
         .notch_binding_fields(bindings, NotchContext::Production)
         .expect_err("a different enum cannot supply the encoding");
@@ -183,7 +190,7 @@ fn logical_notch_roles_use_only_the_named_dimension_context() {
         (wrong.code, wrong.field.as_str()),
         ("profile_binding_role_mismatch", "notch.encoding")
     );
-    bindings.encoding = id(50);
+    bindings.encoding = ProfileParameterRef::new(EntityId::from_bits(50));
     let missing = profile
         .notch_binding_fields(bindings, NotchContext::Production)
         .expect_err("a logical identity must be bound");
@@ -191,6 +198,93 @@ fn logical_notch_roles_use_only_the_named_dimension_context() {
         (missing.code, missing.field.as_str()),
         ("profile_binding_declaration_missing", "notch.encoding")
     );
+}
+
+#[test]
+fn logical_notch_policy_follows_scope_stage_and_physical_style() {
+    let (mut file, mut bindings) = notch_binding_fixture();
+    let profile = Profile::read(&file, &evidence()).expect("legacy profile lacks a V width");
+    let absent = profile
+        .notch_artifact_scope(bindings, NotchContext::Production, ArtifactStage::Preview)
+        .expect_err("a concrete V needs its physical width");
+    assert_eq!(
+        (absent.code, absent.field.as_str()),
+        ("profile_field_missing", "notch.production.width")
+    );
+    let Some(Value::Object(production)) = parameter(&mut file, "notch_geometry").get_mut("value")
+    else {
+        panic!("production dimensions");
+    };
+    production.insert("width_mm".to_owned(), Value::Int(4));
+    let sample = parameter(&mut file, "sample_notch_geometry");
+    let offered = sample.remove("value").expect("offered dimensions");
+    sample.insert("default".to_owned(), offered);
+    sample.insert("state".to_owned(), text("unknown"));
+    sample.insert("resolve".to_owned(), text("ask_human"));
+    let profile = Profile::read(&file, &evidence()).expect("one open set of dimensions");
+    for (stage, disposition) in [
+        (ArtifactStage::Preview, ArtifactDisposition::Badge),
+        (ArtifactStage::Draft, ArtifactDisposition::Sidecar),
+        (ArtifactStage::Production, ArtifactDisposition::Block),
+    ] {
+        let scope = profile
+            .notch_artifact_scope(bindings, NotchContext::Sample, stage)
+            .expect("scoped policy decision");
+        assert_eq!(scope.policy.disposition(), disposition);
+        assert_eq!(scope.fields.len(), 4);
+        let width = scope
+            .fields
+            .iter()
+            .find(|field| field.role == "notch.sample.width")
+            .expect("V uses width");
+        assert_eq!(width.policy.disposition(), disposition);
+        assert!(width.parameter.value.is_none());
+    }
+    let production = profile
+        .notch_artifact_scope(bindings, NotchContext::Production, ArtifactStage::Preview)
+        .expect("can preview the production dimensions");
+    assert_eq!(production.policy.disposition(), ArtifactDisposition::Permit);
+
+    let sample = parameter(&mut file, "sample_notch_geometry");
+    sample.insert("artifact_effect".to_owned(), text("blocks_all"));
+    let profile = Profile::read(&file, &evidence()).expect("mandatory sample observation");
+    let mandatory = profile
+        .notch_artifact_scope(bindings, NotchContext::Sample, ArtifactStage::Preview)
+        .expect("scope for the required observation");
+    assert_eq!(mandatory.policy.disposition(), ArtifactDisposition::Block);
+
+    let Some(Value::Object(production)) = parameter(&mut file, "notch_geometry").get_mut("value")
+    else {
+        panic!("production dimensions");
+    };
+    production.insert("code".to_owned(), text("slit"));
+    bindings.sample.depth = bindings.production.depth;
+    let profile = Profile::read(&file, &evidence()).expect("same declarations with a slit");
+    let slit = profile
+        .notch_artifact_scope(bindings, NotchContext::Sample, ArtifactStage::Preview)
+        .expect("slit geometry decisions");
+    assert_eq!(slit.policy.disposition(), ArtifactDisposition::Permit);
+    assert_eq!(
+        slit.fields
+            .iter()
+            .map(|field| field.role)
+            .collect::<Vec<_>>(),
+        ["notch.style", "notch.sample.depth", "notch.encoding"],
+    );
+    let style = parameter(&mut file, "notch_geometry");
+    let offered = style.remove("value").expect("offered style");
+    style.remove("evidence");
+    style.insert("default".to_owned(), offered);
+    style.insert("state".to_owned(), text("unknown"));
+    style.insert("resolve".to_owned(), text("ask_human"));
+    let profile = Profile::read(&file, &evidence()).expect("open style");
+    let open = profile
+        .notch_artifact_scope(bindings, NotchContext::Sample, ArtifactStage::Preview)
+        .expect("only the unobserved style affects the preview");
+    assert_eq!(open.policy.disposition(), ArtifactDisposition::Badge);
+    assert_eq!(open.fields.len(), 1);
+    assert_eq!(open.fields[0].role, "notch.style");
+    assert!(open.fields[0].parameter.value.is_none());
 }
 
 fn evidence() -> BTreeSet<String> {

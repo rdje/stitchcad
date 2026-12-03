@@ -3,6 +3,7 @@ use crate::exact::{decimal_text, parse_decimal};
 use crate::registry::{spec_of, Kind, ParameterSpec, ACCEPTS, NOTCH_CODES, PEN_FUNCTIONS};
 use core::fmt;
 use sc_constraints::{Rational, Rule};
+use sc_core::command::{ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage};
 use sc_core::ontology::{EntityId, ProfileParameterRef};
 use sc_store::{sha256_hex, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -25,7 +26,7 @@ pub use evidence::{
     ClaimScope, EvidenceBadge, EvidenceLedger, EvidenceRecord, ObservationResult, RevocationRecord,
     EVIDENCE_LEDGER_PATH,
 };
-pub use notch_binding::{NotchBindingFields, NotchContext};
+pub use notch_binding::{NotchArtifactField, NotchArtifactScope, NotchBindingFields, NotchContext};
 pub use sharing::{
     authorize_profile_share, authorize_profile_share_handoff, preview_profile_share,
     verify_profile_share_packet, ProfileShareAuthority, ProfileSharePreview, ProfileShareRole,
@@ -1039,6 +1040,33 @@ fn entry(name: &str, value: Value) -> (String, Value) {
 }
 
 impl Parameter {
+    /// Applies the stage's artifact policy to this declaration without choosing a value.
+    #[must_use]
+    pub fn artifact_policy(
+        &self,
+        stage: ArtifactStage,
+        impact: Option<ArtifactImpact>,
+    ) -> ArtifactPolicy {
+        let state = match self.state {
+            State::Known => ArtifactInputState::Known,
+            State::Assumed => ArtifactInputState::Assumed,
+            State::Preference => ArtifactInputState::Preference,
+            State::Choice => return ArtifactPolicy::requires_resolution(),
+            State::Unknown => {
+                let explicitly_blocked = match self.artifact_effect {
+                    Some(Effect::BlocksAll) => true,
+                    Some(Effect::BlocksRelease) => stage == ArtifactStage::Production,
+                    None => false,
+                };
+                let Some(impact) = impact.filter(|_| !explicitly_blocked) else {
+                    return ArtifactPolicy::requires_resolution();
+                };
+                ArtifactInputState::Unknown(impact)
+            }
+        };
+        ArtifactPolicy::evaluate(stage, state)
+    }
+
     /// Reads a standalone declaration with the same checks as a profile's parameters.
     ///
     /// # Errors
