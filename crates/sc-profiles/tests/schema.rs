@@ -259,6 +259,8 @@ fn logical_notch_policy_follows_scope_stage_and_physical_style() {
     };
     production.insert("code".to_owned(), text("slit"));
     bindings.sample.depth = bindings.production.depth;
+    let undeclared = ProfileParameterRef::new(EntityId::from_bits(50));
+    bindings.sample.width = undeclared;
     let profile = Profile::read(&file, &evidence()).expect("same declarations with a slit");
     let slit = profile
         .notch_artifact_scope(bindings, NotchContext::Sample, ArtifactStage::Preview)
@@ -277,6 +279,8 @@ fn logical_notch_policy_follows_scope_stage_and_physical_style() {
     style.insert("default".to_owned(), offered);
     style.insert("state".to_owned(), text("unknown"));
     style.insert("resolve".to_owned(), text("ask_human"));
+    bindings.sample.depth = undeclared;
+    bindings.encoding = undeclared;
     let profile = Profile::read(&file, &evidence()).expect("open style");
     let open = profile
         .notch_artifact_scope(bindings, NotchContext::Sample, ArtifactStage::Preview)

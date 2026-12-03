@@ -52,7 +52,7 @@ pub use pattern::{
     Pocket, Repair, Seam, SeamSide, Text,
 };
 pub use pdf::{
-    write_pdf, write_pdf_preview, PageLayout, PdfArtifact, PdfError, PdfPreviewContour,
-    PdfPreviewOptions, Sheet, PDF_TARGET, PDF_WRITER, SCALE_SQUARE,
+    write_pdf, write_pdf_preview, write_pdf_preview_with_logical_notches, PageLayout, PdfArtifact,
+    PdfError, PdfPreviewContour, PdfPreviewOptions, Sheet, PDF_TARGET, PDF_WRITER, SCALE_SQUARE,
 };
 pub use seams::{stretch, stretch_length, walk, WalkError, WalkReport, WALK_TOLERANCE};

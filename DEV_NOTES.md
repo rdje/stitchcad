@@ -4,9 +4,9 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Physical settings for logical notches
 
-The profile scope prepares physical strokes with per-field provenance and reports omissions and
-refusals. Native named single and double notches can carry those bindings through save and reopen.
-The canonical drawing records the identifiers, anchor and direction. Physical writers require preparation.
+Pinned previews prepare bound notches in an explicit dimension context and record the used roles.
+D443 resolved. A slit leaves width outside scope. An open style needs only its own observation.
+Canonical drawings retain the identities, anchor and direction for each named mark.
 
 ## Versioned profile staging
 

@@ -1,6 +1,8 @@
 use crate::{Line, Mark, MarkKind};
+use sc_core::ontology::NotchProfileBindings;
 use sc_geometry::{Point, MAX_COORDINATE};
 use sc_units::pure;
+use std::collections::BTreeMap;
 
 pub(crate) const OPEN_PROFILE_NOTCH: &str =
     "Prepare the logical notch with the selected profile before drawing it.";
@@ -26,14 +28,30 @@ pub enum NotchGeometry {
     },
 }
 
-#[allow(clippy::cast_precision_loss)]
 pub(crate) fn notch_strokes(
     mark: &Mark,
     geometry: NotchGeometry,
 ) -> Result<[Option<Line>; 2], &'static str> {
-    if matches!(mark.kind, MarkKind::ProfileNotch(_)) && geometry != NotchGeometry::Open {
+    if matches!(mark.kind, MarkKind::ProfileNotch(_)) {
         return Err(OPEN_PROFILE_NOTCH);
     }
+    draw_strokes(mark, geometry)
+}
+
+pub(crate) fn profile_notch_strokes(
+    mark: &Mark,
+    bindings: NotchProfileBindings,
+    prepared: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
+) -> Result<[Option<Line>; 2], &'static str> {
+    let geometry = prepared
+        .and_then(|settings| settings.get(&bindings))
+        .filter(|&&geometry| geometry != NotchGeometry::Authored)
+        .ok_or(OPEN_PROFILE_NOTCH)?;
+    draw_strokes(mark, *geometry)
+}
+
+#[allow(clippy::cast_precision_loss)]
+fn draw_strokes(mark: &Mark, geometry: NotchGeometry) -> Result<[Option<Line>; 2], &'static str> {
     let dimension = |amount: i64| {
         (1..=MAX_COORDINATE)
             .contains(&amount)

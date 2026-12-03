@@ -230,13 +230,12 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Evidence: `git show 489b4d2f -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.pdf`
-  Status: `in_progress`
-  Goal: apply the scoped Factory Profile policy to a full-scale PDF review artifact.
+  Status: `done`
+  Result: scoped full-scale PDF review through `.7.pdf.*` and `.7.symbols.pdf`.
 
 - ID: `G4-PROFILES.7.pdf.units`
   Status: `done`
-  Result: scoped units and a legible page notice on A0 and A4. The physical vector square remains 100 mm per side.
-  Evidence: `git show 37e4c48a -- docs/tasks/G4-PROFILES.md`.
+  Result: fixed-scale units and notices. `git show 37e4c48a -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.pdf.allowance`
   Status: `done`
@@ -256,8 +255,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.pdf.labels`
   Status: `done`
-  Result: D442 resolved. Narrow captions clear the cut line, and the reference skirt fits one A0 sheet.
-  Evidence: `git show a875314a -- docs/tasks/G4-PROFILES.md`.
+  Result: D442 caption clearance. `git show a875314a -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols`
   Status: `in_progress`
@@ -285,15 +283,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.symbols.author`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test references logical_notches_follow_named_edges_through_save_and_mirror`, rc=101 before the fix. Drafting required depth and ignored bindings.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test references logical_notches_follow_named_edges_through_save_and_mirror`, 1 passed, rc=0. Saved and mirrored marks match. Mixed depth and bound drills refuse.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test bodice notch`, 3 passed, rc=0. Legacy types, spacing and refusal still work.
-  Commit: STITCHCAD-G1-1112.
+  Result: named, saved and mirrored bound marks. `git show b4eaa6e0 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.pdf`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): D443 `cargo test -p sc-profiles --test schema logical_notch_policy_follows_scope_stage_and_physical_style`, rc=101 before fix. Eager lookup refused the unused slit width.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 5 passed, rc=0. Sample V 2 × 3 mm and production V 5 × 4 mm, open/net omission and two refusals. Xpdf rendered the A4 vectors and notices.
+  - [x] NO REGRESSION: `cargo test -p sc-profiles --test schema`, 37 passed, rc=0. Open style skips later roles; required V dimensions still checked.
+  Writer checks: canonical/PDF/HPGL 9/10/9, native HPGL 9 passed.
+  Commit: STITCHCAD-G1-1113.
+
+- ID: `G4-PROFILES.7.symbols.dxf`
   Status: `pending`
-  Goal: prepare native bound notches for a pinned PDF with explicit sample or production context.
-  Refresh the PDF chapter's stale 300-line writer estimate (`wc -l`, 796 at 8b458257).
+  Goal: use selected logical dimensions and scoped omission in named DXF drafts.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -588,7 +590,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.symbols.pdf` | `pending` | resolve authored bindings at PDF preview |
+| 1 | `G4-PROFILES.7.symbols.dxf` | `pending` | write bound cut marks in named drafts |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

@@ -123,7 +123,7 @@ impl Shrinkage {
         drawing: &Pattern,
         mut flattening: Flattening,
         include_cut: bool,
-        include_cut_notches: bool,
+        include_cut_notch: impl Fn(MarkKind) -> bool,
     ) -> Result<(Pattern, Flattening), Refusal> {
         let achieved = || {
             if !(0..=flattening.bound).contains(&flattening.achieved) {
@@ -142,7 +142,7 @@ impl Shrinkage {
             })?;
         let mut compensated = drawing.clone();
         for piece in &mut compensated.pieces {
-            self.piece(piece, include_cut, include_cut && include_cut_notches)?;
+            self.piece(piece, include_cut, &include_cut_notch)?;
         }
         Ok((compensated, flattening))
     }
@@ -151,7 +151,7 @@ impl Shrinkage {
         self,
         piece: &mut DrawnPiece,
         include_cut: bool,
-        include_cut_notches: bool,
+        include_cut_notch: &impl Fn(MarkKind) -> bool,
     ) -> Result<(), Refusal> {
         let outside_range = || {
             refuse(&format!(
@@ -201,7 +201,7 @@ impl Shrinkage {
             line(item)?;
         }
         for mark in &mut piece.marks {
-            if !include_cut_notches && mark.kind != MarkKind::Drill {
+            if mark.kind.is_cut_notch() && !(include_cut && include_cut_notch(mark.kind)) {
                 continue;
             }
             mark.at = point(mark.at)?;

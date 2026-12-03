@@ -1455,6 +1455,214 @@ fn profile_pdf_preview_uses_notch_dimensions_and_qualifies_omissions() {
 }
 
 #[test]
+fn profile_pdf_preview_resolves_native_logical_notches_by_context() {
+    let directory = project("profile-pdf-logical-notches");
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call("start_design", r#"{"inputs":[],"recipe":"let w: length = 90 mm\nlet h: length = 60 mm\nlet a: length = 10 mm\n"}"#)
+        .expect("opens a panel");
+    let description = parse(
+        r#"{"style":"panel","size":"M","pieces":[{
+      "name":"panel","quantity":1,"start":["zero","zero"],
+      "edges":[{"name":"bottom","to":["w","zero"],"width":"a","corner":"miter"},
+               {"to":["w","h"],"width":"a","corner":"miter"},
+               {"to":["zero","h"],"width":"a","corner":"miter"},
+               {"to":["zero","zero"],"width":"a","corner":"miter"}],
+      "grain":[[["a","a"],["a","h"]]],
+      "notches":[{"name":"match","edge":"bottom","at":"1/2","profile_bindings":{
+        "style":"00000000000000000000000001",
+        "sample":{"depth":"00000000000000000000000002","width":"00000000000000000000000003"},
+        "production":{"depth":"00000000000000000000000004","width":"00000000000000000000000005"},
+        "encoding":"00000000000000000000000006"
+      }}]
+    }]}"#,
+    )
+    .expect("drawing arguments");
+    server
+        .call("draft_pattern", &compact(&description))
+        .expect("drafts the mark");
+    let mandatory = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#;
+    let net = r#",{"name":"seam_allowance_policy","type":"enum","state":"known","value":"excluded","domain":["included","excluded"]}"#;
+    for (edition, sample, allowance) in [
+        (
+            "1.0.0",
+            r#""state":"preference","provenance":"Sample room note","value":{"code":"V","depth_mm":2,"width_mm":3,"sample_mm":2}"#,
+            "",
+        ),
+        (
+            "1.1.0",
+            r#""state":"unknown","resolve":"ask_human","default":{"code":"V","depth_mm":9,"width_mm":9,"sample_mm":2}"#,
+            "",
+        ),
+        ("1.2.0", mandatory, ""),
+        ("1.3.0", mandatory, net),
+    ] {
+        let edition = parse(&format!(r#"{{"profile":{{
+          "profile_id":"bound-paper","schema_version":"2.0","content_version":"{edition}",
+          "system":{{"vendor":"Sample","product":"Paper review","version_range":["1.x"]}},
+          "accepts":["pdf-a0"],"constraints_ast":[],
+          "composition":{{"precedence":["hard_restriction","factory_override","preference","default"]}},
+          "logical_bindings":{{
+            "00000000000000000000000001":"notch_geometry",
+            "00000000000000000000000002":"sample_notch_geometry",
+            "00000000000000000000000003":"sample_notch_geometry",
+            "00000000000000000000000004":"notch_geometry",
+            "00000000000000000000000005":"notch_geometry",
+            "00000000000000000000000006":"notch_encoding"
+          }},
+          "parameters":[
+            {{"name":"units","type":"enum","domain":["mm"],"state":"known","value":"mm"}},
+            {{"name":"notch_geometry","type":"notch_spec","state":"known","value":{{"code":"V","depth_mm":5,"width_mm":4,"sample_mm":2}}}},
+            {{"name":"sample_notch_geometry","type":"notch_spec",{sample}}},
+            {{"name":"notch_encoding","type":"enum","domain":["drawn_geometry"],"state":"known","value":"drawn_geometry"}}{allowance}
+          ]
+        }}}}"#)).expect("profile arguments");
+        server
+            .call("stage_profile", &compact(&edition))
+            .expect("stages a profile edition");
+    }
+    let request = |edition: &str, file: &str, context: &str| {
+        let arguments = format!(
+            r#"{{"format":"profile_pdf_preview","path":"exports/{file}.pdf","layout":"a4_tiled",
+              "factory_profile":{{"path":"profiles/bound-paper/{edition}.json","profile_id":"bound-paper",
+              "schema_version":"2.0","content_version":"{edition}"{context}}}}}"#
+        );
+        compact(&parse(&arguments).expect("preview arguments"))
+    };
+    let sample = r#", "notch_context":"sample""#;
+    let production = r#", "notch_context":"production""#;
+    for (edition, file, context) in [
+        ("1.0.0", "sample", sample),
+        ("1.2.0", "production", production),
+        ("1.1.0", "open", sample),
+        ("1.3.0", "net", ""),
+    ] {
+        server
+            .call("export_pattern", &request(edition, file, context))
+            .expect("exports a preview");
+    }
+    for (edition, file, context, code, role) in [
+        (
+            "1.0.0",
+            "missing-context",
+            "",
+            "profile_notch_context_required",
+            "factory_profile.notch_context",
+        ),
+        (
+            "1.2.0",
+            "blocked",
+            sample,
+            "release_unknown_blocking",
+            "notch.sample.depth",
+        ),
+    ] {
+        let refusal = server
+            .call("export_pattern", &request(edition, file, context))
+            .expect_err("blocks the preview");
+        assert_eq!(refusal.0, code);
+        assert!(refusal.1.contains(role), "{}", refusal.1);
+    }
+    server
+        .call("save_project", "{}")
+        .expect("saves the previews");
+    server.close();
+
+    let point = |line: &str| {
+        let mut words = line.split_whitespace();
+        let x = words.next().expect("x").parse::<f64>().expect("points");
+        let y = words.next().expect("y").parse::<f64>().expect("points");
+        [x * 25.4 / 72.0, y * 25.4 / 72.0]
+    };
+    let close = |a: f64, b: f64| assert!((a - b).abs() <= 0.0001, "{a} vs {b}");
+    for (file, values) in [
+        ("sample", Some((2.0, 3.0))),
+        ("production", Some((5.0, 4.0))),
+        ("open", None),
+        ("net", None),
+    ] {
+        let pdf =
+            std::fs::read_to_string(directory.join(format!("exports/{file}.pdf"))).expect("PDF");
+        // Every tile clips the same vectors. Measure one page stream to count each mark once.
+        let lines: Vec<_> = pdf
+            .lines()
+            .skip_while(|line| *line != "stream")
+            .take_while(|line| *line != "endstream")
+            .collect();
+        let strokes: Vec<_> = lines
+            .windows(3)
+            .filter(|lines| lines[0].ends_with(" m") && lines[1].ends_with(" l") && lines[2] == "S")
+            .skip(1) // grain
+            .map(|lines| (point(lines[0]), point(lines[1])))
+            .collect();
+        let companion =
+            std::fs::read_to_string(directory.join(format!("exports/{file}.pdf.record.json")))
+                .expect("companion");
+        let companion = parse(&companion).expect("readable companion");
+        let record = companion.as_object().expect("record");
+        assert_eq!(pdf.contains("PREFERRED NOTCH GEOMETRY"), file == "sample");
+        assert_eq!(pdf.contains("UNRESOLVED NOTCHES OMITTED"), file == "open");
+        match (values, strokes.as_slice()) {
+            (Some((depth, width)), [(left, tip), (right, second_tip)]) => {
+                close((tip[1] - left[1]).abs(), depth);
+                close((right[0] - left[0]).abs(), width);
+                close(left[1], right[1]);
+                assert_eq!(tip, second_tip);
+            }
+            (None, []) => {}
+            _ => panic!("unexpected {file} strokes: {strokes:?}"),
+        }
+        if file == "net" {
+            assert!(!record.contains_key("factory_logical_notches"));
+            continue;
+        }
+        let logical = record["factory_logical_notches"]
+            .as_object()
+            .expect("logical notch record");
+        let context = if file == "production" {
+            "production"
+        } else {
+            "sample"
+        };
+        assert_eq!(logical["context"].as_text(), Some(context));
+        let entry = logical["entries"].as_list().expect("binding records")[0]
+            .as_object()
+            .expect("binding");
+        assert_eq!(entry["drawn"], Value::Bool(values.is_some()));
+        let fields = entry["fields"].as_object().expect("scoped fields");
+        let depth = fields[&format!("notch.{context}.depth")]
+            .as_object()
+            .expect("active depth");
+        assert!(!fields
+            .keys()
+            .any(|role| role.contains(if context == "sample" {
+                "production"
+            } else {
+                "sample"
+            })));
+        let decision = depth["decision"].as_object().expect("depth decision");
+        if file == "sample" {
+            assert_eq!(decision["provenance"].as_text(), Some("Sample room note"));
+        }
+        if file == "open" {
+            assert_eq!(decision["value"], Value::Null);
+            assert_eq!(depth["resolve"].as_text(), Some("ask_human"));
+            let affected = entry["affected_pieces"].as_list().expect("affected pieces");
+            assert_eq!(
+                affected[0].as_object().expect("piece")["marks"].as_int(),
+                Some(1)
+            );
+        }
+    }
+    for file in ["missing-context", "blocked"] {
+        assert!(!directory.join(format!("exports/{file}.pdf")).exists());
+        assert!(!directory
+            .join(format!("exports/{file}.pdf.record.json"))
+            .exists());
+    }
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

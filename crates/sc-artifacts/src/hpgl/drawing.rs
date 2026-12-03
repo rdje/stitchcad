@@ -86,7 +86,10 @@ struct AnnotationPaths<T> {
 }
 
 impl AnnotationPaths<Line> {
-    fn for_piece(piece: &DrawnPiece, notch_geometry: NotchGeometry) -> Result<Self, HpglError> {
+    fn for_piece(
+        piece: &DrawnPiece,
+        notch_geometry: Option<NotchGeometry>,
+    ) -> Result<Self, HpglError> {
         let mut paths = Self {
             draw: piece.internal.clone(),
             notch: Vec::new(),
@@ -99,6 +102,9 @@ impl AnnotationPaths<Line> {
         for mark in marks {
             match mark.kind {
                 MarkKind::SlitNotch | MarkKind::VNotch | MarkKind::ProfileNotch(_) => {
+                    let Some(notch_geometry) = notch_geometry else {
+                        continue;
+                    };
                     let strokes = notch_strokes(&mark, notch_geometry).map_err(|reason| {
                         HpglError::InvalidNotch {
                             piece: piece.name.clone(),
@@ -414,7 +420,7 @@ fn write_pattern_paths(
         .map_or(NotchGeometry::Open, |pens| pens.notch_geometry);
     for piece in pieces {
         let paths = if annotations.is_some() {
-            AnnotationPaths::for_piece(piece, notch_geometry)?
+            AnnotationPaths::for_piece(piece, cut_pen.map(|_| notch_geometry))?
         } else {
             AnnotationPaths {
                 draw: Vec::new(),

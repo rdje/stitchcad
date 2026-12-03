@@ -21,6 +21,7 @@ use std::collections::BTreeMap;
 mod composition;
 mod cut;
 mod hpgl;
+mod logical_notches;
 mod pdf;
 mod shrinkage;
 pub(crate) use composition::{compose_named_fields, DraftComposition};
@@ -374,7 +375,7 @@ impl<'a> DxfProfileInputs<'a> {
                         drawing,
                         flattening,
                         contour == CutContour::WithAllowance,
-                        true,
+                        |_| true,
                     )?)
                 };
                 (None, DxfShrinkagePolicy::Compensated, compensated)

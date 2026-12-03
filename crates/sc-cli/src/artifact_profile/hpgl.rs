@@ -378,7 +378,9 @@ fn check_candidate<'a>(
                         .map_err(&mut reject)?;
                 if matches!(notches, DraftGeometry::Open(_)) {
                     for piece in &mut drawing.pieces {
-                        piece.marks.retain(|mark| mark.kind == MarkKind::Drill);
+                        piece.marks.retain(|mark| {
+                            matches!(mark.kind, MarkKind::Drill | MarkKind::ProfileNotch(_))
+                        });
                     }
                 }
                 notches
@@ -387,7 +389,7 @@ fn check_candidate<'a>(
             };
             let (drawing, flattening) = match *shrinkage {
                 DraftShrinkage::Resolved(_, _, scale) if !scale.is_identity() => scale
-                    .drawing(&drawing, flattening, plot_cut, true)
+                    .drawing(&drawing, flattening, plot_cut, |_| true)
                     .map_err(reject)?,
                 _ => (drawing, flattening),
             };

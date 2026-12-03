@@ -4,7 +4,7 @@ use sc_constraints::Rational;
 use sc_core::command::{
     ArtifactDisposition, ArtifactImpact, ArtifactInputState, ArtifactPolicy, ArtifactStage,
 };
-use sc_core::ontology::{NotchProfileBindings, ProfileParameterRef};
+use sc_core::ontology::{NotchDimensionBindings, NotchProfileBindings, ProfileParameterRef};
 use sc_geometry::MAX_COORDINATE;
 
 /// Which dimensional declarations this artifact reads from a logical notch.
@@ -17,6 +17,13 @@ pub enum NotchContext {
 }
 
 impl NotchContext {
+    fn dimensions(self, bindings: NotchProfileBindings) -> NotchDimensionBindings {
+        match self {
+            Self::Sample => bindings.sample,
+            Self::Production => bindings.production,
+        }
+    }
+
     fn dimension_fields(self) -> (&'static str, &'static str) {
         match self {
             Self::Sample => ("notch.sample.depth", "notch.sample.width"),
@@ -194,23 +201,13 @@ impl Profile {
         bindings: NotchProfileBindings,
         context: NotchContext,
     ) -> Result<NotchBindingFields<'_>, Refusal> {
-        let dimensions = match context {
-            NotchContext::Sample => bindings.sample,
-            NotchContext::Production => bindings.production,
-        };
+        let dimensions = context.dimensions(bindings);
         let (depth, width) = context.dimension_fields();
-        let geometry = |reference, field| {
-            self.checked_binding(reference, field, |parameter| {
-                parameter.kind == Kind::NotchSpec
-            })
-        };
         Ok(NotchBindingFields {
-            style: geometry(bindings.style, "notch.style")?,
-            depth: geometry(dimensions.depth, depth)?,
-            width: geometry(dimensions.width, width)?,
-            encoding: self.checked_binding(bindings.encoding, "notch.encoding", |parameter| {
-                parameter.name == "notch_encoding" && parameter.kind == Kind::Enum
-            })?,
+            style: self.notch_spec(bindings.style, "notch.style")?,
+            depth: self.notch_spec(dimensions.depth, depth)?,
+            width: self.notch_spec(dimensions.width, width)?,
+            encoding: self.notch_encoding(bindings.encoding)?,
         })
     }
 
@@ -227,46 +224,48 @@ impl Profile {
         context: NotchContext,
         stage: ArtifactStage,
     ) -> Result<NotchArtifactScope<'a>, Refusal> {
-        let bound = self.notch_binding_fields(bindings, context)?;
-        let (depth, width) = context.dimension_fields();
         let field = |role, parameter: &'a Parameter| NotchArtifactField {
             role,
             parameter,
             policy: parameter.artifact_policy(stage, Some(ArtifactImpact::Notch)),
         };
-        let mut fields = vec![field("notch.style", bound.style)];
-        if !matches!(bound.style.state, State::Unknown | State::Choice) {
-            let Some(ParamValue::Notch(spec)) = &bound.style.value else {
+        let style = self.notch_spec(bindings.style, "notch.style")?;
+        let mut fields = vec![field("notch.style", style)];
+        if !matches!(style.state, State::Unknown | State::Choice) {
+            let Some(ParamValue::Notch(spec)) = &style.value else {
                 return Err(Refusal {
                     code: "profile_field_missing",
                     field: "notch.style".to_owned(),
                     message: "record the notch style".to_owned(),
                 });
             };
-            match spec.code.as_str() {
-                "slit" => fields.push(field(depth, bound.depth)),
-                "V" => {
-                    if !matches!(bound.width.state, State::Unknown | State::Choice)
-                        && !matches!(&bound.width.value, Some(ParamValue::Notch(spec)) if spec.width_mm.is_some())
-                    {
-                        return Err(Refusal {
-                            code: "profile_field_missing",
-                            field: width.to_owned(),
-                            message: "record a width for the V notch".to_owned(),
-                        });
-                    }
-                    fields.push(field(depth, bound.depth));
-                    fields.push(field(width, bound.width));
-                }
-                _ => {
-                    return Err(Refusal {
-                        code: "dialect_notch_geometry_unavailable",
-                        field: "notch.style".to_owned(),
-                        message: "choose a slit or V for the drawn notch".to_owned(),
-                    })
-                }
+            if !matches!(spec.code.as_str(), "slit" | "V") {
+                return Err(Refusal {
+                    code: "dialect_notch_geometry_unavailable",
+                    field: "notch.style".to_owned(),
+                    message: "choose a slit or V for the drawn notch".to_owned(),
+                });
             }
-            fields.push(field("notch.encoding", bound.encoding));
+            let dimensions = context.dimensions(bindings);
+            let (depth, width) = context.dimension_fields();
+            fields.push(field(depth, self.notch_spec(dimensions.depth, depth)?));
+            if spec.code == "V" {
+                let declared = self.notch_spec(dimensions.width, width)?;
+                if !matches!(declared.state, State::Unknown | State::Choice)
+                    && !matches!(&declared.value, Some(ParamValue::Notch(spec)) if spec.width_mm.is_some())
+                {
+                    return Err(Refusal {
+                        code: "profile_field_missing",
+                        field: width.to_owned(),
+                        message: "record a width for the V notch".to_owned(),
+                    });
+                }
+                fields.push(field(width, declared));
+            }
+            fields.push(field(
+                "notch.encoding",
+                self.notch_encoding(bindings.encoding)?,
+            ));
         }
         let policies: Vec<_> = fields.iter().map(|field| field.policy).collect();
         let policy = ArtifactPolicy::evaluate(stage, ArtifactInputState::Derived(&policies));
@@ -274,6 +273,22 @@ impl Profile {
             context,
             fields,
             policy,
+        })
+    }
+
+    fn notch_spec(
+        &self,
+        reference: ProfileParameterRef,
+        role: &str,
+    ) -> Result<&Parameter, Refusal> {
+        self.checked_binding(reference, role, |parameter| {
+            parameter.kind == Kind::NotchSpec
+        })
+    }
+
+    fn notch_encoding(&self, reference: ProfileParameterRef) -> Result<&Parameter, Refusal> {
+        self.checked_binding(reference, "notch.encoding", |parameter| {
+            parameter.name == "notch_encoding" && parameter.kind == Kind::Enum
         })
     }
 

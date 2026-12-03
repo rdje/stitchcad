@@ -661,6 +661,11 @@ For example, an open allowance in the pinned profile leaves the sew drawing and
 marks the page **CUT CONTOUR OPEN**. Resave the observation in a higher profile
 version and pin that edition to review the resolved contour. [PDF output](pdf-output.md#factory-profile-previews)
 
+If the included cut contour contains a named notch with logical bindings, add
+`"notch_context": "sample"` or `"notch_context": "production"` inside `factory_profile`.
+This selects the dimension declarations for the preview. The pinned preview keeps
+its unapproved notice in either case. [Bound notch settings](pdf-output.md#factory-profile-previews)
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -692,6 +697,8 @@ version and pin that edition to review the resolved contour. [PDF output](pdf-ou
 | `roll_width_um` | Usable plotter roll width in whole micrometres |
 | `factory_candidate_fields` | The resolved scalar values and field policies used for the written candidate |
 | `factory_profile` | Exact profile pin and source file for the draft |
+| `notch_context` | Sample or production dimensions for bound notches in the profile PDF preview |
+| `production` | Selects production notch dimensions within the same unapproved preview |
 | `preview_profile_share` | The replay step that shows the public subset of an exact saved edition |
 | `prepare_profile_share` | The replay step that stages the exact preview for local review |
 | `public_profile` | The canonical payload shown in a share preview |

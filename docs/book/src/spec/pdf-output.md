@@ -82,6 +82,20 @@ counts the affected marks per piece. A notch observation that blocks all artifac
 refuses a preview that would draw those notches. A downstream net preview can
 still be drawn.
 
+A [bound cut notch](command-line.md#drafting-a-garment) uses the profile's role
+declarations. Supply `factory_profile.notch_context` as `sample` or `production`
+when the preview draws the cut contour containing that mark. A profile can draw
+a V with 2 mm depth and a 3 mm mouth for sampling, and a 5 mm depth and a 4 mm
+mouth for production review. Both outputs are unapproved previews.
+
+Each distinct set of bindings is checked against the pinned edition. The companion's
+`factory_logical_notches` field records the context, active roles, decisions and count
+per affected piece. A permitted open value omits the corresponding strokes and
+adds **UNRESOLVED NOTCHES OMITTED**. A blocking field refuses both files. A
+net or sew-line preview omits the bound cut marks with the cut contour, so it
+requires no dimension context. In a mixed drawing, the authored marks keep using
+the existing `notch_geometry` policy.
+
 With a recorded X/Y shrinkage pair, the preview compensates the retained pattern
 geometry before laying out the page. A pair of 20% and −25% multiplies X by 1.25
 and Y by 0.8. For example, 80 mm across X and 125 mm along Y each become 100 mm.
@@ -109,7 +123,9 @@ There is no creation date, producer or file identifier, so two runs give one byt
 
 Roadmap §7.5 asks to evaluate `pdf-writer` and typst-class libraries over `printpdf` and to record the choice with its measurements. **That evaluation was not measured.** The harness's safety check refused the build that would have fetched them, and that refusal was not worked around. It is now to be measured on the hosted runner before the first language pack, because text that is not ASCII is the one thing this writer cannot do and a library might.
 
-So this writes PDF directly, in about 300 lines with no dependency, because what it needs is small: lines, one built-in font, pages and a cross-reference table. It has two known costs: text uses Helvetica, whose accents are not supported, so a non-ASCII label prints as `?`; and no third-party PDF library has been compared with it. If a label needs more, this choice should be revisited.
+The writer emits PDF lines, built-in Helvetica, pages and a cross-reference table
+directly. A non-ASCII label prints as `?`. A third-party PDF writer comparison
+remains open.
 
 ## How it is checked
 
@@ -140,6 +156,7 @@ Every one is within a pixel, and the error does not grow with distance, so no sc
 | --- | --- |
 | `write_pdf` | Writes a pattern at true scale, with its record |
 | `write_pdf_preview` | Writes a true-scale preview with the selected contour, scale legend and page notice |
+| `write_pdf_preview_with_logical_notches` | Writes a preview with prepared settings for each bound cut notch |
 | `pdf-writer` | A PDF library the roadmap names as a candidate |
 | `printpdf` | A PDF library the roadmap names as a candidate |
 | `pdftoppm` | A PDF renderer from xpdf or poppler |

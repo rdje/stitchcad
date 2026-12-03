@@ -1,10 +1,9 @@
 use super::composition::NOTCH_FIELD;
 use super::{
-    concrete_value, field_decision, format_refusal, geometry_resolution, notch_count,
-    optional_field, resolved_notch_geometry, unresolved_record, DraftGeometry, DraftShrinkage,
-    DxfFieldDecision,
+    concrete_value, field_decision, format_refusal, geometry_resolution, optional_field,
+    resolved_notch_geometry, unresolved_record, DraftGeometry, DraftShrinkage, DxfFieldDecision,
 };
-use sc_artifacts::{NotchGeometry, Pattern};
+use sc_artifacts::{MarkKind, NotchGeometry, Pattern};
 use sc_constraints::Solution;
 use sc_core::command::{ArtifactImpact, ArtifactStage};
 use sc_geometry::{Allowance, Corner, Offset, Outline};
@@ -127,7 +126,11 @@ pub(super) fn select_cut_notches<'a>(
         .pieces
         .iter()
         .filter_map(|piece| {
-            let count = notch_count(piece);
+            let count = piece
+                .marks
+                .iter()
+                .filter(|mark| matches!(mark.kind, MarkKind::SlitNotch | MarkKind::VNotch))
+                .count();
             (count > 0).then_some((piece, Some(count)))
         })
         .collect();

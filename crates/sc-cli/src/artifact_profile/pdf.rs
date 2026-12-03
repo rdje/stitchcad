@@ -1,13 +1,14 @@
 use super::composition::NOTCH_FIELD;
 use super::cut::{select_cut_notches, CutContour, ProfileAllowance, ALLOWANCE_FIELD};
+use super::logical_notches::prepare_logical_notches;
 use super::{
     concrete_value, factory_format_record, field_decision, format_record, format_refusal,
     notch_count, require_profile_pin, required_field, scalar_candidate_fields, unresolved_record,
     DraftGeometry, DraftShrinkage,
 };
 use sc_artifacts::{
-    write_pdf_preview, Flattening, NotchGeometry, PageLayout, Pattern, PdfArtifact, PdfError,
-    PdfPreviewContour, PdfPreviewOptions, PDF_TARGET,
+    write_pdf_preview, write_pdf_preview_with_logical_notches, Flattening, MarkKind, NotchGeometry,
+    PageLayout, Pattern, PdfArtifact, PdfError, PdfPreviewContour, PdfPreviewOptions, PDF_TARGET,
 };
 use sc_constraints::{Limits, Origin, Outcome, Solution};
 use sc_core::command::{ArtifactDisposition, ArtifactImpact, ArtifactStage};
@@ -23,6 +24,7 @@ pub(crate) fn write_profile_pdf_preview(
     profile: &Profile,
     pattern: &Pattern,
     layout: PageLayout,
+    notch_context: Option<&Value>,
 ) -> Result<PdfArtifact, Refusal> {
     require_profile_pin(pin, profile, PDF_TARGET)?;
     let parameter = required_field(profile, UNITS, Kind::Enum)?;
@@ -107,15 +109,19 @@ pub(crate) fn write_profile_pdf_preview(
                 .collect(),
         ));
     }
-    let notches = if contour == CutContour::WithAllowance {
-        select_cut_notches(profile, pattern, ArtifactStage::Preview, "PDF preview")?
+    let (authored, logical) = if contour == CutContour::WithAllowance {
+        (
+            select_cut_notches(profile, pattern, ArtifactStage::Preview, "PDF preview")?,
+            prepare_logical_notches(profile, pattern, notch_context, ArtifactStage::Preview)?,
+        )
     } else {
-        DraftGeometry::Authored
+        (DraftGeometry::Authored, None)
     };
-    let notch_geometry = match notches {
+    let mut assumed_notch = logical.as_ref().is_some_and(|notches| notches.assumed);
+    let mut preferred_notch = logical.as_ref().is_some_and(|notches| notches.preferred);
+    let notch_geometry = match authored {
         DraftGeometry::Authored => NotchGeometry::Authored,
         DraftGeometry::Open(record) => {
-            notice.push_str(" - UNRESOLVED NOTCHES OMITTED");
             unresolved.push(record);
             NotchGeometry::Open
         }
@@ -124,16 +130,28 @@ pub(crate) fn write_profile_pdf_preview(
             field,
             value,
         } => {
-            if field.policy.disposition() == ArtifactDisposition::Badge {
-                notice.push_str(" - ASSUMED NOTCH GEOMETRY");
-            }
-            if field.policy.preference_badge() {
-                notice.push_str(" - PREFERRED NOTCH GEOMETRY");
-            }
+            assumed_notch |= field.policy.disposition() == ArtifactDisposition::Badge;
+            preferred_notch |= field.policy.preference_badge();
             fields.insert(NOTCH_FIELD.to_owned(), format_record(&field, value));
             policy
         }
     };
+    if notch_geometry == NotchGeometry::Open
+        || logical.as_ref().is_some_and(|notches| {
+            notches
+                .geometry
+                .values()
+                .any(|&value| value == NotchGeometry::Open)
+        })
+    {
+        notice.push_str(" - UNRESOLVED NOTCHES OMITTED");
+    }
+    if assumed_notch {
+        notice.push_str(" - ASSUMED NOTCH GEOMETRY");
+    }
+    if preferred_notch {
+        notice.push_str(" - PREFERRED NOTCH GEOMETRY");
+    }
     let shrinkage = if pattern.pieces.is_empty() {
         DraftShrinkage::Undeclared
     } else {
@@ -177,7 +195,13 @@ pub(crate) fn write_profile_pdf_preview(
                             pattern,
                             flattening,
                             contour == CutContour::WithAllowance,
-                            notch_geometry != NotchGeometry::Open,
+                            |kind| match kind {
+                                MarkKind::ProfileNotch(bindings) => logical
+                                    .as_ref()
+                                    .and_then(|notches| notches.geometry.get(&bindings))
+                                    .is_some_and(|&geometry| geometry != NotchGeometry::Open),
+                                _ => notch_geometry != NotchGeometry::Open,
+                            },
                         )?
                         .0,
                 )
@@ -191,9 +215,15 @@ pub(crate) fn write_profile_pdf_preview(
         notice: &notice,
     };
     let drawing = compensated.as_ref().unwrap_or(pattern);
-    let mut artifact = write_pdf_preview(drawing, layout, options).map_err(|error| {
+    let output = if let Some(notches) = &logical {
+        write_pdf_preview_with_logical_notches(drawing, layout, options, &notches.geometry)
+    } else {
+        write_pdf_preview(drawing, layout, options)
+    };
+    let mut artifact = output.map_err(|error| {
         let field = match error {
             PdfError::InvalidNotch { .. } => "parameters[notch_geometry]",
+            PdfError::InvalidLogicalNotch { .. } => "notch",
             _ => "drawing",
         };
         refusal(field, error.to_string())
@@ -211,6 +241,9 @@ pub(crate) fn write_profile_pdf_preview(
             "factory_unresolved_fields".to_owned(),
             Value::List(unresolved),
         );
+    }
+    if let Some(notches) = logical {
+        record.insert("factory_logical_notches".to_owned(), notches.record);
     }
     if !matches!(allowance, ProfileAllowance::Undeclared) {
         record.insert("seam_allowance".to_owned(), contour.allowance_record());

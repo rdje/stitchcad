@@ -2,8 +2,9 @@
 #![allow(clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
 use sc_artifacts::{
     compare, from_canonical_text, to_canonical_text, write_base_plus_rules, write_dxf,
-    write_hpgl_paths, write_pdf, Comparison, DrawnPiece, Flattening, HpglBoundarySettings,
-    HpglPathSettings, Line, LineSemantics, Mark, MarkKind, PageLayout, Pattern, Sheet, Text,
+    write_hpgl_paths, write_hpgl_review, write_pdf, Comparison, DrawnPiece, Flattening,
+    HpglBoundarySettings, HpglPathSettings, HpglReviewSettings, Line, LineSemantics, Mark,
+    MarkKind, PageLayout, Pattern, Sheet, Text,
 };
 use sc_core::ontology::{
     EntityId, NotchDimensionBindings, NotchProfileBindings, ProfileParameterRef,
@@ -157,6 +158,18 @@ fn logical_notches_round_trip_and_refuse_unprepared_physical_strokes() {
     ] {
         assert!(refusal.contains("Prepare the logical notch"), "{refusal}");
     }
+    write_hpgl_review(
+        &restored,
+        flattening,
+        HpglReviewSettings {
+            roll_width_um: 1_000_000,
+            draw: pen(2),
+            drill: Some(pen(4)),
+            assumed_pens: false,
+        },
+        &[],
+    )
+    .expect("a sew-line review does not emit cut marks");
 }
 
 #[test]

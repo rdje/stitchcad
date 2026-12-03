@@ -1,9 +1,10 @@
 //! The PDF writer for the review and print path: true scale, with a scale square, on A0 or on tiled sheets. Nothing is ever rescaled, because
 //! a rescaled print is a pattern nobody drafted.
 use crate::canonical::from_lowest;
-use crate::notch::{notch_strokes, NotchGeometry};
+use crate::notch::{notch_strokes, profile_notch_strokes, NotchGeometry};
 use crate::pattern::{DrawnPiece, Line, MarkKind, Pattern};
 use core::fmt;
+use sc_core::ontology::NotchProfileBindings;
 use sc_geometry::{segment_crossing, Point, SegmentCrossing};
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -53,7 +54,7 @@ impl PdfPreviewContour {
 pub struct PdfPreviewOptions<'a> {
     /// Which boundary is ready to preview.
     pub contour: PdfPreviewContour,
-    /// Dimensions to draw on an included-allowance cut contour.
+    /// Settings for authored marks on an included-allowance cut contour.
     pub notch_geometry: NotchGeometry,
     /// The physical scale-square dimension in the selected review units.
     pub scale_square: &'a str,
@@ -138,6 +139,13 @@ pub enum PdfError {
         /// The failed geometry requirement.
         reason: &'static str,
     },
+    /// A logical notch has missing or invalid prepared settings.
+    InvalidLogicalNotch {
+        /// The piece.
+        piece: String,
+        /// The failed geometry requirement.
+        reason: &'static str,
+    },
 }
 
 impl fmt::Display for PdfError {
@@ -150,7 +158,9 @@ impl fmt::Display for PdfError {
             Self::BadOverlap { overlap } => write!(f, "an overlap of {overlap} micrometres leaves a tiled sheet nothing new"),
             Self::EmptyPiece { piece } => write!(f, "piece {piece} has no cut boundary"),
             Self::MissingSewBoundary { piece } => write!(f, "piece {piece} has no sew boundary"),
-            Self::InvalidNotch { piece, reason } => write!(f, "piece {piece}: {reason}"),
+            Self::InvalidNotch { piece, reason } | Self::InvalidLogicalNotch { piece, reason } => {
+                write!(f, "piece {piece}: {reason}")
+            }
         }
     }
 }
@@ -305,25 +315,42 @@ impl<'a> PreparedPiece<'a> {
         style: &str,
         contour: PdfPreviewContour,
         geometry: NotchGeometry,
+        logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
     ) -> Result<Self, PdfError> {
         let mut marks = Vec::new();
+        let invalid = |reason| PdfError::InvalidNotch {
+            piece: drawing.name.clone(),
+            reason,
+        };
+        let mut draws_logical_mark = false;
         for mark in &drawing.marks {
             match mark.kind {
                 MarkKind::Drill => marks.push(PreviewMark::Drill(mark.at)),
-                MarkKind::VNotch | MarkKind::SlitNotch | MarkKind::ProfileNotch(_)
-                    if contour == PdfPreviewContour::WithAllowance =>
-                {
-                    let strokes =
-                        notch_strokes(mark, geometry).map_err(|reason| PdfError::InvalidNotch {
-                            piece: drawing.name.clone(),
-                            reason,
-                        })?;
+                kind if contour == PdfPreviewContour::WithAllowance => {
+                    let strokes = match kind {
+                        MarkKind::ProfileNotch(bindings) => {
+                            let strokes = profile_notch_strokes(mark, bindings, logical_notches)
+                                .map_err(|reason| PdfError::InvalidLogicalNotch {
+                                    piece: drawing.name.clone(),
+                                    reason,
+                                })?;
+                            draws_logical_mark |= strokes.iter().any(Option::is_some);
+                            strokes
+                        }
+                        _ => notch_strokes(mark, geometry).map_err(invalid)?,
+                    };
                     marks.extend(strokes.into_iter().flatten().map(PreviewMark::Notch));
                 }
-                MarkKind::VNotch | MarkKind::SlitNotch | MarkKind::ProfileNotch(_) => {}
+                _ => {}
             }
         }
-        let mut bounds = bounds(drawing, contour, geometry, &marks);
+        let include_details = contour != PdfPreviewContour::WithAllowance
+            || draws_logical_mark
+            || matches!(
+                geometry,
+                NotchGeometry::Slit { .. } | NotchGeometry::V { .. }
+            );
+        let mut bounds = bounds(drawing, contour, include_details, &marks);
         let caption = Caption::new(drawing, style, contour, &mut bounds);
         Ok(Self {
             drawing,
@@ -337,7 +364,7 @@ impl<'a> PreparedPiece<'a> {
 fn bounds(
     piece: &DrawnPiece,
     contour: PdfPreviewContour,
-    geometry: NotchGeometry,
+    include_details: bool,
     marks: &[PreviewMark],
 ) -> (i64, i64, i64, i64) {
     let (mut low_x, mut low_y, mut high_x, mut high_y) = (i64::MAX, i64::MAX, i64::MIN, i64::MIN);
@@ -350,12 +377,7 @@ fn bounds(
     for &at in contour.boundary(piece) {
         include(at, 0);
     }
-    if contour != PdfPreviewContour::WithAllowance
-        || matches!(
-            geometry,
-            NotchGeometry::Slit { .. } | NotchGeometry::V { .. }
-        )
-    {
+    if include_details {
         for line in std::iter::once(&piece.grain).chain(&piece.internal) {
             include(line.from, 0);
             include(line.to, 0);
@@ -663,7 +685,7 @@ fn record(
 /// # Errors
 /// See [`PdfError`]. A drawing that fits one sheet neither upright nor on its side is refused and never shrunk.
 pub fn write_pdf(pattern: &Pattern, layout: PageLayout) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(pattern, layout, None)
+    write_pdf_artifact(pattern, layout, None, None)
 }
 
 /// Writes a true-scale review PDF with its selected contour, scale label and page notice.
@@ -675,13 +697,27 @@ pub fn write_pdf_preview(
     layout: PageLayout,
     options: PdfPreviewOptions<'_>,
 ) -> Result<PdfArtifact, PdfError> {
-    write_pdf_artifact(pattern, layout, Some(options))
+    write_pdf_artifact(pattern, layout, Some(options), None)
+}
+
+/// Writes a true-scale preview with prepared settings for each emitted logical notch.
+///
+/// # Errors
+/// Refuses missing settings for an emitted logical notch, invalid geometry or layout.
+pub fn write_pdf_preview_with_logical_notches(
+    pattern: &Pattern,
+    layout: PageLayout,
+    options: PdfPreviewOptions<'_>,
+    logical_notches: &BTreeMap<NotchProfileBindings, NotchGeometry>,
+) -> Result<PdfArtifact, PdfError> {
+    write_pdf_artifact(pattern, layout, Some(options), Some(logical_notches))
 }
 
 fn write_pdf_artifact(
     pattern: &Pattern,
     layout: PageLayout,
     options: Option<PdfPreviewOptions<'_>>,
+    logical_notches: Option<&BTreeMap<NotchProfileBindings, NotchGeometry>>,
 ) -> Result<PdfArtifact, PdfError> {
     let contour = options.map_or(PdfPreviewContour::WithAllowance, |options| options.contour);
     let geometry = options.map_or(NotchGeometry::Authored, |options| options.notch_geometry);
@@ -712,7 +748,7 @@ fn write_pdf_artifact(
     }
     let pieces = pieces
         .into_iter()
-        .map(|piece| PreparedPiece::new(piece, &pattern.style, contour, geometry))
+        .map(|piece| PreparedPiece::new(piece, &pattern.style, contour, geometry, logical_notches))
         .collect::<Result<Vec<_>, _>>()?;
     let (sheet, overlap) = match layout {
         PageLayout::Single(sheet) => (sheet, 0),

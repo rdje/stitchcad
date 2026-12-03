@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1113 — prepare bound cut notches in Factory Profile PDF previews
+
+Pinned PDF previews use the requested sample or production dimensions and record each
+used role. A permitted open value omits the stroke and adds a page notice. D443 limits
+binding lookup to the declarations the requested geometry actually uses.
+
 ## STITCHCAD-G1-1112 — draft named cut notches with logical profile bindings
 
 Named single and double marks can store logical profile bindings. Their anchors and directions

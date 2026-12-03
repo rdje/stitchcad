@@ -450,6 +450,13 @@ Use the [named notch syntax](command-line.md#drafting-a-garment) to attach the r
 to a single or double cut notch. The saved design holds semantic references, and a
 saved profile supplies the parameter declarations for those references.
 
+The [pinned PDF preview](pdf-output.md#factory-profile-previews) reads only the
+used dimensional context for each bound cut mark. Its `factory_logical_notches`
+record includes the requested context, active fields and any omissions. The review
+stage still governs the artifact, including when it shows production dimensions.
+A slit reads depth and encoding. An open style needs a style observation before
+the writer can know which other declarations it will use.
+
 | Name | Type | Values |
 | --- | --- | --- |
 | `seam_allowance_policy` | `enum` | `included`, `excluded` |
@@ -694,6 +701,7 @@ $ cargo test -p sc-profiles --test schema
 | `drawn_notch_geometry` | Prepares exact stroke dimensions or reports an omission or refusal |
 | `profile_notch` | Cut-edge mark with logical declarations for its physical geometry |
 | `profile_bindings` | The mark's style, encoding, and separate sample and production dimension identities |
+| `factory_logical_notches` | PDF companion decisions for emitted or open bound cut marks |
 | `coded_point` | Encode the notch as a point and related attributes |
 | `drawn_geometry` | Encode the notch as explicit strokes |
 | `included` | The allowance is in the outline |

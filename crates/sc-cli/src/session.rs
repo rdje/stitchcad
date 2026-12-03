@@ -1646,8 +1646,14 @@ impl<R: Repository> Session<R> {
                             "a PDF preview uses the fields from its pinned profile",
                         ));
                     }
-                    write_profile_pdf_preview(&request.pin, &request.profile, pattern, layout)
-                        .map_err(|error| Failure::profile(step, &error))?
+                    write_profile_pdf_preview(
+                        &request.pin,
+                        &request.profile,
+                        pattern,
+                        layout,
+                        request.fields.get("notch_context"),
+                    )
+                    .map_err(|error| Failure::profile(step, &error))?
                 } else {
                     sc_artifacts::write_pdf(pattern, layout)
                         .map_err(|error| fail(error.to_string()))?
