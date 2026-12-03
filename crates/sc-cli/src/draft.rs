@@ -29,7 +29,7 @@ pub const NOTCH_REACH: i64 = 100;
 // A long direction vector limits angular rounding when the writer normalizes the micrometre coordinates.
 const NOTCH_DIRECTION_BASIS_UM: i64 = 1_000_000;
 
-type Lengths = BTreeMap<String, i64>;
+pub(super) type Lengths = BTreeMap<String, i64>;
 type Fields = BTreeMap<String, Value>;
 pub(super) type KnifeCheck<'a> =
     dyn Fn(&str, &Outline, &Offset) -> Result<(), GeometryRejection> + 'a;
@@ -43,7 +43,7 @@ pub(super) fn length(lengths: &Lengths, name: &str) -> Result<i64, String> {
         .ok_or_else(|| format!("no length is named {bare}"))
 }
 
-fn point(lengths: &Lengths, value: &Value) -> Result<Point, String> {
+pub(super) fn point(lengths: &Lengths, value: &Value) -> Result<Point, String> {
     let names = value.as_list().ok_or("a point names two lengths")?;
     let [x, y] = names else {
         return Err("a point names two lengths".to_owned());
@@ -631,7 +631,7 @@ fn whole(value: f64) -> i64 {
 }
 
 // Whether a point is inside a closed line, by counting crossings of a ray.
-fn inside(line: &[Point], at: Point) -> bool {
+pub(super) fn inside(line: &[Point], at: Point) -> bool {
     let mut within = false;
     for (index, a) in line.iter().enumerate() {
         let Some(b) = line.get((index + 1) % line.len()) else {

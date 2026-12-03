@@ -167,7 +167,12 @@ A native centred zipper similarly needs one inventory unit for two placed
 sides when there is one copy of each piece. Its opening runs from each side's
 seam start along its actual straight sew line, for the same evaluated recipe
 length. The reference skirt's opening is 180 mm on both centre-back pieces.
-Its waistband hook and bar remain pending.
+
+A hook-and-bar inventory unit contains one placed hook and one placed bar.
+Both can attach to the same cut copy of a waistband. The preview checks two
+distinct attachment points on that piece, inside its sew boundary, and records
+the evaluated directions. Purchase specifications and evidence of the finished
+assembly remain production review inputs.
 
 ## 5. The graduated acceptance states
 

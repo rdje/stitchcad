@@ -894,6 +894,49 @@ an absent seam, or a length that cannot fit returns
 `release_notions_scope_invalid`. Declare any zipper stop notches in the pieces'
 mark lists for the cut and plot exports.
 
+A hook and bar can share one physical cut copy, as they do on the reference
+skirt's waistband. Give each component a piece, attachment point and direction.
+For a placement in the middle of the overlap, add these bindings to the skirt
+recipe.
+
+```text
+let band_hook_x: length = band_cb_left + wb_extension / 2
+let band_bar_x: length = sa_cb + wb_extension / 2
+let band_closure_y: length = sa_waist + wb_width / 2
+```
+
+```json
+{
+  "release_fasteners": [
+    {
+      "name": "band_closure",
+      "kind": "hook_and_bar",
+      "hook": {
+        "piece": "waistband",
+        "at": ["band_hook_x", "band_closure_y"],
+        "toward": ["band_right", "band_closure_y"]
+      },
+      "bar": {
+        "piece": "waistband",
+        "at": ["band_bar_x", "band_closure_y"],
+        "toward": ["sa_cb", "band_closure_y"]
+      }
+    }
+  ],
+  "release_notions": [
+    { "kind": "hook_and_bar", "closure": "band_closure", "quantity": 1 }
+  ]
+}
+```
+
+Keep the zipper and waistband declarations in the same lists to review both.
+Each attachment must sit inside its piece's sew boundary, clear of the 10 µm
+boundary tolerance. Two components on the same piece must have distinct
+locations. A component's direction runs from its attachment toward its second
+point. On single-copy pieces one inventory unit means one hook plus one bar.
+The preview shows both evaluated attachment points and directions in the flat
+pattern. Physical fit and sourcing require separate evidence.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -928,6 +971,8 @@ mark lists for the cut and plot exports.
 | `release_notions` | Hardware quantities declared against the draft's closure placements |
 | `centred_zipper` | A zipper placed along both sides of the same straight seam |
 | `centre_back` | The closure name used in the reference skirt zipper example |
+| `hook_and_bar` | One hook plus one bar, anchored to their drawn pieces |
+| `band_closure` | The closure name used in the reference skirt waistband example |
 | `material_id` | The ULID of a material declared in the same draft |
 | `cutting_side` | The fabric side facing up for cutting |
 | `wrong_side` | Cut with the fabric's wrong side facing up |

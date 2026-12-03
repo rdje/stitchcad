@@ -1,5 +1,6 @@
 //! Notion counts matched to the physical placements represented by a native drawing.
 use super::{object, text, DeclarationScope};
+use crate::draft::Lengths;
 use sc_artifacts::Pattern;
 use sc_profiles::State;
 use sc_store::Value;
@@ -11,14 +12,16 @@ mod fasteners;
 enum Kind {
     Button,
     CentredZipper,
+    HookAndBar,
 }
 
 impl Kind {
-    fn read(value: Option<&Value>) -> Result<Self, &'static str> {
-        match value.and_then(Value::as_text) {
-            Some("button") => Ok(Self::Button),
-            Some("centred_zipper") => Ok(Self::CentredZipper),
-            _ => Err("select button or centred_zipper for a native notion declaration"),
+    fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "button" => Some(Self::Button),
+            "centred_zipper" => Some(Self::CentredZipper),
+            "hook_and_bar" => Some(Self::HookAndBar),
+            _ => None,
         }
     }
 
@@ -26,6 +29,7 @@ impl Kind {
         match self {
             Self::Button => "button",
             Self::CentredZipper => "centred_zipper",
+            Self::HookAndBar => "hook_and_bar",
         }
     }
 
@@ -33,6 +37,7 @@ impl Kind {
         match self {
             Self::Button => "needs one button for the placed pair",
             Self::CentredZipper => "needs one zipper for the two placed sides",
+            Self::HookAndBar => "needs one hook-and-bar set for the placed pair",
         }
     }
 }
@@ -44,12 +49,12 @@ struct Placement<'a> {
     geometry: Value,
 }
 
-pub(crate) fn notion_scope(
+pub(crate) fn notion_scope<'lengths>(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
-    resolve_length: impl FnMut(&str) -> Result<i64, String>,
+    evaluated_lengths: impl FnOnce() -> Result<&'lengths Lengths, String>,
 ) -> Result<Option<DeclarationScope>, String> {
-    let fasteners = fasteners::placements(drawing, description, resolve_length)?;
+    let fasteners = fasteners::placements(drawing, description, evaluated_lengths)?;
     let authored = description
         .get("release_notions")
         .map(|value| {
@@ -171,7 +176,11 @@ fn read_item(value: &Value) -> Result<(&str, Kind, i64), &'static str> {
     let fields = value
         .as_object()
         .ok_or("a notion declaration must be an object")?;
-    let kind = Kind::read(fields.get("kind"))?;
+    let kind = fields
+        .get("kind")
+        .and_then(Value::as_text)
+        .and_then(Kind::from_token)
+        .ok_or("select button, centred_zipper or hook_and_bar for a native notion declaration")?;
     let closure = fields
         .get("closure")
         .and_then(Value::as_text)

@@ -320,7 +320,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.scope`
   Status: `in_progress`
-  Goal: bind construction to the design. Hook and bar pending.
+  Goal: complete the ease declaration (D452).
 
 - ID: `G4-PROFILES.7.release.package.sizes`
   Status: `done`
@@ -344,14 +344,20 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.fasteners`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n 'Some("button")' bef6f6ba -- crates/sc-cli/src/release_manifest/notions.rs`, 1 match, rc=0. Button-only parser.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight the_draft_tools_schema_admits_everything_a_draft_holds what_a_caller_did_replays_through_the_command_line_to_the_same_files`, 12 passed, rc=0. CB opening 180→200 mm, invalid placements refuse atomically.
-  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, book and censuses passed, rc=0.
-  Commit: STITCHCAD-G1-1129.
+  Result: paired CB zipper openings and count. `git show 9df37523 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.hook-bar`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n -F 'The command §8 specifies, not yet built' 9df37523 -- docs/book/src/spec/reference-skirt.md`, 1 match, rc=0. D451 contradicted the working `walk`; native placement was zipper-only.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight the_draft_tools_schema_admits_everything_a_draft_holds what_a_caller_did_replays_through_the_command_line_to_the_same_files`, 13 passed, rc=0. One saved set at (770,30)/(30,30) mm. Invalid anchors and counts refuse.
+  - [x] NO REGRESSION: `bash scripts/run_make.sh book && bash scripts/check_book_censuses.sh`, book and censuses passed, rc=0.
+  Commit: STITCHCAD-G1-1130.
+
+- ID: `G4-PROFILES.7.release.package.ease`
   Status: `pending`
-  Goal: bind hook and bar to two waistband anchors.
+  D452 (P1): skirt `preview_release_manifest` shows unknown `inputs.ease_set` outside
+  `unresolved_assumptions`. It is hardcoded in `release_manifest.rs`. Bind revisioned ease,
+  including explicit empty, and list missing ease as a blocker before sealing.
 
 - ID: `G4-PROFILES.7.release.package.prepare`
   Status: `pending`
@@ -361,8 +367,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
-  Result: four-stage precedence, sourced conflicts and retained provenance. Tests cover all 16 layer subsets.
-  Evidence: `git show bdee2097 -- docs/tasks/G4-PROFILES.md`.
+  Result: four-layer precedence and 16 subsets. `git show bdee2097 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8.layers`
   Status: `done`
@@ -463,8 +468,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile.pens`
   Status: `done`
-  Result: pinned pen export, open refusal and companion overwrite protection (D437).
-  Evidence: `git show 36ddd3d3 -- docs/tasks/G4-PROFILES.md`.
+  Result: pinned pens and D437 fixed. `git show 36ddd3d3 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry`
   Status: `done`
@@ -472,8 +476,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.profile.geometry.cutting`
   Status: `done`
-  Result: 3 native cases cover width retry and 5 versus 6 mm knife radius limits.
-  Evidence: `git show c6215eb8 -- docs/tasks/G4-PROFILES.md`.
+  Result: width retry and knife limits. `git show c6215eb8 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.profile.geometry.material`
   Status: `done`
@@ -511,10 +514,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.11`
   Status: `done`
-  Result: private by default (§8.1, §12). The exact preview requires contributor consent for handoff
-  and expert plus maintainer approval for publication. Native tests cover signatures and redaction of
-  private content in the packet, diagnostics and telemetry. Appointing the review seats remains external.
-  Commit: STITCHCAD-G1-1100.
+  Result: private profile sharing gates and redaction. Appointments remain external. `git show 51cfb536 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.preview`
   Status: `done`
@@ -620,7 +620,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.hook-bar` | `pending` | bind the skirt's waistband fastener anchors |
+| 1 | `G4-PROFILES.7.release.package.ease` | `pending` | expose and resolve open ease (D452) |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

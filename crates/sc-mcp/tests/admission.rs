@@ -3162,6 +3162,147 @@ fn release_manifest_preview_places_the_skirt_zipper_on_both_seam_sides() {
 }
 
 #[test]
+fn release_manifest_preview_places_a_hook_and_bar_on_one_waistband() {
+    let directory = project("release-manifest-hook-bar");
+    let mut server = Server::start(&directory, &[]);
+    let mut design = parse(&opening()).expect("design arguments");
+    let Value::Object(ref mut fields) = design else {
+        panic!("design arguments")
+    };
+    let source = fields["recipe"].as_text().expect("recipe");
+    fields.insert(
+        "recipe".to_owned(),
+        Value::Text(format!(
+            "{source}let band_hook_x: length = band_cb_left + wb_extension / 2\n\
+         let band_bar_x: length = sa_cb + wb_extension / 2\n\
+         let band_closure_y: length = sa_waist + wb_width / 2\n"
+        )),
+    );
+    server
+        .call("start_design", &compact(&design))
+        .expect("starts the skirt");
+    let mut draft = parse(&drawing()).expect("skirt draft");
+    let Value::Object(ref mut fields) = draft else {
+        panic!("skirt arguments")
+    };
+    let fasteners = |bar_x, bar_toward| {
+        parse(&format!(r#"[{{"name":"band_closure","kind":"hook_and_bar",
+          "hook":{{"piece":"waistband","at":["band_hook_x","band_closure_y"],"toward":["band_right","band_closure_y"]}},
+          "bar":{{"piece":"waistband","at":["{bar_x}","band_closure_y"],"toward":["{bar_toward}","band_closure_y"]}}}}]"#))
+        .expect("hook and bar placements")
+    };
+    let quantity = |count| {
+        parse(&format!(
+            r#"[{{"kind":"hook_and_bar","closure":"band_closure","quantity":{count}}}]"#
+        ))
+        .expect("notion quantity")
+    };
+    fields.insert(
+        "release_fasteners".to_owned(),
+        fasteners("band_bar_x", "sa_cb"),
+    );
+    fields.insert("release_notions".to_owned(), quantity(1));
+    let write = |server: &mut Server, fields: &std::collections::BTreeMap<String, Value>| {
+        server.call("draft_pattern", &compact(&Value::Object(fields.clone())))
+    };
+    write(&mut server, fields).expect("places the hook and bar on the same cut copy");
+    stage_bound_notch_profile(
+        &mut server,
+        "release-hook-bar",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the anchors and profile");
+    server
+        .call("reopen_project", "{}")
+        .expect("reopens the anchors");
+    server
+        .call("draft_pattern", "{}")
+        .expect("redraws with the saved anchors");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
+      "path":"profiles/release-hook-bar/1.0.0.json","profile_id":"release-hook-bar",
+      "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("request"),
+    );
+    let ready = server
+        .call("preview_release_manifest", &request)
+        .expect("checks the geometry and count");
+    let pair = ready.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("manifest")["sizes_and_pieces"]
+        .as_object()
+        .expect("pieces")["notions"]
+        .as_object()
+        .expect("notions")["items"]
+        .as_object()
+        .expect("items")["band_closure"]
+        .as_object()
+        .expect("pair");
+    assert_eq!(pair["state"].as_text(), Some("known"));
+    assert_eq!(pair["quantity"].as_int(), Some(1));
+    assert_eq!(pair["expected_quantity"].as_int(), Some(1));
+    let geometry = pair["placement"].as_object().expect("geometry");
+    for (role, at, toward) in [("hook", 770_000, 785_000), ("bar", 30_000, 15_000)] {
+        let anchor = geometry[role].as_object().expect("anchor");
+        assert_eq!(anchor["piece"].as_text(), Some("waistband"));
+        assert_eq!(
+            anchor["at_um"],
+            Value::List(vec![Value::Int(at), Value::Int(30_000)])
+        );
+        assert_eq!(
+            anchor["toward_um"],
+            Value::List(vec![Value::Int(toward), Value::Int(30_000)])
+        );
+    }
+
+    let trace = server.call("trace", "{}").expect("audit before refusal");
+    let reject = |server: &mut Server,
+                  fields: &std::collections::BTreeMap<String, Value>,
+                  reason| {
+        let (code, message) = write(server, fields).expect_err("rejects the conflicting closure");
+        assert_eq!(code, "release_notions_scope_invalid");
+        assert!(message.contains(reason), "{message}");
+    };
+    fields.insert("release_notions".to_owned(), quantity(2));
+    reject(&mut server, fields, "needs one hook-and-bar set");
+    fields.insert("release_notions".to_owned(), quantity(1));
+    for (at, toward, reason) in [
+        ("zero", "sa_cb", "anchor must be inside"),
+        ("sa_cb", "band_bar_x", "anchor must be inside"),
+        (
+            "band_hook_x",
+            "sa_cb",
+            "anchors on waistband must be distinct",
+        ),
+        (
+            "band_bar_x",
+            "band_bar_x",
+            "direction needs two different points",
+        ),
+    ] {
+        fields.insert("release_fasteners".to_owned(), fasteners(at, toward));
+        reject(&mut server, fields, reason);
+    }
+    assert_eq!(server.call("trace", "{}").expect("unchanged audit"), trace);
+    let unchanged = server
+        .call("preview_release_manifest", &request)
+        .expect("unchanged preview");
+    assert!(
+        unchanged.as_object().expect("transcript")["result"]
+            == ready.as_object().expect("transcript")["result"],
+        "refused declarations changed the manifest"
+    );
+    server.close();
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

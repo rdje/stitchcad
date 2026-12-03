@@ -1,15 +1,15 @@
 //! Resolve declared fasteners against the current drawing's construction geometry.
 use super::{object, text, Kind, Placement};
-use crate::draft::{point_along, ratio};
-use sc_artifacts::{stretch, Pattern, SeamSide};
+use crate::draft::{inside, length, point, point_along, ratio, Lengths};
+use sc_artifacts::{along, stretch, Pattern, SeamSide};
 use sc_geometry::Point;
 use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(super) fn placements<'a>(
+pub(super) fn placements<'a, 'lengths>(
     drawing: &'a Pattern,
     description: &'a BTreeMap<String, Value>,
-    mut resolve_length: impl FnMut(&str) -> Result<i64, String>,
+    evaluated_lengths: impl FnOnce() -> Result<&'lengths Lengths, String>,
 ) -> Result<Vec<Placement<'a>>, String> {
     let Some(value) = description.get("release_fasteners") else {
         return Ok(Vec::new());
@@ -17,63 +17,88 @@ pub(super) fn placements<'a>(
     let listed = value
         .as_list()
         .ok_or("release_fasteners must list closure placements")?;
+    let lengths = evaluated_lengths()?;
     let mut occupied_seams = BTreeSet::new();
+    let mut occupied_anchors = BTreeSet::new();
     let mut placed = Vec::new();
     for (index, item) in listed.iter().enumerate() {
         let fields = item
             .as_object()
             .ok_or_else(|| format!("release_fasteners[{index}] must be an object"))?;
-        let read = |key| {
-            fields
-                .get(key)
-                .and_then(Value::as_text)
-                .filter(|value| !value.trim().is_empty())
-                .ok_or_else(|| format!("release_fasteners[{index}] needs {key} as text"))
-        };
-        let name = read("name")?;
-        if read("kind")? != Kind::CentredZipper.token() || fields.len() != 4 {
-            return Err(format!(
-                "release_fasteners[{name}] needs name, kind centred_zipper, seam and length"
-            ));
+        let name = required_text(fields, "name")
+            .map_err(|error| format!("release_fasteners[{index}]: {error}"))?;
+        let kind = fields
+            .get("kind")
+            .and_then(Value::as_text)
+            .and_then(Kind::from_token);
+        let placement = match kind {
+            Some(Kind::CentredZipper) => {
+                centred_zipper(name, drawing, fields, lengths, &mut occupied_seams)
+            }
+            Some(Kind::HookAndBar) => {
+                hook_and_bar(name, drawing, fields, lengths, &mut occupied_anchors)
+            }
+            _ => Err("select centred_zipper or hook_and_bar for a fastener placement".to_owned()),
         }
-        let seam_name = read("seam")?;
-        let length_name = read("length")?;
-        let fail = |message| format!("release_fasteners[{name}]: {message}");
-        let opening = resolve_length(length_name).map_err(fail)?;
-        if opening <= 0 {
-            return Err(fail("the zipper length must be positive".to_owned()));
-        }
-        let mut seams = drawing.seams.iter().filter(|seam| seam.name == seam_name);
-        let seam = seams
-            .next()
-            .ok_or_else(|| fail(format!("no live seam is named {seam_name}")))?;
-        if seams.next().is_some() {
-            return Err(fail(format!("more than one seam is named {seam_name}")));
-        }
-        if !occupied_seams.insert(seam_name) {
-            return Err(fail(format!("seam {seam_name} already has a zipper")));
-        }
-        if seam.ease != 0 || seam.a.piece == seam.b.piece {
-            return Err(fail(
-                "a centred zipper needs zero ease between two pieces".to_owned(),
-            ));
-        }
-        let a = zipper_side(drawing, &seam.a, opening).map_err(fail)?;
-        let b = zipper_side(drawing, &seam.b, opening).map_err(fail)?;
-        placed.push(Placement {
-            name,
-            kind: Kind::CentredZipper,
-            pieces: [&seam.a.piece, &seam.b.piece],
-            geometry: object([
-                ("seam", text(seam_name)),
-                ("length_source", text(length_name)),
-                ("length_um", Value::Int(opening)),
-                ("a", a),
-                ("b", b),
-            ]),
-        });
+        .map_err(|error| format!("release_fasteners[{name}]: {error}"))?;
+        placed.push(placement);
     }
     Ok(placed)
+}
+
+fn required_text<'a>(fields: &'a BTreeMap<String, Value>, key: &str) -> Result<&'a str, String> {
+    fields
+        .get(key)
+        .and_then(Value::as_text)
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| format!("give {key} as text"))
+}
+
+fn coordinates(at: Point) -> Value {
+    Value::List(vec![Value::Int(at.x()), Value::Int(at.y())])
+}
+
+fn centred_zipper<'a>(
+    name: &'a str,
+    drawing: &'a Pattern,
+    fields: &'a BTreeMap<String, Value>,
+    lengths: &Lengths,
+    occupied: &mut BTreeSet<&'a str>,
+) -> Result<Placement<'a>, String> {
+    if fields.len() != 4 {
+        return Err("a centred zipper has name, kind, seam and length".to_owned());
+    }
+    let seam_name = required_text(fields, "seam")?;
+    let length_name = required_text(fields, "length")?;
+    let opening = length(lengths, length_name)?;
+    if opening <= 0 {
+        return Err("the zipper length must be positive".to_owned());
+    }
+    let mut seams = drawing.seams.iter().filter(|seam| seam.name == seam_name);
+    let seam = seams
+        .next()
+        .ok_or_else(|| format!("no live seam is named {seam_name}"))?;
+    if seams.next().is_some() {
+        return Err(format!("more than one seam is named {seam_name}"));
+    }
+    if !occupied.insert(seam_name) {
+        return Err(format!("seam {seam_name} already has a zipper"));
+    }
+    if seam.ease != 0 || seam.a.piece == seam.b.piece {
+        return Err("a centred zipper needs zero ease between two pieces".to_owned());
+    }
+    Ok(Placement {
+        name,
+        kind: Kind::CentredZipper,
+        pieces: [&seam.a.piece, &seam.b.piece],
+        geometry: object([
+            ("seam", text(seam_name)),
+            ("length_source", text(length_name)),
+            ("length_um", Value::Int(opening)),
+            ("a", zipper_side(drawing, &seam.a, opening)?),
+            ("b", zipper_side(drawing, &seam.b, opening)?),
+        ]),
+    })
 }
 
 fn zipper_side(drawing: &Pattern, side: &SeamSide, opening: i64) -> Result<Value, String> {
@@ -104,10 +129,96 @@ fn zipper_side(drawing: &Pattern, side: &SeamSide, opening: i64) -> Result<Value
         ));
     }
     let stop = point_along(&walked, ratio(opening))?;
-    let point = |at: Point| Value::List(vec![Value::Int(at.x()), Value::Int(at.y())]);
     Ok(object([
         ("piece", text(&side.piece)),
-        ("from", point(side.from)),
-        ("to", point(stop)),
+        ("from", coordinates(side.from)),
+        ("to", coordinates(stop)),
     ]))
+}
+
+struct Anchor<'a> {
+    piece: &'a str,
+    at: Point,
+    toward: Point,
+}
+
+impl Anchor<'_> {
+    fn to_value(&self) -> Value {
+        object([
+            ("piece", text(self.piece)),
+            ("at_um", coordinates(self.at)),
+            ("toward_um", coordinates(self.toward)),
+        ])
+    }
+}
+
+fn hook_and_bar<'a>(
+    name: &'a str,
+    drawing: &'a Pattern,
+    fields: &'a BTreeMap<String, Value>,
+    lengths: &Lengths,
+    occupied: &mut BTreeSet<(&'a str, Point)>,
+) -> Result<Placement<'a>, String> {
+    if fields.len() != 4 {
+        return Err("a hook and bar has name, kind, hook and bar".to_owned());
+    }
+    let hook = anchor(drawing, fields, lengths, "hook")?;
+    let bar = anchor(drawing, fields, lengths, "bar")?;
+    for anchor in [&hook, &bar] {
+        if !occupied.insert((anchor.piece, anchor.at)) {
+            return Err(format!(
+                "fastener anchors on {} must be distinct",
+                anchor.piece
+            ));
+        }
+    }
+    Ok(Placement {
+        name,
+        kind: Kind::HookAndBar,
+        pieces: [hook.piece, bar.piece],
+        geometry: object([("hook", hook.to_value()), ("bar", bar.to_value())]),
+    })
+}
+
+fn anchor<'a>(
+    drawing: &'a Pattern,
+    fields: &BTreeMap<String, Value>,
+    lengths: &Lengths,
+    role: &str,
+) -> Result<Anchor<'a>, String> {
+    let fields = fields
+        .get(role)
+        .and_then(Value::as_object)
+        .ok_or_else(|| format!("the {role} needs its attachment point and direction"))?;
+    if fields.len() != 3 {
+        return Err(format!("the {role} has piece, at and toward"));
+    }
+    let piece_name = required_text(fields, "piece")?;
+    let piece = drawing
+        .pieces
+        .iter()
+        .find(|piece| piece.name == piece_name)
+        .ok_or_else(|| format!("the {role} names no drawn piece {piece_name}"))?;
+    let at = |key| {
+        let value = fields
+            .get(key)
+            .ok_or_else(|| format!("the {role} needs {key}"))?;
+        point(lengths, value).map_err(|error| format!("the {role} {key}: {error}"))
+    };
+    let origin = at("at")?;
+    let toward = at("toward")?;
+    if !inside(&piece.sew, origin) || along(&piece.sew, origin).is_some() {
+        return Err(format!(
+            "the {role} anchor must be inside {}'s sew boundary",
+            piece.name
+        ));
+    }
+    if origin == toward {
+        return Err(format!("the {role} direction needs two different points"));
+    }
+    Ok(Anchor {
+        piece: &piece.name,
+        at: origin,
+        toward,
+    })
 }

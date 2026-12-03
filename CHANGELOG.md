@@ -7,6 +7,12 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1130 — bind the hook and bar to the drawn waistband
+
+Release review checks separate attachment points and directions and matches one
+set to a single-copy placement. The reference skirt's walk documentation now
+describes the working command (D451).
+
 ## STITCHCAD-G1-1129 — locate a centred zipper on both sides of its sewing span
 
 Release review checks the evaluated zipper length against two actual straight

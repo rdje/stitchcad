@@ -285,7 +285,11 @@ The [native manifest preview](command-line.md#previewing-the-release-manifest)
 can check this zipper by declaring `centre_back` on `cb`, with length `zip_len`
 and a notion of quantity one. It reports an opening from (0, 0) to (0, −180 mm)
 on both named back pieces. The zipper stop notches remain separate authored
-marks. The waistband hook and bar still need their own native placements.
+marks. The [waistband example](command-line.md#previewing-the-release-manifest)
+adds recipe bindings for the hook and bar halfway along the 30 mm overlap.
+They land on the flat waistband at (770 mm, 30 mm) and (30 mm, 30 mm). The
+preview checks both anchors against the single cut copy and matches a notion
+count of one set. Hardware selection and physical closure fit require evidence.
 
 ## 10. What this fixture exercises
 
@@ -413,7 +417,7 @@ naming the expert who reviews them.
 | Allowances included and excluded | The net line's coordinates do not move when the cut layer swaps, read out of both files | The Factory Profile that chooses is G4 |
 | Fold, label, internal line | Read out of the written DXF, not only the model | — |
 | Interfacing | No allowance on any edge, no fold, no label saying so, and in no seam | — |
-| Package completeness | 5 pieces, the side-seam and zipper notches, [each named fault](mutation-tests.md), and a native check of an authored zipper placement and count | The hook-and-bar placement, complete notions inventory, and package sealing |
+| Package completeness | 5 pieces, the side-seam and zipper notches, [each named fault](mutation-tests.md), and native checks of zipper and hook-and-bar placements and counts | Package sealing against the full reference declarations |
 
 ### The drawing, pinned
 
@@ -475,7 +479,7 @@ The skirt fits one A0 sheet on its side with 1 mm to spare, so any longer one is
 
 | Name | Meaning |
 | --- | --- |
-| `walk` | The command §8 specifies, not yet built |
+| `walk` | The CLI step that measures each side of the sewing spans in §8 |
 | `ss_suppress` | The side seam's suppression, §3 |
 | `waist_to_hip` | The waist-to-hip measurement, §2 |
 | `skirt_back_left` | The left back piece |

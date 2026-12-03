@@ -1502,10 +1502,8 @@ impl<R: Repository> Session<R> {
             .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
             check_attachments(&prospective, &description)
                 .map_err(|error| Failure::at(step, "release_sewing_scope_invalid", error))?;
-            notion_scope(&prospective, &description, |name| {
-                crate::draft::length(&known, name)
-            })
-            .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?;
+            notion_scope(&prospective, &description, || Ok(&known))
+                .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?;
         }
         drop(prospective);
         let text = Value::Object(description.clone()).to_text();
@@ -1886,10 +1884,8 @@ impl<R: Repository> Session<R> {
         .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
         let sewing_accounts = sewing_scope(drawing, &description)
             .map_err(|error| Failure::at(step, "release_sewing_scope_invalid", error))?;
-        let notions = notion_scope(drawing, &description, |name| {
-            crate::draft::length(evaluated_lengths()?, name)
-        })
-        .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?;
+        let notions = notion_scope(drawing, &description, evaluated_lengths)
+            .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?;
         Ok(checked.manifest_preview(
             drawing,
             self.measurement_records(),
