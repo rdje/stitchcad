@@ -2596,6 +2596,154 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
 }
 
 #[test]
+fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary() {
+    let directory = project("release-manifest-cut-scope");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "release-cut",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let mut draft = parse(
+        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
+    )
+    .expect("canonical draft");
+    let Value::Object(ref mut description) = draft else {
+        panic!("drawing description must be an object");
+    };
+    let Some(Value::List(pieces)) = description.get_mut("pieces") else {
+        panic!("drawing description must have pieces");
+    };
+    let Some(Value::Object(panel)) = pieces.first_mut() else {
+        panic!("the panel is a piece");
+    };
+    let Some(Value::List(edges)) = panel.get_mut("edges") else {
+        panic!("the panel must have edges");
+    };
+    let Some(Value::Object(fold)) = edges.last_mut() else {
+        panic!("the fold is a boundary edge");
+    };
+    fold.insert("name".to_owned(), Value::Text("place_fold".to_owned()));
+    fold.insert("width".to_owned(), Value::Text("zero".to_owned()));
+    panel.insert(
+        "cut_instructions".to_owned(),
+        parse(
+            r#"{"cutting_side":"face","mirroring":"single","fold_edge":"place_fold",
+            "fabric":"Main cloth","colorway":"natural"}"#,
+        )
+        .expect("panel instructions"),
+    );
+    for (name, handedness, companion, source) in [
+        ("left", "left", "right", "panel"),
+        ("right", "right", "left", "left"),
+    ] {
+        pieces.push(
+            parse(&format!(
+                r#"{{"name":"{name}","mirror_of":"{source}","quantity":1,
+              "cut_instructions":{{"cutting_side":"wrong_side","mirroring":{{
+                "handedness":"{handedness}","companion":"{companion}"}},"fold_edge":null,
+                "fabric":"Main cloth","colorway":"natural"}}}}"#
+            ))
+            .expect("paired instructions"),
+        );
+    }
+    server
+        .call("draft_pattern", &compact(&draft))
+        .expect("accepts the cut plan");
+    server
+        .call("save_project", "{}")
+        .expect("saves the cut plan");
+    server
+        .call("reopen_project", "{}")
+        .expect("reopens the cut plan");
+    server
+        .call("draft_pattern", "{}")
+        .expect("redraws with saved instructions");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
+              "path":"profiles/release-cut/1.0.0.json","profile_id":"release-cut",
+              "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("manifest arguments"),
+    );
+    let preview = server
+        .call("preview_release_manifest", &request)
+        .expect("checks the live fold");
+    let manifest = preview.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("manifest");
+    let cut = manifest["sizes_and_pieces"]
+        .as_object()
+        .expect("piece scope")["cut_plan"]
+        .as_object()
+        .expect("cut plan");
+    assert_eq!(cut["state"].as_text(), Some("known"));
+    let plan = cut["pieces"].as_object().expect("cut pieces");
+    let panel = plan["panel"].as_object().expect("panel instructions");
+    assert_eq!(panel["fold_edge"].as_text(), Some("place_fold"));
+    assert_eq!(panel["cut_on_fold"], Value::Bool(true));
+    assert_eq!(panel["cutting_side"].as_text(), Some("face"));
+    assert_eq!(
+        panel["label"].as_object().expect("label")["fabric"].as_text(),
+        Some("Main cloth")
+    );
+    let left = plan["left"].as_object().expect("left piece");
+    assert_eq!(left["cut_quantity"].as_int(), Some(1));
+    assert_eq!(
+        left["mirroring"].as_object().expect("pair")["companion"].as_text(),
+        Some("right")
+    );
+    assert_eq!(left["cutting_side"].as_text(), Some("wrong_side"));
+
+    let trace = server.call("trace", "{}").expect("audit before refusal");
+    let Value::Object(ref mut description) = draft else {
+        panic!("drawing description must be an object");
+    };
+    let Some(Value::List(pieces)) = description.get_mut("pieces") else {
+        panic!("drawing description must have pieces");
+    };
+    let Some(Value::Object(right)) = pieces.last_mut() else {
+        panic!("the pair has a right piece");
+    };
+    right.insert("quantity".to_owned(), Value::Int(2));
+    let (code, message) = server
+        .call("draft_pattern", &compact(&draft))
+        .expect_err("pair member quantities must agree");
+    assert_eq!(code, "release_cut_scope_invalid");
+    assert!(message.contains("equal quantity"), "{message}");
+    assert_eq!(
+        server.call("trace", "{}").expect("audit after refusal"),
+        trace
+    );
+    server
+        .call(
+            "edit_edge",
+            r#"{"piece":"panel","op":"delete","edge":"place_fold","bridge":"replacement"}"#,
+        )
+        .expect("an ordinary geometry edit can retire a fold reference");
+    server
+        .call("draft_pattern", "{}")
+        .expect("the edited geometry can still be inspected");
+    let (code, message) = server
+        .call("preview_release_manifest", &request)
+        .expect_err("the replacement edge cannot inherit the fold instruction");
+    assert_eq!(code, "release_cut_scope_invalid");
+    assert!(
+        message.contains("place_fold has already been edited away"),
+        "{message}"
+    );
+    server.close();
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

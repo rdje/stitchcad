@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1126 — bind cut instructions to the current release drawing
+
+The manifest preview records each piece's cutting side, quantity, pairing, fold and
+label data. It refuses to transfer an edited-away fold to a replacement edge.
+
 ## STITCHCAD-G1-1125 — bind authored material references to release piece assignments
 
 The native draft retains material references with their source and revision. The

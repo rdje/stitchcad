@@ -330,14 +330,14 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.materials`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n '("materials", open())' a66e41fe -- crates/sc-cli/src/release_manifest.rs`, 1 match, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 6 passed, rc=0. Authored pins survive reopen, unknown facing stays open, and invalid assignment changes nothing.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 6 passed, rc=0. Sizes and three production checks still pass.
-  Commit: STITCHCAD-G1-1125.
+  Result: revisioned material references and explicit gaps. `git show ac228092 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.cut`
-  Status: `pending`
-  Goal: check cut instructions and piece quantities, fold, face and pairing against the drawing.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n '("cut_plan", open())' ac228092 -- crates/sc-cli/src/release_manifest.rs`, 1 match, rc=0.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 7 passed, rc=0. Live fold and reciprocal pairs pass; pair mismatch and retired fold refuse.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 7 passed, rc=0. Size, material and three artifact checks pass.
+  Commit: STITCHCAD-G1-1126.
 
 - ID: `G4-PROFILES.7.release.package.accounts`
   Status: `pending`
@@ -350,6 +350,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 - ID: `G4-PROFILES.7.release.package.prepare`
   Status: `pending`
   Goal: native preparation rejects incomplete scope and stages a complete candidate atomically.
+  Check target handling of fold instructions before sealing. Current HPGL cut paths are closed.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -427,8 +428,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.outline`
   Status: `done`
-  Result: 3 tests cover exact one-inch scale, 102 connected points and bad rings.
-  Evidence: `git show e2847438 -- docs/tasks/G4-PROFILES.md`.
+  Result: fixed scale and rings. `git show e2847438 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.drawing`
   Status: `done`
@@ -436,8 +436,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.drawing.boundaries`
   Status: `done`
-  Result: 5 tests cover fixed-scale row layout, both pens, overwidth and bad sew rings.
-  Evidence: `git show ec05d63a -- docs/tasks/G4-PROFILES.md`.
+  Result: row layout and width. `git show ec05d63a -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.drawing.marks`
   Status: `done`
@@ -445,8 +444,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.10.drawing.paths`
   Status: `done`
-  Result: 7 tests cover paths before cuts, scoped pen use and refusal of missing pens.
-  Evidence: `git show ee49d163 -- docs/tasks/G4-PROFILES.md`.
+  Result: path order and used pens. `git show ee49d163 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.10.drawing.labels`
   Status: `done`
@@ -617,7 +615,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.cut` | `pending` | bind cut instructions to the actual draft pieces |
+| 1 | `G4-PROFILES.7.release.package.accounts` | `pending` | account for each piece through seams and attachments |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

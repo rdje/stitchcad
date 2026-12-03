@@ -124,6 +124,35 @@ fn boundary(
     Ok((edges, spreads))
 }
 
+pub(super) fn check_fold_edge(
+    lengths: &Lengths,
+    description: &Fields,
+    piece: &str,
+    edge: &str,
+) -> Result<(), String> {
+    let mut before = required(description, "pieces")?
+        .as_list()
+        .ok_or("pieces must be a list")?;
+    let mut name = piece;
+    loop {
+        let (index, fields) = before
+            .iter()
+            .enumerate()
+            .filter_map(|(index, item)| item.as_object().map(|fields| (index, fields)))
+            .find(|(_, fields)| fields.get("name").and_then(Value::as_text) == Some(name))
+            .ok_or_else(|| format!("no boundary is defined for {name}"))?;
+        if let Some(source) = fields.get("mirror_of").and_then(Value::as_text) {
+            name = source;
+            before = before
+                .get(..index)
+                .ok_or("the mirror needs an earlier source")?;
+        } else {
+            let (edges, _) = boundary(lengths, fields, name, &[])?;
+            return edges.require_fold(edge);
+        }
+    }
+}
+
 fn lines(lengths: &Lengths, fields: &Fields, name: &str) -> Result<Vec<Line>, String> {
     let Some(listed) = fields.get(name).and_then(Value::as_list) else {
         return Ok(Vec::new());

@@ -70,9 +70,10 @@ the drawn pieces by size and records their quantities. A validated native
 size set carries its design revision, the authoring order, the input overrides
 and the size labels carried by the checked artifacts. Authored material references
 carry the identity, source and revision used per piece. A facing without an
-assignment appears as an open production dependency. Cut declarations remain
-open, so the preview records package completeness as pending. The detached binding
-is present for review. The preview keeps the file pair in memory.
+assignment appears as an open production dependency. The cut plan records
+the cutting side, quantity, pairing, fold and label data against each piece.
+The detached binding is present for review. Package completeness stays pending
+and the preview keeps the file pair in memory.
 
 ## 3. Identity, approval and stale-ification
 
@@ -144,6 +145,12 @@ validity: a geometrically valid file missing a piece is an invalid package.
 The reference fixture states its own completeness obligation in exactly this shape — 5 pieces, 2 notched
 side-seam pairs, 1 zipper, 1 hook and bar, and a notions list that matches ([reference skirt
 §12](reference-skirt.md)) — which is what makes it the right first package to check.
+
+The [native cut instructions](command-line.md#previewing-the-release-manifest)
+check the piece names and quantities, require reciprocal named pairs, and bind
+a declared fold to one live, straight, allowance-free boundary edge. The manifest
+preview reports this source information for review. Package preparation must
+also verify that each target preserves the cut instructions.
 
 ## 5. The graduated acceptance states
 
@@ -367,6 +374,7 @@ For example, the PDF pair uses `artifacts/pattern.pdf` and
 | `release_policy_record_invalid` | a checked writer fails to provide a readable policy object | the record and parsing reason |
 | `release_size_scope_invalid` | a native size declaration or override cannot be bound to the drawing | the invalid declaration and its reason |
 | `release_material_scope_invalid` | a native material declaration or assignment is malformed or names a missing piece or material | the field and the reason |
+| `release_cut_scope_invalid` | a native cut instruction is malformed or disagrees with the current piece or boundary | the field and the reason |
 | `release_identity_changed` | an approval is offered for a candidate whose identity is not the approved one | both identities, the fields that differ |
 | `release_incomplete` | a completeness check of §4 fails | the check, what is missing, what declared it |
 | `release_state_unearned` | an acceptance state is claimed without a rung below it | the state claimed, the rung missing, the evidence owed |

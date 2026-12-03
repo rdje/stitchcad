@@ -7,8 +7,21 @@ use sc_profiles::State;
 use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+mod cut;
 mod material;
+pub(super) use cut::declared_cut_scope;
 pub(super) use material::declared_material_scope;
+
+pub(crate) struct PieceScope {
+    record: Value,
+    unresolved_pieces: Vec<String>,
+}
+
+pub(super) struct ManifestScope {
+    pub(super) size_set: Option<Value>,
+    pub(super) materials: Option<PieceScope>,
+    pub(super) cut_plan: Option<PieceScope>,
+}
 
 pub(super) fn declared_size_scope(
     drawing: &Pattern,
@@ -69,26 +82,34 @@ impl ProductionCheck {
         measurements: Value,
         recipe: &str,
         drafting: &str,
-        size_set: Option<Value>,
-        materials: Option<material::MaterialScope>,
+        scope: ManifestScope,
     ) -> Value {
+        let ManifestScope {
+            size_set,
+            materials,
+            cut_plan,
+        } = scope;
         let mut open_sources = vec![
-            "sizes_and_pieces.cut_plan".to_owned(),
             "sizes_and_pieces.sewing_accounts".to_owned(),
             "sizes_and_pieces.notions".to_owned(),
         ];
         if size_set.is_none() {
             open_sources.push("sizes_and_pieces.size_set".to_owned());
         }
-        if let Some(scope) = &materials {
-            open_sources.extend(
-                scope
-                    .unresolved_pieces
-                    .iter()
-                    .map(|piece| format!("inputs.materials.assignments[{piece}]")),
-            );
-        } else {
-            open_sources.push("inputs.materials".to_owned());
+        for (field, child, piece_scope) in [
+            ("inputs.materials", "assignments", &materials),
+            ("sizes_and_pieces.cut_plan", "pieces", &cut_plan),
+        ] {
+            if let Some(scope) = piece_scope {
+                open_sources.extend(
+                    scope
+                        .unresolved_pieces
+                        .iter()
+                        .map(|piece| format!("{field}.{child}[{piece}]")),
+                );
+            } else {
+                open_sources.push(field.to_owned());
+            }
         }
         let mut assumptions: Vec<_> = open_sources
             .into_iter()
@@ -172,7 +193,7 @@ impl ProductionCheck {
                 object([
                     ("size_set", size_set.unwrap_or_else(open)),
                     ("pieces", pieces),
-                    ("cut_plan", open()),
+                    ("cut_plan", cut_plan.map_or_else(open, |scope| scope.record)),
                     ("sewing_accounts", open()),
                     ("notions", open()),
                 ]),

@@ -5,8 +5,11 @@ use crate::artifact_profile::{
 };
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
-use crate::release_manifest::{declared_material_scope, declared_size_scope, ProductionCheck};
-use core::cell::RefCell;
+use crate::release_manifest::{
+    declared_cut_scope, declared_material_scope, declared_size_scope, ManifestScope,
+    ProductionCheck,
+};
+use core::cell::{OnceCell, RefCell};
 use core::fmt;
 use sc_constraints::{
     Binding, Catalog, Domain, Expr, Limits, Outcome, Problem, Rule, TemplatePart, Value as Fact,
@@ -1492,6 +1495,12 @@ impl<R: Repository> Session<R> {
         .map_err(fail)?;
         declared_material_scope(&prospective, &description)
             .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
+        if fields.contains_key("pieces") {
+            declared_cut_scope(&prospective, &description, |piece, edge| {
+                crate::draft::check_fold_edge(&known, &description, piece, edge)
+            })
+            .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
+        }
         drop(prospective);
         let text = Value::Object(description.clone()).to_text();
         if self.bus.state().definition().drafting.is_empty() {
@@ -1855,13 +1864,26 @@ impl<R: Repository> Session<R> {
             .map_err(|error| Failure::at(step, "release_size_scope_invalid", error))?;
         let materials = declared_material_scope(drawing, &description)
             .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
+        let known = OnceCell::new();
+        let cut_plan = declared_cut_scope(drawing, &description, |piece, edge| {
+            let lengths = known.get_or_init(|| {
+                self.lengths_for(step, Some(&description))
+                    .map_err(|error| error.message)
+            });
+            let lengths = lengths.as_ref().map_err(Clone::clone)?;
+            crate::draft::check_fold_edge(lengths, &description, piece, edge)
+        })
+        .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
         Ok(checked.manifest_preview(
             drawing,
             self.measurement_records(),
             &self.recipe,
             &self.bus.state().definition().drafting,
-            size_set,
-            materials,
+            ManifestScope {
+                size_set,
+                materials,
+                cut_plan,
+            },
         ))
     }
 

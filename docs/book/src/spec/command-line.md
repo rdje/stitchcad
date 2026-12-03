@@ -394,6 +394,7 @@ numbers stay in the recipe and a changed measurement moves every piece. A step t
 | --- | --- |
 | `name` | A unique name within the draft. A mirror uses its own name |
 | `quantity` | How many to cut |
+| `cut_instructions` | Cutting side, pairing, fold edge and label data for release review |
 | `start` | The net boundary's first point |
 | `edges` | Each edge in turn, counterclockwise: `to`, its allowance `width` naming a length (`zero` for none), its `corner`, `first` and `second` when it is a Bézier, `through` when it is an arc, and a `name` for [what holds it](stable-references.md) |
 | `grain` | A list holding one grainline, which is a list of two points |
@@ -778,9 +779,9 @@ The preview shows the nine [release manifest fields](release-contract.md#2-the-m
 For a size M panel with cut quantity one, the result records the panel and its
 quantity against the current design revision. It uses the file hashes from the
 same production writer and preserves an assumed shrinkage pair and its
-disposition. Native sessions currently leave the cut plan, sewing accounts and
-notions as unresolved declarations. The preview leaves package completeness
-pending and retains the detached approval binding.
+disposition. Native sessions currently leave sewing accounts and notions as
+unresolved declarations. The preview leaves package completeness pending and
+retains the detached approval binding.
 
 The preview validates a draft's `sizes` declaration against its current input
 names and records it at the design revision. For example, a declaration of
@@ -818,6 +819,33 @@ the piece assignments. An omitted assignment remains open. A reference to a
 missing declaration or piece returns `release_material_scope_invalid` before
 the draft edit takes effect.
 
+Add `cut_instructions` inside a piece to declare its cutting side, mirroring,
+fold edge and label data. For example, a panel cut face up on a named fold
+can carry this instruction.
+
+```json
+{
+  "cut_instructions": {
+    "cutting_side": "face",
+    "mirroring": "single",
+    "fold_edge": "place_fold",
+    "fabric": "Main cloth",
+    "colorway": "Natural"
+  }
+}
+```
+
+The fold edge must be a live straight boundary edge with zero allowance.
+Use a null fold edge for a piece cut flat. Use `mirrored_pairs` with an even
+cut quantity, or give the named members reciprocal `companion` and
+`handedness` values and equal quantities. For example, the left member can
+declare `{"handedness":"left","companion":"right"}` in its mirroring field.
+Use `wrong_side` to cut with the wrong side up. The preview takes name, size
+and cut quantity from the drawing and adds the declared fabric and colorway.
+A piece with no instructions remains open in the cut plan. If an edge edit
+retires the fold, the edited drawing remains available and preview returns
+`release_cut_scope_invalid` until the cut instructions bind a current edge.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -849,6 +877,12 @@ the draft edit takes effect.
 | `artifact_sizes` | The size labels carried by the checked artifacts |
 | `release_materials` | The material reference declarations and piece assignments authored with the draft |
 | `material_id` | The ULID of a material declared in the same draft |
+| `cutting_side` | The fabric side facing up for cutting |
+| `wrong_side` | Cut with the fabric's wrong side facing up |
+| `fold_edge` | The named fold boundary edge, or null for a flat cut |
+| `mirrored_pairs` | Cut half the declared quantity in each hand |
+| `companion` | The other named piece of a separately drawn pair |
+| `handedness` | Left or right for a paired piece |
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |

@@ -338,6 +338,24 @@ impl Edges {
             .map(|(index, _)| index)
     }
 
+    pub(super) fn require_fold(&self, name: &str) -> Result<(), String> {
+        let mut owned = self.owned(self.live(name)?);
+        let first = owned.next();
+        let line = first.and_then(|index| self.curves.get(index));
+        if !matches!(line, Some(Curve::Line { from, to }) if from != to) || owned.next().is_some() {
+            return Err(format!(
+                "the fold edge {name} must be one straight boundary run"
+            ));
+        }
+        let allowance = first.and_then(|index| self.allowances.get(index));
+        if !allowance.is_some_and(|allowance| allowance.width == 0) {
+            return Err(format!(
+                "the fold edge {name} must have zero seam allowance"
+            ));
+        }
+        Ok(())
+    }
+
     // One edge's line in boundary order: its chords, each with the allowance of the curve it came from.
     fn chords(&self, run: usize) -> Vec<(Point, Point, i64)> {
         let mut out = Vec::new();
