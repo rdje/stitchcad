@@ -4,7 +4,7 @@ type Point = { x: number; y: number };
 type ViewportAction = Point & (
   | { kind: "pan" }
   | { kind: "zoom"; closer: boolean }
-  | { kind: "select"; reach: number }
+  | { kind: "select"; reach: number; snap: boolean }
 );
 type Request = { project: string; action: ViewportAction };
 type ViewportWindow = Window & {
@@ -116,7 +116,12 @@ export function mountViewport(root: HTMLElement) {
     endDrag();
     if (!panning && event.clientX >= 0 && event.clientX < viewport.clientWidth
         && event.clientY >= 0 && event.clientY < viewport.clientHeight) {
-      enqueue({ kind: "select", ...pixel(event), reach: Math.round(8 * window.devicePixelRatio) });
+      enqueue({
+        kind: "select",
+        ...pixel(event),
+        reach: Math.round(8 * window.devicePixelRatio),
+        snap: event.shiftKey,
+      });
     }
   });
   for (const name of ["pointercancel", "lostpointercapture"] as const) {

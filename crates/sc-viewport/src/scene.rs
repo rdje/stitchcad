@@ -63,6 +63,16 @@ pub struct PatternScene {
 }
 
 impl PatternScene {
+    /// Returns a cut vertex in the arranged view.
+    #[must_use]
+    pub fn cut_vertex(&self, vertex: EdgeRef) -> Option<Point> {
+        self.pieces
+            .get(vertex.piece)?
+            .outline
+            .get(vertex.edge)
+            .copied()
+    }
+
     /// Returns the endpoints of a cut edge in the arranged view.
     #[must_use]
     pub fn cut_edge(&self, edge: EdgeRef) -> Option<[Point; 2]> {

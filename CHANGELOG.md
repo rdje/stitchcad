@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1173 — snap to cut corners in the macOS viewport
+
+Shift-click marked the skirt fold's exact corner through drag, zoom and fit. Plain click still picked the edge. Both saved projects matched their original files.
+
 ## STITCHCAD-G1-1172 — select cut edges in the macOS viewport
 
 In the Metal window, the skirt fold highlight followed drag, zoom and fit. Blank canvas and project open cleared it. Saved files matched byte for byte.
@@ -287,18 +291,15 @@ binding lookup to the declarations the requested geometry actually uses.
 
 ## STITCHCAD-G1-1112 — draft named cut notches with logical profile bindings
 
-Named single and double marks can store logical profile bindings. Their anchors and directions
-survive mirroring, save, and reopen. Bound marks require a cut edge and profile-owned depth.
+Named single and double marks store logical bindings and retain anchors and directions through mirror, save and reopen. They require a cut edge and profile-owned depth.
 
 ## STITCHCAD-G1-1111 — retain logical notch bindings in canonical drawings
 
-Canonical drawings preserve the notch's identities, anchor and direction. Physical writers
-refuse to draw an unprepared logical mark. The existing physical mark records stay byte-stable.
+Canonical drawings retain notch identities, anchors and directions. Writers require prepared marks. Existing physical records stay byte-stable.
 
 ## STITCHCAD-G1-1110 — prepare physical notch settings from logical fields
 
-The checked scope prepares exact drawn slit and V dimensions. It retains each field's
-provenance and reports open omissions, blocking observations and unsupported encodings.
+The checked scope prepares exact slit and V dimensions, retains provenance and reports omissions, blocking observations and unsupported encodings.
 
 ## STITCHCAD-G1-1109 — scope uncertainty to the active logical notch fields
 
@@ -307,8 +308,7 @@ for a V, and qualifies an open observation according to the stage.
 
 ## STITCHCAD-G1-1108 — check logical notch roles in the selected edition
 
-The profile verifies the declarations behind shared style and encoding plus the requested
-sample or production dimensions. Each declaration keeps its state and evidence.
+The profile verifies shared style and encoding declarations plus sample or production dimensions. Each declaration keeps its state and evidence.
 
 ## STITCHCAD-G1-1107 — persist logical bindings in Factory Profile editions
 

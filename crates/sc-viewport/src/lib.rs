@@ -11,6 +11,6 @@ pub use corpus::{
     corpus, Corpus, Piece, Probe, ANNOTATIONS_PER_PIECE, PICK_PROBES, PIECES, SNAP_PROBES,
     VERTICES_PER_PIECE,
 };
-pub use hit::{nearest_edge, pick, snap, snap_within, EdgeRef, Hit};
+pub use hit::{nearest_edge, pick, snap, snap_within, EdgeRef, Hit, Selection};
 pub use scene::{LineKind, PatternLine, PatternScene};
 pub use view::{Point, View, ViewError, ZOOMS};

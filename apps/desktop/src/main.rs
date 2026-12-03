@@ -79,6 +79,7 @@ enum PointerNavigation {
         x: i64,
         y: i64,
         reach: u32,
+        snap: bool,
     },
 }
 

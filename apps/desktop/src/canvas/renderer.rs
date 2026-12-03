@@ -5,7 +5,7 @@ use super::gtk_viewport::GtkViewport;
 use crate::Navigation;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use crate::PointerNavigation;
-use sc_viewport::{EdgeRef, LineKind, PatternScene, Point, View, ViewError};
+use sc_viewport::{LineKind, PatternScene, Point, Selection, View, ViewError};
 use std::{error::Error, io};
 use tauri::{PhysicalSize, Window};
 use wgpu::util::DeviceExt;
@@ -21,6 +21,7 @@ const CLEAR: wgpu::Color = wgpu::Color {
 const VERTEX_ATTRIBUTES: [wgpu::VertexAttribute; 3] =
     wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x3, 2 => Float32x2];
 const VERTEX_BYTES: u64 = 7 * 4;
+const SELECTION_COLOR: [f32; 3] = [1.0, 0.22, 0.01];
 
 pub(super) struct Renderer {
     #[cfg(target_os = "linux")]
@@ -33,7 +34,7 @@ pub(super) struct Renderer {
     queue: wgpu::Queue,
     pipeline: wgpu::RenderPipeline,
     scene: Option<PatternScene>,
-    selected_edge: Option<EdgeRef>,
+    selection: Option<Selection>,
     #[cfg(target_os = "linux")]
     scene_number: u64,
     view: View,
@@ -124,7 +125,7 @@ impl Renderer {
             queue,
             pipeline,
             scene: None,
-            selected_edge: None,
+            selection: None,
             #[cfg(target_os = "linux")]
             scene_number: 0,
             view: View::new((1, 1))?,
@@ -155,10 +156,10 @@ impl Renderer {
             .transpose()?
             .unwrap_or(self.view);
         let previous_scene = std::mem::replace(&mut self.scene, scene);
-        let previous_edge = self.selected_edge.take();
+        let previous_selection = self.selection.take();
         if let Err(error) = self.replace_view(next_view) {
             self.scene = previous_scene;
-            self.selected_edge = previous_edge;
+            self.selection = previous_selection;
             return Err(error);
         }
         #[cfg(target_os = "linux")]
@@ -209,24 +210,30 @@ impl Renderer {
                 self.view.zoom_by(zoom_ratio(closer), x, y)?
             }
             #[cfg(target_os = "macos")]
-            PointerNavigation::Select { x, y, reach } => return self.select_edge(x, y, reach),
+            PointerNavigation::Select { x, y, reach, snap } => {
+                return self.select(x, y, reach, snap);
+            }
         };
         self.replace_view(next)
     }
 
     #[cfg(target_os = "macos")]
-    fn select_edge(&mut self, x: i64, y: i64, reach: u32) -> Result<(), Box<dyn Error>> {
+    fn select(&mut self, x: i64, y: i64, reach: u32, snap: bool) -> Result<(), Box<dyn Error>> {
         let Some(scene) = self.scene.as_ref() else {
             return Ok(());
         };
         let (point, reach) = self.view.point_with_reach(x, y, reach)?;
-        let selected = sc_viewport::pick(&scene.pieces, point, reach);
-        if self.selected_edge == selected {
+        let selected = if snap {
+            sc_viewport::snap_within(&scene.pieces, point, reach).map(Selection::Vertex)
+        } else {
+            sc_viewport::pick(&scene.pieces, point, reach).map(Selection::Edge)
+        };
+        if self.selection == selected {
             return Ok(());
         }
-        let previous = std::mem::replace(&mut self.selected_edge, selected);
+        let previous = std::mem::replace(&mut self.selection, selected);
         if let Err(error) = self.render() {
-            self.selected_edge = previous;
+            self.selection = previous;
             return Err(error);
         }
         Ok(())
@@ -308,7 +315,7 @@ impl Renderer {
         let vertices = if let Some(scene) = &self.scene {
             draw_lines(
                 scene,
-                self.selected_edge.and_then(|edge| scene.cut_edge(edge)),
+                self.selection,
                 self.view,
                 size,
                 chrome_height,
@@ -397,7 +404,7 @@ fn fit(scene: &PatternScene, size: PhysicalSize<u32>) -> Result<View, sc_viewpor
 
 fn draw_lines(
     scene: &PatternScene,
-    selected: Option<[Point; 2]>,
+    selected: Option<Selection>,
     view: View,
     size: PhysicalSize<u32>,
     chrome_height: u32,
@@ -432,15 +439,39 @@ fn draw_lines(
             style,
         )?;
     }
-    if let Some(points) = selected {
-        append_line(
-            &mut vertices,
-            &points,
-            view,
-            size,
-            chrome_height,
-            ([1.0, 0.22, 0.01], 3.5, 0.0),
-        )?;
+    match selected {
+        Some(Selection::Edge(edge)) => {
+            if let Some(points) = scene.cut_edge(edge) {
+                append_line(
+                    &mut vertices,
+                    &points,
+                    view,
+                    size,
+                    chrome_height,
+                    (SELECTION_COLOR, 3.5, 0.0),
+                )?;
+            }
+        }
+        Some(Selection::Vertex(vertex)) => {
+            if let Some(point) = scene.cut_vertex(vertex) {
+                let (x, y) = view.pixel_of(point)?;
+                let radius = 6.0;
+                append_quad(
+                    &mut vertices,
+                    [
+                        (x, y - radius, 0.0),
+                        (x - radius, y, 0.0),
+                        (x + radius, y, 0.0),
+                        (x, y + radius, 0.0),
+                    ],
+                    size,
+                    chrome_height,
+                    SELECTION_COLOR,
+                    0.0,
+                );
+            }
+        }
+        None => {}
     }
     Ok(vertices)
 }
@@ -468,19 +499,30 @@ fn append_line(
         let b = (x0 - ox, y0 - oy, distance);
         let c = (x1 + ox, y1 + oy, distance + length);
         let d = (x1 - ox, y1 - oy, distance + length);
-        for (x, y, along) in [a, b, c, c, b, d] {
-            let values = [
-                (2.0 * x / f64::from(size.width) - 1.0) as f32,
-                (1.0 - 2.0 * (y + f64::from(chrome_height)) / f64::from(size.height)) as f32,
-                color[0],
-                color[1],
-                color[2],
-                along as f32,
-                dash,
-            ];
-            vertices.extend(values.into_iter().flat_map(f32::to_le_bytes));
-        }
+        append_quad(vertices, [a, b, c, d], size, chrome_height, color, dash);
         distance += length;
     }
     Ok(())
+}
+
+fn append_quad(
+    vertices: &mut Vec<u8>,
+    [a, b, c, d]: [(f64, f64, f64); 4],
+    size: PhysicalSize<u32>,
+    chrome_height: u32,
+    color: [f32; 3],
+    dash: f32,
+) {
+    for (x, y, along) in [a, b, c, c, b, d] {
+        let values = [
+            (2.0 * x / f64::from(size.width) - 1.0) as f32,
+            (1.0 - 2.0 * (y + f64::from(chrome_height)) / f64::from(size.height)) as f32,
+            color[0],
+            color[1],
+            color[2],
+            along as f32,
+            dash,
+        ];
+        vertices.extend(values.into_iter().flat_map(f32::to_le_bytes));
+    }
 }

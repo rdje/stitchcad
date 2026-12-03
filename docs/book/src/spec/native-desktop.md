@@ -79,6 +79,12 @@ that edge to inspect it. Click blank canvas to clear the highlight. Opening a
 project also clears the selection. In the macOS 27.2.1 window, these actions
 preserved the saved files of both the drafted and undrafted example projects.
 
+Hold **Shift** and click near a cut corner to snap to its exact vertex. An
+amber diamond marks the corner and follows it as you pan, zoom or fit the
+pattern. Try clicking just inside the lower end of the skirt front's fold
+edge. A plain click near a cut line switches back to edge selection, and a
+click in open space clears the marker.
+
 Paths are relative to the checkout. The shell checks real directories inside
 the repository and on the workspace volume on macOS. Windows project paths
 refuse reparse points, including directory junctions. A missing folder or

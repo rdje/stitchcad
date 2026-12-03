@@ -11,6 +11,15 @@ pub struct EdgeRef {
     pub edge: usize,
 }
 
+/// A selection on an arranged cut outline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Selection {
+    /// The segment from the referenced vertex to the next vertex.
+    Edge(EdgeRef),
+    /// The vertex at the start of the referenced segment.
+    Vertex(EdgeRef),
+}
+
 /// The nearest edge to a point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Hit {

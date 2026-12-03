@@ -112,6 +112,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.verify`
   Status: `done`
   Evidence: `git show b91325ca -- docs/tasks/G5-SHELLS.md`. Chrome profile measured.
+
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
   Goal: pattern-scale navigation, snapping, picking, annotations and measurements in the user's units.
@@ -120,15 +121,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
   Goal: zoom, pan and fit through the shared Rust viewport contract.
-
 - ID: `G5-SHELLS.3.nav.web`
   Status: `done`
   Evidence: `git show e16f6cca -- docs/tasks/G5-SHELLS.md`. Navigation and D485–D486.
-
 - ID: `G5-SHELLS.3.nav.native`
   Status: `in_progress`
   Goal: native viewport navigation across the control surface and canvas.
-
 - ID: `G5-SHELLS.3.nav.native.controls`
   Status: `done`
   Evidence: `git show 83157996 -- docs/tasks/G5-SHELLS.md` (macOS toolbar, D487).
@@ -138,7 +136,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.nav.native.platforms`
   Status: `done`
   Evidence: STITCHCAD-G1-1165. D488: GTK restores wheel and drag under Wayland where a second WebView did not deliver gestures.
-
 - ID: `G5-SHELLS.3.nav.native.verify`
   Status: `pending`
   Goal: X11 pointer proof and Windows pointer implementation/display when the Windows session in `.1.targets.verify.hosted` is available.
@@ -165,8 +162,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: STITCHCAD-G1-1172. Metal draws the cut-edge highlight through drag, zoom and fit. Blank canvas and project open clear it.
 - ID: `G5-SHELLS.3.snap.mac`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1173. Shift-click marks the cut vertex through drag, zoom and fit.
+- ID: `G5-SHELLS.3.measure.mac`
   Status: `pending`
-  Goal: Shift-click snaps to a cut vertex in the macOS app and marks it through drag, zoom and fit.
+  Goal: show the selected edge's piece name and exact length in millimetres on macOS.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -228,18 +228,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.snap.mac` | `pending` | macOS cut-vertex snapping |
+| 1 | `G5-SHELLS.3.measure.mac` | `pending` | macOS cut-edge readout |
 
 ## Acceptance Checklist
 
-- [x] Root cause — the native overlay previously sent only pan and zoom. `git show 4807ea1a:apps/desktop/chrome/src/viewport.ts` (`rc=0`) shows pointer-up ending capture without a pick.
-- [x] Addressed — `run_desktop.py --offline --build-only` (`rc=0`). The macOS 27.2.1 window highlighted the fold at x638, y243–596. Drag moved it +80,+50 pixels. Fit restored its position, wheel kept it anchored, and blank space and undrafted open cleared it. App exit `rc=0`.
-- [x] No regression — focused `sc-viewer --test shell` pick, point_selection and snap filters passed four tests (`rc=0`). `diff -rq` returned `rc=0` for the two saved projects against independent copies.
+- [x] Root cause — `git show 0d460d43:apps/desktop/chrome/src/viewport.ts` (`rc=0`) shows the same select action for all modifiers.
+- [x] Addressed — desktop build `rc=0`. Shift-click at (643,592) in Metal marked (638,596). Drag moved the diamond +60,−35 and fit restored it after zoom. Blank space and undrafted open cleared the mark. App exit `rc=0`.
+- [x] No regression — plain click restored the edge line. `sc-viewer --test shell` pick and snap passed three tests (`rc=0`). `diff -rq` matched both saved projects (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.pick.mac`: Metal app, shared shell filters and mdBook `rc=0`.
+2026-12-03 `.3.snap.mac`: Metal app, shared shell filters and mdBook `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.pick.mac` STITCHCAD-G1-1172.
+Tree seed `0e468ab0`. `.3.snap.mac` STITCHCAD-G1-1173.

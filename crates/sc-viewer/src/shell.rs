@@ -6,7 +6,7 @@
 use sc_cli::{saved_session_opening, Failure, Running};
 use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
 use sc_units::{round::div_round_half_away_from_zero_unsigned, Unit};
-use sc_viewport::{pick, snap_within, EdgeRef, PatternScene, Point, View, ViewError};
+use sc_viewport::{pick, snap_within, PatternScene, Point, Selection, View, ViewError};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -172,12 +172,6 @@ fn export_file(path: &str, bytes: &[u8]) -> BTreeMap<String, Value> {
         ("sha256".to_owned(), Value::Text(sha256_hex(bytes))),
         ("hex".to_owned(), Value::Text(super::to_hex(bytes))),
     ])
-}
-
-#[derive(Clone, Copy, Debug)]
-enum Selection {
-    Edge(EdgeRef),
-    Vertex(EdgeRef),
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -603,7 +597,7 @@ impl Shell {
                 fields.insert("points".to_owned(), self.pixels(&[from, to]));
             }
             Selection::Vertex(_) => {
-                let point = *self.scene.pieces.get(at.piece)?.outline.get(at.edge)?;
+                let point = self.scene.cut_vertex(at)?;
                 fields.insert("kind".to_owned(), text("vertex"));
                 fields.insert("vertex".to_owned(), number(at.edge));
                 fields.insert("points".to_owned(), self.pixels(&[point]));

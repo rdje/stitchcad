@@ -11,7 +11,7 @@ Browser labels wrap around their anchors, and layout treats the measurement over
 
 ## Native canvas pointer input
 
-The Metal surface uses a transparent WebView (`3fbe76a2`). Wayland uses GTK's input-only overlay (D488, `2526d85b`). Both reject stale gestures. On macOS, movement below three CSS pixels remains a click. Rust converts the selection reach and resolves the cut edge (STITCHCAD-G1-1172).
+The Metal surface uses a transparent WebView (`3fbe76a2`). Wayland uses GTK's input-only overlay (D488, `2526d85b`). Both reject stale gestures. On macOS, movement below three CSS pixels remains a click (1172). Shift-click shares the browser's exact vertex search and marks the result in Metal (1173).
 
 ## Physical settings for logical notches
 
