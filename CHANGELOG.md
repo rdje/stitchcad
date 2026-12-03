@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1175 — choose measurement units in the macOS viewport
+
+The skirt fold shows 660.000 mm, 66.0000 cm or 25.98425 in. The window retains the unit through project opens. Fit clears the measurement panel at both tested coordinate scales (D495).
+
 ## STITCHCAD-G1-1174 — measure cut edges in the macOS viewport
 
 The skirt fold reads 660.000 mm through zoom, drag and fit. The browser shares the exact formatter. D494 restores the canvas experiment's lockfile.
@@ -254,23 +258,19 @@ on the requested paper layout. The record identifies the saved pin and unapprove
 
 ## STITCHCAD-G1-1120 — check saved HPGL production inputs and refuse orphaned references
 
-Native HPGL preflight checks the used pens, production notch roles, profile limits and
-usable roll width. Native production checks now refuse drawings with orphaned references (D445).
+Native HPGL preflight checks pens, production notch roles, profile limits and roll width. Production checks refuse orphaned references (D445).
 
 ## STITCHCAD-G1-1119 — check saved named DXF production inputs through native commands
 
-Native preflight checks the current candidate's geometry and production policy against a saved pin.
-It returns an unapproved record and the profile content digest.
+Native preflight checks the current candidate and production policy against the pin and returns an unapproved record and profile digest.
 
 ## STITCHCAD-G1-1118 — check used named DXF fields under production policy
 
-The named DXF library checks used format, allowance, material and notch declarations under
-production policy. Its returned record identifies the production stage and unapproved state.
+Named DXF verifies used format, allowance, material and notch declarations and records the production stage and unapproved state.
 
 ## STITCHCAD-G1-1117 — prepare bound notches in pinned HPGL drafts
 
-Pinned HPGL uses the requested notch dimensions and selects pens for the strokes it emits.
-The companion records each used role and identifies permitted omissions.
+Pinned HPGL uses the requested notch dimensions and pens for emitted strokes. The companion records used roles and permitted omissions.
 
 ## STITCHCAD-G1-1116 — project prepared bound notches in the plotter writer
 

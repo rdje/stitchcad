@@ -145,7 +145,7 @@ impl Renderer {
     ) -> Result<(), Box<dyn Error>> {
         if self.size != size || self.chrome_height != chrome_height {
             if let Some(scene) = &self.scene {
-                self.view = fit(scene, viewport_size(size, chrome_height))?;
+                self.view = fit(scene, size, chrome_height)?;
             }
             self.size = size;
             self.chrome_height = chrome_height;
@@ -156,7 +156,7 @@ impl Renderer {
     pub(super) fn show(&mut self, scene: Option<PatternScene>) -> Result<(), Box<dyn Error>> {
         let next_view = scene
             .as_ref()
-            .map(|scene| fit(scene, viewport_size(self.size, self.chrome_height)))
+            .map(|scene| fit(scene, self.size, self.chrome_height))
             .transpose()?
             .unwrap_or(self.view);
         let previous_scene = std::mem::replace(&mut self.scene, scene);
@@ -189,7 +189,7 @@ impl Renderer {
         let size = viewport_size(self.size, self.chrome_height);
         let (x, y) = (i64::from(size.width / 2), i64::from(size.height / 2));
         let next = match action {
-            Navigation::Fit => fit(scene, size)?,
+            Navigation::Fit => fit(scene, self.size, self.chrome_height)?,
             Navigation::ZoomIn => self.view.zoom_by(zoom_ratio(true), x, y)?,
             Navigation::ZoomOut => self.view.zoom_by(zoom_ratio(false), x, y)?,
         };
@@ -217,6 +217,8 @@ impl Renderer {
             PointerNavigation::Select { x, y, reach, snap } => {
                 return self.select(x, y, reach, snap);
             }
+            #[cfg(target_os = "macos")]
+            PointerNavigation::Measure => return Ok(()),
         };
         self.replace_view(next)
     }
@@ -244,13 +246,12 @@ impl Renderer {
     }
 
     #[cfg(target_os = "macos")]
-    pub(super) fn edge_measurement(&self) -> Option<EdgeMeasurement> {
+    pub(super) fn edge_measurement(&self, unit: DisplayUnit) -> Option<EdgeMeasurement> {
         let Selection::Edge(edge) = self.selection? else {
             return None;
         };
         let scene = self.scene.as_ref()?;
         let [from, to] = scene.cut_edge(edge)?;
-        let unit = DisplayUnit::MILLIMETRES;
         let length = from
             .distance_um(to)
             .ok()
@@ -397,17 +398,27 @@ fn viewport_size(size: PhysicalSize<u32>, chrome_height: u32) -> PhysicalSize<u3
     PhysicalSize::new(size.width, size.height.saturating_sub(chrome_height))
 }
 
-fn fit(scene: &PatternScene, size: PhysicalSize<u32>) -> Result<View, sc_viewport::ViewError> {
+fn fit(
+    scene: &PatternScene,
+    size: PhysicalSize<u32>,
+    chrome_height: u32,
+) -> Result<View, ViewError> {
     const MARGIN: i64 = 48;
+    const READOUT_CLEARANCE: f64 = 56.0;
+    let size = viewport_size(size, chrome_height);
+    // The toolbar's physical height encodes the scale of the child WebViews.
+    let bottom = if cfg!(target_os = "macos") {
+        (f64::from(chrome_height) * READOUT_CLEARANCE / super::CHROME_HEIGHT).ceil() as i64
+    } else {
+        MARGIN
+    };
+    let fit_height = i64::from(size.height) - bottom.max(MARGIN) + MARGIN;
     // At 1:1, one pixel represents 250 micrometres in sc-viewport.
     let scale_x = (
         (i64::from(size.width) - 2 * MARGIN).max(1) * 250,
         scene.width.max(1),
     );
-    let scale_y = (
-        (i64::from(size.height) - 2 * MARGIN).max(1) * 250,
-        scene.height.max(1),
-    );
+    let scale_y = ((fit_height - 2 * MARGIN).max(1) * 250, scene.height.max(1));
     let zoom = if i128::from(scale_x.0) * i128::from(scale_y.1)
         <= i128::from(scale_y.0) * i128::from(scale_x.1)
     {
@@ -421,7 +432,7 @@ fn fit(scene: &PatternScene, size: PhysicalSize<u32>) -> Result<View, sc_viewpor
         y: scene.height,
     })?;
     let x = ((f64::from(size.width) - width) * 0.5).round() as i64;
-    let y = ((f64::from(size.height) - height) * 0.5).round() as i64;
+    let y = ((fit_height as f64 - height) * 0.5).round() as i64;
     view.pan(-x, -y)
 }
 
@@ -547,5 +558,30 @@ fn append_quad(
             dash,
         ];
         vertices.extend(values.into_iter().flat_map(f32::to_le_bytes));
+    }
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fit_keeps_the_pattern_above_the_readout_at_both_display_scales() -> Result<(), ViewError> {
+        let scene = PatternScene {
+            width: 40_000,
+            height: 900_000,
+            ..PatternScene::default()
+        };
+        for scale in [1, 2] {
+            let size = PhysicalSize::new(1080 * scale, 740 * scale);
+            let chrome_height = 196 * scale;
+            let view = fit(&scene, size, chrome_height)?;
+            let (_, bottom) = view.pixel_of(Point {
+                x: 0,
+                y: scene.height,
+            })?;
+            assert!(bottom + f64::from(56 * scale) <= f64::from(size.height - chrome_height) + 0.5);
+        }
+        Ok(())
     }
 }

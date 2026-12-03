@@ -74,9 +74,12 @@ the toolbar for viewport navigation.
 
 On macOS, click near a solid cut line to select its edge. An amber line follows
 the selected edge through wheel zoom, drag and **Fit pattern**. The bottom of
-the viewport shows the piece name and the segment's length in millimetres.
-For example, the reference skirt front's fold edge reads **660.000 mm** at fit
-and while zoomed. Click blank canvas to clear the selection and its readout.
+the viewport shows the piece name and the segment's length. Choose **mm**,
+**cm** or **in** in **Measure in**. For example, the reference skirt front's
+fold edge reads **660.000 mm**, **66.0000 cm** or **25.98425 in**. The choice
+updates the active measurement and follows project opens in the same window.
+**Fit pattern** leaves clearance above the readout. Click blank canvas to
+clear the selection and its readout.
 Opening a project also clears both. In the macOS 27.2.1 window, these actions
 preserved the saved files of both the drafted and undrafted example projects.
 

@@ -81,6 +81,8 @@ enum PointerNavigation {
         reach: u32,
         snap: bool,
     },
+    #[cfg(target_os = "macos")]
+    Measure,
 }
 
 #[cfg(target_os = "macos")]
@@ -211,9 +213,10 @@ async fn navigate_viewport(action: Navigation, app: AppHandle) -> Result<(), Pro
 async fn navigate_pointer(
     project: String,
     action: PointerNavigation,
+    unit: String,
     app: AppHandle,
 ) -> Result<Option<EdgeMeasurement>, ProjectError> {
-    canvas::navigate_pointer(app, project, action).await
+    canvas::navigate_pointer(app, project, action, &unit).await
 }
 
 fn main() -> Result<(), Box<dyn Error>> {

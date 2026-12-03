@@ -493,10 +493,7 @@ impl Shell {
             "snap" => self.snap_at(int("x"), int("y")),
             "set_measurement_unit" => {
                 let requested = fields.get("unit").and_then(Value::as_text);
-                if let Some(unit) = DisplayUnit::ALL
-                    .into_iter()
-                    .find(|unit| Some(unit.symbol()) == requested)
-                {
+                if let Some(unit) = requested.and_then(DisplayUnit::from_symbol) {
                     self.measurement_unit = unit;
                 } else {
                     self.say(

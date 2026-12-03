@@ -51,9 +51,10 @@ byte for byte before and after the selection.
 
 The [native macOS viewport](native-desktop.md#open-a-saved-project) uses the
 same cut-edge search, marks the selected edge in amber and shows its piece name
-and length in millimetres. Click the skirt front's fold edge, drag the pattern
-and choose **Fit pattern**. The highlight follows the edge and the readout stays
-at **660.000 mm**. A click in open space or a snap to a corner clears the readout.
+and length in the unit chosen in **Measure in**. Click the skirt front's fold
+edge and choose **cm** to read **66.0000 cm**. The highlight follows the edge
+through pan, zoom and fit. A click in open space or a snap to a corner clears
+the readout, and project opens retain the unit in the same window.
 
 ## Snap to a cut vertex
 

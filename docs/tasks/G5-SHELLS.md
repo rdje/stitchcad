@@ -168,8 +168,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: STITCHCAD-G1-1174. Metal reads the fold at 660.000 mm. D494 restores locked canvas-host dependency resolution.
 - ID: `G5-SHELLS.3.measure.mac.units`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1175. macOS mm, cm and in survive project opens. D495 clears the fitted outline above the readout.
+- ID: `G5-SHELLS.3.labels.mac`
   Status: `pending`
-  Goal: choose mm, cm or in in the macOS window with the same exact conversions as the browser.
+  Goal: show the saved draft's labels on the macOS canvas through navigation.
 - ID: `G5-SHELLS.4`
   Status: `pending`
   Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
@@ -180,29 +183,25 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Acceptance: show path, tolerance and bounded divergence. Let users check extreme sizes.
 - ID: `G5-SHELLS.6`
   Status: `pending`
-  Goal: no-code Profile Editor for parameters, constraints, evidence and artifact effects, with evidence scope visible per claim.
-  Acceptance: domain experts work in plain language. Questions map to parameters and diagnostic templates. Writes use `sc-api`.
-
+  Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects.
+  Acceptance: questions map to parameters and diagnostic templates. Writes use `sc-api`.
 - ID: `G5-SHELLS.7`
   Status: `pending`
-  Goal: uncertainty dashboard with parameter states, evidence scope, artifact effects and dependencies that block exports.
-  Acceptance: trace a blocked export to its unknown, field and resolution policy. Derive badges from evidence records.
-
+  Goal: uncertainty dashboard with states, evidence scope and export dependencies.
+  Acceptance: trace a block to its unknown, field and policy. Derive badges from evidence.
 - ID: `G5-SHELLS.8`
   Status: `pending`
-  Goal: export wizard with profile artifact choices, dialect, grading and cut/sew modes, policy verdicts and package preview.
-  Acceptance: blocked artifacts stay blocked. Record every choice in the manifest, preview every file, and make long exports report progress and support cancellation.
+  Goal: export wizard for profile artifacts, dialect, grading, cut/sew modes, policy and package preview.
+  Acceptance: honor artifact blocks, record options in the manifest, preview files, report progress and cancel long exports.
 
 - ID: `G5-SHELLS.9`
   Status: `pending`
-  Goal: prove UI↔API↔MCP workflow parity with generated command coverage and agent runs on every target.
-  Acceptance: each generated row names its UI path, API command and MCP tool. Agents complete each workflow on native and web. Assign owners to gaps.
-
+  Goal: prove UI↔API↔MCP parity by command coverage and agent runs on each target.
+  Acceptance: every coverage row names UI, API and MCP paths. Agents complete native and web workflows. Own gaps.
 - ID: `G5-SHELLS.10`
   Status: `pending`
-  Goal: native UI tests for pointer, keyboard, focus and screen readers.
-  Acceptance: drive the shipped app in CI on at least one native target and assign owners to accessibility failures.
-
+  Goal: native pointer, key, focus and screen-reader tests. Run the shipped app in CI on a native target.
+  D496 (P2): after undrafted→drafted open on macOS, two first fold clicks only focused the lower WebView. Retrying worked, and a later first click worked. Trace pointer and focus events in `.10`, fix the cause and verify first-click behavior.
 - ID: `G5-SHELLS.11`
   Status: `pending`
   Goal: supported OS/browser matrix, installation, upgrades, rollback and first run.
@@ -228,18 +227,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.measure.mac.units` | `pending` | macOS display units |
+| 1 | `G5-SHELLS.3.labels.mac` | `pending` | macOS draft annotations |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior `navigate_pointer` returned only unit (`git show 64dce41a:apps/desktop/src/main.rs`, `rc=0`). D494: canvas-host locked metadata refused with `cannot update the lock file`. STITCHCAD-G1-1166 missed its `num-bigint` dependency edge.
-- [x] Addressed — desktop build `rc=0`. macOS read `skirt_front · 660.000 mm` after select, zoom, drag and fit. Snap, blank space and undrafted open cleared it. Canvas-host locked offline metadata now `rc=0`.
-- [x] No regression — both saved projects matched under `diff -rq` (`rc=0`). Browser shell measurement test checked exact mm, cm and in (`rc=0`).
+- [x] Root cause — `git show 1dbef01b:apps/desktop/src/canvas/renderer.rs` (`rc=0`) found fixed millimetres and a 48 physical pixel fit margin. D495 reproduced panel contact at 960×680.
+- [x] Addressed — macOS showed `660.000 mm`, `66.0000 cm` and `25.98425 in`; inches survived undrafted→drafted open. Fit left visible clearance. Focused `fit_keeps_the_pattern_above_the_readout_at_both_display_scales` passed (`rc=0`).
+- [x] No regression — `diff -rq` matched both saved projects (`rc=0`). Browser `measures_true` kept the exact conversions and refused `px` (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.measure.mac`: Metal app, shared measurement, spike lock and book `rc=0`.
+2026-12-03 `.3.measure.mac.units`: Metal app, fit scales, browser measurement and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.measure.mac` STITCHCAD-G1-1174.
+Tree seed `0e468ab0`. `.3.measure.mac.units` STITCHCAD-G1-1175.

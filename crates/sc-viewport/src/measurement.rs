@@ -19,7 +19,7 @@ impl DisplayUnit {
     };
 
     /// Units offered by the viewport, in menu order.
-    pub const ALL: [Self; 3] = [
+    const ALL: [Self; 3] = [
         Self::MILLIMETRES,
         Self {
             symbol: "cm",
@@ -32,6 +32,12 @@ impl DisplayUnit {
             decimals: 5,
         },
     ];
+
+    /// Resolve a supported measurement unit from the chooser's symbol.
+    #[must_use]
+    pub fn from_symbol(symbol: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|unit| unit.symbol == symbol)
+    }
 
     /// The unit suffix used in a measurement readout.
     #[must_use]

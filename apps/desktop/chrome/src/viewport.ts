@@ -1,11 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
 
 type Point = { x: number; y: number };
-type ViewportAction = Point & (
+type ViewportAction = (Point & (
   | { kind: "pan" }
   | { kind: "zoom"; closer: boolean }
   | { kind: "select"; reach: number; snap: boolean }
-);
+)) | { kind: "measure" };
 type Request = { project: string; action: ViewportAction };
 type EdgeMeasurement = { piece: string; length: string | null };
 type ViewportWindow = Window & {
@@ -29,16 +29,33 @@ export function mountViewport(root: HTMLElement) {
   const error = document.createElement("p");
   error.className = "error";
   error.setAttribute("role", "status");
+  const readout = document.createElement("div");
+  readout.className = "viewport-readout";
+  const label = document.createElement("label");
+  label.append("Measure in");
+  const unitInput = document.createElement("select");
+  for (const symbol of ["mm", "cm", "in"]) unitInput.add(new Option(symbol, symbol));
+  label.append(unitInput);
   const measurement = document.createElement("p");
   measurement.className = "measurement";
   measurement.setAttribute("role", "status");
-  viewport.append(error, measurement);
+  const pieceName = document.createElement("span");
+  const edgeLength = document.createElement("span");
+  measurement.append(pieceName, edgeLength);
+  readout.append(label, measurement);
+  viewport.append(error, readout);
   root.append(viewport);
 
   let project: string | null = null;
   let drag: { id: number; previous: Point; panning: boolean } | null = null;
   let sending = false;
   const pending: Request[] = [];
+
+  function showMeasurement(edge: EdgeMeasurement | null) {
+    pieceName.textContent = edge?.piece ?? "";
+    edgeLength.textContent = edge ? ` · ${edge.length ?? "Length unavailable"}` : "";
+    measurement.hidden = edge === null;
+  }
 
   function endDrag() {
     const active = drag;
@@ -51,7 +68,7 @@ export function mountViewport(root: HTMLElement) {
     project = native.__STITCHCAD_VIEWPORT_PROJECT__ ?? null;
     pending.length = 0;
     error.textContent = "";
-    measurement.textContent = "";
+    showMeasurement(null);
     endDrag();
     viewport.classList.toggle("ready", project !== null);
   }
@@ -60,12 +77,13 @@ export function mountViewport(root: HTMLElement) {
     sending = true;
     while (pending.length) {
       const request = pending.shift()!;
+      const unit = unitInput.value;
       try {
-        const edge = await invoke<EdgeMeasurement | null>("navigate_pointer", request);
+        const edge = await invoke<EdgeMeasurement | null>("navigate_pointer", { ...request, unit });
         if (project === request.project) {
           error.textContent = "";
-          if (request.action.kind === "select") {
-            measurement.textContent = edge ? `${edge.piece} · ${edge.length ?? "Length unavailable"}` : "";
+          if (unit === unitInput.value && (request.action.kind === "select" || request.action.kind === "measure")) {
+            showMeasurement(edge);
           }
         }
       } catch (reason) {
@@ -92,6 +110,12 @@ export function mountViewport(root: HTMLElement) {
 
   native.__STITCHCAD_VIEWPORT_CHANGED__ = projectChanged;
   projectChanged();
+  label.addEventListener("pointerdown", (event) => event.stopPropagation());
+  label.addEventListener("wheel", (event) => event.stopPropagation());
+  unitInput.addEventListener("change", () => {
+    showMeasurement(null);
+    enqueue({ kind: "measure" });
+  });
 
   viewport.addEventListener("wheel", (event) => {
     if (project === null || event.deltaY === 0) return;

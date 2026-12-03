@@ -9,6 +9,8 @@ use super::{open_saved_project, DrawingStatus, Navigation, ProjectError, Project
 use super::{EdgeMeasurement, PointerNavigation};
 use renderer::Renderer;
 use sc_store::Value;
+#[cfg(target_os = "macos")]
+use sc_viewport::DisplayUnit;
 use sc_viewport::PatternScene;
 use std::collections::BTreeMap;
 use std::error::Error;
@@ -231,17 +233,27 @@ pub(super) async fn navigate_pointer(
     app: AppHandle,
     project: String,
     action: PointerNavigation,
+    unit: &str,
 ) -> Result<Option<EdgeMeasurement>, ProjectError> {
     let canvas = app.state::<Canvas>();
     let _opening = canvas.opening.lock().await;
     if project.parse::<u64>().ok() != Some(canvas.project_number.load(Ordering::Relaxed)) {
         return Ok(None);
     }
+    let unit = DisplayUnit::from_symbol(unit).ok_or_else(|| {
+        ProjectError::new(
+            "measurement_unit",
+            "Choose mm, cm or in for measurement units.",
+        )
+    })?;
     apply_view(&app, &canvas, move |renderer| {
-        let selecting = matches!(&action, PointerNavigation::Select { .. });
+        let show_measurement = matches!(
+            &action,
+            PointerNavigation::Select { .. } | PointerNavigation::Measure
+        );
         renderer.navigate_pointer(action)?;
-        Ok(if selecting {
-            renderer.edge_measurement()
+        Ok(if show_measurement {
+            renderer.edge_measurement(unit)
         } else {
             None
         })
