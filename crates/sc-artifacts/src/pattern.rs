@@ -359,6 +359,32 @@ pub struct Seam {
     pub ease: i64,
 }
 
+/// A declared way of attaching a piece without a sewing span.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AttachmentMethod {
+    /// Fuse the piece to another piece.
+    Fused,
+}
+
+impl AttachmentMethod {
+    /// Resolve a method from the closed vocabulary of attachment declarations.
+    #[must_use]
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "fused" => Some(Self::Fused),
+            _ => None,
+        }
+    }
+
+    /// The canonical declaration token.
+    #[must_use]
+    pub const fn token(self) -> &'static str {
+        match self {
+            Self::Fused => "fused",
+        }
+    }
+}
+
 /// A whole drawn pattern at one size.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Pattern {

@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1127 — account for release pieces through walked seams and fused attachments
+
+The manifest preview records actual seam walks and declared fused attachments.
+The fixture judge and native preview refuse an unregistered attachment method (D450).
+
 ## STITCHCAD-G1-1126 — bind cut instructions to the current release drawing
 
 The manifest preview records each piece's cutting side, quantity, pairing, fold and

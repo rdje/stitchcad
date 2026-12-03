@@ -3,7 +3,7 @@
 //!
 //! It shares no code with the writers, and reads the DXF and PDF files as text. The sewing spans it walks are a fixture's table until the
 //! sewing graph is data, which is G3.
-use crate::pattern::{DrawnPiece, Pattern};
+use crate::pattern::{AttachmentMethod, DrawnPiece, Pattern};
 use sc_geometry::Point;
 use sc_store::{parse, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -174,6 +174,12 @@ impl Expectations {
             .iter()
             .map(|item| {
                 let item = object(item)?;
+                let attachment = item
+                    .get("attachment")
+                    .map_or(Ok(String::new()), |value| words(value, "attachment"))?;
+                if !attachment.is_empty() && AttachmentMethod::from_token(&attachment).is_none() {
+                    return Err("a non-sewn fixture attachment uses the fused method".to_owned());
+                }
                 Ok(PieceExpectation {
                     name: words(get(item, "name")?, "name")?,
                     quantity: u32::try_from(whole(get(item, "quantity")?, "quantity")?)
@@ -189,9 +195,7 @@ impl Expectations {
                         .get("fold_at_y")
                         .map(|value| whole(value, "fold_at_y"))
                         .transpose()?,
-                    attachment: item
-                        .get("attachment")
-                        .map_or(Ok(String::new()), |value| words(value, "attachment"))?,
+                    attachment,
                 })
             })
             .collect::<Result<_, String>>()?;
@@ -320,7 +324,9 @@ fn judge_piece(
             ),
         ));
     }
-    if wanted.attachment == "fused" && piece.cut != piece.sew {
+    if AttachmentMethod::from_token(&wanted.attachment) == Some(AttachmentMethod::Fused)
+        && piece.cut != piece.sew
+    {
         found.push(finding(
             "allowance_on_fused_piece",
             format!("{name} is fused and should have no allowance"),
@@ -544,7 +550,14 @@ pub fn judge_pattern(pattern: &Pattern, expected: &Expectations) -> Vec<Finding>
             .spans
             .iter()
             .any(|span| span.a.piece == wanted.name || span.b.piece == wanted.name);
-        if !sewn && wanted.attachment.is_empty() {
+        let attachment = AttachmentMethod::from_token(&wanted.attachment);
+        if attachment.is_none() && !wanted.attachment.is_empty() {
+            found.push(finding(
+                "unknown_attachment_method",
+                format!("{} names an unregistered attachment method", wanted.name),
+            ));
+        }
+        if !sewn && attachment.is_none() {
             found.push(finding(
                 "unaccounted_piece",
                 format!(

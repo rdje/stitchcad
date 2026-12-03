@@ -2744,6 +2744,155 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
 }
 
 #[test]
+fn release_manifest_preview_uses_walked_seams_and_fused_attachments() {
+    let directory = project("release-manifest-sewing-scope");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    stage_bound_notch_profile(
+        &mut server,
+        "release-sewing",
+        "1.0.0",
+        "pdf-a0",
+        r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#,
+        "",
+    );
+    server
+        .call("save_project", "{}")
+        .expect("saves the edition");
+    let mut draft = parse(
+        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
+    )
+    .expect("canonical draft");
+    let Value::Object(ref mut description) = draft else {
+        panic!("drawing description must be an object");
+    };
+    let Some(Value::List(pieces)) = description.get_mut("pieces") else {
+        panic!("drawing description must have pieces");
+    };
+    pieces.push(parse(r#"{"name":"back","mirror_of":"panel","quantity":1}"#).expect("back"));
+    pieces.push(
+        parse(r#"{"name":"interfacing","mirror_of":"panel","quantity":1}"#).expect("interfacing"),
+    );
+    let seam = r#""name":"join",
+      "a":{"piece":"panel","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}},
+      "b":{"piece":"back","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}}"#;
+    description.insert(
+        "seams".to_owned(),
+        parse(&format!("[{{{seam}}}]")).expect("seam"),
+    );
+    server
+        .call("draft_pattern", &compact(&draft))
+        .expect("draws the two seam sides");
+    let request = compact(
+        &parse(
+            r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
+              "path":"profiles/release-sewing/1.0.0.json","profile_id":"release-sewing",
+              "schema_version":"2.0","content_version":"1.0.0"}}"#,
+        )
+        .expect("manifest arguments"),
+    );
+    let preview = |server: &mut Server| {
+        let output = server
+            .call("preview_release_manifest", &request)
+            .expect("scope preview");
+        output.as_object().expect("transcript")["result"]
+            .as_object()
+            .expect("manifest")["sizes_and_pieces"]
+            .as_object()
+            .expect("piece scope")["sewing_accounts"]
+            .clone()
+    };
+    let pending = preview(&mut server);
+    let pending = pending.as_object().expect("accounts");
+    assert_eq!(pending["state"].as_text(), Some("unknown"));
+    assert_eq!(
+        pending["pieces"].as_object().expect("pieces")["interfacing"]
+            .as_object()
+            .expect("account")["state"]
+            .as_text(),
+        Some("unknown")
+    );
+
+    let set_attachment = |draft: &mut Value, method: &str| {
+        let Value::Object(description) = draft else {
+            panic!("draft arguments")
+        };
+        let Some(Value::List(pieces)) = description.get_mut("pieces") else {
+            panic!("pieces")
+        };
+        let Some(Value::Object(piece)) = pieces.last_mut() else {
+            panic!("interfacing")
+        };
+        piece.insert(
+            "attachment".to_owned(),
+            parse(&format!(r#"{{"method":"{method}","to":"panel"}}"#)).expect("attachment"),
+        );
+    };
+    set_attachment(&mut draft, "fused");
+    server
+        .call("draft_pattern", &compact(&draft))
+        .expect("accepts the declared attachment");
+    server
+        .call("save_project", "{}")
+        .expect("saves the attachment");
+    server
+        .call("reopen_project", "{}")
+        .expect("reopens the attachment");
+    server
+        .call("draft_pattern", "{}")
+        .expect("redraws with the saved account");
+    let ready = preview(&mut server);
+    let accounts = ready.as_object().expect("accounts");
+    assert_eq!(accounts["state"].as_text(), Some("known"));
+    assert_eq!(accounts["walk_tolerance_um"].as_int(), Some(20));
+    let walk = accounts["walks"].as_list().expect("walked spans")[0]
+        .as_object()
+        .expect("seam walk");
+    assert_eq!(walk["seam"].as_text(), Some("join"));
+    assert_eq!(walk["a_length"].as_int(), Some(90_000));
+    assert_eq!(walk["finding"].as_text(), Some("matches"));
+    let interface = accounts["pieces"].as_object().expect("pieces")["interfacing"]
+        .as_object()
+        .expect("account")["attachment"]
+        .as_object()
+        .expect("attachment");
+    assert_eq!(interface["method"].as_text(), Some("fused"));
+    assert_eq!(interface["to"].as_text(), Some("panel"));
+    let trace = server.call("trace", "{}").expect("audit before refusal");
+    set_attachment(&mut draft, "glued");
+    let (code, message) = server
+        .call("draft_pattern", &compact(&draft))
+        .expect_err("an unregistered method must refuse");
+    assert_eq!(code, "release_sewing_scope_invalid");
+    assert!(message.contains("method must be fused"), "{message}");
+    assert_eq!(
+        server.call("trace", "{}").expect("audit after refusal"),
+        trace
+    );
+    assert_eq!(preview(&mut server), ready);
+    set_attachment(&mut draft, "fused");
+    let Value::Object(description) = &mut draft else {
+        panic!("draft arguments")
+    };
+    description.insert(
+        "seams".to_owned(),
+        parse(&format!(r#"[{{{seam},"ease":"a"}}]"#)).expect("unmet ease"),
+    );
+    server
+        .call("draft_pattern", &compact(&draft))
+        .expect("unmet ease remains drawable");
+    let (code, message) = server
+        .call("preview_release_manifest", &request)
+        .expect_err("unmet ease blocks release scope");
+    assert_eq!(code, "release_sewing_scope_invalid");
+    assert!(
+        message.contains("declared ease by -10000 micrometres"),
+        "{message}"
+    );
+    server.close();
+}
+
+#[test]
 fn profile_pdf_preview_compensates_material_at_true_scale() {
     let directory = project("profile-pdf-material");
     let mut server = Server::start(&directory, &[]);

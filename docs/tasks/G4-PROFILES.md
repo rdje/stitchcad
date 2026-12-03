@@ -334,14 +334,14 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.package.cut`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n '("cut_plan", open())' ac228092 -- crates/sc-cli/src/release_manifest.rs`, 1 match, rc=0.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 7 passed, rc=0. Live fold and reciprocal pairs pass; pair mismatch and retired fold refuse.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 7 passed, rc=0. Size, material and three artifact checks pass.
-  Commit: STITCHCAD-G1-1126.
+  Result: scoped cut plan and live fold check. `git show f0feb1d6 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package.accounts`
-  Status: `pending`
-  Goal: account for every piece through a checked seam or declared attachment.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `cargo test -p sc-cli --test mutants unregistered_attachment_cannot_account_for_an_unsewn_piece`, 1 failed, rc=101. D450: the fixture reader accepted `glued`.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_manifest_preview release_preflight`, 8 passed, rc=0. A 90 mm seam and saved fused attachment account for the pieces; missing and invalid accounts are visible.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test mutants -- unregistered_attachment_cannot_account_for_an_unsewn_piece the_fixture_itself_raises_nothing`, 2 passed, rc=0. The skirt passes and an invalid method cannot cover a piece.
+  Commit: STITCHCAD-G1-1127.
 
 - ID: `G4-PROFILES.7.release.package.notions`
   Status: `pending`
@@ -615,7 +615,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.accounts` | `pending` | account for each piece through seams and attachments |
+| 1 | `G4-PROFILES.7.release.package.notions` | `pending` | validate notions against actual closure placements |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

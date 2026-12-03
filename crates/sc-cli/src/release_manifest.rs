@@ -9,8 +9,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod cut;
 mod material;
+mod sewing;
 pub(super) use cut::declared_cut_scope;
 pub(super) use material::declared_material_scope;
+pub(super) use sewing::{check_attachments, sewing_scope};
 
 pub(crate) struct PieceScope {
     record: Value,
@@ -21,6 +23,7 @@ pub(super) struct ManifestScope {
     pub(super) size_set: Option<Value>,
     pub(super) materials: Option<PieceScope>,
     pub(super) cut_plan: Option<PieceScope>,
+    pub(super) sewing_accounts: Option<PieceScope>,
 }
 
 pub(super) fn declared_size_scope(
@@ -88,17 +91,20 @@ impl ProductionCheck {
             size_set,
             materials,
             cut_plan,
+            sewing_accounts,
         } = scope;
-        let mut open_sources = vec![
-            "sizes_and_pieces.sewing_accounts".to_owned(),
-            "sizes_and_pieces.notions".to_owned(),
-        ];
+        let mut open_sources = vec!["sizes_and_pieces.notions".to_owned()];
         if size_set.is_none() {
             open_sources.push("sizes_and_pieces.size_set".to_owned());
         }
         for (field, child, piece_scope) in [
             ("inputs.materials", "assignments", &materials),
             ("sizes_and_pieces.cut_plan", "pieces", &cut_plan),
+            (
+                "sizes_and_pieces.sewing_accounts",
+                "pieces",
+                &sewing_accounts,
+            ),
         ] {
             if let Some(scope) = piece_scope {
                 open_sources.extend(
@@ -194,7 +200,10 @@ impl ProductionCheck {
                     ("size_set", size_set.unwrap_or_else(open)),
                     ("pieces", pieces),
                     ("cut_plan", cut_plan.map_or_else(open, |scope| scope.record)),
-                    ("sewing_accounts", open()),
+                    (
+                        "sewing_accounts",
+                        sewing_accounts.map_or_else(open, |scope| scope.record),
+                    ),
                     ("notions", open()),
                 ]),
             ),

@@ -6,8 +6,8 @@ use crate::artifact_profile::{
 use crate::design::{build, declaration, Identities, Input};
 use crate::outline::svg;
 use crate::release_manifest::{
-    declared_cut_scope, declared_material_scope, declared_size_scope, ManifestScope,
-    ProductionCheck,
+    check_attachments, declared_cut_scope, declared_material_scope, declared_size_scope,
+    sewing_scope, ManifestScope, ProductionCheck,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -1500,6 +1500,8 @@ impl<R: Repository> Session<R> {
                 crate::draft::check_fold_edge(&known, &description, piece, edge)
             })
             .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
+            check_attachments(&prospective, &description)
+                .map_err(|error| Failure::at(step, "release_sewing_scope_invalid", error))?;
         }
         drop(prospective);
         let text = Value::Object(description.clone()).to_text();
@@ -1874,6 +1876,8 @@ impl<R: Repository> Session<R> {
             crate::draft::check_fold_edge(lengths, &description, piece, edge)
         })
         .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
+        let sewing_accounts = sewing_scope(drawing, &description)
+            .map_err(|error| Failure::at(step, "release_sewing_scope_invalid", error))?;
         Ok(checked.manifest_preview(
             drawing,
             self.measurement_records(),
@@ -1883,6 +1887,7 @@ impl<R: Repository> Session<R> {
                 size_set,
                 materials,
                 cut_plan,
+                sewing_accounts,
             },
         ))
     }

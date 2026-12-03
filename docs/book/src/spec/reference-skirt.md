@@ -249,7 +249,9 @@ length. No bias in this fixture; the bias case is exercised by the bodice at G3.
 Every piece §6 lists is accounted for below, by the spans it participates in or by a declared non-sewn
 attachment from a closed list, which today holds exactly one method: `fused`. A piece with neither is
 exactly how defect D27 hid — an inner band nobody sewed — so the account is a table, and the derivation
-instrument in §11 refuses a piece that is missing from it.
+instrument in §11 refuses a piece that is missing from it. Its fixture reader
+refuses an unregistered attachment method. The native release preview uses
+the same closed vocabulary. [Package completeness](release-contract.md#4-package-completeness)
 
 | Piece | How it is accounted for |
 | --- | --- |

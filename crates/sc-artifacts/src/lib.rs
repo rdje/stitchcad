@@ -52,8 +52,8 @@ pub use judge::{
 };
 pub use notch::NotchGeometry;
 pub use pattern::{
-    ButtonPair, Closure, ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern,
-    Pocket, Repair, Seam, SeamSide, Text,
+    AttachmentMethod, ButtonPair, Closure, ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark,
+    MarkKind, Pattern, Pocket, Repair, Seam, SeamSide, Text,
 };
 pub use pdf::{
     write_pdf, write_pdf_preview, write_pdf_preview_with_logical_notches, PageLayout, PdfArtifact,

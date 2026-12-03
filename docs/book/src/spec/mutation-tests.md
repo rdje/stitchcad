@@ -124,6 +124,7 @@ A notch sits on the cut line, one allowance out from the seam. On a slanted seam
 | `scale_square_wrong` | A finding, or a refused step of that name |
 | `seam_length` | A finding, or a refused step of that name |
 | `unaccounted_piece` | A finding, or a refused step of that name |
+| `unknown_attachment_method` | A fixture finding for an attachment technique outside the closed vocabulary |
 | `unexpected_piece` | A finding, or a refused step of that name |
 | `wrong_dimension` | A finding, or a refused step of that name |
 | `wrong_notch_depth` | A finding, or a refused step of that name |

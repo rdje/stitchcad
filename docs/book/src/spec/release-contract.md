@@ -152,6 +152,12 @@ a declared fold to one live, straight, allowance-free boundary edge. The manifes
 preview reports this source information for review. Package preparation must
 also verify that each target preserves the cut instructions.
 
+The native sewing account includes the walked spans and the authored fused
+attachments to other drawn pieces. A missing account appears as an open
+production dependency. For example, the waistband interfacing can account for
+its attachment by naming the waistband and the fused method. A registered
+seam must walk with positive lengths within the declared ease and tolerance.
+
 ## 5. The graduated acceptance states
 
 Six states, in this order, each earned by evidence and none implied by another. The order is the
@@ -375,6 +381,7 @@ For example, the PDF pair uses `artifacts/pattern.pdf` and
 | `release_size_scope_invalid` | a native size declaration or override cannot be bound to the drawing | the invalid declaration and its reason |
 | `release_material_scope_invalid` | a native material declaration or assignment is malformed or names a missing piece or material | the field and the reason |
 | `release_cut_scope_invalid` | a native cut instruction is malformed or disagrees with the current piece or boundary | the field and the reason |
+| `release_sewing_scope_invalid` | a sewing span or fused attachment cannot account for the drawn pieces | the piece or span and the reason |
 | `release_identity_changed` | an approval is offered for a candidate whose identity is not the approved one | both identities, the fields that differ |
 | `release_incomplete` | a completeness check of §4 fails | the check, what is missing, what declared it |
 | `release_state_unearned` | an acceptance state is claimed without a rung below it | the state claimed, the rung missing, the evidence owed |

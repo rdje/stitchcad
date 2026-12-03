@@ -646,6 +646,35 @@ fn the_fixture_itself_raises_nothing() {
 }
 
 #[test]
+fn unregistered_attachment_cannot_account_for_an_unsewn_piece() {
+    let declared = DECLARED.replace(r#""attachment": "fused""#, r#""attachment": "glued""#);
+    let error = Expectations::from_text(&declared).expect_err("the attachment method must exist");
+    assert!(error.contains("fused"), "{error}");
+
+    let mut expected = Expectations::from_text(DECLARED).expect("a valid fixture");
+    expected
+        .pieces
+        .iter_mut()
+        .find(|piece| piece.name == "waistband_interfacing")
+        .expect("fixture interfacing")
+        .attachment = "glued".to_owned();
+    let mut disk = MemoryRepository::new();
+    replay(&parse(SKIRT).expect("valid"), &mut disk).expect("draws the reference skirt");
+    let bytes = disk
+        .read(&FilePath::new("exports/reference-skirt.canonical.json").expect("a path"))
+        .expect("reads")
+        .expect("exported");
+    let pattern = from_canonical_text(&String::from_utf8(bytes).expect("text")).expect("reads");
+    let found = judge_pattern(&pattern, &expected);
+    for code in ["unknown_attachment_method", "unaccounted_piece"] {
+        assert!(
+            found.iter().any(|finding| finding.code == code),
+            "{found:?}"
+        );
+    }
+}
+
+#[test]
 fn every_mutant_is_caught_by_the_check_that_names_it() {
     let mut wrong = Vec::new();
     for mutant in mutants() {
