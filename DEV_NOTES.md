@@ -4,9 +4,9 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Public Factory Profile review decisions
 
-The library emits exact role-specific consent or approval statements over the verified digest.
-A trusted verifier supplies current principals. Native packet checks are in `59428973`.
-Tests cover wrong digest, missing roles, agent decisions and a shared reviewer principal.
+The native reviewer emits role-specific statements after verifying the public digest. An
+independent OpenSSH check accepts the expert's statement and rejects a different role.
+Library authorization remains tied to current human principals (`d738d31c`).
 
 ## Versioned profile staging
 

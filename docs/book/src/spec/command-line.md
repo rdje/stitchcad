@@ -191,6 +191,20 @@ registered target order and public fields. A verified packet prints the same pub
 object and digest as the original preview. A mismatch or invalid format reports a
 fixed reason. This check is separate from the human review decisions.
 
+## Preparing a statement for signature
+
+Give the packet, the preview digest and the person's role. For example, prepare the
+domain expert's statement in the local review directory.
+
+```text
+$ stitchcad profile-share-statement profile-review/received.json "$preview_sha256" domain-expert > profile-review/domain-expert.json
+```
+
+Use `contributor`, `domain-expert` or `maintainer`. The command verifies the packet before
+printing the unsigned statement. It includes the role, the exact digest and the action.
+The contributor's action records consent to share. The expert and maintainer each approve
+publication in their own role. A changed packet needs new statements.
+
 ## A stale edit is refused
 
 A change can state the revision it was made against. The bus compares that with the Design's revision and refuses
@@ -570,6 +584,9 @@ plot as 250 and 160 plotter units. The writer refuses a V whose mouth collapses 
 | `public_profile` | The canonical payload shown in a share preview |
 | `sha256` | SHA-256 digest of the canonical public payload |
 | `preview_sha256` | The expected digest copied from the contribution preview |
+| `contributor` | The role that consents to release the previewed packet |
+| `domain-expert` | The role judging whether the packet is suitable for the cutting room |
+| `maintainer` | The role judging whether the packet can be published |
 | `content_version` | The exact edition of a saved Factory Profile |
 | `layers` | Optional sourced declarations for fields the pinned draft uses |
 | `blocks_all` | A Factory Profile effect requiring resolution before any artifact that uses the field |

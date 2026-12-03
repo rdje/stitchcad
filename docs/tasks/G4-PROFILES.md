@@ -239,10 +239,8 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.cut-scope`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): D438 native test `profile_dxf_export_checks_only_the_written_cut_contour` refused the 10 mm net panel as 11.99 mm, rc=101. See `git show 316339cb -- docs/tasks/G4-PROFILES.md` for the false bend pass.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_dxf_export_checks_only_the_written_cut_contour`, 1 passed, rc=0. Net passes width and refuses a tight bend. Open omits cut checks.
-  - [x] NO REGRESSION: 38 profile tests, 9 HPGL probes, Clippy and book rc=0.
-  Commit: STITCHCAD-G1-1092.
+  Result: D438 fixed. Width and knife radius check the selected contour. Open cuts omit both checks.
+  Evidence: `git show 489b4d2f -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -458,14 +456,23 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.11.review.authorization`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n authorize_profile_share 59428973 -- crates/sc-profiles/src`, rc=1.
-  - [x] ADDRESSED: `cargo test -p sc-profiles --test sharing`, 2 passed, rc=0. Trusted-source test doubles cover exact role and digest, absent and agent decisions, and distinct reviewers.
-  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_share`, 1 passed, rc=0.
-  Commit: STITCHCAD-G1-1097.
+  Result: the library binds roles to one digest and refuses missing, agent or shared reviewer decisions.
+  Evidence: `git show d738d31c -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.11.review.signatures`
-  Status: `pending`
+  Status: `in_progress`
   Goal: connect native review to authenticated detached decisions and a separately trusted role policy.
+
+- ID: `G4-PROFILES.11.review.signatures.statement`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n profile-share-statement d738d31c -- crates/sc-cli/src/main.rs`, rc=1.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test profile_share`, 1 passed, rc=0. The CLI writes each role's exact statement and refuses invalid role or digest.
+  - [x] NO REGRESSION: `cargo test -p sc-cli --test profile_share`, detached packet still opens, rc=0. The `ssh-keygen -Y verify` probe accepted the synthetic expert statement and refused the same signature for maintainer, probe rc=0.
+  Commit: STITCHCAD-G1-1098.
+
+- ID: `G4-PROFILES.11.review.signatures.verify`
+  Status: `pending`
+  Goal: verify detached signatures against operator-trusted human roles through the native reviewer.
 
 - ID: `G4-PROFILES.11.redaction`
   Status: `done`
@@ -540,7 +547,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.11.review.signatures` | `pending` | verify actual detached human decisions |
+| 1 | `G4-PROFILES.11.review.signatures.verify` | `pending` | verify submitted signatures against trusted roles |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

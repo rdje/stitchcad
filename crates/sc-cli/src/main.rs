@@ -1,21 +1,31 @@
 //! The `stitchcad` command.
 use sc_cli::{replay, Failure};
-use sc_profiles::{verify_profile_share_packet, Refusal, MAX_PROFILE_SHARE_PACKET_BYTES};
+use sc_profiles::{
+    verify_profile_share_packet, ProfileSharePreview, ProfileShareRole, Refusal,
+    MAX_PROFILE_SHARE_PACKET_BYTES,
+};
 use sc_store::{parse, DirectoryRepository};
 use std::io::Read;
 use std::process::ExitCode;
 
 mod profile_interview;
 
-const USAGE: &str = "usage: stitchcad replay <session.json> <project-directory>\n       stitchcad profile <project-directory>\n       stitchcad verify-profile-share <packet.json> <sha256>";
+const USAGE: &str = concat!(
+    "usage: stitchcad replay <session.json> <project-directory>\n",
+    "       stitchcad profile <project-directory>\n",
+    "       stitchcad verify-profile-share <packet.json> <sha256>\n",
+    "       stitchcad profile-share-statement <packet.json> <sha256> <role>"
+);
 
 fn run(arguments: &[String]) -> Result<String, Failure> {
-    let [command, file, target] = arguments else {
-        return Err(Failure::usage(USAGE));
-    };
-    match command.as_str() {
-        "replay" => replay_file(file, target),
-        "verify-profile-share" => verify_review_file(file, target),
+    match arguments {
+        [command, session, project] if command == "replay" => replay_file(session, project),
+        [command, packet, digest] if command == "verify-profile-share" => {
+            read_review_file(packet, digest).map(|packet| packet.into_value().to_text())
+        }
+        [command, packet, digest, role] if command == "profile-share-statement" => {
+            approval_statement(packet, digest, role)
+        }
         _ => Err(Failure::usage(USAGE)),
     }
 }
@@ -30,7 +40,18 @@ fn replay_file(session: &str, project: &str) -> Result<String, Failure> {
     replay(&session_value, repository).map(|transcript| transcript.to_text())
 }
 
-fn verify_review_file(path: &str, expected_digest: &str) -> Result<String, Failure> {
+fn approval_statement(path: &str, digest: &str, role: &str) -> Result<String, Failure> {
+    let role = ProfileShareRole::from_token(role).ok_or_else(|| {
+        Failure::from(&Refusal {
+            code: "profile_share_role_unknown",
+            field: "role".to_owned(),
+            message: "choose contributor, domain-expert or maintainer".to_owned(),
+        })
+    })?;
+    read_review_file(path, digest).map(|packet| packet.approval_statement(role))
+}
+
+fn read_review_file(path: &str, expected_digest: &str) -> Result<ProfileSharePreview, Failure> {
     let unreadable = || {
         Failure::from(&Refusal {
             code: "profile_share_packet_unavailable",
@@ -46,9 +67,7 @@ fn verify_review_file(path: &str, expected_digest: &str) -> Result<String, Failu
     std::fs::File::open(path)
         .and_then(|file| file.take(limit).read_to_end(&mut bytes))
         .map_err(|_| unreadable())?;
-    verify_profile_share_packet(&bytes, expected_digest)
-        .map(|packet| packet.into_value().to_text())
-        .map_err(|refusal| Failure::from(&refusal))
+    verify_profile_share_packet(&bytes, expected_digest).map_err(|refusal| Failure::from(&refusal))
 }
 
 fn main() -> ExitCode {

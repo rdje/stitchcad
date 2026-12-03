@@ -86,13 +86,14 @@ The public profile library derives one canonical approval statement per role. Fo
 example, the contributor's statement names the action `consent-to-share`, the role
 `contributor` and the packet's exact SHA-256. The domain expert and maintainer each
 approve for publication under their own role. Each statement changes when the packet
-digest changes.
+digest changes. The [statement command](command-line.md#preparing-a-statement-for-signature)
+prints those exact bytes after verifying the packet.
 
 An application supplies the trusted verifier, which authenticates the signer of each
 exact statement and checks the person's current role. The library requires three human
 decisions and different people for the domain and maintainer seats. It reports the
-missing role when a decision is unavailable. The standalone command currently checks
-the packet, and authenticated decision intake remains to be connected.
+missing role when a decision is unavailable. Authenticated signature intake remains
+to be connected.
 
 ## A mistake names its field
 

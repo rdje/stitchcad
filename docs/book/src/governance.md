@@ -128,7 +128,9 @@ the reviewer can inspect it without access to the private project.
 The [decision contract](spec/factory-profiles.md#contribution-decisions) binds contributor
 consent and each approval to that digest. The expert and maintainer must be different
 people. The library checks those conditions against a trusted host's authenticated
-decisions. An operational verifier and named review seats are still needed.
+decisions. A [native command](spec/command-line.md#preparing-a-statement-for-signature)
+prepares each unsigned statement. An operational verifier and named review seats
+are still needed.
 
 Profile admission replies describe errors with schema locations and allowed choices.
 The [native checks](spec/api-and-mcp.md#what-the-local-stdio-profile-admits) verify that

@@ -2,7 +2,7 @@
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
 
 use sc_cli::Running;
-use sc_profiles::MAX_PROFILE_SHARE_PACKET_BYTES;
+use sc_profiles::{verify_profile_share_packet, ProfileShareRole, MAX_PROFILE_SHARE_PACKET_BYTES};
 use sc_store::{parse, sha256_hex, DirectoryRepository, Value};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -10,9 +10,14 @@ use std::process::{Command, Output};
 const SKIRT: &str = include_str!("../../../conformance/reference-skirt/session.json");
 
 fn review(directory: &Path, digest: &str) -> Output {
+    packet_command(directory, "verify-profile-share", digest, &[])
+}
+
+fn packet_command(directory: &Path, verb: &str, digest: &str, extra: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_stitchcad"))
         .current_dir(directory)
-        .args(["verify-profile-share", "received.json", digest])
+        .args([verb, "received.json", digest])
+        .args(extra)
         .output()
         .expect("reviews the detached packet")
 }
@@ -93,6 +98,7 @@ fn a_reviewer_checks_the_exact_packet_without_the_private_project() {
     assert!(!canonical.contains("private-"));
     assert!(!reviewer.join("project.json").exists());
     assert!(!reviewer.join("profiles").exists());
+    check_statements(&reviewer, &canonical, digest);
 
     refusal(
         review(&reviewer, &"0".repeat(64)),
@@ -119,4 +125,32 @@ fn a_reviewer_checks_the_exact_packet_without_the_private_project() {
             "profile_share_packet_invalid",
         );
     }
+}
+
+fn check_statements(reviewer: &Path, canonical: &str, digest: &str) {
+    let packet = verify_profile_share_packet(canonical.as_bytes(), digest).expect("exact packet");
+    for role in ProfileShareRole::ALL {
+        let output = packet_command(reviewer, "profile-share-statement", digest, &[role.token()]);
+        assert!(output.status.success(), "{output:?}");
+        assert!(output.stderr.is_empty());
+        assert_eq!(output.stdout, packet.approval_statement(role).as_bytes());
+    }
+    refusal(
+        packet_command(
+            reviewer,
+            "profile-share-statement",
+            digest,
+            &["private-role"],
+        ),
+        "profile_share_role_unknown",
+    );
+    refusal(
+        packet_command(
+            reviewer,
+            "profile-share-statement",
+            &"0".repeat(64),
+            &["maintainer"],
+        ),
+        "profile_share_digest_mismatch",
+    );
 }

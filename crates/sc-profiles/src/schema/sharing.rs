@@ -75,6 +75,15 @@ pub enum ProfileShareRole {
 }
 
 impl ProfileShareRole {
+    /// The three decisions required before publication, in review order.
+    pub const ALL: [Self; 3] = [Self::Contributor, Self::DomainExpert, Self::Maintainer];
+
+    /// Reads a registered role name from the contribution workflow.
+    #[must_use]
+    pub fn from_token(token: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|role| role.token() == token)
+    }
+
     /// The stable role name bound into the approval statement.
     #[must_use]
     pub const fn token(self) -> &'static str {
