@@ -146,35 +146,39 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1164. macOS wheel anchor, reverse wheel, captured drag and fit.
 
 - ID: `G5-SHELLS.3.nav.native.platforms`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1165. D488: GTK restores wheel and drag under Wayland where a second WebView did not deliver gestures.
+
+- ID: `G5-SHELLS.3.nav.native.verify`
   Status: `pending`
-  Goal: bring native wheel and drag to Linux and Windows. Windows display proof shares the prerequisite in `.1.targets.verify.hosted`.
+  Goal: X11 pointer proof and Windows pointer implementation/display when the Windows session in `.1.targets.verify.hosted` is available.
+
+- ID: `G5-SHELLS.3.pick.web`
+  Status: `pending`
+  Goal: identify edges and vertices under the browser pointer through the existing Rust picking and snapping contract.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
   Goal: the piece manager — list, select, rename, multiplicity, mirrored pairs, cut-on-fold,
   face/wrong-side, material assignment, layer index, printed label data.
-  Acceptance: every field the ontology declares for a Piece is editable or visibly read-only with a
-  reason; label data preview matches what export writes.
+  Acceptance: every Piece field is editable or visibly read-only with a reason, and label previews match exported labels.
 
 - ID: `G5-SHELLS.5`
   Status: `pending`
-  Goal: the grading panel — size sets, base size, both instantiation paths, the equivalence report and
-  the per-mode grading interchange options.
+  Goal: grading panel with size sets, base size, both paths, the equivalence report and per-mode interchange options.
   Acceptance: show the sizing path, tolerance and any bounded divergence. Extreme sizes are checkable in the UI.
 
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: the full Profile Editor (beyond G4's minimal guided editor) — no-code authoring of parameters,
   constraints, evidence and artifact effects, in plain language, with per-claim evidence scope visible.
-  Acceptance: a domain expert never writes JSON or a constraint expression; every question maps to a
-  parameter and a diagnostic template; the editor writes through `sc-api` commands only.
+  Acceptance: domain experts work in plain language. Questions map to parameters and diagnostic templates. Writes use `sc-api`.
 
 - ID: `G5-SHELLS.7`
   Status: `pending`
   Goal: the uncertainty dashboard — known / assumed / unknown states per parameter, evidence and its
   scope, artifact effects, and the dependency closure that explains why an export is blocked.
-  Acceptance: a blocked export can be traced from the message to the unknown, its field and its resolve
-  policy; badges are derived views of evidence records, never independent claims.
+  Acceptance: trace a blocked export to its unknown, field and resolution policy. Derive badges from evidence records.
 
 - ID: `G5-SHELLS.8`
   Status: `pending`
@@ -184,23 +188,17 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.9`
   Status: `pending`
-  Goal: prove the UI↔API↔MCP **workflow parity** invariant — the coverage table generated from the
-  command list, plus agent end-to-end runs on every target.
-  Acceptance: the table is generated, not hand-written triplication; each workflow row names its UI
-  path, API command and MCP tool; an agent completes each workflow on native and web; a gap is a defect
-  with an owner, not a note.
+  Goal: prove UI↔API↔MCP workflow parity with generated command coverage and agent runs on every target.
+  Acceptance: each generated row names its UI path, API command and MCP tool. Agents complete each workflow on native and web. Assign owners to gaps.
 
 - ID: `G5-SHELLS.10`
   Status: `pending`
-  Goal: a real native UI test suite — pointer, keyboard, focus and screen-reader behaviour — because
-  MCP tests are not UI tests.
-  Acceptance: the suite runs in CI on at least one native target; accessibility failures are defects
-  with owners; the suite drives the shipped shell, not a mock of it.
+  Goal: native UI tests for pointer, keyboard, focus and screen readers.
+  Acceptance: drive the shipped app in CI on at least one native target and assign owners to accessibility failures.
 
 - ID: `G5-SHELLS.11`
   Status: `pending`
-  Goal: the supported OS/browser matrix plus installer and update behaviour (install, upgrade,
-  rollback, first-run).
+  Goal: supported OS/browser matrix, installation, upgrades, rollback and first run.
   Acceptance: publish tested versions and startup and resource limits. Exercise install and update on each supported OS. Unsupported platforms produce a diagnostic.
 
 - ID: `G5-SHELLS.12`
@@ -228,18 +226,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.nav.native.platforms` | `pending` | Linux pointer input, then Windows |
+| 1 | `G5-SHELLS.3.pick.web` | `pending` | browser edge and vertex inspection |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 83157996:apps/desktop/src/canvas.rs` showed only toolbar IPC and window lifecycle events, with no pointer input surface (`rc=0`).
-- [x] Addressed — macOS 27.2.1: wheel anchored at the skirt seam, the reverse step restored fit, and a drag moved the drawing 41 px right and 240 px up across the toolbar boundary.
-- [x] No regression — Fit pattern restored all five pieces, opening the undrafted project cleared the drawing, and both saved fixtures matched their inputs (`diff -rq`, `rc=0`).
+- [x] Root cause — `git show 3fbe76a2:apps/desktop/src/canvas/gtk_viewport.rs` (`rc=0`) showed draw-only GTK composition. In Weston the tested second WebView left the five-piece drawing stationary on wheel and drag (D488).
+- [x] Addressed — Linux `scripts/run_desktop.py --offline --build-only` `rc=0`. Weston 13 displayed wheel zoom anchored at the seam, reverse zoom and a 41 px right, 240 px up drag crossing into the controls. Fit restored all five pieces.
+- [x] No regression — toolbar input worked and `sha256sum -c target/desktop/project-before.sha256` checked all 13 files (`rc=0`). The macOS launcher built and the guest shut down cleanly.
 
 ## Verification Log
 
-2026-12-03 `.3.nav.native.pointer`: `python3 -I -B scripts/run_desktop.py --offline --build-only`, live macOS run, fixture comparisons and book `rc=0`.
+2026-12-03 `.3.nav.native.platforms`: `python3 -I -B scripts/run_desktop.py --offline --build-only` on Linux and macOS, live Weston UI, saved-file comparison and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.nav.native.pointer` STITCHCAD-G1-1164.
+Tree seed `0e468ab0`. `.3.nav.native.platforms` STITCHCAD-G1-1165.

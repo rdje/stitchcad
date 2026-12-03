@@ -3,7 +3,7 @@
 #[cfg(target_os = "linux")]
 use super::gtk_viewport::GtkViewport;
 use crate::Navigation;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use crate::PointerNavigation;
 use sc_viewport::{LineKind, PatternScene, View};
 use std::{error::Error, io};
@@ -33,6 +33,8 @@ pub(super) struct Renderer {
     queue: wgpu::Queue,
     pipeline: wgpu::RenderPipeline,
     scene: Option<PatternScene>,
+    #[cfg(target_os = "linux")]
+    scene_number: u64,
     view: View,
     size: PhysicalSize<u32>,
     chrome_height: u32,
@@ -121,6 +123,8 @@ impl Renderer {
             queue,
             pipeline,
             scene: None,
+            #[cfg(target_os = "linux")]
+            scene_number: 0,
             view: View::new((1, 1))?,
             size,
             chrome_height,
@@ -153,7 +157,19 @@ impl Renderer {
             self.scene = previous_scene;
             return Err(error);
         }
+        #[cfg(target_os = "linux")]
+        {
+            self.scene_number = self.scene_number.wrapping_add(1);
+        }
         Ok(())
+    }
+
+    #[cfg(target_os = "linux")]
+    pub(super) fn ready_scene_number(&self) -> Option<u64> {
+        self.scene
+            .as_ref()
+            .filter(|scene| !scene.pieces.is_empty())
+            .map(|_| self.scene_number)
     }
 
     pub(super) fn navigate(&mut self, action: Navigation) -> Result<(), Box<dyn Error>> {
@@ -171,7 +187,7 @@ impl Renderer {
         self.replace_view(next)
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     pub(super) fn navigate_pointer(
         &mut self,
         action: PointerNavigation,

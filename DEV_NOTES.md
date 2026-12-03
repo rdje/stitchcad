@@ -2,6 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
+## Linux canvas pointer input
+
+D488: the second WebView left the Wayland canvas stationary for wheel and drag. A GTK input-only
+overlay receives events above the drawing and keeps project-number checks in Rust. STITCHCAD-G1-1165.
+
 ## macOS canvas pointer input
 
 A transparent Tauri child collects pointer events over the Metal surface. Rust applies the gestures
@@ -19,8 +24,7 @@ against concurrent edits (D435). Replay checks the saved design identity (D436).
 
 ## Pinned HPGL export
 
-Plotter drafts guard both output paths (D437, `36ddd3d3`) and check slit/V geometry. Receiver proof needs a
-known-good plot with the device and tools recorded. Named DXF shares the source bend check (D438).
+Plotter drafts guard both paths (D437, `36ddd3d3`) and check slit/V geometry. Physical proof needs a known-good plot with device and tool assignments. D438 covers the DXF bend check.
 
 ## Scoped layers for named DXF
 
@@ -28,10 +32,7 @@ DXF composition and solving use the same active rule scan. Narrower cutting limi
 
 ## Composed profile domains
 
-The session reads the exact saved profile and its evidence before applying job declarations.
-The draft companion records the sources. The solver honors Boolean order and singleton limits,
-and keeps excluded registered symbols usable in rules while ruling out their selection.
-The original records are in commits `27045491`, `16dd97fd` and `89d8759e`.
+Saved profile composition records evidence sources and preserves Boolean and singleton domains (`27045491`, `16dd97fd`, `89d8759e`).
 
 ## Factory Profile field composition
 

@@ -14,7 +14,7 @@ canvas to move the pattern. Roll the wheel over a seam to zoom around that point
 The **+** and **−** controls zoom around the centre of the viewport. Choose
 **Fit pattern** to bring all the pieces back into view.
 [Native desktop navigation](native-desktop.md#open-a-saved-project) includes
-wheel zoom and pointer drag on macOS.
+wheel zoom and pointer drag on macOS and Linux.
 
 With the viewport focused, the arrow keys pan in 32-pixel steps, **+** and **−**
 zoom, and **Home** or **0** fits the pattern. For example, focus the skirt's

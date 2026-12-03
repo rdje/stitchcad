@@ -65,12 +65,12 @@ On macOS, the revised skirt grew around the centre and returned to its original
 framing with either **−** after **+**, or **Fit pattern**. The app kept revision
 `1` and all five pieces, and both saved test projects matched their original files.
 
-On macOS, roll the wheel over a seam to zoom around that point. Drag with the
+On macOS and Linux, roll the wheel over a seam to zoom around that point. Drag with the
 primary mouse button to move the pattern. A drag continues when the pointer
 crosses into the toolbar. For example, zoom in on the skirt front's side seam,
 drag the piece into view and choose **Fit pattern** to see all five pieces again.
-These actions leave the saved revision and project files intact. Linux and
-Windows use the toolbar for viewport navigation.
+These actions leave the saved revision and project files intact. Windows uses
+the toolbar for viewport navigation.
 
 Paths are relative to the checkout. The shell checks real directories inside
 the repository and on the workspace volume on macOS. Windows project paths
@@ -103,6 +103,12 @@ pattern. The 13 files in the saved project matched their pre-open checksums.
 On the same guest, Weston 13.0.0 provided a Wayland session at 1120 × 780.
 With only the Wayland display configured for StitchCAD, it opened the same
 five pieces at revision `0` and preserved all 13 files.
+
+With Weston using the guest's virtual monitor at 1280 × 800, the wheel kept
+the reference skirt's seam under the pointer. The reverse wheel step restored
+the original framing, and a drag kept moving the pattern after crossing into
+the controls. **Fit pattern** restored all five pieces, and all 13 saved files
+matched their original checksums. The X11 gesture check remains open.
 
 The desktop and project-store tests passed `cargo check` for
 `x86_64-pc-windows-msvc` using Rust 1.100.1 and LLVM 18 on Ubuntu ARM64.

@@ -1,10 +1,13 @@
 //! Present the Vulkan image in GTK's drawing pass alongside the WebView.
 
+use super::renderer::Renderer;
 use super::CHROME_HEIGHT;
-use gtk::{cairo, prelude::*};
-use std::cell::RefCell;
+use crate::PointerNavigation;
+use gtk::{cairo, gdk, glib::Propagation, prelude::*};
+use std::cell::{Cell, RefCell};
 use std::error::Error;
 use std::io;
+use std::rc::Rc;
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 use tauri::{PhysicalSize, Window};
@@ -14,6 +17,110 @@ struct Frame {
     width: i32,
     height: i32,
     stride: i32,
+}
+
+pub(super) fn attach_input(
+    window: &Window,
+    renderer: Arc<Mutex<Option<Renderer>>>,
+) -> tauri::Result<()> {
+    let host = window.gtk_window()?;
+    let controls = window.default_vbox()?;
+    let overlay = gtk::Overlay::new();
+    host.remove(&controls);
+    host.add(&overlay);
+    overlay.add(&controls);
+
+    let input = gtk::EventBox::builder()
+        .visible_window(false)
+        .margin_top(CHROME_HEIGHT as i32)
+        .build();
+    input.add_events(
+        gdk::EventMask::SCROLL_MASK
+            | gdk::EventMask::SMOOTH_SCROLL_MASK
+            | gdk::EventMask::BUTTON_PRESS_MASK
+            | gdk::EventMask::BUTTON_RELEASE_MASK
+            | gdk::EventMask::BUTTON1_MOTION_MASK,
+    );
+    overlay.add_overlay(&input);
+    overlay.show_all();
+
+    let scroll_renderer = Arc::clone(&renderer);
+    input.connect_scroll_event(move |input, event| {
+        let closer = match event.direction() {
+            gdk::ScrollDirection::Up => true,
+            gdk::ScrollDirection::Down => false,
+            gdk::ScrollDirection::Smooth if event.delta().1 != 0.0 => event.delta().1 < 0.0,
+            _ => return Propagation::Proceed,
+        };
+        let (x, y) = physical(input, event.position());
+        if let Ok(mut renderer) = scroll_renderer.lock() {
+            if let Some(renderer) = renderer.as_mut() {
+                move_view(renderer, PointerNavigation::Zoom { closer, x, y });
+            }
+        }
+        Propagation::Stop
+    });
+
+    let drag = Rc::new(Cell::new(None));
+    let drag_origin = Rc::clone(&drag);
+    let press_renderer = Arc::clone(&renderer);
+    input.connect_button_press_event(move |input, event| {
+        if event.button() != 1 {
+            return Propagation::Proceed;
+        }
+        let number = press_renderer
+            .lock()
+            .ok()
+            .and_then(|renderer| renderer.as_ref()?.ready_scene_number());
+        drag_origin.set(number.map(|number| (number, physical(input, event.position()))));
+        Propagation::Stop
+    });
+    let drag_motion = Rc::clone(&drag);
+    input.connect_motion_notify_event(move |input, event| {
+        let Some((number, (x, y))) = drag_motion.get() else {
+            return Propagation::Proceed;
+        };
+        let point = physical(input, event.position());
+        if let Ok(mut renderer) = renderer.lock() {
+            if let Some(renderer) = renderer
+                .as_mut()
+                .filter(|renderer| renderer.ready_scene_number() == Some(number))
+            {
+                move_view(
+                    renderer,
+                    PointerNavigation::Pan {
+                        x: x - point.0,
+                        y: y - point.1,
+                    },
+                );
+            }
+        }
+        drag_motion.set(Some((number, point)));
+        Propagation::Stop
+    });
+    let release = Rc::clone(&drag);
+    input.connect_button_release_event(move |_, event| {
+        if event.button() == 1 {
+            release.set(None);
+        }
+        Propagation::Proceed
+    });
+    input.connect_grab_broken_event(move |_, _| {
+        drag.set(None);
+        Propagation::Proceed
+    });
+    Ok(())
+}
+
+fn physical(input: &gtk::EventBox, (x, y): (f64, f64)) -> (i64, i64) {
+    let scale = f64::from(input.scale_factor());
+    ((x * scale).round() as i64, (y * scale).round() as i64)
+}
+
+fn move_view(renderer: &mut Renderer, action: PointerNavigation) {
+    if let Err(error) = renderer.navigate_pointer(action) {
+        eprintln!("StitchCAD viewport input: {error}");
+    }
 }
 
 pub(super) struct GtkViewport {

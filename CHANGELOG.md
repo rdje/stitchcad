@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1165 — zoom and drag on the Linux canvas
+
+GTK handles pointer input above the Vulkan drawing (D488). Weston verified anchored zoom, a drag across the controls, fit and all 13 saved file checksums.
+
 ## STITCHCAD-G1-1164 — zoom at the pointer and drag the macOS canvas
 
 The macOS wheel held a skirt seam under the pointer. A drag crossed the toolbar, and Fit pattern restored all five pieces. Both saved projects matched their original files.
@@ -421,19 +425,15 @@ frame, translation and quantization. The writer refuses a crossing or collapsed 
 
 ## STITCHCAD-G1-1079 — add the guided Factory Profile interview
 
-`stitchcad profile` collects receiver settings, shows a plain-language review and saves a
-versioned profile through the shared commands. Unknown answers stay open. Known answers
-generate typed named-DXF rules with explanations.
+`stitchcad profile` reviews and saves answers, keeping unknowns open and generating explained DXF rules (`31273cc4`).
 
 ## STITCHCAD-G1-1078 — preserve saved design identities when opening projects
 
-The API reads the saved design identity and keeps it in its recording. The recorded
-session reopens the same saved design and refuses a different one.
+API recordings reopen the same saved design and refuse a different design identity (`7294e0ca`).
 
 ## STITCHCAD-G1-1077 — refuse saves from stale project sessions
 
-The session preserves the newer project when another session saves a different state first.
-Reopening refreshes the session for a new edit.
+Stale sessions preserve a newer save. Reopening refreshes the session (`21265fa5`).
 
 ## STITCHCAD-G1-1076 — stage validated Factory Profile versions through the shared command
 

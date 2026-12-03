@@ -87,6 +87,8 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         }
     };
     let renderer = Arc::new(Mutex::new(renderer));
+    #[cfg(target_os = "linux")]
+    gtk_viewport::attach_input(&window, Arc::clone(&renderer))?;
     app.manage(Canvas {
         renderer: Arc::clone(&renderer),
         graphics_error,
