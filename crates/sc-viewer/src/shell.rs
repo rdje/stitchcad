@@ -541,7 +541,13 @@ impl Shell {
             Selection::Edge(_) => {
                 let to = *outline.get((at.edge + 1) % outline.len())?;
                 fields.insert("edge".to_owned(), number(at.edge));
-                fields.insert("length_um".to_owned(), Value::Int(rounded_length(from, to)));
+                if let Ok(length) = from.distance_um(to) {
+                    fields.insert("length_um".to_owned(), Value::Int(length));
+                    let whole = length / MICROMETRES_PER_MILLIMETRE;
+                    let fraction = length % MICROMETRES_PER_MILLIMETRE;
+                    let millimetres = format!("{whole}.{fraction:03}");
+                    fields.insert("length_mm".to_owned(), Value::Text(millimetres));
+                }
                 fields.insert("points".to_owned(), self.pixels(&[from, to]));
             }
             Selection::Vertex(_) => {
@@ -626,8 +632,25 @@ fn fixed(pixel: f64) -> Value {
     Value::Int((pixel * PIXEL_UNITS as f64).round() as i64)
 }
 
-#[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-fn rounded_length(from: Point, to: Point) -> i64 {
-    let (x, y) = ((to.x - from.x) as f64, (to.y - from.y) as f64);
-    (x * x + y * y).sqrt().round() as i64
+#[cfg(test)]
+mod tests {
+    use sc_viewport::{Point, ViewError};
+
+    #[test]
+    fn cut_length_rounds_correctly_just_below_a_half_micrometre() {
+        let from = Point { x: 0, y: 0 };
+        let to = Point {
+            x: 100_000_000,
+            y: 10_000,
+        };
+        assert_eq!(from.distance_um(to), Ok(100_000_000));
+        assert_eq!(from.distance_um(Point { y: 10_001, ..to }), Ok(100_000_001));
+        assert_eq!(
+            from.distance_um(Point {
+                x: i64::MIN,
+                y: i64::MIN
+            }),
+            Err(ViewError::TooLarge)
+        );
+    }
 }

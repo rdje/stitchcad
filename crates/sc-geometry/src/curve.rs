@@ -103,6 +103,13 @@ fn isqrt(value: u128) -> u128 {
     }
 }
 
+/// The square root of an integer, rounded to the nearest whole number.
+#[must_use]
+pub fn rounded_square_root(squared: u128) -> u128 {
+    let root = isqrt(squared);
+    root + u128::from(squared - root * root > root)
+}
+
 /// The distance between two points, rounded to the nearest micrometre.
 #[must_use]
 pub(crate) fn distance(a: Point, b: Point) -> i64 {
@@ -111,13 +118,7 @@ pub(crate) fn distance(a: Point, b: Point) -> i64 {
         i128::from(b.y()) - i128::from(a.y()),
     );
     let squared = (dx * dx + dy * dy).unsigned_abs();
-    let root = isqrt(squared);
-    let rounded = if squared - root * root > root {
-        root + 1
-    } else {
-        root
-    };
-    i64::try_from(rounded).unwrap_or(i64::MAX)
+    i64::try_from(rounded_square_root(squared)).unwrap_or(i64::MAX)
 }
 
 // Whether a point lies within `tolerance` of the chord from `a` to `b`, including past the chord's ends, where a Bézier's

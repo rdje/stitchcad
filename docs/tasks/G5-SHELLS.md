@@ -42,7 +42,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.canvas.scene`
   Status: `done`
   Evidence: `git show 0e6c84cd -- docs/tasks/G5-SHELLS.md` (geometry parity, D467–D468).
-
 - ID: `G5-SHELLS.1.canvas.surface`
   Status: `done`
   Evidence: `git show 67a512e1 -- docs/tasks/G5-SHELLS.md` (macOS, D469–D471).
@@ -62,7 +61,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.targets.surface.windows`
   Status: `done`
   Evidence: `git show 779b502f -- docs/tasks/G5-SHELLS.md`. DX12 and reparse refusal landed, with D473–D475 evidence.
-
 - ID: `G5-SHELLS.1.targets.surface.linux`
   Status: `done`
   Evidence: `git show 1d53e7d6 -- docs/tasks/G5-SHELLS.md` (X11, D476–D477).
@@ -74,7 +72,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.targets.verify.wayland`
   Status: `done`
   Evidence: `git show 692c4991 -- docs/tasks/G5-SHELLS.md`. Native Wayland opened revision 0 and drew five pieces.
-
 - ID: `G5-SHELLS.1.targets.verify.windows`
   Status: `done`
   Evidence: `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` (Windows x64 check, D478).
@@ -106,7 +103,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.persist.image`
   Status: `done`
   Evidence: `git show 75d927e8 -- docs/tasks/G5-SHELLS.md`. Portable images and D483.
-
 - ID: `G5-SHELLS.2.persist.indexeddb`
   Status: `done`
   Evidence: `git show c7c16b16 -- docs/tasks/G5-SHELLS.md`. Restart, D482 and D484 passed.
@@ -165,8 +161,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1168. Both browser renderers snapped the same corner. D490 makes out-of-range screen reach return a diagnostic.
 
 - ID: `G5-SHELLS.3.measure.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1169. Browser millimetre readout uses exact draft length. D492 fixes one-micrometre rounding errors near a half-micrometre boundary.
+
+- ID: `G5-SHELLS.3.measure.units`
   Status: `pending`
-  Goal: show the selected cut-edge length in the browser, with exact micron rounding before units are formatted.
+  Goal: allow browser users to choose measurement display units with exact conversion from the saved geometry.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -228,18 +228,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.measure.web` | `pending` | browser cut-edge measurements |
+| 1 | `G5-SHELLS.3.measure.units` | `pending` | browser measurement display units |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 2373c618:crates/sc-viewer/src/shell.rs` (`rc=0`) showed edge-only selection. `point_selection_refuses_unrepresentable_screen_reach` reproduced `attempt to add with overflow` (`rc=101`, D490).
-- [x] Addressed — Chrome 158 through the normal launcher returned `snappedPiece:skirt_front`, `snappedVertex:0`, `markerRendered:true` and `screenPointExact:true` with both renderers (`rc=0`). Focused shell snap and coordinate-range tests passed.
-- [x] No regression — both Chrome tests (`rc=0`) returned `keyboardReSelected`, `fitPreservedSnap`, `ordinaryClickPickedEdge`, `missedSnapCleared`, `undraftedCleared` and `savedBytesIdentical` true. Existing shell pick and exact vertex-distance cases passed.
+- [x] Root cause — `cut_length_rounds_correctly_just_below_a_half_micrometre` gave `100000001` for a chord that rounds to `100000000` (`rc=101`, D492). The shell used floating-point square root and rounding.
+- [x] Addressed — the boundary test passes (`rc=0`). Both Chrome 158 renderers returned `millimetresDisplayed:660.000` and `micrometres:660000` through the shipped page (`rc=0`).
+- [x] No regression — both Chrome probes (`rc=0`) returned `zoomPanFitPreserved`, `vertexHidesMeasurement` and `savedBytesIdentical` true. The shell fold and geometry arc tests also passed.
 
 ## Verification Log
 
-2026-12-03 `.3.snap.web`: `cargo test -p sc-viewer --test shell` filtered to `snap`, `point_selection` and `pick`, focused viewport distance test, two Chrome renderers and book `rc=0`.
+2026-12-03 `.3.measure.web`: `cargo test -p sc-viewer --lib cut_length_rounds_correctly_just_below_a_half_micrometre`, shell fold, geometry arc, both Chrome renderers and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.snap.web` STITCHCAD-G1-1168.
+Tree seed `0e468ab0`. `.3.measure.web` STITCHCAD-G1-1169.

@@ -116,7 +116,7 @@ pub fn snap(pieces: &[Piece], point: Point) -> Option<EdgeRef> {
     let mut best: Option<((bool, u128), EdgeRef)> = None;
     for (piece_at, piece) in pieces.iter().enumerate() {
         for (vertex, at) in piece.outline.iter().enumerate() {
-            let distance = squared_vertex_distance(*at, point);
+            let distance = at.squared_distance(point);
             if best.is_none_or(|(current, _)| distance < current) {
                 best = Some((
                     distance,
@@ -136,15 +136,7 @@ pub fn snap(pieces: &[Piece], point: Point) -> Option<EdgeRef> {
 pub fn snap_within(pieces: &[Piece], point: Point, reach: i64) -> Option<EdgeRef> {
     let found = snap(pieces, point)?;
     let at = *pieces.get(found.piece)?.outline.get(found.edge)?;
-    let (carry, squared) = squared_vertex_distance(at, point);
+    let (carry, squared) = at.squared_distance(point);
     let reach = u128::from(reach.unsigned_abs());
     (!carry && squared <= reach * reach).then_some(found)
-}
-
-fn squared_vertex_distance(a: Point, b: Point) -> (bool, u128) {
-    let dx = u128::from(a.x.abs_diff(b.x));
-    let dy = u128::from(a.y.abs_diff(b.y));
-    // Each square fits in 128 bits. The sum needs one more bit.
-    let (low, carry) = (dx * dx).overflowing_add(dy * dy);
-    (carry, low)
 }

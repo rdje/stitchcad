@@ -592,6 +592,7 @@ fn a_snap_near_a_cut_vertex_marks_its_exact_position() {
     assert_eq!(selected["piece"].as_text(), Some("skirt_front"));
     assert_eq!(selected["kind"].as_text(), Some("vertex"));
     assert_eq!(selected["vertex"].as_int(), Some(vertex as i64));
+    assert!(!selected.contains_key("length_mm"));
     assert_eq!(
         selected["points"].as_list().expect("coordinates"),
         [
@@ -632,6 +633,7 @@ fn a_picked_edge_measures_true_at_any_zoom() {
         let selected = picked["selected"].as_object().expect("an edge");
         // The longest cut edge is the fold on CF: hem allowance to waist allowance.
         assert_eq!(selected["length_um"].as_int(), Some(660_000));
+        assert_eq!(selected["length_mm"].as_text(), Some("660.000"));
         act(&mut shell, r#"{"do":"zoom","closer":true,"x":100,"y":100}"#);
     }
 }

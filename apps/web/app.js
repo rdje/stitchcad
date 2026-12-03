@@ -157,8 +157,12 @@ async function start() {
     pieceCount.textContent = state.piece_count;
     empty.hidden = true;
     const selected = state.selected;
-    const kind = selected?.kind === "vertex" ? "Cut vertex" : "Cut edge";
-    const description = selected ? `${selected.piece} · ${kind}` : "";
+    let description = "";
+    if (selected?.kind === "vertex") description = `${selected.piece} · Cut vertex`;
+    else if (selected) {
+      const measurement = selected.length_mm == null ? "Length unavailable" : `${selected.length_mm} mm`;
+      description = `${selected.piece} · Cut edge · ${measurement}`;
+    }
     if (selectionDetails.textContent !== description) selectionDetails.textContent = description;
     viewport.paint(state);
   }

@@ -30,9 +30,15 @@ images before and after navigation matched byte for byte with both renderers.
 ## Select a cut edge
 
 In the browser app, click within 8 screen pixels of a solid cut line. StitchCAD
-highlights the edge and shows its piece name at the bottom of the viewport. For
-example, click the long straight fold edge on the skirt front. The highlight
-follows that edge when you zoom, drag or choose **Fit pattern**.
+highlights the edge and shows its piece name and measured length at the bottom
+of the viewport. For example, the long straight fold edge on the reference
+skirt front reads **660.000 mm**. The highlight follows that edge when you zoom,
+drag or choose **Fit pattern**, and the measurement stays the same.
+
+The readout measures the selected segment of the cut outline. On a curve, click
+one of the segments that draws the curve to read that segment's length. The
+geometry kernel rounds the draft-space distance to the nearest micrometre
+before it is shown in millimetres with three decimal places.
 
 With the viewport focused, pan the desired cut line to the centre marker and
 press **Enter**. Click open space to clear the selection. Opening a different

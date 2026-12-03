@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1169 — read exact cut-edge measurements in the browser
+
+Both Chrome renderers showed the skirt front's fold edge as 660.000 mm through zoom, pan and fit. The shared geometry kernel fixes half-micrometre rounding errors in the readout (D492).
+
 ## STITCHCAD-G1-1168 — snap to cut vertices in the browser
 
 Shift-click or use Shift+Enter to mark a cut vertex. Both browser renderers snapped the same skirt corner. The viewport rejects an out-of-range screen reach with a diagnostic (D490).
@@ -357,23 +361,19 @@ A valid packet is readable without opening its private project.
 
 ## STITCHCAD-G1-1095 — redact private profile admission diagnostics
 
-Profile and ledger refusals keep schema locations and correction guidance. They omit
-rejected text, private identifiers and evidence paths (D439).
+Profile and ledger refusals keep schema locations and correction guidance with private values redacted (D439, `c71653fd`).
 
 ## STITCHCAD-G1-1094 — prepare an exact Factory Profile review packet
 
-The preparation command stages the digest-confirmed public payload at a local review path.
-Saving writes the canonical payload. Requests for another digest or a conflicting file refuse.
+Review preparation stages the exact digest-confirmed payload and refuses path conflicts or mismatched digests (`62535a3e`).
 
 ## STITCHCAD-G1-1093 — preview sanitized public Factory Profile data
 
-Replay and native MCP preview an exact saved profile edition's registered targets and known
-public interchange settings. The digest covers the canonical payload. Preview stages no output.
+Replay and native MCP preview registered public settings and a canonical digest without staging output (`8436c187`).
 
 ## STITCHCAD-G1-1092 — check the contour selected for named DXF export
 
-Named DXF checks width and knife radius on the allowance-bearing or net contour selected for the
-draft. An open-allowance review keeps the sew lines without applying cutting limits (D438).
+Named DXF checks its selected cut or net contour. Open-allowance review retains sew lines (D438, `489b4d2f`).
 
 ## STITCHCAD-G1-1091 — show used pen and scalar qualifications on HPGL drafts
 

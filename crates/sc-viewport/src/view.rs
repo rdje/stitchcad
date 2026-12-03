@@ -10,6 +10,28 @@ pub struct Point {
     pub y: i64,
 }
 
+impl Point {
+    pub(crate) fn squared_distance(self, other: Self) -> (bool, u128) {
+        let dx = u128::from(self.x.abs_diff(other.x));
+        let dy = u128::from(self.y.abs_diff(other.y));
+        // Each square fits in 128 bits. The sum needs one more bit.
+        let (low, carry) = (dx * dx).overflowing_add(dy * dy);
+        (carry, low)
+    }
+
+    /// The length of the straight segment between the points, rounded to a whole micrometre.
+    ///
+    /// # Errors
+    /// The rounded length exceeds the representable micrometre count.
+    pub fn distance_um(self, other: Self) -> Result<i64, ViewError> {
+        let (carry, squared) = self.squared_distance(other);
+        if carry {
+            return Err(ViewError::TooLarge);
+        }
+        i64::try_from(sc_geometry::rounded_square_root(squared)).map_err(|_| ViewError::TooLarge)
+    }
+}
+
 /// Screen pixels per millimetre at a zoom of 1:1. An exact value, chosen for the arithmetic.
 const PIXELS_PER_MILLIMETRE: i128 = 4;
 const MICROMETRES_PER_MILLIMETRE: i128 = 1000;
