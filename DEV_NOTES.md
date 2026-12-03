@@ -2,11 +2,11 @@
 
 Detailed technical notes — root cause, implementation, validation — per slice.
 
-## Profile-controlled PDF allowance
+## Profile-controlled PDF notches
 
-A downstream allowance plots the net contour once. Open allowance keeps the sew
-line and independent drill, and records the omitted cut marks. Layout uses the
-retained drawing. The unit legend and physical square checks remain in `37e4c48a`.
+The writer shares slit and V geometry with the factory drafts. A PDF test measures
+the 6.25 mm depth and 4 mm mouth directly in points. Unknown geometry skips the
+strokes while keeping the outline. The allowance checks remain in `ad5261f3`.
 
 ## Versioned profile staging
 

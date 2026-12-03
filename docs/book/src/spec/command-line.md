@@ -658,7 +658,7 @@ version and pin that edition to review the resolved contour. [PDF output](pdf-ou
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |
-| `profile_pdf_preview` | Writes a true-scale PDF preview with a pinned profile and its unit legend |
+| `profile_pdf_preview` | Writes a true-scale PDF preview with pinned units, allowance and notch geometry |
 | `roll_width_um` | Usable plotter roll width in whole micrometres |
 | `factory_candidate_fields` | The resolved scalar values and field policies used for the written candidate |
 | `factory_profile` | Exact profile pin and source file for the draft |

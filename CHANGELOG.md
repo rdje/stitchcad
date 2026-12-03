@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1104 — apply notch geometry to PDF previews
+
+Pinned previews draw selected slit and V dimensions at true scale. Open notch geometry
+keeps the outline and records the omitted marks unless the observation blocks the preview.
+
 ## STITCHCAD-G1-1103 — describe StitchCAD in GitHub About
 
 GitHub About describes parametric drafting, grading, export and versioned Factory Profiles.

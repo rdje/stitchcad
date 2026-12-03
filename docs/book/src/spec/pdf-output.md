@@ -55,8 +55,8 @@ profile edition, selected units and the scope of the applicable rules. An open u
 field blocks the PDF and companion until a person records the units. A DXF setting
 outside the preview's rules stays outside its decisions.
 
-When the profile includes allowance in the contour, the preview draws the cut line
-and cut notches as authored. With downstream allowance, it draws the net boundary
+When the profile includes allowance in the contour, the preview draws the authored
+cut line. With downstream allowance, it draws the net boundary
 once, with a solid stroke, and leaves off the cut notches. Each page tells the reader
 that allowance is added downstream.
 
@@ -65,6 +65,15 @@ drills. Each page carries a **CUT CONTOUR OPEN** notice. The companion identifie
 each affected piece and counts the omitted cut marks there. An offered default
 stays out of the preview. If the profile blocks all artifacts until the allowance
 is known, the request produces neither file.
+
+On the cut contour, a saved slit depth or V depth and width control the notch
+strokes in physical units. A 6.25 mm deep V with a 4 mm mouth draws two strokes
+to the same tip. The page labels an assumed or preferred notch geometry. If the
+geometry remains open, the preview keeps the cut outline and drills, leaves off
+the cut notches, and marks each page **UNRESOLVED NOTCHES OMITTED**. The companion
+counts the affected marks per piece. A notch observation that blocks all artifacts
+refuses a preview that would draw those notches. A downstream net preview can
+still be drawn.
 
 The reference skirt preview was rendered on one landscape A0 page and across 30
 A4 tiles. The first and last tiles kept their review notice clear of the drawing

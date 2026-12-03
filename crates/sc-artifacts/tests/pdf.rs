@@ -7,8 +7,8 @@
     clippy::cast_possible_truncation
 )]
 use sc_artifacts::{
-    write_pdf, write_pdf_preview, DrawnPiece, Line, Mark, MarkKind, PageLayout, Pattern, PdfError,
-    PdfPreviewContour, PdfPreviewOptions, Sheet, SCALE_SQUARE,
+    write_pdf, write_pdf_preview, DrawnPiece, Line, Mark, MarkKind, NotchGeometry, PageLayout,
+    Pattern, PdfError, PdfPreviewContour, PdfPreviewOptions, Sheet, SCALE_SQUARE,
 };
 use sc_geometry::Point;
 use sc_store::parse;
@@ -229,6 +229,7 @@ fn previews_fit_the_retained_geometry_and_draw_the_net_boundary_once() {
             layout,
             PdfPreviewOptions {
                 contour,
+                notch_geometry: NotchGeometry::Authored,
                 scale_square: "100 mm",
                 notice: "UNAPPROVED",
             },

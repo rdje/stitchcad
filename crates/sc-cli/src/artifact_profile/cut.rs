@@ -1,7 +1,10 @@
+use super::composition::NOTCH_FIELD;
 use super::{
-    concrete_value, field_decision, format_refusal, geometry_resolution, optional_field,
-    DraftShrinkage, DxfFieldDecision,
+    concrete_value, field_decision, format_refusal, geometry_resolution, notch_count,
+    optional_field, resolved_notch_geometry, unresolved_record, DraftGeometry, DraftShrinkage,
+    DxfFieldDecision,
 };
+use sc_artifacts::{NotchGeometry, Pattern};
 use sc_constraints::Solution;
 use sc_core::command::{ArtifactImpact, ArtifactStage};
 use sc_geometry::{Allowance, Corner, Offset, Outline};
@@ -110,6 +113,53 @@ impl<'a> ProfileAllowance<'a> {
                 };
                 Ok((contour, Some((field, value))))
             }
+        }
+    }
+}
+
+pub(super) fn select_cut_notches<'a>(
+    profile: &'a Profile,
+    drawing: &Pattern,
+    stage: ArtifactStage,
+    target_label: &str,
+) -> Result<DraftGeometry<'a, NotchGeometry>, Refusal> {
+    let affected: Vec<_> = drawing
+        .pieces
+        .iter()
+        .filter_map(|piece| {
+            let count = notch_count(piece);
+            (count > 0).then_some((piece, Some(count)))
+        })
+        .collect();
+    if affected.is_empty() {
+        return Ok(DraftGeometry::Authored);
+    }
+    let Some(parameter) = optional_field(profile, NOTCH_FIELD, Kind::NotchSpec)? else {
+        return Ok(DraftGeometry::Authored);
+    };
+    let field = field_decision(parameter, stage, Some(ArtifactImpact::Notch));
+    match parameter.state {
+        State::Unknown => {
+            let resolve = geometry_resolution(&field, "notch geometry")?;
+            Ok(DraftGeometry::Open(unresolved_record(
+                &field,
+                resolve,
+                "notch_strokes_omitted",
+                affected,
+            )))
+        }
+        State::Choice => Err(format_refusal(
+            &field,
+            "profile_choice_unresolved",
+            "select a concrete notch geometry before writing it",
+        )),
+        _ => {
+            let (policy, value) = resolved_notch_geometry(&field, target_label)?;
+            Ok(DraftGeometry::Resolved {
+                policy,
+                field,
+                value: value.to_value(),
+            })
         }
     }
 }

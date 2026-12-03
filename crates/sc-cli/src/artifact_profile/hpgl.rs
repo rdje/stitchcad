@@ -1,10 +1,11 @@
 //! Factory Profile settings used by the HPGL draft writer.
 
-use super::cut::{CutContour, ProfileAllowance, ALLOWANCE_FIELD, KNIFE_FIELD};
+use super::composition::NOTCH_FIELD;
+use super::cut::{select_cut_notches, CutContour, ProfileAllowance, ALLOWANCE_FIELD, KNIFE_FIELD};
 use super::{
-    factory_format_record, field_decision, format_record, format_refusal, geometry_resolution,
-    notch_count, optional_field, require_profile_pin, required_field, resolved_notch_geometry,
-    scalar_candidate_fields, unresolved_record, DraftGeometry, DraftShrinkage, DxfFieldDecision,
+    factory_format_record, field_decision, format_record, format_refusal, notch_count,
+    require_profile_pin, required_field, scalar_candidate_fields, unresolved_record, DraftGeometry,
+    DraftShrinkage, DxfFieldDecision,
 };
 use sc_artifacts::{
     write_hpgl_draft_with_notch_geometry, write_hpgl_review, Flattening, HpglArtifact,
@@ -13,19 +14,17 @@ use sc_artifacts::{
 };
 use sc_constraints::{Limits, Origin, Outcome, Solution};
 use sc_core::{
-    command::{ArtifactDisposition, ArtifactImpact, ArtifactStage},
+    command::{ArtifactDisposition, ArtifactStage},
     ontology::SelectedProfilePin,
 };
 use sc_profiles::{
     check_cutting_width, CandidateOutcome, GeometryRejection, Kind, ParamValue, Profile, Refusal,
-    State,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
 use std::num::NonZeroU8;
 
 const PEN_FIELD: &str = "hpgl_pens";
-const NOTCH_FIELD: &str = "notch_geometry";
 
 pub(crate) fn write_profile_hpgl_draft(
     pin: &SelectedProfilePin,
@@ -220,50 +219,6 @@ pub(crate) fn write_profile_hpgl_draft(
     Ok(artifact)
 }
 
-fn select_notches<'a>(
-    profile: &'a Profile,
-    drawing: &mut Pattern,
-) -> Result<DraftGeometry<'a, NotchGeometry>, Refusal> {
-    let affected: Vec<_> = drawing
-        .pieces
-        .iter()
-        .filter_map(|piece| {
-            let count = notch_count(piece);
-            (count > 0).then_some((piece, Some(count)))
-        })
-        .collect();
-    if affected.is_empty() {
-        return Ok(DraftGeometry::Authored);
-    }
-    let Some(parameter) = optional_field(profile, NOTCH_FIELD, Kind::NotchSpec)? else {
-        return Ok(DraftGeometry::Authored);
-    };
-    let field = field_decision(parameter, ArtifactStage::Draft, Some(ArtifactImpact::Notch));
-    match parameter.state {
-        State::Unknown => {
-            let resolve = geometry_resolution(&field, "notch geometry")?;
-            let record = unresolved_record(&field, resolve, "notch_strokes_omitted", affected);
-            for piece in &mut drawing.pieces {
-                piece.marks.retain(|mark| mark.kind == MarkKind::Drill);
-            }
-            Ok(DraftGeometry::Open(record))
-        }
-        State::Choice => Err(format_refusal(
-            &field,
-            "profile_choice_unresolved",
-            "select a concrete notch geometry before writing it",
-        )),
-        _ => {
-            let (policy, value) = resolved_notch_geometry(&field, "plotter draft")?;
-            Ok(DraftGeometry::Resolved {
-                policy,
-                field,
-                value: value.to_value(),
-            })
-        }
-    }
-}
-
 struct PlotPens {
     draw: NonZeroU8,
     cut: Option<NonZeroU8>,
@@ -418,7 +373,15 @@ fn check_candidate<'a>(
                 }
             }
             let notches = if contour == CutContour::WithAllowance {
-                select_notches(profile, &mut drawing).map_err(&mut reject)?
+                let notches =
+                    select_cut_notches(profile, &drawing, ArtifactStage::Draft, "plotter draft")
+                        .map_err(&mut reject)?;
+                if matches!(notches, DraftGeometry::Open(_)) {
+                    for piece in &mut drawing.pieces {
+                        piece.marks.retain(|mark| mark.kind == MarkKind::Drill);
+                    }
+                }
+                notches
             } else {
                 DraftGeometry::Authored
             };

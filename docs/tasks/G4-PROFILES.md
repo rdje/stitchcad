@@ -253,18 +253,27 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.pdf.allowance`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git show 37e4c48a:crates/sc-cli/src/artifact_profile/pdf.rs | rg 'select_preview_values|write_pdf_preview'`, rc=0. Only legend units reached the solver and writer.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 2 passed, rc=0. Authored, selected net, and open contours save. Mandatory open allowance refuses both files.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 9 passed, rc=0. `cargo test -p sc-mcp --test admission profile_hpgl_export_keeps_review_paths_when_allowance_is_open`, 1 passed, rc=0. `pdftopng` rendered both A0 variants and the first two A4 tiles, rc=0. Inspected geometry and legible notices.
-  Commit: STITCHCAD-G1-1102.
+  Result: rendered included, net and open allowances use the retained geometry and readable qualifiers.
+  Evidence: `git show ad5261f3 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.pdf.notches`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git show f47448b3:crates/sc-cli/src/artifact_profile/pdf.rs | rg PdfPreviewOptions`, rc=0. Writer options had no notch policy.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 3 passed, rc=0. Native PDF strokes measure 6.25 mm deep and 4 mm across. Open omissions, mandatory refusal, irrelevant net field and sub-micrometre depth refusal pass.
+  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test pdf`, 9 passed, rc=0. `cargo test -p sc-mcp --test admission profile_hpgl_export`, 9 passed, rc=0. Xpdf rendered the V and open review, rc=0, with legible notices.
+  Commit: STITCHCAD-G1-1104.
+
+- ID: `G4-PROFILES.7.pdf.material`
   Status: `pending`
-  Goal: apply profile notch sizes or omit and visibly qualify unresolved marks.
+  Goal: preview exact material compensation or badge the uncompensated drawing.
 
 - ID: `G4-PROFILES.7.verify`
   Status: `pending`
   Goal: cross-target policy and release checks after implementing the agreed artifact policy.
+
+- ID: `G4-PROFILES.7.pdf.labels`
+  Status: `pending`
+  D442 (P2, after PDF material): a small piece's default label crosses its cut line. Render the `v.pdf` and `open.pdf` outputs of the native notch probe. The writer puts a fixed 10-point label by the grain start with no fit calculation. Place the label clear of the boundary while keeping it associated with the piece.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -559,7 +568,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.pdf.notches` | `pending` | apply notch policy to PDF review |
+| 1 | `G4-PROFILES.7.pdf.material` | `pending` | apply material policy to PDF review |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

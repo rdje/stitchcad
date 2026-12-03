@@ -268,6 +268,11 @@ contour. The sew drawing and independent drill marks remain available for review
 The companion records the open observation and omitted cut marks. A profile that
 requires the observation for all artifacts blocks the preview.
 
+For open notch geometry that permits preview, the page notice marks omitted notch
+strokes. The cut contour and drills remain visible. A known slit or V uses its
+recorded dimensions. A preview of the downstream net contour has no cut notches,
+so an unrelated notch observation cannot block it.
+
 `DxfProfileInputs::bind` checks the profile ID, schema version, content version and accepted DXF
 target on a typed DXF request. It borrows the declared coordinate unit, DXF version and cut/sew
 mapping after checking their kinds. An unknown coordinate unit still has no value and retains its

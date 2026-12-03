@@ -1297,6 +1297,160 @@ fn profile_pdf_preview_uses_the_selected_allowance_contour() {
 }
 
 #[test]
+fn profile_pdf_preview_uses_notch_dimensions_and_qualifies_omissions() {
+    let directory = project("profile-pdf-notches");
+    let mut server = Server::start(&directory, &[]);
+    draft_plotter_arc_panel(&mut server, 1);
+    let mandatory = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#;
+    for (edition, notch, allowance) in [
+        (
+            "1.0.0",
+            r#""state":"known","value":{"code":"slit","depth_mm":"6.25","sample_mm":3}"#,
+            "",
+        ),
+        (
+            "1.1.0",
+            r#""state":"assumed","value":{"code":"V","depth_mm":"6.25","width_mm":4,"sample_mm":3}"#,
+            "",
+        ),
+        (
+            "1.2.0",
+            r#""state":"unknown","default":{"code":"slit","depth_mm":"6.25","sample_mm":3},"resolve":"ask_human""#,
+            "",
+        ),
+        ("1.3.0", mandatory, ""),
+        (
+            "1.4.0",
+            mandatory,
+            r#",{"name":"seam_allowance_policy","type":"enum","state":"known","value":"excluded","domain":["included","excluded"]}"#,
+        ),
+        (
+            "1.5.0",
+            r#""state":"known","value":{"code":"slit","depth_mm":"0.0004","sample_mm":3}"#,
+            "",
+        ),
+    ] {
+        let profile = format!(
+            r#"{{"profile":{{
+                "profile_id":"paper-notch","schema_version":"2.0","content_version":"{edition}",
+                "system":{{"vendor":"Sample","product":"Paper review","version_range":["1.x"]}},
+                "accepts":["pdf-a0"],
+                "parameters":[
+                    {{"name":"units","type":"enum","domain":["mm"],"state":"known","value":"mm"}},
+                    {{"name":"notch_geometry","type":"notch_spec",{notch}}}{allowance}
+                ],
+                "constraints_ast":[],
+                "composition":{{"precedence":["hard_restriction","factory_override","preference","default"]}}
+            }}}}"#
+        );
+        server
+            .call(
+                "stage_profile",
+                &compact(&parse(&profile).expect("profile arguments")),
+            )
+            .expect("stages edition");
+    }
+    let request = |edition: &str, file: &str| {
+        let arguments = format!(
+            r#"{{"format":"profile_pdf_preview","path":"exports/{file}.pdf","layout":"a4_tiled",
+              "factory_profile":{{"path":"profiles/paper-notch/{edition}.json","profile_id":"paper-notch",
+                  "schema_version":"2.0","content_version":"{edition}"}}}}"#
+        );
+        compact(&parse(&arguments).expect("PDF request"))
+    };
+    for (edition, file) in [
+        ("1.0.0", "slit"),
+        ("1.1.0", "v"),
+        ("1.2.0", "open"),
+        ("1.4.0", "net"),
+    ] {
+        server
+            .call("export_pattern", &request(edition, file))
+            .expect("writes review");
+    }
+    for (edition, file, expected) in [
+        ("1.3.0", "blocked", "release_unknown_blocking"),
+        ("1.5.0", "invalid", "profile_notch_depth_invalid"),
+    ] {
+        let (code, message) = server
+            .call("export_pattern", &request(edition, file))
+            .expect_err("notch refuses");
+        assert_eq!(code, expected);
+        assert!(message.contains("parameters[notch_geometry]"), "{message}");
+    }
+    server.call("save_project", "{}").expect("saves previews");
+    server.close();
+
+    let point = |line: &str| {
+        let mut words = line.split_whitespace();
+        let x = words.next().expect("x").parse::<f64>().expect("points");
+        let y = words.next().expect("y").parse::<f64>().expect("points");
+        [x * 25.4 / 72.0, y * 25.4 / 72.0]
+    };
+    let close = |a: f64, b: f64| assert!((a - b).abs() <= 0.0001, "{a} vs {b}");
+    for file in ["slit", "v", "open", "net"] {
+        let pdf =
+            std::fs::read_to_string(directory.join(format!("exports/{file}.pdf"))).expect("PDF");
+        let lines: Vec<_> = pdf.lines().collect();
+        let strokes: Vec<_> = lines
+            .windows(3)
+            .filter(|lines| lines[0].ends_with(" m") && lines[1].ends_with(" l") && lines[2] == "S")
+            .skip(1)
+            .map(|lines| (point(lines[0]), point(lines[1])))
+            .collect(); // the first line is the grain
+        let companion =
+            std::fs::read_to_string(directory.join(format!("exports/{file}.pdf.record.json")))
+                .expect("companion");
+        let companion = parse(&companion).expect("canonical record");
+        let record = companion.as_object().expect("record");
+        let factory = record["factory_format"].as_object().expect("profile");
+        let fields = factory["fields"].as_object().expect("used fields");
+        assert!(pdf.contains("0.5 w"), "the boundary remains");
+        assert_eq!(
+            fields.contains_key("notch_geometry"),
+            matches!(file, "slit" | "v")
+        );
+        match (file, strokes.as_slice()) {
+            ("slit", [(anchor, tip)]) => {
+                close(anchor[0] - tip[0], 6.25);
+                close(anchor[1], tip[1]);
+            }
+            ("v", [(left, tip), (right, second_tip)]) => {
+                close(left[0] - tip[0], 6.25);
+                close(left[0], right[0]);
+                close((left[1] - right[1]).abs(), 4.0);
+                close(tip[0], second_tip[0]);
+                close(tip[1], second_tip[1]);
+                assert!(pdf.contains("ASSUMED NOTCH GEOMETRY"));
+            }
+            ("open", []) => {
+                assert!(pdf.contains("UNRESOLVED NOTCHES OMITTED"));
+                let unresolved = record["factory_unresolved_fields"]
+                    .as_list()
+                    .expect("omissions");
+                let field = unresolved[0].as_object().expect("open notch");
+                assert_eq!(field["disposition"].as_text(), Some("badge"));
+                assert_eq!(field["effect"].as_text(), Some("notch_strokes_omitted"));
+                assert!(!field.contains_key("value"));
+                let affected = field["affected_pieces"].as_list().expect("pieces");
+                assert_eq!(
+                    affected[0].as_object().expect("piece")["marks_omitted"].as_int(),
+                    Some(1)
+                );
+            }
+            ("net", []) => assert!(!record.contains_key("factory_unresolved_fields")),
+            _ => panic!("unexpected {file} strokes: {strokes:?}"),
+        }
+    }
+    for file in ["invalid", "blocked"] {
+        assert!(!directory.join(format!("exports/{file}.pdf")).exists());
+        assert!(!directory
+            .join(format!("exports/{file}.pdf.record.json"))
+            .exists());
+    }
+}
+
+#[test]
 fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
     let directory = project("profile-plotter-open-cut");
     let mut server = Server::start(&directory, &[]);

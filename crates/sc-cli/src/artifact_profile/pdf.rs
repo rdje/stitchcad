@@ -1,14 +1,16 @@
-use super::cut::{CutContour, ProfileAllowance, ALLOWANCE_FIELD};
+use super::composition::NOTCH_FIELD;
+use super::cut::{select_cut_notches, CutContour, ProfileAllowance, ALLOWANCE_FIELD};
 use super::{
     concrete_value, factory_format_record, field_decision, format_record, format_refusal,
     notch_count, require_profile_pin, required_field, scalar_candidate_fields, unresolved_record,
+    DraftGeometry,
 };
 use sc_artifacts::{
-    write_pdf_preview, PageLayout, Pattern, PdfArtifact, PdfPreviewContour, PdfPreviewOptions,
-    PDF_TARGET,
+    write_pdf_preview, NotchGeometry, PageLayout, Pattern, PdfArtifact, PdfError,
+    PdfPreviewContour, PdfPreviewOptions, PDF_TARGET,
 };
 use sc_constraints::{Limits, Origin, Outcome, Solution};
-use sc_core::command::{ArtifactImpact, ArtifactStage};
+use sc_core::command::{ArtifactDisposition, ArtifactImpact, ArtifactStage};
 use sc_core::ontology::SelectedProfilePin;
 use sc_profiles::{CandidateOutcome, Kind, Profile, Refusal, State};
 use sc_store::Value;
@@ -88,13 +90,63 @@ pub(crate) fn write_profile_pdf_preview(
             PdfPreviewContour::SewOnly
         }
     };
+    let mut fields = BTreeMap::from([(UNITS.to_owned(), format_record(&decision, units))]);
+    if let Some((field, value)) = selected_allowance {
+        fields.insert(ALLOWANCE_FIELD.to_owned(), format_record(&field, value));
+    }
+    let mut unresolved = Vec::new();
+    if let ProfileAllowance::Open(field, resolve) = allowance {
+        unresolved.push(unresolved_record(
+            &field,
+            resolve,
+            "cut_boundary_and_notch_strokes_omitted",
+            pattern
+                .pieces
+                .iter()
+                .map(|piece| (piece, Some(notch_count(piece))))
+                .collect(),
+        ));
+    }
+    let notches = if contour == CutContour::WithAllowance {
+        select_cut_notches(profile, pattern, ArtifactStage::Preview, "PDF preview")?
+    } else {
+        DraftGeometry::Authored
+    };
+    let notch_geometry = match notches {
+        DraftGeometry::Authored => NotchGeometry::Authored,
+        DraftGeometry::Open(record) => {
+            notice.push_str(" - UNRESOLVED NOTCHES OMITTED");
+            unresolved.push(record);
+            NotchGeometry::Open
+        }
+        DraftGeometry::Resolved {
+            policy,
+            field,
+            value,
+        } => {
+            if field.policy.disposition() == ArtifactDisposition::Badge {
+                notice.push_str(" - ASSUMED NOTCH GEOMETRY");
+            }
+            if field.policy.preference_badge() {
+                notice.push_str(" - PREFERRED NOTCH GEOMETRY");
+            }
+            fields.insert(NOTCH_FIELD.to_owned(), format_record(&field, value));
+            policy
+        }
+    };
     let options = PdfPreviewOptions {
         contour: writer_contour,
+        notch_geometry,
         scale_square,
         notice: &notice,
     };
-    let mut artifact = write_pdf_preview(pattern, layout, options)
-        .map_err(|error| refusal("drawing", error.to_string()))?;
+    let mut artifact = write_pdf_preview(pattern, layout, options).map_err(|error| {
+        let field = match error {
+            PdfError::InvalidNotch { .. } => "parameters[notch_geometry]",
+            _ => "drawing",
+        };
+        refusal(field, error.to_string())
+    })?;
     let Value::Object(mut record) =
         sc_store::parse(&artifact.record).map_err(|error| refusal("record", error.to_string()))?
     else {
@@ -103,23 +155,10 @@ pub(crate) fn write_profile_pdf_preview(
             "the PDF record must be an object".to_owned(),
         ));
     };
-    let mut fields = BTreeMap::from([(UNITS.to_owned(), format_record(&decision, units))]);
-    if let Some((field, value)) = selected_allowance {
-        fields.insert(ALLOWANCE_FIELD.to_owned(), format_record(&field, value));
-    }
-    if let ProfileAllowance::Open(field, resolve) = allowance {
+    if !unresolved.is_empty() {
         record.insert(
             "factory_unresolved_fields".to_owned(),
-            Value::List(vec![unresolved_record(
-                &field,
-                resolve,
-                "cut_boundary_and_notch_strokes_omitted",
-                pattern
-                    .pieces
-                    .iter()
-                    .map(|piece| (piece, Some(notch_count(piece))))
-                    .collect(),
-            )]),
+            Value::List(unresolved),
         );
     }
     if !matches!(allowance, ProfileAllowance::Undeclared) {
@@ -134,14 +173,14 @@ pub(crate) fn write_profile_pdf_preview(
         );
     }
     record.insert(
-        "factory_format".to_owned(),
-        factory_format_record(profile, fields),
-    );
-    record.insert(
         "factory_candidate_fields".to_owned(),
         Value::Object(scalar_candidate_fields(profile, &solution, |name| {
-            roots.contains(&name)
+            fields.contains_key(name)
         })),
+    );
+    record.insert(
+        "factory_format".to_owned(),
+        factory_format_record(profile, fields),
     );
     record.insert(
         "scale_square_label".to_owned(),
