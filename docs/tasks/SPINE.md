@@ -47,14 +47,14 @@ mechanically-enforced form:
 - ID: `SPINE`
   Status: `active`
   Goal: the repository's own surfaces are project-shaped, bounded and enforced.
-  Children: `.1` … `.25` (sub-leaves remain in their owning parent contracts)
+  Children: `.1` … `.26` (sub-leaves remain in their owning parent contracts)
 
+- ID: `SPINE.26`
+  Status: `done`
+  Evidence: D498. Polling lacked a live subscription. `ready` and `mailbox_changed` arrived after reconnect. ANVIL confirmed online at 16:22 UTC. Coordinator reply and broadcast queued (`rc=0`).
 - ID: `SPINE.25`
   Status: `done`
-  Result: `gh repo view rdje/stitchcad --json description` returned empty before editing and the following text after `gh repo edit`, rc=0.
-  Parametric CAD for garment patternmaking, with drafting, grading, DXF and HPGL export, true-scale PDFs, and versioned Factory Profiles that track requirements and uncertainty.
-  Commit: STITCHCAD-G1-1103.
-
+  Evidence: STITCHCAD-G1-1103 (`f47448b3`). GitHub About was blank, then matched the committed description (`rc=0`).
 - ID: `SPINE.25.readme`
   Status: `pending`
   D441 (P2, after G4): README status still says geometry and persistence are pending. Reproduce with `git log -S 'Geometry integration,persistence' -- README.md` and compare the availability page. The old summary understates the runnable paths. Replace the stale status block with links to maintained status.

@@ -15,6 +15,20 @@ learning routes and current API/status correctness. The focused contract lives i
 [Full-text book search](annexes/book-search.md) indexes complete chapters with compact result
 grouping and checks every chapter,text posting and result landing during publication.
 
+## ReasonBraid coordination
+
+Reuse the enrolled project role and its private checkout-local CLI state. Keep a mailbox event
+subscription open during work. The server marks the role online while that subscription is open.
+`rb mailbox wait --until-mail --json` waits on the event stream until there is mail. Handle and
+acknowledge incoming requests, then re-arm the wait. `rb mailbox guide` describes reconnect and
+peer discovery. An ordinary inbox read returns queued messages without maintaining presence.
+
+On 2026-12-03, the StitchCAD role was enrolled and reading its inbox while absent from the live
+directory. A live subscription received a readiness event and a mailbox notification. ANVIL
+independently confirmed the role online. The explanation was sent to the coordinator and tenant peers.
+The subscription then reconnected under the same role after a planned server reload and delivered
+the notice announcing guide version 22.
+
 ## macOS RAM trend
 
 The rule is to watch the trend, not to wait for headroom. No percentage stops or defers a job.

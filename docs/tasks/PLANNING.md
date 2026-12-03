@@ -7,6 +7,7 @@
 - Created: `2026-09-29`
 - Owner: repo-local workflow
 
+D498 fixed in STITCHCAD-G1-1178 ([SPINE.26](SPINE.md)). An enrolled role needs a live subscription for online presence.
 D497 fixed in STITCHCAD-G1-1177 ([SPINE.21.20261203](SPINE.md)). Cleanup guards protect saved project attachments under target.
 D297 fixed0476; [whole workflow/independent-permission closure](../history/window23.md#stitchcad-devnotes-part631md).
 D295/D296 fixed0475; [whole discarded-context/tool-scope closure](../history/window23.md#stitchcad-devnotes-part630md).
@@ -1181,7 +1182,6 @@ D307–D369:[whole prior ledger](../history/window27.md#stitchcad-devnotes-part8
 D372–D375:[whole closed ledger](PLANNING-evidence.md#original-closed-d372d375-ledger-before-d380).
 
 D376/D377 fixed0816/0817;D378 fixed0825;[whole causes/proofs](../history/window30.md#stitchcad-devnotes-part1001md).
-
 D379 fixed0826;[whole source identity cause/proofs](../history/window30.md#stitchcad-devnotes-part1002md).
 
 D380 fixed0964;[whole record](PLANNING-evidence.md#d380--cache-inclusive-occupancy-mistaken-for-used-ram). D381 fixed0966;[whole record](PLANNING-evidence.md#d381--dependency-plan-probe-inherited-ambient-rust-stores).
