@@ -39,6 +39,9 @@ jobs:
         run: python -I -B scripts/ci_environment.py verify
       - name: Build the checkout desktop application
         run: python -I -B scripts/run_desktop.py --build-only
+      - name: Check Windows project junction refusal
+        if: runner.os == 'Windows'
+        run: cargo test --locked -j 2 -p sc-store --test directory a_directory_junction_is_refused_by_the_project_store -- --exact
       - name: Check that Z3 stays out of the desktop graph
         shell: bash
         run: |

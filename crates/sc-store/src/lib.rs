@@ -12,7 +12,7 @@ mod text;
 
 pub use digest::sha256_hex;
 #[cfg(not(target_arch = "wasm32"))]
-pub use native::DirectoryRepository;
+pub use native::{file_type_without_links, DirectoryRepository};
 pub use project::{
     Autosave, Loaded, Migration, Project, ProjectError, ProjectStore, Schema, SCHEMA,
 };

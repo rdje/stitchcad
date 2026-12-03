@@ -206,6 +206,45 @@ fn links_are_refused_so_a_project_cannot_write_outside_itself() {
     );
 }
 
+#[cfg(windows)]
+#[test]
+fn a_directory_junction_is_refused_by_the_project_store() {
+    let directory = fresh("junction-project");
+    let outside = fresh("junction-control");
+    let junction = directory.join("linked");
+    fs::create_dir_all(&outside).expect("create the test target");
+    fs::write(outside.join("example.txt"), b"control").expect("write the test target");
+    let repository = DirectoryRepository::new(&directory).expect("open the test repository");
+    let created = Command::new("powershell.exe")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "New-Item -ItemType Junction -Path $env:STITCHCAD_TEST_JUNCTION -Target $env:STITCHCAD_TEST_JUNCTION_TARGET -ErrorAction Stop | Out-Null",
+        ])
+        .env("STITCHCAD_TEST_JUNCTION", &junction)
+        .env("STITCHCAD_TEST_JUNCTION_TARGET", &outside)
+        .status()
+        .expect("start the junction fixture command");
+    assert!(created.success(), "create the directory junction");
+    let read = repository.read(&path("linked/example.txt"));
+    let listed = repository.list();
+    fs::remove_dir(junction).expect("remove our directory junction");
+    assert!(read
+        .expect_err("refuse a redirected parent")
+        .message
+        .contains("not a directory"));
+    assert!(listed
+        .expect_err("refuse listing a redirected directory")
+        .message
+        .contains("only hold files and directories"));
+    assert_eq!(
+        fs::read(outside.join("example.txt")).expect("read control file"),
+        b"control"
+    );
+}
+
+#[cfg(unix)]
 #[test]
 fn a_file_with_no_valid_name_is_refused_when_listing() {
     let directory = fresh("names");

@@ -2,7 +2,7 @@
 
 use sc_api::{Api, ApiError};
 use sc_cli::Caller;
-use sc_store::{FilePath, Value};
+use sc_store::{file_type_without_links, FilePath, Value};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::error::Error;
@@ -11,7 +11,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, State};
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 mod canvas;
 
 struct Workspace(PathBuf);
@@ -47,9 +47,9 @@ struct ProjectSummary {
 #[derive(Debug, Serialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 enum DrawingStatus {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
     Ready { piece_count: usize },
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
     Unavailable { message: String },
 }
 
@@ -75,7 +75,7 @@ fn project_directory(root: &Path, path: &str) -> Result<PathBuf, ProjectError> {
         let metadata = fs::symlink_metadata(&directory).map_err(|error| {
             ProjectError::new("project_directory", format!("Cannot open {path}: {error}"))
         })?;
-        if !metadata.is_dir() {
+        if !file_type_without_links(&metadata).is_some_and(|kind| kind.is_dir()) {
             return Err(ProjectError::new(
                 "project_directory",
                 format!("{path} must name real directories."),
@@ -138,11 +138,11 @@ async fn inspect_project(
     app: AppHandle,
 ) -> Result<ProjectSummary, ProjectError> {
     let root = workspace.inner().0.clone();
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
     {
         canvas::open(app, root, path).await
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         let _ = app;
         tauri::async_runtime::spawn_blocking(move || {
@@ -166,9 +166,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         .manage(Workspace(root))
         .invoke_handler(tauri::generate_handler![inspect_project])
         .setup(move |app| {
-            #[cfg(target_os = "macos")]
+            #[cfg(any(target_os = "macos", target_os = "windows"))]
             canvas::attach(app, runtime)?;
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(not(any(target_os = "macos", target_os = "windows")))]
             tauri::WebviewWindowBuilder::new(
                 app,
                 "main",

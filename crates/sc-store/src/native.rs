@@ -1,6 +1,6 @@
 //! A project as a directory on disk.
 use crate::repository::{FilePath, Repository, RepositoryError};
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, OpenOptions};
 use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 
@@ -9,6 +9,22 @@ use std::path::{Path, PathBuf};
 #[derive(Clone, Debug)]
 pub struct DirectoryRepository {
     root: PathBuf,
+}
+
+/// Return an entry's file type unless its metadata identifies a link or a Windows reparse point.
+/// Pass metadata obtained without following the entry, such as from [`fs::symlink_metadata`].
+#[must_use]
+pub fn file_type_without_links(metadata: &fs::Metadata) -> Option<fs::FileType> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+        if metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+            return None;
+        }
+    }
+    let kind = metadata.file_type();
+    (!kind.is_symlink()).then_some(kind)
 }
 
 fn failed(path: impl ToString, error: &io::Error) -> RepositoryError {
@@ -21,7 +37,7 @@ fn failed(path: impl ToString, error: &io::Error) -> RepositoryError {
 // A rename or create is only durable once its directory reaches the disk. Windows has no such call.
 #[cfg(unix)]
 fn sync_directory(path: &Path) -> io::Result<()> {
-    File::open(path)?.sync_all()
+    fs::File::open(path)?.sync_all()
 }
 
 #[cfg(not(unix))]
@@ -57,7 +73,8 @@ impl DirectoryRepository {
         for part in parts {
             current.push(part);
             match fs::symlink_metadata(&current) {
-                Ok(metadata) if metadata.file_type().is_dir() => {}
+                Ok(metadata)
+                    if file_type_without_links(&metadata).is_some_and(|kind| kind.is_dir()) => {}
                 Ok(_) => {
                     return Err(RepositoryError {
                         path: path.to_string(),
@@ -81,10 +98,14 @@ impl DirectoryRepository {
 
     fn refuse_link(&self, path: &FilePath) -> Result<(), RepositoryError> {
         match fs::symlink_metadata(self.on_disk(path)) {
-            Ok(metadata) if !metadata.file_type().is_file() => Err(RepositoryError {
-                path: path.to_string(),
-                message: "this is not a regular file".to_owned(),
-            }),
+            Ok(metadata)
+                if !file_type_without_links(&metadata).is_some_and(|kind| kind.is_file()) =>
+            {
+                Err(RepositoryError {
+                    path: path.to_string(),
+                    message: "this is not a regular file".to_owned(),
+                })
+            }
             _ => Ok(()),
         }
     }
@@ -104,12 +125,16 @@ impl DirectoryRepository {
         for entry in entries {
             let entry = entry.map_err(|error| failed(directory.display(), &error))?;
             let path = entry.path();
+            #[cfg(windows)]
             let kind = entry
-                .file_type()
-                .map_err(|error| failed(path.display(), &error))?;
-            if kind.is_dir() {
+                .metadata()
+                .map(|metadata| file_type_without_links(&metadata));
+            #[cfg(not(windows))]
+            let kind = entry.file_type().map(Some);
+            let kind = kind.map_err(|error| failed(path.display(), &error))?;
+            if kind.is_some_and(|kind| kind.is_dir()) {
                 self.walk(&path, found)?;
-            } else if kind.is_file() {
+            } else if kind.is_some_and(|kind| kind.is_file()) {
                 let relative = path.strip_prefix(&self.root).unwrap_or(&path);
                 let text = relative.to_string_lossy().replace('\\', "/");
                 let file = FilePath::new(&text).map_err(|error| RepositoryError {

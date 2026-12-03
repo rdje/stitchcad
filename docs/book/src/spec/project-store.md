@@ -1,16 +1,21 @@
 # Project store
 
-A project is a directory of text files you can read, diff and keep in version control. This store keeps those
-files safe: if the machine crashes in the middle of a save, the project holds exactly its old files or exactly
-its new ones, never a mix. It is the `sc-store` crate.
+A project keeps its authored definition in text files you can read and diff.
+The `sc-store` crate commits those files as a group. Crash recovery restores
+the saved project to one complete version.
 
 **What works today.** You can save a project as one commit and reopen it after a crash, on a real directory or in
 memory. Older projects migrate all or nothing, newer ones are refused untouched, unknown fields and files survive,
 and autosave keeps unsaved work beside the project. In a browser, the project is `MemoryRepository`'s one image, saved
-to IndexedDB in one transaction, as [the browser run](browser-capabilities.md) shows. A drafted garment's project holds what it is made
-from, below. **What does not exist yet:** the parts of a `Design` no command edits yet, such as the sewing graph, which arrive with
-G3; undo across a reopen; and the SQLite catalog of roadmap §4.5. Schema 1 is the first schema, so no real migration exists yet, and the
-migration tests use their own.
+to IndexedDB in one transaction, as [the browser run](browser-capabilities.md) shows. A drafted garment's saved definition
+includes the construction recipe and drawing declarations, including its seams. Undo takes effect within an open session.
+The SQLite catalog is roadmap work. Schema 1 is the first schema, and migration tests supply older schema fixtures.
+
+A directory-backed project uses actual files and directories for its contents.
+The store refuses symbolic links and Windows reparse points, including junctions,
+when reading, changing or listing project files. A junction inside a project
+therefore produces a refusal instead of routing filesystem operations elsewhere.
+[Windows file attribute definitions](https://learn.microsoft.com/en-us/windows/win32/fileio/file-attribute-constants)
 
 ## The vocabulary
 
@@ -31,6 +36,7 @@ migration tests use their own.
 | `ReservedPath` | A commit named a file inside `.sc-store`, which the store owns |
 | `Repository` | The durable primitives a backend supplies: read, write, rename, remove and list |
 | `DirectoryRepository` | A project as a directory on disk. Each file reaches the disk before its call returns |
+| `file_type_without_links` | Identifies directory entries without following symbolic links or Windows reparse points |
 | `MemoryRepository` | A project held in memory, for tests and for the browser build |
 | `FilePath` | A file's place in a project: relative, `/`-separated, and valid on every supported system |
 | `Value` | One value in a canonical text file |

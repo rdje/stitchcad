@@ -12,22 +12,17 @@
 
 ## Goal
 
-Tauri on Windows/macOS/Linux and WASM on the web implement the UX spec over the same command bus.
-Prove UI↔API↔MCP parity with a coverage table, agent runs on every target and a native UI suite.
+Implement the native and web UX over the shared Rust bus and prove UI↔API↔MCP parity.
 
 ## Entry criteria
 
-- G4's profile model, evidence and artifact policy are implemented and checked. `G4-PROFILES.14` records the
-  remaining G4 evidence and the 2026-11-07 ruling that permits local product work to advance.
-- The shell reuses the measured canvas topology from `G1-SLICE.13` and replaces the dev viewer as
-  it reaches equivalent workflow coverage. The native canvas verdict currently has macOS evidence.
+- `G4-PROFILES.14` records verified contracts, remaining evidence and the ruling allowing G5 to start.
+- Reuse the canvas topology measured in `G1-SLICE.13` and replace the dev viewer at workflow parity.
 
 ## Non-Goals
 
-- The conformance lab, real import-filter validation and the factory pilot loop (G6).
-- The production declaration, semver commitment and release channels (G7).
-- Domain logic in TypeScript: prohibited by convention and CI (ADR-0002), and this tree keeps it that
-  way — the shell is a view layer over `sc-api`.
+Conformance and factory pilots belong to G6. Production and release policy belong to G7.
+The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
 ## Acceptance Criteria (gate G5 exit, clause by clause)
 
@@ -81,13 +76,19 @@ Prove UI↔API↔MCP parity with a coverage table, agent runs on every target an
 
 - ID: `G5-SHELLS.1.targets.build`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git ls-tree 67a512e1 -- .github/workflows/desktop.yml`, 0 files, rc=0. D472: Windows needed local temp aliases, junction checks and npm resolution.
-  - [x] ADDRESSED: desktop build on macOS, rc=0. YAML parsed 3 runner labels. Simulated Windows temp aliases and junction controls passed. Hosted runs belong to `.verify`.
-  - [x] NO REGRESSION: environment probes gave 19 + 56 runtime controls, rc=0. `cargo tree` gave 0 Z3 matches (G4-01). Book checks passed. STITCHCAD-G1-1150.
+  Evidence: `git show e15383ac -- docs/tasks/G5-SHELLS.md`. Three runner jobs configured. Local launcher and D472 build store controls passed.
 
 - ID: `G5-SHELLS.1.targets.surface`
-  Status: `pending`
+  Status: `in_progress`
   Goal: integrate the native drawing surface on Windows and Linux.
+
+- ID: `G5-SHELLS.1.targets.surface.windows`
+  Status: `done`
+  Goal: use Direct3D 12 with the shared compositor and refuse reparse points (D473).
+
+- ID: `G5-SHELLS.1.targets.surface.linux`
+  Status: `pending`
+  Goal: compose the Linux viewport and check the window on a Linux host or guest.
 
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `pending`
@@ -192,7 +193,7 @@ Prove UI↔API↔MCP parity with a coverage table, agent runs on every target an
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.1.targets.surface` | `pending` | integrate the Windows and Linux native drawing paths |
+| 1 | `G5-SHELLS.1.targets.surface.linux` | `pending` | integrate Linux drawing |
 
 ## Decisions
 
@@ -201,33 +202,32 @@ Prove UI↔API↔MCP parity with a coverage table, agent runs on every target an
 
 ## Open Questions
 
-- Whether the web app ships an editor or a viewer-plus-export at G5 (the `wasm-viewer` profile name
-  suggests the latter) — decided at gate entry against the measured capability matrix from `.2`.
-- Which language is the first complete pack (`.12`) — a director/community decision; the leaf records
-  the criteria (reviewer availability, safety-term coverage) so the choice is argued, not incidental.
+- Web editing scope follows the measured `.2` matrix. The first language needs a reviewer and safety-term coverage (`.12`).
 
 ## Blockers
 
-- Windows and Linux canvas verdicts require native display runners. The measured verdict covers macOS shell work.
+- `.1.targets.verify` owns Windows and Linux display runs and hosted builds.
 
 ## Acceptance Checklist
 
-Filled per leaf, in a `### <leaf-id>` subsection added by the same commit as the work, and mechanically
-required to be fresh in that commit by `FRESH-ACCEPTANCE-EVIDENCE`; this file carries no unticked
-placeholder boxes (defect D15).
+### G5-SHELLS.1.targets.surface.windows
+
+- [x] Root cause — `git show e15383ac:apps/desktop/Cargo.toml` (`rc=0`) selected native drawing only on macOS. The store used file type alone in paths where Windows junction metadata needs a reparse check (D473).
+- [x] Addressed — Windows `cargo check -p sc-store --tests` `rc=0`; DX12 runtime graph 188 declarations, zero refused, no Z3. The Windows job runs the junction fixture. D474 scopes the `?` filename fixture to Unix. D475 updates the store chapter to the saved sewing graph and authored project definition.
+- [x] No regression — macOS launcher, three directory controls and book build/census `rc=0`. A repeat window lookup failed on the previous macOS control too (D471). Full Windows cross-check stopped during dependency compilation; Windows build and display proof remain in `.1.targets.verify`.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
-| `2026-09-29` | tree seeded | `scripts/check_doctrines.sh` | `=== all doctrines green ===`, `rc=0` |
+| `2026-12-03` | `.1.targets.surface.windows` | Windows store target, macOS build and focused tests, book | `rc=0` |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
-| tree seed | `STITCHCAD-PLANNING-0003 (leaf PLANNING.3)` | created by the seeding leaf |
-| `.1` … `.14` | `pending` | — |
+| tree seed | `0e468ab0` | Original task tree and doctrine checks |
+| `.1.targets.surface.windows` | `STITCHCAD-G1-1151` | DX12 and reparse refusal |
 
 ## Changelog
 

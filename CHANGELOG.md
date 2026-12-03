@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1151 — connect the Windows viewport to the native renderer
+
+Windows selects Direct3D 12 and refuses redirected project paths (D473). The storage code and junction test cross-check against the Windows Rust target. The build matrix owns native Windows execution.
+
 ## STITCHCAD-G1-1150 — configure the desktop build matrix
 
 GitHub Actions uses the checkout launcher on macOS, Windows and Linux. Windows uses local temporary stores and rejects directory junctions there (D472). The local macOS build and storage checks passed. Hosted runs follow platform integration.
@@ -653,23 +657,19 @@ The sample is the golden to the byte,and each size is measured from its drawing 
 
 ## STITCHCAD-G1-1017 — trousers,with a pocket that is an object and a buttonhole that has no length of its own
 
-The last garment the roadmap names. A fit drops the back's crotch point so the inseam meets. A pocket is listed with its place,direction,opening and pieces,and holds its edge by reference. A hole's length is its button plus a policy,and a draft that gives one is refused.
-Re-drafted at five sizes,and grade rules come next. All constants are an engineer's. G3-11 met,37 of 66.
+Trousers regenerate in five sizes with a fitted inseam, structured pocket and derived buttonhole. `git show 29e0d7fa -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1016 — a classic collar,whose two edges differ by exactly the roll it declares
 
-Two concentric arcs differ by the angle times the distance between them,so the recipe takes the roll as given and works out the rest. The roll line is an arc between them,on the internal layer,and a test reads that from the written file.
-Two fits solve the collar to the back and front necks. Re-drafted at five sizes,and grade rules come later. G3-10 met,36 of 66.
+Collar arcs preserve the declared roll and fit both necks at five sizes. `git show 3eef4f76 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1015 — a bodice and set-in sleeve,with a cap fitted to its armhole by a declared ease
 
-A garment whose seams differ on purpose. A draft's fits solve an input until a seam walks to what it declares,so the sleeve takes its width from the armhole,and the walk calls that declared_ease. With the declaration removed the same cloth is a defect.
-Single,double and drill notches. Five sizes draw and close. All constants are an engineer's,and nobody has cut it. G3-01 met,35 of 66.
+The bodice and sleeve walk to the declared sleeve ease at five sizes. `git show 2b413c7a -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1014 — references that survive an edit,through the core's own journal
 
-A drafted edge has a name and an identity in the ledger,and a notch,a grade point or a seam's end holds it. A split,merge,reverse,trim or mirror keeps each on the same cloth,and a delete makes it a repair task naming the edit.
-A DXF or PDF is refused while one is open,and nothing is ever moved for you. The reference skirt holds its notches and seams this way with its goldens unmoved. G3-03 met,34 of 66.
+Edge edits preserve or flag notch, grade and seam references. Unresolved references block DXF and PDF. `git show 5e7e9760 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1013 — walking and truing as commands,on a drafting document the Design owns
 

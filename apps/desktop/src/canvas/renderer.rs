@@ -1,4 +1,4 @@
-//! Draw arranged pattern lines with a Metal-backed wgpu surface.
+//! Draw arranged pattern lines with the platform's wgpu backend.
 
 use sc_viewport::{LineKind, PatternScene, View};
 use std::{error::Error, io};
@@ -33,7 +33,7 @@ impl Renderer {
         chrome_height: u32,
     ) -> Result<Self, Box<dyn Error>> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::METAL,
+            backends: wgpu::Instance::enabled_backend_features(),
             ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
         let surface = instance.create_surface(window)?;

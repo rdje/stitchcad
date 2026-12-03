@@ -57,7 +57,8 @@ to fit the pattern into the new canvas area. The drawing is arranged for
 inspection. For a print at actual size, use the [PDF export](pdf-output.md).
 
 Paths are relative to the checkout. The shell checks real directories inside
-the repository and on the workspace volume on macOS. A missing folder or
+the repository and on the workspace volume on macOS. Windows project paths
+refuse reparse points, including directory junctions. A missing folder or
 unreadable project produces a visible error and leaves the previous view
 available. A readable project saved before its first draft opens with a
 revision and a drawing diagnostic, and clears the previous pattern.
@@ -72,9 +73,11 @@ the exact executable built by the launcher.
 The [development viewer](dev-shell.md) offers interactive viewing and editing.
 Both viewers use the [Rust pattern arrangement](viewport.md#arrange-a-draft-for-inspection).
 The desktop draws through Metal beneath a child Tauri WebView, following the
-[measured native topology](canvas-hosting.md). The desktop's interactive
-drafting controls, text labels, other operating systems and installer paths
-have their own G5 checks.
+[measured native topology](canvas-hosting.md). The Windows code uses the same
+compositor with Direct3D 12. If graphics initialization fails, the controls
+can still open the project and show its saved revision with a drawing diagnostic.
+Windows needs its hosted build and window checks. Interactive drafting controls,
+text labels, Linux drawing and installer behavior have their own G5 checks.
 [Tauri child WebView API](https://docs.rs/tauri/latest/x86_64-apple-darwin/tauri/window/struct.Window.html#method.add_child)
 
 ## Names used in this chapter

@@ -1,4 +1,4 @@
-//! Compose the project controls with the native macOS viewport.
+//! Compose the project controls with the native viewport.
 
 mod renderer;
 
@@ -17,6 +17,7 @@ const CHROME_HEIGHT: f64 = 196.0;
 
 struct Canvas {
     renderer: Arc<Mutex<Option<Renderer>>>,
+    graphics_error: Option<String>,
     opening: async_runtime::Mutex<()>,
 }
 
@@ -41,13 +42,14 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         LogicalPosition::new(0.0, 0.0),
         chrome_size(size, scale),
     )?;
-    let renderer = Arc::new(Mutex::new(Some(Renderer::new(
-        window.clone(),
-        size,
-        height,
-    )?)));
+    let (renderer, graphics_error) = match Renderer::new(window.clone(), size, height) {
+        Ok(renderer) => (Some(renderer), None),
+        Err(error) => (None, Some(error.to_string())),
+    };
+    let renderer = Arc::new(Mutex::new(renderer));
     app.manage(Canvas {
         renderer: Arc::clone(&renderer),
+        graphics_error,
         opening: async_runtime::Mutex::new(()),
     });
     let resize_window = window.clone();
@@ -88,7 +90,9 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         }
         redraw(&resize_renderer, size, controls.height);
     });
-    window.set_focus()?;
+    if let Err(error) = window.set_focus() {
+        eprintln!("StitchCAD viewport focus: {error}");
+    }
     redraw(&renderer, size, height);
     Ok(())
 }
@@ -110,8 +114,13 @@ pub(super) async fn open(
 ) -> Result<ProjectSummary, ProjectError> {
     let canvas = app.state::<Canvas>();
     let _opening = canvas.opening.lock().await;
+    let graphics_error = canvas.graphics_error.clone();
     let (mut summary, drawing) = async_runtime::spawn_blocking(move || {
-        let (summary, mut api) = open_saved_project(&root, &path)?;
+        let (mut summary, mut api) = open_saved_project(&root, &path)?;
+        if let Some(message) = graphics_error {
+            summary.drawing = Some(DrawingStatus::Unavailable { message });
+            return Ok((summary, None));
+        }
         let args = Value::Object(BTreeMap::new());
         let drawing = api
             .call("draft_pattern", &args)
@@ -120,11 +129,14 @@ pub(super) async fn open(
             .and_then(|pattern| {
                 PatternScene::from_pattern(pattern).map_err(|error| error.to_string())
             });
-        Ok::<_, ProjectError>((summary, drawing))
+        Ok::<_, ProjectError>((summary, Some(drawing)))
     })
     .await
     .map_err(|error| ProjectError::new("project_load", error.to_string()))??;
 
+    let Some(drawing) = drawing else {
+        return Ok(summary);
+    };
     let (scene, status) = match drawing {
         Ok(scene) => {
             let piece_count = scene.pieces.len();
