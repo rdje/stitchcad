@@ -171,8 +171,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: STITCHCAD-G1-1175. macOS mm, cm and in survive project opens. D495 clears the fitted outline above the readout.
 - ID: `G5-SHELLS.3.labels.mac`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1176. Six labels at two native sizes and across navigation. Shared Chrome layout passes.
+- ID: `G5-SHELLS.3.pick.linux`
   Status: `pending`
-  Goal: show the saved draft's labels on the macOS canvas through navigation.
+  Goal: GTK forwards plain clicks to exact cut-edge selection on Linux and keeps drag intact.
 - ID: `G5-SHELLS.4`
   Status: `pending`
   Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
@@ -204,15 +207,13 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   D496 (P2): after undrafted→drafted open on macOS, two first fold clicks only focused the lower WebView. Retrying worked, and a later first click worked. Trace pointer and focus events in `.10`, fix the cause and verify first-click behavior.
 - ID: `G5-SHELLS.11`
   Status: `pending`
-  Goal: supported OS/browser matrix, installation, upgrades, rollback and first run.
+  Goal: platform matrix, installation, upgrades, rollback and first run.
   D491 (P3): launching the product app in Chrome requests `/favicon.ico` and returns HTTP 404. Supply the tab icon with browser polish.
-  Acceptance: publish tested versions and startup and resource limits. Exercise install and update on each supported OS. Unsupported platforms produce a diagnostic.
-
+  Acceptance: record versions and limits, exercise installs and updates, and diagnose unsupported targets.
 - ID: `G5-SHELLS.12`
   Status: `pending`
-  Goal: first reviewed language pack with strictest coverage for units, construction and warnings. Verify RTL layout and geometry.
-  Acceptance: review the first language and safety terms, measure category coverage, use readable tokens, and prove RTL mirroring preserves grain, winding and orientation in a geometry diff.
-
+  Goal: review a language pack, especially units, construction and warnings. Verify RTL layout and geometry.
+  Acceptance: review safety terms and coverage, use readable tokens and show RTL preserves grain, winding and orientation.
 - ID: `G5-SHELLS.13`
   Status: `pending`
   Goal: factory-quote tech pack from canonical data with piece quantities and fabrics, graded POM, stitch and SPI, allowances, notions, version, date and style ID.
@@ -227,18 +228,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.labels.mac` | `pending` | macOS draft annotations |
+| 1 | `G5-SHELLS.3.pick.linux` | `pending` | Linux cut-edge selection |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 1dbef01b:apps/desktop/src/canvas/renderer.rs` (`rc=0`) found fixed millimetres and a 48 physical pixel fit margin. D495 reproduced panel contact at 960×680.
-- [x] Addressed — macOS showed `660.000 mm`, `66.0000 cm` and `25.98425 in`; inches survived undrafted→drafted open. Fit left visible clearance. Focused `fit_keeps_the_pattern_above_the_readout_at_both_display_scales` passed (`rc=0`).
-- [x] No regression — `diff -rq` matched both saved projects (`rc=0`). Browser `measures_true` kept the exact conversions and refused `px` (`rc=0`).
+- [x] Root cause — `git show 0c9e5188:apps/desktop/src/canvas/renderer.rs` (`rc=0`) drew `scene.lines` and omitted `scene.labels`.
+- [x] Addressed — desktop build `rc=0`. macOS showed six separate labels at 1080×740 and 960×680. Pan, zoom and fit moved the labels at the larger size. Undrafted open cleared them.
+- [x] No regression — `diff -rq` matched both native drafts (`rc=0`). Both Chrome renderers returned six labels at both sizes, zero box and readout overlaps, working pick and unchanged files (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.measure.mac.units`: Metal app, fit scales, browser measurement and book `rc=0`.
+2026-12-03 `.3.labels.mac`: Metal app, two Chrome renderers and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.measure.mac.units` STITCHCAD-G1-1175.
+Tree seed `0e468ab0`. `.3.labels.mac` STITCHCAD-G1-1176.

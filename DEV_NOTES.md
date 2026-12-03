@@ -7,7 +7,7 @@ Detailed technical notes — root cause, implementation, validation — per slic
 D489 and D490 widen exact search distances and check shell reach conversion (`a605b213`, `33fab3a3`).
 D492: a floating square root rounded a valid chord one micrometre high. The readout reuses integer square-root rounding and formats the result as exact millimetres. STITCHCAD-G1-1169.
 The browser retains its unit across project workers (1170). macOS shares its exact conversion and retains the unit in the window (1174, 1175). D494 reconciles the experiment's lock. D495 gives the readout a scale-aware fitting margin.
-Browser labels wrap around their anchors, and layout treats the measurement overlay as occupied space. Chrome verified six labels at each fitted size (D481, D493, STITCHCAD-G1-1171).
+The label renderer wraps around authored anchors and reserves the measurement area (D481, D493). The browser and macOS share it, with native anchor positions projected after each view update (1171, 1176).
 
 ## Native canvas pointer input
 

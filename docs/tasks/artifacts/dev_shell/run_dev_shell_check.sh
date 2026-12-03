@@ -30,7 +30,7 @@ cargo build -p sc-cli > "$STORE/build-native.log" 2>&1 \
   || { echo "dev shell: the program does not build; see $STORE/build-native.log" >&2; exit 1; }
 cp target/wasm32-unknown-unknown/release/sc_viewer.wasm "$STORE/site/"
 cp conformance/reference-skirt/session.json "$STORE/site/session.json"
-cp crates/sc-viewer/shell/viewport.js "$STORE/site/viewport.js"
+cp crates/sc-viewer/shell/annotations.js crates/sc-viewer/shell/viewport.js "$STORE/site/"
 cp docs/tasks/artifacts/dev_shell/drive.js "$STORE/site/drive.js"
 { cat crates/sc-viewer/shell/shell.html; printf '<script src="drive.js"></script>\n'; } > "$STORE/site/page.html"
 

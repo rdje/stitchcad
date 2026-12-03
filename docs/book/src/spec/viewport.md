@@ -76,16 +76,17 @@ to see the diamond follow the corner.
 
 ## Read draft annotations
 
-The browser displays the draft's labels on the pattern. The reference skirt
+The browser and macOS app display the draft's labels on the pattern. The reference skirt
 shows piece names, size, cut quantity, material and the **place on fold at CF**
 instruction. Long labels wrap. When labels need to shift to make room, a line
 connects the box to its authored location. Zoom or enlarge the viewport when
 the app reports that some labels need more room.
 
 Chrome 158.0.8127.91 displayed all six skirt labels at 1120 × 780 and
-840 × 620 with both renderers. The labels stayed clear of the measurement
-readout when an edge was selected. Preview placement leaves the draft labels
-and exported anchors intact.
+840 × 620 with both renderers, and macOS 27.2.1 displayed the same six at
+1080 × 740 and 960 × 680. In both apps, the labels stayed clear of the
+measurement readout when an edge was selected. Preview placement leaves the
+draft labels and exported anchors intact.
 
 ## Arrange a draft for inspection
 

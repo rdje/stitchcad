@@ -90,6 +90,14 @@ edge. A plain click near a cut line switches back to edge selection, and a
 click in open space clears the marker. The measurement readout clears when
 you snap to a vertex.
 
+macOS displays the saved draft's annotations on the pattern. For example,
+the reference skirt shows cut quantity, material and **place on fold at CF**.
+Labels follow the pieces when you drag, zoom, fit or resize. Long labels wrap
+and may move to stay clear of each other and the measurement panel. A leader
+shows the original label position when its box moves away from that point.
+When a notice appears, zoom or enlarge the window to make room for more labels.
+Opening an undrafted project clears the labels.
+
 Paths are relative to the checkout. The shell checks real directories inside
 the repository and on the workspace volume on macOS. Windows project paths
 refuse reparse points, including directory junctions. A missing folder or

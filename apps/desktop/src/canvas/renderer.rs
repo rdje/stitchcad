@@ -47,6 +47,18 @@ pub(super) struct Renderer {
 }
 
 impl Renderer {
+    #[cfg(target_os = "macos")]
+    pub(super) fn viewport_labels(&self) -> Vec<super::ViewportLabel<'_>> {
+        self.scene
+            .iter()
+            .flat_map(|scene| &scene.labels)
+            .filter_map(|(point, text)| {
+                let at = self.view.pixel_of(*point).ok()?;
+                Some(super::ViewportLabel { at, text })
+            })
+            .collect()
+    }
+
     pub(super) fn new(
         window: Window,
         size: PhysicalSize<u32>,

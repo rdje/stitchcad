@@ -110,7 +110,7 @@ def main():
     if args.chrome and chrome is None:
         parser.error('select an installed Chrome or Chromium executable with --chrome')
 
-    sources = {'viewport.js': SHELL / 'viewport.js'}
+    sources = {name: SHELL / name for name in ('annotations.js', 'viewport.js')}
     store = Path('target/browser_app')
     session = args.dev_session
     if session is None:

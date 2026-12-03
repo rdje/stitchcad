@@ -3305,6 +3305,7 @@ dependencies = [
  "sc-store",
  "sc-viewport",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "wgpu",

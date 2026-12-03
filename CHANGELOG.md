@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1176 — show draft annotations in the macOS viewport
+
+All six skirt labels follow navigation and stay clear of the measurement at two native sizes. Both Chrome renderers pass the shared label check.
+
 ## STITCHCAD-G1-1175 — choose measurement units in the macOS viewport
 
 The skirt fold shows 660.000 mm, 66.0000 cm or 25.98425 in. The window retains the unit through project opens. Fit clears the measurement panel at both tested coordinate scales (D495).
@@ -230,26 +234,22 @@ label data. It refuses to transfer an edited-away fold to a replacement edge.
 
 ## STITCHCAD-G1-1125 — bind authored material references to release piece assignments
 
-The native draft retains material references with their source and revision. The
-manifest reports the assignments and preserves unresolved pieces.
+Native drafts retain material references with source and revision. Manifests report assignments and unresolved pieces.
 
 ## STITCHCAD-G1-1124 — bind declared size sets to the release manifest preview
 
-The preview validates a size declaration and its overrides, records the source revision
-and identifies the size carried by the checked file pair.
+The preview validates the size declaration and overrides, records its revision and identifies the checked pair's size.
 The release diagnostic inventory now includes all native preflight refusals (D449).
 
 ## STITCHCAD-G1-1123 — preview the nine release manifest fields from checked sources
 
-Native preview binds a current design, saved profile decisions and exact output hashes.
-It exposes missing construction declarations and retains a pending completeness check.
+Native preview binds a current design, profile decisions and output hashes. It exposes missing construction declarations and keeps completeness pending.
 Drafting refuses repeated piece names before editing the design (D447).
 The command and MCP references now describe draft edits and list both release tools (D446, D448).
 
 ## STITCHCAD-G1-1122 — bind production preflight to exact artifact and companion bytes
 
-The preflight reports both member paths, SHA-256 digests and byte lengths from the
-in-memory writer output and canonical companion.
+Preflight reports both member paths, SHA-256 digests and byte lengths of writer output and canonical companion.
 
 ## STITCHCAD-G1-1121 — check saved PDF production inputs and true-scale layout
 

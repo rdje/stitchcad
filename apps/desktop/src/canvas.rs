@@ -25,6 +25,13 @@ use tauri::{PhysicalSize, WebviewUrl};
 
 const CHROME_HEIGHT: f64 = 196.0;
 
+#[cfg(target_os = "macos")]
+#[derive(serde::Serialize)]
+struct ViewportLabel<'a> {
+    at: (f64, f64),
+    text: &'a str,
+}
+
 struct Canvas {
     renderer: Arc<Mutex<Option<Renderer>>>,
     graphics_error: Option<String>,
@@ -107,7 +114,13 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
             if let (Ok(size), Ok(scale)) =
                 (resize_window.inner_size(), resize_window.scale_factor())
             {
-                redraw(&resize_renderer, size, chrome_size(size, scale).height);
+                redraw(
+                    &resize_renderer,
+                    size,
+                    chrome_size(size, scale).height,
+                    #[cfg(target_os = "macos")]
+                    input.as_ref(),
+                );
             }
             return;
         }
@@ -142,22 +155,55 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
                 eprintln!("StitchCAD viewport input resize: {error}");
             }
         }
-        redraw(&resize_renderer, size, controls.height);
+        redraw(
+            &resize_renderer,
+            size,
+            controls.height,
+            #[cfg(target_os = "macos")]
+            input.as_ref(),
+        );
     });
     if let Err(error) = window.set_focus() {
         eprintln!("StitchCAD viewport focus: {error}");
     }
-    redraw(&renderer, size, height);
+    redraw(
+        &renderer,
+        size,
+        height,
+        #[cfg(target_os = "macos")]
+        None,
+    );
     Ok(())
 }
 
-fn redraw(renderer: &Mutex<Option<Renderer>>, size: PhysicalSize<u32>, chrome_height: u32) {
+fn redraw(
+    renderer: &Mutex<Option<Renderer>>,
+    size: PhysicalSize<u32>,
+    chrome_height: u32,
+    #[cfg(target_os = "macos")] input: Option<&Webview>,
+) {
     if let Ok(mut renderer) = renderer.lock() {
         if let Some(renderer) = renderer.as_mut() {
             if let Err(error) = renderer.resize(size, chrome_height) {
                 eprintln!("StitchCAD viewport: {error}");
+                return;
             }
+            #[cfg(target_os = "macos")]
+            publish_labels(input, renderer);
         }
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn publish_labels(input: Option<&Webview>, renderer: &Renderer) {
+    let Some(input) = input else { return };
+    let labels = renderer.viewport_labels();
+    let result = serde_json::to_string(&labels).map_err(|error| error.to_string()).and_then(|labels| {
+        input.eval(format!("window.__STITCHCAD_VIEWPORT_LABELS__ = {labels}; window.__STITCHCAD_LABELS_CHANGED__?.();"))
+            .map_err(|error| error.to_string())
+    });
+    if let Err(error) = result {
+        eprintln!("StitchCAD draft labels: {error}");
     }
 }
 
@@ -267,6 +313,8 @@ async fn apply_view<T: Send + 'static>(
     action: impl FnOnce(&mut Renderer) -> Result<T, Box<dyn Error>> + Send + 'static,
 ) -> Result<T, ProjectError> {
     let renderer = Arc::clone(&canvas.renderer);
+    #[cfg(target_os = "macos")]
+    let input = canvas.input.clone();
     let (send, mut receive) = async_runtime::channel(1);
     app.run_on_main_thread(move || {
         let result = renderer
@@ -276,7 +324,12 @@ async fn apply_view<T: Send + 'static>(
                 let renderer = renderer
                     .as_mut()
                     .ok_or_else(|| "The viewport is closed.".to_owned())?;
-                action(renderer).map_err(|error| error.to_string())
+                let result = action(renderer).map_err(|error| error.to_string());
+                #[cfg(target_os = "macos")]
+                if result.is_ok() {
+                    publish_labels(input.as_ref(), renderer);
+                }
+                result
             });
         let _ = send.try_send(result);
     })
