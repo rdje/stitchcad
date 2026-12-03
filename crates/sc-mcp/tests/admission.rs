@@ -1454,10 +1454,7 @@ fn profile_pdf_preview_uses_notch_dimensions_and_qualifies_omissions() {
     }
 }
 
-#[test]
-fn profile_pdf_preview_resolves_native_logical_notches_by_context() {
-    let directory = project("profile-pdf-logical-notches");
-    let mut server = Server::start(&directory, &[]);
+fn draft_bound_panel(server: &mut Server) {
     server
         .call("start_design", r#"{"inputs":[],"recipe":"let w: length = 90 mm\nlet h: length = 60 mm\nlet a: length = 10 mm\n"}"#)
         .expect("opens a panel");
@@ -1481,6 +1478,46 @@ fn profile_pdf_preview_resolves_native_logical_notches_by_context() {
     server
         .call("draft_pattern", &compact(&description))
         .expect("drafts the mark");
+}
+
+fn stage_bound_notch_profile(
+    server: &mut Server,
+    id: &str,
+    edition: &str,
+    target: &str,
+    sample: &str,
+    extra: &str,
+) {
+    let edition = parse(&format!(r#"{{"profile":{{
+          "profile_id":"{id}","schema_version":"2.0","content_version":"{edition}",
+          "system":{{"vendor":"Sample","product":"Pattern review","version_range":["1.x"]}},
+          "accepts":["{target}"],"constraints_ast":[],
+          "composition":{{"precedence":["hard_restriction","factory_override","preference","default"]}},
+          "logical_bindings":{{
+            "00000000000000000000000001":"notch_geometry",
+            "00000000000000000000000002":"sample_notch_geometry",
+            "00000000000000000000000003":"sample_notch_geometry",
+            "00000000000000000000000004":"notch_geometry",
+            "00000000000000000000000005":"notch_geometry",
+            "00000000000000000000000006":"notch_encoding"
+          }},
+          "parameters":[
+            {{"name":"units","type":"enum","domain":["mm"],"state":"known","value":"mm"}},
+            {{"name":"notch_geometry","type":"notch_spec","state":"known","value":{{"code":"V","depth_mm":5,"width_mm":4,"sample_mm":2}}}},
+            {{"name":"sample_notch_geometry","type":"notch_spec",{sample}}},
+            {{"name":"notch_encoding","type":"enum","domain":["drawn_geometry"],"state":"known","value":"drawn_geometry"}}{extra}
+          ]
+        }}}}"#)).expect("profile arguments");
+    server
+        .call("stage_profile", &compact(&edition))
+        .expect("stages a profile edition");
+}
+
+#[test]
+fn profile_pdf_preview_resolves_native_logical_notches_by_context() {
+    let directory = project("profile-pdf-logical-notches");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
     let mandatory = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#;
     let net = r#",{"name":"seam_allowance_policy","type":"enum","state":"known","value":"excluded","domain":["included","excluded"]}"#;
     for (edition, sample, allowance) in [
@@ -1497,29 +1534,14 @@ fn profile_pdf_preview_resolves_native_logical_notches_by_context() {
         ("1.2.0", mandatory, ""),
         ("1.3.0", mandatory, net),
     ] {
-        let edition = parse(&format!(r#"{{"profile":{{
-          "profile_id":"bound-paper","schema_version":"2.0","content_version":"{edition}",
-          "system":{{"vendor":"Sample","product":"Paper review","version_range":["1.x"]}},
-          "accepts":["pdf-a0"],"constraints_ast":[],
-          "composition":{{"precedence":["hard_restriction","factory_override","preference","default"]}},
-          "logical_bindings":{{
-            "00000000000000000000000001":"notch_geometry",
-            "00000000000000000000000002":"sample_notch_geometry",
-            "00000000000000000000000003":"sample_notch_geometry",
-            "00000000000000000000000004":"notch_geometry",
-            "00000000000000000000000005":"notch_geometry",
-            "00000000000000000000000006":"notch_encoding"
-          }},
-          "parameters":[
-            {{"name":"units","type":"enum","domain":["mm"],"state":"known","value":"mm"}},
-            {{"name":"notch_geometry","type":"notch_spec","state":"known","value":{{"code":"V","depth_mm":5,"width_mm":4,"sample_mm":2}}}},
-            {{"name":"sample_notch_geometry","type":"notch_spec",{sample}}},
-            {{"name":"notch_encoding","type":"enum","domain":["drawn_geometry"],"state":"known","value":"drawn_geometry"}}{allowance}
-          ]
-        }}}}"#)).expect("profile arguments");
-        server
-            .call("stage_profile", &compact(&edition))
-            .expect("stages a profile edition");
+        stage_bound_notch_profile(
+            &mut server,
+            "bound-paper",
+            edition,
+            "pdf-a0",
+            sample,
+            allowance,
+        );
     }
     let request = |edition: &str, file: &str, context: &str| {
         let arguments = format!(
@@ -1658,6 +1680,144 @@ fn profile_pdf_preview_resolves_native_logical_notches_by_context() {
         assert!(!directory.join(format!("exports/{file}.pdf")).exists());
         assert!(!directory
             .join(format!("exports/{file}.pdf.record.json"))
+            .exists());
+    }
+}
+
+#[test]
+fn profile_hpgl_export_resolves_native_logical_notches_by_context() {
+    let directory = project("profile-hpgl-logical-notches");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    let observed = r#""state":"preference","provenance":"Sample room note","value":{"code":"V","depth_mm":2,"width_mm":3,"sample_mm":2}"#;
+    let open = r#""state":"unknown","resolve":"ask_human","default":{"code":"V","depth_mm":9,"width_mm":9,"sample_mm":2}"#;
+    let mandatory = r#""state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all""#;
+    let pens = r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9,"notch":23}}"#;
+    let without_notch =
+        r#",{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":7,"draw":9}}"#;
+    let net = format!(
+        r#"{without_notch},{{"name":"seam_allowance_policy","type":"enum","state":"known","value":"excluded","domain":["included","excluded"]}}"#
+    );
+    for (edition, sample, extra) in [
+        ("1.0.0", observed, pens),
+        ("1.1.0", open, without_notch),
+        ("1.2.0", mandatory, pens),
+        ("1.3.0", mandatory, net.as_str()),
+    ] {
+        stage_bound_notch_profile(&mut server, "bound-plot", edition, "plt", sample, extra);
+    }
+    let request = |edition: &str, file: &str, context: &str| {
+        let arguments = format!(
+            r#"{{"format":"profile_hpgl_draft","path":"exports/{file}.plt","roll_width_um":320000,
+              "factory_profile":{{"path":"profiles/bound-plot/{edition}.json","profile_id":"bound-plot",
+              "schema_version":"2.0","content_version":"{edition}"{context}}}}}"#
+        );
+        compact(&parse(&arguments).expect("plot request"))
+    };
+    let sample = r#", "notch_context":"sample""#;
+    let production = r#", "notch_context":"production""#;
+    for (edition, file, context) in [
+        ("1.0.0", "sample", sample),
+        ("1.2.0", "production", production),
+        ("1.1.0", "open", sample),
+        ("1.3.0", "net", ""),
+    ] {
+        server
+            .call("export_pattern", &request(edition, file, context))
+            .expect("writes a plot");
+    }
+    for (edition, file, context, code, role) in [
+        (
+            "1.0.0",
+            "missing-context",
+            "",
+            "profile_notch_context_required",
+            "factory_profile.notch_context",
+        ),
+        (
+            "1.2.0",
+            "blocked",
+            sample,
+            "release_unknown_blocking",
+            "notch.sample.depth",
+        ),
+        (
+            "1.1.0",
+            "missing-pen",
+            production,
+            "hpgl_pen_assignment",
+            "parameters[hpgl_pens].value.notch",
+        ),
+    ] {
+        let refusal = server
+            .call("export_pattern", &request(edition, file, context))
+            .expect_err("blocks the plot");
+        assert_eq!(refusal.0, code);
+        assert!(refusal.1.contains(role), "{}", refusal.1);
+    }
+    server.call("save_project", "{}").expect("saves the plots");
+    server.close();
+
+    for (file, strokes) in [
+        (
+            "sample",
+            Some("PU2260,0;PD2200,80;PU;PU2140,0;PD2200,80;PU;"),
+        ),
+        (
+            "production",
+            Some("PU2280,0;PD2200,200;PU;PU2120,0;PD2200,200;PU;"),
+        ),
+        ("open", None),
+        ("net", None),
+    ] {
+        let text =
+            std::fs::read_to_string(directory.join(format!("exports/{file}.plt"))).expect("plot");
+        let used = text
+            .split_once("SP23;")
+            .and_then(|(_, tail)| tail.split_once("SP7;").map(|(notches, _)| notches));
+        assert_eq!(used, strokes, "{file}");
+        assert_eq!(text.contains("PREFERRED NOTCH GEOMETRY"), file == "sample");
+        assert_eq!(text.contains("UNRESOLVED NOTCHES OMITTED"), file == "open");
+        let companion =
+            std::fs::read_to_string(directory.join(format!("exports/{file}.plt.record.json")))
+                .expect("companion");
+        let companion = parse(&companion).expect("readable companion");
+        let record = companion.as_object().expect("record");
+        let pens = record["pens"].as_object().expect("used pens");
+        assert_eq!(pens.contains_key("notch"), strokes.is_some());
+        if file == "net" {
+            assert!(!record.contains_key("factory_logical_notches"));
+            continue;
+        }
+        let logical = record["factory_logical_notches"]
+            .as_object()
+            .expect("bound record");
+        assert_eq!(
+            logical["context"].as_text(),
+            Some(if file == "production" {
+                "production"
+            } else {
+                "sample"
+            })
+        );
+        let entry = logical["entries"].as_list().expect("bindings")[0]
+            .as_object()
+            .expect("mark");
+        assert_eq!(entry["drawn"], Value::Bool(strokes.is_some()));
+        if file == "open" {
+            let fields = entry["fields"].as_object().expect("used roles");
+            let depth = fields["notch.sample.depth"]
+                .as_object()
+                .expect("sample observation");
+            let decision = depth["decision"].as_object().expect("its policy");
+            assert_eq!(decision["disposition"].as_text(), Some("sidecar"));
+            assert_eq!(decision["value"], Value::Null);
+        }
+    }
+    for file in ["missing-context", "blocked", "missing-pen"] {
+        assert!(!directory.join(format!("exports/{file}.plt")).exists());
+        assert!(!directory
+            .join(format!("exports/{file}.plt.record.json"))
             .exists());
     }
 }

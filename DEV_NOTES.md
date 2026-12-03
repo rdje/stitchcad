@@ -4,8 +4,8 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Physical settings for logical notches
 
-Pinned PDF and DXF use explicit notch contexts. Named DXF records sourced layer decisions.
-The HPGL writer keeps each mark's strokes together through quantization and checks each V mouth.
+Pinned PDF, DXF and HPGL use explicit notch contexts. Named DXF records sourced layer decisions.
+HPGL checks each V mouth after quantization. The native draft binds pens for emitted marks only.
 D443 resolved. Slits skip width, and an open style needs its own observation.
 
 ## Versioned profile staging

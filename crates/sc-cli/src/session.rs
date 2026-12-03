@@ -1600,6 +1600,7 @@ impl<R: Repository> Session<R> {
                     &request.profile,
                     roll_width,
                     flattening,
+                    request.fields.get("notch_context"),
                     |solution, shrinkage, contour| {
                         self.check_profile_candidate(
                             step,

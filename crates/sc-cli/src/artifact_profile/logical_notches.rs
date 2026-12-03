@@ -19,6 +19,12 @@ impl LogicalNotches {
             .get(&bindings)
             .is_some_and(|&geometry| geometry != NotchGeometry::Open)
     }
+
+    pub(super) fn has_omissions(&self) -> bool {
+        self.geometry
+            .values()
+            .any(|&value| value == NotchGeometry::Open)
+    }
 }
 
 pub(super) fn requested_notch_context(value: Option<&Value>) -> Option<NotchContext> {

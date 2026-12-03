@@ -450,11 +450,12 @@ Use the [named notch syntax](command-line.md#drafting-a-garment) to attach the r
 to a single or double cut notch. The saved design holds semantic references, and a
 saved profile supplies the parameter declarations for those references.
 
-The [pinned PDF preview](pdf-output.md#factory-profile-previews) and
-[named DXF draft](dxf-output.md#drafts-with-factory-profile-format-settings) read
-the used dimensional context for each bound cut mark. Their `factory_logical_notches`
-records include the requested context, active fields and any omissions. Each artifact's
-stage still governs its policy, including when it shows production dimensions.
+The pinned [PDF preview](pdf-output.md#factory-profile-previews),
+[named DXF draft](dxf-output.md#drafts-with-factory-profile-format-settings) and
+[HPGL draft](command-line.md#exporting-a-factory-profile-hpgl-draft) read the used dimensional
+context for each bound cut mark. Their `factory_logical_notches` records include the
+requested context, active fields and any omissions. Each artifact's stage still governs
+its policy, including when it shows production dimensions.
 A slit reads depth and encoding. An open style needs a style observation before
 the writer can know which other declarations it will use.
 In named DXF, an active role can read a declaration composed from the pinned profile
@@ -705,7 +706,7 @@ $ cargo test -p sc-profiles --test schema
 | `drawn_notch_geometry` | Prepares exact stroke dimensions or reports an omission or refusal |
 | `profile_notch` | Cut-edge mark with logical declarations for its physical geometry |
 | `profile_bindings` | The mark's style, encoding, and separate sample and production dimension identities |
-| `factory_logical_notches` | PDF and named DXF companion decisions for bound cut marks |
+| `factory_logical_notches` | Pinned PDF, named DXF and HPGL companion decisions for bound cut marks |
 | `coded_point` | Encode the notch as a point and related attributes |
 | `drawn_geometry` | Encode the notch as explicit strokes |
 | `included` | The allowance is in the outline |

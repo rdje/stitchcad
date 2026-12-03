@@ -637,6 +637,11 @@ depth. A `V` also needs a width. On a horizontal notch, 6.25 mm depth and 4 mm w
 plot as 250 and 160 plotter units. The writer refuses a V whose mouth collapses at plotter resolution.
 [HPGL output](interchange-dialects.md)
 
+For a cut contour with bound notches, set `factory_profile.notch_context` to
+`sample` or `production`. The pinned profile supplies the used dimensions.
+An open sample observation can leave the production review ready. A draft whose
+bound marks are all omitted requires only the pens for its remaining geometry.
+
 ### Exporting a Factory Profile PDF preview
 
 After drafting, pin a profile that accepts `pdf-a0` and choose a PDF layout. This
@@ -702,7 +707,7 @@ its unapproved notice in either case. [Bound notch settings](pdf-output.md#facto
 | `roll_width_um` | Usable plotter roll width in whole micrometres |
 | `factory_candidate_fields` | The resolved scalar values and field policies used for the written candidate |
 | `factory_profile` | Exact profile pin and source file for the draft |
-| `notch_context` | Sample or production dimensions for bound notches in a pinned PDF preview or named DXF draft |
+| `notch_context` | Sample or production dimensions for bound notches in a pinned PDF, DXF or HPGL export |
 | `production` | Selects production notch dimensions within the same unapproved preview |
 | `preview_profile_share` | The replay step that shows the public subset of an exact saved edition |
 | `prepare_profile_share` | The replay step that stages the exact preview for local review |

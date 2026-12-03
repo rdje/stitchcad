@@ -288,20 +288,23 @@ HPGL joins DXF and PDF with a real-plotter reference.
   Result: scoped DXF layers and source. `git show fbe5e78a -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.hpgl`
-  Status: `in_progress`
-  Goal: write bound plotter notches with the selected context, pens and quantization checks.
+  Status: `done`
+  Result: prepared strokes and native role scope through `.paths` and `.session`.
 
 - ID: `G4-PROFILES.7.symbols.hpgl.paths`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_hpgl_draft_with_logical_notches fbe5e78a -- crates/sc-artifacts/src/hpgl/drawing.rs`, rc=1. The writer only prepared a single geometry across all marks.
-  - [x] ADDRESSED: `cargo test -p sc-artifacts --test hpgl`, 10 passed, rc=0. Mixed marks retain pens and exact strokes. A bound V with a collapsed mouth refuses.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test canonical`, 9 passed, rc=0. An unprepared cut mark fails and a sew review succeeds.
-  Native HPGL physical dimension regression: 1 passed.
-  Commit: STITCHCAD-G1-1116.
+  Result: per-mark plotter strokes and V quantization. `git show a0dea532 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.hpgl.session`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n requested_notch_context a0dea532 -- crates/sc-cli/src/artifact_profile/hpgl.rs`, rc=1. Native drafts lacked bound role preparation.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission profile_hpgl_export`, 10 passed, rc=0. Sample and production strokes, omission without pen, three refusals, and unused net context.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_pdf_preview_resolves_native_logical_notches_by_context`, 1 passed, rc=0. Shared role preparation stays scoped.
+  Commit: STITCHCAD-G1-1117.
+
+- ID: `G4-PROFILES.7.release`
   Status: `pending`
-  Goal: prepare logical roles from the pinned HPGL profile and assign pens only for emitted marks.
+  Goal: bind production artifact policy to used dependencies before release package preparation.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -596,7 +599,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.symbols.hpgl.session` | `pending` | resolve bound marks in native plotter drafts |
+| 1 | `G4-PROFILES.7.release` | `pending` | enforce the production policy before packaging |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

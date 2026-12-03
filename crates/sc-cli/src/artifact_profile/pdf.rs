@@ -1,6 +1,6 @@
 use super::composition::NOTCH_FIELD;
 use super::cut::{select_cut_notches, CutContour, ProfileAllowance, ALLOWANCE_FIELD};
-use super::logical_notches::{prepare_logical_notches, requested_notch_context};
+use super::logical_notches::{prepare_logical_notches, requested_notch_context, LogicalNotches};
 use super::{
     concrete_value, factory_format_record, field_decision, format_record, format_refusal,
     notch_count, require_profile_pin, required_field, scalar_candidate_fields, unresolved_record,
@@ -143,12 +143,7 @@ pub(crate) fn write_profile_pdf_preview(
         }
     };
     if notch_geometry == NotchGeometry::Open
-        || logical.as_ref().is_some_and(|notches| {
-            notches
-                .geometry
-                .values()
-                .any(|&value| value == NotchGeometry::Open)
-        })
+        || logical.as_ref().is_some_and(LogicalNotches::has_omissions)
     {
         notice.push_str(" - UNRESOLVED NOTCHES OMITTED");
     }

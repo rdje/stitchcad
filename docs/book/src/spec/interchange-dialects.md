@@ -301,6 +301,13 @@ for each logical binding. A two-arm mark keeps its arms together while the write
 its mouth at plotter resolution, even alongside ordinary slit marks. An omitted bound
 mark uses no pen. Emitted bound marks are recorded as `bound_profile_strokes`.
 
+In a [pinned HPGL draft](command-line.md#exporting-a-factory-profile-hpgl-draft),
+`factory_profile.notch_context` selects sample or production dimensions for the bound
+cut marks. The companion's `factory_logical_notches` records each used role and the
+affected pieces. For a 2 mm depth and 3 mm mouth, the two plotted arms reach 80 units
+inward and their mouth spans 120 units. An allowed omission retains the cut outline,
+qualifies the plot, and requires a notch pen only if other strokes use it.
+
 Receiver comparison needs a known-good plot, the device model, its configuration and the
 operator's observations. The file records logical pen assignments. Receiver behavior can
 differ. The printer described in HP's PCL 5 reference maps pen numbers above 1 to pen 1.
