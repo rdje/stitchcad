@@ -1,0 +1,33 @@
+[package]
+name = "stitchcad-desktop"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# Keep the window runtime and platform dependencies outside the headless workspace.
+[workspace]
+members = ["compat/option-ext"]
+
+[build-dependencies]
+tauri-build = "=2.8.0"
+
+[dependencies]
+sc-api = { path = "../../crates/sc-api" }
+sc-cli = { path = "../../crates/sc-cli" }
+sc-store = { path = "../../crates/sc-store" }
+serde = { version = "1", features = ["derive"] }
+tauri = "=2.13.0"
+
+# dirs-sys 0.5.0 uses only OptionExt::contains. Keep that contract without
+# pulling its MPL-2.0 extension crate into the shipped dependency graph.
+[patch.crates-io]
+option-ext = { path = "compat/option-ext" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

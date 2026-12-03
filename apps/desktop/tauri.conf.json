@@ -1,0 +1,18 @@
+{
+  "productName": "StitchCAD",
+  "version": "0.1.0",
+  "identifier": "io.github.rdje.stitchcad",
+  "build": {
+    "frontendDist": "../../target/desktop/web"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self'; script-src 'self'"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["../../target/desktop/icon.png", "../../target/desktop/icon.ico"]
+  }
+}

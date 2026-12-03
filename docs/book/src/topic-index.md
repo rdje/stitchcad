@@ -135,6 +135,7 @@ and verification material are in the annexes, at their preserved chapter URLs.
 - [Walking and truing](spec/walking-and-truing.md)
 - [References that survive an edit](spec/stable-references.md)
 - [The dev shell](spec/dev-shell.md)
+- [Native desktop shell](spec/native-desktop.md)
 - [The API and MCP server](spec/api-and-mcp.md)
 - [The mutation tests](spec/mutation-tests.md)
 - [The conformance matrix](spec/conformance-matrix.md)

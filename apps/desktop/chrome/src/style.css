@@ -1,0 +1,74 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #242927;
+  background: #f3f2ed;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.bar {
+  padding: 18px 28px;
+  color: #f6f7f3;
+  background: #25332e;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+main {
+  display: grid;
+  justify-items: center;
+  padding: clamp(44px, 12vh, 108px) 28px 36px;
+}
+
+section {
+  width: min(100%, 590px);
+  padding: 32px;
+  border: 1px solid #d5dad4;
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+h1 { margin: 0 0 25px; font-size: 30px; letter-spacing: -0.035em; }
+label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 650; }
+.open-row { display: flex; gap: 8px; }
+
+input, button {
+  border: 1px solid #b1bdb5;
+  border-radius: 6px;
+  min-height: 42px;
+  font: inherit;
+}
+
+input { width: 100%; min-width: 0; padding: 8px 11px; background: #fff; }
+input::placeholder { color: #646d68; opacity: 1; }
+
+button {
+  padding: 8px 17px;
+  color: #fff;
+  background: #1b5b4b;
+  border-color: #1b5b4b;
+  font-weight: 650;
+}
+
+button:hover:enabled { background: #124434; }
+button:disabled { background: #e2e8e3; border-color: #d3dbd4; color: #505c55; }
+input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-offset: 3px; }
+.hint { margin: 9px 0 0; color: #515c56; font-size: 13px; }
+.status { color: #254238; }
+
+.project {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 22px 0 0;
+  padding: 14px;
+  border-radius: 6px;
+  background: #eaf2ed;
+  font-size: 14px;
+}
+
+.project dt { font-weight: 650; }
+.project dd { margin: 0; overflow-wrap: anywhere; }
+.error { margin: 20px 0 0; color: #8c2525; }

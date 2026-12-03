@@ -1,0 +1,152 @@
+//! Native chrome over the shared StitchCAD API.
+
+use sc_api::{Api, ApiError};
+use sc_cli::Caller;
+use sc_store::{FilePath, Value};
+use serde::Serialize;
+use std::collections::BTreeMap;
+use std::error::Error;
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+use tauri::{State, WebviewUrl, WebviewWindowBuilder};
+
+struct Workspace(PathBuf);
+
+#[derive(Debug, Serialize)]
+struct ProjectError {
+    code: String,
+    message: String,
+}
+
+impl ProjectError {
+    fn new(code: impl Into<String>, message: impl Into<String>) -> Self {
+        Self {
+            code: code.into(),
+            message: message.into(),
+        }
+    }
+}
+
+impl From<ApiError> for ProjectError {
+    fn from(error: ApiError) -> Self {
+        Self::new(error.code, error.message)
+    }
+}
+
+#[derive(Debug, Serialize)]
+struct ProjectSummary {
+    path: String,
+    revision: String,
+}
+
+fn project_directory(root: &Path, path: &str) -> Result<PathBuf, ProjectError> {
+    let path = FilePath::new(path)
+        .map_err(|error| ProjectError::new("invalid_project_path", error.to_string()))?;
+    let mut directory = root.to_path_buf();
+    #[cfg(unix)]
+    let root_device = {
+        use std::os::unix::fs::MetadataExt;
+        fs::metadata(root)
+            .map_err(|error| ProjectError::new("workspace", error.to_string()))?
+            .dev()
+    };
+    for component in path.as_str().split('/') {
+        if component.eq_ignore_ascii_case(".git") {
+            return Err(ProjectError::new(
+                "invalid_project_path",
+                "Choose a project directory outside Git metadata.",
+            ));
+        }
+        directory.push(component);
+        let metadata = fs::symlink_metadata(&directory).map_err(|error| {
+            ProjectError::new("project_directory", format!("Cannot open {path}: {error}"))
+        })?;
+        if !metadata.is_dir() {
+            return Err(ProjectError::new(
+                "project_directory",
+                format!("{path} must name real directories."),
+            ));
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            if metadata.dev() != root_device {
+                return Err(ProjectError::new(
+                    "project_volume",
+                    "Choose a project on the workspace volume.",
+                ));
+            }
+        }
+        match fs::symlink_metadata(directory.join(".git")) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Ok(_) => {
+                return Err(ProjectError::new(
+                    "project_repository",
+                    "Choose a project inside the StitchCAD repository.",
+                ))
+            }
+            Err(error) => return Err(ProjectError::new("project_directory", error.to_string())),
+        }
+    }
+    Ok(directory)
+}
+
+fn open_saved_project(root: &Path, path: &str) -> Result<ProjectSummary, ProjectError> {
+    let directory = project_directory(root, path)?;
+    let mut api = Api::new(Caller::local_human(), &directory, None)?;
+    let args = Value::Object(BTreeMap::new());
+    api.call("open_project", &args)?;
+    let info = api.call("server_info", &args)?;
+    let revision = info
+        .as_object()
+        .and_then(|fields| fields.get("revision"))
+        .and_then(Value::as_text)
+        .ok_or_else(|| {
+            ProjectError::new(
+                "project_revision",
+                "The opened design did not report its revision.",
+            )
+        })?;
+    Ok(ProjectSummary {
+        path: path.to_owned(),
+        revision: revision.to_owned(),
+    })
+}
+
+#[tauri::command]
+async fn inspect_project(
+    path: String,
+    workspace: State<'_, Workspace>,
+) -> Result<ProjectSummary, ProjectError> {
+    let root = workspace.inner().0.clone();
+    tauri::async_runtime::spawn_blocking(move || open_saved_project(&root, &path))
+        .await
+        .map_err(|error| ProjectError::new("project_load", error.to_string()))?
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let root = std::env::current_dir()?.canonicalize()?;
+    if !root.join("apps/desktop/tauri.conf.json").is_file() {
+        return Err(io::Error::other(
+            "Launch StitchCAD from the repository root with scripts/run_desktop.py.",
+        )
+        .into());
+    }
+    let runtime = root.join("target/desktop/runtime");
+    tauri::Builder::default()
+        .manage(Workspace(root))
+        .invoke_handler(tauri::generate_handler![inspect_project])
+        .setup(move |app| {
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+                .title("StitchCAD")
+                .inner_size(1000.0, 680.0)
+                .min_inner_size(640.0, 460.0)
+                .incognito(true)
+                .data_directory(runtime)
+                .build()?;
+            Ok(())
+        })
+        .run(tauri::generate_context!())?;
+    Ok(())
+}

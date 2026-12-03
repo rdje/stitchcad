@@ -11,6 +11,7 @@ git_message_brief.txt
 profile-review/
 release-candidates/
 /conformance/profiles/acme-cmt-pt/profile.json
+/apps/desktop/gen/
 __pycache__/
 *.py[cod]
 *.pack

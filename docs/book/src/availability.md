@@ -19,7 +19,7 @@ real product path passes its check. Commits and leaves do not move it.
 | G2 | 7 | 8 | A reference skirt is drafted and exported correctly |
 | G3 | 10 | 11 | Every garment the roadmap names drafts, grades and exports |
 | G4 | 5 | 8 | Factory profiles work, including what is still unknown |
-| G5 | 0 | 6 | The native and browser applications exist |
+| G5 | 0 | 6 | The macOS shell opens saved projects. Full native and browser capability remains in progress |
 | G6 | 0 | 7 | The conformance lab shows it holds up outside this repository |
 
 Run it yourself:

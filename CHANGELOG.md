@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1147 — open a saved project in the macOS desktop shell
+
+Tauri and React chrome load a saved project through the shared Rust API. The window reported the skirt's revision and rejected an escaping path. A local compatibility implementation resolves the native runtime license conflict (D465).
+
 ## STITCHCAD-G1-1146 — review G4 and hand local implementation to G5
 
 G4 stands at five of eight clauses. The verified model supports the G5 shell. The hosted oracle, physical plotter reference and sewing-expert session keep their G4 owners. The task index reflects the handoff (D464).
@@ -759,8 +763,7 @@ A save now keeps files and fields it did not write. The gauge reads 21 of 66.
 
 ## STITCHCAD-G1-0990 — a headless command line drives the real command bus;G1-04 is met
 
-`stitchcad replay` runs a recorded session:the reference skirt's recipe gives the book's values,an edit changes them,undo and redo restore them,a stale revision is refused,
-and the same session prints the same bytes. Reopening never reissues a revision (D285). The worked examples' status is corrected (D389). The gauge reads 20 of 66.
+The headless replay drives the real command bus. `git show 22116031 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0989 — strict clippy passes on the store;a false record corrected (D393)
 
@@ -768,18 +771,15 @@ and the same session prints the same bytes. Reopening never reissues a revision 
 
 ## STITCHCAD-G1-0988 — projects save,migrate and autosave;G1-05 is the first clause met
 
-A project is now a manifest with a schema plus its files. Older schemas migrate all or nothing with backups,newer ones are refused untouched,
-and unknown content survives. A process killed while saving and autosaving always reopens whole. The gauge reads 19 of 66.
+Projects save, migrate and autosave with crash recovery. `git show e2909cb1 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0987 — the project store engine:a save is all or nothing
 
-`sc-store` saves several files as one commit,so after a crash at any step a project holds exactly its old files or exactly its new ones.
-Tests crash every step,crash recovery at every step,and kill a real process. Canonical text gives one byte form for any value. The project layer is next.
+The project store commits groups of files atomically. `git show f9a6c6cb -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0986 — the constraint kernel:typed rules and a deterministic solver
 
-`sc-constraints` answers which values fit a profile's rules,or names the facts and rules in conflict,in sentences,with no dependencies,on native and in the browser build.
-4000 seeded problems agree with plain enumeration. The Z3 comparison compiles and has not run;its first run is the next push. No exit clause is met by a library alone.
+The deterministic constraint kernel agreed with enumeration on 4,000 seeds. `git show d60c4a1b -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0985 — six G0 clauses now check what they ask (D392)
 

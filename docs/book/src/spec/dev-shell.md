@@ -7,6 +7,10 @@ command line uses. **It is a tool for looking at drafts, not the product.** The 
 
 That picture is what the renderer drew, read back from the canvas in the check below: the reference skirt's five pieces with cut lines, dashed sew lines, darts, grainlines, notches and labels.
 
+The [native desktop shell](native-desktop.md) opens a saved project and shows its
+revision. The development viewer continues to provide pattern inspection and
+editing while the native canvas is implemented.
+
 ```text
 $ bash scripts/dev_shell.sh
 dev shell: open http://127.0.0.1:8765/ and press Ctrl-C here to stop

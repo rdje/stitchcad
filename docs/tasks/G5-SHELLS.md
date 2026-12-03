@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `G5-SHELLS`
-- Status: `proposed`
+- Status: `active`
 - Roadmap lane: `ROADMAP.md` §11 gate **G5 — Application shells & validated 2D UX** (sources: §7.3
   runtime profiles, §7.5 tech pack, §7.6 i18n shipping, §7.7 viewport, §7.8 parity, §2.8 no-code,
   ADR-0002)
@@ -52,18 +52,25 @@ and a real native UI test suite, because MCP tests are not UI tests.
 ## Task Tree
 
 - ID: `G5-SHELLS`
-  Status: `proposed`
+  Status: `active`
   Goal: shipped shells with a validated 2D UX and proven front-end parity.
   Children: `.1` … `.14`
 
 - ID: `G5-SHELLS.1`
+  Status: `in_progress`
+  Goal: Tauri `native-full` on Windows, macOS and Linux, with the ADR-0002 canvas and domain logic behind `sc-api`.
+  Acceptance: one CI build per OS, mechanically enforced separation of domain logic, and startup, cancellation and resource behavior per roadmap §10.
+
+- ID: `G5-SHELLS.1.host`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git ls-tree -r --name-only 69903dfd -- apps/desktop`, zero files, rc=0. D465: `cargo tree` traced the native runtime's one MPL-2.0 dependency to `dirs-sys`'s `OptionExt::contains` call.
+  - [x] ADDRESSED: `scripts/run_desktop.py --offline --build-only`, rc=0. The exact executable in a macOS 27.2.1 test bundle showed revision 0 and refused a missing folder and `../outside`. The replacement made all 156 macOS runtime package declarations pass the license review.
+  - [x] NO REGRESSION: 13 saved files matched a fresh replay, rc=0. One comparison test and nine upstream XDG parser tests passed. No Z3 in either lockfile for G4-01. Rust formatting and book checks passed. Commit STITCHCAD-G1-1147.
+  D466: Tauri writes four ACL schemas under `apps/desktop/gen/schemas`. The staged ignore rule made the index guard refuse an entry forced there in a temporary index.
+
+- ID: `G5-SHELLS.1.canvas`
   Status: `pending`
-  Goal: the Tauri native shell for Windows, macOS and Linux under the `native-full` profile, hosting
-  the canvas topology ADR-0002 settled, with the domain strictly behind `sc-api`.
-  Acceptance: one build per OS in CI; the shell contains no domain logic (enforced by a lint/CI rule,
-  not a convention); start-up, cancellation and resource bounds behave per §10.
-  Verification: `pending`
-  Commit: `pending`
+  Goal: compose native wgpu with Tauri chrome and display a saved draft using the shared Rust geometry and viewport.
 
 - ID: `G5-SHELLS.2`
   Status: `pending`
@@ -72,8 +79,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   Acceptance: the browser matrix (WebGPU baseline, fallback strategy, COOP/COEP, startup size,
   cancellation) is measured and published; a project loads, evaluates, renders and exports in the
   browser; anything the profile excludes is visibly excluded, not silently degraded.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.3`
   Status: `pending`
@@ -81,8 +86,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   annotations, measurement feedback in the user's units, over the dev shell's command coverage.
   Acceptance: the UX spec chapter in the book is implemented feature-for-feature; every interaction is
   a bus command; precision at micron scale is demonstrated, not asserted (ADR-0002's coordinate concern).
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -90,8 +93,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   face/wrong-side, material assignment, layer index, printed label data.
   Acceptance: every field the ontology declares for a Piece is editable or visibly read-only with a
   reason; label data preview matches what export writes.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.5`
   Status: `pending`
@@ -99,8 +100,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   the per-mode grading interchange options.
   Acceptance: a user can see which path produced a size and what the declared tolerance was; extreme
   sizes are checkable from the UI; a divergence is presented as a bounded equivalence, not hidden.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.6`
   Status: `pending`
@@ -108,8 +107,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   constraints, evidence and artifact effects, in plain language, with per-claim evidence scope visible.
   Acceptance: a domain expert never writes JSON or a constraint expression; every question maps to a
   parameter and a diagnostic template; the editor writes through `sc-api` commands only.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.7`
   Status: `pending`
@@ -117,8 +114,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   scope, artifact effects, and the dependency closure that explains why an export is blocked.
   Acceptance: a blocked export can be traced from the message to the unknown, its field and its resolve
   policy; badges are derived views of evidence records, never independent claims.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.8`
   Status: `pending`
@@ -126,8 +121,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   mode, cut/sew mapping), the policy-matrix verdict per artifact, and the release package preview.
   Acceptance: the wizard cannot produce an artifact the policy matrix blocks; every choice it makes is
   recorded in the manifest; a preview shows exactly what will be written.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.9`
   Status: `pending`
@@ -136,8 +129,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   Acceptance: the table is generated, not hand-written triplication; each workflow row names its UI
   path, API command and MCP tool; an agent completes each workflow on native and web; a gap is a defect
   with an owner, not a note.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.10`
   Status: `pending`
@@ -145,8 +136,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   MCP tests are not UI tests.
   Acceptance: the suite runs in CI on at least one native target; accessibility failures are defects
   with owners; the suite drives the shipped shell, not a mock of it.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.11`
   Status: `pending`
@@ -154,8 +143,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   rollback, first-run).
   Acceptance: the matrix is published with tested versions; installer and update paths are exercised on
   each supported OS; an unsupported platform fails with a diagnostic, not a crash.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.12`
   Status: `pending`
@@ -165,8 +152,6 @@ and a real native UI test suite, because MCP tests are not UI tests.
   Acceptance: coverage thresholds are measured per category; a RTL locale mirrors layout while grain,
   winding and orientation are provably unchanged (a geometry-diff test, not a screenshot); machine
   tokens never render raw.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.13`
   Status: `pending`
@@ -175,22 +160,18 @@ and a real native UI test suite, because MCP tests are not UI tests.
   version/date/style id — generated from canonical structured content, never hand-edited.
   Acceptance: each content item traces to a domain object; a missing item blocks the tech pack with a
   diagnostic naming the object; size-run quantities stay in the Order object, not the design.
-  Verification: `pending`
-  Commit: `pending`
 
 - ID: `G5-SHELLS.14`
   Status: `pending`
   Goal: G5 exit review — every clause cited against evidence, the parity table and OS/browser matrix
   published, the frontier handed to `G6-CONFORMANCE`.
   Acceptance: each clause `met` with a re-runnable check or `not met` with a named blocker.
-  Verification: `pending`
-  Commit: `pending`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.1` | `pending` | native shell over the verified model and macOS canvas verdict |
+| 1 | `G5-SHELLS.1.canvas` | `pending` | display the saved draft in the native wgpu surface |
 
 ## Decisions
 
