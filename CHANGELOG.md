@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1168 — snap to cut vertices in the browser
+
+Shift-click or use Shift+Enter to mark a cut vertex. Both browser renderers snapped the same skirt corner. The viewport rejects an out-of-range screen reach with a diagnostic (D490).
+
 ## STITCHCAD-G1-1167 — select cut edges in the browser
 
 Click a cut line or press Enter at the viewport centre to highlight its edge. WebGPU and Canvas 2D preserved selection through navigation and kept the saved project image identical.
@@ -373,23 +377,19 @@ draft. An open-allowance review keeps the sew lines without applying cutting lim
 
 ## STITCHCAD-G1-1091 — show used pen and scalar qualifications on HPGL drafts
 
-Plots show preferred pens, assumed scalar values and candidate preferences. The record keeps
-the used values and the original scalar preference when the solver selects a different value.
+Plots show pen and scalar qualifications, and the companion preserves preferences after retries (`8b1af7e8`).
 
 ## STITCHCAD-G1-1090 — plot physical slit and V dimensions from the saved profile
 
-HPGL plots the saved depth and explicit V width along the authored notch direction. These dimensions
-apply after material compensation. A V mouth that collapses at plotter resolution refuses the file.
+HPGL plots slit and V dimensions after compensation and refuses V mouths collapsed at plotter resolution (`0a7538b0`).
 
 ## STITCHCAD-G1-1089 — qualify omitted notch strokes on HPGL drafts
 
-An open notch geometry can omit the strokes while retaining the cut contour and independent drills.
-The plot labels the omission and the companion lists the affected pieces and observation request.
+Plots qualify omitted notch strokes and keep the cut contour, independent drills and observation record (`f50a1e3e`).
 
 ## STITCHCAD-G1-1088 — select the plotted contour from the saved allowance policy
 
-HPGL plots the allowance-bearing or net contour according to the resolved profile. Width and knife
-limits follow that contour. A downstream plot labels its mode and omits the original cut notches.
+HPGL selects and checks the profile's cut or net contour and qualifies downstream mode (`316339cb`).
 
 ## STITCHCAD-G1-1087 — plot review paths while seam allowance is open
 

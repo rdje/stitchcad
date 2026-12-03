@@ -156,8 +156,9 @@ async function start() {
     revision.textContent = state.revision;
     pieceCount.textContent = state.piece_count;
     empty.hidden = true;
-    const edge = state.selected;
-    const description = edge ? `${edge.piece} · Cut edge` : "";
+    const selected = state.selected;
+    const kind = selected?.kind === "vertex" ? "Cut vertex" : "Cut edge";
+    const description = selected ? `${selected.piece} · ${kind}` : "";
     if (selectionDetails.textContent !== description) selectionDetails.textContent = description;
     viewport.paint(state);
   }
@@ -304,8 +305,9 @@ async function start() {
       if (worker !== active) return;
       state = moved;
       paint();
-      if (action.do === "pick") {
-        const description = moved.selected ? "" : "No cut edge here.";
+      if (action.do === "pick" || action.do === "snap") {
+        const missing = action.do === "snap" ? "No cut vertex here." : "No cut edge here.";
+        const description = moved.selected ? "" : missing;
         showStatus(moved.failed ? moved.status : description, moved.failed);
       }
     } catch (error) {
@@ -332,6 +334,10 @@ async function start() {
   function stagePoint(event) {
     const box = stage.getBoundingClientRect();
     return {x: Math.round(event.clientX - box.left), y: Math.round(event.clientY - box.top)};
+  }
+
+  function selectAt(x, y, snapVertex) {
+    moveView({do: snapVertex ? "snap" : "pick", x, y});
   }
 
   document.getElementById("zoom-in").addEventListener("click", () => zoomAtCenter(true));
@@ -380,7 +386,7 @@ async function start() {
     if (panning) return;
     const {x, y} = stagePoint(event);
     if (x >= 0 && x < stage.clientWidth && y >= 0 && y < stage.clientHeight) {
-      moveView({do: "pick", x, y});
+      selectAt(x, y, event.shiftKey);
     }
   });
   for (const event of ["pointercancel", "lostpointercapture"]) {
@@ -400,9 +406,8 @@ async function start() {
     else if (event.key === "+" || event.key === "-") zoomAtCenter(event.key === "+");
     else if (event.key === "Home" || event.key === "0") fit();
     else if (event.key === "Enter") {
-      moveView({do: "pick", x: Math.round(stage.clientWidth / 2), y: Math.round(stage.clientHeight / 2)});
-    }
-    else return;
+      selectAt(Math.round(stage.clientWidth / 2), Math.round(stage.clientHeight / 2), event.shiftKey);
+    } else return;
     event.preventDefault();
   });
 

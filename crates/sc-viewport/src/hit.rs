@@ -116,11 +116,7 @@ pub fn snap(pieces: &[Piece], point: Point) -> Option<EdgeRef> {
     let mut best: Option<((bool, u128), EdgeRef)> = None;
     for (piece_at, piece) in pieces.iter().enumerate() {
         for (vertex, at) in piece.outline.iter().enumerate() {
-            let dx = u128::from(at.x.abs_diff(point.x));
-            let dy = u128::from(at.y.abs_diff(point.y));
-            // Each square fits in 128 bits. The sum needs one more bit.
-            let (low, carry) = (dx * dx).overflowing_add(dy * dy);
-            let distance = (carry, low);
+            let distance = squared_vertex_distance(*at, point);
             if best.is_none_or(|(current, _)| distance < current) {
                 best = Some((
                     distance,
@@ -133,4 +129,22 @@ pub fn snap(pieces: &[Piece], point: Point) -> Option<EdgeRef> {
         }
     }
     best.map(|(_, found)| found)
+}
+
+/// The closest vertex when it lies within `reach` micrometres of the point.
+#[must_use]
+pub fn snap_within(pieces: &[Piece], point: Point, reach: i64) -> Option<EdgeRef> {
+    let found = snap(pieces, point)?;
+    let at = *pieces.get(found.piece)?.outline.get(found.edge)?;
+    let (carry, squared) = squared_vertex_distance(at, point);
+    let reach = u128::from(reach.unsigned_abs());
+    (!carry && squared <= reach * reach).then_some(found)
+}
+
+fn squared_vertex_distance(a: Point, b: Point) -> (bool, u128) {
+    let dx = u128::from(a.x.abs_diff(b.x));
+    let dy = u128::from(a.y.abs_diff(b.y));
+    // Each square fits in 128 bits. The sum needs one more bit.
+    let (low, carry) = (dx * dx).overflowing_add(dy * dy);
+    (carry, low)
 }

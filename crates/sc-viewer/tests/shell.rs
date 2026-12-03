@@ -547,6 +547,63 @@ fn a_click_on_an_edge_picks_that_edge_at_every_zoom_and_a_click_on_nothing_picks
 }
 
 #[test]
+fn point_selection_refuses_unrepresentable_screen_reach() {
+    let mut shell = open();
+    act(&mut shell, r#"{"do":"pan","x":-9223372036854775807,"y":0}"#);
+    for action in ["pick", "snap"] {
+        let failed = act(
+            &mut shell,
+            &format!(r#"{{"do":"{action}","x":9223372036854775807,"y":200}}"#),
+        );
+        assert_eq!(failed["failed"], Value::Bool(true));
+        assert_eq!(failed["selected"], Value::Null);
+        assert_eq!(
+            status(&failed),
+            "this coordinate is too large to hold exactly"
+        );
+    }
+}
+
+#[test]
+fn a_snap_near_a_cut_vertex_marks_its_exact_position() {
+    let mut shell = open();
+    let state = shell.state().as_object().expect("a state").clone();
+    let front = &cuts(&state)[2];
+    let outline = &front[..front.len() - 1];
+    let (vertex, &(x, y)) = outline
+        .iter()
+        .enumerate()
+        .find(|&(index, &(x, y))| {
+            outline
+                .iter()
+                .enumerate()
+                .all(|(other, &(u, v))| other == index || (x - u).hypot(y - v) > 10.0)
+        })
+        .expect("an isolated cut vertex");
+    let snapped = act(
+        &mut shell,
+        &format!(
+            r#"{{"do":"snap","x":{},"y":{}}}"#,
+            x.round() as i64 + 2,
+            y.round() as i64
+        ),
+    );
+    let selected = snapped["selected"].as_object().expect("a cut vertex");
+    assert_eq!(selected["piece"].as_text(), Some("skirt_front"));
+    assert_eq!(selected["kind"].as_text(), Some("vertex"));
+    assert_eq!(selected["vertex"].as_int(), Some(vertex as i64));
+    assert_eq!(
+        selected["points"].as_list().expect("coordinates"),
+        [
+            Value::Int((x * PIXEL_UNITS as f64).round() as i64),
+            Value::Int((y * PIXEL_UNITS as f64).round() as i64),
+        ]
+    );
+    let far = act(&mut shell, r#"{"do":"snap","x":1399,"y":899}"#);
+    assert_eq!(far["selected"], Value::Null);
+}
+
+#[test]
 fn a_picked_edge_measures_true_at_any_zoom() {
     // The front's side seam from hem to hip is one straight edge: the book's 42.107 cm, on the net line, and on the cut line a little longer.
     let mut shell = open();

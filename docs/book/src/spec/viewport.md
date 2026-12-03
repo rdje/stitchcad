@@ -40,6 +40,19 @@ project also clears it. Chrome 158.0.8127.91 showed the same highlight and
 keyboard result with WebGPU and Canvas 2D. The saved project image matched
 byte for byte before and after the selection.
 
+## Snap to a cut vertex
+
+Hold **Shift** and click within 8 screen pixels of a corner on the cut outline.
+For example, Shift-click near the bottom of the skirt front's fold edge. A
+diamond marks the exact cut vertex and the viewport shows its piece name. With
+the viewport focused, pan the corner to the centre marker and press
+**Shift+Enter** for the same result.
+
+A plain click selects an edge. Shift-click in open space clears the selection.
+The marker follows its vertex as you pan, zoom or fit the pattern. Chrome
+158.0.8127.91 snapped to the same skirt corner with WebGPU and Canvas 2D and
+preserved all saved project image bytes.
+
 ## Arrange a draft for inspection
 
 `PatternScene::from_pattern` places pieces in name order, with a 20 mm gap.
@@ -78,7 +91,8 @@ assert_eq!(plain.point_of_pixel(4, 8).expect("in range"), Point { x: 1000, y: 20
 ## Picking and snapping
 
 Both compare distances as exact integers, so a near tie cannot go the wrong way, and a real tie goes to the earlier
-piece and edge. `pick` answers which edge lies within reach of a point, and `snap` answers which vertex is nearest.
+piece and edge. `pick` answers which edge lies within reach of a point. `snap` finds the nearest vertex,
+and `snap_within` applies a micrometre reach to that search.
 Edge distance comparisons keep exact fractions even when squaring a cross product exceeds 128 bits.
 The reach is inclusive. For example, a point 5 µm from an edge is selectable with a 5 µm reach.
 Vertex comparisons keep the carry when the two squared differences exceed 128 bits, so
@@ -116,3 +130,4 @@ zoom ladder, and 1,000 round trips return to exactly the same view.
 | `View::zoom_by` | Applies a relative zoom around a fixed screen point |
 | `pick` | The edge within reach of a point |
 | `snap` | The vertex nearest a point |
+| `snap_within` | The nearest vertex within reach of a point |

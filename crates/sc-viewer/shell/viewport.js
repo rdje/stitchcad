@@ -37,7 +37,16 @@ async function createPatternViewport(stage, surface, overlay, reportBackend, for
       }
     };
     for (const line of state.lines) add(line.points, STYLE[line.kind]);
-    if (state.selected) add(state.selected.points, STYLE.selected);
+    const selected = state.selected;
+    if (selected?.kind === "vertex") {
+      if (selected.points.length >= 2) {
+        const [x, y] = selected.points;
+        const radius = 5 * units;
+        add([x - radius, y, x, y - radius, x + radius, y, x, y + radius, x - radius, y], STYLE.selected);
+      }
+    } else if (selected) {
+      add(selected.points, STYLE.selected);
+    }
     return out;
   }
 

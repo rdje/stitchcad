@@ -5,7 +5,7 @@
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
 use sc_cli::{saved_session_opening, Failure, Running};
 use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
-use sc_viewport::{pick, EdgeRef, PatternScene, Point, View};
+use sc_viewport::{pick, snap_within, EdgeRef, PatternScene, Point, View, ViewError};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -173,6 +173,12 @@ fn export_file(path: &str, bytes: &[u8]) -> BTreeMap<String, Value> {
     ])
 }
 
+#[derive(Clone, Copy, Debug)]
+enum Selection {
+    Edge(EdgeRef),
+    Vertex(EdgeRef),
+}
+
 /// A session open in the shell.
 #[derive(Debug)]
 pub struct Shell {
@@ -186,7 +192,7 @@ pub struct Shell {
     view: View,
     rung: usize,
     size: (i64, i64),
-    selected: Option<EdgeRef>,
+    selected: Option<Selection>,
     status: String,
     failed: bool,
     file: Option<Value>,
@@ -417,10 +423,21 @@ impl Shell {
         Ok(())
     }
 
-    fn pick_at(&mut self, x: i64, y: i64) -> Result<(), sc_viewport::ViewError> {
+    fn point_and_reach(&self, x: i64, y: i64) -> Result<(Point, i64), ViewError> {
+        let edge = x.checked_add(PICK_REACH).ok_or(ViewError::TooLarge)?;
         let point = self.view.point_of_pixel(x, y)?;
-        let reach = self.view.point_of_pixel(x + PICK_REACH, y)?.x - point.x;
-        self.selected = pick(&self.scene.pieces, point, reach);
+        let reach = self
+            .view
+            .point_of_pixel(edge, y)?
+            .x
+            .checked_sub(point.x)
+            .ok_or(ViewError::TooLarge)?;
+        Ok((point, reach))
+    }
+
+    fn pick_at(&mut self, x: i64, y: i64) -> Result<(), ViewError> {
+        let (point, reach) = self.point_and_reach(x, y)?;
+        self.selected = pick(&self.scene.pieces, point, reach).map(Selection::Edge);
         self.say(
             if self.selected.is_some() {
                 "picked an edge".to_owned()
@@ -429,6 +446,18 @@ impl Shell {
             },
             false,
         );
+        Ok(())
+    }
+
+    fn snap_at(&mut self, x: i64, y: i64) -> Result<(), ViewError> {
+        let (point, reach) = self.point_and_reach(x, y)?;
+        self.selected = snap_within(&self.scene.pieces, point, reach).map(Selection::Vertex);
+        let message = if self.selected.is_some() {
+            "snapped to a cut vertex"
+        } else {
+            "no cut vertex there"
+        };
+        self.say(message.to_owned(), false);
         Ok(())
     }
 
@@ -475,6 +504,7 @@ impl Shell {
                 self.view = view;
             }),
             "pick" => self.pick_at(int("x"), int("y")),
+            "snap" => self.snap_at(int("x"), int("y")),
             "fit" => self.fit(),
             "resize" => {
                 self.size = (int("width").max(1), int("height").max(1));
@@ -498,25 +528,29 @@ impl Shell {
         Value::List(out)
     }
 
-    fn selection(&self) -> Value {
-        let Some(edge) = self.selected else {
-            return Value::Null;
+    fn selection(&self) -> Option<Value> {
+        let selection = self.selected?;
+        let at = match selection {
+            Selection::Edge(at) | Selection::Vertex(at) => at,
         };
-        let piece = self.scene.pieces.get(edge.piece);
-        let outline = piece.map_or(&[][..], |piece| piece.outline.as_slice());
-        let (Some(from), Some(to)) = (
-            outline.get(edge.edge).copied(),
-            outline.get((edge.edge + 1) % outline.len().max(1)).copied(),
-        ) else {
-            return Value::Null;
-        };
-        let mut fields = BTreeMap::new();
-        let name = self.scene.names.get(edge.piece).map_or("", String::as_str);
-        fields.insert("piece".to_owned(), text(name));
-        fields.insert("edge".to_owned(), number(edge.edge));
-        fields.insert("length_um".to_owned(), Value::Int(rounded_length(from, to)));
-        fields.insert("points".to_owned(), self.pixels(&[from, to]));
-        Value::Object(fields)
+        let outline = &self.scene.pieces.get(at.piece)?.outline;
+        let from = *outline.get(at.edge)?;
+        let name = self.scene.names.get(at.piece)?;
+        let mut fields = BTreeMap::from([("piece".to_owned(), text(name))]);
+        match selection {
+            Selection::Edge(_) => {
+                let to = *outline.get((at.edge + 1) % outline.len())?;
+                fields.insert("edge".to_owned(), number(at.edge));
+                fields.insert("length_um".to_owned(), Value::Int(rounded_length(from, to)));
+                fields.insert("points".to_owned(), self.pixels(&[from, to]));
+            }
+            Selection::Vertex(_) => {
+                fields.insert("kind".to_owned(), text("vertex"));
+                fields.insert("vertex".to_owned(), number(at.edge));
+                fields.insert("points".to_owned(), self.pixels(&[from]));
+            }
+        }
+        Some(Value::Object(fields))
     }
 
     /// The state a page draws: revision, inputs, derived values, status, and every line in pixels.
@@ -568,7 +602,10 @@ impl Shell {
             })
             .collect();
         fields.insert("labels".to_owned(), Value::List(labels));
-        fields.insert("selected".to_owned(), self.selection());
+        fields.insert(
+            "selected".to_owned(),
+            self.selection().unwrap_or(Value::Null),
+        );
         if let Some(file) = &self.file {
             fields.insert("file".to_owned(), file.clone());
         }

@@ -77,7 +77,11 @@ async function start() {
     const status = document.getElementById("status");
     status.textContent = state.status;
     status.className = state.failed ? "failed" : "";
-    document.getElementById("selected").textContent = state.selected ? `${state.selected.piece}, edge ${state.selected.edge}: ${(state.selected.length_um / 1000).toFixed(3)} mm` : "";
+    const selected = state.selected;
+    let description = "";
+    if (selected?.kind === "vertex") description = `${selected.piece}, vertex ${selected.vertex}`;
+    else if (selected) description = `${selected.piece}, edge ${selected.edge}: ${(selected.length_um / 1000).toFixed(3)} mm`;
+    document.getElementById("selected").textContent = description;
     document.getElementById("undo").disabled = !state.can_undo;
     document.getElementById("redo").disabled = !state.can_redo;
     const table = document.getElementById("inputs");

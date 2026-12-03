@@ -5,6 +5,7 @@ Detailed technical notes — root cause, implementation, validation — per slic
 ## Viewport search range
 
 D489: squared cross products and squared vertex distances overflowed `i128`. Edges compare wide fractions after a reach-box check; vertices retain the carry of the exact sum. STITCHCAD-G1-1166.
+D490: converting the pixel reach could also overflow before a world search. Both shell actions now check the addition and return a coordinate diagnostic. STITCHCAD-G1-1168.
 
 ## Native canvas pointer input
 

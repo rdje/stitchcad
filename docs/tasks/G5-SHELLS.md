@@ -81,7 +81,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked`
-  Goal: run the build matrix and junction test after the authorized push (`SPINE.24` first). Execute the skirt on a Windows desktop when a display session is available.
+  Goal: run the hosted build matrix and junction test after SPINE.24 and an authorized push. Display the skirt on Windows when a desktop is available.
 
 - ID: `G5-SHELLS.2`
   Status: `done`
@@ -121,8 +121,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
-  Goal: product canvas with pattern-scale navigation, snapping, picking, annotations and measurements in the user's units.
-  D481: the skirt's printed labels overlap at the default browser fit. Place annotations legibly across zoom levels.
+  Goal: pattern-scale navigation, snapping, picking, annotations and measurements in the user's units. D481 owns overlapping skirt labels at default fit and their placement across zoom levels.
   Acceptance: implement the book's UX, route each interaction through the bus, and demonstrate micron-scale precision (ADR-0002).
 
 - ID: `G5-SHELLS.3.nav`
@@ -162,8 +161,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1167. Browser cut-edge selection, keyboard centre pick and both renderers verified.
 
 - ID: `G5-SHELLS.3.snap.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1168. Both browser renderers snapped the same corner. D490 makes out-of-range screen reach return a diagnostic.
+
+- ID: `G5-SHELLS.3.measure.web`
   Status: `pending`
-  Goal: snap the browser pointer to cut vertices through the shared Rust geometry and show the result.
+  Goal: show the selected cut-edge length in the browser, with exact micron rounding before units are formatted.
 
 - ID: `G5-SHELLS.4`
   Status: `pending`
@@ -203,6 +206,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.11`
   Status: `pending`
   Goal: supported OS/browser matrix, installation, upgrades, rollback and first run.
+  D491 (P3): launching the product app in Chrome requests `/favicon.ico` and returns HTTP 404. Supply the tab icon with browser polish.
   Acceptance: publish tested versions and startup and resource limits. Exercise install and update on each supported OS. Unsupported platforms produce a diagnostic.
 
 - ID: `G5-SHELLS.12`
@@ -212,34 +216,30 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS.13`
   Status: `pending`
-  Goal: minimum tech-pack contents complete enough for a factory quote — piece list with cut quantity
-  and fabric, POM with grade, stitch type and SPI per seam, seam allowance per edge, notions,
-  version/date/style id — generated from canonical structured content, never hand-edited.
-  Acceptance: each content item traces to a domain object; a missing item blocks the tech pack with a
-  diagnostic naming the object; size-run quantities stay in the Order object, not the design.
+  Goal: factory-quote tech pack from canonical data with piece quantities and fabrics, graded POM, stitch and SPI, allowances, notions, version, date and style ID.
+  Acceptance: trace each item to its object, block on missing items with an object diagnostic, and keep size-run quantities in Order.
 
 - ID: `G5-SHELLS.14`
   Status: `pending`
-  Goal: G5 exit review — every clause cited against evidence, the parity table and OS/browser matrix
-  published, the frontier handed to `G6-CONFORMANCE`.
+  Goal: review G5 evidence, publish parity and platform matrix, and hand the frontier to `G6-CONFORMANCE`.
   Acceptance: each clause `met` with a re-runnable check or `not met` with a named blocker.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.snap.web` | `pending` | browser cut-vertex snapping |
+| 1 | `G5-SHELLS.3.measure.web` | `pending` | browser cut-edge measurements |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show a605b213:apps/web/app.js` (`rc=0`) showed drag-only pointer handling even though the Rust shell accepted `pick` and both renderers could highlight its result.
-- [x] Addressed — isolated Chrome 158 tests through the normal launcher returned `selectedPiece:skirt_front`, `selectedEdge:54` and `renderedHighlight:true` with WebGPU and 2D canvas (`rc=0` both).
-- [x] No regression — both Chrome probes (`rc=0`) returned `keyboardReSelected`, `dragPreservedSelection`, `fitPreservedSelection`, `emptyClickCleared`, `undraftedCleared` and `savedBytesIdentical` true.
+- [x] Root cause — `git show 2373c618:crates/sc-viewer/src/shell.rs` (`rc=0`) showed edge-only selection. `point_selection_refuses_unrepresentable_screen_reach` reproduced `attempt to add with overflow` (`rc=101`, D490).
+- [x] Addressed — Chrome 158 through the normal launcher returned `snappedPiece:skirt_front`, `snappedVertex:0`, `markerRendered:true` and `screenPointExact:true` with both renderers (`rc=0`). Focused shell snap and coordinate-range tests passed.
+- [x] No regression — both Chrome tests (`rc=0`) returned `keyboardReSelected`, `fitPreservedSnap`, `ordinaryClickPickedEdge`, `missedSnapCleared`, `undraftedCleared` and `savedBytesIdentical` true. Existing shell pick and exact vertex-distance cases passed.
 
 ## Verification Log
 
-2026-12-03 `.3.pick.web`: `node --check apps/web/app.js`, two real Chrome renderers and book `rc=0`.
+2026-12-03 `.3.snap.web`: `cargo test -p sc-viewer --test shell` filtered to `snap`, `point_selection` and `pick`, focused viewport distance test, two Chrome renderers and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.pick.web` STITCHCAD-G1-1167.
+Tree seed `0e468ab0`. `.3.snap.web` STITCHCAD-G1-1168.

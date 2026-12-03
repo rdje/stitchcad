@@ -7,8 +7,8 @@
     clippy::cast_possible_truncation
 )]
 use sc_viewport::{
-    corpus, nearest_edge, pick, snap, EdgeRef, Piece, Point, View, ViewError, PICK_PROBES, PIECES,
-    SNAP_PROBES, VERTICES_PER_PIECE, ZOOMS,
+    corpus, nearest_edge, pick, snap, snap_within, EdgeRef, Piece, Point, View, ViewError,
+    PICK_PROBES, PIECES, SNAP_PROBES, VERTICES_PER_PIECE, ZOOMS,
 };
 
 #[test]
@@ -124,6 +124,16 @@ fn extreme_vertex_distances_keep_the_nearest_and_the_earlier_tie() {
         y: i64::MIN,
     };
     assert_eq!(snap(&pieces, point), Some(EdgeRef { piece: 0, edge: 1 }));
+    assert_eq!(snap_within(&pieces, point, i64::MIN), None);
+    let nearby = Point {
+        x: nearer.x,
+        y: nearer.y - 5,
+    };
+    assert_eq!(
+        snap_within(&pieces, nearby, 5),
+        Some(EdgeRef { piece: 0, edge: 1 })
+    );
+    assert_eq!(snap_within(&pieces, nearby, 4), None);
     assert!(!nearest_edge(&pieces, point)
         .expect("three vertices")
         .within(i64::MIN));
