@@ -74,7 +74,6 @@ enum PointerNavigation {
         x: i64,
         y: i64,
     },
-    #[cfg(target_os = "macos")]
     Select {
         x: i64,
         y: i64,

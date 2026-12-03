@@ -111,8 +111,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `git show 68d9b8d9 -- docs/tasks/G5-SHELLS.md`. Pending open canceled and active project retained.
 - ID: `G5-SHELLS.2.verify`
   Status: `done`
-  Evidence: `git show b91325ca -- docs/tasks/G5-SHELLS.md`. Chrome profile measured.
-
+  Evidence: `b91325ca`. Chrome profile measured.
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
   Goal: pattern-scale navigation, snapping, picking, annotations and measurements in the user's units.
@@ -123,41 +122,40 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: zoom, pan and fit through the shared Rust viewport contract.
 - ID: `G5-SHELLS.3.nav.web`
   Status: `done`
-  Evidence: `git show e16f6cca -- docs/tasks/G5-SHELLS.md`. Navigation and D485–D486.
+  Evidence: `e16f6cca`, D485–D486.
 - ID: `G5-SHELLS.3.nav.native`
   Status: `in_progress`
   Goal: native viewport navigation across the control surface and canvas.
 - ID: `G5-SHELLS.3.nav.native.controls`
   Status: `done`
-  Evidence: `git show 83157996 -- docs/tasks/G5-SHELLS.md` (macOS toolbar, D487).
+  Evidence: `83157996` (macOS toolbar, D487).
 - ID: `G5-SHELLS.3.nav.native.pointer`
   Status: `done`
-  Evidence: `git show 3fbe76a2 -- docs/tasks/G5-SHELLS.md` (macOS gestures).
+  Evidence: `3fbe76a2` (macOS gestures).
 - ID: `G5-SHELLS.3.nav.native.platforms`
   Status: `done`
   Evidence: STITCHCAD-G1-1165, D488. GTK restores Wayland wheel and drag after WebView input failed.
 - ID: `G5-SHELLS.3.nav.native.verify`
   Status: `pending`
   Goal: X11 pointer proof and Windows pointer implementation/display when the Windows session in `.1.targets.verify.hosted` is available.
-
 - ID: `G5-SHELLS.3.pick.range`
   Status: `done`
   Evidence: STITCHCAD-G1-1166, D489. Exact edge and vertex searches at wide coordinates.
 - ID: `G5-SHELLS.3.pick.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1167. Browser cut-edge selection, keyboard centre pick and both renderers verified.
+  Evidence: `2373c618`. Both browser renderers and keyboard pick.
 - ID: `G5-SHELLS.3.snap.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1168. Both renderers snap the same corner. D490 diagnoses out-of-range reach.
 - ID: `G5-SHELLS.3.measure.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1169, D492. Exact draft length rounds correctly near half-micrometre ties.
+  Evidence: `0d03d92c`, D492. Exact draft length rounding.
 - ID: `G5-SHELLS.3.measure.units`
   Status: `done`
   Evidence: STITCHCAD-G1-1170. Exact mm, cm and in survive project opens in the tab.
 - ID: `G5-SHELLS.3.labels.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1171, D481 and D493. Six skirt labels and readout stay separate at fit.
+  Evidence: `4807ea1a`, D481, D493. Labels clear the readout.
 - ID: `G5-SHELLS.3.pick.mac`
   Status: `done`
   Evidence: STITCHCAD-G1-1172. Metal edge highlight follows navigation and clears on blank canvas and open.
@@ -166,7 +164,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1173. Shift-click marks the cut vertex through drag, zoom and fit.
 - ID: `G5-SHELLS.3.measure.mac`
   Status: `done`
-  Evidence: STITCHCAD-G1-1174. Metal reads the fold at 660.000 mm. D494 restores locked canvas-host dependency resolution.
+  Evidence: `1dbef01b`. Fold reads 660.000 mm. D494 repairs the experiment lock.
 - ID: `G5-SHELLS.3.measure.mac.units`
   Status: `done`
   Evidence: STITCHCAD-G1-1175. macOS mm, cm and in survive project opens. D495 clears the fitted outline above the readout.
@@ -174,8 +172,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: STITCHCAD-G1-1176. Six labels at two native sizes and across navigation. Shared Chrome layout passes.
 - ID: `G5-SHELLS.3.pick.linux`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1179. GTK selects cut edges on Wayland.
+- ID: `G5-SHELLS.3.snap.linux`
   Status: `pending`
-  Goal: GTK forwards plain clicks to exact cut-edge selection on Linux and keeps drag intact.
+  Goal: Shift-click snaps to an exact cut vertex in GTK.
 - ID: `G5-SHELLS.4`
   Status: `pending`
   Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
@@ -205,6 +206,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending`
   Goal: native pointer, key, focus and screen-reader tests. Run the shipped app in CI on a native target.
   D496 (P2): after undrafted→drafted open on macOS, two first fold clicks only focused the lower WebView. Retrying worked, and a later first click worked. Trace pointer and focus events in `.10`, fix the cause and verify first-click behavior.
+  D499 (P3): QEMU desktop automation sometimes delivers destination motion before press, producing a click during a requested drag. Own a native test that confirms motion between button down and up.
 - ID: `G5-SHELLS.11`
   Status: `pending`
   Goal: platform matrix, installation, upgrades, rollback and first run.
@@ -228,18 +230,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.pick.linux` | `pending` | Linux cut-edge selection |
+| 1 | `G5-SHELLS.3.snap.linux` | `pending` | Linux vertex snap |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 0c9e5188:apps/desktop/src/canvas/renderer.rs` (`rc=0`) drew `scene.lines` and omitted `scene.labels`.
-- [x] Addressed — desktop build `rc=0`. macOS showed six separate labels at 1080×740 and 960×680. Pan, zoom and fit moved the labels at the larger size. Undrafted open cleared them.
-- [x] No regression — `diff -rq` matched both native drafts (`rc=0`). Both Chrome renderers returned six labels at both sizes, zero box and readout overlaps, working pick and unchanged files (`rc=0`).
+- [x] Root cause — `git show af080c8f:apps/desktop/src/canvas/gtk_viewport.rs` (`rc=0`) showed release without a pick.
+- [x] Addressed — offline build and 1×/2× gesture probes `rc=0`. Weston showed edge pick, blank clear and undrafted clear.
+- [x] No regression — highlight followed pan, toolbar zoom and fit. Wayland trace confirmed motion between press and release for pan. Both runs preserved all 19 saved files (`sha256sum -c`, `rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.labels.mac`: Metal app, two Chrome renderers and book `rc=0`.
+2026-12-03 `.3.pick.linux`: Ubuntu 24.04.5 ARM64, Weston 13, software Vulkan at 1280×800. D499 trace confirmed two automation clicks at the destination and an ordered drag of (120, 106) px.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.labels.mac` STITCHCAD-G1-1176.
+Tree seed `0e468ab0`. `.3.pick.linux` STITCHCAD-G1-1179.

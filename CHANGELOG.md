@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1179 — select cut edges in the Linux viewport
+
+Ubuntu Wayland shows the cut-edge highlight through pan, zoom and fit. Blank space and project opens clear it. All 19 fixture hashes match.
+
 ## STITCHCAD-G1-1178 — restore live ReasonBraid presence
 
 Reused the enrolled role, opened a live subscription, confirmed visibility with ANVIL and reported the cause to the coordinator and peers (D498).
@@ -870,19 +874,15 @@ Verified clean pause with the placement reference pointer. `git show 6d1d4fdc --
 Verified cache-adjusted historical RAM diagnostic. `git show a47d761f -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0963 — record authorized run and tighter RAM ceiling
-
-Historical RAM decision and temporary compiler deferral. `git show a8b1fd0e -- CHANGELOG.md`.
+RAM decision and temporary compiler deferral. `git show a8b1fd0e -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0962 — specify bounded placement reference execution
-
-Bounded placement reference design and first-cause order. `git show 118bd960 -- CHANGELOG.md`.
+Bounded reference design and first-cause order. `git show 118bd960 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0961 — save director-requested clean pause
-
-Verified clean pause after the source joins. `git show 42f9b475 -- CHANGELOG.md`.
+Verified clean pause after source joins. `git show 42f9b475 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0960 — bind complete original Closure placement sources
-
 Stable source and finite-work joins. `git show d539e866 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0959 — compose complete original Closure placement work

@@ -49,9 +49,10 @@ project also clears it. Chrome 158.0.8127.91 showed the same highlight and
 keyboard result with WebGPU and Canvas 2D. The saved project image matched
 byte for byte before and after the selection.
 
-The [native macOS viewport](native-desktop.md#open-a-saved-project) uses the
-same cut-edge search, marks the selected edge in amber and shows its piece name
-and length in the unit chosen in **Measure in**. Click the skirt front's fold
+The [native viewport on macOS and Linux](native-desktop.md#open-a-saved-project)
+uses the same cut-edge search and marks the selected edge in amber through pan,
+zoom and fit. On macOS it shows the piece name and length in the unit chosen in
+**Measure in**. Click the skirt front's fold
 edge and choose **cm** to read **66.0000 cm**. The highlight follows the edge
 through pan, zoom and fit. A click in open space or a snap to a corner clears
 the readout, and project opens retain the unit in the same window.

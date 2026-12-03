@@ -19,6 +19,28 @@ struct Frame {
     stride: i32,
 }
 
+#[derive(Clone, Copy)]
+struct Drag {
+    scene: u64,
+    previous: (i64, i64),
+    panning: bool,
+}
+
+impl Drag {
+    fn movement(&mut self, point: (i64, i64), scale: i32) -> Option<PointerNavigation> {
+        let x = self.previous.0 - point.0;
+        let y = self.previous.1 - point.1;
+        if (x == 0 && y == 0)
+            || (!self.panning && (x as f64).hypot(y as f64) < 3.0 * f64::from(scale))
+        {
+            return None;
+        }
+        self.previous = point;
+        self.panning = true;
+        Some(PointerNavigation::Pan { x, y })
+    }
+}
+
 pub(super) fn attach_input(
     window: &Window,
     renderer: Arc<Mutex<Option<Renderer>>>,
@@ -72,44 +94,63 @@ pub(super) fn attach_input(
             .lock()
             .ok()
             .and_then(|renderer| renderer.as_ref()?.ready_scene_number());
-        drag_origin.set(number.map(|number| (number, physical(input, event.position()))));
+        drag_origin.set(number.map(|scene| Drag {
+            scene,
+            previous: physical(input, event.position()),
+            panning: false,
+        }));
         Propagation::Stop
     });
     let drag_motion = Rc::clone(&drag);
+    let motion_renderer = Arc::clone(&renderer);
     input.connect_motion_notify_event(move |input, event| {
-        let Some((number, (x, y))) = drag_motion.get() else {
+        let Some(mut gesture) = drag_motion.get() else {
             return Propagation::Proceed;
         };
         let point = physical(input, event.position());
-        if let Ok(mut renderer) = renderer.lock() {
-            if let Some(renderer) = renderer
-                .as_mut()
-                .filter(|renderer| renderer.ready_scene_number() == Some(number))
-            {
-                move_view(
-                    renderer,
-                    PointerNavigation::Pan {
-                        x: x - point.0,
-                        y: y - point.1,
-                    },
-                );
-            }
+        if let Some(action) = gesture.movement(point, input.scale_factor()) {
+            move_scene(&motion_renderer, gesture.scene, action);
         }
-        drag_motion.set(Some((number, point)));
+        drag_motion.set(Some(gesture));
         Propagation::Stop
     });
     let release = Rc::clone(&drag);
-    input.connect_button_release_event(move |_, event| {
-        if event.button() == 1 {
-            release.set(None);
+    input.connect_button_release_event(move |input, event| {
+        if event.button() != 1 {
+            return Propagation::Proceed;
         }
-        Propagation::Proceed
+        let Some(mut gesture) = release.take() else {
+            return Propagation::Proceed;
+        };
+        let position = event.position();
+        let point = physical(input, position);
+        let scale = input.scale_factor();
+        if let Some(action) = gesture.movement(point, scale) {
+            move_scene(&renderer, gesture.scene, action);
+        } else if !gesture.panning && contains(input, position) {
+            move_scene(
+                &renderer,
+                gesture.scene,
+                PointerNavigation::Select {
+                    x: point.0,
+                    y: point.1,
+                    reach: u32::try_from(scale).unwrap_or(1).saturating_mul(8),
+                    snap: false,
+                },
+            );
+        }
+        Propagation::Stop
     });
     input.connect_grab_broken_event(move |_, _| {
         drag.set(None);
         Propagation::Proceed
     });
     Ok(())
+}
+
+fn contains(input: &gtk::EventBox, (x, y): (f64, f64)) -> bool {
+    let bounds = input.allocation();
+    x >= 0.0 && y >= 0.0 && x < f64::from(bounds.width()) && y < f64::from(bounds.height())
 }
 
 fn physical(input: &gtk::EventBox, (x, y): (f64, f64)) -> (i64, i64) {
@@ -120,6 +161,17 @@ fn physical(input: &gtk::EventBox, (x, y): (f64, f64)) -> (i64, i64) {
 fn move_view(renderer: &mut Renderer, action: PointerNavigation) {
     if let Err(error) = renderer.navigate_pointer(action) {
         eprintln!("StitchCAD viewport input: {error}");
+    }
+}
+
+fn move_scene(renderer: &Mutex<Option<Renderer>>, number: u64, action: PointerNavigation) {
+    if let Ok(mut renderer) = renderer.lock() {
+        if let Some(renderer) = renderer
+            .as_mut()
+            .filter(|renderer| renderer.ready_scene_number() == Some(number))
+        {
+            move_view(renderer, action);
+        }
     }
 }
 

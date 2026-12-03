@@ -225,7 +225,6 @@ impl Renderer {
             PointerNavigation::Zoom { closer, x, y } => {
                 self.view.zoom_by(zoom_ratio(closer), x, y)?
             }
-            #[cfg(target_os = "macos")]
             PointerNavigation::Select { x, y, reach, snap } => {
                 return self.select(x, y, reach, snap);
             }
@@ -235,7 +234,7 @@ impl Renderer {
         self.replace_view(next)
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     fn select(&mut self, x: i64, y: i64, reach: u32, snap: bool) -> Result<(), Box<dyn Error>> {
         let Some(scene) = self.scene.as_ref() else {
             return Ok(());
