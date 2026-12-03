@@ -306,19 +306,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.release.pdf`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n HPGL_TARGET cce3bf4b -- crates/sc-cli/src/session.rs`, rc=0. The dispatch admitted two targets and omitted PDF.
-  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission release_preflight`, 3 passed, rc=0. PDF checks A0 and tiled A4 at true scale, blocks used open fields, and writes nothing.
-  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission profile_pdf_preview`, 5 passed, rc=0. Preview dimensions, notices and omissions remain verified.
-  Commit: STITCHCAD-G1-1121.
+  Result: scoped PDF inputs and true-scale layout. `git show 82714c84 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.release.package`
-  Status: `pending`
+  Status: `in_progress`
   Goal: prepare an immutable, complete, unapproved candidate under roadmap §9.
   Children: `.files`, `.manifest`, `.prepare`; cross-target verification is `.7.verify`.
 
 - ID: `G4-PROFILES.7.release.package.files`
-  Status: `pending`
-  Goal: derive canonical member paths, hashes and lengths from production artifact and companion bytes.
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n artifact_hashes 82714c84 -- crates/sc-cli crates/sc-mcp`, rc=1. Preflight discarded the writer bytes.
+  - [x] ADDRESSED: `cargo test -p sc-mcp --test admission -- release_preflight profile_hpgl_export_resolves_native_logical_notches_by_context`, 4 passed, rc=0. Both PLT member digests and lengths match the exact bytes, all three targets report both paths.
+  - [x] NO REGRESSION: `cargo test -p sc-mcp --test admission -- release_preflight profile_hpgl_export_resolves_native_logical_notches_by_context`, 4 passed, rc=0. Production checks stay read-only and existing plotted stroke bytes match.
+  Commit: STITCHCAD-G1-1122.
 
 - ID: `G4-PROFILES.7.release.package.manifest`
   Status: `pending`
@@ -604,7 +604,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.release.package.files` | `pending` | bind exact artifact and companion bytes in candidate inventory |
+| 1 | `G4-PROFILES.7.release.package.manifest` | `pending` | bind the nine required fields to checked scope and file inventory |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

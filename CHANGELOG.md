@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1122 — bind production preflight to exact artifact and companion bytes
+
+The preflight reports both member paths, SHA-256 digests and byte lengths from the
+in-memory writer output and canonical companion.
+
 ## STITCHCAD-G1-1121 — check saved PDF production inputs and true-scale layout
 
 Native PDF preflight checks the used units, allowance, material and production notches

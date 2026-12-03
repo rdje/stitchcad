@@ -761,6 +761,13 @@ allowance can produce a marked preview, but it blocks the production check
 when the drawing uses it. The check returns an unapproved record and the
 saved profile digest. It writes no PDF or companion.
 
+For each target, `artifact_hashes` reports the SHA-256 and `byte_length`
+of the output and its canonical companion. For HPGL the member paths are
+`artifacts/pattern.plt` and `artifacts/pattern.plt.record.json`. Both files
+are generated in memory. To reproduce the companion checksum from the result,
+remove `artifact_hashes` and serialize the remaining object with sorted keys,
+two-space indentation, LF line ends and a final newline.
+
 ## Names used in this chapter
 
 | Name | Meaning |
@@ -786,6 +793,7 @@ saved profile digest. It writes no PDF or companion.
 | `draft` | The step that draws the pieces |
 | `export_pattern` | The step that writes the drafted pattern |
 | `check_profile_release` | Check used named DXF, HPGL or PDF requirements under production policy against a saved pin |
+| `artifact_hashes` | Package-relative paths, SHA-256 digests and lengths of the checked output and companion |
 | `prepare_profile_draft` | Evaluates and checks the session's drawing for a Factory Profile |
 | `profile_dxf_draft` | Prepares and writes an unapproved named R12 draft from the selected Factory Profile |
 | `profile_hpgl_draft` | Writes an unapproved HPGL draft with the selected profile's pens |

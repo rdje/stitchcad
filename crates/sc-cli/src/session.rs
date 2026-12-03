@@ -1784,7 +1784,7 @@ impl<R: Repository> Session<R> {
             profile,
         };
         let stage = ArtifactStage::Production;
-        let record = match target {
+        let (path, artifact, record) = match target {
             sc_artifacts::HPGL_TARGET => {
                 let roll_width = fields
                     .get("roll_width_um")
@@ -1797,8 +1797,8 @@ impl<R: Repository> Session<R> {
                             "give a positive usable roll_width_um in whole micrometres",
                         )
                     })?;
-                self.prepare_profile_hpgl(step, request, roll_width, stage)?
-                    .record
+                let plot = self.prepare_profile_hpgl(step, request, roll_width, stage)?;
+                ("artifacts/pattern.plt", plot.text.into_bytes(), plot.record)
             }
             sc_artifacts::PDF_TARGET => {
                 let layout = pdf_layout(fields).ok_or_else(|| {
@@ -1808,13 +1808,26 @@ impl<R: Repository> Session<R> {
                         "give a PDF layout of a0, a0_tiled, a3_tiled or a4_tiled",
                     )
                 })?;
-                Self::prepare_profile_pdf(step, request, pattern, layout, stage)?.record
+                let pdf = Self::prepare_profile_pdf(step, request, pattern, layout, stage)?;
+                ("artifacts/pattern.pdf", pdf.bytes, pdf.record)
             }
-            _ => self.prepare_named_dxf(step, request, stage)?.record,
+            _ => {
+                let dxf = self.prepare_named_dxf(step, request, stage)?;
+                ("artifacts/pattern.dxf", dxf.text.into_bytes(), dxf.record)
+            }
         };
         let mut record =
             production_policy_fields(&record).map_err(|error| Failure::profile(step, &error))?;
         record.insert("profile_content_sha256".to_owned(), Value::Text(digest));
+        let companion = Value::Object(record.clone()).to_text();
+        let files = BTreeMap::from([
+            (path.to_owned(), release_file_record(&artifact)),
+            (
+                format!("{path}.record.json"),
+                release_file_record(companion.as_bytes()),
+            ),
+        ]);
+        record.insert("artifact_hashes".to_owned(), Value::Object(files));
         Ok(Value::Object(record))
     }
 
@@ -2435,6 +2448,19 @@ fn pdf_layout(fields: &BTreeMap<String, Value>) -> Option<sc_artifacts::PageLayo
         sheet,
         overlap: 10_000,
     })
+}
+
+fn release_file_record(bytes: &[u8]) -> Value {
+    Value::Object(BTreeMap::from([
+        (
+            "sha256".to_owned(),
+            Value::Text(sc_store::sha256_hex(bytes)),
+        ),
+        (
+            "byte_length".to_owned(),
+            Value::Int(i64::try_from(bytes.len()).unwrap_or(i64::MAX)),
+        ),
+    ]))
 }
 
 // The recipe with its asserts taken out. A statement ends where the next one starts.

@@ -322,8 +322,13 @@ and reads production notch roles for marks it emits. The
 [PDF check](command-line.md#checking-pdf-inputs-for-production) applies production
 policy to the used units, allowance, material and notch dimensions on the chosen
 true-scale layout. Each native check refuses a drawing with orphaned references
-that still need repair. They return records for review and leave release package
-preparation to a separate operation.
+that still need repair. The result includes a file inventory for the checked
+output and companion. It records their SHA-256 digests and byte lengths against
+their package-relative paths. The companion is the canonical unapproved policy
+record with the saved profile digest. Its own entry appears only in the returned
+inventory, so the companion bytes can be reproduced from the rest of the result.
+For example, the PDF pair uses `artifacts/pattern.pdf` and
+`artifacts/pattern.pdf.record.json`. The native check prepares both in memory.
 
 | API token | Meaning |
 | --- | --- |
@@ -333,6 +338,7 @@ preparation to a separate operation.
 | `DxfProfileInputs::format_decisions` | Reports the disposition and any resolution path for each DXF format input |
 | `DxfProfileInputs::check_named_production_policy` | Checks the used named DXF profile inputs under production policy |
 | `profile_content_sha256` | The checksum of the saved profile's canonical content before any job layer selection |
+| `byte_length` | The number of bytes hashed for one member |
 | `blocks_all` | A profile effect requiring a value in any artifact that uses the field |
 
 ## 9. Diagnostics

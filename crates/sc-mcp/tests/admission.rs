@@ -1706,6 +1706,43 @@ fn profile_hpgl_export_resolves_native_logical_notches_by_context() {
     ] {
         stage_bound_notch_profile(&mut server, "bound-plot", edition, "plt", sample, extra);
     }
+    server
+        .call("save_project", "{}")
+        .expect("saves the plotter profile");
+    let preflight_request = parse(
+        r#"{"target":"plt","roll_width_um":320000,"factory_profile":{
+          "path":"profiles/bound-plot/1.2.0.json","profile_id":"bound-plot",
+          "schema_version":"2.0","content_version":"1.2.0"}}"#,
+    )
+    .expect("production check arguments");
+    let preflight = server
+        .call("check_profile_release", &compact(&preflight_request))
+        .expect("checks the exact production plot");
+    let mut preflight_record = preflight.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("policy record")
+        .clone();
+    let inventory = preflight_record
+        .remove("artifact_hashes")
+        .expect("file inventory");
+    let files = inventory.as_object().expect("paths");
+    assert_eq!(files.len(), 2);
+    let assert_file = |path: &str, bytes: &[u8]| {
+        let file = files[path].as_object().expect("member record");
+        assert_eq!(
+            file["byte_length"].as_int(),
+            i64::try_from(bytes.len()).ok()
+        );
+        assert_eq!(
+            file["sha256"].as_text(),
+            Some(sc_store::sha256_hex(bytes).as_str())
+        );
+    };
+    let companion_bytes = Value::Object(preflight_record).to_text();
+    assert_file(
+        "artifacts/pattern.plt.record.json",
+        companion_bytes.as_bytes(),
+    );
     let request = |edition: &str, file: &str, context: &str| {
         let arguments = format!(
             r#"{{"format":"profile_hpgl_draft","path":"exports/{file}.plt","roll_width_um":320000,
@@ -1772,6 +1809,9 @@ fn profile_hpgl_export_resolves_native_logical_notches_by_context() {
     ] {
         let text =
             std::fs::read_to_string(directory.join(format!("exports/{file}.plt"))).expect("plot");
+        if file == "production" {
+            assert_file("artifacts/pattern.plt", text.as_bytes());
+        }
         let used = text
             .split_once("SP23;")
             .and_then(|(_, tail)| tail.split_once("SP7;").map(|(notches, _)| notches));
@@ -1877,6 +1917,9 @@ fn named_dxf_release_preflight_uses_saved_profile_and_checks_current_geometry() 
     let checked = output.as_object().expect("transcript")["result"]
         .as_object()
         .expect("policy record");
+    let members = checked["artifact_hashes"].as_object().expect("DXF members");
+    assert!(members.contains_key("artifacts/pattern.dxf"));
+    assert!(members.contains_key("artifacts/pattern.dxf.record.json"));
     assert_eq!(
         checked["artifact_policy_stage"].as_text(),
         Some("production")
@@ -2093,6 +2136,9 @@ fn pdf_release_preflight_checks_production_fields_and_true_scale_layout() {
         let record = checked.as_object().expect("transcript")["result"]
             .as_object()
             .expect("policy record");
+        let members = record["artifact_hashes"].as_object().expect("PDF members");
+        assert!(members.contains_key("artifacts/pattern.pdf"));
+        assert!(members.contains_key("artifacts/pattern.pdf.record.json"));
         assert_eq!(record["target"].as_text(), Some("pdf-a0"));
         assert_eq!(
             record["artifact_policy_stage"].as_text(),
