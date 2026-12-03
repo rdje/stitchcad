@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1148 — share the exact drawing data for the native viewport
+
+Rust clients can borrow the current draft through the API. The development viewer uses the shared pattern arrangement, checks row offsets for overflow (D467) and lists six previously omitted G4 commands (D468).
+
 ## STITCHCAD-G1-1147 — open a saved project in the macOS desktop shell
 
 Tauri and React chrome load a saved project through the shared Rust API. The window reported the skirt's revision and rejected an escaping path. A local compatibility implementation resolves the native runtime license conflict (D465).
@@ -700,9 +704,7 @@ Every corpus case is moved,turned and mirrored against a derived bound. The mirr
 
 ## STITCHCAD-G1-1004 — a viewer and editor over the same commands
 
-`bash scripts/dev_shell.sh` draws the reference skirt in your browser with WebGPU. Wheel,drag,click an edge,edit any measurement,undo,redo,save,reopen,export.
-What the page records replays through the command line to the exact bytes it exported,in real Chrome with real events.
-It is a page,not the egui the roadmap names,because that fetch was refused here,and saving does not outlive the page. Building it found D396. G2-02 met,29 of 66.
+WebGPU viewer gestures and edits replayed through the CLI to the exact export bytes. `git show 4e8f4180 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1003 — the PDF measured by renderers nobody here wrote
 
@@ -749,8 +751,7 @@ The viewport math every renderer will share. Views are exact fractions,so 1,000 
 
 ## STITCHCAD-G1-0993 — the browser run:six steps in real Chrome,equal to native;G1-02 and G1-07 are met
 
-Two Chrome processes load a project,evaluate a recipe,solve a constraint,save to IndexedDB,reopen,render and export,and every result equals the native program's. A fresh profile must fail,and does.
-The book has a capability matrix from the recorded run. The drawing is a schematic because drafting is G2. The gauge reads 24 of 66.
+Six browser operations matched the native results. `git show 2c98f38f -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0992 — the license census finds no copyleft;G1-06 is met
 
@@ -758,8 +759,7 @@ The book has a capability matrix from the recorded run. The drawing is a schemat
 
 ## STITCHCAD-G1-0991 — three runtime profiles build;a session can draw and export;G1-01 is met
 
-`native-full`,`native-headless` and `wasm-viewer` each have one command and a stated list of what they leave out. Sessions gain `render`,a schematic from evaluated values,and `export`.
-A save now keeps files and fields it did not write. The gauge reads 21 of 66.
+Three runtime profiles built, sessions gained schematic drawing and export, and saves preserved unknown content. `git show c196bb39 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-0990 — a headless command line drives the real command bus;G1-04 is met
 

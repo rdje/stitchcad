@@ -12,10 +12,8 @@
 
 ## Goal
 
-The tool becomes an **application**: Tauri native on Windows/macOS/Linux and a WASM web app, both per
-the declared runtime profiles, implementing the full UX spec over the same command bus — and the
-UI↔API↔MCP parity invariant is proven by a coverage table plus agent end-to-end runs on every target
-and a real native UI test suite, because MCP tests are not UI tests.
+Tauri on Windows/macOS/Linux and WASM on the web implement the UX spec over the same command bus.
+Prove UI↔API↔MCP parity with a coverage table, agent runs on every target and a native UI suite.
 
 ## Entry criteria
 
@@ -63,14 +61,22 @@ and a real native UI test suite, because MCP tests are not UI tests.
 
 - ID: `G5-SHELLS.1.host`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git ls-tree -r --name-only 69903dfd -- apps/desktop`, zero files, rc=0. D465: `cargo tree` traced the native runtime's one MPL-2.0 dependency to `dirs-sys`'s `OptionExt::contains` call.
-  - [x] ADDRESSED: `scripts/run_desktop.py --offline --build-only`, rc=0. The exact executable in a macOS 27.2.1 test bundle showed revision 0 and refused a missing folder and `../outside`. The replacement made all 156 macOS runtime package declarations pass the license review.
-  - [x] NO REGRESSION: 13 saved files matched a fresh replay, rc=0. One comparison test and nine upstream XDG parser tests passed. No Z3 in either lockfile for G4-01. Rust formatting and book checks passed. Commit STITCHCAD-G1-1147.
-  D466: Tauri writes four ACL schemas under `apps/desktop/gen/schemas`. The staged ignore rule made the index guard refuse an entry forced there in a temporary index.
+  Evidence: `git show 489f8a59 -- docs/tasks/G5-SHELLS.md`. macOS opened revision 0 and refused invalid paths. D465 corrected the runtime license graph. D466 proved rejection of forced schema entries.
 
 - ID: `G5-SHELLS.1.canvas`
-  Status: `pending`
+  Status: `in_progress`
   Goal: compose native wgpu with Tauri chrome and display a saved draft using the shared Rust geometry and viewport.
+
+- ID: `G5-SHELLS.1.canvas.scene`
+  Status: `done`
+  Goal: share the Rust pattern arrangement and give native clients typed access to drawn geometry through `sc-api`.
+  - [x] ROOT CAUSE (WHY + WHERE): `git show 489f8a59:crates/sc-viewer/src/shell.rs` locates private arrangement with unchecked row offsets (D467). Baseline census found only 23 of 29 bus steps in coverage (D468).
+  - [x] ADDRESSED: `cargo test -p sc-api --test drawn_pattern -p sc-viewer --test shell` passed 1 + 14. The saved skirt gave exact CLI geometry and identical repository bytes. All six steps are listed.
+  - [x] NO REGRESSION: `cargo test -p sc-viewport` passed 8 + 2 doc tests, including refusal of four stacked contours spanning ±2^60 µm. API docs passed 2. `cargo tree -e normal` found zero Z3 in both product paths (G4-01). Clippy and book censuses passed. STITCHCAD-G1-1148.
+
+- ID: `G5-SHELLS.1.canvas.surface`
+  Status: `pending`
+  Goal: open the saved draft in the composed macOS surface and check the controls, drawing and resize.
 
 - ID: `G5-SHELLS.2`
   Status: `pending`
@@ -171,16 +177,12 @@ and a real native UI test suite, because MCP tests are not UI tests.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.1.canvas` | `pending` | display the saved draft in the native wgpu surface |
+| 1 | `G5-SHELLS.1.canvas.surface` | `pending` | display the shared drawing in the native wgpu surface |
 
 ## Decisions
 
-- `2026-09-29`: parity (`.9`) and the native UI suite (`.10`) are separate leaves with separate
-  oracles. The roadmap is explicit that agent/MCP tests are not UI tests; merging them would let an
-  agent pass prove a keyboard path that nobody exercised.
-- `2026-09-29`: the UX panels (`.3`–`.8`) are one leaf each so a panel can land, be reviewed in the
-  book, and be exercised by the parity table independently — a single "implement the UX" leaf would be
-  unfalsifiable until the end.
+- `.9` proves agent parity and `.10` exercises the native keyboard, pointer and accessibility paths.
+- `.3`–`.8` track the UX panels separately for book review and parity checks.
 
 ## Open Questions
 

@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+use sc_artifacts::Pattern;
 use sc_cli::{saved_session_opening, Caller, CommandAuthority, Failure, Running};
 use sc_store::{DirectoryRepository, FilePath, Value};
 use std::collections::BTreeMap;
@@ -219,17 +220,23 @@ impl Api {
         Some(Value::Object(fields))
     }
 
-    fn running(&mut self) -> Result<&mut Running<DirectoryRepository>, ApiError> {
-        self.running.as_mut().ok_or_else(|| {
-            ApiError::new(
-                "no_design",
-                "no design is open: start_design makes one, and open_project loads a saved one",
-            )
-        })
+    fn no_design() -> ApiError {
+        ApiError::new(
+            "no_design",
+            "no design is open: start_design makes one, and open_project loads a saved one",
+        )
+    }
+
+    fn running(&self) -> Result<&Running<DirectoryRepository>, ApiError> {
+        self.running.as_ref().ok_or_else(Self::no_design)
     }
 
     fn issue(&mut self, step: &Value) -> Result<Value, ApiError> {
-        let record = self.running()?.step(step)?;
+        let record = self
+            .running
+            .as_mut()
+            .ok_or_else(Self::no_design)?
+            .step(step)?;
         self.recorded.push(step.clone());
         Ok(record)
     }
@@ -293,14 +300,28 @@ impl Api {
         Ok(record)
     }
 
-    fn describe_pattern(&mut self) -> Result<Value, ApiError> {
-        let running = self.running()?;
-        let pattern = running.pattern().ok_or_else(|| {
+    /// Borrow the current revision's drawn geometry for an in-process viewer.
+    ///
+    /// # Errors
+    /// The caller needs inspect authority. An open design needs a successful `draft_pattern`
+    /// since its last change or reopen.
+    pub fn drawn_pattern(&self) -> Result<&Pattern, ApiError> {
+        if !self.caller.authorities.contains(&CommandAuthority::Inspect) {
+            return Err(ApiError::new(
+                "unauthorized",
+                "drawn_pattern needs the inspect authority",
+            ));
+        }
+        self.running()?.pattern().ok_or_else(|| {
             ApiError::new(
                 "no_drawing",
                 "nothing is drawn since the design last changed: draft_pattern draws it",
             )
-        })?;
+        })
+    }
+
+    fn describe_pattern(&self) -> Result<Value, ApiError> {
+        let pattern = self.drawn_pattern()?;
         let extent = |points: &[sc_geometry::Point]| {
             let xs = points.iter().map(|at| at.x());
             let ys = points.iter().map(|at| at.y());

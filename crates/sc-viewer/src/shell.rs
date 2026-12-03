@@ -3,16 +3,15 @@
 //! Every edit is a step of the same grammar a session file uses, handed to the same command bus, and recorded. The recording
 //! replays through the command-line program to the same result, which is the proof that this has no other way to change a Design.
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
-use sc_artifacts::{DrawnPiece, Line, Pattern};
 use sc_cli::{Failure, Running};
 use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
-use sc_viewport::{pick, EdgeRef, Piece, Point, View};
+use sc_viewport::{pick, EdgeRef, PatternScene, Point, View};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
 /// How the shell reaches each step a session can take. The book prints this table, and a test holds the two together.
-pub const COVERAGE: [(&str, &str); 23] = [
+pub const COVERAGE: [(&str, &str); 29] = [
     (
         "evaluate",
         "On opening and after every edit, for the values panel",
@@ -66,10 +65,19 @@ pub const COVERAGE: [(&str, &str); 23] = [
     ),
     ("draft", "On opening and after every edit"),
     ("export_pattern", "The export buttons"),
+    ("check_profile_release", "Available through the API and MCP"),
+    (
+        "preview_release_manifest",
+        "Available through the API and MCP",
+    ),
+    ("prepare_release", "Available through the API and MCP"),
     (
         "export",
         "Not offered: it writes the schematic that predates drafting",
     ),
+    ("stage_profile", "Available through the API and MCP"),
+    ("preview_profile_share", "Available through the API and MCP"),
+    ("prepare_profile_share", "Available through the API and MCP"),
     ("save", "The Save button, and after each export"),
     ("reopen", "The Reopen button"),
 ];
@@ -109,9 +117,6 @@ const LADDER: [(i64, i64); 27] = [
 ];
 const PIXELS_PER_MILLIMETRE: i64 = 4;
 const MICROMETRES_PER_MILLIMETRE: i64 = 1000;
-// Pieces on screen sit in rows, in name order. This is arrangement for looking, not a marker, and nothing is saved.
-const ROW_WIDTH: i64 = 1_200_000;
-const PIECE_GAP: i64 = 20_000;
 const FIT_MARGIN: i64 = 16;
 // How near a click must be, in pixels.
 const PICK_REACH: i64 = 8;
@@ -136,102 +141,6 @@ impl Repository for Shared {
     fn list(&self) -> Result<Vec<FilePath>, RepositoryError> {
         self.0.borrow().list()
     }
-}
-
-#[derive(Clone, Debug)]
-struct Drawn {
-    kind: &'static str,
-    points: Vec<Point>,
-}
-
-#[derive(Clone, Debug, Default)]
-struct Scene {
-    names: Vec<String>,
-    pieces: Vec<Piece>,
-    lines: Vec<Drawn>,
-    labels: Vec<(Point, String)>,
-    width: i64,
-    height: i64,
-}
-
-fn extent(points: &[sc_geometry::Point]) -> (i64, i64, i64, i64) {
-    let (mut low_x, mut low_y, mut high_x, mut high_y) = (i64::MAX, i64::MAX, i64::MIN, i64::MIN);
-    for at in points {
-        low_x = low_x.min(at.x());
-        low_y = low_y.min(at.y());
-        high_x = high_x.max(at.x());
-        high_y = high_y.max(at.y());
-    }
-    (low_x, low_y, high_x, high_y)
-}
-
-// A pattern's y runs up and a screen's runs down. Each piece keeps its own shape, and only the page's axis turns over.
-fn scene_of(pattern: &Pattern) -> Scene {
-    let mut ordered: Vec<&DrawnPiece> = pattern.pieces.iter().collect();
-    ordered.sort_by(|a, b| a.name.cmp(&b.name));
-    let mut scene = Scene::default();
-    let (mut x, mut y, mut row_height) = (0, 0, 0);
-    for piece in ordered {
-        let (low_x, low_y, high_x, high_y) = extent(&piece.cut);
-        let (width, height) = (high_x - low_x, high_y - low_y);
-        if x > 0 && x + width > ROW_WIDTH {
-            y += row_height + PIECE_GAP;
-            x = 0;
-            row_height = 0;
-        }
-        let place = |at: sc_geometry::Point| Point {
-            x: x + at.x() - low_x,
-            y: y + high_y - at.y(),
-        };
-        let polyline = |points: &[sc_geometry::Point]| -> Vec<Point> {
-            points.iter().map(|at| place(*at)).collect()
-        };
-        let closed = |points: &[sc_geometry::Point]| -> Vec<Point> {
-            let mut out = polyline(points);
-            if let Some(first) = out.first().copied() {
-                out.push(first);
-            }
-            out
-        };
-        let line = |item: &Line| vec![place(item.from), place(item.to)];
-        scene.lines.push(Drawn {
-            kind: "cut",
-            points: closed(&piece.cut),
-        });
-        scene.lines.push(Drawn {
-            kind: "sew",
-            points: closed(&piece.sew),
-        });
-        scene.lines.push(Drawn {
-            kind: "grain",
-            points: line(&piece.grain),
-        });
-        for item in &piece.internal {
-            scene.lines.push(Drawn {
-                kind: "internal",
-                points: line(item),
-            });
-        }
-        for mark in &piece.marks {
-            scene.lines.push(Drawn {
-                kind: "notch",
-                points: vec![place(mark.at), place(mark.toward)],
-            });
-        }
-        for label in &piece.labels {
-            scene.labels.push((place(label.at), label.text.clone()));
-        }
-        scene.names.push(piece.name.clone());
-        scene.pieces.push(Piece {
-            outline: polyline(&piece.cut),
-            annotations: Vec::new(),
-        });
-        scene.width = scene.width.max(x + width);
-        scene.height = scene.height.max(y + height);
-        x += width + PIECE_GAP;
-        row_height = row_height.max(height);
-    }
-    scene
 }
 
 fn text(value: &str) -> Value {
@@ -268,7 +177,7 @@ pub struct Shell {
     draft_step: Option<Value>,
     recorded: Vec<Value>,
     bindings: Value,
-    scene: Scene,
+    scene: PatternScene,
     view: View,
     rung: usize,
     size: (i64, i64),
@@ -315,7 +224,7 @@ impl Shell {
             draft_step: Some(draft_step),
             recorded: Vec::new(),
             bindings: Value::List(Vec::new()),
-            scene: Scene::default(),
+            scene: PatternScene::default(),
             view: View::new((1, 1)).map_err(|error| error.to_string())?,
             rung: 17,
             size,
@@ -350,7 +259,8 @@ impl Shell {
             .cloned()
             .unwrap_or(Value::List(Vec::new()));
         if let Some(pattern) = self.running.pattern() {
-            self.scene = scene_of(pattern);
+            self.scene = PatternScene::from_pattern(pattern)
+                .map_err(|error| Failure::usage(&error.to_string()))?;
         }
         self.selected = None;
         Ok(())
@@ -582,7 +492,7 @@ impl Shell {
             .iter()
             .map(|line| {
                 let mut drawn = BTreeMap::new();
-                drawn.insert("kind".to_owned(), text(line.kind));
+                drawn.insert("kind".to_owned(), text(line.kind.token()));
                 drawn.insert("points".to_owned(), self.pixels(&line.points));
                 Value::Object(drawn)
             })

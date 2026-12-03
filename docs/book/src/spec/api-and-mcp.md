@@ -96,6 +96,26 @@ An explicitly requested recording is private project input for replay and can co
 the original values. The native profile workflow sends its replies on stdout and emits
 no additional diagnostics on stdout or stderr during the tested refusal and save sequence.
 
+An in-process Rust viewer can borrow the exact draft through `Api::drawn_pattern`.
+Open the project with `open_project`, then call `draft_pattern` with an empty
+object to evaluate the saved draft description. The draft carries its revision
+and the complete piece geometry. The borrow requires inspect authority and
+returns `no_drawing` until a draft exists at the current revision. On the
+reference skirt this returns the same five pieces as the CLI's canonical export.
+The MCP `describe_pattern` tool continues to return its piece summary.
+
+```rust
+use sc_api::{Api, ApiError};
+use sc_store::Value;
+
+fn saved_piece_count(api: &mut Api) -> Result<usize, ApiError> {
+    let args = Value::Object(Default::default());
+    api.call("open_project", &args)?;
+    api.call("draft_pattern", &args)?;
+    Ok(api.drawn_pattern()?.pieces.len())
+}
+```
+
 ## Authority
 
 An agent holds what it was started with, and can do nothing more. The grant that holds this is built in `sc-core`, so `change_measurement` from a caller without `commit` is refused by the bus itself and not by a check in front of it. The tools with no bus command behind them are held to the same list by the session.
@@ -157,6 +177,8 @@ Those three are every session run. **The first failed, and that was the book's f
 | `propose` | May preview a change |
 | `commit` | May change the design and save it |
 | `generate` | May draw and export |
+| `Api::drawn_pattern` | Borrows the current draft geometry in Rust, with inspect authority |
+| `no_drawing` | The design needs a new draft before its geometry is available |
 | `approve` | A person's alone |
 | `replace` | Says an export may write over an existing file |
 | `render` | The step that draws the old schematic |

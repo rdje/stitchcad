@@ -50,7 +50,9 @@ window closed. The window check used a temporary app bundle with the exact
 executable produced by the launcher.
 
 The [development viewer](dev-shell.md) remains available for drawing and
-editing. The G5 desktop canvas will use the
+editing. Its [pattern arrangement](viewport.md#arrange-a-draft-for-inspection)
+is shared Rust code, and the [Rust API](api-and-mcp.md) can return the exact
+draft geometry of a saved project. The G5 desktop canvas will use the
 [measured native wgpu topology](canvas-hosting.md). Windows and Linux native
 execution, installer behavior and UI parity have their own G5 checks.
 

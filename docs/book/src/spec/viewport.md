@@ -1,9 +1,21 @@
 # Viewport
 
-The `sc-viewport` crate maps between a pattern's coordinates and the screen, and answers what is under the pointer. It
-draws nothing, so every renderer shares the same answers. **What works today:** the mapping, picking, snapping, and the
-synthetic corpus [the canvas-hosting spike](canvas-hosting.md) measured against. **What does not exist yet:** any renderer
-in the product. The spike's renderers are experiments, and a real viewport comes with the dev shell.
+The `sc-viewport` crate maps between a pattern's coordinates and the screen,
+answers what is under the pointer, and arranges a draft for inspection. The
+[development viewer](dev-shell.md) consumes that arrangement. The
+[canvas-hosting spike](canvas-hosting.md) measured the shared coordinate math,
+picking and snapping. The native app currently opens saved projects and shows
+their revision while the GPU surface is implemented.
+
+## Arrange a draft for inspection
+
+`PatternScene::from_pattern` places pieces in name order, with a 20 mm gap.
+It starts another row when the next piece would cross the 1,200 mm row width.
+The view's y axis points down. Cut and sew boundaries, grain, internal lines,
+notches and label positions keep their relative coordinates in whole micrometres.
+The renderer chooses how to draw each layer. The layout is a view of one draft
+and leaves its design coordinates and saved files intact. If the combined
+layout exceeds the coordinate range, the viewport returns an error.
 
 ## The mapping cannot drift
 
@@ -63,5 +75,6 @@ zoom ladder, and 1,000 round trips return to exactly the same view.
 | Name | Meaning |
 | --- | --- |
 | `sc-viewport` | The crate |
+| `PatternScene::from_pattern` | Arranges a draft to draw and inspect in a viewport |
 | `pick` | The edge within reach of a point |
 | `snap` | The vertex nearest a point |

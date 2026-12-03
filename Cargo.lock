@@ -135,6 +135,7 @@ checksum = "357703d41365b4b27c590e3ed91eabb1b663f07c4c084095e60cbed4362dff0d"
 name = "sc-api"
 version = "0.1.0"
 dependencies = [
+ "sc-artifacts",
  "sc-cli",
  "sc-geometry",
  "sc-store",
@@ -237,7 +238,6 @@ version = "0.1.0"
 dependencies = [
  "sc-artifacts",
  "sc-cli",
- "sc-geometry",
  "sc-store",
  "sc-viewport",
 ]
@@ -245,6 +245,10 @@ dependencies = [
 [[package]]
 name = "sc-viewport"
 version = "0.1.0"
+dependencies = [
+ "sc-artifacts",
+ "sc-geometry",
+]
 
 [[package]]
 name = "self_cell"

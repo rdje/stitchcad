@@ -71,7 +71,13 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `render` | Not offered: it draws the schematic that predates drafting |
 | `draft` | On opening and after every edit |
 | `export_pattern` | The export buttons |
+| `check_profile_release` | Available through the API and MCP |
+| `preview_release_manifest` | Available through the API and MCP |
+| `prepare_release` | Available through the API and MCP |
 | `export` | Not offered: it writes the schematic that predates drafting |
+| `stage_profile` | Available through the API and MCP |
+| `preview_profile_share` | Available through the API and MCP |
+| `prepare_profile_share` | Available through the API and MCP |
 | `save` | The Save button, and after each export |
 | `reopen` | The Reopen button |
 
