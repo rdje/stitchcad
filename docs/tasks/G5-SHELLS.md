@@ -88,11 +88,19 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
 - ID: `G5-SHELLS.1.targets.surface.linux`
   Status: `done`
-  Goal: compose Vulkan drawing and controls through GTK. Ubuntu ARM64 used local QEMU disks and installed read-only firmware.
+  Evidence: `git show 1d53e7d6 -- docs/tasks/G5-SHELLS.md`. X11 GTK resize and missing Vulkan passed. D476 localized caches and D477 fixed overlapping painters.
 
 - ID: `G5-SHELLS.1.targets.verify`
+  Status: `in_progress`
+  Goal: verify platform builds and native execution.
+
+- ID: `G5-SHELLS.1.targets.verify.wayland`
+  Status: `done`
+  Evidence: Weston 13 in Ubuntu ARM64, 1120×780. `xdg_toplevel` named StitchCAD, `DISPLAY` unset. Five pieces at revision 0. Capture found 16477 cut and 77 notch pixels. Checksums 13 and smoke `rc=0`. STITCHCAD-G1-1153.
+
+- ID: `G5-SHELLS.1.targets.verify.windows`
   Status: `pending`
-  Goal: verify hosted builds, native Windows execution and Wayland. Record scopes separately from the macOS and Linux X11 results.
+  Goal: verify the Windows target and list any remaining native-run blockers.
 
 - ID: `G5-SHELLS.2`
   Status: `pending`
@@ -193,7 +201,7 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.1.targets.verify` | `pending` | exercise the integrated platforms |
+| 1 | `G5-SHELLS.1.targets.verify.windows` | `pending` | exercise the Windows target |
 
 ## Decisions
 
@@ -206,15 +214,11 @@ The TypeScript shell delegates domain logic to `sc-api` (ADR-0002).
 
 ## Blockers
 
-- `.1.targets.verify` owns Windows and Wayland display runs and hosted builds.
+- `.1.targets.verify` owns hosted builds and remaining Windows execution.
 
 ## Acceptance Checklist
 
-### G5-SHELLS.1.targets.surface.linux
-
-- [x] Root cause — X11 capture `rc=0` showed zero pattern pixels after GTK resize (D477). Late direct presentation erased the controls. Mesa and XDG needed guarded destinations (D476).
-- [x] Addressed — Ubuntu 24.04.5 ARM64 X11 with Mesa software Vulkan, launcher `rc=0`. Five pieces at revision 0. At 840×620 after resize, 10657 cut pixels and 54 notch pixels alongside the controls. Absent adapter kept opening and displayed a diagnostic.
-- [x] No regression — 13 project checksums `rc=0`, five ambient cache candidates absent. Linux runtime graph 213 declarations, no Z3. Mac launcher and book `rc=0`. Wayland and hardware proof stay pending.
+For completed desktop build and surface lanes, follow their immutable commit receipts above.
 
 ## Verification Log
 

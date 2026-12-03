@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1153 — verify that the Linux viewport draws under Wayland
+
+Weston presented the five-piece reference skirt at revision 0 in a native Wayland session. The saved files matched their original checksums.
+
 ## STITCHCAD-G1-1152 — keep Linux pattern drawing and project controls visible together
 
 GTK presents Vulkan images beneath the controls. Ubuntu X11 retained the skirt and its revision when resized, and opened it with a diagnostic when Vulkan was unavailable. The launcher keeps runtime caches local (D476, D477).
@@ -621,23 +625,19 @@ Nobody has cut any of them. The frontier moves to G4. 42 of 66.
 
 ## STITCHCAD-G1-1025 — what a notch means and how a file says it,in both dialects,with a documented default
 
-Single,double and drill each have a meaning and a representation,frozen per dialect. A numbered file draws a notch or codes it as a point,and it is drawn unless asked,since no import system is known.
-Reading the convention found my numbered files broke its own rule on layer 13,now fixed. No receiver has read any of it.
+Notch types have declared dialect representations. The numbered exports use the required layer 13. `git show 267f4fd6 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1024 — a reader written separately from the format,which agrees and is not an engine
 
-No independent engine is available,so G3-05 stays open with the director. A separate agent wrote a reader from the format's description alone,and every corner at every size lands within 10 µm of the recipe.
-It reads and adds,and rebuilds no curve,so it is the nearest thing and not the thing.
+The independent reader puts all graded corners within 10 µm. Independent drafting remains open. `git show 398140d9 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1023 — every size frozen beside the offset corpus,with the suite proved by a mutation
 
-One command runs the offset corpus and every size of three garments by both paths. A micrometre injected into a copy of the offset engine or the rules turns it red,and the suite has to pass unmutated first.
-My first proof read every row as failed because nothing had run,and the clean first row is what showed it. G3-08 met,41 of 66.
+The size and offset corpus passes clean and detects a one-micrometre mutation. `git show ab3cab25 -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1022 — three named grading modes,each with its own files and what it loses
 
-Base plus rules,embedded rules and all contours are written apart,and no mode is universal. Each record says what its mode loses and that no receiver has read it. A reader in the test moves each corner by a rule to where the nest has it,so two files not written from each other agree.
-Embedded rules hold identifiers and not deltas,which the book had wrong. G3-07 met,40 of 66.
+Three grading modes declare their losses and match the graded corners in an internal replay. `git show e429da5d -- CHANGELOG.md`.
 
 ## STITCHCAD-G1-1021 — the two ends of a size set,checked after coming through a written file
 

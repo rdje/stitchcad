@@ -87,8 +87,11 @@ In an Ubuntu 24.04.5 ARM64 guest with X11 and Mesa's software Vulkan driver,
 the reference skirt opened at revision `0` with five pieces. Resizing the
 window from 1080 × 740 to 840 × 620 kept the controls visible and refit the
 pattern. The 13 files in the saved project matched their pre-open checksums.
-Windows execution, Wayland coverage and hardware rendering measurements have
-their own G5 checks, along with interactive drafting and installation.
+On the same guest, Weston 13.0.0 provided a Wayland session at 1120 × 780.
+With only the Wayland display configured for StitchCAD, it opened the same
+five pieces at revision `0` and preserved all 13 files. The Windows window,
+hardware rendering measurements, interactive drafting and installation have
+their own G5 checks.
 
 ## Names used in this chapter
 
