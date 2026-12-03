@@ -572,8 +572,9 @@ profile's explicit width. A notch layer applies when the draft writes these mark
 allowance or an open allowance that omits its cut boundary leaves that notch layer unused.
 If the included cut contour contains a named notch with logical bindings, add
 `"notch_context": "sample"` or `"notch_context": "production"` inside `factory_profile`.
-The field selects the pinned dimensional declarations for bound marks. The companion
-records these roles and the draft shows an omission if a mark remains open.
+The field selects the dimensional declarations for bound marks. A job layer applies to a
+notch declaration read by those roles or by an active target rule. The companion records
+the used roles and layer decisions, and the draft shows an omission if a mark remains open.
 Open shrinkage badges the uncompensated drawing and names the
 required observation. A recorded pair compensates the exported coordinates after drafting.
 For example, positive X shrinkage enlarges the X dimensions before the final width check.

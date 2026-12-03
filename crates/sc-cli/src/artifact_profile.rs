@@ -16,6 +16,7 @@ use sc_profiles::{
     NotchContext, ParamValue, Parameter, Profile, Refusal, Resolve, Stage, State, SCHEMA_VERSION,
 };
 use sc_store::Value;
+use std::cell::OnceCell;
 use std::collections::BTreeMap;
 
 mod composition;
@@ -335,22 +336,44 @@ impl<'a> DxfProfileInputs<'a> {
             open_allowance,
             notch_context,
         } = plan;
-        let composed_notch = if allowance == DxfAllowancePolicy::IncludedInContour
+        let composed_values: BTreeMap<_, _> = composition
+            .notch_fields()
+            .map(|name| (name, OnceCell::new()))
+            .collect();
+        let composed_notch = |name: &str| {
+            let Some(cell) = composed_values.get(name) else {
+                return Ok(None);
+            };
+            cell.get_or_init(|| composition.compose_notch(self.profile, name))
+                .as_ref()
+                .map(Option::as_ref)
+                .map_err(Clone::clone)
+        };
+        let notch_parameter = if allowance == DxfAllowancePolicy::IncludedInContour
             && drawing
                 .pieces
                 .iter()
                 .any(|piece| authored_notch_count(piece) > 0)
         {
-            composition.compose_notch(self.profile)?
+            composed_notch(composition::NOTCH_FIELD)?.map(|(parameter, _)| parameter)
         } else {
             None
         };
-        let notch_parameter = composed_notch.as_ref().map(|(parameter, _)| parameter);
         let (notches, open_notches) = self
             .bind_notches(drawing, allowance, notch_parameter)?
             .for_writer(DxfNotchPolicy::Authored, DxfNotchPolicy::Open, &mut fields);
         let logical = if contour == CutContour::WithAllowance {
-            prepare_logical_notches(self.profile, drawing, notch_context, ArtifactStage::Draft)?
+            prepare_logical_notches(drawing, notch_context, |bindings, context| {
+                self.profile.notch_artifact_scope_using(
+                    bindings,
+                    context,
+                    ArtifactStage::Draft,
+                    |parameter| {
+                        Ok(composed_notch(&parameter.name)?
+                            .map_or(parameter, |(selected, _)| selected))
+                    },
+                )
+            })?
         } else {
             None
         };
@@ -475,7 +498,16 @@ impl<'a> DxfProfileInputs<'a> {
             unresolved_fields,
             logical.map(|notches| notches.record),
         )?;
-        composition.add_to(&mut artifact, composed_notch.map(|(_, record)| record))?;
+        let notch_records = composed_values
+            .into_iter()
+            .filter_map(|(name, value)| {
+                let Some(Ok(Some((_, record)))) = value.into_inner() else {
+                    return None;
+                };
+                Some((name.to_owned(), record))
+            })
+            .collect();
+        composition.add_to(&mut artifact, notch_records)?;
         Ok(artifact)
     }
 

@@ -4,8 +4,8 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Physical settings for logical notches
 
-Pinned PDF and DXF use an explicit dimension context for bound cut marks and record their roles.
-Named DXF can draw resolved authored and bound marks side by side or qualify an open omission.
+Pinned PDF and DXF use explicit notch dimensions by context. Named DXF composes a job declaration
+only when an emitted notch role or target rule reads it. Its record preserves the selected source.
 D443 resolved. Slits skip width, and an open style needs its own observation.
 
 ## Versioned profile staging

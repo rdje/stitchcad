@@ -224,12 +224,43 @@ impl Profile {
         context: NotchContext,
         stage: ArtifactStage,
     ) -> Result<NotchArtifactScope<'a>, Refusal> {
+        self.notch_artifact_scope_using(bindings, context, stage, Ok)
+    }
+
+    /// Applies the artifact policy to used roles with a caller-provided effective declaration.
+    ///
+    /// The caller can compose job layers when a role is reached. The effective style controls
+    /// whether the scope progresses to dimensions and encoding.
+    ///
+    /// # Errors
+    /// Refuses invalid roles, preparation failures and mismatched effective declarations.
+    pub fn notch_artifact_scope_using<'a>(
+        &'a self,
+        bindings: NotchProfileBindings,
+        context: NotchContext,
+        stage: ArtifactStage,
+        effective: impl Fn(&'a Parameter) -> Result<&'a Parameter, Refusal>,
+    ) -> Result<NotchArtifactScope<'a>, Refusal> {
         let field = |role, parameter: &'a Parameter| NotchArtifactField {
             role,
             parameter,
             policy: parameter.artifact_policy(stage, Some(ArtifactImpact::Notch)),
         };
-        let style = self.notch_spec(bindings.style, "notch.style")?;
+        let selected = |parameter: &'a Parameter, role| {
+            let chosen = effective(parameter)?;
+            if chosen.name != parameter.name || chosen.kind != parameter.kind {
+                return Err(notch_refusal(
+                    "profile_binding_role_mismatch",
+                    role,
+                    "keep the declared field name and kind when composing this notch role",
+                ));
+            }
+            Ok(chosen)
+        };
+        let style = selected(
+            self.notch_spec(bindings.style, "notch.style")?,
+            "notch.style",
+        )?;
         let mut fields = vec![field("notch.style", style)];
         if !matches!(style.state, State::Unknown | State::Choice) {
             let Some(ParamValue::Notch(spec)) = &style.value else {
@@ -248,9 +279,12 @@ impl Profile {
             }
             let dimensions = context.dimensions(bindings);
             let (depth, width) = context.dimension_fields();
-            fields.push(field(depth, self.notch_spec(dimensions.depth, depth)?));
+            fields.push(field(
+                depth,
+                selected(self.notch_spec(dimensions.depth, depth)?, depth)?,
+            ));
             if spec.code == "V" {
-                let declared = self.notch_spec(dimensions.width, width)?;
+                let declared = selected(self.notch_spec(dimensions.width, width)?, width)?;
                 if !matches!(declared.state, State::Unknown | State::Choice)
                     && !matches!(&declared.value, Some(ParamValue::Notch(spec)) if spec.width_mm.is_some())
                 {
@@ -264,7 +298,7 @@ impl Profile {
             }
             fields.push(field(
                 "notch.encoding",
-                self.notch_encoding(bindings.encoding)?,
+                selected(self.notch_encoding(bindings.encoding)?, "notch.encoding")?,
             ));
         }
         let policies: Vec<_> = fields.iter().map(|field| field.policy).collect();

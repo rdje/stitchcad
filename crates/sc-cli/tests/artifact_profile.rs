@@ -824,8 +824,7 @@ fn notch_strokes_mm(dxf: &str) -> Vec<[[f64; 2]; 2]> {
         .collect()
 }
 
-#[test]
-fn named_draft_prepares_bound_notches_without_replacing_authored_marks() {
+fn bound_dxf_fixture() -> (Value, Value, Profile) {
     let session = parse(
         r#"{"format":1,"design":"01ARZ3NDEKTSV4RRFFQ69G5FAV","inputs":[],
       "recipe":"let w: length = 90 mm\nlet h: length = 60 mm\nlet a: length = 10 mm\n"}"#,
@@ -860,6 +859,30 @@ fn named_draft_prepares_bound_notches_without_replacing_authored_marks() {
     };
     geometry.width_mm = Some(sc_constraints::Rational::int(4));
     let base = with_parameter(&base, parse(r#"{"name":"notch_encoding","type":"enum","domain":["drawn_geometry"],"state":"known","value":"drawn_geometry"}"#).expect("encoding"));
+    (session, draft, base)
+}
+
+fn with_bound_sample(base: &Profile, sample: &str) -> Profile {
+    let mut profile = with_parameter(base, parse(sample).expect("sample geometry"));
+    profile.logical_bindings = [
+        (1, "notch_geometry"),
+        (2, "sample_notch_geometry"),
+        (3, "notch_encoding"),
+    ]
+    .into_iter()
+    .map(|(bits, name)| {
+        (
+            ProfileParameterRef::new(EntityId::from_bits(bits)),
+            name.to_owned(),
+        )
+    })
+    .collect();
+    profile
+}
+
+#[test]
+fn named_draft_prepares_bound_notches_without_replacing_authored_marks() {
+    let (session, draft, base) = bound_dxf_fixture();
     for (context, open, dimensions, refusal) in [
         (Some("sample"), false, &[(5.0, 4.0), (2.0, 3.0)][..], None),
         (
@@ -876,20 +899,7 @@ fn named_draft_prepares_bound_notches_without_replacing_authored_marks() {
         } else {
             r#"{"name":"sample_notch_geometry","type":"notch_spec","state":"known","value":{"code":"V","depth_mm":2,"width_mm":3,"sample_mm":2}}"#
         };
-        let mut profile = with_parameter(&base, parse(sample).expect("sample geometry"));
-        profile.logical_bindings = [
-            (1, "notch_geometry"),
-            (2, "sample_notch_geometry"),
-            (3, "notch_encoding"),
-        ]
-        .into_iter()
-        .map(|(bits, name)| {
-            (
-                ProfileParameterRef::new(EntityId::from_bits(bits)),
-                name.to_owned(),
-            )
-        })
-        .collect();
+        let profile = with_bound_sample(&base, sample);
         let mut repository = with_saved_profile(&profile);
         let Value::Object(mut export) = draft_export_step() else {
             unreachable!("export object")
@@ -961,6 +971,87 @@ fn named_draft_prepares_bound_notches_without_replacing_authored_marks() {
                 depth["decision"].as_object().expect("decision")["disposition"].as_text(),
                 Some("sidecar")
             );
+        }
+    }
+}
+
+#[test]
+fn named_draft_composes_layers_for_the_bound_notch_roles_it_uses() {
+    let (session, draft, base) = bound_dxf_fixture();
+    let profile = with_bound_sample(
+        &base,
+        r#"{"name":"sample_notch_geometry","type":"notch_spec",
+      "state":"preference","provenance":"Factory sample option",
+      "value":{"code":"V","depth_mm":2,"width_mm":3,"sample_mm":2}}"#,
+    );
+    for (context, depth) in [("sample", 6.25), ("production", 5.0)] {
+        let mut repository = with_saved_profile(&profile);
+        let Value::Object(mut export) = draft_with_layers(
+            r#"[
+          {"layer":"hard_restriction","source":"sample tool",
+           "parameter":{"name":"sample_notch_geometry","type":"notch_spec","state":"known",
+             "value":{"code":"V","depth_mm":"6.25","width_mm":4,"sample_mm":3}}},
+          {"layer":"preference","source":"sample job",
+           "parameter":{"name":"sample_notch_geometry","type":"notch_spec","state":"preference",
+             "value":{"code":"V","depth_mm":"6.25","width_mm":4,"sample_mm":3},"provenance":"Job cutting setup"}}
+        ]"#,
+        ) else {
+            unreachable!("job request")
+        };
+        let Some(Value::Object(pin)) = export.get_mut("factory_profile") else {
+            unreachable!("profile pin")
+        };
+        pin.insert("notch_context".to_owned(), Value::Text(context.to_owned()));
+        let mut running = Running::open(&session, &mut repository).expect("open");
+        running.step(&draft).expect("drafts the two marks");
+        running
+            .step(&Value::Object(export))
+            .expect("writes the used scope");
+        running
+            .step(&parse(r#"{"do":"save"}"#).expect("save step"))
+            .expect("save both files");
+        drop(running);
+        let (mut store, _) = ProjectStore::open(repository).expect("reopen store");
+        let project = store.load().expect("saved project").project;
+        let file = |path| {
+            std::str::from_utf8(
+                project
+                    .file(&FilePath::new(path).expect("path"))
+                    .expect("artifact"),
+            )
+            .expect("text")
+        };
+        let strokes = notch_strokes_mm(file("exports/factory.dxf"));
+        assert_eq!(strokes.len(), 4);
+        let [mouth, tip] = strokes[2];
+        assert!((tip[1] - mouth[1] - depth).abs() <= 0.001);
+        let record = parse(file("exports/factory.dxf.record.json")).expect("companion");
+        let record = record.as_object().expect("record");
+        if context == "sample" {
+            let composition = record["factory_composition"]
+                .as_object()
+                .expect("used sources");
+            let sample = composition["sample_notch_geometry"]
+                .as_object()
+                .expect("sample decisions");
+            let selected = sample["selected"].as_object().expect("selected source");
+            assert_eq!(selected["source"].as_text(), Some("sample job"));
+            let logical = record["factory_logical_notches"]
+                .as_object()
+                .expect("bound record");
+            let entry = logical["entries"].as_list().expect("bindings")[0]
+                .as_object()
+                .expect("bound mark");
+            let fields = entry["fields"].as_object().expect("used roles");
+            let depth = fields["notch.sample.depth"]
+                .as_object()
+                .expect("depth role");
+            let decision = depth["decision"]
+                .as_object()
+                .expect("effective declaration");
+            assert_eq!(decision["provenance"].as_text(), Some("Job cutting setup"));
+        } else {
+            assert!(!record.contains_key("factory_composition"));
         }
     }
 }

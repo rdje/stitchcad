@@ -120,8 +120,11 @@ The named `NOTCH` layer carries both strokes at true size.
 
 Each bound mark's used fields and affected pieces appear in `factory_logical_notches`.
 The draft omits an open bound mark with an on-piece notice and retains other marks whose
-settings are ready. A blocking field refuses both files. The existing job-level notch layers
-apply to authored marks. Bound marks use the declarations from the pinned edition.
+settings are ready. A blocking field refuses both files. Job layers can apply to the used
+`notch_geometry`, `sample_notch_geometry` or `notch_encoding` declarations. For example,
+a job preference and a tool restriction can select a 6.25 mm sample depth from a factory
+preference for 2 mm. The draft records the selected source. Production dimensions ignore
+that sample declaration. A layer can also apply when an active target rule reads its field.
 
 When `seam_allowance_policy` is open, the draft omits the cut boundary and the notch strokes
 anchored to it. It keeps the sew boundary on its selected layer and retains drills. The draft's

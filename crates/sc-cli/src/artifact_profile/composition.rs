@@ -28,37 +28,39 @@ pub(super) const NOTCH_FIELD: &str = "notch_geometry";
 #[derive(Default)]
 pub(crate) struct DraftComposition {
     fields: BTreeMap<String, Value>,
-    notches: Vec<JobDeclaration>,
+    notches: BTreeMap<String, Vec<JobDeclaration>>,
 }
 
 impl DraftComposition {
     pub(super) fn compose_notch(
         &self,
         profile: &Profile,
+        name: &str,
     ) -> Result<Option<(Parameter, Value)>, Refusal> {
-        if self.notches.is_empty() {
+        let Some(declarations) = self.notches.get(name) else {
             return Ok(None);
-        }
-        let layers = self
-            .notches
+        };
+        let layers = declarations
             .iter()
             .map(JobDeclaration::layer)
             .collect::<Vec<_>>();
-        compose_field(profile, NOTCH_FIELD, &layers).map(Some)
+        compose_field(profile, name, &layers).map(Some)
+    }
+
+    pub(super) fn notch_fields(&self) -> impl Iterator<Item = &str> {
+        self.notches.keys().map(String::as_str)
     }
 
     pub(super) fn add_to(
         &self,
         artifact: &mut DxfArtifact,
-        notch: Option<Value>,
+        notches: BTreeMap<String, Value>,
     ) -> Result<(), Refusal> {
-        if self.fields.is_empty() && notch.is_none() {
+        if self.fields.is_empty() && notches.is_empty() {
             return Ok(());
         }
         let mut fields = self.fields.clone();
-        if let Some(record) = notch {
-            fields.insert(NOTCH_FIELD.to_owned(), record);
-        }
+        fields.extend(notches);
         let Value::Object(mut record) = sc_store::parse(&artifact.record)
             .map_err(|error| malformed("record", &error.to_string()))?
         else {
@@ -92,12 +94,23 @@ pub(crate) fn compose_named_fields(
         .enumerate()
         .map(|(index, item)| read_declaration(index, item))
         .collect::<Result<Vec<_>, _>>()?;
-    let (notches, declarations): (Vec<_>, Vec<_>) = declarations
-        .into_iter()
-        .partition(|item| item.parameter.name == NOTCH_FIELD);
     let rule_fields = profile
         .artifact_rule_fields(sc_artifacts::TARGET)
         .map_err(|error| malformed("factory_profile.layers", &error.to_string()))?;
+    let (notch_layers, declarations): (Vec<_>, Vec<_>) =
+        declarations.into_iter().partition(|item| {
+            let name = item.parameter.name.as_str();
+            name == NOTCH_FIELD
+                || (matches!(name, "sample_notch_geometry" | "notch_encoding")
+                    && !rule_fields.contains(name))
+        });
+    let mut notches = BTreeMap::<_, Vec<_>>::new();
+    for item in notch_layers {
+        notches
+            .entry(item.parameter.name.clone())
+            .or_default()
+            .push(item);
+    }
     let mut inputs: BTreeMap<&str, Vec<LayerDeclaration<'_>>> = BTreeMap::new();
     for item in &declarations {
         let name = item.parameter.name.as_str();

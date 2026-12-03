@@ -113,10 +113,11 @@ pub(crate) fn write_profile_pdf_preview(
         (
             select_cut_notches(profile, pattern, ArtifactStage::Preview, "PDF preview")?,
             prepare_logical_notches(
-                profile,
                 pattern,
                 requested_notch_context(notch_context),
-                ArtifactStage::Preview,
+                |bindings, context| {
+                    profile.notch_artifact_scope(bindings, context, ArtifactStage::Preview)
+                },
             )?,
         )
     } else {

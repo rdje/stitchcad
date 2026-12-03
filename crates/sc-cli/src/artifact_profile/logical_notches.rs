@@ -1,8 +1,8 @@
 use super::{format_record, DxfFieldDecision};
 use sc_artifacts::{MarkKind, NotchGeometry, Pattern};
-use sc_core::command::{ArtifactDisposition, ArtifactStage};
+use sc_core::command::ArtifactDisposition;
 use sc_core::ontology::NotchProfileBindings;
-use sc_profiles::{NotchContext, ParamValue, Profile, Refusal};
+use sc_profiles::{NotchArtifactScope, NotchContext, ParamValue, Refusal};
 use sc_store::Value;
 use std::collections::BTreeMap;
 
@@ -29,11 +29,10 @@ pub(super) fn requested_notch_context(value: Option<&Value>) -> Option<NotchCont
     }
 }
 
-pub(super) fn prepare_logical_notches(
-    profile: &Profile,
+pub(super) fn prepare_logical_notches<'a>(
     drawing: &Pattern,
     context: Option<NotchContext>,
-    stage: ArtifactStage,
+    scope_of: impl Fn(NotchProfileBindings, NotchContext) -> Result<NotchArtifactScope<'a>, Refusal>,
 ) -> Result<Option<LogicalNotches>, Refusal> {
     let mut groups = BTreeMap::<_, BTreeMap<_, usize>>::new();
     for piece in &drawing.pieces {
@@ -65,7 +64,7 @@ pub(super) fn prepare_logical_notches(
     let mut assumed = false;
     let mut preferred = false;
     for (bindings, pieces) in groups {
-        let scope = profile.notch_artifact_scope(bindings, context, stage)?;
+        let scope = scope_of(bindings, context)?;
         let settings = scope.drawn_notch_geometry()?;
         let open = settings == NotchGeometry::Open;
         assumed |= !open && scope.policy.disposition() == ArtifactDisposition::Badge;

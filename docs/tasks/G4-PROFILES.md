@@ -180,13 +180,11 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.effects`
   Status: `done`
-  Result: 2 artifact-policy tests cover all 24 cells and state-derived provenance.
-  Evidence: `git show 6ad4ec99 -- docs/tasks/G4-PROFILES.md`.
+  Result: 24 policy cells. `git show 6ad4ec99 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.closure`
   Status: `done`
-  Result: 4 artifact-policy tests cover closure scope, unrelated fields and reached cycles.
-  Evidence: `git show 3547d55e -- docs/tasks/G4-PROFILES.md`.
+  Result: closure scope and cycles. `git show 3547d55e -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.bindings`
   Status: `done`
@@ -206,8 +204,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.constraint-scope`
   Status: `done`
-  Result: 30 schema tests cover scoped retries, active rule inputs and unrelated observations.
-  Evidence: `git show 95cf266f -- docs/tasks/G4-PROFILES.md`.
+  Result: scoped retries and rule inputs. `git show 95cf266f -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.dxf-session`
   Status: `done`
@@ -289,14 +286,19 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 - ID: `G4-PROFILES.7.symbols.dxf`
   Status: `done`
-  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n write_dxf_draft_with_logical_notches f4365c93 -- crates/sc-artifacts/src/dxf.rs`, rc=1. The writer lacked bound notch settings.
-  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile notch`, 9 passed, rc=0. Mixed marks keep physical dimensions, open sample omits one mark, and missing context refuses.
-  - [x] NO REGRESSION: `cargo test -p sc-artifacts --test dxf`, 8 passed, rc=0. Named layers and legacy geometry remain exact.
-  Commit: STITCHCAD-G1-1114.
+  Result: named DXF dimensions and selective omission. `git show da31da24 -- docs/tasks/G4-PROFILES.md`.
 
 - ID: `G4-PROFILES.7.symbols.dxf.layers`
+  Status: `done`
+  - [x] ROOT CAUSE (WHY + WHERE): `git grep -n notch_artifact_scope_using da31da24 -- crates/sc-profiles/src/schema/notch_binding.rs`, rc=1. Roles read the pinned values without a job layer.
+  - [x] ADDRESSED: `cargo test -p sc-cli --test artifact_profile notch`, 10 passed, rc=0. The sample job selects 6.25 mm with its source. Production remains 5 mm and skips that layer.
+  - [x] NO REGRESSION: `cargo test -p sc-profiles --test schema logical_notch`, 3 passed, rc=0. Existing policy and physical settings still pass.
+  Native PDF bound-notch regression: 1 passed.
+  Commit: STITCHCAD-G1-1115.
+
+- ID: `G4-PROFILES.7.symbols.hpgl`
   Status: `pending`
-  Goal: compose job declarations only for roles used by named DXF's bound marks.
+  Goal: write bound plotter notches with the selected context, pens and quantization checks.
 
 - ID: `G4-PROFILES.8`
   Status: `done`
@@ -591,7 +593,7 @@ HPGL joins DXF and PDF with a real-plotter reference.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G4-PROFILES.7.symbols.dxf.layers` | `pending` | apply sourced DXF layers to used bound roles |
+| 1 | `G4-PROFILES.7.symbols.hpgl` | `pending` | write bound cut marks in plotter drafts |
 | 2 | `G4-PROFILES.4.hosted` | `pending` | current Z3 and mutation verdict after the next authorized push |
 
 ## Decisions

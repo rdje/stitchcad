@@ -457,6 +457,9 @@ records include the requested context, active fields and any omissions. Each art
 stage still governs its policy, including when it shows production dimensions.
 A slit reads depth and encoding. An open style needs a style observation before
 the writer can know which other declarations it will use.
+In named DXF, an active role can read a declaration composed from the pinned profile
+and job layers. The draft companion preserves both the effective role decision and
+the source decision in `factory_composition`.
 
 | Name | Type | Values |
 | --- | --- | --- |

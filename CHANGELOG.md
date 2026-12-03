@@ -7,6 +7,11 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1115 — compose job layers for bound DXF notch roles
+
+Named DXF applies job layers to the logical roles it uses. The companion retains the
+effective declaration and its source. Production dimensions skip an unused sample layer.
+
 ## STITCHCAD-G1-1114 — prepare bound cut notches in named DXF drafts
 
 Named DXF draws bound sample or production geometry alongside authored notches. The draft
