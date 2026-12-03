@@ -135,49 +135,49 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `git show 3fbe76a2 -- docs/tasks/G5-SHELLS.md` (macOS gestures).
 - ID: `G5-SHELLS.3.nav.native.platforms`
   Status: `done`
-  Evidence: STITCHCAD-G1-1165. D488: GTK restores wheel and drag under Wayland where a second WebView did not deliver gestures.
+  Evidence: STITCHCAD-G1-1165, D488. GTK restores Wayland wheel and drag after WebView input failed.
 - ID: `G5-SHELLS.3.nav.native.verify`
   Status: `pending`
   Goal: X11 pointer proof and Windows pointer implementation/display when the Windows session in `.1.targets.verify.hosted` is available.
 
 - ID: `G5-SHELLS.3.pick.range`
   Status: `done`
-  Evidence: STITCHCAD-G1-1166 closes D489, which could panic or misidentify an edge or vertex at wide coordinates.
+  Evidence: STITCHCAD-G1-1166, D489. Exact edge and vertex searches at wide coordinates.
 - ID: `G5-SHELLS.3.pick.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1167. Browser cut-edge selection, keyboard centre pick and both renderers verified.
 - ID: `G5-SHELLS.3.snap.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1168. Both browser renderers snapped the same corner. D490 makes out-of-range screen reach return a diagnostic.
+  Evidence: STITCHCAD-G1-1168. Both renderers snap the same corner. D490 diagnoses out-of-range reach.
 - ID: `G5-SHELLS.3.measure.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1169. Browser millimetre readout uses exact draft length. D492 fixes one-micrometre rounding errors near a half-micrometre boundary.
+  Evidence: STITCHCAD-G1-1169, D492. Exact draft length rounds correctly near half-micrometre ties.
 - ID: `G5-SHELLS.3.measure.units`
   Status: `done`
-  Evidence: STITCHCAD-G1-1170. Millimetres, centimetres and inches use exact ratios and survive project changes in the same tab.
+  Evidence: STITCHCAD-G1-1170. Exact mm, cm and in survive project opens in the tab.
 - ID: `G5-SHELLS.3.labels.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1171. Six skirt labels are separated at fit (D481), and all six stay clear of the measurement readout (D493).
+  Evidence: STITCHCAD-G1-1171, D481 and D493. Six skirt labels and readout stay separate at fit.
 - ID: `G5-SHELLS.3.pick.mac`
   Status: `done`
-  Evidence: STITCHCAD-G1-1172. Metal draws the cut-edge highlight through drag, zoom and fit. Blank canvas and project open clear it.
+  Evidence: STITCHCAD-G1-1172. Metal edge highlight follows navigation and clears on blank canvas and open.
 - ID: `G5-SHELLS.3.snap.mac`
   Status: `done`
   Evidence: STITCHCAD-G1-1173. Shift-click marks the cut vertex through drag, zoom and fit.
 - ID: `G5-SHELLS.3.measure.mac`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1174. Metal reads the fold at 660.000 mm. D494 restores locked canvas-host dependency resolution.
+- ID: `G5-SHELLS.3.measure.mac.units`
   Status: `pending`
-  Goal: show the selected edge's piece name and exact length in millimetres on macOS.
-
+  Goal: choose mm, cm or in in the macOS window with the same exact conversions as the browser.
 - ID: `G5-SHELLS.4`
   Status: `pending`
   Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
-  Acceptance: every Piece field is editable or visibly read-only with a reason, and label previews match exported labels.
-
+  Acceptance: editable Piece fields or reasons for read-only values. Preview labels match exports.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel with size sets, base size, both paths, the equivalence report and per-mode interchange options.
-  Acceptance: show the sizing path, tolerance and any bounded divergence. Extreme sizes are checkable in the UI.
-
+  Acceptance: show path, tolerance and bounded divergence. Let users check extreme sizes.
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: no-code Profile Editor for parameters, constraints, evidence and artifact effects, with evidence scope visible per claim.
@@ -228,18 +228,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.3.measure.mac` | `pending` | macOS cut-edge readout |
+| 1 | `G5-SHELLS.3.measure.mac.units` | `pending` | macOS display units |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show 0d460d43:apps/desktop/chrome/src/viewport.ts` (`rc=0`) shows the same select action for all modifiers.
-- [x] Addressed — desktop build `rc=0`. Shift-click at (643,592) in Metal marked (638,596). Drag moved the diamond +60,−35 and fit restored it after zoom. Blank space and undrafted open cleared the mark. App exit `rc=0`.
-- [x] No regression — plain click restored the edge line. `sc-viewer --test shell` pick and snap passed three tests (`rc=0`). `diff -rq` matched both saved projects (`rc=0`).
+- [x] Root cause — prior `navigate_pointer` returned only unit (`git show 64dce41a:apps/desktop/src/main.rs`, `rc=0`). D494: canvas-host locked metadata refused with `cannot update the lock file`. STITCHCAD-G1-1166 missed its `num-bigint` dependency edge.
+- [x] Addressed — desktop build `rc=0`. macOS read `skirt_front · 660.000 mm` after select, zoom, drag and fit. Snap, blank space and undrafted open cleared it. Canvas-host locked offline metadata now `rc=0`.
+- [x] No regression — both saved projects matched under `diff -rq` (`rc=0`). Browser shell measurement test checked exact mm, cm and in (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 `.3.snap.mac`: Metal app, shared shell filters and mdBook `rc=0`.
+2026-12-03 `.3.measure.mac`: Metal app, shared measurement, spike lock and book `rc=0`.
 
 ## Commit Log
 
-Tree seed `0e468ab0`. `.3.snap.mac` STITCHCAD-G1-1173.
+Tree seed `0e468ab0`. `.3.measure.mac` STITCHCAD-G1-1174.

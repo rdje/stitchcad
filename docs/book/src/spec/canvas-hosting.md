@@ -78,6 +78,8 @@ $ bash docs/tasks/artifacts/canvas_spike/run_canvas_spike.sh native
 
 The second opens real windows briefly, because measuring a native topology needs them. Each writes its rows under
 `target/canvas_spike`, and `results.tsv` is the recording the verdict reads.
+To check the experiment's dependency lock against the current shared viewport,
+run `cargo metadata --offline --locked --format-version 1 --manifest-path spikes/canvas-host/Cargo.toml` from the checkout after caching its dependencies.
 
 ## Names used in this chapter
 

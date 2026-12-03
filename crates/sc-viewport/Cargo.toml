@@ -13,3 +13,4 @@ workspace = true
 num-bigint = "=0.4.6"
 sc-artifacts = { path = "../sc-artifacts", version = "0.1.0" }
 sc-geometry = { path = "../sc-geometry", version = "0.1.0" }
+sc-units = { path = "../sc-units", version = "0.1.0" }

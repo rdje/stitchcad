@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1174 — measure cut edges in the macOS viewport
+
+The skirt fold reads 660.000 mm through zoom, drag and fit. The browser shares the exact formatter. D494 restores the canvas experiment's lockfile.
+
 ## STITCHCAD-G1-1173 — snap to cut corners in the macOS viewport
 
 Shift-click marked the skirt fold's exact corner through drag, zoom and fit. Plain click still picked the edge. Both saved projects matched their original files.
@@ -270,18 +274,15 @@ The companion records each used role and identifies permitted omissions.
 
 ## STITCHCAD-G1-1116 — project prepared bound notches in the plotter writer
 
-The plotter writer accepts prepared bound marks alongside authored strokes. It checks each V's
-mouth at plotter resolution and uses the notch pen only when a mark will be drawn.
+The plotter accepts prepared bound marks alongside authored strokes, checks each V at device resolution, and selects the notch pen for emitted marks.
 
 ## STITCHCAD-G1-1115 — compose job layers for bound DXF notch roles
 
-Named DXF applies job layers to the logical roles it uses. The companion retains the
-effective declaration and its source. Production dimensions skip an unused sample layer.
+Named DXF applies job layers to active roles and records their declarations and provenance. Production skips sample-only dimension layers.
 
 ## STITCHCAD-G1-1114 — prepare bound cut notches in named DXF drafts
 
-Named DXF draws bound sample or production geometry alongside authored notches. The draft
-keeps resolved marks when a bound observation remains open and records the omitted mark.
+Named DXF draws bound sample or production geometry alongside authored notches, keeping resolved marks and recording open omissions.
 
 ## STITCHCAD-G1-1113 — prepare bound cut notches in Factory Profile PDF previews
 
@@ -303,8 +304,7 @@ The checked scope prepares exact slit and V dimensions, retains provenance and r
 
 ## STITCHCAD-G1-1109 — scope uncertainty to the active logical notch fields
 
-The artifact policy uses the requested sample or production dimensions, reads width
-for a V, and qualifies an open observation according to the stage.
+Artifact policy uses the requested sample or production dimensions, reads V width and qualifies open observations by stage.
 
 ## STITCHCAD-G1-1108 — check logical notch roles in the selected edition
 

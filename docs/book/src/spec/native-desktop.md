@@ -73,17 +73,19 @@ These actions leave the saved revision and project files intact. Windows uses
 the toolbar for viewport navigation.
 
 On macOS, click near a solid cut line to select its edge. An amber line follows
-the selected edge through wheel zoom, drag and **Fit pattern**. For example,
-click the long straight fold edge on the reference skirt front, then zoom over
-that edge to inspect it. Click blank canvas to clear the highlight. Opening a
-project also clears the selection. In the macOS 27.2.1 window, these actions
+the selected edge through wheel zoom, drag and **Fit pattern**. The bottom of
+the viewport shows the piece name and the segment's length in millimetres.
+For example, the reference skirt front's fold edge reads **660.000 mm** at fit
+and while zoomed. Click blank canvas to clear the selection and its readout.
+Opening a project also clears both. In the macOS 27.2.1 window, these actions
 preserved the saved files of both the drafted and undrafted example projects.
 
 Hold **Shift** and click near a cut corner to snap to its exact vertex. An
 amber diamond marks the corner and follows it as you pan, zoom or fit the
 pattern. Try clicking just inside the lower end of the skirt front's fold
 edge. A plain click near a cut line switches back to edge selection, and a
-click in open space clears the marker.
+click in open space clears the marker. The measurement readout clears when
+you snap to a vertex.
 
 Paths are relative to the checkout. The shell checks real directories inside
 the repository and on the workspace volume on macOS. Windows project paths

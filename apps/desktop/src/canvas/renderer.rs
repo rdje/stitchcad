@@ -2,9 +2,13 @@
 
 #[cfg(target_os = "linux")]
 use super::gtk_viewport::GtkViewport;
+#[cfg(target_os = "macos")]
+use crate::EdgeMeasurement;
 use crate::Navigation;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use crate::PointerNavigation;
+#[cfg(target_os = "macos")]
+use sc_viewport::DisplayUnit;
 use sc_viewport::{LineKind, PatternScene, Point, Selection, View, ViewError};
 use std::{error::Error, io};
 use tauri::{PhysicalSize, Window};
@@ -237,6 +241,25 @@ impl Renderer {
             return Err(error);
         }
         Ok(())
+    }
+
+    #[cfg(target_os = "macos")]
+    pub(super) fn edge_measurement(&self) -> Option<EdgeMeasurement> {
+        let Selection::Edge(edge) = self.selection? else {
+            return None;
+        };
+        let scene = self.scene.as_ref()?;
+        let [from, to] = scene.cut_edge(edge)?;
+        let unit = DisplayUnit::MILLIMETRES;
+        let length = from
+            .distance_um(to)
+            .ok()
+            .and_then(|length| unit.format(length.unsigned_abs()))
+            .map(|length| format!("{length} {}", unit.symbol()));
+        Some(EdgeMeasurement {
+            piece: scene.names.get(edge.piece)?.clone(),
+            length,
+        })
     }
 
     fn replace_view(&mut self, view: View) -> Result<(), Box<dyn Error>> {

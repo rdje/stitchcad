@@ -4,9 +4,9 @@
 mod gtk_viewport;
 mod renderer;
 
-#[cfg(target_os = "macos")]
-use super::PointerNavigation;
 use super::{open_saved_project, DrawingStatus, Navigation, ProjectError, ProjectSummary};
+#[cfg(target_os = "macos")]
+use super::{EdgeMeasurement, PointerNavigation};
 use renderer::Renderer;
 use sc_store::Value;
 use sc_viewport::PatternScene;
@@ -231,23 +231,29 @@ pub(super) async fn navigate_pointer(
     app: AppHandle,
     project: String,
     action: PointerNavigation,
-) -> Result<(), ProjectError> {
+) -> Result<Option<EdgeMeasurement>, ProjectError> {
     let canvas = app.state::<Canvas>();
     let _opening = canvas.opening.lock().await;
     if project.parse::<u64>().ok() != Some(canvas.project_number.load(Ordering::Relaxed)) {
-        return Ok(());
+        return Ok(None);
     }
     apply_view(&app, &canvas, move |renderer| {
-        renderer.navigate_pointer(action)
+        let selecting = matches!(&action, PointerNavigation::Select { .. });
+        renderer.navigate_pointer(action)?;
+        Ok(if selecting {
+            renderer.edge_measurement()
+        } else {
+            None
+        })
     })
     .await
 }
 
-async fn apply_view(
+async fn apply_view<T: Send + 'static>(
     app: &AppHandle,
     canvas: &Canvas,
-    action: impl FnOnce(&mut Renderer) -> Result<(), Box<dyn Error>> + Send + 'static,
-) -> Result<(), ProjectError> {
+    action: impl FnOnce(&mut Renderer) -> Result<T, Box<dyn Error>> + Send + 'static,
+) -> Result<T, ProjectError> {
     let renderer = Arc::clone(&canvas.renderer);
     let (send, mut receive) = async_runtime::channel(1);
     app.run_on_main_thread(move || {

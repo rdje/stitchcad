@@ -5,8 +5,9 @@
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
 use sc_cli::{saved_session_opening, Failure, Running};
 use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
-use sc_units::{round::div_round_half_away_from_zero_unsigned, Unit};
-use sc_viewport::{pick, snap_within, PatternScene, Point, Selection, View, ViewError};
+use sc_viewport::{
+    pick, snap_within, DisplayUnit, PatternScene, Point, Selection, View, ViewError,
+};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -174,49 +175,6 @@ fn export_file(path: &str, bytes: &[u8]) -> BTreeMap<String, Value> {
     ])
 }
 
-#[derive(Clone, Copy, Debug)]
-struct DisplayUnit {
-    symbol: &'static str,
-    unit: Unit,
-    decimals: u8,
-}
-
-const MILLIMETRES: DisplayUnit = DisplayUnit {
-    symbol: "mm",
-    unit: Unit::Millimetre,
-    decimals: 3,
-};
-const MEASUREMENT_UNITS: [DisplayUnit; 3] = [
-    MILLIMETRES,
-    DisplayUnit {
-        symbol: "cm",
-        unit: Unit::Centimetre,
-        decimals: 4,
-    },
-    DisplayUnit {
-        symbol: "in",
-        unit: Unit::Inch,
-        decimals: 5,
-    },
-];
-
-impl DisplayUnit {
-    fn format(self, micrometres: u64) -> Option<String> {
-        let (numerator, denominator) = self.unit.ratio_to_micrometres();
-        let scale = 10_u128.pow(u32::from(self.decimals));
-        let ticks = div_round_half_away_from_zero_unsigned(
-            u128::from(micrometres) * u128::from(denominator.unsigned_abs()) * scale,
-            u128::from(numerator.unsigned_abs()),
-        )
-        .ok()?;
-        let (whole, fraction) = (ticks / scale, ticks % scale);
-        Some(format!(
-            "{whole}.{fraction:0width$}",
-            width = usize::from(self.decimals)
-        ))
-    }
-}
-
 /// A session open in the shell.
 #[derive(Debug)]
 pub struct Shell {
@@ -324,7 +282,7 @@ impl Shell {
             rung: 17,
             size,
             selected: None,
-            measurement_unit: MILLIMETRES,
+            measurement_unit: DisplayUnit::MILLIMETRES,
             status: "opened".to_owned(),
             failed: false,
             file: None,
@@ -535,9 +493,9 @@ impl Shell {
             "snap" => self.snap_at(int("x"), int("y")),
             "set_measurement_unit" => {
                 let requested = fields.get("unit").and_then(Value::as_text);
-                if let Some(unit) = MEASUREMENT_UNITS
+                if let Some(unit) = DisplayUnit::ALL
                     .into_iter()
-                    .find(|unit| Some(unit.symbol) == requested)
+                    .find(|unit| Some(unit.symbol()) == requested)
                 {
                     self.measurement_unit = unit;
                 } else {
@@ -584,13 +542,15 @@ impl Shell {
                 fields.insert("edge".to_owned(), number(at.edge));
                 if let Ok(length) = from.distance_um(to) {
                     fields.insert("length_um".to_owned(), Value::Int(length));
-                    if let Some(millimetres) = MILLIMETRES.format(length.unsigned_abs()) {
+                    if let Some(millimetres) =
+                        DisplayUnit::MILLIMETRES.format(length.unsigned_abs())
+                    {
                         fields.insert("length_mm".to_owned(), Value::Text(millimetres));
                     }
                     if let Some(display) = self.measurement_unit.format(length.unsigned_abs()) {
                         fields.insert(
                             "length_display".to_owned(),
-                            Value::Text(format!("{display} {}", self.measurement_unit.symbol)),
+                            Value::Text(format!("{display} {}", self.measurement_unit.symbol())),
                         );
                     }
                 }
@@ -619,7 +579,7 @@ impl Shell {
         fields.insert("pixel_units".to_owned(), Value::Int(PIXEL_UNITS));
         fields.insert(
             "measurement_unit".to_owned(),
-            text(self.measurement_unit.symbol),
+            text(self.measurement_unit.symbol()),
         );
         fields.insert("piece_count".to_owned(), number(self.scene.pieces.len()));
         let inputs = self

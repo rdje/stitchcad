@@ -7,6 +7,7 @@ type ViewportAction = Point & (
   | { kind: "select"; reach: number; snap: boolean }
 );
 type Request = { project: string; action: ViewportAction };
+type EdgeMeasurement = { piece: string; length: string | null };
 type ViewportWindow = Window & {
   __STITCHCAD_VIEWPORT_PROJECT__?: string | null;
   __STITCHCAD_VIEWPORT_CHANGED__?: () => void;
@@ -28,7 +29,10 @@ export function mountViewport(root: HTMLElement) {
   const error = document.createElement("p");
   error.className = "error";
   error.setAttribute("role", "status");
-  viewport.append(error);
+  const measurement = document.createElement("p");
+  measurement.className = "measurement";
+  measurement.setAttribute("role", "status");
+  viewport.append(error, measurement);
   root.append(viewport);
 
   let project: string | null = null;
@@ -47,6 +51,7 @@ export function mountViewport(root: HTMLElement) {
     project = native.__STITCHCAD_VIEWPORT_PROJECT__ ?? null;
     pending.length = 0;
     error.textContent = "";
+    measurement.textContent = "";
     endDrag();
     viewport.classList.toggle("ready", project !== null);
   }
@@ -56,8 +61,13 @@ export function mountViewport(root: HTMLElement) {
     while (pending.length) {
       const request = pending.shift()!;
       try {
-        await invoke("navigate_pointer", request);
-        if (project === request.project) error.textContent = "";
+        const edge = await invoke<EdgeMeasurement | null>("navigate_pointer", request);
+        if (project === request.project) {
+          error.textContent = "";
+          if (request.action.kind === "select") {
+            measurement.textContent = edge ? `${edge.piece} · ${edge.length ?? "Length unavailable"}` : "";
+          }
+        }
       } catch (reason) {
         if (project === request.project) {
           error.textContent = typeof reason === "object" && reason !== null && "message" in reason

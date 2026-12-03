@@ -4,6 +4,7 @@
 
 mod corpus;
 mod hit;
+mod measurement;
 mod scene;
 mod view;
 
@@ -12,5 +13,6 @@ pub use corpus::{
     VERTICES_PER_PIECE,
 };
 pub use hit::{nearest_edge, pick, snap, snap_within, EdgeRef, Hit, Selection};
+pub use measurement::DisplayUnit;
 pub use scene::{LineKind, PatternLine, PatternScene};
 pub use view::{Point, View, ViewError, ZOOMS};

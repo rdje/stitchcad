@@ -83,6 +83,13 @@ enum PointerNavigation {
     },
 }
 
+#[cfg(target_os = "macos")]
+#[derive(Debug, Serialize)]
+struct EdgeMeasurement {
+    piece: String,
+    length: Option<String>,
+}
+
 fn project_directory(root: &Path, path: &str) -> Result<PathBuf, ProjectError> {
     let path = FilePath::new(path)
         .map_err(|error| ProjectError::new("invalid_project_path", error.to_string()))?;
@@ -205,7 +212,7 @@ async fn navigate_pointer(
     project: String,
     action: PointerNavigation,
     app: AppHandle,
-) -> Result<(), ProjectError> {
+) -> Result<Option<EdgeMeasurement>, ProjectError> {
     canvas::navigate_pointer(app, project, action).await
 }
 

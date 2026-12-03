@@ -50,9 +50,10 @@ keyboard result with WebGPU and Canvas 2D. The saved project image matched
 byte for byte before and after the selection.
 
 The [native macOS viewport](native-desktop.md#open-a-saved-project) uses the
-same cut-edge search and marks the selected edge in amber. For example, click
-the skirt front's fold edge, drag the pattern and choose **Fit pattern**. The
-highlight moves with the edge and clears on a click in open space.
+same cut-edge search, marks the selected edge in amber and shows its piece name
+and length in millimetres. Click the skirt front's fold edge, drag the pattern
+and choose **Fit pattern**. The highlight follows the edge and the readout stays
+at **660.000 mm**. A click in open space or a snap to a corner clears the readout.
 
 ## Snap to a cut vertex
 

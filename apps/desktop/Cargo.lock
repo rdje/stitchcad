@@ -2925,6 +2925,7 @@ dependencies = [
  "num-bigint",
  "sc-artifacts",
  "sc-geometry",
+ "sc-units",
 ]
 
 [[package]]

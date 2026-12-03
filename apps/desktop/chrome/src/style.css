@@ -95,3 +95,18 @@ html:has(#viewport-input) { background: transparent; }
 #viewport-input.panning { cursor: grabbing; }
 #viewport-input .error { width: fit-content; margin: 12px; padding: 6px 10px; background: #fffefa; }
 #viewport-input .error:empty { display: none; }
+#viewport-input .measurement {
+  position: absolute;
+  inset: auto auto 12px 12px;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid #c3d6c9;
+  border-radius: 6px;
+  background: #fffefa;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+#viewport-input .measurement:empty { display: none; }
