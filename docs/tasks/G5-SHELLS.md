@@ -96,11 +96,11 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6`
   Status: `in_review` (Parameters, constraints, evidence and effects in both shells. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.6.questions` `done` (1217, CLI parity/D512).
-- ID: `G5-SHELLS.6.answers` `done` (1218, typed CLI parity).
+- ID: `G5-SHELLS.6.answers` `done` (1218).
 - ID: `G5-SHELLS.6.preview.web` `done` (1219, CLI parity, images).
 - ID: `G5-SHELLS.6.save.web` `done` (1220, exact bytes/version refusal).
 - ID: `G5-SHELLS.6.preview.native` `done` (1221, parity, optional drawing).
-- ID: `G5-SHELLS.6.save.native` `done` (1222, exact save/rollback).
+- ID: `G5-SHELLS.6.save.native` `done` (1222).
 - ID: `G5-SHELLS.6.editions` `done` (1223).
 - ID: `G5-SHELLS.6.editions.web` `done` (1224).
 - ID: `G5-SHELLS.6.editions.native` `done` (1225).
@@ -200,20 +200,21 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.13.allowances` `done` (1308).
 - ID: `G5-SHELLS.13.notions` `done` (1309).
 - ID: `G5-SHELLS.13.identity` `done` (1310).
-- ID: `G5-SHELLS.13.readiness`
+- ID: `G5-SHELLS.13.readiness` `done` (1311).
+- ID: `G5-SHELLS.13.export`
   Status: `pending`.
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.readiness` | `pending` | Quote completeness. |
+| 1 | `G5-SHELLS.13.export` | `pending` | Save checked quote. |
 ## Acceptance Checklist
-### G5-SHELLS.13.identity
-- [x] Root cause — prior CLI omitted quote issue data (rc=1).
-- [x] Addressed — `check_quote_issue.py`: exact issue, leap date, invalid and missing fields (rc=0).
-- [x] No regression — MCP reopen, schema, materials and book checks (rc=0).
+### G5-SHELLS.13.readiness
+- [x] Root cause — prior CLI left complete quotes pending (rc=1).
+- [x] Addressed — `check_quote_readiness.py`: pass, gaps, failed walk and orphaned reference (rc=0).
+- [x] No regression — MCP sewing/material tests and book census (rc=0).
 ## Verification Log
-Quote includes authored issue. Rule POMs open.
+Per-garment readiness checked. Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1310.
+Seed `0e468ab0`. STITCHCAD-G1-1311.

@@ -6,6 +6,28 @@ exit clause counting as met, the next commit is refused until a report here says
 A report is one dated section with three things: what was worked on, why no clause moved, and what will
 move one next.
 
+## 2026-12-04 · G5 release and quote checkpoint
+
+Both shells can edit saved Factory Profile rules and evidence, check production
+inputs, preview a manifest, and prepare one release candidate from several
+targets. The browser verifies the saved files before download. The CLI and MCP
+now check the per-garment quote data, including fabrics, recipe targets, stitch
+settings, allowances, notions, and issue details. Missing fields, failed seam
+walks and orphaned references block quote readiness.
+[Browser](spec/browser-capabilities.md) · [Desktop](spec/native-desktop.md) ·
+[Quote readiness](spec/command-line.md#check-quote-readiness)
+
+The count remains 47 of 66 through G6, with G5 at zero of six. Focused checks
+cover the implemented paths. Windows display and hosted confirmation remain
+open, along with live UI, workflow parity, installation, and localization.
+The quote pack still needs a saved output and shell controls. G4's hosted
+oracle, physical plotter reference and sewing-expert session also remain open.
+[Distance table](availability.md)
+
+The next product slice saves a checked quote. Shell integration and focused
+checks will exercise the quote workflow before the G5 review. A Windows
+display run and hosted confirmation can move the platform clause.
+
 ## 2026-12-04 · G5 editor checkpoint
 
 Both shells now show material assignments and assembly layers, check the

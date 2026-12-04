@@ -795,17 +795,17 @@ For example, if the size M panel has a cut quantity of two and an assignment
 to Main cloth, its row reports two and gives the material source and exact
 revision. A facing whose fabric is open retains its authored reason, such as
 “choose facing cloth”. Its assignment appears in `blocking_fields`. A zero
-cut quantity also produces a blocker. An inventory with every fabric declared
-and positive quantities has `inventory_state` set to `known`.
+cut quantity also produces a blocker. An inventory with named sizes,
+positive quantities and declared fabrics has `inventory_state` set to `known`.
 
-The preview writes no files and leaves `package_completeness` pending.
+The preview writes no files. The readiness result covers one garment.
 Order size-run quantities require a separate order source.
 
 | Field | What it holds |
 | --- | --- |
-| `inventory_state` | `known` when the piece list has positive cut quantities and every fabric is assigned. Otherwise `unknown` |
+| `inventory_state` | `known` when the piece list has named sizes, positive cut quantities and assigned fabrics. Otherwise `unknown` |
 | `blocking_fields` | The draft fields that need an authored value or a repaired reference |
-| `package_completeness` | The preview marks the overall quote pack as pending |
+| `package_completeness` | Whether the required per-garment quote data passed its checks |
 
 #### Points of measure by size
 
@@ -919,6 +919,25 @@ blank style ID or version is refused before the draft is saved.
 | Field | What it holds |
 | --- | --- |
 | `quote_issue` | Authored style ID, pack version and issue date |
+
+#### Check quote readiness
+
+A passed preview has positive cut quantities, named sizes, material
+assignments, a recipe POM chart with instructions, stitch settings for drawn
+seams, edge allowances, a declared notions inventory and authored issue
+data. The seam walks must agree with the declared ease and the draft must
+have resolved references. The quote remains unapproved and preserves its
+design revision for review.
+
+A blocked preview includes the fields that need work. For example,
+`seams[side].walk` means the side seam differs from its declared ease.
+Its walk report includes both sewn lengths and the unexplained difference.
+When an edit orphans a reference, the repair list names the affected source.
+
+| Field | What it holds |
+| --- | --- |
+| `quantity_scope` | Per-garment quantities. Order quantities have their own source |
+| `reference_repairs` | The draft references that need repair before the quote passes |
 
 ### Previewing the release manifest
 

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1311 — report per-garment quote readiness
+
+Check quote fields, walked seams and references, and keep the preview unapproved.
+
 ## STITCHCAD-G1-1310 — preview authored quote issue data
 
 Keep the style ID, version and validated calendar date with the quote pack.
@@ -647,17 +651,13 @@ Solve relevant rules and explain authored values (`95cf266f`).
 ## STITCHCAD-G1-1058 — enforce named DXF draft format settings
 Write pinned millimetre, R12 and cut/sew settings with provenance (`d90af9aa`).
 ## STITCHCAD-G1-1057 — evaluate bound DXF format decisions
-
-Open format fields carry their resolution paths, and assumptions and preferences carry provenance (`d0ed38c8`).
+Retain format resolution paths, assumptions and sources (`d0ed38c8`).
 ## STITCHCAD-G1-1056 — bind DXF requests to typed profile declarations
-
-DXF binding checks the exact profile pin, target and declared fields, retaining open fields' resolution paths (`03448552`).
+Check the DXF pin, target and field resolution paths (`03448552`).
 ## STITCHCAD-G1-1055 — evaluate each requested artifact's dependency closure
-
-The policy walker checks the requested artifact's fields, reports cycles and retains derived dispositions (`3547d55e`).
+Check artifact fields, report cycles and retain dispositions (`3547d55e`).
 ## STITCHCAD-G1-1054 — implement artifact uncertainty dispositions
-
-The release matrix assigns a disposition by stage. Derived values inherit the strictest input decision and retain provenance (`6ad4ec99`).
+Apply stage policy and inherit the strictest input decision with provenance (`6ad4ec99`).
 ## STITCHCAD-G1-1053 — validate Factory Profile evidence citations
 
 Citations match the saved field, value and receiver. Historical observations retain their content version (`26a160fa`).

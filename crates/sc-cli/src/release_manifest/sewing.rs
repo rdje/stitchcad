@@ -1,6 +1,6 @@
 //! A construction account built from walked spans and authored attachments.
 use super::{object, open, text, DeclarationScope};
-use sc_artifacts::{walk, AttachmentMethod, Pattern, WALK_TOLERANCE};
+use sc_artifacts::{walk, AttachmentMethod, Pattern, WalkReport, WALK_TOLERANCE};
 use sc_constraints::Rational;
 use sc_profiles::{decimal_text, parse_decimal, State};
 use sc_store::Value;
@@ -80,6 +80,12 @@ pub(crate) fn quote_stitch_scope(
         unresolved.push(format!("seams[{name}]"));
         seams.insert((*name).to_owned(), open());
     }
+    let walks = walk(drawing).map_err(|error| format!("{}: {}", error.seam, error.message))?;
+    unresolved.extend(
+        walks.iter().filter_map(|report| {
+            walk_refusal(report).map(|_| format!("seams[{}].walk", report.seam))
+        }),
+    );
     let state = if unresolved.is_empty() {
         State::Known
     } else {
@@ -89,6 +95,10 @@ pub(crate) fn quote_stitch_scope(
         record: object([
             ("state", text(state.token())),
             ("seams", Value::Object(seams)),
+            (
+                "walks",
+                Value::List(walks.iter().map(WalkReport::to_value).collect()),
+            ),
         ]),
         unresolved,
     })
@@ -121,19 +131,8 @@ pub(crate) fn sewing_scope(
         }
     }
     let reports = walk(drawing).map_err(|error| format!("{}: {}", error.seam, error.message))?;
-    for report in &reports {
-        if report.a_length <= 0 || report.b_length <= 0 {
-            return Err(format!(
-                "seam {} needs positive lengths on both sides",
-                report.seam
-            ));
-        }
-        if report.finding == "defect" {
-            return Err(format!(
-                "seam {} differs from its declared ease by {} micrometres",
-                report.seam, report.unexplained
-            ));
-        }
+    if let Some(message) = reports.iter().find_map(walk_refusal) {
+        return Err(message);
     }
     let mut unresolved_pieces = Vec::new();
     let mut pieces = BTreeMap::new();
@@ -189,6 +188,21 @@ pub(crate) fn sewing_scope(
         ]),
         unresolved: unresolved_pieces,
     }))
+}
+
+fn walk_refusal(report: &WalkReport) -> Option<String> {
+    if report.a_length <= 0 || report.b_length <= 0 {
+        return Some(format!(
+            "seam {} needs positive lengths on both sides",
+            report.seam
+        ));
+    }
+    (report.finding == "defect").then(|| {
+        format!(
+            "seam {} differs from its declared ease by {} micrometres",
+            report.seam, report.unexplained
+        )
+    })
 }
 
 fn attachments<'a>(

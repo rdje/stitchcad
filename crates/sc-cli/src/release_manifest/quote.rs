@@ -76,6 +76,9 @@ pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteSco
             if piece.quantity == 0 {
                 blocking_fields.push(Value::Text(format!("pieces[{}].quantity", piece.name)));
             }
+            if piece.size.trim().is_empty() {
+                blocking_fields.push(Value::Text(format!("pieces[{}].size", piece.name)));
+            }
             object([
                 ("name", text(&piece.name)),
                 ("size", text(&piece.size)),
@@ -122,6 +125,19 @@ pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteSco
         blocking_fields.push(text("quote_issue"));
         open()
     });
+    let repairs: Vec<_> = drawing
+        .repairs
+        .iter()
+        .map(sc_artifacts::Repair::to_value)
+        .collect();
+    if !repairs.is_empty() {
+        blocking_fields.push(text("reference_repairs"));
+    }
+    let completeness = if blocking_fields.is_empty() {
+        "passed"
+    } else {
+        "blocked"
+    };
     object([
         (
             "design_revision",
@@ -137,12 +153,15 @@ pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteSco
         ("style", text(&drawing.style)),
         ("quote_issue", issue),
         ("inventory_state", text(state.token())),
-        ("package_completeness", text("pending")),
+        ("package_completeness", text(completeness)),
+        ("quantity_scope", text("per_garment")),
+        ("approval", text("unapproved")),
         ("pieces", Value::List(pieces)),
         ("points_of_measure", measurements),
         ("sewing", sewing.record),
         ("seam_allowances", seam_allowances),
         ("notions", notions),
+        ("reference_repairs", Value::List(repairs)),
         ("blocking_fields", Value::List(blocking_fields)),
     ])
 }
@@ -172,6 +191,9 @@ pub(crate) fn quote_pom_chart(
     let mut unresolved = Vec::new();
     let mut rows = Vec::with_capacity(sizes.len());
     for size in &sizes {
+        if size.name.trim().is_empty() {
+            return Err("the quote needs a nonblank size name".to_owned());
+        }
         let at_size = |message: String| format!("size {}: {message}", size.name);
         let (inputs, lengths) = evaluated(size).map_err(at_size)?;
         let scope =

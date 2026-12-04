@@ -3868,7 +3868,7 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
         .as_object()
         .expect("quote inventory");
     assert_eq!(quote["inventory_state"].as_text(), Some("unknown"));
-    assert_eq!(quote["package_completeness"].as_text(), Some("pending"));
+    assert_eq!(quote["package_completeness"].as_text(), Some("blocked"));
     assert_eq!(
         quote["blocking_fields"],
         parse(
@@ -4342,15 +4342,17 @@ fn release_manifest_preview_uses_walked_seams_and_fused_attachments() {
     server
         .call("draft_pattern", "{}")
         .expect("redraws with the saved account");
-    assert_eq!(
-        quote_sewing(&mut server),
-        parse(r#"{"state":"known","seams":{"join":{"side_a":"panel","side_b":"back", "stitch":{"type":"301 lockstitch","spi":"8.5"}}}}"#)
-            .expect("exact quote seam settings after reopen")
-    );
+    let sewing = quote_sewing(&mut server);
+    let sewing = sewing.as_object().expect("quote sewing");
+    assert_eq!(sewing["state"].as_text(), Some("known"));
+    assert_eq!(sewing["seams"],
+        parse(r#"{"join":{"side_a":"panel","side_b":"back","stitch":{"type":"301 lockstitch","spi":"8.5"}}}"#)
+            .expect("exact quote seam settings after reopen"));
     let ready = preview(&mut server);
     let accounts = ready.as_object().expect("accounts");
     assert_eq!(accounts["state"].as_text(), Some("known"));
     assert_eq!(accounts["walk_tolerance_um"].as_int(), Some(20));
+    assert_eq!(sewing["walks"], accounts["walks"]);
     let walk = accounts["walks"].as_list().expect("walked spans")[0]
         .as_object()
         .expect("seam walk");
