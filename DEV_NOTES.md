@@ -20,6 +20,7 @@ The browser renders checked assignment metadata and keeps the revision as decima
 Native chrome reads the same checked projection. It retains the current assignment on a refused open and clears material details for stale or cleared selections (1198).
 The saved draft validates signed 32-bit assembly indices before committing the change. A mirror inherits an index unless it overrides it. Inspection keeps omitted and zero values distinct (1199).
 The browser displays the checked layer from the open draft. The worker and page checks passed for an inherited negative index, explicit zero, an unspecified layer and invalid data (1200).
+Native chrome shows the same assembly layer through pattern inspection. The focused chrome check preserves zero after a refused open and hides values from a stale selection (1201).
 ## Native canvas pointer input
 
 Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both treat motion under three pixels as a click and use Shift on release. Xorg and Weston passed drag and wheel (1187). D499 owns QEMU modifiers. Inline GTK units avoid clipped popups (1182, D500).
@@ -57,7 +58,6 @@ uncompensated draft or blocks it according to the policy. Original records are i
 The optional typed width preserves prior profile serializations. The draft uses the authored
 notch direction to centre the mouth across its anchor and joins both ends to the inward tip.
 It retains exact dimensions in the record and reports a missing width for V output.
-
 ## Resolved slit geometry at export
 
 The writer projects each stroke from its authored anchor along the same direction. It converts the

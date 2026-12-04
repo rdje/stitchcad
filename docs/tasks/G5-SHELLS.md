@@ -21,16 +21,13 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `in_progress`
   Goal: Tauri `native-full` on Windows, macOS and Linux, with shared wgpu and chrome over `sc-api` (ADR-0002). Acceptance: one CI build per OS, enforced domain logic separation, and startup, cancellation and resource behavior per roadmap §10.
 - ID: `G5-SHELLS.1.host`
-  Status: `done`
-  Evidence: `489f8a59` (macOS, D465–D466).
+  Status: `done` (`489f8a59`, macOS, D465–D466).
 - ID: `G5-SHELLS.1.canvas`
   Status: `done`
 - ID: `G5-SHELLS.1.canvas.scene`
-  Status: `done`
-  Evidence: `0e6c84cd` (geometry parity, D467–D468).
+  Status: `done` (`0e6c84cd`, geometry parity, D467–D468).
 - ID: `G5-SHELLS.1.canvas.surface`
-  Status: `done`
-  Evidence: `67a512e1` (macOS, D469–D471).
+  Status: `done` (`67a512e1`, macOS, D469–D471).
 - ID: `G5-SHELLS.1.targets`
   Status: `in_progress`
 - ID: `G5-SHELLS.1.targets.build`
@@ -198,6 +195,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.layer-index.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1200. Browser shows the checked assembly layer.
+- ID: `G5-SHELLS.4.layer-index.native`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1201. Native shows the checked assembly layer.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel for size sets, base size, both paths, equivalence and interchange modes. Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
@@ -234,16 +234,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Native assembly layer. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Printed-label parity. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior browser omits the layer (`git show 062caf9a:apps/web/index.html`, `rg` rc=1).
-- [x] Addressed — release Wasm worker and page check negative, zero, unspecified and invalid layers (rc=0).
-- [x] No regression — old project test, cut and material previews, refused open and five hashes pass (rc=0).
+- [x] Root cause — prior native chrome has no assembly layer (`git show 4be28a05:apps/desktop/chrome/src/main.tsx`, `rg` rc=1).
+- [x] Addressed — native build and chrome checks pass for negative, zero and unspecified layers (rc=0).
+- [x] No regression — stale selection, refused open, cut and material previews and five hashes pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: exact Rust, release Wasm, worker and page layer check and book pass. Live proof in `.10`.
+2026-12-04 UTC: macOS build, chrome checks and book pass. Live proof in `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1200.
+Seed `0e468ab0`. STITCHCAD-G1-1201.

@@ -195,6 +195,12 @@ facing cloth**. If the piece has no assignment, the panel says so. Change
 the material declaration in the source project and reopen it to update the
 panel. [Material declarations](command-line.md#previewing-the-release-manifest)
 
+**Assembly layer** below the rows shows the selected piece's ordering index.
+A panel and its mirrored facing can both show −2, with a lining at an
+explicit 0. **Unspecified** means the piece has no declared or inherited
+layer. Change the draft declaration and reopen the project to update the
+value. [Drafting a garment](command-line.md#drafting-a-garment)
+
 The macOS 27.2.1 window showed all five revision `1` rows through the
 scrollable panel and kept **Fit pattern** available. A refused path retained
 the list, and opening an undrafted project cleared it. All seven saved

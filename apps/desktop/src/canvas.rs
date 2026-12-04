@@ -283,6 +283,18 @@ pub(super) async fn open(
                 let cut_plan_notice = notice("cut_plan_diagnostic");
                 let material_notice = notice("materials_diagnostic");
                 let materials = details.get("materials");
+                let layers: BTreeMap<_, _> = details
+                    .get("pieces")
+                    .and_then(Value::as_list)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|piece| {
+                        let fields = piece.as_object()?;
+                        let name = fields.get("name")?.as_text()?;
+                        let index = fields.get("layer_index")?.as_int()?;
+                        Some((name, i32::try_from(index).ok()?))
+                    })
+                    .collect();
                 let pattern = api.drawn_pattern().map_err(|error| error.message)?;
                 let scene =
                     PatternScene::from_pattern(pattern).map_err(|error| error.to_string())?;
@@ -297,6 +309,7 @@ pub(super) async fn open(
                         name: piece.name.clone(),
                         size: piece.size.clone(),
                         quantity: piece.quantity,
+                        layer_index: layers.get(piece.name.as_str()).copied(),
                         labels: piece
                             .labels
                             .iter()

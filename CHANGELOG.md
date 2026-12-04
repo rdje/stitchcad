@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1201 — show native assembly layer indices
+
+Native piece inspection shows declared, inherited and unspecified assembly layers. The macOS build and focused chrome checks passed for negative layers, explicit zero and stale selection.
+
 ## STITCHCAD-G1-1200 — show browser assembly layer indices
 
 Browser piece inspection displays the declared or inherited assembly layer. Focused Rust and release worker checks distinguish zero from an unspecified layer and preserve saved bytes.
@@ -720,19 +724,15 @@ Notch types have declared dialect representations. The numbered exports use the 
 ## STITCHCAD-G1-1024 — a reader written separately from the format,which agrees and is not an engine
 
 The independent reader puts all graded corners within 10 µm. Independent drafting remains open. `git show 398140d9 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1023 — every size frozen beside the offset corpus,with the suite proved by a mutation
 
 The size and offset corpus passes clean and detects a one-micrometre mutation. `git show ab3cab25 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1022 — three named grading modes,each with its own files and what it loses
 
 Three grading modes declare their losses and match the graded corners in an internal replay. `git show e429da5d -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1021 — the two ends of a size set,checked after coming through a written file
 
 The extreme sizes replay written grade rules and report the checks against assumed limits. `git show 130d733e -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1020 — the two paths compared by quantity,with each finding named and nothing reconciled
 
 The grade report compares both paths by quantity and flags the bodice armhole difference. `git show 611e32aa -- CHANGELOG.md`.

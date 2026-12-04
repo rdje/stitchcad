@@ -19,6 +19,7 @@ type DraftPiece = {
   name: string;
   size: string;
   quantity: number;
+  layer_index: number | null;
   labels: string[];
   cut_instructions: CheckedCut | { state: "unknown" } | null;
   material_assignment: MaterialAssignment | null;
@@ -182,7 +183,7 @@ function App() {
                       <th scope="row">
                         <button type="button" className="piece-choice" disabled={opening}
                           aria-current={currentPiece?.name === piece.name ? "true" : undefined}
-                          aria-controls="piece-label-preview piece-cut-preview piece-material-preview"
+                          aria-controls="piece-layer piece-label-preview piece-cut-preview piece-material-preview"
                           onClick={() => selectPiece(piece.name)}>{piece.name}</button>
                       </th>
                       <td>{piece.size}</td>
@@ -191,6 +192,9 @@ function App() {
                   ))}
                 </tbody>
               </table>
+              <dl className="piece-layer" id="piece-layer" hidden={!currentPiece}>
+                <dt>Assembly layer</dt><dd>{currentPiece?.layer_index ?? "Unspecified"}</dd>
+              </dl>
               <section className="piece-label-preview" id="piece-label-preview"
                 aria-labelledby="piece-label-title" hidden={!currentPiece}>
                 <h2 id="piece-label-title">Draft label text</h2>

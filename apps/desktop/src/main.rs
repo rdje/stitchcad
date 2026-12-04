@@ -65,6 +65,7 @@ struct DraftPiece {
     name: String,
     size: String,
     quantity: u32,
+    layer_index: Option<i32>,
     labels: Vec<String>,
     cut_instructions: Option<serde_json::Value>,
     material_assignment: Option<serde_json::Value>,
