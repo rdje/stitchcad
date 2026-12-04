@@ -338,6 +338,23 @@ of 1500.25 mm. **Preview change** includes the new field. If the answer
 is still open, leave it **Unknown** and set an artifact effect if needed.
 New enumerations use the registered choices for their field.
 
+### Edit allowed values
+
+For **DXF version** and other enumerations, **Allowed values** shows
+the choices in solver order. Use **Earlier** or **Later** to reorder
+them, or **Remove** to exclude one. Keep at least one choice. To
+restore one you removed, select it beneath the list and choose **Add**.
+
+For example, move **Release 2000** before **Release 13**. Choose
+**Preview change** to review the order. The current answer is
+preserved while it is still allowed. If you remove a **Known**
+answer, choose another allowed value before previewing.
+
+For a Boolean, select **Restrict allowed values** to narrow or order
+the choices. For **Line on the cut layer**, you can allow **The cut
+boundary** while the answer remains **Unknown**. Clear the checkbox
+to allow either value. [Profile parameters and solver order](factory-profiles.md#a-parameter)
+
 ### Edit notch geometry
 
 In **Edit parameters**, choose **Production notch** or **Sample notch**.

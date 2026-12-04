@@ -548,7 +548,8 @@ to its other fields.
 | `provenance` | Where a preference came from, as a sentence |
 
 **The name has to be one this schema knows.** A parameter that nothing reads would change nothing while looking as if it did, which is worse than being told. A profile's domain can narrow the values the table gives, and it cannot add to them.
-[Browser allowed-value editor](browser-capabilities.md#edit-allowed-values)
+[Browser allowed-value editor](browser-capabilities.md#edit-allowed-values) ·
+[desktop allowed-value editor](native-desktop.md#edit-allowed-values)
 
 An edition can include a private `logical_bindings` object. Each key is the
 stable logical declaration identity held by the design. Its value is the name

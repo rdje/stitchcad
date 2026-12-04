@@ -111,6 +111,7 @@ type ProfileParameterSpec = {
   label: string;
   hint: string;
   kind: string;
+  permits_domain: boolean;
   requires_domain: boolean;
   choices: { label: string; value: string | boolean }[];
   transformation_stage?: "post_grade_pre_export";
@@ -591,21 +592,34 @@ function ProfileParameterChange({
     | { kind: "ready"; proposal: ParameterPreview; saveError?: string }
     | { kind: "failed"; message: string }
   >({ kind: "idle" });
-  const domain = parameter.domain ?? [];
+  const [allowedValues, setAllowedValues] = useState(parameter.domain);
+  const [selectedValue, setSelectedValue] = useState<ProfileValue | null>();
+  const domain = allowedValues ?? [];
   const numeric = spec.kind === "f32";
   const notch = spec.kind === "notch_spec";
   const pair = spec.kind === "vec2f";
   const pens = spec.kind === "pen_map";
+  const editAllowedValues = spec.permits_domain && spec.choices.length > 0;
   const numberInput = numeric && domain.length === 0;
   const options = numeric
     ? domain.map((value) => ({ label: profileValueLabel(value), value }))
-    : spec.choices.filter(({ value }) => domain.length === 0 || domain.includes(value));
+    : domain.length === 0 ? spec.choices
+      : domain.flatMap((permitted) => spec.choices.filter(({ value }) => value === permitted));
   const unknown = state === "unknown";
   const currentValue = unknown ? parameter.default : parameter.value;
+  const answer = selectedValue === undefined ? currentValue : selectedValue;
   const pairValues = Array.isArray(currentValue) ? currentValue : [];
   const penValues = typeof currentValue === "object" && !Array.isArray(currentValue) ? currentValue : {};
-  const currentChoice = options.findIndex(({ value }) => value === currentValue);
+  const currentChoice = options.findIndex(({ value }) => value === answer);
   const busy = review.kind === "preparing";
+
+  function updateAllowedValues(next: ProfileValue[] | undefined) {
+    setAllowedValues(next);
+    if (answer !== undefined && answer !== null && next && !next.includes(answer)) {
+      setSelectedValue(null);
+    }
+    setReview({ kind: "idle" });
+  }
 
   async function previewChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -613,6 +627,10 @@ function ProfileParameterChange({
     const fields = new FormData(event.currentTarget);
     const read = (name: string) => String(fields.get(name) ?? "").trim();
     const replacement = { ...parameter, state };
+    if (editAllowedValues) {
+      if (allowedValues === undefined) delete replacement.domain;
+      else replacement.domain = allowedValues;
+    }
     delete replacement.value;
     delete replacement.default;
     delete replacement.resolve;
@@ -675,6 +693,7 @@ function ProfileParameterChange({
             placeholder="1.1.0" onChange={(event) => setNextEdition(event.currentTarget.value)} /></label>
           <label><span>Answer state</span><select value={state} onChange={(event) => {
             setState(event.currentTarget.value as ProfileParameterState);
+            setSelectedValue(undefined);
             setReview({ kind: "idle" });
           }}>
             <option value="known">Known</option><option value="unknown">Unknown</option>
@@ -684,7 +703,11 @@ function ProfileParameterChange({
           {state !== "choice" && !notch && !pair && !pens && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
             {numberInput ? <input name="value" inputMode="decimal" autoComplete="off" required={!unknown}
               defaultValue={currentValue === undefined ? "" : profileValueLabel(currentValue)} />
-              : <select name="value" required={!unknown} defaultValue={currentChoice < 0 ? "" : currentChoice}>
+              : <select name="value" required={!unknown} value={currentChoice < 0 ? "" : currentChoice}
+                onChange={(event) => {
+                  const index = event.currentTarget.value;
+                  setSelectedValue(index === "" ? null : options[Number(index)]?.value ?? null);
+                }}>
                 <option value="" disabled={!unknown}>{unknown ? "No default" : "Choose a value"}</option>
                 {options.map(({ label }, index) => <option key={index} value={index}>{label}</option>)}
               </select>}
@@ -696,6 +719,7 @@ function ProfileParameterChange({
           {state === "preference" && <label><span>Source of preference</span>
             <input name="provenance" required defaultValue={parameter.provenance ?? ""} /></label>}
         </div>
+        {editAllowedValues && <ProfileAllowedValues spec={spec} domain={allowedValues} onChange={updateAllowedValues} />}
         {state !== "choice" && notch && <ProfileNotchInput key={state} value={currentValue} shapes={notchShapes} unknown={unknown} />}
         {state !== "choice" && pair && <fieldset key={state} className="profile-fields profile-pair-fields">
           <legend>{unknown ? "Offered default" : "Value"}</legend>
@@ -725,6 +749,59 @@ function ProfileParameterChange({
       {review.saveError && <p className="error" role="alert">{review.saveError}</p>}
     </>}
   </>;
+}
+
+function ProfileAllowedValues({ spec, domain, onChange }: {
+  spec: ProfileParameterSpec;
+  domain?: ProfileValue[];
+  onChange: (values: ProfileValue[] | undefined) => void;
+}) {
+  const [adding, setAdding] = useState("");
+  const available = spec.choices.filter(({ value }) => !domain?.includes(value));
+  const valueToAdd = available.some((choice) => String(choice.value) === adding)
+    ? adding : String(available[0]?.value ?? "");
+  const nextChoice = available.find(({ value }) => String(value) === valueToAdd);
+  return <fieldset className="profile-allowed-values">
+    <legend>Allowed values</legend>
+    {!spec.requires_domain && <label className="profile-allowed-limit">
+      <input type="checkbox" checked={domain !== undefined} onChange={(event) =>
+        onChange(event.currentTarget.checked ? spec.choices.map(({ value }) => value) : undefined)} />
+      Restrict allowed values
+    </label>}
+    {domain && <ol aria-label="Allowed values in solver order">
+      {domain.map((value, index, values) => {
+        const label = spec.choices.find((choice) => choice.value === value)?.label ?? profileValueLabel(value);
+        function move(destination: number) {
+          const next = values.slice();
+          next.splice(index, 1);
+          next.splice(destination, 0, value);
+          onChange(next);
+        }
+        return <li key={String(value)} tabIndex={-1}>{label}<span className="profile-allowed-actions">
+          <button type="button" disabled={index === 0} aria-label={"Move " + label + " earlier"}
+            onClick={() => move(index - 1)}>Earlier</button>
+          <button type="button" disabled={index === values.length - 1} aria-label={"Move " + label + " later"}
+            onClick={() => move(index + 1)}>Later</button>
+          <button type="button" disabled={values.length === 1} aria-label={"Remove " + label}
+            onClick={(event) => {
+              const row = event.currentTarget.closest("li");
+              const neighbor = row?.nextElementSibling ?? row?.previousElementSibling;
+              if (neighbor instanceof HTMLElement) neighbor.focus();
+              onChange(values.filter((_, position) => position !== index));
+            }}>Remove</button>
+        </span></li>;
+      })}
+    </ol>}
+    {domain && nextChoice && <div className="profile-allowed-add">
+      <select aria-label="Value to allow" value={valueToAdd} onChange={(event) => setAdding(event.currentTarget.value)}>
+        {available.map(({ label, value }) => <option key={String(value)} value={String(value)}>{label}</option>)}
+      </select>
+      <button type="button" onClick={(event) => {
+        if (available.length === 1) event.currentTarget.closest("fieldset")?.querySelector<HTMLElement>("li:last-child")?.focus();
+        onChange([...domain, nextChoice.value]);
+      }}>Add</button>
+    </div>}
+  </fieldset>;
 }
 
 function ProfileNotchInput({ value, shapes, unknown }: {
@@ -792,19 +869,21 @@ function ProfileEditionReview({ setup, profile, saved = false, proposed = false 
           const question = setup?.questions.find(({ field }) => field === parameter.name);
           const unknown = parameter.state === "unknown";
           const choice = question?.choices.find(({ value }) => value === (unknown ? null : parameter.value));
-          const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? parameter.domain ?? []));
+          const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? []));
           const effect = parameter.artifact_effect === "blocks_all" ? "Blocks all artifacts" :
             parameter.artifact_effect === "blocks_release" ? setup?.blocks_release ?? "Blocks release" : undefined;
           const label = unknown ? effect : saved || proposed ? profileStateLabels[parameter.state] : setup?.required_value;
           const defaultChoice = question?.choices.find(({ value }) => value === parameter.default);
           const fallback = parameter.default === undefined ? "" :
             "Default " + (defaultChoice?.label ?? profileValueLabel(parameter.default));
+          const allowed = (saved || proposed) && parameter.domain?.length ? "Allowed values " + parameter.domain.map((item) =>
+            question?.choices.find(({ value }) => value === item)?.label ?? profileValueLabel(item)).join(", ") : "";
           const source = parameter.provenance ? "Source " + parameter.provenance : "";
           const evidence = parameter.evidence?.length ? "Evidence " + parameter.evidence.join(", ") : "";
           return (
             <div key={parameter.name}>
               <dt>{question?.label ?? parameter.name.replaceAll("_", " ")}</dt>
-              <dd>{[value, label, fallback, source, evidence].filter(Boolean).join(" · ")}</dd>
+              <dd>{[value, label, fallback, allowed, source, evidence].filter(Boolean).join(" · ")}</dd>
             </div>
           );
         })}

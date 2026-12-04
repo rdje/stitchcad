@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1242 — edit allowed enum and Boolean values in the desktop app
+
+The desktop editor narrows or reorders allowed values, clears answers excluded by the new list, and shows the order before saving. The focused chrome replay preserved a Boolean false default and earlier editions through reopen.
+
 ## STITCHCAD-G1-1241 — edit allowed enum and Boolean values in the browser
 
 The browser editor narrows or reorders allowed values and includes the resulting order in the edition review. An unrestricted Boolean allows either value. Existing editions stay available after saving.
@@ -562,19 +566,15 @@ Composed drafts evaluate the original rules against the narrowed domain with reg
 ## STITCHCAD-G1-1071 — enforce Boolean profile domains during export retries
 
 Export retries preserve Boolean domains, their order and the cut/sew restrictions (`16dd97fd`).
-
 ## STITCHCAD-G1-1070 — apply pinned profile format layers in named DXF export
 
 Named DXF applies restrictions, preferences and defaults to format fields and records their sources (`27045491`).
-
 ## STITCHCAD-G1-1069 — compose profile field layers with source provenance
 
 Composition retains effective declarations, source order, hard limits and open observations (`17337647`).
-
 ## STITCHCAD-G1-1068 — check compensated knife bends in named DXF session exports
 
 The session checks compensated source bends and uses a lower bound for unequal axis factors (`7e339fdb`).
-
 ## STITCHCAD-G1-1067 — compensate named DXF drafts for recorded material shrinkage
 
 Shrinkage compensation checks the scaled boundaries, flattening and cutting width before staging (`8f1a34b9`).

@@ -227,7 +227,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-options.web`
   Status: `done` (1241, browser allowed values).
 - ID: `G5-SHELLS.6.parameter-options.native`
-  Status: `pending` (desktop enum and Boolean domains).
+  Status: `done` (1242, desktop allowed values).
+- ID: `G5-SHELLS.6.parameter-numbers.web`
+  Status: `pending` (numeric domains).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -248,16 +250,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-options.native` | `pending` | Edit desktop allowed enum and Boolean values. |
+| 1 | `G5-SHELLS.6.parameter-numbers.web` | `pending` | Edit numeric domains. |
 ## Acceptance Checklist
-### G5-SHELLS.6.parameter-options.web
+### G5-SHELLS.6.parameter-options.native
 
-- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-options.mjs` with sibling `before-profile-parameter-options.js` lacked allowed values (rc=1).
-- [x] Addressed — the same Wasm replay verifies ordered enum values, selection clearing, Boolean false, save and reopen (rc=0).
-- [x] No regression — browser scalar, pen, reviewed save and guided preview replays, mdBook and censuses pass (rc=0).
+- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-options.cjs` with sibling `before-profile-parameter-options.tsx` lacked allowed values (rc=1).
+- [x] Addressed — same chrome replay verifies order, removal, typed false, exact save and reopen (rc=0).
+- [x] No regression — chrome build, scalar, pen, save and guided replays, mdBook and censuses pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: allowed-value replay and mdBook pass.
+2026-12-04 UTC: chrome build, replay and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1241.
+Seed `0e468ab0`. STITCHCAD-G1-1242.

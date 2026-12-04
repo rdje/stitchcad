@@ -468,9 +468,7 @@ D83 [sealed](../history/window3.md#stitchcad-defects-part29md). G1-SLICE.5a.3b.3
 Width, exact scalar, once-rounded signed storage and wide literal identity obey their contracts.
 D84 owns signed-angle verification. Production normalization, evaluation and general numeric certification remain outside this check.
 
-D85/D86/D87 [sealed](../history/window2.md#stitchcad-defects-part21md).
-G1-SLICE.5a.3b.3a.1 verifies correct microdegree conversion, nearest dir and exact tan pole refusal;
-42 rows/72 controls agree with an independent standard-library math oracle, seven actual reds restore.
+D85/D86/D87 [sealed](../history/window2.md#stitchcad-defects-part21md). G1-SLICE.5a.3b.3a.1 verifies microdegree conversion, nearest direction and exact tangent pole refusal. 42 rows/72 controls match an independent standard-library oracle. Seven guard reds restore.
 
 ## Decisions
 

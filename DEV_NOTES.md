@@ -32,7 +32,7 @@ Both shells group saved and undeclared scalar fields. Browser replay refuses a n
 Both shells edit registered notch shapes and preserve independent production/sample values. D514 documents required `sample_mm` for both. Browser and desktop replays verify missing sample refusals, exact dimensions, optional width, open defaults and reopen (1235–1236).
 Both editors copy the registered post-grade stage for a new shrinkage field. Browser Wasm and desktop chrome replays verify signed percentages, zero, complete defaults, partial-pair refusal, exact save, prior editions and reopen (1237–1238).
 Browser and desktop pen controls use registered functions and exact text. Both bridges convert exact integers for the shared profile check. Replays verify open defaults and partial maps. The native save test checks exact disk bytes (1239–1240).
-Browser allowed-value controls preserve authored enum and Boolean order. The replay verifies removing a selected answer, exact false in a singleton and offered default, restoring either Boolean value, and prior edition bytes (1241).
+Both allowed-value editors preserve authored enum and Boolean order. Replays verify clearing removed answers, a singleton false domain, an offered false default, switching back to either Boolean value and preserving earlier editions (1241–1242).
 
 ## Native canvas pointer input
 
