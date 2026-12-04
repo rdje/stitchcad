@@ -73,7 +73,7 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `check_profile_release` | The Check production inputs button |
 | `preview_release_manifest` | Available through the API and MCP |
 | `preview_quote_pack` | The Preview quote pack button |
-| `export_quote_pack` | Available through the API and MCP |
+| `export_quote_pack` | The Save quote pack button |
 | `prepare_release` | Available through the API and MCP |
 | `export` | Not offered: it writes the schematic that predates drafting |
 | `stage_profile` | Save reviewed edition in the browser's Factory Profile panel |

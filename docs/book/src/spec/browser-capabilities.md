@@ -598,6 +598,21 @@ shows **Quote ready for review** and remains unapproved. The preview writes
 no project files. Opening a different project clears the report.
 [Quote declarations and example](command-line.md#preview-the-quote-pack-inventory)
 
+### Save and download a quote pack
+
+Choose **Save quote pack** to check the current draft and save both files
+in the open project image. **Download quote JSON** gives the canonical
+data. Open **Download printable quote** in a browser to read or print the
+HTML. For example, a 3,125 µm measurement tolerance in the preview appears
+as 3.125 mm in the printable quote. Both downloads remain unapproved.
+
+Use **Save project image** and download the image to keep the files with
+the project, or choose **Save browser copy** when that control is available.
+An identical repeat reuses the saved files. A blocked quote or a conflict
+at either destination leaves the project unchanged. Opening another
+project clears the download links.
+[File identities and conflicts](command-line.md#save-a-checked-quote-pack)
+
 ## The product browser matrix
 
 These checks use the app at `68d9b8d9` and the edited skirt in headless Chrome

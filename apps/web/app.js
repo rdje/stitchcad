@@ -213,6 +213,10 @@ const exportProfileEmpty = document.getElementById("export-profile-empty");
 const prepareExport = document.getElementById("prepare-export");
 const previewQuotePack = document.getElementById("preview-quote-pack");
 const quotePackResult = document.getElementById("quote-pack-result");
+const saveQuotePack = document.getElementById("save-quote-pack");
+const quotePackDownloads = document.getElementById("quote-pack-downloads");
+const quotePackJson = document.getElementById("quote-pack-json");
+const quotePackHtml = document.getElementById("quote-pack-html");
 const checkExportProduction = document.getElementById("check-export-production");
 const previewExportManifest = document.getElementById("preview-export-manifest");
 const prepareReleaseCandidate = document.getElementById("prepare-release-candidate");
@@ -640,6 +644,12 @@ function clearExports() {
 function clearQuotePack() {
   quotePackResult.hidden = true;
   quotePackResult.replaceChildren();
+}
+
+function clearQuoteDownloads() {
+  clearDownload(quotePackJson);
+  clearDownload(quotePackHtml);
+  quotePackDownloads.hidden = true;
 }
 
 function quoteBlocker(field) {
@@ -1919,6 +1929,7 @@ async function start() {
       state = opened.state;
       clearExports();
       clearQuotePack();
+      clearQuoteDownloads();
       releaseTargets.clear();
       showReleaseTargets();
       if (formats.get(exportFormat.value)?.target) exportFormat.value = "canonical";
@@ -1988,6 +1999,7 @@ async function start() {
     saveProfileChange.disabled = busy || reviewedProfileChange === null;
     exportControls.disabled = busy || !state?.piece_count;
     previewQuotePack.disabled = exportControls.disabled;
+    saveQuotePack.disabled = exportControls.disabled;
     prepareExport.disabled = exportControls.disabled ||
       (!exportProfileSettings.hidden && !exportProfileEdition.value);
     setProductionButtons(prepareExport.disabled);
@@ -2022,6 +2034,31 @@ async function start() {
       if (diagnostic) throw new Error(diagnostic.message);
       showQuotePack(report);
       showStatus("");
+    });
+  });
+
+  saveQuotePack.addEventListener("click", async () => {
+    if (saveQuotePack.disabled) return;
+    clearQuoteDownloads();
+    await projectOperation("Saving quote pack…", async () => {
+      const {files, diagnostic} = await active.request("export_quote_pack");
+      if (diagnostic) {
+        const message = diagnostic.failed === "quote_pack_blocked"
+          ? "Preview the quote pack to see which draft fields need input." : diagnostic.message;
+        throw new Error(message);
+      }
+      clearDownload(projectDownload);
+      const [json, html] = files;
+      try {
+        offerExport(quotePackJson, json, "application/json");
+        offerExport(quotePackHtml, html, "text/html;charset=utf-8");
+      } catch (error) {
+        clearQuoteDownloads();
+        throw error;
+      }
+      quotePackDownloads.hidden = false;
+      quotePackJson.focus();
+      showStatus("Unapproved quote pack saved in the project image.");
     });
   });
 

@@ -83,7 +83,7 @@ pub const COVERAGE: [(&str, &str); 33] = [
         "Available through the API and MCP",
     ),
     ("preview_quote_pack", "The Preview quote pack button"),
-    ("export_quote_pack", "Available through the API and MCP"),
+    ("export_quote_pack", "The Save quote pack button"),
     ("prepare_release", "Available through the API and MCP"),
     (
         "export",
@@ -407,6 +407,41 @@ impl Shell {
     /// The command returned no report.
     pub fn preview_quote_pack(&mut self) -> Result<Value, String> {
         Self::production_response(self.issue(&step_named("preview_quote_pack")))
+    }
+
+    /// Saves both files of a checked quote and reads back their verified bytes.
+    /// # Errors
+    /// The command returned an incomplete receipt or a saved file could not be verified.
+    pub fn save_quote_pack(&mut self) -> Result<Value, String> {
+        let step = step_named("export_quote_pack");
+        let result = self.running.save_quote_pack(&step);
+        if result.is_ok() {
+            self.recorded.extend([step, step_named("save")]);
+        }
+        let Value::Object(mut response) = Self::production_response(result)? else {
+            return Err("The quote save returned no response.".to_owned());
+        };
+        if let Some(report) = response.get("report").and_then(Value::as_object) {
+            let files = [("path", "sha256"), ("document_path", "document_sha256")]
+                .into_iter()
+                .map(|(path_key, digest_key)| {
+                    let path = report
+                        .get(path_key)
+                        .and_then(Value::as_text)
+                        .ok_or("The quote save returned no file path.")?;
+                    let bytes = self
+                        .exported_bytes(path)
+                        .ok_or_else(|| format!("{path} is missing from the saved project."))?;
+                    let file = export_file(path, &bytes);
+                    if file.get("sha256") != report.get(digest_key) {
+                        return Err(format!("{path} differs from the saved quote receipt."));
+                    }
+                    Ok(Value::Object(file))
+                })
+                .collect::<Result<Vec<_>, String>>()?;
+            response.insert("files".to_owned(), Value::List(files));
+        }
+        Ok(Value::Object(response))
     }
 
     /// Prepares and saves an unapproved release candidate in the open project image.

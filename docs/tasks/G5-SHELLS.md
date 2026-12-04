@@ -192,7 +192,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12`
   Status: `pending` (localize units, construction and alerts. Check safety, coverage and RTL grain/winding/orientation).
 - ID: `G5-SHELLS.13`
-  Status: `in_progress` (quote pack: quantities, fabric, graded POM, stitch/SPI, allowances, notions, version/date/style. Trace, blockers, Order counts).
+  Status: `in_progress` (factory quote per G5-06. Order counts open).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
 - ID: `G5-SHELLS.13.pom` `done` (1305).
 - ID: `G5-SHELLS.13.pom.metadata` `done` (1306).
@@ -204,19 +204,20 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.13.export` `done` (1312).
 - ID: `G5-SHELLS.13.format` `done` (1313).
 - ID: `G5-SHELLS.13.web.preview` `done` (1314).
-- ID: `G5-SHELLS.13.web.save` `pending`.
+- ID: `G5-SHELLS.13.web.save` `done` (1315).
+- ID: `G5-SHELLS.13.native.preview` `pending`.
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.web.save` | `pending` | Save and download quotes. |
+| 1 | `G5-SHELLS.13.native.preview` | `pending` | Desktop quote preview. |
 ## Acceptance Checklist
-### G5-SHELLS.13.web.preview
-- [x] Root cause — prior browser lacked quote preview (rc=1).
-- [x] Addressed — `check-browser-quote-preview.mjs`: Wasm/CLI parity and unchanged save (rc=0).
-- [x] No regression — combined release and censuses (rc=0).
+### G5-SHELLS.13.web.save
+- [x] Root cause — prior browser lacked quote save (rc=1).
+- [x] Addressed — `check-browser-quote-save.mjs`: exact downloads, retry, conflicts (rc=0).
+- [x] No regression — browser preview and censuses (rc=0).
 ## Verification Log
 Quote JSON/HTML. Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1314.
+Seed `0e468ab0`. STITCHCAD-G1-1315.

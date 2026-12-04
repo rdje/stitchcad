@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1315 — save and download a checked browser quote
+
+Save the exact JSON and printable HTML together and offer verified downloads.
+
 ## STITCHCAD-G1-1314 — preview a quote pack in the browser
 
 Read quote readiness and draft details with focused WebAssembly and CLI parity checks.
@@ -695,17 +699,13 @@ Candidate retries retain the first solver result, field-linked rejections and th
 ## STITCHCAD-G1-1042 — solve applicable Factory Profile constraints
 Factory Profile solving uses recorded domains and provenance, and preserves all four solver outcomes. `git show f1816523 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1041 — render Factory Profile rule explanations
-
-Factory Profile rule templates display field labels and values while keeping unknown facts visible. `git show 810aa940 -- CHANGELOG.md`.
+Rule explanations keep unknowns visible (`810aa940`).
 ## STITCHCAD-G1-1040 — persist typed Factory Profile rules
-
 Factory Profiles persist versioned rules and validate fields, scope, units and templates (`4e3992e6`).
 ## STITCHCAD-G1-1039 — assign deterministic handles to numbered DXF records
-
 Numbered grading modes emit R13 handles. The post-fix ezdxf audit remains open.
 `git show e25c28e4 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1038 — enforce the generated-artifact policy in the Git index
-
 Hooks and CI refuse forced artifact additions. Existing outputs are frozen until migration. `git show aab368f4 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1037 — complete guarded daily artifact cleanup
 

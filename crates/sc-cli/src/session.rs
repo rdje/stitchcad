@@ -3699,6 +3699,22 @@ impl<R: Repository> Running<R> {
         self.step_and_save(request)
     }
 
+    /// Saves the checked quote JSON and printable document together for an interactive caller.
+    /// # Errors
+    /// The caller lacks an authority, the quote fails its checks or the project could not save.
+    pub fn save_quote_pack(&mut self, request: &Value) -> Result<Value, Failure> {
+        let verb = request
+            .as_object()
+            .and_then(|fields| fields.get("do"))
+            .and_then(Value::as_text);
+        if verb != Some("export_quote_pack") {
+            return Err(Failure::usage(
+                "a quote save needs an export_quote_pack step",
+            ));
+        }
+        self.step_and_save(request)
+    }
+
     /// Reads a candidate's exact manifest and members after checking their identities.
     ///
     /// # Errors

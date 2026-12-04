@@ -395,6 +395,12 @@ pub mod exports {
         profile_edition_report(Shell::preview_quote_pack)
     }
 
+    /// Saves the checked quote pack and returns both verified files.
+    #[no_mangle]
+    pub extern "C" fn sc_quote_pack_save() -> u32 {
+        profile_edition_report(Shell::save_quote_pack)
+    }
+
     /// Prepares and saves an unapproved candidate for the writer settings in input 1.
     #[no_mangle]
     pub extern "C" fn sc_prepare_release_candidate() -> u32 {
