@@ -2620,8 +2620,10 @@ function App() {
               </dl>
             )}
             {drawing?.status === "ready" && !showingPanel && (
-              <ul className="legend" aria-label="Pattern lines">
-                <li>Cut</li><li>Sew</li><li>Notch</li>
+              <ul className="legend" aria-label={shellMessage("viewport-line-legend")}>
+                <li>{shellMessage("viewport-line-cut")}</li>
+                <li>{shellMessage("viewport-line-sew")}</li>
+                <li>{shellMessage("viewport-line-notch")}</li>
               </ul>
             )}
             {viewError && <p className="error">{viewError}</p>}

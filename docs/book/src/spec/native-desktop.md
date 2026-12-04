@@ -59,7 +59,10 @@ piece count still come from the opened project.
 
 The canvas fits the five pieces beneath the controls. Solid dark lines are
 cut edges, dashed lines are sew edges, and orange marks are notches. The
-viewport also draws grain and internal construction lines. Resize the window
+WebView's **Pattern lines** legend shows those three swatches below the canvas.
+Its **Cut**, **Sew** and **Notch** labels expand in the expanded-text preview
+and keep the same swatches and order. Close a details panel to see the legend.
+The viewport also draws grain and internal construction lines. Resize the window
 to fit the pattern into the new canvas area. The drawing is arranged for
 inspection. For a print at actual size, use the [PDF export](pdf-output.md).
 
