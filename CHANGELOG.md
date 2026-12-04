@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1195 — show native cut instructions for the selected piece
+
+Native inspection shows checked cutting side, fold, mirroring and label fields. The macOS build and focused chrome checks passed for declared instructions and the open or invalid cases.
+
 ## STITCHCAD-G1-1194 — show browser cut instructions for the selected piece
 
 Browser inspection shows checked cutting side, fold, mirroring and label fields. The release worker check passed for declared instructions, an absent fold, and an undeclared plan.
@@ -831,16 +835,12 @@ Projects save, migrate and autosave with crash recovery. `git show e2909cb1 -- C
 
 ## STITCHCAD-G1-0987 — the project store engine:a save is all or nothing
 The project store commits groups of files atomically. `git show f9a6c6cb -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0986 — the constraint kernel:typed rules and a deterministic solver
 The deterministic constraint kernel agreed with enumeration on 4,000 seeds. `git show d60c4a1b -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0985 — six G0 clauses now check what they ask (D392)
 Six G0 clauses check their substantive requirements. `git show f72565ce -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0984 — commits must name the roadmap clause they advance
 Commit hooks and CI enforce roadmap clauses and dependencies. `git show 8cae48f5 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0983 — the gauge counts exit clauses through G6
 The gauge counts proved exit clauses through G6. `git show 20fc16a3 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0982 — the 400-commit gate closes;the director's roadmap ruling is recorded

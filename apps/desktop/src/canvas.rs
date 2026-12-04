@@ -257,9 +257,27 @@ pub(super) async fn open(
         let args = Value::Object(BTreeMap::new());
         let drawing = api
             .call("draft_pattern", &args)
-            .and_then(|_| api.drawn_pattern())
+            .and_then(|_| api.call("describe_pattern", &args))
             .map_err(|error| error.message)
-            .and_then(|pattern| {
+            .and_then(|described| {
+                let details = described
+                    .as_object()
+                    .ok_or("The draft description is unavailable.")?;
+                let mut cut_pieces: BTreeMap<String, serde_json::Value> = details
+                    .get("cut_plan")
+                    .and_then(Value::as_object)
+                    .and_then(|plan| plan.get("pieces"))
+                    .map(|pieces| serde_json::from_str(&pieces.to_text()))
+                    .transpose()
+                    .map_err(|error| error.to_string())?
+                    .unwrap_or_default();
+                let cut_plan_notice = details
+                    .get("cut_plan_diagnostic")
+                    .and_then(Value::as_object)
+                    .and_then(|diagnostic| diagnostic.get("message"))
+                    .and_then(Value::as_text)
+                    .map(str::to_owned);
+                let pattern = api.drawn_pattern().map_err(|error| error.message)?;
                 let scene =
                     PatternScene::from_pattern(pattern).map_err(|error| error.to_string())?;
                 let piece_list = pattern
@@ -274,9 +292,10 @@ pub(super) async fn open(
                             .iter()
                             .map(|label| label.text.clone())
                             .collect(),
+                        cut_instructions: cut_pieces.remove(&piece.name),
                     })
                     .collect();
-                Ok((scene, piece_list))
+                Ok((scene, piece_list, cut_plan_notice))
             });
         Ok::<_, ProjectError>((summary, Some(drawing)))
     })
@@ -287,7 +306,7 @@ pub(super) async fn open(
         return Ok(summary);
     };
     let (scene, pieces) = match drawing {
-        Ok((scene, piece_list)) => (Some(scene), Ok(piece_list)),
+        Ok((scene, piece_list, notice)) => (Some(scene), Ok((piece_list, notice))),
         Err(message) => (None, Err(message)),
     };
     let piece_count = scene.as_ref().map_or(0, |scene| scene.pieces.len());
@@ -307,10 +326,11 @@ pub(super) async fn open(
         }
     }
     summary.drawing = Some(match pieces {
-        Ok(piece_list) => DrawingStatus::Ready {
+        Ok((piece_list, cut_plan_notice)) => DrawingStatus::Ready {
             piece_count,
             piece_list,
             view,
+            cut_plan_notice,
         },
         Err(message) => DrawingStatus::Unavailable { message },
     });

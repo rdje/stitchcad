@@ -14,17 +14,17 @@ Browser preview sends label text with the opening rows. The saved draft and rebu
 Native preview uses the same draft's label lines and admits selection from the current drawing only. macOS build and chrome checks passed (1192).
 Pattern inspection checks the same cut declarations as release preview. A retired fold keeps the drawing available and returns the cut-plan diagnostic. MCP verified an unchanged audit trace (1193).
 The browser worker sends checked fields with the opening rows. The selected piece shows the declared fields or the specific diagnostic. Missing declarations stay open, and saving preserves the checked fixture bytes (1194).
+Native preview uses the same checked pattern description. The macOS build and chrome checks passed for the shared fixtures, including an absent fold (1195).
 ## Native canvas pointer input
+
 Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both treat motion under three pixels as a click and use Shift on release. Xorg and Weston passed drag and wheel (1187). D499 owns QEMU modifiers. Inline GTK units avoid clipped popups (1182, D500).
 ## Physical settings for logical notches
 
 Pinned drafts use explicit notch contexts. Named DXF and HPGL check candidate geometry and keep settings provenance.
-
 ## Versioned profile staging
 
 The shared command validates claims and preserves prior editions (`6ee539e1`). Save checks the project digest
 against concurrent edits (D435). Replay checks the saved design identity (D436).
-
 ## Pinned HPGL export
 
 Plotter drafts guard both paths (D437, `36ddd3d3`) and check slit/V geometry. Physical proof needs a known-good plot with device and tool assignments. D438 covers the DXF bend check.

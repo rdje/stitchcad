@@ -4,9 +4,23 @@ import { createRoot } from "react-dom/client";
 import { mountGtkAnnotations, mountViewport } from "./viewport";
 import "./style.css";
 
-type DraftPiece = { name: string; size: string; quantity: number; labels: string[] };
+type CheckedCut = {
+  state: "known";
+  cutting_side: "face" | "wrong_side";
+  cut_on_fold: boolean;
+  fold_edge: string | null;
+  mirroring: "single" | "mirrored_pairs" | { handedness: "left" | "right"; companion: string };
+  label: { fabric: string; colorway: string };
+};
+type DraftPiece = {
+  name: string;
+  size: string;
+  quantity: number;
+  labels: string[];
+  cut_instructions: CheckedCut | { state: "unknown" } | null;
+};
 type Drawing =
-  | { status: "ready"; piece_count: number; piece_list: DraftPiece[]; view: string }
+  | { status: "ready"; piece_count: number; piece_list: DraftPiece[]; view: string; cut_plan_notice: string | null }
   | { status: "unavailable"; message: string };
 type Project = { path: string; revision: string; drawing: Drawing | null };
 type Navigation = "zoom_in" | "zoom_out" | "fit";
@@ -24,6 +38,21 @@ function errorMessage(error: unknown, fallback = "The saved project could not be
   return typeof error === "string" ? error : fallback;
 }
 
+function cutInstructionFields(cut: CheckedCut) {
+  const pair = cut.mirroring;
+  let mirroring = "Single";
+  if (pair === "mirrored_pairs") mirroring = "Mirrored pairs";
+  else if (typeof pair === "object") {
+    const hand = pair.handedness === "left" ? "Left" : "Right";
+    mirroring = `${hand} · paired with ${pair.companion}`;
+  }
+  return [
+    ["Cutting side", cut.cutting_side === "face" ? "Face up" : "Wrong side up"],
+    ["Fabric fold", cut.cut_on_fold ? `On ${cut.fold_edge}` : "Cut flat"],
+    ["Mirroring", mirroring], ["Label fabric", cut.label.fabric], ["Colorway", cut.label.colorway],
+  ];
+}
+
 function App() {
   const [path, setPath] = useState("");
   const [project, setProject] = useState<Project | null>(null);
@@ -39,6 +68,8 @@ function App() {
   const showingPieces = pieceListOpen && pieces.length > 0;
   const currentPiece = drawing?.status === "ready" && selection?.view === drawing.view
     ? pieces.find(({ name }) => name === selection.piece) : undefined;
+  const cut = currentPiece?.cut_instructions;
+  const cutNotice = drawing?.status === "ready" ? drawing.cut_plan_notice : null;
 
   useEffect(() => {
     function selectionChanged(event: Event) {
@@ -138,7 +169,7 @@ function App() {
                       <th scope="row">
                         <button type="button" className="piece-choice" disabled={opening}
                           aria-current={currentPiece?.name === piece.name ? "true" : undefined}
-                          aria-controls="piece-label-preview"
+                          aria-controls="piece-label-preview piece-cut-preview"
                           onClick={() => selectPiece(piece.name)}>{piece.name}</button>
                       </th>
                       <td>{piece.size}</td>
@@ -153,6 +184,15 @@ function App() {
                 {currentPiece && (currentPiece.labels.length > 0 ? (
                   <ul>{currentPiece.labels.map((text, index) => <li key={index}>{text}</li>)}</ul>
                 ) : <p>This piece has no labels in the draft.</p>)}
+              </section>
+              <section className="piece-cut-preview" id="piece-cut-preview"
+                aria-labelledby="piece-cut-title" hidden={!currentPiece}>
+                <h2 id="piece-cut-title">Cut instructions</h2>
+                {cut?.state === "known" ? (
+                  <dl>{cutInstructionFields(cut).map(([label, value]) => (
+                    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                  ))}</dl>
+                ) : <p>{cutNotice ?? "This piece has no declared cut instructions."}</p>}
               </section>
             </section>
           )}

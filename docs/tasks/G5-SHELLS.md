@@ -62,10 +62,10 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
 - ID: `G5-SHELLS.2.open`
   Status: `done`
-  Evidence: `git show 0d6bbefb -- docs/tasks/G5-SHELLS.md`. Saved revision, diagnostic and refused-image controls passed.
+  Evidence: `0d6bbefb`. Saved revision, diagnostic and refused-image controls passed.
 - ID: `G5-SHELLS.2.host`
   Status: `done`
-  Evidence: `git show 6e17538d -- docs/tasks/G5-SHELLS.md`. Folder opening, both renderers and D480 passed.
+  Evidence: `6e17538d`. Folder opening, both renderers and D480 passed.
 - ID: `G5-SHELLS.2.export`
   Status: `done`
   Evidence: `git show 2ec5d029 -- docs/tasks/G5-SHELLS.md`. Nine browser downloads matched the native CLI bytes.
@@ -185,14 +185,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.cut-plan.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1194. Browser shows checked cut fields or the fold diagnostic.
+- ID: `G5-SHELLS.4.cut-plan.native`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1195. Native shows the checked cut fields or diagnostic.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel with size sets, base size, both paths, equivalence report and per-mode interchange options.
   Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
 - ID: `G5-SHELLS.6`
   Status: `pending`
-  Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects.
-  Acceptance: questions map to parameters and diagnostic templates. Writes use `sc-api`.
+  Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameters and diagnostic templates. Write through `sc-api`.
 - ID: `G5-SHELLS.7`
   Status: `pending`
   Goal: dashboard for uncertainty states, evidence scope and export dependencies.
@@ -203,8 +205,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Acceptance: honor artifact blocks, record options in the manifest, preview files, report progress and cancel long exports.
 - ID: `G5-SHELLS.9`
   Status: `pending`
-  Goal: prove UI↔API↔MCP parity by command coverage and agent runs on each target.
-  Acceptance: every coverage row names UI, API and MCP paths. Agents complete native and web workflows. Own gaps.
+  Goal: prove UI↔API↔MCP parity. Each command's coverage row names all three paths. Agents complete native and web workflows on all targets. Own gaps.
 - ID: `G5-SHELLS.10`
   Status: `pending`
   Goal: native pointer, key, focus and screen-reader tests. Run the shipped app in CI on a native target.
@@ -228,22 +229,21 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Acceptance: trace each item to its object, block on missing items with an object diagnostic, and keep size-run quantities in Order.
 - ID: `G5-SHELLS.14`
   Status: `pending`
-  Goal: publish G5 parity and platform evidence. Hand off to `G6-CONFORMANCE`.
-  Acceptance: each clause `met` with a runnable check or `not met` with a named blocker.
+  Goal: publish G5 parity and platform evidence and hand off to `G6-CONFORMANCE`. Give each met clause a runnable check and each open clause a named blocker.
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Native cut instructions. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Piece material assignments. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior Wasm leaves the checked piece's fields empty (`rc=1`).
-- [x] Addressed — Wasm shows the fold, cutting side and paired hand (`rc=0`).
-- [x] No regression — labels, absent fold diagnosis, undeclared plan and five hashes (`rc=0`).
+- [x] Root cause — prior native chrome has no cut instruction section (`rc=1`).
+- [x] Addressed — macOS build and cut-plan chrome check pass (`rc=0`).
+- [x] No regression — missing fold, open plan, stale view and nine hashes pass (`rc=0`).
 ## Verification Log
 
-2026-12-04 UTC: Rust, Wasm, page harness and book pass. Missing edge here. MCP 1193 tested retirement.
+2026-12-04 UTC: macOS build, chrome presentation and book pass. Live check in `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1194.
+Seed `0e468ab0`. STITCHCAD-G1-1195.

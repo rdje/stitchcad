@@ -182,6 +182,12 @@ line. This text comes from the same draft as the canvas annotations. Edit the
 source project and reopen it to change the labels. Export policies may add or
 substitute text in their own artifacts.
 
+**Cut instructions** uses the checked cut plan for the selected piece. A
+panel can show **Face up** on its named fabric fold, and a paired piece can
+show its hand and companion. The label fabric and colorway also come from
+those declarations. An undeclared piece stays open. If a named fold is
+missing, the canvas stays available and the panel shows its diagnostic.
+
 The macOS 27.2.1 window showed all five revision `1` rows through the
 scrollable panel and kept **Fit pattern** available. A refused path retained
 the list, and opening an undrafted project cleared it. All seven saved
