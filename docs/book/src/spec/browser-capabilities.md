@@ -357,6 +357,21 @@ their conditions and sources, in the new edition. The base edition stays
 available. Save and download the project image to reopen both editions.
 [Saved rule preview contract](factory-profiles.md#reorder-saved-rules-by-id)
 
+### Add a choice rule
+
+View a saved edition and choose **Add a rule**. Enter the next edition,
+a short rule name and where the requirement came from. Choose a saved
+field, its required value and whether the rule applies to the whole
+profile or to one accepted target. For example, name the rule
+`keep-cut-line`, choose **Line on the cut layer** and **The cut boundary**,
+and scope it to **Named-layer DXF**.
+
+Choose **Preview change** to read the new rule, the retained rules and the
+constraint checks. If this conflicts with a saved requirement, review the
+reported conflict. **Save reviewed change** keeps the exact proposed
+edition. The earlier editions remain available in the project image.
+[Guided rule preview contract](factory-profiles.md#preview-a-guided-choice-requirement)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

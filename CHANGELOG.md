@@ -7,21 +7,25 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1254 — create choice rules in the browser
+
+Review field, scope, source and checks before saving.
+
 ## STITCHCAD-G1-1253 — preview guided choice rules
 
 MCP appends hard choice rules and checks conflicts.
 
 ## STITCHCAD-G1-1252 — reorder or remove saved profile rules on desktop
 
-Desktop saves exact retained rules and keeps earlier editions.
+Desktop saves exact rules in a new edition.
 
 ## STITCHCAD-G1-1251 — reorder or remove saved profile rules in the browser
 
-Review rule order, save exact rules and reopen earlier editions.
+Review order and save exact retained rules.
 
 ## STITCHCAD-G1-1250 — restore notch labels in Factory Profile rules
 
-MCP restores notch rule labels. A test covers all registered fields and choices.
+MCP restores notch labels. A test checks registry coverage.
 
 ## STITCHCAD-G1-1249 — preview retained Factory Profile rules by ID
 
@@ -33,15 +37,15 @@ MCP checks replacement rules for conflicts and accepts an empty list.
 
 ## STITCHCAD-G1-1247 — edit accepted profile targets in the desktop app
 
-Desktop saves reviewed targets and refuses invalid rule scopes.
+Desktop saves targets and refuses invalid rule scopes.
 
 ## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
 
-Browser saves exact reviewed targets and refuses missing rule targets.
+Browser saves targets and refuses missing rule targets.
 
 ## STITCHCAD-G1-1245 — preview changes to accepted profile targets
 
-MCP previews accepted targets and flags invalid scopes. Stage and save to keep the edition.
+MCP previews targets, flags invalid scopes and reports the edition to save.
 
 ## STITCHCAD-G1-1244 — edit exact numeric domains in the desktop app
 
@@ -118,19 +122,15 @@ MCP previews one typed field and its discrete constraints. Checks preserve autho
 ## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
 
 MCP describes 13 registered fields, their labels, choices and domains, even before project open. The four setup questions keep their types.
-
 ## STITCHCAD-G1-1225 — inspect saved Factory Profile editions in the desktop app
 
 Desktop lists checked editions and exact values. Checks cover stale requests, unreadable files and untouched saved bytes.
-
 ## STITCHCAD-G1-1224 — inspect saved Factory Profile editions in the browser
 
 Browser shows exact edition values and unreadable files. Saving refreshes the list. Browsing preserves project bytes.
-
 ## STITCHCAD-G1-1223 — find private Factory Profile editions in the open project
 
 MCP lists private editions in version order, checks staged and reopened files, and reports unreadable editions without writes.
-
 ## STITCHCAD-G1-1222 — save reviewed Factory Profile editions in the desktop app
 
 Desktop saves the reviewed edition. Checks cover both editions after reopen and rollback on a stale save.

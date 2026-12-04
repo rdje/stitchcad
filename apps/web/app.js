@@ -128,6 +128,16 @@ const profileRuleForm = document.getElementById("profile-rule-form");
 const profileRuleControls = document.getElementById("profile-rule-controls");
 const profileRuleList = document.getElementById("profile-rule-list");
 const profileRuleVersion = document.getElementById("profile-rule-version");
+const profileRequirementButton = document.getElementById("add-profile-requirement");
+const profileRequirementPanel = document.getElementById("profile-requirement-edit");
+const profileRequirementForm = document.getElementById("profile-requirement-form");
+const profileRequirementControls = document.getElementById("profile-requirement-controls");
+const profileRequirementVersion = document.getElementById("profile-requirement-version");
+const profileRequirementId = document.getElementById("profile-requirement-id");
+const profileRequirementField = document.getElementById("profile-requirement-field");
+const profileRequirementValue = document.getElementById("profile-requirement-value");
+const profileRequirementTarget = document.getElementById("profile-requirement-target");
+const profileRequirementSource = document.getElementById("profile-requirement-source");
 const profileTargetFields = document.getElementById("profile-target-fields");
 const profileChangePreview = document.getElementById("profile-parameter-preview");
 const profileChangeChecks = document.getElementById("profile-parameter-checks");
@@ -680,6 +690,8 @@ async function start() {
   let profilePenControls = [];
   let profileTargetInputs = [];
   let profileRuleRows = [];
+  const requirementFields = new Map();
+  let requirementChoices = [];
   let reviewedProfileChange = null;
 
   function clearProfilePreview() {
@@ -704,9 +716,15 @@ async function start() {
     profileParameterButton.hidden = true;
     profileTargetButton.hidden = true;
     profileRuleButton.hidden = true;
+    profileRequirementButton.hidden = true;
+    closeProfileEditors();
+  }
+
+  function closeProfileEditors() {
     closeParameterEditor();
     closeTargetEditor();
     closeRuleEditor();
+    closeRequirementEditor();
   }
 
   function clearProfileChange() {
@@ -750,6 +768,52 @@ async function start() {
     profileRuleButton.setAttribute("aria-expanded", "false");
     profileRuleVersion.value = "";
     clearProfileChange();
+  }
+
+  function closeRequirementEditor() {
+    requirementFields.clear();
+    requirementChoices = [];
+    profileRequirementControls.disabled = true;
+    profileRequirementPanel.hidden = true;
+    profileRequirementButton.setAttribute("aria-expanded", "false");
+    profileRequirementVersion.value = "";
+    profileRequirementId.value = "";
+    profileRequirementSource.value = "";
+    clearProfileChange();
+  }
+
+  function showRequirementChoices() {
+    requirementChoices = requirementFields.get(profileRequirementField.value) ?? [];
+    profileRequirementValue.replaceChildren();
+    addSelectOption(profileRequirementValue, "", "Choose a value");
+    for (const [index, {label}] of requirementChoices.entries()) {
+      addSelectOption(profileRequirementValue, String(index), label);
+    }
+    profileRequirementValue.value = "";
+    clearProfileChange();
+  }
+
+  function loadRequirementFields() {
+    const savedFields = new Map(savedProfile.parameters.map((parameter) => [parameter.name, parameter]));
+    profileRequirementField.replaceChildren();
+    for (const {field, label, choices} of parameterCatalog.parameters) {
+      const parameter = savedFields.get(field);
+      if (!parameter || choices.length === 0) continue;
+      const allowed = parameter.domain?.length
+        ? parameter.domain.map((value) => choices.find((choice) => choice.value === value)).filter(Boolean)
+        : choices;
+      requirementFields.set(field, allowed);
+      addSelectOption(profileRequirementField, field, label);
+    }
+    profileRequirementField.value = profileRequirementField.children[0]?.value ?? "";
+    showRequirementChoices();
+    profileRequirementTarget.replaceChildren();
+    addSelectOption(profileRequirementTarget, "", "Whole profile");
+    for (const value of savedProfile.accepts) {
+      const label = parameterCatalog.artifact_targets.find((target) => target.value === value)?.label;
+      addSelectOption(profileRequirementTarget, value, label ?? value);
+    }
+    profileRequirementTarget.value = "";
   }
 
   function showRuleRows() {
@@ -1218,6 +1282,8 @@ async function start() {
     profileTargetControls.disabled = busy || profileTargetInputs.length === 0;
     profileRuleButton.disabled = busy || savedProfile === null;
     profileRuleControls.disabled = busy || profileRuleRows.length === 0;
+    profileRequirementButton.disabled = busy || savedProfile === null;
+    profileRequirementControls.disabled = busy || requirementFields.size === 0;
     saveProfileChange.disabled = busy || reviewedProfileChange === null;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
@@ -1248,8 +1314,8 @@ async function start() {
       const proposal = await active.request(command, {
         profile_id, content_version, next_content_version: nextEdition.trim(), ...change,
       });
-      const explanations = command === "preview_profile_rules" ? savedProfile.rule_explanations : undefined;
-      showProfilePreview(profileSetup, proposal.profile, profileChangePreview, parameterCatalog?.artifact_targets, explanations);
+      showProfilePreview(profileSetup, proposal.profile, profileChangePreview,
+        parameterCatalog?.artifact_targets, proposal.rule_explanations);
       showProfileConstraintChecks(proposal.constraint_checks);
       reviewedProfileChange = proposal.review;
       saveProfileChange.hidden = false;
@@ -1335,6 +1401,7 @@ async function start() {
       profileParameterButton.hidden = false;
       profileTargetButton.hidden = false;
       profileRuleButton.hidden = saved.constraints_ast.length === 0;
+      profileRequirementButton.hidden = !saved.parameters.some(({type}) => type === "enum" || type === "bool");
       showStatus("Saved Factory Profile edition ready.");
     });
   });
@@ -1345,8 +1412,7 @@ async function start() {
       closeParameterEditor();
       return;
     }
-    closeTargetEditor();
-    closeRuleEditor();
+    closeProfileEditors();
     profileParameterPanel.hidden = false;
     profileParameterButton.setAttribute("aria-expanded", "true");
     await projectOperation("Loading Factory Profile fields…", async () => {
@@ -1362,8 +1428,7 @@ async function start() {
       closeTargetEditor();
       return;
     }
-    closeParameterEditor();
-    closeRuleEditor();
+    closeProfileEditors();
     profileTargetPanel.hidden = false;
     profileTargetButton.setAttribute("aria-expanded", "true");
     await projectOperation("Loading accepted artifact targets…", async () => {
@@ -1389,8 +1454,7 @@ async function start() {
       closeRuleEditor();
       return;
     }
-    closeParameterEditor();
-    closeTargetEditor();
+    closeProfileEditors();
     profileRulePanel.hidden = false;
     profileRuleButton.setAttribute("aria-expanded", "true");
     loadRuleRows();
@@ -1404,6 +1468,39 @@ async function start() {
     if (profileRuleControls.disabled || savedProfile === null) return;
     const rule_ids = profileRuleRows.filter(({keep}) => keep.checked).map(({id}) => id);
     await previewProfileChange("preview_profile_rules", profileRuleVersion.value, {rule_ids});
+  });
+
+  profileRequirementButton.addEventListener("click", async () => {
+    if (profileRequirementButton.disabled || profileRequirementButton.hidden) return;
+    if (!profileRequirementPanel.hidden) {
+      closeRequirementEditor();
+      return;
+    }
+    closeProfileEditors();
+    profileRequirementPanel.hidden = false;
+    profileRequirementButton.setAttribute("aria-expanded", "true");
+    await projectOperation("Loading choices for the new rule…", async () => {
+      parameterCatalog ??= await active.request("describe_profile_parameters");
+      loadRequirementFields();
+      showStatus("");
+    });
+    if (!profileRequirementControls.disabled) profileRequirementVersion.focus();
+  });
+
+  profileRequirementField.addEventListener("change", showRequirementChoices);
+  profileRequirementForm.addEventListener("input", clearProfileChange);
+  profileRequirementForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const choice = requirementChoices[profileRequirementValue.value];
+    if (profileRequirementControls.disabled || savedProfile === null || !choice) return;
+    const requirement = {
+      id: profileRequirementId.value.trim(),
+      parameter: profileRequirementField.value,
+      value: choice.value,
+      source: profileRequirementSource.value.trim(),
+    };
+    if (profileRequirementTarget.value) requirement.artifact = profileRequirementTarget.value;
+    await previewProfileChange("preview_profile_rules", profileRequirementVersion.value, {requirement});
   });
 
   profileParameterChoice.addEventListener("change", selectEditableParameter);

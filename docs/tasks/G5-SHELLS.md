@@ -1,6 +1,5 @@
 # G5-SHELLS: application shells & validated 2D UX (roadmap gate G5)
 ## Metadata
-
 - Tree ID: `G5-SHELLS`
 - Status: `active`
 - Roadmap lane: `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002.
@@ -193,7 +192,7 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.editions`
   Status: `done` (1223, checked MCP editions).
 - ID: `G5-SHELLS.6.editions.web`
-  Status: `done` (1224, exact numbers, same image).
+  Status: `done` (1224, exact numbers, stable image).
 - ID: `G5-SHELLS.6.editions.native`
   Status: `done` (1225, exact read, stale refusal).
 - ID: `G5-SHELLS.6.parameters`
@@ -201,11 +200,11 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-preview`
   Status: `done` (1227, typed edit and verdicts).
 - ID: `G5-SHELLS.6.parameter-preview.web`
-  Status: `done` (1228, browser scalar preview).
+  Status: `done` (1228, scalar preview).
 - ID: `G5-SHELLS.6.parameter-save.web`
   Status: `done` (1229, exact save).
 - ID: `G5-SHELLS.6.parameter-preview.native`
-  Status: `done` (1231, desktop scalar preview).
+  Status: `done` (1231, scalar preview).
 - ID: `G5-SHELLS.6.parameter-save.native`
   Status: `done` (1232, exact save).
 - ID: `G5-SHELLS.6.parameter-add.web`
@@ -221,13 +220,13 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-pair.native`
   Status: `done` (1238, desktop shrinkage).
 - ID: `G5-SHELLS.6.parameter-pens.web`
-  Status: `done` (1239, exact browser pens).
+  Status: `done` (1239, exact pens).
 - ID: `G5-SHELLS.6.parameter-pens.native`
-  Status: `done` (1240, exact desktop pens).
+  Status: `done` (1240, exact pens).
 - ID: `G5-SHELLS.6.parameter-options.web`
-  Status: `done` (1241, browser allowed values).
+  Status: `done` (1241, allowed values).
 - ID: `G5-SHELLS.6.parameter-options.native`
-  Status: `done` (1242, desktop allowed values).
+  Status: `done` (1242, allowed values).
 - ID: `G5-SHELLS.6.parameter-numbers.web`
   Status: `done` (1243, browser numeric domains).
 - ID: `G5-SHELLS.6.parameter-numbers.native`
@@ -251,7 +250,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.rule-requirement`
   Status: `done` (1253, guided choice rule preview).
 - ID: `G5-SHELLS.6.rule-requirement.web`
-  Status: `pending` (add choice rules in browser).
+  Status: `done` (1254, browser creates choice rules).
+- ID: `G5-SHELLS.6.rule-requirement.native`
+  Status: `pending` (desktop creates choice rules).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -259,7 +260,7 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
-  Status: `pending` (pointer, keys, focus, screen readers). D496 P2 macOS first fold needed two clicks. D499 P3 QEMU drag order, Xorg Shift-click kept edge. Bound targeting/selection: D501 P2 Chrome 3,889 s, D504 P2 macOS lookup 631 s vs 15 s. D505 P3 pin Wasm/image hashes for labels.
+  Status: `pending` (pointer, keys, focus, accessibility). D496 P2 macOS first fold needed two clicks. D499 P3 QEMU drag order, Xorg Shift-click kept edge. Targeting: D501 P2 Chrome 3,889 s, D504 P2 macOS 631 s vs 15 s. D505 P3 pin Wasm/image hashes for labels.
 - ID: `G5-SHELLS.11`
   Status: `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 missing `/favicon.ico`. D502 P2 shared off-checkout Chrome updater woke. Check local launch.
 - ID: `G5-SHELLS.12`
@@ -269,16 +270,15 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
-
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.rule-requirement.web` | `pending` | Review and save a new choice rule. |
+| 1 | `G5-SHELLS.6.rule-requirement.native` | `pending` | Review and save a new choice rule. |
 ## Acceptance Checklist
-### G5-SHELLS.6.rule-requirement
-- [x] Root cause — `python3 -I -B target/tmp/check-profile-choice-requirement-tool.py target/tmp/before-profile-requirement-mcp` found no guided rule input (rc=1).
-- [x] Addressed — exact MCP `profile_choice_requirement_preview_appends_a_hard_rule` checks scopes, conflicts, refusals and exact save (rc=0).
-- [x] No regression — two MCP rule preview tests, tool schema, book listing and mdBook censuses pass (rc=0).
+### G5-SHELLS.6.rule-requirement.web
+- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-choice-requirement.mjs target/tmp/before-profile-requirement-web.js` found no rule form (rc=1).
+- [x] Addressed — same Node probe with release Wasm checks scope, conflict, exact false, source, save and reopen (rc=0).
+- [x] No regression — Node saved rules, targets, parameter save, mdBook and censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Guided rule MCP and book checks pass.
+2026-12-04 UTC. Browser choice rule and book pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1253.
+Seed `0e468ab0`. STITCHCAD-G1-1254.
