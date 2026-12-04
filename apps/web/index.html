@@ -249,13 +249,22 @@
               </fieldset>
             </form>
           </section>
-          <section id="profile-requirement-edit" aria-label="New choice rule" hidden>
+          <section id="profile-requirement-edit" aria-label="New Factory Profile rule" hidden>
             <form id="profile-requirement-form">
               <fieldset id="profile-requirement-controls" class="profile-fields" disabled>
                 <label>Next edition <input id="profile-requirement-version" required autocomplete="off" placeholder="1.1.0"></label>
                 <label>Rule name <input id="profile-requirement-id" required autocomplete="off" placeholder="keep-cut-line"></label>
                 <label>Field <select id="profile-requirement-field" required></select></label>
-                <label>Required value <select id="profile-requirement-value" required></select></label>
+                <label id="profile-requirement-choice-row">Required value <select id="profile-requirement-value" required></select></label>
+                <label id="profile-requirement-relation-row" hidden>Comparison
+                  <select id="profile-requirement-relation" disabled>
+                    <option value="at_most">At most</option>
+                    <option value="at_least">At least</option>
+                  </select>
+                </label>
+                <label id="profile-requirement-limit-row" hidden>Limit (mm)
+                  <input id="profile-requirement-limit" required disabled inputmode="decimal" autocomplete="off">
+                </label>
                 <label>Applies to <select id="profile-requirement-target"></select></label>
                 <label>Source <input id="profile-requirement-source" required></label>
                 <button type="submit">Preview change</button>

@@ -141,7 +141,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #profile-editor p { margin: .35rem 0; overflow-wrap: anywhere; }
 #profile-controls, .profile-fields { display: grid; gap: .75rem; min-width: 0; }
 .profile-fields label { display: grid; gap: .3rem; color: #23332d; }
-#profile-parameter-controls label[hidden] { display: none; }
+#profile-parameter-controls label[hidden], #profile-requirement-controls label[hidden] { display: none; }
 .profile-fields input, .profile-fields select {
   width: 100%;
   min-width: 0;

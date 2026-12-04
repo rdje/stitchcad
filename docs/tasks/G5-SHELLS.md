@@ -1,9 +1,7 @@
 # G5-SHELLS: application shells & validated 2D UX (roadmap gate G5)
 ## Metadata
-- Tree ID: `G5-SHELLS`
-- Status: `active`
-- Roadmap lane: `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002.
-- Created: `2026-09-29` · Owner: repo-local workflow
+- Tree ID: `G5-SHELLS` · Status: `active`
+- Roadmap: `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002 · Created: `2026-09-29` · Owner: repo-local workflow
 ## Goal
 Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔MCP parity. `G4-PROFILES.14` admits G5. G6 lab/pilots, G7 release.
 ## Acceptance Criteria
@@ -252,7 +250,9 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.rule-limit`
   Status: `done` (1256, exact limit preview).
 - ID: `G5-SHELLS.6.rule-limit.web`
-  Status: `pending` (browser length limits).
+  Status: `done` (1257, browser length limits).
+- ID: `G5-SHELLS.6.rule-limit.native`
+  Status: `pending` (desktop length limits).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -272,13 +272,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.rule-limit.web` | `pending` | Review and save a length limit. |
+| 1 | `G5-SHELLS.6.rule-limit.native` | `pending` | Review and save a length limit. |
 ## Acceptance Checklist
-### G5-SHELLS.6.rule-limit
-- [x] Root cause — `python3 -I -B target/tmp/check-profile-rule-limit-tool.py target/tmp/before-profile-rule-limit-mcp` found no length relation (rc=1).
-- [x] Addressed — exact MCP `profile_numeric_requirement_preview_preserves_exact_millimetres` verifies bounds, conflict and exact save (rc=0).
-- [x] No regression — choice and ordered MCP rule checks, schema, book listing and mdBook censuses pass (rc=0).
+### G5-SHELLS.6.rule-limit.web
+- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-rule-limit.mjs target/tmp/before-profile-rule-limit-web.js` omitted lengths (rc=1).
+- [x] Addressed — same Node probe with release Wasm verifies exact thresholds, conflict, save and reopen (rc=0).
+- [x] No regression — Node choice and retained rules, mdBook and censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Exact numeric MCP and book checks pass.
+2026-12-04 UTC. Browser length rule and book pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1256.
+Seed `0e468ab0`. STITCHCAD-G1-1257.

@@ -372,6 +372,18 @@ reported conflict. **Save reviewed change** keeps the exact proposed
 edition. The earlier editions remain available in the project image.
 [Guided rule preview contract](factory-profiles.md#preview-a-guided-choice-requirement)
 
+### Add a length rule
+
+In **Add a rule**, choose **Maximum cutting width** or **Minimum knife
+radius** if it is declared in the edition. Choose **At most** or **At
+least** and enter the limit in millimetres. For example, choose **At
+most**, enter `1500.25`, and apply it to **Named-layer DXF**. Give the
+rule a name and a source.
+
+**Preview change** shows the exact limit and reports any conflict with
+the saved profile. **Save reviewed change** adds the rule to the new
+edition. [Length limit contract](factory-profiles.md#preview-a-guided-length-limit)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

@@ -136,6 +136,11 @@ const profileRequirementVersion = document.getElementById("profile-requirement-v
 const profileRequirementId = document.getElementById("profile-requirement-id");
 const profileRequirementField = document.getElementById("profile-requirement-field");
 const profileRequirementValue = document.getElementById("profile-requirement-value");
+const profileRequirementChoiceRow = document.getElementById("profile-requirement-choice-row");
+const profileRequirementRelationRow = document.getElementById("profile-requirement-relation-row");
+const profileRequirementRelation = document.getElementById("profile-requirement-relation");
+const profileRequirementLimitRow = document.getElementById("profile-requirement-limit-row");
+const profileRequirementLimit = document.getElementById("profile-requirement-limit");
 const profileRequirementTarget = document.getElementById("profile-requirement-target");
 const profileRequirementSource = document.getElementById("profile-requirement-source");
 const profileTargetFields = document.getElementById("profile-target-fields");
@@ -691,7 +696,6 @@ async function start() {
   let profileTargetInputs = [];
   let profileRuleRows = [];
   const requirementFields = new Map();
-  let requirementChoices = [];
   let reviewedProfileChange = null;
 
   function clearProfilePreview() {
@@ -772,7 +776,6 @@ async function start() {
 
   function closeRequirementEditor() {
     requirementFields.clear();
-    requirementChoices = [];
     profileRequirementControls.disabled = true;
     profileRequirementPanel.hidden = true;
     profileRequirementButton.setAttribute("aria-expanded", "false");
@@ -782,11 +785,20 @@ async function start() {
     clearProfileChange();
   }
 
-  function showRequirementChoices() {
-    requirementChoices = requirementFields.get(profileRequirementField.value) ?? [];
+  function showRequirementValue() {
+    const field = requirementFields.get(profileRequirementField.value);
+    const length = field?.kind === "f32";
+    profileRequirementChoiceRow.hidden = length;
+    profileRequirementValue.disabled = length;
+    profileRequirementRelationRow.hidden = !length;
+    profileRequirementRelation.disabled = !length;
+    profileRequirementLimitRow.hidden = !length;
+    profileRequirementLimit.disabled = !length;
+    profileRequirementRelation.value = "at_most";
+    profileRequirementLimit.value = "";
     profileRequirementValue.replaceChildren();
     addSelectOption(profileRequirementValue, "", "Choose a value");
-    for (const [index, {label}] of requirementChoices.entries()) {
+    for (const [index, {label}] of (field?.choices ?? []).entries()) {
       addSelectOption(profileRequirementValue, String(index), label);
     }
     profileRequirementValue.value = "";
@@ -796,17 +808,17 @@ async function start() {
   function loadRequirementFields() {
     const savedFields = new Map(savedProfile.parameters.map((parameter) => [parameter.name, parameter]));
     profileRequirementField.replaceChildren();
-    for (const {field, label, choices} of parameterCatalog.parameters) {
+    for (const {field, label, kind, choices} of parameterCatalog.parameters) {
       const parameter = savedFields.get(field);
-      if (!parameter || choices.length === 0) continue;
-      const allowed = parameter.domain?.length
+      if (!parameter || (kind !== "f32" && choices.length === 0)) continue;
+      const allowed = kind !== "f32" && parameter.domain?.length
         ? parameter.domain.map((value) => choices.find((choice) => choice.value === value)).filter(Boolean)
         : choices;
-      requirementFields.set(field, allowed);
+      requirementFields.set(field, {kind, choices: allowed});
       addSelectOption(profileRequirementField, field, label);
     }
     profileRequirementField.value = profileRequirementField.children[0]?.value ?? "";
-    showRequirementChoices();
+    showRequirementValue();
     profileRequirementTarget.replaceChildren();
     addSelectOption(profileRequirementTarget, "", "Whole profile");
     for (const value of savedProfile.accepts) {
@@ -1401,7 +1413,8 @@ async function start() {
       profileParameterButton.hidden = false;
       profileTargetButton.hidden = false;
       profileRuleButton.hidden = saved.constraints_ast.length === 0;
-      profileRequirementButton.hidden = !saved.parameters.some(({type}) => type === "enum" || type === "bool");
+      profileRequirementButton.hidden = !saved.parameters.some(({type}) =>
+        type === "enum" || type === "bool" || type === "f32");
       showStatus("Saved Factory Profile edition ready.");
     });
   });
@@ -1487,18 +1500,25 @@ async function start() {
     if (!profileRequirementControls.disabled) profileRequirementVersion.focus();
   });
 
-  profileRequirementField.addEventListener("change", showRequirementChoices);
+  profileRequirementField.addEventListener("change", showRequirementValue);
   profileRequirementForm.addEventListener("input", clearProfileChange);
   profileRequirementForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const choice = requirementChoices[profileRequirementValue.value];
-    if (profileRequirementControls.disabled || savedProfile === null || !choice) return;
+    const field = requirementFields.get(profileRequirementField.value);
+    if (profileRequirementControls.disabled || savedProfile === null || !field) return;
     const requirement = {
       id: profileRequirementId.value.trim(),
       parameter: profileRequirementField.value,
-      value: choice.value,
       source: profileRequirementSource.value.trim(),
     };
+    if (field.kind === "f32") {
+      requirement.relation = profileRequirementRelation.value;
+      requirement.value = profileRequirementLimit.value.trim();
+    } else {
+      const choice = field.choices[profileRequirementValue.value];
+      if (!choice) return;
+      requirement.value = choice.value;
+    }
     if (profileRequirementTarget.value) requirement.artifact = profileRequirementTarget.value;
     await previewProfileChange("preview_profile_rules", profileRequirementVersion.value, {requirement});
   });
