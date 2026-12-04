@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1200 — show browser assembly layer indices
+
+Browser piece inspection displays the declared or inherited assembly layer. Focused Rust and release worker checks distinguish zero from an unspecified layer and preserve saved bytes.
+
 ## STITCHCAD-G1-1199 — save and inspect assembly layer indices
 
 Piece layer declarations survive save and reopen. A mirror can inherit its source layer or declare its own. The focused MCP checks verified omitted indices and rejected invalid values without changing the prior draft.
@@ -736,19 +740,15 @@ The grade report compares both paths by quantity and flags the bodice armhole di
 ## STITCHCAD-G1-1019 — grade rules and the .rul file,with the difference between the two paths measured
 
 Named grade rules rebuild each size. Bodice curves differ up to 4.5 mm between the two paths. `git show 32077fae -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1018 — every size of a garment,regenerated from its recipe with what drove each point
 
 Size regeneration records the inputs and formula driving each point. The sample matches the golden. `git show 732e4af9 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1017 — trousers,with a pocket that is an object and a buttonhole that has no length of its own
 
 Trousers regenerate in five sizes with a fitted inseam, structured pocket and derived buttonhole. `git show 29e0d7fa -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1016 — a classic collar,whose two edges differ by exactly the roll it declares
 
 Collar arcs preserve the declared roll and fit both necks at five sizes. `git show 3eef4f76 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1015 — a bodice and set-in sleeve,with a cap fitted to its armhole by a declared ease
 
 The bodice and sleeve walk to the declared sleeve ease at five sizes. `git show 2b413c7a -- CHANGELOG.md`.

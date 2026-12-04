@@ -19,6 +19,7 @@ Pattern inspection shares material validation with release preview. It preserves
 The browser renders checked assignment metadata and keeps the revision as decimal text across the Wasm bridge. The exact test covers the largest supported revision and the worker check preserves saved bytes (1197).
 Native chrome reads the same checked projection. It retains the current assignment on a refused open and clears material details for stale or cleared selections (1198).
 The saved draft validates signed 32-bit assembly indices before committing the change. A mirror inherits an index unless it overrides it. Inspection keeps omitted and zero values distinct (1199).
+The browser displays the checked layer from the open draft. The worker and page checks passed for an inherited negative index, explicit zero, an unspecified layer and invalid data (1200).
 ## Native canvas pointer input
 
 Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both treat motion under three pixels as a click and use Shift on release. Xorg and Weston passed drag and wheel (1187). D499 owns QEMU modifiers. Inline GTK units avoid clipped popups (1182, D500).
@@ -51,7 +52,6 @@ contours, flattening and retained bend radii. The radius multiplier is the cube 
 stretch divided by the product of the two axis factors. An open pair badges the
 uncompensated draft or blocks it according to the policy. Original records are in commits
 `d9d97998`, `8f1a34b9`, `7e339fdb` and `db9003f1`.
-
 ## Explicit width for named V notches
 
 The optional typed width preserves prior profile serializations. The draft uses the authored

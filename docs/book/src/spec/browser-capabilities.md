@@ -90,6 +90,12 @@ worker for the revision `1` skirt. The focused check exercised outline and
 edge selection through the page code and verified identical saved bytes. The
 G5 live browser interaction check remains open.
 
+**Assembly layer** below the rows shows the selected piece's ordering index.
+An inner panel and its mirrored facing can both show −2, with an explicit 0
+on the lining. **Unspecified** means the piece has no declared or inherited
+layer. Change the draft declaration and reopen the project to update the
+value. [Drafting a garment](command-line.md#drafting-a-garment)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

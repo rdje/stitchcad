@@ -104,14 +104,15 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #piece-label-lines { padding-inline-start: 1.2rem; }
 #piece-label-lines, #piece-label-empty { margin: 0; overflow-wrap: anywhere; }
 #piece-label-lines li { white-space: pre-wrap; }
-#piece-cut-fields, #piece-material-fields {
+#piece-layer, #piece-cut-fields, #piece-material-fields {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: .3rem .6rem;
   margin: 0;
 }
-#piece-cut-fields[hidden], #piece-material-fields[hidden] { display: none; }
-#piece-cut-fields dt, #piece-material-fields dt { align-self: baseline; color: #53665b; }
+#piece-layer { margin-top: .9rem; }
+#piece-layer[hidden], #piece-cut-fields[hidden], #piece-material-fields[hidden] { display: none; }
+#piece-layer dt, #piece-cut-fields dt, #piece-material-fields dt { align-self: baseline; color: #53665b; }
 #piece-cut-notice, #piece-material-notice { margin: 0; overflow-wrap: anywhere; }
 
 @media (max-width: 48rem) {

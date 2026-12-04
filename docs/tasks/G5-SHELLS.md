@@ -17,7 +17,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS`
   Status: `active`
-  Goal: ship and verify the shells and front-end parity in `.1`–`.14`.
 - ID: `G5-SHELLS.1`
   Status: `in_progress`
   Goal: Tauri `native-full` on Windows, macOS and Linux, with shared wgpu and chrome over `sc-api` (ADR-0002). Acceptance: one CI build per OS, enforced domain logic separation, and startup, cancellation and resource behavior per roadmap §10.
@@ -47,7 +46,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `1d53e7d6` (X11, D476–D477).
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
-  Goal: close G5-01 after hosted builds and a Windows display run.
 - ID: `G5-SHELLS.1.targets.verify.wayland`
   Status: `done`
   Evidence: `692c4991`. Wayland drew five pieces at saved revision 0.
@@ -56,7 +54,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `dcf0e2ba` (Windows x64 check, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked`
-  Goal: hosted builds and junction test after SPINE.24 and push. Display the skirt on Windows.
+  Goal: G5-01 needs hosted builds and a junction test after SPINE.24 and push. Display the skirt on Windows.
 - ID: `G5-SHELLS.2`
   Status: `done`
 - ID: `G5-SHELLS.2.open`
@@ -197,6 +195,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.layer-index`
   Status: `done`
   Evidence: STITCHCAD-G1-1199. Saved assembly layers, inheritance and refusal verified through MCP.
+- ID: `G5-SHELLS.4.layer-index.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1200. Browser shows the checked assembly layer.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel for size sets, base size, both paths, equivalence and interchange modes. Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
@@ -214,8 +215,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: prove UI↔API↔MCP parity. Each command's coverage row names all three paths. Agents complete native and web workflows on all targets. Own gaps.
 - ID: `G5-SHELLS.10`
   Status: `pending`
-  Goal: native pointer, key, focus and screen-reader tests. Run the shipped app in CI on a native target.
-  D496 (P2): two first fold clicks after undrafted→drafted open focused the macOS WebView. Retry worked. Fix first-click delivery. D499 (P3): QEMU can reorder drag events. Xorg Shift-click kept the edge highlight. Verify native input.
+  Goal: native pointer, key, focus and screen-reader tests in the shipped app in CI. D496 (P2): two first fold clicks after undrafted→drafted open focused the macOS WebView. Retry worked. Fix first-click delivery. D499 (P3): QEMU can reorder drag events. Xorg Shift-click kept the edge highlight. Verify native input.
   D501 (P2): Chrome lookup took 3,889 s and returned the regular profile. D504 (P2): isolated macOS app lookup timed out in 631 s despite 15 s. Verify bounded live targeting and selection. D505 (P3): cached and rebuilt label words differed. Pin Wasm and image digests on live reload.
 - ID: `G5-SHELLS.11`
   Status: `pending`
@@ -234,16 +234,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Show the assembly layer in the browser. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Native assembly layer. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior MCP summary omits layer indices (`git show decb7c0d:crates/sc-api/src/lib.rs`, `rg` rc=1).
-- [x] Addressed — `saved_assembly_layers_preserve_source_order_and_refuse_invalid_indices` passes (rc=0).
-- [x] No regression — audit and prior drawing survive refusals. Exact material-inspection test passes (rc=0).
+- [x] Root cause — prior browser omits the layer (`git show 062caf9a:apps/web/index.html`, `rg` rc=1).
+- [x] Addressed — release Wasm worker and page check negative, zero, unspecified and invalid layers (rc=0).
+- [x] No regression — old project test, cut and material previews, refused open and five hashes pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: exact MCP layer and material checks and book pass. V1 owns 3D assembly ordering.
+2026-12-04 UTC: exact Rust, release Wasm, worker and page layer check and book pass. Live proof in `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1199.
+Seed `0e468ab0`. STITCHCAD-G1-1200.

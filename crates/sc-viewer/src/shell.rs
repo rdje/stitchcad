@@ -599,6 +599,10 @@ impl Shell {
             .and_then(|plan| plan.as_ref()?.as_object()?.get("pieces")?.as_object());
         let materials = pattern.map_or(Ok(None), |_| self.running.draft_materials());
         let material_scope = materials.as_ref().ok().and_then(Option::as_ref);
+        let layers = pattern
+            .map(|_| self.running.draft_layer_indices())
+            .transpose();
+        let layer_indices = layers.as_ref().ok().and_then(Option::as_ref);
         let piece_list = pattern
             .into_iter()
             .flat_map(|pattern| pattern.pieces_in_name_order())
@@ -607,6 +611,12 @@ impl Shell {
                     ("name".to_owned(), text(&piece.name)),
                     ("size".to_owned(), text(&piece.size)),
                     ("quantity".to_owned(), Value::Int(i64::from(piece.quantity))),
+                    (
+                        "layer_index".to_owned(),
+                        layer_indices
+                            .and_then(|indices| indices.get(&piece.name))
+                            .map_or(Value::Null, |&index| Value::Int(i64::from(index))),
+                    ),
                     (
                         "labels".to_owned(),
                         Value::List(piece.labels.iter().map(|label| text(&label.text)).collect()),
@@ -633,6 +643,10 @@ impl Shell {
         }
         if let Err(error) = materials {
             fields.insert("materials_diagnostic".to_owned(), error.to_value());
+        }
+        if let Err(error) = layers {
+            fields.insert("failed".to_owned(), Value::Bool(true));
+            fields.insert("status".to_owned(), text(&said(&error)));
         }
         Value::Object(fields)
     }

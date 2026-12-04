@@ -14,6 +14,8 @@ const pieceCount = document.getElementById("piece-count");
 const pieceListButton = document.getElementById("show-piece-list");
 const piecePanel = document.getElementById("piece-panel");
 const pieceRows = document.getElementById("piece-rows");
+const pieceLayer = document.getElementById("piece-layer");
+const pieceLayerValue = document.getElementById("piece-layer-value");
 const pieceLabelPreview = document.getElementById("piece-label-preview");
 const pieceLabelLines = document.getElementById("piece-label-lines");
 const pieceLabelEmpty = document.getElementById("piece-label-empty");
@@ -71,7 +73,7 @@ function showPieces(pieces, selectPiece) {
     choice.type = "button";
     choice.className = "piece-choice";
     choice.textContent = piece.name;
-    choice.setAttribute("aria-controls", "piece-label-preview piece-cut-preview piece-material-preview");
+    choice.setAttribute("aria-controls", "piece-layer piece-label-preview piece-cut-preview piece-material-preview");
     choice.addEventListener("click", () => selectPiece(piece.name));
     name.scope = "row";
     name.append(choice);
@@ -81,6 +83,7 @@ function showPieces(pieces, selectPiece) {
     rows.append(row);
     choices.set(piece.name, {
       button: choice,
+      layerIndex: piece.layer_index,
       labels: piece.labels,
       cutInstructions: piece.cut_instructions,
       material: piece.material_assignment,
@@ -290,6 +293,8 @@ async function start() {
     if (choice !== currentPieceChoice) {
       currentPieceChoice?.button.removeAttribute("aria-current");
       choice?.button.setAttribute("aria-current", "true");
+      pieceLayer.hidden = choice === undefined;
+      pieceLayerValue.textContent = choice?.layerIndex?.toString() ?? "Unspecified";
       showPieceLabels(choice);
       showPieceCut(choice, cutPlanDiagnostic);
       showPieceMaterial(choice, materialsDiagnostic);
