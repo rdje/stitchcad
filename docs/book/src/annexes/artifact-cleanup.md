@@ -50,6 +50,7 @@ tangent_body_faults and tangent_resource_body_faults directly under target are a
 Saved project folders under `target/projects/` and managed Chrome storage under
 `target/browser_app/managed/` are protected. A project attachment may end in `.bin`, and Chrome
 uses `.log` for the IndexedDB transaction log. Both can contain parts of a user's saved project.
+The ReasonBraid state under `target/reasonbraid/` also stays outside the cleanup census.
 Directories under `target/` with a `project.json` marker receive the same protection. This covers
 saved test projects opened outside the usual stores. The census prunes those directories and the
 inspector refuses both their files and any cleanup tree that contains a saved project. A malformed
@@ -105,9 +106,16 @@ An unavailable or malformed census refuses2; a live project job blocks1. Both st
 cleanup before removal. A complete clear census permits cleanup. The inherited neutral checker
 is retained as provenance and is not used to authorize deletion.
 
-If OS evidence is unavailable, obtain the necessary OS-visible execution access and rerun; do
-not treat an empty census as proof of idleness. The checker uses its default strict mode and does
-not infer that CUA is idle. Cleanup's original plan/apply argument interface is unchanged.
+If OS evidence is unavailable, obtain the necessary OS-visible execution access and rerun.
+The checker uses strict admission by default. Apply accepts `--idle-cua` when no computer-use
+activity is pending. Use `--managed-reasonbraid` to attest a ready managed listener.
+
+```bash
+python3 -I -B docs/tasks/artifacts/artifact_cleanup/cleanup.py apply target/artifact_cleanup_audit/daily-example --idle-cua --managed-reasonbraid
+```
+
+The managed option requires the live supervisor and its worker to hold files only in their
+protected listener directory. An unattested listener or any other project job still blocks removal.
 
 After a real run, inspect selected-path residue without activating the producer launcher, which
 would recreate scratch. Overwrite the latest cleanup record in docs/ARTIFACT_CLEANUP.md and

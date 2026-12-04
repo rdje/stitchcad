@@ -12,6 +12,7 @@ Every cleanup needs a task-tree owner,verified evidence and a commit. History re
 - Preserve target/projects/ and target/browser_app/managed/ as saved project stores. This includes
   binary project attachments and IndexedDB transaction logs.
 - Preserve directories under target with a project.json marker, including saved test projects.
+- Preserve `target/reasonbraid/`, including the managed listener's state and event logs.
 - Numerical stores:target/trig_forward_certificate/,target/inverse_threshold_certificate/ and
   target/irrational_platform_certificate/. Payloads,inputs,binaries,captures and profiles are evidence.
 - Legacy native roots:target/root_body_faults/,target/arc_body_faults/,
@@ -27,7 +28,9 @@ Every cleanup needs a task-tree owner,verified evidence and a commit. History re
 Use python3 -I -B docs/tasks/artifacts/artifact_cleanup/cleanup.py plan or apply with one fresh
 run directory under target/artifact_cleanup_audit/. Review plan.json before apply. Append
 --idle-cua to apply only when no CUA call/result is pending. The OS-visible process check still
-blocks real jobs;unavailable evidence refuses. Source,HEAD or producer drift requires a fresh plan.
+blocks real jobs;unavailable evidence refuses. Append --managed-reasonbraid to apply when the
+managed listener is running. The checker must verify the live pair and its protected state.
+Source,HEAD or producer drift requires a fresh plan.
 No tracked/protected input,link,special file,nested Git repository or foreign volume is removed.
 Apply rechecks selected bytes,records result.json and verifies residue/tracked content. Run the
 immediate read-only residue census before activating the launcher or rebuilding scratch/book.

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1293 — protect the managed listener during cleanup
+
+Protect listener state and attest the running pair during cleanup (D518).
+
 ## STITCHCAD-G1-1292 — cancel a browser production check
 
 Stop the check worker and keep the open project, edition and settings.
@@ -424,17 +428,13 @@ Record an empty ease set and flag an omitted set for production (D452).
 ## STITCHCAD-G1-1130 — bind the hook and bar to the drawn waistband
 Review checks separate attachment points and directions, one hardware unit for a single-copy placement, and the skirt's working walk command (D451).
 ## STITCHCAD-G1-1129 — locate a centred zipper on both sides of its sewing span
-
-Release review checks zipper length against both straight sew lines and records one hardware unit for a single-copy placement.
+Check zipper length on both sew lines. Record one unit for a single-copy placement.
 ## STITCHCAD-G1-1128 — validate release notion counts against placed buttons
-
-Native preview validates button placements, preserves explicit empty inventories and keeps ambiguous repeated-copy counts open.
+Check button placements, preserve empty inventories and flag ambiguous copy counts.
 ## STITCHCAD-G1-1127 — account for release pieces through walked seams and fused attachments
-
 The preview records walked seams and fused attachments. Fixture and native checks refuse unregistered methods (D450).
 ## STITCHCAD-G1-1126 — bind cut instructions to the current release drawing
-
-The manifest records each piece's cutting side, quantity, pairing, fold and labels. It refuses to transfer a removed fold to a replacement edge.
+Record cutting side, quantity, pairing, fold and labels. Refuse removed fold transfers.
 ## STITCHCAD-G1-1125 — bind authored material references to release piece assignments
 
 Native drafts retain material references with source and revision. Manifests report assignments and unresolved pieces.

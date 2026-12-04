@@ -24,7 +24,7 @@ PROTECTED = (AUDIT, 'target/cargo-home', 'target/scaffold_backup',
              'target/root_body_faults', 'target/arc_body_faults',
              'target/forward_body_faults', 'target/inverse_body_faults',
              'target/tangent_body_faults', 'target/tangent_resource_body_faults',
-             'target/browser_app/managed', 'target/projects')
+             'target/browser_app/managed', 'target/projects', 'target/reasonbraid')
 PROOF_FAMILIES = ('history-capture-', 'history-generations-', 'history-proof-',
                   'history-review-', 'book_search_')
 SUFFIXES = ('.log', '.bin', '.tmp', '.orig', '.rej')
@@ -233,7 +233,7 @@ def audit_plan(directory, mode, *, activate=False):
                        output_files=outputs, activate=activate)
 
 
-def apply(directory, *, idle_cua=False):
+def apply(directory, *, idle_cua=False, managed_reasonbraid=False):
     audit_plan(directory, 'apply')
     plan_path = local((directory / 'plan.json').relative_to(ROOT))
     plan = json.loads(plan_path.read_text())
@@ -242,7 +242,8 @@ def apply(directory, *, idle_cua=False):
     environment = audit_plan(directory, 'apply', activate=True)
     validate_plan(plan, census())
     audit_plan(directory, 'apply')
-    subprocess.run(['bash', str(HANDOFF), *(['--idle-cua'] if idle_cua else [])],
+    subprocess.run(['bash', str(HANDOFF), *(['--idle-cua'] if idle_cua else []),
+                    *(['--managed-reasonbraid'] if managed_reasonbraid else [])],
                    cwd=ROOT, env=environment, check=True)
     for row in plan['candidates']:
         # Recheck immediately before each removal as well as against the complete frozen census.
@@ -266,10 +267,12 @@ def apply(directory, *, idle_cua=False):
 
 
 def main():
-    require((len(sys.argv) == 3 or (len(sys.argv) == 4 and sys.argv[1] == 'apply'
-                                    and sys.argv[3] == '--idle-cua'))
-            and sys.argv[1] in ('plan', 'apply'),
-            'usage: cleanup.py plan|apply target/artifact_cleanup_audit/<run> [--idle-cua (apply only)]')
+    options = sys.argv[3:]
+    require(len(sys.argv) >= 3 and sys.argv[1] in ('plan', 'apply')
+            and (not options or (sys.argv[1] == 'apply' and len(set(options)) == len(options)
+                                 and set(options) <= {'--idle-cua', '--managed-reasonbraid'})),
+            'usage: cleanup.py plan|apply target/artifact_cleanup_audit/<run>'
+            ' [--idle-cua] [--managed-reasonbraid] (apply only)')
     directory = record_directory(sys.argv[2])
     if sys.argv[1] == 'plan':
         audit_plan(directory, 'plan', activate=True)
@@ -277,7 +280,10 @@ def main():
         save(directory / 'plan.json', value)
         print('cleanup plan:', len(value['candidates']), 'candidates;', len(value['skipped']), 'skipped')
     else:
-        print('cleanup result:', json.dumps(apply(directory, idle_cua=len(sys.argv) == 4), sort_keys=True))
+        print('cleanup result:', json.dumps(
+            apply(directory, idle_cua='--idle-cua' in options,
+                  managed_reasonbraid='--managed-reasonbraid' in options),
+            sort_keys=True))
 
 
 if __name__ == '__main__':

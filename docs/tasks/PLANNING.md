@@ -8,6 +8,7 @@
 - Owner: repo-local workflow
 
 D497 fixed1177 (cleanup protects saved projects), D498 fixed1178 (live presence), D513 fixed1230 (handoff). [SPINE](SPINE.md). D514 fixed1235 (required sample notch value). [G5](G5-SHELLS.md).
+D518 P2 fixed1293, SPINE.21.managed. Strict cleanup counted the listener pair (rc=1); fixture admitted its event log (rc=1). Protected state and explicit live attestation allow cleanup while connected.
 D515 P2 fixed1250, owner G5-SHELLS.6.rule-labels. MCP previews of `notch_encoding` = `coded_point` or `{"label":"sample_notch_geometry"}` returned unavailable. Registered both fields and both encoding choice labels. Both previews and the width control now report satisfied. [G5](G5-SHELLS.md).
 D297 fixed0476. [workflow and independent permission](../history/window23.md#stitchcad-devnotes-part631md). D295/D296 fixed0475. [discarded context and tool scope](../history/window23.md#stitchcad-devnotes-part630md).
 D294 fixed0473. [runtime boundary](../history/window23.md#stitchcad-devnotes-part628md). D293 P0 fixed0472. [diagnosis and API](../history/window23.md#stitchcad-devnotes-part627md). D292 fixed0445. [ontology clause](../history/window23.md#stitchcad-devnotes-part625md). D290/D291 fixed0442. [reserve/setup ledger](../history/stitchcad-devnotes-part597.md).

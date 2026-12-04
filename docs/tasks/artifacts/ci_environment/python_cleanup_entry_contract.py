@@ -165,7 +165,7 @@ def isolated(sandbox):
         os.environ.clear(); os.environ.update(saved); sys.argv = argv
 
 
-def capture(label, *, text=None, mutation=None, idle_cua=False):
+def capture(label, *, text=None, mutation=None, idle_cua=False, managed_reasonbraid=False):
     """Execute actual plan/apply bodies with all writes/deletions observed and native children intercepted."""
     sandbox, mapping, readme, victim = mirror(label)
     entry = mapping[SOURCE]
@@ -177,6 +177,8 @@ def capture(label, *, text=None, mutation=None, idle_cua=False):
     plans, effects, children, audit_plans = [], [], [], []
     phase = ['plan']
     namespace = {}
+    options = [*(['--idle-cua'] if idle_cua else []),
+               *(['--managed-reasonbraid'] if managed_reasonbraid else [])]
     def owner():
         frame = sys._getframe(1)
         while frame and Path(frame.f_globals.get('__file__', '')) != entry:
@@ -218,7 +220,7 @@ def capture(label, *, text=None, mutation=None, idle_cua=False):
         if command[:3] == ['git', '-C', str(sandbox)]:
             assert command[3:6] == ['check-ignore', '-q', '--'] and len(command) == 7, command
             return subprocess.CompletedProcess(command, 0 if command[-1].startswith('target/') else 1)
-        assert command == ['bash', str(mapping[CURRENT]), *(['--idle-cua'] if idle_cua else [])], 'cleanup dispatched stale process checker'
+        assert command == ['bash', str(mapping[CURRENT]), *options], 'cleanup dispatched stale process checker'
         complete_output(audit / 'result.json', deletion=True)
         children.append(command)
         return subprocess.CompletedProcess(command, 0)
@@ -262,14 +264,14 @@ def capture(label, *, text=None, mutation=None, idle_cua=False):
             plan = json.loads((audit / 'plan.json').read_text())
             assert {row['path'] for row in plan['candidates']} == {'target/scratch', 'target/victim.log'}
             phase[0] = 'apply'
-            sys.argv = [str(entry), 'apply', audit.relative_to(sandbox).as_posix(), *(['--idle-cua'] if idle_cua else [])]
+            sys.argv = [str(entry), 'apply', audit.relative_to(sandbox).as_posix(), *options]
             namespace['main']()
             result = json.loads((audit / 'result.json').read_text())
             assert (result['removed_trees'], result['removed_strays'], result['removed_files'], result['removed_bytes']) == (1, 1, 1, 29)
             assert result['residue'] == 0 and result['tracked_change'] is False and result['skipped'] == []
             assert not victim.exists() and not (sandbox / 'target/scratch').exists(), 'cleanup selected residue changed'
             assert all(path.read_bytes() == data for path, data in frozen.items()), 'cleanup capture changed tracked fixture bytes'
-            assert children == [['bash', str(mapping[CURRENT]), *(['--idle-cua'] if idle_cua else [])]], 'cleanup process dispatch population changed'
+            assert children == [['bash', str(mapping[CURRENT]), *options]], 'cleanup process dispatch population changed'
             assert sum(kind == 'write' for kind, _ in effects) == 2, 'cleanup audit population changed'
         return len(plans), len(effects), len(children)
     finally:
@@ -396,6 +398,8 @@ def idle_attestation_controls():
     """Execute actual mode bodies; explicit attestation changes only canonical checker argv."""
     print('cleanup default capture:', capture('idle-default'))
     print('cleanup attested capture:', capture('idle-attested', idle_cua=True))
+    print('cleanup managed listener capture:', capture(
+        'managed-attested', idle_cua=True, managed_reasonbraid=True))
     old = subprocess.check_output(['git', 'show', 'aba572c:' + SOURCE.relative_to(ROOT).as_posix()]).decode()
     try:
         capture('idle-before', text=old, idle_cua=True)
@@ -404,12 +408,15 @@ def idle_attestation_controls():
     else:
         raise AssertionError('cleanup old CLI unexpectedly accepts explicit attestation')
     assert (WORK / 'idle-before/target/victim.log').is_file()
-    for label, before, after, attested in (
-        ('idle-omission', "*(['--idle-cua'] if idle_cua else [])", "*[]", True),
-        ('idle-inferred', "if idle_cua else []", "if True else []", False),
+    for label, before, after, options in (
+        ('idle-omission', "*(['--idle-cua'] if idle_cua else [])", "*[]", {'idle_cua': True}),
+        ('idle-inferred', "if idle_cua else []", "if True else []", {}),
+        ('managed-omission', "*(['--managed-reasonbraid'] if managed_reasonbraid else [])",
+         "*[]", {'managed_reasonbraid': True}),
+        ('managed-inferred', "if managed_reasonbraid else []", "if True else []", {}),
     ):
         try:
-            capture(label, mutation=(before, after), idle_cua=attested)
+            capture(label, mutation=(before, after), **options)
         except AssertionError as error:
             assert str(error) == 'cleanup dispatched stale process checker', error
         else:
@@ -419,9 +426,11 @@ def idle_attestation_controls():
     calls = []
     module['main'].__globals__['audit_plan'] = lambda *args, **kwargs: calls.append((args, kwargs))
     invalid = (['entry'], ['entry', 'plan', 'target/artifact_cleanup_audit/run', '--idle-cua'],
+               ['entry', 'plan', 'target/artifact_cleanup_audit/run', '--managed-reasonbraid'],
                ['entry', 'apply', 'target/artifact_cleanup_audit/run', '--unknown'],
                ['entry', 'apply', '--idle-cua', 'target/artifact_cleanup_audit/run'],
-               ['entry', 'apply', 'target/artifact_cleanup_audit/run', '--idle-cua', '--idle-cua'])
+               ['entry', 'apply', 'target/artifact_cleanup_audit/run', '--idle-cua', '--idle-cua'],
+               ['entry', 'apply', 'target/artifact_cleanup_audit/run', '--managed-reasonbraid', '--managed-reasonbraid'])
     try:
         for arguments in invalid:
             sys.argv = arguments
@@ -435,7 +444,7 @@ def idle_attestation_controls():
         sys.argv = saved
     assert not calls, 'invalid CLI reached audit activation'
     assert SOURCE.read_bytes() == ORIGINAL
-    print('cleanup idle attestation: default/explicit actual captures, original CLI refusal, 2 dispatch reds, 5 argument refusals; rc=0')
+    print('cleanup attestation: default/explicit captures, original CLI refusal, 4 dispatch reds, 7 argument refusals; rc=0')
 
 
 def original_body_controls():
@@ -445,11 +454,13 @@ def original_body_controls():
         def visit_FunctionDef(self, node):
             self.function = node.name
             if node.name == 'apply':
-                assert [arg.arg for arg in node.args.kwonlyargs] == ['idle_cua']
-                assert ast.dump(node.args.kw_defaults[0]) == ast.dump(ast.Constant(value=False))
+                assert [arg.arg for arg in node.args.kwonlyargs] == ['idle_cua', 'managed_reasonbraid']
+                assert [default.value for default in node.args.kw_defaults] == [False, False]
                 node.args.kwonlyargs = []; node.args.kw_defaults = []
             return self.generic_visit(node)
         def visit_Assign(self, node):
+            if self.function == 'main' and ast.dump(node) == ast.dump(ast.parse('options = sys.argv[3:]').body[0]):
+                return None
             if (len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
                     and node.targets[0].id == 'environment' and isinstance(node.value, ast.Call)
                     and isinstance(node.value.func, ast.Name) and node.value.func.id in ('source_plan', 'audit_plan')):
@@ -494,13 +505,19 @@ def original_body_controls():
             node = self.generic_visit(node)
             node.keywords = [keyword for keyword in node.keywords if keyword.arg != 'env']
             if isinstance(node.func, ast.Name) and node.func.id == 'apply':
-                assert [keyword.arg for keyword in node.keywords] == ['idle_cua']
-                assert ast.dump(node.keywords[0].value) == ast.dump(ast.parse('len(sys.argv) == 4', mode='eval').body)
+                assert [keyword.arg for keyword in node.keywords] == ['idle_cua', 'managed_reasonbraid']
+                for keyword, flag in zip(node.keywords, ('--idle-cua', '--managed-reasonbraid')):
+                    assert ast.dump(keyword.value) == ast.dump(ast.parse(repr(flag) + ' in options', mode='eval').body)
                 node.keywords = []
             if self.function == 'main' and isinstance(node.func, ast.Name) and node.func.id == 'require':
-                admitted = ast.parse("(len(sys.argv) == 3 or (len(sys.argv) == 4 and sys.argv[1] == 'apply' and sys.argv[3] == '--idle-cua')) and sys.argv[1] in ('plan', 'apply')", mode='eval').body
+                admitted = ast.parse(
+                    "len(sys.argv) >= 3 and sys.argv[1] in ('plan', 'apply') "
+                    "and (not options or (sys.argv[1] == 'apply' and len(set(options)) == len(options) "
+                    "and set(options) <= {'--idle-cua', '--managed-reasonbraid'}))",
+                    mode='eval').body
                 assert ast.dump(node.args[0]) == ast.dump(admitted), 'cleanup unadmitted CLI grammar'
-                assert node.args[1].value == 'usage: cleanup.py plan|apply target/artifact_cleanup_audit/<run> [--idle-cua (apply only)]'
+                assert node.args[1].value == ('usage: cleanup.py plan|apply target/artifact_cleanup_audit/<run>'
+                                              ' [--idle-cua] [--managed-reasonbraid] (apply only)')
                 node.args = ast.parse("require(len(sys.argv) == 3 and sys.argv[1] in ('plan', 'apply'), 'usage: cleanup.py plan|apply target/artifact_cleanup_audit/<run>')", mode='eval').body.args
             if (isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name)
                     and node.func.value.id == 'subprocess' and node.func.attr == 'run'
@@ -531,7 +548,8 @@ def original_body_controls():
                 ast.Constant(value='target/tangent_body_faults'),
                 ast.Constant(value='target/tangent_resource_body_faults'),
                 ast.Constant(value='target/browser_app/managed'),
-                ast.Constant(value='target/projects')], ctx=ast.Load())
+                ast.Constant(value='target/projects'),
+                ast.Constant(value='target/reasonbraid')], ctx=ast.Load())
             assert constants(new)[name] == ast.dump(expected), 'cleanup delta differs from the declared protected stores'
         else:
             assert constants(new)[name] == value, ('cleanup original policy constant changed', name)

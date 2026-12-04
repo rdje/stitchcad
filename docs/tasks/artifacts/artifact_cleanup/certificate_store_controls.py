@@ -24,9 +24,10 @@ LEGACY_NATIVE = ('target/root_body_faults', 'target/arc_body_faults',
 WORKSPACES = ('target/history-capture-future', 'target/history-generations-future',
     'target/history-proof-future', 'target/history-review-future', 'target/book_search_future')
 STORES = (*CERTIFICATES, *LEGACY_NATIVE, *WORKSPACES)
-PROJECT_STORES = ('target/browser_app/managed', 'target/projects')
+PROJECT_STORES = ('target/browser_app/managed', 'target/projects', 'target/reasonbraid')
 PROJECT_FILES = (PROJECT_STORES[0] + '/8766/profile/Default/IndexedDB/project.leveldb/000003.log',
-                 PROJECT_STORES[1] + '/skirt/notes/fitting.bin')
+                 PROJECT_STORES[1] + '/skirt/notes/fitting.bin',
+                 PROJECT_STORES[2] + '/cli/listeners/' + 'a' * 64 + '/events.log')
 PROBE_PROJECT = 'target/browser_run/check/skirt'
 PROBE_FILES = (PROBE_PROJECT + '/project.json', PROBE_PROJECT + '/notes/fitting.bin')
 ORDINARY = ('target/ordinary.log', 'target/other/book_search_future/ordinary.log',

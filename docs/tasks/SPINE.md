@@ -329,28 +329,19 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 - ID: `SPINE.21`
   Status: `done` (recurring: the cadence record names the obligation, this leaf owns each run)
-  Goal: the **recurring** artifact cleanup — remove only what is regenerable, gitignored and project-owned
-  (the doctrine and probe scratch trees, cargo's incremental caches, the mdBook output, stray
-  `.log`/`.bin`/`.tmp`/`.orig`/`.rej`/`.DS_Store`), prove by a residue census that what was removed is gone
-  and that nothing tracked was touched, re-run the gates so the removal is shown to cost nothing but time,
-  and overwrite the record's single latest entry.
-  Acceptance: the run is measured before and after; the residue census names every path it checked and
-  finds them absent; `git ls-files` proves no tracked file was deleted; `make gate`, `make check`,
-  `make book` and `make probes` are green afterwards, the last two regenerating exactly what was removed;
-  `docs/ARTIFACT_CLEANUP.md` carries one entry, dated absolutely, and no history (that is git's).
-  Verification: nine paths absent, no tracked deletions, five make targets passed. The book and incremental caches regenerated.
-  Commit: `STITCHCAD-SPINE-0021`
+  Goal: remove reviewed regenerable outputs, verify residue and tracked bytes, and replace the single latest [cleanup record](../ARTIFACT_CLEANUP.md).
+  Verification: nine paths absent, tracked bytes intact, five make targets passed, book and incremental data regenerated in `STITCHCAD-SPINE-0021`.
+
+- ID: `SPINE.21.managed` `done` (D518, 1293).
+- ID: `SPINE.21.20261204`
+  Status: `pending` (guarded daily cleanup).
 
 - ID: `SPINE.21.20261202`
   Status: `done`
   Evidence: `git show 37748599 -- docs/tasks/SPINE.md`. Removed 3 trees and 2,266 logs with verified copies.
 - ID: `SPINE.21.20261203`
   Status: `done`
-  Goal: daily cleanup and saved-project protection (D497, P1).
-  - [x] Root cause — initial plan `rc=0` selected 12 saved attachments. The focused fixture failed with `saved project attachment or ancestor admitted` (`rc=1`).
-  - [x] Addressed — marker-aware inspector and census passed the fixture and legacy comparator (`rc=0`). Revised plan omitted the 12 files. Guarded apply removed 3 trees and 567 strays (`rc=0`).
-  - [x] No regression — 570 absent paths, 5,937 preserved skips, 12 exact attachment hashes and 2,094 tracked files unchanged (`rc=0`). Verified 519 log copies.
-  Evidence: STITCHCAD-G1-1177. Audit at `target/artifact_cleanup_audit/daily-20261203-protected/`.
+  D497 P1, `76ca7403`/1177. Initial plan admitted 12 attachments. Fixed inspector and census preserved all 12 hashes, 5,937 skips and 2,094 tracked files. Removed 3 trees and 567 strays after copying 519 logs. Audit `target/artifact_cleanup_audit/daily-20261203-protected/`.
 - ID: `SPINE.21a`
   Status: `done`
   Goal:completed;[whole scope/proofs](../history/stitchcad-devnotes-part1095.md).
@@ -470,6 +461,11 @@ the director rather than patched here (session directive §21: other repositorie
 ## Acceptance Checklist
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
+
+### SPINE.21.managed
+- [x] Root cause — strict handoff blocked the listener pair and the prior protected-store fixture admitted its log (both rc=1).
+- [x] Addressed — cleanup attestation controls pass with exact flag dispatch and protected-store pruning (rc=0, 4 dispatch faults rejected).
+- [x] No regression — original cleanup body comparator, blocked/clear fixtures and rendered book pass (rc=0).
 
 ### SPINE.26.handoff
 - [x] Root cause — `bash scripts/check_handoff.sh --idle-cua` counted the managed pair (rc=1).
