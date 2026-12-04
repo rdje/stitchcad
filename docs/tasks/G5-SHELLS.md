@@ -195,17 +195,22 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
 - 14 closed quote leaves (1304–1317): `git show e365efd630b5f499accd6f30ca60981cddb15a5c:docs/tasks/G5-SHELLS.md`.
+- ID: `G5-SHELLS.13.order-counts.contract` `done` (1385).
+- ID: `G5-SHELLS.13.order-counts.wasm` `pending` (preview and save transport).
+- ID: `G5-SHELLS.13.order-counts.web` `pending` (browser order controls).
+- ID: `G5-SHELLS.13.order-counts.native` `pending` (desktop transport and controls).
+- ID: `G5-SHELLS.13.order-counts.verify` `pending` (after both shells).
 - ID: `G5-SHELLS.14` `pending` (G5 exit/G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.order-counts.contract` | `pending` | Quote order quantity source and validation. |
+| 1 | `G5-SHELLS.13.order-counts.wasm` | `pending` | Exact order input through browser quote transport. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-profile-lint
-- [x] Root cause — three injected inline profile labels passed the prior lint (rc=0).
-- [x] Addressed — lint refused the three literals with app.js locations (rc=1 as expected).
-- [x] No regression — checkout and restored fixture rendered 496 IDs and book passed (rc=0).
+### G5-SHELLS.13.order-counts.contract
+- [x] Root cause — prior CLI refused all order settings (replay rc=1).
+- [x] Addressed — CLI and MCP exact preview/export, ordered rows and matching bytes (rc=0).
+- [x] No regression — legacy JSON/HTML, invalid counts, focused admission and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1384.
+Seed `0e468ab0`. STITCHCAD-G1-1385.

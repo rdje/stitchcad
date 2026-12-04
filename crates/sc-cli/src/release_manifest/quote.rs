@@ -15,6 +15,7 @@ pub(crate) struct QuoteScope {
     pub(crate) seam_allowances: Value,
     pub(crate) notions: Option<DeclarationScope>,
     pub(crate) issue: Option<Value>,
+    pub(crate) order_quantities: Option<Value>,
 }
 
 pub(crate) fn quote_issue(description: &BTreeMap<String, Value>) -> Result<Option<Value>, String> {
@@ -44,6 +45,50 @@ pub(crate) fn quote_issue(description: &BTreeMap<String, Value>) -> Result<Optio
     Ok(Some(value.clone()))
 }
 
+pub(crate) fn quote_order_quantities(
+    counts: &Value,
+    description: &BTreeMap<String, Value>,
+) -> Result<Value, String> {
+    let counts = counts.as_object().ok_or("order_quantities must be an object")?;
+    if counts.is_empty() {
+        return Err("order_quantities must name at least one size".to_owned());
+    }
+    let mut remaining: BTreeMap<_, _> = counts
+        .iter()
+        .map(|(size, count)| (size.as_str(), count))
+        .collect();
+    let mut by_size = Vec::with_capacity(counts.len());
+    let mut total = 0_i64;
+    for size in quote_sizes(description)? {
+        let Some(count) = remaining.remove(size.name.as_str()) else {
+            continue;
+        };
+        if size.name.trim().is_empty() {
+            return Err("order_quantities requires nonblank size names".to_owned());
+        }
+        let quantity = count
+            .as_int()
+            .filter(|quantity| *quantity > 0)
+            .ok_or_else(|| {
+                format!("order_quantities for {} must be a positive whole number", size.name)
+            })?;
+        total = total
+            .checked_add(quantity)
+            .ok_or("order_quantities total exceeds the integer range")?;
+        by_size.push(object([
+            ("size", text(&size.name)),
+            ("quantity", Value::Int(quantity)),
+        ]));
+    }
+    if let Some((size, _)) = remaining.first_key_value() {
+        return Err(format!("order_quantities names an undeclared size {size}"));
+    }
+    Ok(object([
+        ("by_size", Value::List(by_size)),
+        ("total_quantity", Value::Int(total)),
+    ]))
+}
+
 pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteScope) -> Value {
     let QuoteScope {
         materials,
@@ -52,6 +97,7 @@ pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteSco
         seam_allowances,
         notions,
         issue,
+        order_quantities,
     } = scope;
     let materials = materials.as_ref().map(|scope| &scope.record);
     let mut blocking_fields = Vec::new();
@@ -138,7 +184,7 @@ pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteSco
     } else {
         "blocked"
     };
-    object([
+    let mut report: BTreeMap<_, _> = [
         (
             "design_revision",
             object([
@@ -163,7 +209,29 @@ pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteSco
         ("notions", notions),
         ("reference_repairs", Value::List(repairs)),
         ("blocking_fields", Value::List(blocking_fields)),
-    ])
+    ]
+    .into_iter()
+    .map(|(field, value)| (field.to_owned(), value))
+    .collect();
+    if let Some(order) = order_quantities {
+        report.insert("order_quantities".to_owned(), order);
+    }
+    Value::Object(report)
+}
+
+fn quote_sizes(description: &BTreeMap<String, Value>) -> Result<Vec<Size>, String> {
+    if description.contains_key("sizes") {
+        Ok(crate::family::sizes_of(description)?.list)
+    } else {
+        Ok(vec![Size {
+            name: description
+                .get("size")
+                .and_then(Value::as_text)
+                .ok_or("the quote needs a named sample size")?
+                .to_owned(),
+            inputs: BTreeMap::new(),
+        }])
+    }
 }
 
 pub(crate) fn quote_pom_chart(
@@ -174,18 +242,7 @@ pub(crate) fn quote_pom_chart(
     if !description.contains_key("release_ease") {
         return Ok(None);
     }
-    let sizes = if description.contains_key("sizes") {
-        crate::family::sizes_of(description)?.list
-    } else {
-        vec![Size {
-            name: description
-                .get("size")
-                .and_then(Value::as_text)
-                .ok_or("the quote needs a named sample size")?
-                .to_owned(),
-            inputs: BTreeMap::new(),
-        }]
-    };
+    let sizes = quote_sizes(description)?;
     let mut source = None;
     let mut instructions = BTreeMap::new();
     let mut unresolved = Vec::new();

@@ -800,13 +800,35 @@ cut quantity also produces a blocker. An inventory with named sizes,
 positive quantities and declared fabrics has `inventory_state` set to `known`.
 
 The preview writes no files. The readiness result covers one garment.
-Order size-run quantities require a separate order source.
 
 | Field | What it holds |
 | --- | --- |
 | `inventory_state` | `known` when the piece list has named sizes, positive cut quantities and assigned fabrics. Otherwise `unknown` |
 | `blocking_fields` | The draft fields that need an authored value or a repaired reference |
 | `package_completeness` | Whether the required per-garment quote data passed its checks |
+
+#### Include order quantities
+
+Pass the order's size counts on the quote request. For example, for a draft
+with sizes S, M and L, request 24 small and 36 large garments like this:
+
+```json
+{"do":"preview_quote_pack","order_quantities":{"S":24,"L":36}}
+```
+
+The API and MCP take `{"order_quantities":{"S":24,"L":36}}` as their arguments.
+The report lists S and L in the draft's declared size order and gives
+`total_quantity` as 60. Omitted sizes are absent from the order rows. A
+draft without a size set accepts its drawn size. Counts must be positive
+whole numbers for declared sizes, with a total that fits a signed 64-bit
+integer. The JSON reader refuses fractional numeric literals before running
+the quote. An empty object, unknown size, nonpositive count or overflowing
+total returns `invalid_input` for `order_quantities`.
+
+The counts belong to the quote request. The draft's piece quantities,
+size chart and revision remain intact. For example, a piece with a cut
+quantity of two still lists two cuts per garment. Omit `order_quantities`
+for the usual quote preview and export.
 
 #### Points of measure by size
 
@@ -937,8 +959,14 @@ When an edit orphans a reference, the repair list names the affected source.
 
 | Field | What it holds |
 | --- | --- |
-| `quantity_scope` | Per-garment quantities. Order quantities have their own source |
+| `quantity_scope` | The cut and notion quantities are per garment |
+| `order_quantities` | Optional order rows by size and their checked total |
+| `total_quantity` | The sum of the ordered garment counts |
 | `reference_repairs` | The draft references that need repair before the quote passes |
+
+| Code | Meaning |
+| --- | --- |
+| `invalid_input` | The order request includes an invalid count or size, an overflowing total or an unknown setting |
 
 #### Save a checked quote pack
 
@@ -950,7 +978,11 @@ canonical JSON goes to `exports/quote-<sha256>.json`. Open the matching
 shows the authored issue, piece quantities, fabrics, measurement targets
 and procedures, stitch settings, edge allowances and notions. Lengths
 display in millimetres. Both files describe one garment and carry the
-unapproved status. The receipt gives both paths and each file's SHA-256.
+unapproved status. If the order has quantities, pass the same object on
+`export_quote_pack`, for example `{"order_quantities":{"S":24,"L":36}}`
+as the API or MCP arguments. The saved files include the checked counts and
+the printable document shows the **Order quantities** table above the
+per-garment inventory. The receipt gives both paths and each file's SHA-256.
 
 Repeating the export with identical content reuses the saved files. A
 blocked quote reports the open fields. Conflicting bytes at either path

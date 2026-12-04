@@ -109,8 +109,16 @@ code {
 pub(crate) fn render_quote_document(quote: &Fields, digest: &str) -> Result<String, String> {
     let issue = record(quote, "quote_issue")?;
     let design = record(quote, "design_revision")?;
+    let order = quote.get("order_quantities");
     let mut out = START.to_owned();
-    out.push_str("<header><h1>Factory quote pack</h1><p>Per garment · Unapproved</p><dl>");
+    out.push_str("<header><h1>Factory quote pack</h1>");
+    let scope = if order.is_some() {
+        "Per-garment specification and order quantities · Unapproved"
+    } else {
+        "Per garment · Unapproved"
+    };
+    element(&mut out, "p", scope);
+    out.push_str("<dl>");
     for (label, value) in [
         ("Style ID", text(issue, "style_id")?),
         ("Version", text(issue, "version")?),
@@ -121,6 +129,9 @@ pub(crate) fn render_quote_document(quote: &Fields, digest: &str) -> Result<Stri
         element(&mut out, "dd", value);
     }
     out.push_str("</dl></header>\n");
+    if let Some(order) = order {
+        order_quantities(fields(order)?, &mut out)?;
+    }
     pieces(quote, &mut out)?;
     measurements(record(quote, "points_of_measure")?, &mut out)?;
     seams(record(record(quote, "sewing")?, "seams")?, &mut out)?;
@@ -132,6 +143,26 @@ pub(crate) fn render_quote_document(quote: &Fields, digest: &str) -> Result<Stri
     element(&mut out, "code", digest);
     out.push_str("</p></footer>\n</main></body></html>\n");
     Ok(out)
+}
+
+fn order_quantities(order: &Fields, out: &mut String) -> Result<(), String> {
+    table(out, "Order quantities", ["Size", "Garments"]);
+    for count in list(member(order, "by_size")?)? {
+        let count = fields(count)?;
+        row(
+            out,
+            "td",
+            [text(count, "size")?, &integer(count, "quantity")?.to_string()],
+        );
+    }
+    out.push_str("</tbody><tfoot>");
+    row(
+        out,
+        "th",
+        ["Total garments", &integer(order, "total_quantity")?.to_string()],
+    );
+    out.push_str("</tfoot></table>\n");
+    Ok(())
 }
 
 fn pieces(quote: &Fields, out: &mut String) -> Result<(), String> {

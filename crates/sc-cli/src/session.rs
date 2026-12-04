@@ -8,9 +8,9 @@ use crate::outline::svg;
 use crate::release_manifest::{
     artifact_requests, candidate_path, check_attachments, check_candidate, declared_cut_scope,
     declared_ease_scope, declared_material_scope, declared_size_scope, manifest_preview,
-    notion_scope, quote_inventory, quote_issue, quote_pom_chart, quote_stitch_scope,
-    read_candidate_files, render_quote_document, retain_verified_members, sewing_scope,
-    stage_candidate, ManifestScope, ProductionCheck, QuoteScope,
+    notion_scope, quote_inventory, quote_issue, quote_order_quantities, quote_pom_chart,
+    quote_stitch_scope, read_candidate_files, render_quote_document, retain_verified_members,
+    sewing_scope, stage_candidate, ManifestScope, ProductionCheck, QuoteScope,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -1998,11 +1998,14 @@ impl<R: Repository> Session<R> {
         step: usize,
         fields: &BTreeMap<String, Value>,
     ) -> Result<Value, Failure> {
-        if fields.len() != 1 {
+        if fields
+            .keys()
+            .any(|field| !matches!(field.as_str(), "do" | "order_quantities"))
+        {
             return Err(Failure::at(
                 step,
                 "invalid_input",
-                "the quote pack takes no settings",
+                "the quote pack only accepts order_quantities",
             ));
         }
         let drawing = self.pattern.as_ref().ok_or_else(|| {
@@ -2019,6 +2022,11 @@ impl<R: Repository> Session<R> {
                 "the quote pack preview needs a current drawing description",
             )
         })?;
+        let order_quantities = fields
+            .get("order_quantities")
+            .map(|counts| quote_order_quantities(counts, &description))
+            .transpose()
+            .map_err(|error| Failure::at(step, "invalid_input", error).with_field("order_quantities"))?;
         let materials = declared_material_scope(drawing, &description)
             .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
         let measurements = quote_pom_chart(drawing, &description, |size| {
@@ -2054,6 +2062,7 @@ impl<R: Repository> Session<R> {
                 seam_allowances: allowances,
                 notions,
                 issue,
+                order_quantities,
             },
         ))
     }

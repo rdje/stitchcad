@@ -4229,6 +4229,59 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
 }
 
 #[test]
+fn quote_order_counts_preserve_the_draft_and_reject_an_invalid_size_run() {
+    let directory = project("quote-order-counts");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    server.call("save_project", "{}").expect("saves the panel");
+    let draft_path = directory.join("draft.json");
+    let saved_draft = std::fs::read(&draft_path).expect("saved drawing description");
+    let audit = server
+        .call("trace", "{}")
+        .expect("audit before quote preview");
+    let mut preview = |arguments| {
+        server
+            .call("preview_quote_pack", arguments)
+            .expect("quote preview")
+            .as_object()
+            .expect("transcript")["result"]
+            .as_object()
+            .expect("quote report")
+            .clone()
+    };
+    let plain = preview("{}");
+    let mut ordered = preview(r#"{"order_quantities":{"M":9007199254740993}}"#);
+    assert_eq!(ordered.remove("order_quantities"), Some(parse(
+        r#"{"by_size":[{"size":"M","quantity":9007199254740993}],"total_quantity":9007199254740993}"#,
+    ).expect("exact order counts")));
+    assert_eq!(plain, ordered);
+    for (arguments, message_fragment) in [
+        (r#"{"order_quantities":{"S":1}}"#, "undeclared size S"),
+        (r#"{"order_quantities":{"M":0}}"#, "positive whole number"),
+    ] {
+        let refusal = server
+            .call_value("preview_quote_pack", arguments)
+            .expect_err("invalid order counts refuse");
+        let refusal = refusal.as_object().expect("structured refusal");
+        assert_eq!(refusal["failed"].as_text(), Some("invalid_input"));
+        assert_eq!(refusal["field"].as_text(), Some("order_quantities"));
+        assert!(refusal["message"]
+            .as_text()
+            .expect("refusal message")
+            .contains(message_fragment));
+    }
+    assert_eq!(
+        std::fs::read(draft_path).expect("unchanged draft"),
+        saved_draft
+    );
+    assert_eq!(
+        server.call("trace", "{}").expect("audit after preview"),
+        audit
+    );
+    server.close();
+}
+
+#[test]
 fn release_manifest_preview_uses_walked_seams_and_fused_attachments() {
     let directory = project("release-manifest-sewing-scope");
     let mut server = Server::start(&directory, &[]);
