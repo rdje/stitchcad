@@ -5,7 +5,7 @@ use sc_api::TOOLS;
 use sc_cli::{replay, STEPS};
 use sc_mcp::compact;
 use sc_store::{parse, DirectoryRepository, Value};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
@@ -3664,6 +3664,104 @@ fn release_manifest_preview_binds_declared_sizes_to_the_drawn_sample() {
         .expect_err("the invalid declared override blocks manifest scope");
     assert_eq!(code, "release_size_scope_invalid");
     assert!(message.contains("no input has that name"), "{message}");
+    server.close();
+}
+
+#[test]
+fn saved_assembly_layers_preserve_source_order_and_refuse_invalid_indices() {
+    let directory = project("saved-assembly-layers");
+    let mut server = Server::start(&directory, &[]);
+    draft_bound_panel(&mut server);
+    let inspect = |server: &mut Server| {
+        server
+            .call("describe_pattern", "{}")
+            .expect("inspects assembly layers")
+    };
+    let layers = |summary: &Value| {
+        summary.as_object().expect("summary")["pieces"]
+            .as_list()
+            .expect("pieces")
+            .iter()
+            .map(|piece| {
+                let fields = piece.as_object().expect("piece");
+                (
+                    fields["name"].as_text().expect("name").to_owned(),
+                    fields["layer_index"].clone(),
+                )
+            })
+            .collect::<BTreeMap<_, _>>()
+    };
+    assert_eq!(layers(&inspect(&mut server))["panel"], Value::Null);
+    server.call("save_project", "{}").expect("saves the panel");
+    let mut draft = parse(
+        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
+    )
+    .expect("canonical draft");
+    let Value::Object(ref mut description) = draft else {
+        panic!("the draft must be an object");
+    };
+    let Some(Value::List(pieces)) = description.get_mut("pieces") else {
+        panic!("the draft must have pieces");
+    };
+    let Some(Value::Object(panel)) = pieces.first_mut() else {
+        panic!("the panel must be an object");
+    };
+    panel.insert("layer_index".to_owned(), Value::Int(i64::from(i32::MIN)));
+    for (name, source, index) in [("facing", "panel", None), ("lining", "facing", Some(0))] {
+        let mut piece = BTreeMap::from([
+            ("name".to_owned(), Value::Text(name.to_owned())),
+            ("mirror_of".to_owned(), Value::Text(source.to_owned())),
+            ("quantity".to_owned(), Value::Int(1)),
+        ]);
+        if let Some(index) = index {
+            piece.insert("layer_index".to_owned(), Value::Int(index));
+        }
+        pieces.push(Value::Object(piece));
+    }
+    server
+        .call("draft_pattern", &compact(&draft))
+        .expect("drafts the authored layers");
+    server.call("save_project", "{}").expect("saves the layers");
+    server.call("reopen_project", "{}").expect("reopens layers");
+    server.call("draft_pattern", "{}").expect("redraws layers");
+    let trace = server.call("trace", "{}").expect("audit before inspection");
+    let inspected = inspect(&mut server);
+    let inner = Value::Int(i64::from(i32::MIN));
+    assert_eq!(
+        layers(&inspected),
+        BTreeMap::from([
+            ("panel".to_owned(), inner.clone()),
+            ("facing".to_owned(), inner),
+            ("lining".to_owned(), Value::Int(0)),
+        ]),
+    );
+
+    for invalid in [
+        Value::Int(i64::from(i32::MAX) + 1),
+        Value::Text("0".into()),
+        Value::Null,
+    ] {
+        let Value::Object(ref mut description) = draft else {
+            panic!("the draft must be an object");
+        };
+        let Some(Value::List(pieces)) = description.get_mut("pieces") else {
+            panic!("the draft must have pieces");
+        };
+        let Some(Value::Object(panel)) = pieces.first_mut() else {
+            panic!("the panel must be an object");
+        };
+        panel.insert("layer_index".to_owned(), invalid);
+        let (code, message) = server
+            .call("draft_pattern", &compact(&draft))
+            .expect_err("refuses an invalid layer");
+        assert_eq!(code, "layer_index_invalid");
+        assert!(message.contains("panel: layer_index"), "{message}");
+        assert_eq!(inspect(&mut server), inspected);
+    }
+    assert_eq!(
+        server.call("trace", "{}").expect("audit after inspection"),
+        trace
+    );
     server.close();
 }
 

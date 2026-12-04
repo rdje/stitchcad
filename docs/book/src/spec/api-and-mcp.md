@@ -26,7 +26,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `redo` | `commit` | Redoes the last change undone |
 | `check_constraint` | `inspect` | Checks an input against a limit |
 | `draft_pattern` | `generate` | Draws the pieces, as [the command line](command-line.md) describes them |
-| `describe_pattern` | `inspect` | Piece names, extents, notches, labels, cut plan and material assignments |
+| `describe_pattern` | `inspect` | Piece names, extents, notches, labels, cut plan, material assignments and assembly layer indices |
 | `describe_closures` | `inspect` | Each dart, tuck, pleat and gather, and what closing it removes |
 | `walk_seams` | `inspect` | Each seam's sides, differential and what explains it |
 | `plant_balance_notch` | `commit` | A notch on both sides of a seam, as one edit |
@@ -122,6 +122,11 @@ wording in draft labels. An absent scope gives a null value.
 `materials_diagnostic` reports an invalid scope beside the drawing summary.
 [Draft declaration example](command-line.md#previewing-the-release-manifest)
 
+Each piece summary includes `layer_index`. A panel declared at layer −2 and
+a facing that inherits from it both report −2. A piece with no declared or
+inherited layer reports `null`. The index comes from the current revision's
+draft description. [Drafting a garment](command-line.md#drafting-a-garment)
+
 ```rust
 use sc_api::{Api, ApiError};
 use sc_store::Value;
@@ -203,8 +208,9 @@ Those three are every session run. **The first failed, and that was the book's f
 | `assignments` | Material assignment records keyed by piece name |
 | `material_id` | The referenced declaration's material identifier |
 | `declarations` | Used material declarations keyed by identifier |
+| `layer_index` | Assembly layer of the piece, including inherited layers, or null |
 | `face` | Present the face of the material when cutting |
-| `null` | JSON value for an absent plan or diagnostic |
+| `null` | JSON value for an absent plan, diagnostic or layer |
 | `no_drawing` | The design needs a new draft before its geometry is available |
 | `approve` | A person's alone |
 | `replace` | Says an export may write over an existing file |

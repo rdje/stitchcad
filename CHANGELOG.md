@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1199 — save and inspect assembly layer indices
+
+Piece layer declarations survive save and reopen. A mirror can inherit its source layer or declare its own. The focused MCP checks verified omitted indices and rejected invalid values without changing the prior draft.
+
 ## STITCHCAD-G1-1198 — show native material assignments
 
 Native piece inspection shows the checked material reference or open reason. The macOS build and focused chrome checks passed, including large revisions and stale selection.
@@ -768,19 +772,15 @@ G2's review reads 7 met,1 not met:a printed square on paper,which needs a person
 ## STITCHCAD-G1-1010 — the agent gate:two pinned-model sessions with only MCP and the book golden-match
 
 Two MCP sessions drafted the reference skirt within 10 µm of the golden. `git show a5538d8f -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1009 — the API and MCP server,over local stdio
 
 The MCP server exposes the command bus through tested local stdio with scoped authority. `git show 739d4187 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1007 — the conformance matrix,and a determinism policy with teeth
 
 The conformance matrix tied claims to checks and the geometry census rejected platform math. `git show 62e763fc -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1006 — mutation tests,each fault caught by the check that names it
 
 Named checks caught all 31 injected reference-skirt faults. `git show ab080112 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1005 — a project holds how to draw the garment,and reopens to the same bytes
 
 The saved definition reopens to byte-identical geometry and preserves design identity. `git show a427c79f -- CHANGELOG.md`.

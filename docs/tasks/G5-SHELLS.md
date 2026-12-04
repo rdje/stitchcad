@@ -194,6 +194,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.materials.native`
   Status: `done`
   Evidence: STITCHCAD-G1-1198. Native shows the same checked material as web.
+- ID: `G5-SHELLS.4.layer-index`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1199. Saved assembly layers, inheritance and refusal verified through MCP.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel for size sets, base size, both paths, equivalence and interchange modes. Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
@@ -212,15 +215,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.10`
   Status: `pending`
   Goal: native pointer, key, focus and screen-reader tests. Run the shipped app in CI on a native target.
-  D496 (P2): two first fold clicks after undrafted→drafted open focused the macOS WebView. Retry worked. Trace and fix first-click delivery.
-  D499 (P3): QEMU can reorder drag events. Automated Shift-click kept the edge highlight on Xorg. Verify native input delivery.
-  D501 (P2): Chrome lookup took 3,889 s and returned the regular profile. Verify selection in a targeted tab with bounded waits. D505 (P3): cached and rebuilt label words differed. Pin the Wasm and image digests on live reload.
-  D504 (P2): isolated macOS test-app lookup returned `timeoutReached` after 631 s despite 15 s. Retest bounded targeting and complete live piece selection.
+  D496 (P2): two first fold clicks after undrafted→drafted open focused the macOS WebView. Retry worked. Fix first-click delivery. D499 (P3): QEMU can reorder drag events. Xorg Shift-click kept the edge highlight. Verify native input.
+  D501 (P2): Chrome lookup took 3,889 s and returned the regular profile. D504 (P2): isolated macOS app lookup timed out in 631 s despite 15 s. Verify bounded live targeting and selection. D505 (P3): cached and rebuilt label words differed. Pin Wasm and image digests on live reload.
 - ID: `G5-SHELLS.11`
   Status: `pending`
   Goal: platform matrix, installation, upgrades, rollback and first run. Acceptance: record versions and limits, exercise installs and updates, diagnose unsupported targets.
-  D491 (P3): Chrome gets 404 for `/favicon.ico`. Supply the tab icon.
-  D502 (P2): managed Chrome woke its shared updater outside the checkout. Verify a local test browser launch with no updater side effect.
+  D491 (P3): supply the tab icon after Chrome's `/favicon.ico` 404. D502 (P2): managed Chrome woke its shared updater off-checkout. Verify the local launch without that side effect.
 - ID: `G5-SHELLS.12`
   Status: `pending`
   Goal: reviewed language pack for units, construction and warnings. Acceptance: review safety terms and coverage, use readable tokens and verify RTL preserves grain, winding and orientation.
@@ -234,16 +234,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Assembly layer index. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Show the assembly layer in the browser. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — no panel in native chrome at `74a8fb9a` (`rg` rc=1).
-- [x] Addressed — macOS build and chrome checks pass (rc=0).
-- [x] No regression — stale view, open reason, refusal, cut plan and five hashes pass (rc=0).
+- [x] Root cause — prior MCP summary omits layer indices (`git show decb7c0d:crates/sc-api/src/lib.rs`, `rg` rc=1).
+- [x] Addressed — `saved_assembly_layers_preserve_source_order_and_refuse_invalid_indices` passes (rc=0).
+- [x] No regression — audit and prior drawing survive refusals. Exact material-inspection test passes (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, chrome presentation and book pass. Live window proof in `.10`.
+2026-12-04 UTC: exact MCP layer and material checks and book pass. V1 owns 3D assembly ordering.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1198.
+Seed `0e468ab0`. STITCHCAD-G1-1199.

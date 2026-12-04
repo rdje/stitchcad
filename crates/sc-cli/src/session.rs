@@ -1509,6 +1509,8 @@ impl<R: Repository> Session<R> {
             &self.revision_text(),
         )
         .map_err(fail)?;
+        crate::draft::assembly_layers(&description)
+            .map_err(|error| Failure::at(step, "layer_index_invalid", error))?;
         declared_material_scope(&prospective, &description)
             .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
         if fields.contains_key("pieces") {
@@ -3347,6 +3349,17 @@ impl<R: Repository> Running<R> {
         declared_material_scope(drawing, &description)
             .map(|checked| checked.map(|scope| scope.record))
             .map_err(|message| Failure::inspection("release_material_scope_invalid", message))
+    }
+
+    /// Reads the current draft's assembly layer indices, keyed by piece name.
+    /// A piece without a declaration or an inherited layer is absent from the map.
+    ///
+    /// # Errors
+    /// The caller cannot inspect, no draft is available, or a layer declaration is invalid.
+    pub fn draft_layer_indices(&self) -> Result<BTreeMap<String, i32>, Failure> {
+        let (_, description) = self.draft_for_inspection("layer_index_invalid")?;
+        crate::draft::assembly_layers(&description)
+            .map_err(|message| Failure::inspection("layer_index_invalid", message))
     }
 
     /// Evaluates and checks the current design for each concrete Factory Profile candidate.

@@ -64,6 +64,36 @@ fn required<'a>(fields: &'a Fields, name: &str) -> Result<&'a Value, String> {
         .ok_or_else(|| format!("a piece needs {name}"))
 }
 
+// Assembly metadata follows the authored pieces and their already-drawn mirror sources.
+pub(super) fn assembly_layers(description: &Fields) -> Result<BTreeMap<String, i32>, String> {
+    let pieces = required(description, "pieces")?
+        .as_list()
+        .ok_or("pieces must be a list")?;
+    let mut layers = BTreeMap::new();
+    for piece in pieces {
+        let fields = piece.as_object().ok_or("a piece must be an object")?;
+        let name = required(fields, "name")?
+            .as_text()
+            .ok_or("name must be text")?;
+        let layer = if let Some(value) = fields.get("layer_index") {
+            let index = value
+                .as_int()
+                .and_then(|index| i32::try_from(index).ok())
+                .ok_or_else(|| format!("{name}: layer_index must be a signed 32-bit integer"))?;
+            Some(index)
+        } else {
+            fields
+                .get("mirror_of")
+                .and_then(Value::as_text)
+                .and_then(|source| layers.get(source).copied())
+        };
+        if let Some(layer) = layer {
+            layers.insert(name.to_owned(), layer);
+        }
+    }
+    Ok(layers)
+}
+
 fn corner_named(name: &str) -> Result<Corner, String> {
     match name {
         "miter" => Ok(Corner::Miter),

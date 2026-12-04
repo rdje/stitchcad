@@ -367,6 +367,7 @@ and `step` is the step's position, absent when the session never reached one.
 | `recipe` | The recipe failed to parse, check or run |
 | `solve` | The constraint could not be built |
 | `render` | The outline could not be drawn |
+| `layer_index_invalid` | A piece's assembly layer is outside the signed 32-bit integer range or has the wrong type |
 | `export` | The drawing could not be added to the project |
 | `save` | The project could not be saved |
 | `reopen` | The project could not be reopened |
@@ -394,6 +395,7 @@ numbers stay in the recipe and a changed measurement moves every piece. A step t
 | --- | --- |
 | `name` | A unique name within the draft. A mirror uses its own name |
 | `quantity` | How many to cut |
+| `layer_index` | Optional signed 32-bit assembly layer index |
 | `cut_instructions` | Cutting side, pairing, fold edge and label data for release review |
 | `attachment` | How this piece attaches without a sewing span |
 | `start` | The net boundary's first point |
@@ -408,6 +410,12 @@ numbers stay in the recipe and a changed measurement moves every piece. A step t
 | `gathers` | Each with `name`, `from`, `to` and `gathered_to` |
 | `slash_spreads` | Each with `name`, `pivot`, `slash_to` and `spread`, applied to the boundary in order |
 | `mirror_of` | Instead of a boundary: this piece mirrors an earlier one across x = 0, taking its lines, grain and notches, with `labels` of its own |
+
+Assembly layers are saved with the draft. For example, give an inner panel
+`"layer_index": -2`. A facing that mirrors it inherits layer −2. A mirrored
+lining can declare `"layer_index": 0` to choose a separate layer. When a
+piece has no declared or inherited layer, inspection reports an open value.
+Layer indices describe intended assembly order. [Piece ontology](ontology.md#41-piece)
 
 A notch becomes a vertex of the cut line, so no writer can lose it between two chords. Its named position comes from straight arithmetic and can land a hair from where the offset's
 joins put the cut line, so it moves onto that line. More than `NOTCH_REACH` away, which is 0.1 mm, it is refused as a wrong notch.

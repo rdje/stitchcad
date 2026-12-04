@@ -18,6 +18,7 @@ Native preview uses the same checked pattern description. The macOS build and ch
 Pattern inspection shares material validation with release preview. It preserves saved reference identity and open reasons through reopen. A refused assignment leaves the prior inspection intact (1196).
 The browser renders checked assignment metadata and keeps the revision as decimal text across the Wasm bridge. The exact test covers the largest supported revision and the worker check preserves saved bytes (1197).
 Native chrome reads the same checked projection. It retains the current assignment on a refused open and clears material details for stale or cleared selections (1198).
+The saved draft validates signed 32-bit assembly indices before committing the change. A mirror inherits an index unless it overrides it. Inspection keeps omitted and zero values distinct (1199).
 ## Native canvas pointer input
 
 Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both treat motion under three pixels as a click and use Shift on release. Xorg and Weston passed drag and wheel (1187). D499 owns QEMU modifiers. Inline GTK units avoid clipped popups (1182, D500).
@@ -42,7 +43,6 @@ Saved profile composition records evidence sources and preserves Boolean and sin
 Hard and declared factory domains constrain every candidate. A preferred factory setting can
 lose its place while the receiver's declared capabilities still apply. The effective field
 keeps its selected state, provenance and any still-permitted observation offer.
-
 ## Material shrinkage in named drafts
 
 The used pair can come from composition. It retains its structured schema and scales each
