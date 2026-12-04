@@ -176,8 +176,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.web.cancel` `done` (1292).
 - ID: `G5-SHELLS.8.native.cancel` `done` (1296).
 - ID: `G5-SHELLS.8.native.cancel.worker` `done` (1295).
-- ID: `G5-SHELLS.8.web.manifest`
-  Status: `pending` (preview the production manifest).
+- ID: `G5-SHELLS.8.web.manifest` `done` (1297).
+- ID: `G5-SHELLS.8.native.manifest`
+  Status: `pending` (desktop manifest preview).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity. D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
@@ -193,13 +194,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.web.manifest` | `pending` | Review production scope and files. |
+| 1 | `G5-SHELLS.8.native.manifest` | `pending` | Review scope and files. |
 ## Acceptance Checklist
-### G5-SHELLS.8.native.cancel
-- [x] Root cause — `check-production-cancel.cjs` on prior TSX found no cancel button (rc=1).
-- [x] Addressed — same replay verifies focus, settings and retry. Exact native lifecycle reaps the child, ignores stale IDs and blocks a canceled spawn (rc=0).
-- [x] No regression — native check, DXF/HPGL/PDF worker replay, TSX draft and production checks, rendered book (rc=0).
+### G5-SHELLS.8.web.manifest
+- [x] Root cause — `check-browser-release-manifest.mjs` on prior JS/Wasm found no preview (rc=1).
+- [x] Addressed — all nine fields match native CLI for DXF/HPGL/PDF. Replay verifies owners, cancel and unchanged image (rc=0).
+- [x] No regression — browser checks and cancellation, exact shell command census and rendered book pass (rc=0).
 ## Verification Log
-Both shells cancel production checks. Live proof in .10.
+Browser manifest preview writes no files. Live proof in .10.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1296.
+Seed `0e468ab0`. STITCHCAD-G1-1297.

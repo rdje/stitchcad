@@ -380,11 +380,21 @@ pub mod exports {
     /// Checks production inputs for the saved edition, target and writer settings in input 1.
     #[no_mangle]
     pub extern "C" fn sc_profile_production_check() -> u32 {
+        production_review(Shell::check_profile_production)
+    }
+
+    /// Previews the release manifest for the saved edition, target and writer settings in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_production_manifest_preview() -> u32 {
+        production_review(Shell::preview_production_manifest)
+    }
+
+    fn production_review(review: impl FnOnce(&mut Shell, Value) -> Result<Value, String>) -> u32 {
         profile_edition_report(|shell| {
             with_slot(1, |bytes| {
                 let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
                 let request = parse(text).map_err(|error| error.to_string())?;
-                shell.check_profile_production(request)
+                review(shell, request)
             })
         })
     }

@@ -62,8 +62,9 @@ Two rules keep the manifest honest rather than merely long:
 - The manifest takes no generated wall-clock value. The human act's date belongs to its detached
   approval record (ontology §7's canonicalization rule).
 
-The [native manifest preview](command-line.md#previewing-the-release-manifest)
-shows these nine fields for one checked artifact and companion. It uses the current
+The [command-line preview](command-line.md#previewing-the-release-manifest) and
+[browser preview](browser-capabilities.md#preview-a-production-manifest)
+show these nine fields for one checked artifact and companion. Each uses the current
 design revision and measurements, the recipe and drawing description digests,
 the exact saved profile decisions, and the engine and writer settings. It groups
 the drawn pieces by size and records their quantities. A validated native

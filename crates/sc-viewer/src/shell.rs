@@ -390,6 +390,17 @@ impl Shell {
     /// # Errors
     /// The request is malformed or the command returned no report.
     pub fn check_profile_production(&mut self, request: Value) -> Result<Value, String> {
+        self.production_review("check_profile_release", request)
+    }
+
+    /// Previews the manifest fields and open production dependencies without staging files.
+    /// # Errors
+    /// The request is malformed or the manifest could not be returned.
+    pub fn preview_production_manifest(&mut self, request: Value) -> Result<Value, String> {
+        self.production_review("preview_release_manifest", request)
+    }
+
+    fn production_review(&mut self, command: &str, request: Value) -> Result<Value, String> {
         let Value::Object(mut fields) = request else {
             return Err("Choose a target and saved Factory Profile edition.".to_owned());
         };
@@ -404,7 +415,7 @@ impl Shell {
                     .to_owned(),
             );
         }
-        fields.insert("do".to_owned(), text("check_profile_release"));
+        fields.insert("do".to_owned(), text(command));
         let (key, value) = match self.issue(&Value::Object(fields)) {
             Ok(Value::Object(mut receipt)) => (
                 "report",

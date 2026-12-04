@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1297 — preview a production manifest in the browser
+
+Review the nine fields, open sources and digests before preparation.
+
 ## STITCHCAD-G1-1296 — cancel a desktop production check
 
 Stop the active check and keep the open project and writer settings.
@@ -476,18 +480,14 @@ Named DXF applies job layers to active roles and records their declarations and 
 ## STITCHCAD-G1-1114 — prepare bound cut notches in named DXF drafts
 Named DXF draws bound sample or production geometry alongside authored notches, keeping resolved marks and recording open omissions.
 ## STITCHCAD-G1-1113 — prepare bound cut notches in Factory Profile PDF previews
+Use the selected dimensions and record used roles. Omit permitted open marks
+and add a page notice. Bind only the declarations the geometry uses (D443).
 
-Pinned PDF previews use the requested sample or production dimensions and record each
-used role. A permitted open value omits the stroke and adds a page notice. D443 limits
-binding lookup to the declarations the requested geometry actually uses.
 ## STITCHCAD-G1-1112 — draft named cut notches with logical profile bindings
-
-Named single and double marks store logical bindings and retain anchors and directions through mirror, save and reopen. They require a cut edge and profile-owned depth.
+Require cut edges and profile-owned depth. Preserve bound mark anchors and directions through mirror, save and reopen.
 ## STITCHCAD-G1-1111 — retain logical notch bindings in canonical drawings
-
 Canonical drawings retain notch identities, anchors and directions. Writers require prepared marks. Existing physical records stay byte-stable.
 ## STITCHCAD-G1-1110 — prepare physical notch settings from logical fields
-
 The checked scope prepares exact slit and V dimensions, retains provenance and reports omissions, blocking observations and unsupported encodings.
 ## STITCHCAD-G1-1109 — scope uncertainty to the active logical notch fields
 

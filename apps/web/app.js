@@ -212,6 +212,7 @@ const exportProfileReplace = document.getElementById("export-profile-replace");
 const exportProfileEmpty = document.getElementById("export-profile-empty");
 const prepareExport = document.getElementById("prepare-export");
 const checkExportProduction = document.getElementById("check-export-production");
+const previewExportManifest = document.getElementById("preview-export-manifest");
 const cancelExportProduction = document.getElementById("cancel-export-production");
 const exportProductionResult = document.getElementById("export-production-result");
 const exportFile = document.getElementById("export-file");
@@ -1576,6 +1577,8 @@ async function start() {
     exportProfileSettings.disabled = exportProfileSettings.hidden;
     checkExportProduction.hidden = exportProfileSettings.hidden;
     checkExportProduction.disabled = true;
+    previewExportManifest.hidden = exportProfileSettings.hidden;
+    previewExportManifest.disabled = true;
     exportRollSettings.hidden = exportFormat.value !== "profile-hpgl";
     exportRollWidth.disabled = exportRollSettings.hidden;
     exportPaperSettings.hidden = exportFormat.value !== "profile-pdf";
@@ -1612,15 +1615,19 @@ async function start() {
     return settings;
   }
 
-  function showProductionCheck({report, diagnostic}, edition) {
+  function showProductionReview({report, diagnostic}, edition, preview) {
     const title = document.createElement("strong");
-    title.textContent = diagnostic ? "Production check blocked" : "Production inputs checked · Unapproved";
+    title.textContent = preview
+      ? (diagnostic ? "Manifest preview blocked" : "Production manifest preview · Unapproved")
+      : (diagnostic ? "Production check blocked" : "Production inputs checked · Unapproved");
     exportProductionResult.append(title);
     if (diagnostic) {
       const message = document.createElement("p");
       message.textContent = diagnostic.message;
       exportProductionResult.append(message);
       if (diagnostic.field) exportProductionResult.append(evidenceDetails([["Field", diagnostic.field]]));
+    } else if (preview) {
+      showManifestDetails(report, edition);
     } else {
       const choices = Object.entries(report.factory_candidate_fields ?? {})
         .filter(([, parameter]) => Object.hasOwn(parameter, "value"))
@@ -1628,16 +1635,57 @@ async function start() {
       exportProductionResult.append(evidenceDetails([
         ["Factory Profile", edition.profile_id + " · " + edition.content_version], ...choices,
       ]));
-      const files = document.createElement("details");
-      const summary = document.createElement("summary");
-      summary.textContent = "Artifact digests";
-      const artifacts = Object.entries(report.artifact_hashes).map(([path, file]) =>
-        [path, file.byte_length + " bytes · " + file.sha256]);
-      files.append(summary, evidenceDetails([["Profile digest", report.profile_content_sha256], ...artifacts]));
-      exportProductionResult.append(files);
+      showArtifactDigests(report.artifact_hashes, report.profile_content_sha256);
     }
+    exportProductionResult.setAttribute("aria-label", preview ? "Production manifest preview" : "Production check");
     exportProductionResult.hidden = false;
     exportProductionResult.focus();
+  }
+
+  function showArtifactDigests(hashes, profileDigest) {
+    const files = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Artifact digests";
+    const artifacts = Object.entries(hashes).map(([path, file]) =>
+      [path, file.byte_length + " bytes · " + file.sha256]);
+    files.append(summary, evidenceDetails([["Profile digest", profileDigest], ...artifacts]));
+    exportProductionResult.append(files);
+  }
+
+  function showManifestDetails(manifest, edition) {
+    const design = manifest.design_revision;
+    const completeness = manifest.validation_results.package_completeness;
+    exportProductionResult.append(evidenceDetails([
+      ["Factory Profile", edition.profile_id + " · " + edition.content_version],
+      ["Design revision", design.revision],
+      ["Package completeness", completeness === "pending" ? "Pending" : completeness],
+    ]));
+    if (manifest.unresolved_assumptions.length > 0) {
+      const heading = document.createElement("h3");
+      heading.textContent = "Open production dependencies";
+      const dependencies = document.createElement("ul");
+      for (const assumption of manifest.unresolved_assumptions) {
+        const {field, owner} = assumption;
+        const {state, disposition} = assumption.decision ?? assumption;
+        const item = document.createElement("li");
+        const source = owner.kind === "design"
+          ? `Design ${owner.id} · revision ${owner.revision}`
+          : `Factory Profile ${owner.profile_id} · ${owner.content_version}`;
+        const outcome = {block: "Blocks release", badge: "Carries a notice"}[disposition] ?? disposition;
+        item.textContent = [field, state, outcome, source].join(" · ");
+        dependencies.append(item);
+      }
+      exportProductionResult.append(heading, dependencies);
+    }
+    showArtifactDigests(manifest.artifact_hashes, manifest.resolved_profile_versions[0].profile_content_sha256);
+    const allFields = document.createElement("details");
+    const label = document.createElement("summary");
+    label.textContent = "All manifest fields";
+    const fields = document.createElement("pre");
+    fields.tabIndex = 0;
+    fields.textContent = JSON.stringify(manifest, null, 2);
+    allFields.append(label, fields);
+    exportProductionResult.append(allFields);
   }
 
   function viewportBounds(element) {
@@ -1774,6 +1822,7 @@ async function start() {
     prepareExport.disabled = exportControls.disabled ||
       (!exportProfileSettings.hidden && !exportProfileEdition.value);
     checkExportProduction.disabled = checkExportProduction.hidden || prepareExport.disabled;
+    previewExportManifest.disabled = checkExportProduction.disabled;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
     cancelOpening.hidden = opening === null;
@@ -2392,6 +2441,7 @@ async function start() {
     exportProfileReplace.checked = false;
     prepareExport.disabled = exportControls.disabled || !exportProfileEdition.value;
     checkExportProduction.disabled = checkExportProduction.hidden || prepareExport.disabled;
+    previewExportManifest.disabled = checkExportProduction.disabled;
   });
   for (const setting of [exportNotchContext, exportPaperLayout]) {
     setting.addEventListener("change", () => {
@@ -2442,22 +2492,24 @@ async function start() {
     });
   });
 
-  function finishProductionCheck(worker) {
-    if (checkingProduction !== worker) return;
+  function finishProductionCheck(job) {
+    if (checkingProduction !== job) return;
     checkingProduction = null;
-    worker.close();
+    job.worker.close();
     setBusy(false);
   }
 
   cancelExportProduction.addEventListener("click", () => {
     if (checkingProduction === null) return;
-    finishProductionCheck(checkingProduction);
-    checkExportProduction.focus();
-    showStatus("Production check canceled.");
+    const job = checkingProduction;
+    finishProductionCheck(job);
+    job.button.focus();
+    showStatus(job.preview ? "Manifest preview canceled." : "Production check canceled.");
   });
 
-  checkExportProduction.addEventListener("click", async () => {
-    if (checkExportProduction.disabled) return;
+  async function runProductionReview(preview) {
+    const button = preview ? previewExportManifest : checkExportProduction;
+    if (button.disabled) return;
     const selection = formats.get(exportFormat.value);
     if (!selection?.target) return;
     const settings = profileExportSettings(selection.format);
@@ -2470,31 +2522,36 @@ async function start() {
       showStatus(error.message, true);
       return;
     }
-    checkingProduction = worker;
+    const job = {worker, button, preview};
+    checkingProduction = job;
     setBusy(true);
+    cancelExportProduction.textContent = preview ? "Cancel manifest preview" : "Cancel production check";
     cancelExportProduction.focus();
-    showStatus("Checking production inputs and geometry…");
+    showStatus(preview ? "Previewing the production manifest…" : "Checking production inputs and geometry…");
     try {
       const image = await active.request("snapshot");
-      if (checkingProduction !== worker) return;
+      if (checkingProduction !== job) return;
       await worker.request("open", {
         program, source: {name: projectName.textContent, image},
         width: Math.max(1, stage.clientWidth), height: Math.max(1, stage.clientHeight),
       });
-      const result = await worker.request("check_profile_release", {target: selection.target, ...settings});
-      if (checkingProduction !== worker) return;
-      showProductionCheck(result, settings.factory_profile);
+      const command = preview ? "preview_release_manifest" : "check_profile_release";
+      const result = await worker.request(command, {target: selection.target, ...settings});
+      if (checkingProduction !== job) return;
+      showProductionReview(result, settings.factory_profile, preview);
       showStatus("");
     } catch (error) {
-      if (checkingProduction === worker) {
-        finishProductionCheck(worker);
-        checkExportProduction.focus();
+      if (checkingProduction === job) {
+        finishProductionCheck(job);
+        button.focus();
         showStatus(error.message, true);
       }
     } finally {
-      finishProductionCheck(worker);
+      finishProductionCheck(job);
     }
-  });
+  }
+  checkExportProduction.addEventListener("click", () => runProductionReview(false));
+  previewExportManifest.addEventListener("click", () => runProductionReview(true));
 
   async function moveView(action) {
     const worker = active;

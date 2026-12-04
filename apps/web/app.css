@@ -63,6 +63,7 @@ dt { color: #c3d6c9; font-size: .75rem; }
 dd { margin: 0; overflow-wrap: anywhere; }
 #project-name { max-width: 22ch; }
 #export-production-result { flex: 1 0 100%; overflow-wrap: anywhere; }
+#export-production-result pre { max-block-size: 15rem; overflow: auto; white-space: pre-wrap; }
 [hidden] { display: none; }
 
 .workspace { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); }

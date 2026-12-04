@@ -527,6 +527,22 @@ two proposed output digests and sizes. The check creates neither file.
 Changing the edition or writer settings clears the result.
 [Production policy and approval](release-contract.md)
 
+### Preview a production manifest
+
+Choose the same format, saved Factory Profile edition and writer settings
+as for a production check. Select **Preview production manifest** to review
+the current drawing's release scope. The preview shows the design revision,
+file digests and open production dependencies with their sources.
+
+For example, a drawing with no declared ease set lists `inputs.ease_set`
+as a release blocker owned by the shown design revision. An assumed shrinkage
+pair identifies the saved edition responsible for the value. Open **All manifest
+fields** to inspect the nine fields, including the cutting plan, sizes and
+approval binding. Package completeness stays pending, and the preview writes
+no files. **Cancel manifest preview** stops the worker and keeps the open
+project available.
+[Manifest fields and release scope](release-contract.md#2-the-manifest-field-by-field)
+
 ## The product browser matrix
 
 These checks use the app at `68d9b8d9` and the edited skirt in headless Chrome
