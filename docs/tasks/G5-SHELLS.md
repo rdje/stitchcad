@@ -143,8 +143,9 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263, exact browser citations).
 - ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264, save reviewed citations on desktop).
 - ID: `G5-SHELLS.6.evidence-observation` `done` (1265, private observation preview).
-- ID: `G5-SHELLS.6.evidence-observation.save`
-  Status: `pending` (stage and atomically save a reviewed observation).
+- ID: `G5-SHELLS.6.evidence-observation.save` `done` (1266, atomic ledger append).
+- ID: `G5-SHELLS.6.evidence-observation.web`
+  Status: `pending` (review and save new observations in the browser).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -164,13 +165,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-observation.save` | `pending` | Append a reviewed observation and preserve history. |
+| 1 | `G5-SHELLS.6.evidence-observation.web` | `pending` | Review and save observations in the browser. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-observation
-- [x] Root cause — `python3 -I -B target/tmp/check-preview-profile-observation-tool.py target/tmp/before-preview-profile-observation-mcp` found no observation preview (rc=1).
-- [x] Addressed — `cargo test --locked --offline -j 1 -p sc-mcp --test admission profile_observation_preview_checks_the_saved_scope_and_preserves_history -- --exact` verifies a typed observation of an open field, refusals and preservation of ledger, base bytes and trace (rc=0).
-- [x] No regression — exact listing, citation review, tool schema, D516 recovery, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.evidence-observation.save
+- [x] Root cause — `python3 -I -B target/tmp/check-stage-profile-observation-tool.py target/tmp/before-stage-profile-observation-mcp` found no observation staging (rc=1).
+- [x] Addressed — `cargo test --locked --offline -j 1 -p sc-mcp --test admission profile_observation_review_and_save_preserve_exact_history -- --exact` verifies Commit authority, append order, stale-save refusal, reopening and duplicate refusal (rc=0).
+- [x] No regression — MCP and shell command coverage, exact listing and citation review, tool schema, mdBook and censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Observation preview, citation checks and book pass.
+2026-12-04 UTC. Observation save, stale retry, command coverage and book pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1265.
+Seed `0e468ab0`. STITCHCAD-G1-1266.

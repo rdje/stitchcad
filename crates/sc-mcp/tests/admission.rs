@@ -7514,7 +7514,7 @@ fn profile_citation_preview_preserves_the_exact_saved_field() {
 }
 
 #[test]
-fn profile_observation_preview_checks_the_saved_scope_and_preserves_history() {
+fn profile_observation_review_and_save_preserve_exact_history() {
     let directory = project("profile-observation-preview");
     let mut server = Server::start(&directory, &[]);
     let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
@@ -7563,6 +7563,13 @@ fn profile_observation_preview_checks_the_saved_scope_and_preserves_history() {
         reader
             .call("preview_profile_observation", &request(&observation))
             .expect_err("missing Propose authority")
+            .0,
+        "unauthorized"
+    );
+    assert_eq!(
+        reader
+            .call("stage_profile_observation", &request(&observation))
+            .expect_err("missing Commit authority")
             .0,
         "unauthorized"
     );
@@ -7628,6 +7635,92 @@ fn profile_observation_preview_checks_the_saved_scope_and_preserves_history() {
         std::fs::read_to_string(&ledger_path).expect("prior ledger"),
         ledger
     );
+
+    let review = request(&observation);
+    let mut stale = Server::start(&directory, &[]);
+    stale
+        .call("open_project", "{}")
+        .expect("open before saving");
+    let wrong = observation.replace("13.2", "12.2");
+    assert_eq!(
+        stale
+            .call("stage_profile_observation", &request(&wrong))
+            .expect_err("staging checks the observed receiver")
+            .0,
+        "profile_evidence_scope"
+    );
+    let staged = stale
+        .call("stage_profile_observation", &review)
+        .expect("stage one observation");
+    let staged = staged.as_object().expect("stage receipt");
+    assert_eq!(staged["result"].as_text(), Some("profiles/evidence.json"));
+    assert_eq!(staged["revision"].as_text(), Some("0"));
+    assert_eq!(
+        std::fs::read_to_string(&ledger_path).expect("unstaged disk"),
+        ledger
+    );
+
+    let parallel = observation
+        .replace("ev:review", "ev:parallel")
+        .replace(",\"supersedes\":\"ev:prior\"", "");
+    let mut current = parse(&ledger).expect("existing ledger");
+    let Value::Object(ref mut fields) = current else {
+        panic!("ledger object");
+    };
+    let Some(Value::List(events)) = fields.get_mut("events") else {
+        panic!("ledger events");
+    };
+    events.push(parse(&request(&parallel)).expect("concurrent event"));
+    let current_bytes = current.to_text();
+    std::fs::write(&ledger_path, &current_bytes).expect("fixture concurrent ledger update");
+    assert_eq!(
+        stale
+            .call("save_project", "{}")
+            .expect_err("stale project")
+            .0,
+        "stale_project"
+    );
+    stale.close();
+    assert_eq!(
+        std::fs::read_to_string(&ledger_path).expect("newer ledger"),
+        current_bytes
+    );
+
+    let mut writer = Server::start(&directory, &[]);
+    writer
+        .call("open_project", "{}")
+        .expect("open newer ledger");
+    writer
+        .call("stage_profile_observation", &review)
+        .expect("stage against newer history");
+    writer
+        .call("save_project", "{}")
+        .expect("save the new observation");
+    writer.close();
+    let saved = std::fs::read_to_string(&ledger_path).expect("saved ledger");
+    let saved = parse(&saved).expect("three recorded events");
+    let before = current.as_object().expect("prior ledger")["events"]
+        .as_list()
+        .expect("prior history");
+    let after = saved.as_object().expect("saved ledger")["events"]
+        .as_list()
+        .expect("saved history");
+    assert_eq!(after.len(), before.len() + 1);
+    assert!(after.starts_with(before));
+    assert_eq!(after.last(), Some(&parse(&review).expect("reviewed event")));
+    assert_eq!(std::fs::read(&base_path).expect("base edition"), base_bytes);
+    let mut writer = Server::start(&directory, &[]);
+    writer
+        .call("open_project", "{}")
+        .expect("reopen the saved project");
+    assert_eq!(
+        writer
+            .call("stage_profile_observation", &review)
+            .expect_err("observation already recorded")
+            .0,
+        "evidence_id_used"
+    );
+    writer.close();
 }
 
 #[test]

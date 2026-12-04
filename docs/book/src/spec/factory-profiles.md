@@ -979,6 +979,19 @@ citation after it enters the ledger and the field matches its scope.
 The recorded outcome comes from the operator's procedure. Previewing
 makes no changes to the ledger or the saved edition.
 
+### Save an observation
+
+With Commit authority, pass the reviewed `observation` to
+`stage_profile_observation`. The command checks its scope and predecessor
+again, appends the event to the pending private ledger, and returns
+the ledger path. Call `save_project` to write the project atomically.
+
+For example, to correct an earlier cut layer result, use a new ID and
+name the original observation in `supersedes`. Saving keeps the old
+event and appends the correction. If the project was saved elsewhere
+after it was opened, reopen it and review the change against the
+updated ledger before trying again.
+
 ### Evidence for restricted Booleans
 
 A Boolean choice or preference can cite an observation for a selectable

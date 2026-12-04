@@ -2418,6 +2418,125 @@ impl<R: Repository> Session<R> {
         Ok(result)
     }
 
+    fn check_profile_observation(
+        &self,
+        ledger: &EvidenceLedger,
+        observation: &Value,
+    ) -> Result<EvidenceRecord, Failure> {
+        let record = EvidenceRecord::read(observation).map_err(|refusals| {
+            refusals.first().map_or_else(
+                || Failure::inspection("invalid_input", "The observation could not be read."),
+                Failure::from,
+            )
+        })?;
+        let scope = record.scope();
+        let profile = self.checked_profile_pin(
+            scope.profile_id(),
+            &scope.content_version().to_string(),
+            ledger,
+        )?;
+        let field = scope.parameter();
+        if !profile
+            .parameters
+            .iter()
+            .any(|parameter| parameter.name == field)
+        {
+            return Err(Failure::inspection(
+                "profile_evidence_parameter",
+                format!("The saved profile has no field named {field}."),
+            ));
+        }
+        if !scope.matches_receiver_and_target(&profile) {
+            return Err(Failure::inspection(
+                "profile_evidence_scope",
+                "The observation must use a receiver version and artifact target accepted by the saved profile.",
+            ));
+        }
+        Ok(record)
+    }
+
+    fn stage_profile_observation(
+        &mut self,
+        step: usize,
+        item: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        let observation = item
+            .get("observation")
+            .filter(|_| item.len() == 2)
+            .ok_or_else(|| Failure::at(step, "invalid_input", "Give one evidence observation."))?;
+        let refused = |errors: Vec<Refusal>| {
+            errors.first().map_or_else(
+                || {
+                    Failure::at(
+                        step,
+                        "stage_profile_observation",
+                        "The ledger could not be staged.",
+                    )
+                },
+                |error| Failure::profile(step, error),
+            )
+        };
+        let mut ledger = EvidenceLedger::load(&self.base).map_err(refused)?;
+        let record = self
+            .check_profile_observation(&ledger, observation)
+            .map_err(|mut failure| {
+                failure.step = Some(step);
+                failure
+            })?;
+        ledger
+            .append(record)
+            .map_err(|error| Failure::profile(step, &error))?;
+        ledger.stage(&mut self.base).map_err(refused)?;
+        Ok(Value::Text(EVIDENCE_LEDGER_PATH.to_owned()))
+    }
+
+    fn checked_profile_edition(
+        path: &FilePath,
+        bytes: &[u8],
+        ledger: &EvidenceLedger,
+    ) -> Result<Profile, Failure> {
+        let unreadable = || {
+            Failure::inspection(
+                "profile_edition_unreadable",
+                "The private edition could not be read.",
+            )
+        };
+        let text = std::str::from_utf8(bytes).map_err(|_| unreadable())?;
+        let value = sc_store::parse(text).map_err(|_| unreadable())?;
+        let profile = Profile::read_with_ledger(&value, ledger)
+            .map_err(|refusals| refusals.first().map_or_else(unreadable, Failure::from))?;
+        let canonical_path =
+            Profile::edition_path(&profile.profile_id, &profile.content_version.to_string());
+        if canonical_path.as_ref() != Some(path) {
+            return Err(Failure::inspection(
+                "profile_edition_identity",
+                "The profile identity and edition do not match its project path.",
+            ));
+        }
+        Ok(profile)
+    }
+
+    fn checked_profile_pin(
+        &self,
+        profile_id: &str,
+        edition: &str,
+        ledger: &EvidenceLedger,
+    ) -> Result<Profile, Failure> {
+        let path = Profile::edition_path(profile_id, edition).ok_or_else(|| {
+            Failure::inspection(
+                "profile_edition_pin",
+                "Give a profile name and exact content version.",
+            )
+        })?;
+        let bytes = self.base.file(&path).ok_or_else(|| {
+            Failure::inspection(
+                "profile_edition_missing",
+                "The open project has no profile at that edition.",
+            )
+        })?;
+        Self::checked_profile_edition(&path, bytes, ledger)
+    }
+
     fn profile_save_contents(&self, profile: &Profile) -> Result<(FilePath, String), Failure> {
         let fail = |message: String| Failure::inspection("stage_profile", message);
         let refused = |errors: Vec<Refusal>| {
@@ -2980,7 +3099,7 @@ fn profile_edit_refusal(errors: Vec<Refusal>) -> Failure {
 }
 
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 29] = [
+pub const STEPS: [&str; 30] = [
     "evaluate",
     "preview",
     "closures",
@@ -3006,6 +3125,7 @@ pub const STEPS: [&str; 29] = [
     "prepare_release",
     "export",
     "stage_profile",
+    "stage_profile_observation",
     "preview_profile_share",
     "prepare_profile_share",
     "save",
@@ -3086,7 +3206,9 @@ fn required(step: &str) -> Option<CommandAuthority> {
         | "references"
         | "preview_profile_share" => Some(CommandAuthority::Inspect),
         "preview" => Some(CommandAuthority::Propose),
-        "save" | "stage_profile" | "prepare_profile_share" => Some(CommandAuthority::Commit),
+        "save" | "stage_profile" | "stage_profile_observation" | "prepare_profile_share" => {
+            Some(CommandAuthority::Commit)
+        }
         "draft"
         | "export_pattern"
         | "render"
@@ -3294,6 +3416,7 @@ impl<R: Repository> Running<R> {
             "prepare_release" => state.prepare_release(step, item)?,
             "export" => state.export(step, item)?,
             "stage_profile" => state.stage_profile(step, item)?,
+            "stage_profile_observation" => state.stage_profile_observation(step, item)?,
             "preview_profile_share" => state.read_profile_share(step, item, &[])?.into_value(),
             "prepare_profile_share" => state.prepare_profile_share(step, item)?,
             "save" => state.save(step)?,
@@ -3325,6 +3448,7 @@ impl<R: Repository> Running<R> {
                 | "draft"
                 | "export_pattern"
                 | "stage_profile"
+                | "stage_profile_observation"
         ) {
             self.state.record_trace(what, step);
         }
@@ -3411,32 +3535,6 @@ impl<R: Repository> Running<R> {
         })
     }
 
-    fn checked_profile_edition(
-        path: &FilePath,
-        bytes: &[u8],
-        ledger: &EvidenceLedger,
-    ) -> Result<Profile, Failure> {
-        let unreadable = || {
-            Failure::inspection(
-                "profile_edition_unreadable",
-                "The private edition could not be read.",
-            )
-        };
-        let text = std::str::from_utf8(bytes).map_err(|_| unreadable())?;
-        let value = sc_store::parse(text).map_err(|_| unreadable())?;
-        let profile = Profile::read_with_ledger(&value, ledger)
-            .map_err(|refusals| refusals.first().map_or_else(unreadable, Failure::from))?;
-        let canonical_path =
-            Profile::edition_path(&profile.profile_id, &profile.content_version.to_string());
-        if canonical_path.as_ref() != Some(path) {
-            return Err(Failure::inspection(
-                "profile_edition_identity",
-                "The profile identity and edition do not match its project path.",
-            ));
-        }
-        Ok(profile)
-    }
-
     /// Lists checked private Factory Profile editions and per-file diagnostics in the open project.
     ///
     /// # Errors
@@ -3457,7 +3555,7 @@ impl<R: Repository> Running<R> {
             if edition.contains('/') {
                 continue;
             }
-            match Self::checked_profile_edition(path, bytes, &ledger) {
+            match Session::<R>::checked_profile_edition(path, bytes, &ledger) {
                 Ok(profile) => {
                     let value = Value::Object(BTreeMap::from([
                         (
@@ -3502,7 +3600,7 @@ impl<R: Repository> Running<R> {
         edition: &str,
     ) -> Result<Profile, Failure> {
         let ledger = self.profile_edition_ledger()?;
-        self.checked_profile_pin(profile_id, edition, &ledger)
+        self.state.checked_profile_pin(profile_id, edition, &ledger)
     }
 
     /// Lists observations eligible for citation by one field in an exact saved edition.
@@ -3515,7 +3613,9 @@ impl<R: Repository> Running<R> {
         field: &str,
     ) -> Result<Value, Failure> {
         let ledger = self.profile_edition_ledger()?;
-        let profile = self.checked_profile_pin(profile_id, edition, &ledger)?;
+        let profile = self
+            .state
+            .checked_profile_pin(profile_id, edition, &ledger)?;
         let parameter = profile
             .parameters
             .iter()
@@ -3556,35 +3656,7 @@ impl<R: Repository> Running<R> {
             .ok_or_else(|| {
                 Failure::inspection("invalid_input", "Give one evidence observation.")
             })?;
-        let record = EvidenceRecord::read(observation).map_err(|refusals| {
-            refusals.first().map_or_else(
-                || Failure::inspection("invalid_input", "The observation could not be read."),
-                Failure::from,
-            )
-        })?;
-        let scope = record.scope();
-        let profile = self.checked_profile_pin(
-            scope.profile_id(),
-            &scope.content_version().to_string(),
-            &ledger,
-        )?;
-        let field = scope.parameter();
-        if !profile
-            .parameters
-            .iter()
-            .any(|parameter| parameter.name == field)
-        {
-            return Err(Failure::inspection(
-                "profile_evidence_parameter",
-                format!("The saved profile has no field named {field}."),
-            ));
-        }
-        if !scope.matches_receiver_and_target(&profile) {
-            return Err(Failure::inspection(
-                "profile_evidence_scope",
-                "The observation must use a receiver version and artifact target accepted by the saved profile.",
-            ));
-        }
+        let record = self.state.check_profile_observation(&ledger, observation)?;
         let observation = record.to_value();
         ledger
             .append(record)
@@ -3596,27 +3668,6 @@ impl<R: Repository> Running<R> {
             ),
             ("observation".to_owned(), observation),
         ])))
-    }
-
-    fn checked_profile_pin(
-        &self,
-        profile_id: &str,
-        edition: &str,
-        ledger: &EvidenceLedger,
-    ) -> Result<Profile, Failure> {
-        let path = Profile::edition_path(profile_id, edition).ok_or_else(|| {
-            Failure::inspection(
-                "profile_edition_pin",
-                "Give a profile name and exact content version.",
-            )
-        })?;
-        let bytes = self.state.base.file(&path).ok_or_else(|| {
-            Failure::inspection(
-                "profile_edition_missing",
-                "The open project has no profile at that edition.",
-            )
-        })?;
-        Self::checked_profile_edition(&path, bytes, ledger)
     }
 
     /// Previews one typed field change on an exact private edition.
@@ -3830,8 +3881,11 @@ impl<R: Repository> Running<R> {
             .filter(|fields| fields.len() == 4)
             .ok_or_else(invalid)?;
         let field = |key| fields.get(key).and_then(Value::as_text).ok_or_else(invalid);
-        let previous =
-            self.checked_profile_pin(field("profile_id")?, field("content_version")?, &ledger)?;
+        let previous = self.state.checked_profile_pin(
+            field("profile_id")?,
+            field("content_version")?,
+            &ledger,
+        )?;
         let next = ContentVersion::from_token(field("next_content_version")?).ok_or_else(|| {
             Failure::inspection(
                 "profile_edition_pin",

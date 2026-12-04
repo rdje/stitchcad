@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1266 — save evidence observations
+
+Append a checked record and protect earlier events.
+
 ## STITCHCAD-G1-1265 — preview evidence observations
 
 Check scope and ledger links before recording.
@@ -84,26 +88,22 @@ Desktop reviews partial pens and defaults. Disk proof covers a wide integer.
 ## STITCHCAD-G1-1239 — edit plotter pen assignments in the browser
 Browser saves exact pen integers for partial maps and defaults.
 ## STITCHCAD-G1-1238 — edit signed material shrinkage in the desktop app
-
 Desktop saves post-grade X/Y exactly. Replay checks partial pairs, open defaults, zero and reopen.
 ## STITCHCAD-G1-1237 — edit signed material shrinkage in the browser
-
 Browser saves signed X/Y percentages or an open answer at the declared post-grade stage.
 ## STITCHCAD-G1-1236 — edit production and sample notch fields in the desktop app
-
-Desktop saves separate notch dimensions and defaults, and refuses missing sample values.
+Desktop saves separate notch dimensions and defaults. Sample values are required.
 ## STITCHCAD-G1-1235 — edit production and sample notch fields in the browser
-
 Browser reviews exact notches. D514 explains sample value and depth.
 ## STITCHCAD-G1-1234 — add missing scalar fields to a Factory Profile in the desktop app
 
-Desktop adds open numeric, Boolean and enum fields and saves reviewed answers exactly.
+Desktop adds numeric, Boolean and enum fields and saves exact reviews.
 ## STITCHCAD-G1-1233 — add missing scalar fields to a Factory Profile in the browser
 
-Browser groups saved and undeclared fields and saves exact numeric, Boolean and enum answers.
+Browser groups saved and new fields and saves exact scalar answers.
 ## STITCHCAD-G1-1232 — save exact reviewed Factory Profile changes in the desktop app
 
-Desktop saves the exact review and refreshes its list. Checks cover earlier editions, stale reviews and rollback.
+Desktop saves exact reviews and refreshes editions. Checks cover stale reviews and rollback.
 ## STITCHCAD-G1-1231 — preview scalar Factory Profile edits in the desktop app
 
 Desktop previews scalar edits in undrafted projects and checks earlier bytes and stale sessions.

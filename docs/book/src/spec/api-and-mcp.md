@@ -54,6 +54,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `read_profile_edition` | `inspect` | Reads the checked private edition at an exact `profile_id` and `content_version` |
 | `list_profile_evidence` | `inspect` | [Lists matching observations](factory-profiles.md#find-evidence-for-a-saved-field) for a declared field in an exact edition |
 | `preview_profile_observation` | `propose` | [Checks a new observation](factory-profiles.md#preview-an-observation) against the saved edition and private ledger. Inspect authority is also required |
+| `stage_profile_observation` | `commit` | [Appends a checked observation](factory-profiles.md#save-an-observation) to the private ledger for a later `save_project` |
 | `preview_profile_citations` | `propose` | [Reviews citation IDs](factory-profiles.md#review-citation-changes) for one field while keeping its saved declaration. Inspect authority is also required |
 | `preview_profile_parameter` | `propose` | [Previews one typed change](factory-profiles.md#preview-a-parameter-change) to an exact edition. Inspect authority is also required to read the base |
 | `preview_profile_targets` | `propose` | [Previews an accepted target list](factory-profiles.md#preview-accepted-artifact-targets) for an exact edition. Inspect authority is also required to read the base |
@@ -244,6 +245,7 @@ Those three are every session run. **The first failed, and that was the book's f
 | `render` | The step that draws the old schematic |
 | `export` | The step that writes the old schematic |
 | `stage_profile` | The shared command to stage a validated Factory Profile version |
+| `stage_profile_observation` | The shared command to append one observation to the pending evidence ledger |
 | `preview_profile_share` | The shared command to preview one saved edition's public subset |
 | `prepare_profile_share` | Stages the exact public bytes for local review |
 | `sha256` | Digest of the canonical public payload |
