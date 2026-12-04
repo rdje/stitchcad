@@ -99,9 +99,8 @@ fn run_inner(session: &str, image: &str) -> Result<Value, Value> {
 #[allow(unsafe_code, missing_docs)]
 pub mod exports {
     use sc_cli::profile_setup;
-    use sc_store::{parse, Value};
+    use sc_store::parse;
     use std::cell::RefCell;
-    use std::collections::BTreeMap;
 
     thread_local! {
         static SESSION: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -252,17 +251,7 @@ pub mod exports {
             set_output("The Factory Profile form could not be read.".to_owned());
             return 1;
         };
-        let (key, value) = match profile_setup::preview(&args) {
-            Ok(profile) => ("profile", profile.to_value()),
-            Err(error) => (
-                "diagnostic",
-                Value::Object(BTreeMap::from([
-                    ("field".to_owned(), Value::Text(error.field.to_owned())),
-                    ("message".to_owned(), Value::Text(error.explanation())),
-                ])),
-            ),
-        };
-        set_output(Value::Object(BTreeMap::from([(key.to_owned(), value)])).to_text());
+        set_output(profile_setup::editor_preview(&args).to_text());
         0
     }
 

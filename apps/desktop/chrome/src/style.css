@@ -155,6 +155,21 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .extreme-checks dt { font-weight: 650; color: #23332d; }
 .grade-comparison .grade-tolerances { display: grid; gap: .2rem; margin-block: .35rem; }
 .grade-tolerances > div { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .4rem; }
+.profile-editor h2, .profile-review h3 { margin: 0 0 .4rem; font-size: .9rem; }
+.profile-editor p { margin: .35rem 0; overflow-wrap: anywhere; }
+.profile-controls { display: grid; gap: .6rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.profile-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .6rem; }
+.profile-fields label { display: grid; align-content: start; gap: .3rem; margin: 0; }
+.profile-fields small, .profile-review dt { color: #53665b; }
+.profile-fields select {
+  width: 100%; min-width: 0; min-height: 36px; border: 1px solid #b1bdb5;
+  border-radius: 6px; background: #fff; font: inherit;
+}
+.profile-fields select:focus-visible { outline: 2px solid #1b5b4b; outline-offset: 3px; }
+.profile-fields [aria-invalid="true"] { border-color: #8c2525; }
+.profile-review { margin-block-start: .65rem; overflow-wrap: anywhere; }
+.profile-review dl { margin: .45rem 0 0; }
+.profile-review dd { margin: 0 0 .35rem; }
 .error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }
 .status .error { margin-top: 8px; }
 

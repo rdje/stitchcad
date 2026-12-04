@@ -268,6 +268,25 @@ project again to export from the new drawing. A refusal leaves earlier
 exports in place and the panel shows its reason.
 [Grading modes and losses](grading.md#the-three-modes)
 
+## Preview a Factory Profile
+
+Open a saved project folder and choose **Factory Profile**. Enter the
+profile name, edition and receiving software. Choose the factory's answers
+for drawing units, DXF version, the line on the cut layer and who adds the
+seam allowance. The panel is available with a saved project before it has
+a drawing.
+
+For example, enter `cutting-room`, edition `1.0.0`, maker **Example**,
+software **CAD** and version `13.x`. Choose **Millimetres**, **Release 12**,
+**The cut boundary** and **I don’t know yet** for allowance. **Preview
+profile** lists the three requirements and shows the open allowance as
+**Blocks release**. The project keeps its original files.
+
+If a value is refused, correct the highlighted field and preview again.
+A successful open clears the form, including when you reopen the same
+folder. A refused open keeps its current answers.
+[How the guided preview is built](factory-profiles.md#preview-guided-answers)
+
 ## Names used in this chapter
 
 | Name | Meaning |

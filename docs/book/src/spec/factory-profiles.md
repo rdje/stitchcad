@@ -87,6 +87,9 @@ In the browser, choose **Factory Profile** in a saved project and use
 Choose **Save reviewed edition** to add it to the project image.
 [Browser example](browser-capabilities.md#preview-a-factory-profile)
 
+The desktop **Factory Profile** panel shows the same preview for a saved
+project folder. [Desktop example](native-desktop.md#preview-a-factory-profile)
+
 Give `preview_profile_setup` the proposed edition, receiving software
 and all four answers. For example, this describes a millimetre Release 12
 drawing with the cut boundary on its cut layer and an open allowance policy.

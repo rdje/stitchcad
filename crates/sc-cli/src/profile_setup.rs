@@ -439,3 +439,19 @@ pub fn preview(args: &Value) -> Result<Profile, PreviewError> {
             message: "profile_setup_unavailable",
         })
 }
+
+/// Returns the edition or field-linked diagnostic for an interactive profile editor.
+#[must_use]
+pub fn editor_preview(args: &Value) -> Value {
+    let (key, value) = match preview(args) {
+        Ok(profile) => ("profile", profile.to_value()),
+        Err(error) => (
+            "diagnostic",
+            Value::Object(BTreeMap::from([
+                ("field".to_owned(), Value::Text(error.field.to_owned())),
+                ("message".to_owned(), Value::Text(error.explanation())),
+            ])),
+        ),
+    };
+    Value::Object(BTreeMap::from([(key.to_owned(), value)]))
+}

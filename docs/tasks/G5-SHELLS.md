@@ -178,16 +178,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.extremes.native`
   Status: `done` (1213, native end-size verdicts and reader).
 - ID: `G5-SHELLS.5.output-atomicity`
-  Status: `done` (1214, D509). Rule refusals for `XS Petite` stage no partial files. Prior family and digests match.
+  Status: `done` (1214, D509, `XS Petite` refusal preserves family and digests).
 - ID: `G5-SHELLS.5.export.web`
-  Status: `done` (1215, ten files match MCP). D510–D511 correct stale grading and G1 claims.
+  Status: `done` (1215, ten files match MCP, D510–D511 claim corrections).
 - ID: `G5-SHELLS.5.export.native`
   Status: `done` (1216, all modes, stale view and stale-save rollback).
 - ID: `G5-SHELLS.6`
   Status: `in_progress`
   Goal: edit parameters, constraints and evidence with artifact effects through `sc-api` templates.
 - ID: `G5-SHELLS.6.questions`
-  Status: `done` (1217, typed questions and CLI parity). D512 scopes replay to session changes.
+  Status: `done` (1217, typed CLI parity, D512 replay scope).
 - ID: `G5-SHELLS.6.answers`
   Status: `done` (1218, typed preview matches original CLI edition).
 - ID: `G5-SHELLS.6.preview.web`
@@ -195,7 +195,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.save.web`
   Status: `done` (1220, reviewed bytes and version refusal verified).
 - ID: `G5-SHELLS.6.preview.native`
-  Status: `pending` (desktop guided setup and preview).
+  Status: `done` (1221, desktop preview matches CLI with or without a drawing).
+- ID: `G5-SHELLS.6.save.native`
+  Status: `pending` (save the reviewed edition in the opened project).
 - ID: `G5-SHELLS.7`
   Status: `pending`
   Goal: dashboard for evidence scope and export dependencies. Trace blocks to unknowns, fields and policy. Use evidence badges.
@@ -207,18 +209,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: prove command and agent workflow parity across UI, API and MCP on all targets.
 - ID: `G5-SHELLS.10`
   Status: `pending`
-  Goal: shipped pointer, key, focus and screen-reader CI. D496 (P2): two fold clicks focused macOS WebView after undrafted→drafted, retry worked. D499 (P3): QEMU reorders drags, Xorg Shift-click kept an edge highlight. Verify delivery.
-  D501 (P2): Chrome lookup returned regular profile (3,889 s). D504 (P2): isolated macOS lookup took 631 s with 15 s timeout. Bound targeting and selection. D505 (P3): cached labels differ. Pin Wasm and image digests on reload.
+  Goal: pointer, keys, focus and screen-reader CI. D496 (P2): two fold clicks focused macOS WebView after undrafted→drafted, retry worked. D499 (P3): QEMU reorders drags, Xorg Shift-click kept an edge highlight.
+  D501 (P2): Chrome lookup returned regular profile (3,889 s). D504 (P2): isolated macOS lookup 631 s, timeout 15 s. Bound targeting and selection. D505 (P3): cached labels differ. Pin reload Wasm and image digests.
 - ID: `G5-SHELLS.11`
   Status: `pending`
-  Goal: target matrix with versions, first run, installs, updates, rollback and unsupported-target diagnostics.
-  D491 (P3): Chrome's `/favicon.ico` 404 needs a tab icon. D502 (P2): managed Chrome woke the off-checkout shared updater. Verify a local launch without it.
+  Goal: target versions, first run, installs, updates, rollback and unsupported-target diagnostics.
+  D491 (P3): add tab icon for Chrome's `/favicon.ico` 404. D502 (P2): managed Chrome woke shared off-checkout updater. Verify local launch.
 - ID: `G5-SHELLS.12`
   Status: `pending`
-  Goal: language pack for units, construction and warnings. Review safety terms and coverage. Use readable tokens, verify RTL preserves grain, winding and orientation.
+  Goal: localize units, construction and warnings. Review safety terms and coverage. Check readable tokens and RTL grain, winding and orientation.
 - ID: `G5-SHELLS.13`
   Status: `pending`
-  Goal: quote pack with quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date and style ID. Trace items to objects, block missing items and keep size-run quantities in Order.
+  Goal: quote pack with quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date and style ID. Trace to objects, block omissions and keep size-run counts in Order.
 - ID: `G5-SHELLS.14`
   Status: `pending`
   Goal: publish runnable clause checks and named blockers, then hand off to `G6-CONFORMANCE`.
@@ -226,18 +228,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.preview.native` | `pending` | Preview a desktop edition. |
+| 1 | `G5-SHELLS.6.save.native` | `pending` | Save a desktop edition. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.save.web
+### G5-SHELLS.6.preview.native
 
-- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-editor-save.mjs` on prior HTML found no save action (rc=1).
-- [x] Addressed — same command saves exact CLI bytes, refuses a same-version change and reopens both editions (rc=0).
-- [x] No regression — `python3 -I -B target/tmp/check-profile-question-parity.py` matches CLI transcript and edition bytes (rc=0).
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-preview.cjs` on prior TSX found no panel (rc=1).
+- [x] Addressed — same command matches CLI, keeps unknowns, focuses invalid fields and resets on reopen (rc=0).
+- [x] No regression — `node target/browser_app/piece-list.C78LVUCE/check-profile-editor-preview.mjs` matches CLI and preserves both images (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: release Wasm, page, CLI, book pass. Live proof `.10`.
+2026-12-04 UTC: macOS build, exact bridge test, chrome, Wasm, book pass. Live proof `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1220.
+Seed `0e468ab0`. STITCHCAD-G1-1221.

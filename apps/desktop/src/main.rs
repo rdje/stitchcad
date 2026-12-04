@@ -1,7 +1,7 @@
 //! Native chrome over the shared StitchCAD API.
 
 use sc_api::{Api, ApiError};
-use sc_cli::Caller;
+use sc_cli::{profile_setup, Caller};
 use sc_store::{file_type_without_links, FilePath, Value};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -80,8 +80,50 @@ struct DraftSizeSet {
     any(target_os = "linux", target_os = "macos", target_os = "windows")
 ))]
 mod tests {
-    use super::{DraftDetails, DraftSizeSet, DrawingStatus};
+    use super::{
+        describe_profile_setup, preview_profile_setup, DraftDetails, DraftSizeSet, DrawingStatus,
+    };
     use serde_json::json;
+
+    #[test]
+    fn profile_preview_bridge_returns_the_typed_edition_and_field_diagnostics() {
+        let payload = describe_profile_setup().expect("localized setup");
+        let setup = sc_store::parse(&payload).expect("setup values");
+        let setup = setup.as_object().expect("setup fields");
+        assert_eq!(setup["questions"].as_list().expect("questions").len(), 4);
+        assert_eq!(
+            setup["identity"].as_list().expect("identity fields").len(),
+            5
+        );
+        let answers = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":false,"seam_allowance_policy":null}}"#;
+        let output = preview_profile_setup(answers.to_owned()).expect("preview output");
+        let preview = sc_store::parse(&output).expect("preview value");
+        let profile = preview.as_object().expect("preview fields")["profile"]
+            .as_object()
+            .expect("typed edition");
+        let parameters = profile["parameters"].as_list().expect("parameters");
+        assert_eq!(
+            parameters[2].as_object().expect("cut line")["value"],
+            sc_store::Value::Bool(false)
+        );
+        let allowance = parameters[3].as_object().expect("allowance");
+        assert_eq!(
+            allowance["artifact_effect"].as_text(),
+            Some("blocks_release")
+        );
+        assert!(!allowance.contains_key("value"));
+
+        let output = preview_profile_setup(answers.replace(
+            r#""profile_id":"cutting-room""#,
+            r#""profile_id":"Cutting Room""#,
+        ))
+        .expect("field diagnostic output");
+        let preview = sc_store::parse(&output).expect("preview value");
+        let diagnostic = preview.as_object().expect("preview fields")["diagnostic"]
+            .as_object()
+            .expect("field diagnostic");
+        assert_eq!(diagnostic["field"].as_text(), Some("profile_id"));
+    }
 
     #[test]
     fn ready_drawing_serializes_grading_beside_piece_details() {
@@ -261,6 +303,25 @@ async fn inspect_project(
 }
 
 #[tauri::command]
+fn describe_profile_setup() -> Result<String, ProjectError> {
+    profile_setup::describe()
+        .map(|setup| setup.to_text())
+        .ok_or_else(|| {
+            ProjectError::new(
+                "profile_setup",
+                "The Factory Profile questions could not be loaded.",
+            )
+        })
+}
+
+#[tauri::command]
+fn preview_profile_setup(answers: String) -> Result<String, ProjectError> {
+    let answers = sc_store::parse(&answers)
+        .map_err(|error| ProjectError::new("profile_setup", error.to_string()))?;
+    Ok(profile_setup::editor_preview(&answers).to_text())
+}
+
+#[tauri::command]
 async fn regenerate_sizes(view: String, app: AppHandle) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
@@ -388,6 +449,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     #[cfg(target_os = "macos")]
     let builder = builder.invoke_handler(tauri::generate_handler![
         inspect_project,
+        describe_profile_setup,
+        preview_profile_setup,
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,
@@ -399,6 +462,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     #[cfg(not(target_os = "macos"))]
     let builder = builder.invoke_handler(tauri::generate_handler![
         inspect_project,
+        describe_profile_setup,
+        preview_profile_setup,
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,

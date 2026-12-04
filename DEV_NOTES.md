@@ -25,14 +25,14 @@ Native recipe regeneration uses the session that drew the current scene. The exa
 Rebuilt dart and fold intake let the edited skirt grade all five sizes, with its front dart at 45 mm in M and 40 mm in XS (D507, 1208). Sew outlines match while waist seams differ by up to 780 µm (D508, 1209).
 Browser rule grading matches CLI digests, signed findings, bounds and fixed-contour conflicts while preserving the sample (1210). Native displays the same comparison from the open drafting session (1211).
 The browser shows end-size verdicts and names the local `.rul` reader. The skirt has one failed seam-ease check at each end. Undeclared limits have their own verdict (1212).
-Native end-size checks use the active drawing and show the local reader and each verdict. MCP reproduced partial grading files after a rule-file refusal (D509, 1213).
-Both grading commands prepare every requested file before staging any. MCP reproduced a stray family, DXF and record before the fix and none after. The Rust check also covers a reserved path, retention of the prior family and all frozen mode file digests (D509, 1214).
+Native end-size checks use the active drawing and show the local reader (1213). D509: MCP reproduced a stray family, DXF and record after a rule refusal. Both commands now prepare every file before staging any. The exact checks cover the refusal, reserved paths, prior family and frozen mode digests (1214).
 Browser Grading reads each file from the saved export set and offers its own link. The release worker and page checks match all ten MCP files, including records, and keep the sample and refusal behavior. The grading and availability chapters now describe the current shells (D510–D511, 1215).
 Desktop Grading saves the three modes from the current drawing. The exact test matched ten files to CLI replay, rejected the stale view and restored the pending project on a refused save. A later successful save wrote none of the rejected files. Forced index additions for all four file types refused (1216).
 The CLI and API read one Factory Profile question catalog and Fluent resource. MCP returned typed choices and an explicit open answer without reading a project. A mixed-answer CLI transcript and saved edition matched their prior bytes (1217).
 The preview calls the same typed builder as the terminal. MCP kept an explicit unknown open, refused a missing choice or string Boolean, and matched the original CLI edition without a project write. The terminal transcript and edition bytes still match (1218).
 Browser Profile Editor reads the localized fields from the worker and previews the typed edition without a save. The release page check matched the original CLI edition, recovered a field error, retained a refused open's form and preserved drafted and undrafted images (1219).
 Browser Save reviewed edition commits through the session's versioned profile rules. The release page check matched the original CLI profile bytes, refused a change at the same version, and reopened both saved editions in the project image (1220).
+Desktop Profile Editor reuses the typed preview with or without a drawing. The macOS build and exact bridge and chrome checks passed for CLI parity, field errors and reopening. The browser preview and grading still pass (1221).
 
 ## Native canvas pointer input
 

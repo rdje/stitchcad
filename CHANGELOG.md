@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1221 — preview a Factory Profile in the desktop app
+
+The desktop previews typed factory answers for any open saved project. Focused checks matched the terminal edition, showed release blockers and kept the project files intact.
+
 ## STITCHCAD-G1-1220 — save reviewed Factory Profile editions in the browser
 
 The browser adds the reviewed private edition to its project image. The focused check matched the terminal bytes and reopened two editions after a same-version change was refused.
@@ -206,19 +210,15 @@ The checkout serves a local project picker and shares its renderer with the deve
 ## STITCHCAD-G1-1155 — reopen saved projects through WebAssembly
 
 Chrome restored the edited skirt at revision 1 with all five pieces, retained it after a bad image, and reported an undrafted project at its saved revision. The viewer command table reflects the sew lines already drawn (D479).
-
 ## STITCHCAD-G1-1154 — cross-check the Windows desktop target
 
 The desktop and junction-test sources passed the Windows x64 target check. The book records this scope and the tested Linux drawing path (D478). Native Windows execution remains owned by G5.
-
 ## STITCHCAD-G1-1153 — verify that the Linux viewport draws under Wayland
 
 Weston presented the five-piece reference skirt at revision 0 in a native Wayland session. The saved files matched their original checksums.
-
 ## STITCHCAD-G1-1152 — keep Linux pattern drawing and project controls visible together
 
 GTK presents Vulkan images beneath the controls. Ubuntu X11 retained the skirt and its revision when resized, and opened it with a diagnostic when Vulkan was unavailable. The launcher keeps runtime caches local (D476, D477).
-
 ## STITCHCAD-G1-1151 — connect the Windows viewport to the native renderer
 
 Windows selects Direct3D 12 and refuses redirected project paths (D473). The storage code and junction test cross-check against the Windows Rust target. The build matrix owns native Windows execution.

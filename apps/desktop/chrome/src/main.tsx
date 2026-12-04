@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { mountGtkAnnotations, mountViewport } from "./viewport";
 import "./style.css";
@@ -77,6 +77,32 @@ type GradedExport =
   | { kind: "running" }
   | { kind: "saved"; files: string[] }
   | { kind: "failed"; message: string };
+type ProfileChoice = { label: string; value: string | boolean | null };
+type ProfileSetup = {
+  identity: { field: string; label: string; hint?: string }[];
+  questions: { field: string; label: string; prompt: string; choices: ProfileChoice[] }[];
+  choose_answer: string;
+  required_value: string;
+  blocks_release: string;
+};
+type ProfileEdition = {
+  profile_id: string;
+  content_version: string;
+  system: { vendor: string; product: string; version_range: string[] };
+  parameters: {
+    name: string;
+    state: "known" | "unknown";
+    value?: string | boolean;
+    artifact_effect?: "blocks_release";
+  }[];
+};
+type ProfileDiagnostic = { field?: string; message: string };
+type ProfilePreviewReply = { profile: ProfileEdition } | { diagnostic: ProfileDiagnostic };
+type ProfileReview =
+  | { kind: "idle" }
+  | { kind: "preparing" }
+  | { kind: "ready"; profile: ProfileEdition }
+  | { kind: "invalid"; diagnostic: ProfileDiagnostic };
 
 const seamFindings = { matches: "Matches", declared_ease: "Declared ease", defect: "Defect" };
 
@@ -181,16 +207,139 @@ function GradingResults({ report }: { report: GradingReport }) {
   );
 }
 
+function ProfileEditor({ shown, disabled }: { shown: boolean; disabled: boolean }) {
+  const [setup, setSetup] = useState<ProfileSetup | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [review, setReview] = useState<ProfileReview>({ kind: "idle" });
+  const form = useRef<HTMLFormElement>(null);
+  const invalidField = review.kind === "invalid" ? review.diagnostic.field : undefined;
+
+  useEffect(() => {
+    if (!shown || setup) return;
+    let active = true;
+    setLoadError(null);
+    invoke<string>("describe_profile_setup").then((response) => {
+      if (active) setSetup(JSON.parse(response) as ProfileSetup);
+    }).catch((error: unknown) => {
+      if (active) setLoadError(errorMessage(error, "The Factory Profile questions could not be loaded."));
+    });
+    return () => { active = false; };
+  }, [shown, setup]);
+
+  useEffect(() => {
+    if (!shown || !invalidField) return;
+    const control = form.current?.elements.namedItem(invalidField);
+    if (control instanceof HTMLElement) control.focus();
+  }, [shown, invalidField]);
+
+  async function previewProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!setup || disabled || review.kind === "preparing") return;
+    const data = new FormData(event.currentTarget);
+    const identity = Object.fromEntries(setup.identity.map(({ field }) => [field, data.get(field)]));
+    const answers = Object.fromEntries(setup.questions.map(({ field, choices }) => [
+      field, choices.find((_choice, index) => String(index) === data.get(field))?.value,
+    ]));
+    setReview({ kind: "preparing" });
+    try {
+      const response = await invoke<string>("preview_profile_setup", {
+        answers: JSON.stringify({ ...identity, answers }),
+      });
+      const result = JSON.parse(response) as ProfilePreviewReply;
+      setReview("profile" in result
+        ? { kind: "ready", profile: result.profile }
+        : { kind: "invalid", diagnostic: result.diagnostic });
+    } catch (error) {
+      setReview({ kind: "invalid", diagnostic: {
+        message: errorMessage(error, "The Factory Profile could not be previewed."),
+      } });
+    }
+  }
+
+  return (
+    <section className="project-details profile-editor" id="profile-editor" aria-labelledby="profile-editor-title"
+      hidden={!shown} tabIndex={0}>
+      <h2 id="profile-editor-title">Factory Profile</h2>
+      <p>Set up a single-size named-layer DXF draft.</p>
+      {setup ? <>
+        <form ref={form} id="profile-form" onSubmit={previewProfile} onInput={() => setReview({ kind: "idle" })}>
+          <fieldset className="profile-controls" disabled={disabled || review.kind === "preparing"}
+            aria-busy={review.kind === "preparing"}>
+            <div className="profile-fields">
+              {setup.identity.map(({ field, label, hint }) => (
+                <label key={field}>
+                  <span>{label}</span>
+                  <input name={field} required autoComplete="off"
+                    autoCapitalize={field === "profile_id" ? "none" : undefined}
+                    spellCheck={field === "profile_id" ? false : undefined}
+                    aria-describedby={hint ? "profile-hint-" + field : undefined}
+                    aria-invalid={invalidField === field || undefined}
+                    aria-errormessage={invalidField === field ? "profile-diagnostic" : undefined} />
+                  {hint && <small id={"profile-hint-" + field}>{hint}</small>}
+                </label>
+              ))}
+            </div>
+            <div className="profile-fields">
+              {setup.questions.map(({ field, prompt, choices }) => (
+                <label key={field}>
+                  <span>{prompt}</span>
+                  <select name={field} required defaultValue="" aria-invalid={invalidField === field || undefined}
+                    aria-errormessage={invalidField === field ? "profile-diagnostic" : undefined}>
+                    <option value="" disabled>{setup.choose_answer}</option>
+                    {choices.map(({ label }, index) => <option key={label} value={index}>{label}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+            <button type="submit">Preview profile</button>
+          </fieldset>
+        </form>
+        {review.kind === "preparing" && <p role="status">Preparing Factory Profile preview…</p>}
+        {review.kind === "invalid" && <p className="error" id="profile-diagnostic" role="alert">{review.diagnostic.message}</p>}
+        {review.kind === "ready" && <ProfileEditionReview setup={setup} profile={review.profile} />}
+      </> : (loadError
+        ? <p className="error" role="alert">{loadError}</p>
+        : <p role="status">Loading Factory Profile questions…</p>)}
+    </section>
+  );
+}
+
+function ProfileEditionReview({ setup, profile }: { setup: ProfileSetup; profile: ProfileEdition }) {
+  const { vendor, product, version_range } = profile.system;
+  return (
+    <section className="profile-review" aria-labelledby="profile-review-title">
+      <h3 id="profile-review-title">{profile.profile_id} · {profile.content_version}</h3>
+      <p>{vendor} {product} · {version_range.join(", ")}</p>
+      <dl>
+        {setup.questions.map((question) => {
+          const parameter = profile.parameters.find(({ name }) => name === question.field);
+          if (!parameter) return null;
+          const unknown = parameter.state === "unknown";
+          const choice = question.choices.find(({ value }) => value === (unknown ? null : parameter.value));
+          const effect = unknown ? (parameter.artifact_effect && setup[parameter.artifact_effect]) : setup.required_value;
+          return (
+            <div key={question.field}>
+              <dt>{question.label}</dt>
+              <dd>{[choice?.label, effect].filter(Boolean).join(" · ")}</dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+
 function App() {
   const [path, setPath] = useState("");
   const [project, setProject] = useState<Project | null>(null);
   const [state, setState] = useState<OpenState>({ kind: "idle" });
   const [moving, setMoving] = useState(false);
   const [viewError, setViewError] = useState<string | null>(null);
-  const [panel, setPanel] = useState<"pieces" | "grading" | null>(null);
+  const [panel, setPanel] = useState<"pieces" | "grading" | "profile" | null>(null);
   const [selection, setSelection] = useState<PieceSelection | null>(null);
   const [grading, setGrading] = useState<Grading>({ kind: "idle" });
   const [gradedExport, setGradedExport] = useState<GradedExport>({ kind: "idle" });
+  const [profileGeneration, setProfileGeneration] = useState(0);
   const opening = state.kind === "opening";
   const projectBusy = opening || grading.kind === "running" || gradedExport.kind === "running";
   const drawing = project?.drawing;
@@ -198,7 +347,8 @@ function App() {
   const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
   const showingPieces = panel === "pieces" && viewportReady;
   const showingGrading = panel === "grading" && viewportReady;
-  const showingPanel = showingPieces || showingGrading;
+  const showingProfile = panel === "profile" && project !== null;
+  const showingPanel = showingPieces || showingGrading || showingProfile;
   const currentPiece = drawing?.status === "ready" && selection?.view === drawing.view
     ? pieces.find(({ name }) => name === selection.piece) : undefined;
   const cut = currentPiece?.cut_instructions;
@@ -226,8 +376,9 @@ function App() {
       setProject(next);
       setGrading({ kind: "idle" });
       setGradedExport({ kind: "idle" });
+      setProfileGeneration((generation) => generation + 1);
       if (next.drawing?.status !== "ready" || next.drawing.piece_list.length === 0) {
-        setPanel(null);
+        setPanel((current) => current === "profile" ? current : null);
       }
       setState({ kind: "idle" });
     } catch (error) {
@@ -301,6 +452,10 @@ function App() {
             </>}
           </fieldset>
         )}
+        {project && <button type="button" aria-controls="profile-editor" aria-expanded={showingProfile}
+          disabled={projectBusy || moving} onClick={() => setPanel(showingProfile ? null : "profile")}>
+          Factory Profile
+        </button>}
       </header>
       <main>
         <section aria-labelledby="open-title">
@@ -319,6 +474,7 @@ function App() {
           {state.kind === "failed" && <p className="error" role="alert">{state.message}</p>}
         </section>
         <div className="project-panel">
+          {project && <ProfileEditor key={profileGeneration} shown={showingProfile} disabled={projectBusy || moving} />}
           {project && pieces.length > 0 && (
             <section className="project-details piece-list" id="draft-piece-list" aria-labelledby="piece-list-title"
               hidden={!showingPieces} tabIndex={0}>
