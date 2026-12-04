@@ -165,6 +165,18 @@
                     <option id="profile-parameter-solver-choice" value="choice">Solver choice</option>
                   </select>
                 </label>
+                <fieldset id="profile-parameter-domain" hidden disabled>
+                  <legend>Allowed values</legend>
+                  <label id="profile-parameter-domain-limit-row" hidden>
+                    <input id="profile-parameter-domain-limit" type="checkbox">
+                    Restrict allowed values
+                  </label>
+                  <ol id="profile-parameter-domain-list" aria-label="Allowed values in solver order" hidden></ol>
+                  <div id="profile-parameter-domain-add-row" hidden>
+                    <select id="profile-parameter-domain-choice" aria-label="Value to allow"></select>
+                    <button id="profile-parameter-domain-add" type="button">Add</button>
+                  </div>
+                </fieldset>
                 <label id="profile-parameter-option-row" hidden>
                   <span id="profile-parameter-option-label">Value</span>
                   <select id="profile-parameter-option"></select>

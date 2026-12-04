@@ -103,6 +103,13 @@ const profilePairInputs = [
 const profileParameterPens = document.getElementById("profile-parameter-pens");
 const profileParameterPensLabel = document.getElementById("profile-parameter-pens-label");
 const profileParameterPenFields = document.getElementById("profile-parameter-pen-fields");
+const profileParameterDomain = document.getElementById("profile-parameter-domain");
+const profileParameterDomainLimitRow = document.getElementById("profile-parameter-domain-limit-row");
+const profileParameterDomainLimit = document.getElementById("profile-parameter-domain-limit");
+const profileParameterDomainList = document.getElementById("profile-parameter-domain-list");
+const profileParameterDomainAddRow = document.getElementById("profile-parameter-domain-add-row");
+const profileParameterDomainChoice = document.getElementById("profile-parameter-domain-choice");
+const profileParameterDomainAdd = document.getElementById("profile-parameter-domain-add");
 const profileParameterEffectRow = document.getElementById("profile-parameter-effect-row");
 const profileParameterEffect = document.getElementById("profile-parameter-effect");
 const profileParameterSourceRow = document.getElementById("profile-parameter-source-row");
@@ -224,7 +231,7 @@ function showProfilePreview(setup, profile, preview = profilePreview) {
     const field = document.createElement("dt");
     field.textContent = question?.label ?? parameter.name.replaceAll("_", " ");
     const answer = document.createElement("dd");
-    const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? parameter.domain ?? []));
+    const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? []));
     const effect = {
       blocks_release: setup?.blocks_release ?? "Blocks release",
       blocks_all: "Blocks all artifacts",
@@ -237,9 +244,11 @@ function showProfilePreview(setup, profile, preview = profilePreview) {
     const fallback = parameter.default === undefined
       ? ""
       : "Default " + (defaultChoice?.label ?? profileValueLabel(parameter.default));
+    const allowed = !guided && parameter.domain?.length ? "Allowed values " + parameter.domain.map((item) =>
+      question?.choices.find(({value}) => value === item)?.label ?? profileValueLabel(item)).join(", ") : "";
     const source = parameter.provenance ? "Source " + parameter.provenance : "";
     const evidence = parameter.evidence?.length ? "Evidence " + parameter.evidence.join(", ") : "";
-    answer.textContent = [value, label, fallback, source, evidence].filter(Boolean).join(" · ");
+    answer.textContent = [value, label, fallback, allowed, source, evidence].filter(Boolean).join(" · ");
     review.append(field, answer);
   }
   preview.replaceChildren(title, receiver, review);
@@ -630,6 +639,7 @@ async function start() {
   let parameterCatalog = null;
   let editableParameters = [];
   let parameterValueChoices = [];
+  let parameterOptionDomain;
   let profilePenControls = [];
   let reviewedParameter = null;
 
@@ -669,6 +679,7 @@ async function start() {
   function closeParameterEditor() {
     editableParameters = [];
     parameterValueChoices = [];
+    parameterOptionDomain = undefined;
     profilePenControls = [];
     profileParameterPanel.hidden = true;
     profileParameterForm.hidden = true;
@@ -708,6 +719,90 @@ async function start() {
     profileParameterPenFields.replaceChildren(rows);
   }
 
+  function hasOptionDomain(spec) {
+    return spec.permits_domain && spec.choices.length > 0;
+  }
+
+  function showOptionDomain(spec) {
+    const editable = hasOptionDomain(spec);
+    profileParameterDomain.hidden = !editable;
+    profileParameterDomain.disabled = !editable;
+    if (!editable) return;
+    profileParameterDomainLimitRow.hidden = spec.requires_domain;
+    profileParameterDomainLimit.checked = parameterOptionDomain !== undefined;
+    profileParameterDomainLimit.disabled = spec.requires_domain;
+    profileParameterDomainList.replaceChildren();
+    profileParameterDomainChoice.replaceChildren();
+    profileParameterDomainList.hidden = parameterOptionDomain === undefined;
+    profileParameterDomainAddRow.hidden = true;
+    profileParameterDomainChoice.disabled = true;
+    profileParameterDomainAdd.disabled = true;
+    if (parameterOptionDomain === undefined) return;
+
+    for (const [index, value] of parameterOptionDomain.entries()) {
+      const {label} = spec.choices.find((choice) => choice.value === value);
+      const row = document.createElement("li");
+      row.textContent = label;
+      row.tabIndex = -1;
+      const actions = document.createElement("span");
+      for (const [caption, offset] of [["Earlier", -1], ["Later", 1], ["Remove", 0]]) {
+        const destination = index + offset;
+        const button = document.createElement("button");
+        button.textContent = caption;
+        button.type = "button";
+        button.setAttribute("aria-label", offset === 0 ? caption + " " + label : "Move " + label + " " + caption.toLowerCase());
+        button.disabled = offset === 0 ? parameterOptionDomain.length === 1
+          : destination < 0 || destination >= parameterOptionDomain.length;
+        button.addEventListener("click", () => {
+          if (button.disabled || profileParameterControls.disabled) return;
+          const next = parameterOptionDomain.slice();
+          next.splice(index, 1);
+          if (offset !== 0) next.splice(destination, 0, value);
+          updateOptionDomain(spec, next);
+          profileParameterDomainList.children[Math.min(destination, next.length - 1)].focus();
+        });
+        actions.append(button);
+      }
+      row.append(actions);
+      profileParameterDomainList.append(row);
+    }
+
+    for (const [index, {value, label}] of spec.choices.entries()) {
+      if (!parameterOptionDomain.includes(value)) {
+        addSelectOption(profileParameterDomainChoice, String(index), label);
+      }
+    }
+    const first = profileParameterDomainChoice.children[0];
+    profileParameterDomainAddRow.hidden = first === undefined;
+    profileParameterDomainChoice.disabled = first === undefined;
+    profileParameterDomainAdd.disabled = first === undefined;
+    if (first) profileParameterDomainChoice.value = first.value;
+  }
+
+  function updateOptionDomain(spec, next) {
+    const selected = parameterValueChoices[profileParameterOption.value]?.value;
+    parameterOptionDomain = next;
+    showOptionDomain(spec);
+    showParameterOptions(spec, next ?? [], profileParameterState.value === "unknown", selected);
+    clearParameterPreview();
+  }
+
+  function showParameterOptions(spec, domain, unknown, value) {
+    if (spec.kind === "f32") {
+      parameterValueChoices = domain.map((value) => ({label: profileValueLabel(value), value}));
+    } else {
+      parameterValueChoices = domain.length === 0 ? spec.choices
+        : domain.map((value) => spec.choices.find((choice) => choice.value === value));
+    }
+    profileParameterOption.replaceChildren();
+    addSelectOption(profileParameterOption, "", unknown ? "No default" : "Choose a value").disabled = !unknown;
+    for (const [index, choice] of parameterValueChoices.entries()) {
+      addSelectOption(profileParameterOption, String(index), choice.label);
+    }
+    const index = parameterValueChoices.findIndex((choice) => choice.value === value);
+    profileParameterOption.value = index < 0 ? "" : String(index);
+  }
+
   function showParameterValue() {
     const entry = editableParameters[profileParameterChoice.value];
     if (!entry) return;
@@ -715,11 +810,8 @@ async function start() {
     const state = profileParameterState.value;
     const unknown = state === "unknown";
     const canEnterValue = state !== "choice";
-    const domain = parameter.domain ?? [];
+    const domain = (hasOptionDomain(spec) ? parameterOptionDomain : parameter.domain) ?? [];
     const numeric = spec.kind === "f32";
-    parameterValueChoices = numeric
-      ? domain.map((value) => ({label: profileValueLabel(value), value}))
-      : spec.choices.filter(({value}) => domain.length === 0 || domain.includes(value));
     const showNumber = canEnterValue && numeric && domain.length === 0;
     const showNotch = canEnterValue && spec.kind === "notch_spec";
     const showPair = canEnterValue && spec.kind === "vec2f";
@@ -749,13 +841,7 @@ async function start() {
     profileParameterPens.disabled = !showPens;
     if (showPens) showPenParameter(value, label);
     profileParameterNumber.value = showNumber && value !== undefined ? profileValueLabel(value) : "";
-    profileParameterOption.replaceChildren();
-    addSelectOption(profileParameterOption, "", unknown ? "No default" : "Choose a value").disabled = !unknown;
-    for (const [index, choice] of parameterValueChoices.entries()) {
-      addSelectOption(profileParameterOption, String(index), choice.label);
-    }
-    const index = parameterValueChoices.findIndex((choice) => choice.value === value);
-    profileParameterOption.value = index < 0 ? "" : String(index);
+    showParameterOptions(spec, domain, unknown, value);
     profileParameterEffectRow.hidden = !unknown;
     profileParameterSourceRow.hidden = state !== "preference";
     profileParameterSource.required = state === "preference";
@@ -766,6 +852,8 @@ async function start() {
     const entry = editableParameters[profileParameterChoice.value];
     if (!entry) return;
     const { parameter, spec } = entry;
+    parameterOptionDomain = hasOptionDomain(spec) ? parameter.domain : undefined;
+    showOptionDomain(spec);
     profileParameterHint.textContent = spec.hint;
     profileParameterState.value = parameter.state;
     profileParameterSolverChoice.disabled = spec.kind !== "bool" && !parameter.domain?.length;
@@ -1099,6 +1187,19 @@ async function start() {
 
   profileParameterChoice.addEventListener("change", selectEditableParameter);
   profileParameterState.addEventListener("change", showParameterValue);
+  profileParameterDomainLimit.addEventListener("change", () => {
+    const spec = editableParameters[profileParameterChoice.value]?.spec;
+    if (!spec || profileParameterDomainLimit.disabled || profileParameterControls.disabled) return;
+    updateOptionDomain(spec, profileParameterDomainLimit.checked ? spec.choices.map(({value}) => value) : undefined);
+  });
+  profileParameterDomainAdd.addEventListener("click", () => {
+    const spec = editableParameters[profileParameterChoice.value]?.spec;
+    const choice = spec?.choices[profileParameterDomainChoice.value];
+    if (!choice || profileParameterDomainAdd.disabled || profileParameterControls.disabled) return;
+    const next = [...parameterOptionDomain, choice.value];
+    updateOptionDomain(spec, next);
+    profileParameterDomainList.children[next.length - 1].focus();
+  });
   profileParameterForm.addEventListener("input", clearParameterPreview);
   profileParameterForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -1106,6 +1207,10 @@ async function start() {
     if (!entry || profileParameterControls.disabled || savedProfile === null) return;
     clearParameterPreview();
     const parameter = {...entry.parameter, state: profileParameterState.value};
+    if (hasOptionDomain(entry.spec)) {
+      if (parameterOptionDomain === undefined) delete parameter.domain;
+      else parameter.domain = parameterOptionDomain;
+    }
     delete parameter.value;
     delete parameter.default;
     delete parameter.resolve;

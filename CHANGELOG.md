@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1241 — edit allowed enum and Boolean values in the browser
+
+The browser editor narrows or reorders allowed values and includes the resulting order in the edition review. An unrestricted Boolean allows either value. Existing editions stay available after saving.
+
 ## STITCHCAD-G1-1240 — edit plotter pen assignments in the desktop app
 
 The desktop editor previews partial pen assignments and open defaults. The native save check verifies that a reviewed pen number beyond the JavaScript safe integer range reaches the saved edition exactly.
@@ -546,19 +550,15 @@ The shared command stages validated claims for ordinary project save and preserv
 ## STITCHCAD-G1-1075 — compose notch geometry for the candidates that emit cut marks
 
 Named drafts apply sourced notch settings to candidates emitting cut marks (`bdee2097`).
-
 ## STITCHCAD-G1-1074 — apply composed material shrinkage in named DXF drafts
 
 Named drafts apply sourced X/Y shrinkage when selected and preserve open observations (`db9003f1`).
-
 ## STITCHCAD-G1-1073 — compose cut settings and rule inputs for the requested draft
 
 Named DXF limits layer composition to allowance, cutting limits and applicable rule inputs (`4c8d7ec4`).
-
 ## STITCHCAD-G1-1072 — keep rule symbols valid when a profile layer excludes them
 
 Composed drafts evaluate the original rules against the narrowed domain with registered symbols intact (`89d8759e`).
-
 ## STITCHCAD-G1-1071 — enforce Boolean profile domains during export retries
 
 Export retries preserve Boolean domains, their order and the cut/sew restrictions (`16dd97fd`).

@@ -242,6 +242,25 @@ leaves the selected edition intact. You can also keep the answer open
 and record an artifact effect. For a new enumeration, the editor uses
 the registered choices for that field.
 
+### Edit allowed values
+
+For a field such as **DXF version**, **Allowed values** lists the
+choices in the order StitchCAD tries them. Use **Earlier** or **Later**
+to change that order. Use **Remove** to exclude a choice. To restore
+it, select it below the list and choose **Add**. Keep at least one
+choice for an enumeration.
+
+For example, move **Release 2000** before **Release 13**, then preview
+the change to see the new order. The current DXF answer keeps its
+value while it remains allowed. If you remove the current answer,
+choose another before previewing a **Known** field.
+
+For a Boolean such as **Line on the cut layer**, select **Restrict
+allowed values** to narrow or order the choices. Clear the checkbox
+to allow either value. For example, you can allow **The cut boundary**
+and keep the answer **Unknown**. Setting an allowed value leaves the
+answer open. [Profile parameters and solver order](factory-profiles.md#a-parameter)
+
 ### Edit notch geometry
 
 In **Edit parameters**, choose **Production notch** or **Sample notch**.

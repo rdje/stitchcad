@@ -159,8 +159,16 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #profile-edition-controls, #profile-parameter-controls { margin: 0; padding: 0; border: 0; }
 #profile-edition-diagnostics { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
 #edit-profile-parameter, #profile-parameter-edit { margin-block-start: .55rem; }
-#profile-parameter-notch, #profile-parameter-pair, #profile-parameter-pens { min-width: 0; margin: 0; padding: .5rem; border: 1px solid #dfe6dc; }
+#profile-parameter-notch, #profile-parameter-pair, #profile-parameter-pens, #profile-parameter-domain {
+  min-width: 0; margin: 0; padding: .5rem; border: 1px solid #dfe6dc;
+}
 #profile-parameter-notch:not([hidden]), #profile-parameter-pair:not([hidden]) { display: grid; gap: .55rem; }
+#profile-parameter-domain-limit-row:not([hidden]) { display: flex; align-items: baseline; gap: .4rem; }
+#profile-parameter-domain-limit { width: auto; min-height: 0; }
+#profile-parameter-domain-list { margin: .4rem 0; padding-inline-start: 1.5rem; }
+#profile-parameter-domain-list li { margin-block: .3rem; }
+#profile-parameter-domain-list span { display: inline-flex; flex-wrap: wrap; gap: .3rem; margin-inline-start: .5rem; }
+#profile-parameter-domain-add-row:not([hidden]) { display: flex; align-items: center; gap: .4rem; }
 #profile-parameter-evidence-row:not([hidden]) { display: flex; align-items: baseline; }
 #profile-parameter-clear-evidence { width: auto; min-height: 0; }
 #profile-parameter-checks { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }

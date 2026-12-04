@@ -412,8 +412,8 @@ Call `solve_constraints` with a target and the solver's work limit. A call for
 `dxf-astm-num-r13` applies profile-wide rules and rules scoped to that DXF target. A call with
 `None` applies profile-wide rules. Requesting a target outside `accepts` returns a typed error.
 
-The solver uses the authored order of parameters and of enum or numeric domain values.
-Unconstrained Boolean choices try false first. A numeric field with a held value and no declared
+The solver uses the authored order of parameters and their listed domain values.
+Boolean choices without an explicit domain try false first. A numeric field with a held value and no declared
 domain has just that value in the search. An unknown number with no finite domain remains on
 the result's `unresolved_unbounded_fields` list. When an active condition reads that field,
 the caller gets a `MissingFiniteDomain` error naming the field. Structured profile values
@@ -548,6 +548,7 @@ to its other fields.
 | `provenance` | Where a preference came from, as a sentence |
 
 **The name has to be one this schema knows.** A parameter that nothing reads would change nothing while looking as if it did, which is worse than being told. A profile's domain can narrow the values the table gives, and it cannot add to them.
+[Browser allowed-value editor](browser-capabilities.md#edit-allowed-values)
 
 An edition can include a private `logical_bindings` object. Each key is the
 stable logical declaration identity held by the design. Its value is the name

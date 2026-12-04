@@ -464,11 +464,9 @@ D79/D80/D81 [sealed](../history/window2.md#stitchcad-defects-part19md). G1-SLICE
 D82 [sealed](../history/window2.md#stitchcad-defects-part20md). G1-SLICE.5a.3b.2 verifies 24 exact rows/100 independent Fraction cases/162 controls/nine actual reds.
 It removes implicit operator rounding and retains explicit and irrational quantization.
 
-D83 [sealed](../history/window3.md#stitchcad-defects-part29md).
-G1-SLICE.5a.3b.3b.3c.2 completes the scoped reference boundary review: rational61/scalar57/
-binding80/canonical146 controls and12/11/12/12 actual reds/exact restoration. Width, exact scalar,
-once-rounded signed storage and wide literal identity obey the received contracts. D84 signed-angle
-verification and production normalization/evaluation remain separately owned; no general numeric certificate.
+D83 [sealed](../history/window3.md#stitchcad-defects-part29md). G1-SLICE.5a.3b.3b.3c.2 completes the scoped reference boundary review with rational61/scalar57/binding80/canonical146 controls and12/11/12/12 actual reds/exact restoration.
+Width, exact scalar, once-rounded signed storage and wide literal identity obey their contracts.
+D84 owns signed-angle verification. Production normalization, evaluation and general numeric certification remain outside this check.
 
 D85/D86/D87 [sealed](../history/window2.md#stitchcad-defects-part21md).
 G1-SLICE.5a.3b.3a.1 verifies correct microdegree conversion, nearest dir and exact tan pole refusal;
