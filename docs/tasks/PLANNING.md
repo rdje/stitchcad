@@ -717,10 +717,8 @@ thirteen independent book verdicts/five actual mutation reds verify isolation an
 annex count now matches twelve observed rational mutation reds; D34’s index label is corrected,
 while PLANNING.5 retains derived-frontier ownership.
 
-D94 is sealed in [`stitchcad-defects-part26.md`](../history/window2.md#stitchcad-defects-part26md).
-G1-SLICE.5a.3b.3b.2 supplies quiet table-only numeric setup; scalar/rational/angular families no
-longer execute arithmetic assertions on import. The quiet-loader mutation fails its own assertion;
-all family guard mutations and restored controls pass independently.
+D94 [sealed](../history/window2.md#stitchcad-defects-part26md). G1-SLICE.5a.3b.3b.2 lets scalar/rational/angular imports load only tables.
+The loader mutation fails its own assertion. Family guard mutations and restored controls pass independently.
 
 D95 is sealed in [`stitchcad-defects-part27.md`](../history/window2.md#stitchcad-defects-part27md).
 G1-SLICE.5a.3b.3b.3b verifies the received wide-literal/i64-binding ruling with146 independent

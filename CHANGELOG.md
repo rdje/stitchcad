@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1245 — preview changes to accepted profile targets
+
+MCP previews an accepted target list and reports invalid rule scopes. Stage and save to keep the reviewed edition.
+
 ## STITCHCAD-G1-1244 — edit exact numeric domains in the desktop app
 
 The desktop editor previews and saves ordered widths and radii. The focused replay verifies exact numbers, invalid lists, offered defaults and solver choice.
@@ -45,11 +49,11 @@ Desktop saves separate production/sample notches. The replay covers defaults, re
 
 ## STITCHCAD-G1-1235 — edit production and sample notch fields in the browser
 
-The browser previews and saves typed notch shapes and exact dimensions. D514 documents the required sample value and distinguishes it from the depth used for sample-room geometry.
+Browser previews exact notch geometry. D514 documents the required sample value and the depth used for sample-room geometry.
 
 ## STITCHCAD-G1-1234 — add missing scalar fields to a Factory Profile in the desktop app
 
-Edit parameters can add an undeclared numeric, Boolean or enumeration field. A new field starts open. The user can set its value before previewing and save the exact reviewed edition.
+Desktop adds numeric, Boolean and enum fields. A new field starts open and saves the exact reviewed answer when provided.
 
 ## STITCHCAD-G1-1233 — add missing scalar fields to a Factory Profile in the browser
 
@@ -610,19 +614,15 @@ The saved DXF and record retain the checked settings from the pinned profile (`7
 ## STITCHCAD-G1-1059 — scope profile candidate solving per artifact
 
 Candidate solving uses requested and applicable rule fields. Explanations use authored values (`95cf266f`).
-
 ## STITCHCAD-G1-1058 — enforce named DXF draft format settings
 
 The named writer uses selected millimetre, R12 and cut/sew settings and records their provenance (`d90af9aa`).
-
 ## STITCHCAD-G1-1057 — evaluate bound DXF format decisions
 
 Open format fields carry their resolution paths, and assumptions and preferences carry provenance (`d0ed38c8`).
-
 ## STITCHCAD-G1-1056 — bind DXF requests to typed profile declarations
 
 DXF binding checks the exact profile pin, target and declared fields, retaining open fields' resolution paths (`03448552`).
-
 ## STITCHCAD-G1-1055 — evaluate each requested artifact's dependency closure
 
 The policy walker checks the requested artifact's fields, reports cycles and retains derived dispositions (`3547d55e`).

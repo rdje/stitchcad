@@ -233,7 +233,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-numbers.native`
   Status: `done` (1244, desktop numeric domains).
 - ID: `G5-SHELLS.6.targets`
-  Status: `pending` (preview accepted artifact target edits).
+  Status: `done` (1245, typed target preview).
+- ID: `G5-SHELLS.6.targets.web`
+  Status: `pending` (browser accepted targets).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -254,16 +256,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.targets` | `pending` | Preview accepted artifact target edits. |
+| 1 | `G5-SHELLS.6.targets.web` | `pending` | Edit browser targets. |
 ## Acceptance Checklist
-### G5-SHELLS.6.parameter-numbers.native
+### G5-SHELLS.6.targets
 
-- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-numbers.cjs` with sibling `before-profile-parameter-numbers.tsx` lacked numeric domains (rc=1).
-- [x] Addressed — the same chrome replay checks duplicate and empty lists, exact decimal order, Solver choice and reopen (rc=0).
-- [x] No regression — chrome build, enum/Boolean, scalar, add and save replays and book census pass (rc=0).
+- [x] Root cause — `python3 -I -B target/tmp/check-profile-target-tool.py target/tmp/before-profile-targets-tools.json` found no target tool (rc=1).
+- [x] Addressed — exact MCP `profile_target_preview_checks_scopes_and_preserves_saved_editions` checks scopes, authorities, order, unchanged trace, and exact saved bytes (rc=0).
+- [x] No regression — exact parameter preview, catalog and book tool tests plus the MCP schema probe and book censuses pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: chrome, replays and book pass.
+2026-12-04 UTC: serial MCP, exact admission tests and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1244.
+Seed `0e468ab0`. STITCHCAD-G1-1245.

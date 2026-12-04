@@ -67,6 +67,11 @@ profile_pen_cut = Cut
 profile_pen_draw = Draw
 profile_pen_notch = Mark notches
 profile_pen_drill = Mark drill points
+
+profile_target_dxf_aama_named = Named-layer DXF
+profile_target_dxf_astm_num_r13 = Numbered-layer R13 DXF
+profile_target_plt = HPGL plotter draft
+profile_target_pdf_a0 = A0 PDF
 profile_setup_input_invalid = Give the profile name, edition, receiver and setup answers.
 profile_setup_vendor_required = Enter the receiving software maker.
 profile_setup_product_required = Enter the receiving software name.

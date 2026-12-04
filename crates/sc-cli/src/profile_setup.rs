@@ -4,7 +4,7 @@ use fluent_bundle::{FluentArgs, FluentBundle, FluentResource};
 use sc_constraints::{Expr, Rule, Scope, TemplatePart, Value as Operand};
 use sc_profiles::{
     ContentVersion, Effect, Kind, ParamValue, Parameter, Profile, Resolve, Stage, State,
-    TargetSystem, NOTCH_CODES, PARAMETERS, PEN_FUNCTIONS, SCHEMA_VERSION,
+    TargetSystem, ACCEPTS, NOTCH_CODES, PARAMETERS, PEN_FUNCTIONS, SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -255,6 +255,16 @@ pub fn describe_parameters() -> Option<Value> {
             ))
         })
         .collect::<Option<Vec<_>>>()?;
+    let artifact_targets = ACCEPTS
+        .iter()
+        .map(|target| {
+            let key = format!("profile_target_{}", target.replace('-', "_"));
+            Some(form_choice(
+                localized(&key)?,
+                Value::Text((*target).to_owned()),
+            ))
+        })
+        .collect::<Option<Vec<_>>>()?;
     Some(Value::Object(BTreeMap::from([
         (
             "schema_version".to_owned(),
@@ -263,6 +273,7 @@ pub fn describe_parameters() -> Option<Value> {
         ("parameters".to_owned(), Value::List(parameters)),
         ("notch_shapes".to_owned(), Value::List(notch_shapes)),
         ("pen_functions".to_owned(), Value::List(pen_functions)),
+        ("artifact_targets".to_owned(), Value::List(artifact_targets)),
     ])))
 }
 

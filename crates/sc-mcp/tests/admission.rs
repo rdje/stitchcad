@@ -6137,6 +6137,10 @@ fn profile_parameter_catalog_describes_registered_editor_fields_without_a_projec
             &catalog["pen_functions"],
             r#"["cut","draw","notch","drill"]"#,
         ),
+        (
+            &catalog["artifact_targets"],
+            r#"["dxf-aama-named","dxf-astm-num-r13","plt","pdf-a0"]"#,
+        ),
     ] {
         assert_eq!(
             Value::List(choices(list)),
@@ -6616,6 +6620,140 @@ fn profile_parameter_preview_revises_exact_editions_without_staging_them() {
         "unauthorized"
     );
     no_inspect.close();
+}
+
+#[test]
+fn profile_target_preview_checks_scopes_and_preserves_saved_editions() {
+    let directory = project("profile-target-preview");
+    let mut server = Server::start(&directory, &[]);
+    let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
+    server
+        .call("start_design", &opening())
+        .expect("open a project");
+    let base = server
+        .call("preview_profile_setup", setup)
+        .expect("guided base edition");
+    server
+        .call("stage_profile", &compact(&base))
+        .expect("stage the base");
+    server.call("save_project", "{}").expect("save the base");
+    let base_path = directory.join("profiles/cutting-room/1.0.0.json");
+    let next_path = directory.join("profiles/cutting-room/1.1.0.json");
+    let base_bytes = std::fs::read(&base_path).expect("base bytes");
+    let trace = server.call("trace", "{}").expect("before previews");
+    let change = |version: &str, targets: &str| {
+        format!(
+            r#"{{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"{version}","accepts":{targets}}}"#
+        )
+    };
+    let expanded = r#"["pdf-a0","dxf-aama-named","plt","dxf-astm-num-r13"]"#;
+    let request = change("1.1.0", expanded);
+    let preview = server
+        .call("preview_profile_targets", &request)
+        .expect("preview expanded targets");
+    let report = preview.as_object().expect("preview report");
+    assert_eq!(
+        report["path"].as_text(),
+        Some("profiles/cutting-room/1.1.0.json")
+    );
+    let original = base.as_object().expect("base reply")["profile"]
+        .as_object()
+        .expect("original edition");
+    let candidate = report["profile"].as_object().expect("proposed edition");
+    for (field, value) in original {
+        if field != "accepts" && field != "content_version" {
+            assert_eq!(candidate[field], *value, "{field}");
+        }
+    }
+    assert_eq!(candidate["accepts"], parse(expanded).expect("targets"));
+    let checked = report["constraint_checks"]
+        .as_list()
+        .expect("discrete constraint checks")
+        .iter()
+        .map(|report| report.as_object().expect("target check")["target"].clone())
+        .collect();
+    assert_eq!(Value::List(checked), candidate["accepts"]);
+
+    for (version, targets, code) in [
+        ("1.1.0", r#"["plt"]"#, "profile_constraint_scope"),
+        (
+            "1.1.0",
+            r#"["dxf-aama-named","plt","plt"]"#,
+            "profile_field_malformed",
+        ),
+        (
+            "1.1.0",
+            r#"["dxf-aama-named","anything"]"#,
+            "profile_token_unknown",
+        ),
+        ("1.1.0", r#"["dxf-aama-named",false]"#, "invalid_input"),
+        ("1.1.0", r#""dxf-aama-named""#, "invalid_input"),
+        (
+            "1.1.0",
+            r#"["dxf-aama-named"]"#,
+            "profile_version_without_change",
+        ),
+        ("1.0.0", expanded, "profile_change_without_version"),
+    ] {
+        let refusal = server
+            .call("preview_profile_targets", &change(version, targets))
+            .expect_err("invalid or unchanged targets");
+        assert_eq!(refusal.0, code, "{targets}");
+    }
+    assert_eq!(server.call("trace", "{}").expect("after previews"), trace);
+    let pin = r#"{"profile_id":"cutting-room","content_version":"1.1.0"}"#;
+    assert_eq!(
+        server
+            .call("read_profile_edition", pin)
+            .expect_err("preview has no staged edition")
+            .0,
+        "profile_edition_missing"
+    );
+    assert!(!next_path.exists());
+    let stage = Value::Object(BTreeMap::from([(
+        "profile".to_owned(),
+        report["profile"].clone(),
+    )]));
+    server
+        .call("stage_profile", &compact(&stage))
+        .expect("stage the reviewed edition");
+    server.call("save_project", "{}").expect("save the change");
+    server.close();
+    assert_eq!(std::fs::read(&base_path).expect("base bytes"), base_bytes);
+    assert_eq!(
+        std::fs::read_to_string(next_path).expect("saved edition"),
+        report["profile"].to_text()
+    );
+
+    let mut inspect = Server::start(&directory, &["--authority", "inspect"]);
+    inspect
+        .call("open_project", "{}")
+        .expect("open for inspection");
+    assert_eq!(
+        inspect
+            .call("preview_profile_targets", &request)
+            .expect_err("editing requires Propose")
+            .0,
+        "unauthorized"
+    );
+    inspect.close();
+
+    let restricted_directory = project("profile-target-preview-no-inspect");
+    let mut propose = Server::start(&restricted_directory, &["--authority", "commit,propose"]);
+    propose
+        .call("start_design", &opening())
+        .expect("open without Inspect");
+    propose
+        .call("stage_profile", &compact(&base))
+        .expect("stage a base without Inspect");
+    assert_eq!(
+        propose
+            .call("preview_profile_targets", &request)
+            .expect_err("reading private editions requires Inspect")
+            .0,
+        "unauthorized"
+    );
+    propose.close();
 }
 
 #[test]

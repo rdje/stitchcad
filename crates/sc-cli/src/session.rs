@@ -2967,6 +2967,18 @@ fn profile_constraint_checks(profile: &Profile) -> Value {
     Value::List(checks)
 }
 
+fn profile_edit_refusal(errors: Vec<Refusal>) -> Failure {
+    errors.first().map_or_else(
+        || {
+            Failure::inspection(
+                "profile_parameter",
+                "The proposed Factory Profile edition could not be read.",
+            )
+        },
+        Failure::from,
+    )
+}
+
 /// The steps a session can take. Anything else is refused by name.
 pub const STEPS: [&str; 29] = [
     "evaluate",
@@ -3519,6 +3531,58 @@ impl<R: Repository> Running<R> {
     /// # Errors
     /// Either required authority, the pinned edition, the proposed value or its content version refused.
     pub fn preview_profile_parameter(&self, args: &Value) -> Result<Value, Failure> {
+        self.preview_profile_edit(
+            args,
+            "parameter",
+            "Give the exact profile pin, the next content version and one parameter.",
+            |candidate, value| {
+                let replacement = Parameter::from_value(value).map_err(profile_edit_refusal)?;
+                crate::profile_setup::apply_parameter_edit(candidate, replacement).ok_or_else(
+                    || {
+                        Failure::inspection(
+                            "profile_parameter",
+                            "The guided requirement could not be prepared.",
+                        )
+                    },
+                )
+            },
+        )
+    }
+
+    /// Previews the accepted artifact targets on a new edition of an exact private profile.
+    ///
+    /// # Errors
+    /// Either required authority, the pinned edition, the proposed targets or the content version refused.
+    pub fn preview_profile_targets(&self, args: &Value) -> Result<Value, Failure> {
+        self.preview_profile_edit(
+            args,
+            "accepts",
+            "Give the exact profile pin, the next content version and the accepted targets.",
+            |candidate, value| {
+                let invalid = || {
+                    Failure::inspection(
+                        "invalid_input",
+                        "Give the accepted targets as a list of artifact names.",
+                    )
+                };
+                candidate.accepts = value
+                    .as_list()
+                    .ok_or_else(invalid)?
+                    .iter()
+                    .map(|target| target.as_text().map(str::to_owned).ok_or_else(invalid))
+                    .collect::<Result<_, _>>()?;
+                Ok(())
+            },
+        )
+    }
+
+    fn preview_profile_edit(
+        &self,
+        args: &Value,
+        edit_field: &str,
+        invalid_input: &str,
+        edit: impl FnOnce(&mut Profile, &Value) -> Result<(), Failure>,
+    ) -> Result<Value, Failure> {
         if !self.state.authorities.contains(&CommandAuthority::Propose) {
             return Err(Failure::inspection(
                 "unauthorized",
@@ -3526,12 +3590,7 @@ impl<R: Repository> Running<R> {
             ));
         }
         let ledger = self.profile_edition_ledger()?;
-        let invalid = || {
-            Failure::inspection(
-                "invalid_input",
-                "Give the exact profile pin, the next content version and one parameter.",
-            )
-        };
+        let invalid = || Failure::inspection("invalid_input", invalid_input);
         let fields = args
             .as_object()
             .filter(|fields| fields.len() == 4)
@@ -3545,31 +3604,11 @@ impl<R: Repository> Running<R> {
                 "Give the next content version as three whole numbers.",
             )
         })?;
-        let refused = |errors: Vec<Refusal>| {
-            errors.first().map_or_else(
-                || {
-                    Failure::inspection(
-                        "profile_parameter",
-                        "The proposed parameter could not be read.",
-                    )
-                },
-                Failure::from,
-            )
-        };
-        let replacement =
-            Parameter::from_value(fields.get("parameter").ok_or_else(invalid)?).map_err(refused)?;
         let mut candidate = previous.clone();
         candidate.content_version = next;
-        crate::profile_setup::apply_parameter_edit(&mut candidate, replacement).ok_or_else(
-            || {
-                Failure::inspection(
-                    "profile_parameter",
-                    "The guided requirement could not be prepared.",
-                )
-            },
-        )?;
+        edit(&mut candidate, fields.get(edit_field).ok_or_else(invalid)?)?;
         let profile = candidate.to_value();
-        let checked = Profile::read_with_ledger(&profile, &ledger).map_err(refused)?;
+        let checked = Profile::read_with_ledger(&profile, &ledger).map_err(profile_edit_refusal)?;
         check_succession(&previous, &checked).map_err(|error| Failure::from(&error))?;
         let (path, _) = self.state.profile_save_contents(&checked)?;
         Ok(Value::Object(BTreeMap::from([

@@ -102,6 +102,7 @@ profile. The catalog choices represent concrete values.
 | `positive` | When true, the numeric value must be above zero |
 | `notch_shapes` | Registered notch choices with display labels |
 | `pen_functions` | Registered plotter functions with display labels |
+| `artifact_targets` | Registered accepted artifact targets with display labels |
 
 ## Preview guided answers
 
@@ -210,6 +211,34 @@ The desktop app also [previews changes to a saved field](native-desktop.md#previ
 and [saves the reviewed edition](native-desktop.md#save-the-reviewed-change) to the project folder.
 Both can add scalar fields through [the browser editor](browser-capabilities.md#add-a-parameter)
 or [the desktop editor](native-desktop.md#add-a-parameter).
+
+## Preview accepted artifact targets
+
+Open the project and call `preview_profile_targets` with Inspect and
+Propose authority. Give the exact base edition, the intended next
+content version and the complete `accepts` list. For example, add an
+HPGL target to a named-layer DXF profile.
+
+```json
+{
+  "profile_id": "cutting-room",
+  "content_version": "1.0.0",
+  "next_content_version": "1.1.0",
+  "accepts": ["dxf-aama-named", "plt"]
+}
+```
+
+The candidate retains the same receiver, parameters, rules and evidence
+references. Each target must be registered and listed once. If a
+rule names a target you remove, the preview reports that rule's scope so
+you can revise it first. The response includes the proposed profile, its
+project path and a discrete constraint check per accepted target. An
+empty list checks profile-wide rules.
+
+The preview preserves the saved editions and trace. With Commit
+authority, call `stage_profile` with the reviewed profile and
+`save_project` to keep that exact edition.
+[API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
 ## Public share preview
 
