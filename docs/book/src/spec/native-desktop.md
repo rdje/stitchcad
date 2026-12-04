@@ -481,6 +481,11 @@ editions stay available after reopening the project. Changing an
 answer clears the previous preview. If another session saves the
 project first, reopen the folder and review your answers again.
 
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+the setup actions and save messages expand. The engine supplies the
+questions, answer labels and field diagnostics. For example, the save
+confirmation keeps the exact cutting-room edition path visible.
+
 ### View a saved edition
 
 Choose **Saved editions** in the **Factory Profile** panel, select

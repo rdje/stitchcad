@@ -355,3 +355,7 @@ profile-setup-previewing = Preparing Factory Profile preview…
 profile-setup-preview-ready = Factory Profile preview ready.
 profile-setup-saving = Saving Factory Profile edition…
 profile-setup-saved-image = Saved in this project image · { $path }
+profile-setup-saved-folder = Saved
+profile-setup-load-failed = The Factory Profile questions could not be loaded.
+profile-setup-preview-failed = The Factory Profile could not be previewed.
+profile-setup-save-failed = The Factory Profile edition could not be saved.

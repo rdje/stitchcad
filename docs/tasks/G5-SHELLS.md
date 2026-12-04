@@ -3,7 +3,7 @@
 ## Goal
 Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G4-PROFILES.14`, then G6/G7.
 ## Acceptance Criteria
-§11 clauses: `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
+§11: `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
 ## Task Tree
 - ID: `G5-SHELLS.1` `in_progress` (Tauri/wgpu, `sc-api`, ADR-0002, OS CI, §10).
 - ID: `G5-SHELLS.1.host` `done` (`489f8a59`, D465–D466).
@@ -116,8 +116,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.6.targets` `done` (1245).
 - ID: `G5-SHELLS.6.targets.web` `done` (1246).
 - ID: `G5-SHELLS.6.targets.native` `done` (1247).
-- ID: `G5-SHELLS.6.rules` `done` (1248, ordered rule preview).
-- ID: `G5-SHELLS.6.rule-order` `done` (1249, exact rules by ID).
+- ID: `G5-SHELLS.6.rules` `done` (1248, rule order).
+- ID: `G5-SHELLS.6.rule-order` `done` (1249, rules by ID).
 - ID: `G5-SHELLS.6.rule-labels` `done` (1250, D515).
 - ID: `G5-SHELLS.6.rule-order.web` `done` (1251).
 - ID: `G5-SHELLS.6.rule-order.native` `done` (1252).
@@ -173,7 +173,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.8.web.multi` `done` (1302).
 - ID: `G5-SHELLS.8.native.multi` `done` (1303).
 - ID: `G5-SHELLS.9` `pending` (parity, D517 native recheck 1287).
-- ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS first fold two clicks. D499 P3 QEMU drags, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
+- ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS fold 2 clicks. D499 P3 QEMU drag, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.11` `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon. D502 P2 Chrome updater.
 - ID: `G5-SHELLS.12` `in_progress` (units, construction, alerts, review, RTL).
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
@@ -202,6 +202,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.web-candidate` `done` (1342).
 - ID: `G5-SHELLS.12.catalog.native-candidate` `done` (1343, D521 P3).
 - ID: `G5-SHELLS.12.catalog.web-profile-setup` `done` (1344).
+- ID: `G5-SHELLS.12.catalog.native-profile-setup` `done` (1345).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -223,13 +224,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-profile-setup` | `pending` | Guided setup. |
+| 1 | `G5-SHELLS.12.catalog.web-editions` | `pending` | Saved editions. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-profile-setup
-- [x] Root cause — Wasm replay missed expanded setup button (rc=1).
-- [x] Addressed — 286 IDs and setup replay (rc=0).
-- [x] No regression — four typed answers, save/reopen and book (rc=0).
+### G5-SHELLS.12.catalog.native-profile-setup
+- [x] Root cause — React setup button stayed English (rc=1).
+- [x] Addressed — 290 IDs and IPC replay (rc=0).
+- [x] No regression — CLI edition, reopen and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1344.
+Seed `0e468ab0`. STITCHCAD-G1-1345.

@@ -1,11 +1,14 @@
 # CHANGELOG.md
 
-Newest first:completed slices and focused validation. Whole earlier journals/navigation remain
-retained under stable logical paths through the public reader.
+Completed slices and focused checks, newest first. The reader keeps earlier journal paths stable.
 
 | Sealed index | Retrieval |
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
+
+## STITCHCAD-G1-1345 — localize desktop Factory Profile setup
+
+Share setup actions and statuses.
 
 ## STITCHCAD-G1-1344 — localize browser Factory Profile setup
 
@@ -244,24 +247,21 @@ Save the reviewed event and reopen its original evidence as withdrawn.
 ## STITCHCAD-G1-1273 — preview browser withdrawals
 Select an active observation or enter its ID and review the withdrawal.
 ## STITCHCAD-G1-1272 — save evidence withdrawals
-
 Append a withdrawal and keep the original observation.
-
 ## STITCHCAD-G1-1271 — preview evidence withdrawals
-
-Review the withdrawal and its active subject.
+Review the withdrawal and active subject.
 
 ## STITCHCAD-G1-1270 — save observations on desktop
 Save the reviewed record in the project folder.
 ## STITCHCAD-G1-1269 — preview observations on desktop
-Review a scoped observation in the open project.
+Review scoped project observations.
 ## STITCHCAD-G1-1268 — save observations in the browser
 
-Save exact reviewed records in the project image.
+Save reviewed records in the project image.
 
 ## STITCHCAD-G1-1267 — preview observations in the browser
 
-Review a scoped observation and exact recorded values.
+Review scoped observations and exact values.
 
 ## STITCHCAD-G1-1266 — save evidence observations
 

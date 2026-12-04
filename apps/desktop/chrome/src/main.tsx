@@ -449,7 +449,7 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
     invoke<string>("describe_profile_setup").then((response) => {
       if (active) setSetup(JSON.parse(response) as ProfileSetup);
     }).catch((error: unknown) => {
-      if (active) setLoadError(errorMessage(error, "The Factory Profile questions could not be loaded."));
+      if (active) setLoadError(errorMessage(error, shellMessage("profile-setup-load-failed")));
     });
     return () => { active = false; };
   }, [shown, setup]);
@@ -479,7 +479,7 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
         : { kind: "invalid", diagnostic: result.diagnostic });
     } catch (error) {
       setReview({ kind: "invalid", diagnostic: {
-        message: errorMessage(error, "The Factory Profile could not be previewed."),
+        message: errorMessage(error, shellMessage("profile-setup-preview-failed")),
       } });
     }
   }
@@ -496,7 +496,7 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
       setEditionsRevision((revision) => revision + 1);
     } catch (error) {
       setReview({ kind: "ready", profile: review.profile, save: {
-        error: errorMessage(error, "The Factory Profile edition could not be saved."),
+        error: errorMessage(error, shellMessage("profile-setup-save-failed")),
       } });
     } finally {
       setSaving(false);
@@ -506,11 +506,11 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
   return (
     <section className="project-details profile-editor" id="profile-editor" aria-labelledby="profile-editor-title"
       hidden={!shown} tabIndex={0}>
-      <h2 id="profile-editor-title">Factory Profile</h2>
+      <h2 id="profile-editor-title">{shellMessage("profile-heading")}</h2>
       {session && <SavedProfileEditions session={session} setup={setup} disabled={disabled} revision={editionsRevision}
         setSaving={setSaving} refresh={() => setEditionsRevision((revision) => revision + 1)} />}
-      {saving && <p role="status">Saving Factory Profile edition…</p>}
-      <p>Set up a single-size named-layer DXF draft.</p>
+      {saving && <p role="status">{shellMessage("profile-setup-saving")}</p>}
+      <p>{shellMessage("profile-setup-intro")}</p>
       {setup ? <>
         <form ref={form} id="profile-form" onSubmit={previewProfile} onInput={() => setReview({ kind: "idle" })}>
           <fieldset className="profile-controls" disabled={disabled || review.kind === "preparing"}
@@ -541,24 +541,24 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
                 </label>
               ))}
             </div>
-            <button type="submit">Preview profile</button>
+            <button type="submit">{shellMessage("profile-setup-preview")}</button>
           </fieldset>
         </form>
-        {review.kind === "preparing" && <p role="status">Preparing Factory Profile preview…</p>}
+        {review.kind === "preparing" && <p role="status">{shellMessage("profile-setup-previewing")}</p>}
         {review.kind === "invalid" && <p className="error" id="profile-diagnostic" role="alert">{review.diagnostic.message}</p>}
         {review.kind === "ready" && <>
           <ProfileEditionReview setup={setup} profile={review.profile} />
           {session && <button type="button" onClick={saveEdition}
             disabled={disabled || (review.save !== undefined && "path" in review.save)}>
-            Save reviewed edition
+            {shellMessage("profile-setup-save")}
           </button>}
           {review.save && ("path" in review.save
-            ? <p role="status">Saved <code>{review.save.path}</code></p>
+            ? <p role="status">{shellMessage("profile-setup-saved-folder")} <code>{review.save.path}</code></p>
             : <p className="error" role="alert">{review.save.error}</p>)}
         </>}
       </> : (loadError
         ? <p className="error" role="alert">{loadError}</p>
-        : <p role="status">Loading Factory Profile questions…</p>)}
+        : <p role="status">{shellMessage("profile-setup-loading")}</p>)}
     </section>
   );
 }
@@ -2425,7 +2425,7 @@ function App() {
         )}
         {project && <button type="button" aria-controls="profile-editor" aria-expanded={showingProfile}
           disabled={projectBusy || moving} onClick={() => setPanel(showingProfile ? null : "profile")}>
-          Factory Profile
+          {shellMessage("profile-heading")}
         </button>}
       </header>
       <main>
