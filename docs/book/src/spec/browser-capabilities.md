@@ -328,6 +328,21 @@ If you change an input after previewing, preview again to enable saving.
 Use **Save project image** and **Download project image** to carry both
 editions to another session or device.
 
+### Edit accepted targets
+
+In **Saved editions**, view the profile edition you want to revise.
+Choose **Edit accepted targets**, enter the next edition number, and
+select the formats this receiver accepts. For example, keep
+**Named-layer DXF** and add **HPGL plotter draft**, then choose
+**Preview change**. Review the accepted targets and their constraint
+checks before choosing **Save reviewed change**.
+
+If a rule names a target you remove, the preview identifies its scope.
+Retain the target or revise the rule before removing it. Saving keeps
+the exact reviewed edition and its earlier editions. Use **Download
+project image** after saving the project image to carry the changes
+to another session. [Accepted-target preview contract](factory-profiles.md#preview-accepted-artifact-targets)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

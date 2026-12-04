@@ -720,10 +720,8 @@ while PLANNING.5 retains derived-frontier ownership.
 D94 [sealed](../history/window2.md#stitchcad-defects-part26md). G1-SLICE.5a.3b.3b.2 lets scalar/rational/angular imports load only tables.
 The loader mutation fails its own assertion. Family guard mutations and restored controls pass independently.
 
-D95 is sealed in [`stitchcad-defects-part27.md`](../history/window2.md#stitchcad-defects-part27md).
-G1-SLICE.5a.3b.3b.3b verifies the received wide-literal/i64-binding ruling with146 independent
-canonical node/Decimal controls and twelve compiled actual reds; unary identity is preserved.
-D83 complete boundary review remains .3c; production normalization remains .5a.3c.
+D95 [sealed](../history/window2.md#stitchcad-defects-part27md). G1-SLICE.5a.3b.3b.3b verifies wide literals and i64 bindings with 146 canonical node/Decimal controls and twelve compiled guard reds. Unary identity is preserved.
+D83 boundary review remains .3c. Production normalization stays .5a.3c.
 
 D96 is sealed in [`stitchcad-defects-part28.md`](../history/window3.md#stitchcad-defects-part28md).
 G1-SLICE.5a.3b.3b.3c.1 resolves actual raw/catalog index destinations, independent of labels.

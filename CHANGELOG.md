@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
+
+The browser shows registered artifact targets, previews changes and saves the exact reviewed edition. A missing target in a rule scope blocks preview.
+
 ## STITCHCAD-G1-1245 — preview changes to accepted profile targets
 
 MCP previews an accepted target list and reports invalid rule scopes. Stage and save to keep the reviewed edition.
@@ -57,15 +61,15 @@ Desktop adds numeric, Boolean and enum fields. A new field starts open and saves
 
 ## STITCHCAD-G1-1233 — add missing scalar fields to a Factory Profile in the browser
 
-Edit parameters offers undeclared fields separately from saved fields. The browser can preview an open answer or save an exact numeric, Boolean or enumeration declaration in a new edition.
+Browser Edit parameters groups saved and undeclared fields. It previews open answers and saves exact numeric, Boolean and enum declarations.
 
 ## STITCHCAD-G1-1232 — save exact reviewed Factory Profile changes in the desktop app
 
-Save reviewed change saves the canonical edition in the open project folder and refreshes the edition list. Focused checks preserve earlier editions, reject stale reviews and leave the project intact after a refused save.
+Desktop saves the canonical reviewed edition and refreshes its list. Checks cover prior editions, stale reviews and rollback on save refusal.
 
 ## STITCHCAD-G1-1231 — preview scalar Factory Profile edits in the desktop app
 
-The desktop editor previews changes to a saved enum, Boolean or numeric field and shows discrete constraint results. It works in saved projects with or without a drawing. Focused checks preserve the saved editions and reject earlier project sessions.
+Desktop previews scalar changes and discrete constraints in saved projects, including undrafted projects. Checks cover earlier bytes and stale sessions.
 
 ## STITCHCAD-G1-1230 — attest a managed ReasonBraid listener during session handoff
 
@@ -626,19 +630,15 @@ DXF binding checks the exact profile pin, target and declared fields, retaining 
 ## STITCHCAD-G1-1055 — evaluate each requested artifact's dependency closure
 
 The policy walker checks the requested artifact's fields, reports cycles and retains derived dispositions (`3547d55e`).
-
 ## STITCHCAD-G1-1054 — implement artifact uncertainty dispositions
 
 The release matrix assigns a disposition by stage. Derived values inherit the strictest input decision and retain provenance (`6ad4ec99`).
-
 ## STITCHCAD-G1-1053 — validate Factory Profile evidence citations
 
 Citations match the saved field, value and receiver. Historical observations retain their content version (`26a160fa`).
-
 ## STITCHCAD-G1-1052 — preserve Factory Profile evidence history
 
 The ledger retains observations, supersession and withdrawals. Active records set each claim badge (`b9fed5c5`).
-
 ## STITCHCAD-G1-1051 — record exact Factory Profile observations
 
 Observations preserve typed claims, receiver scope, artifact digests, procedure and attribution (`7b627ba6`).

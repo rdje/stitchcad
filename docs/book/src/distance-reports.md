@@ -6,6 +6,27 @@ exit clause counting as met, the next commit is refused until a report here says
 A report is one dated section with three things: what was worked on, why no clause moved, and what will
 move one next.
 
+## 2026-12-04 · G5 editor checkpoint
+
+Both shells now show material assignments and assembly layers, check the
+extreme sizes and save the three grading export modes. The Factory Profile
+editors can create and reopen private editions and edit each registered
+field type and its allowed values. The browser also previews and saves
+changes to accepted artifact targets. [Browser app](spec/browser-capabilities.md) · [Native desktop](spec/native-desktop.md)
+
+The roadmap counts 47 of 66 clauses met through G6, with G5 at zero of six.
+Windows display and hosted confirmation still gate the first platform
+clause. The full UX clause still needs profile rule and evidence editing,
+uncertainty review and the export wizard. Workflow parity, real UI
+interaction, installation, language coverage and the quote pack also
+remain open. [Distance table](availability.md)
+
+The next product work brings the accepted-target editor to the desktop
+and continues the remaining profile workflows. The first platform
+clause can move after a Windows display run and hosted confirmation.
+Completing the remaining panels and verifying the workflows will let
+the full UX clause move.
+
 ## 2026-12-04
 
 G4 reviewed the local profile model and handed application work to G5. The

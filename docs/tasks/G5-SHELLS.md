@@ -235,7 +235,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.targets`
   Status: `done` (1245, typed target preview).
 - ID: `G5-SHELLS.6.targets.web`
-  Status: `pending` (browser accepted targets).
+  Status: `done` (1246, browser review and save).
+- ID: `G5-SHELLS.6.targets.native`
+  Status: `pending` (desktop accepted targets).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -256,16 +258,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.targets.web` | `pending` | Edit browser targets. |
+| 1 | `G5-SHELLS.6.targets.native` | `pending` | Edit desktop targets. |
 ## Acceptance Checklist
-### G5-SHELLS.6.targets
+### G5-SHELLS.6.targets.web
 
-- [x] Root cause — `python3 -I -B target/tmp/check-profile-target-tool.py target/tmp/before-profile-targets-tools.json` found no target tool (rc=1).
-- [x] Addressed — exact MCP `profile_target_preview_checks_scopes_and_preserves_saved_editions` checks scopes, authorities, order, unchanged trace, and exact saved bytes (rc=0).
-- [x] No regression — exact parameter preview, catalog and book tool tests plus the MCP schema probe and book censuses pass (rc=0).
+- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-target-editor.mjs` with sibling `before-profile-target-editor.js` lacked a target editor (rc=1).
+- [x] Addressed — release Wasm and the replay verify scope refusal, review invalidation, exact save and reopen (rc=0).
+- [x] No regression — browser numeric domains, parameter save and edition replays, mdBook and censuses pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: serial MCP, exact admission tests and book pass.
+2026-12-04 UTC: release Wasm, replays and book pass. Gauge 47/66 through G6.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1245.
+Seed `0e468ab0`. STITCHCAD-G1-1246.

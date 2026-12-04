@@ -330,20 +330,33 @@ impl Shell {
     /// # Errors
     /// The profile pin, proposed parameter or next edition refused.
     pub fn preview_profile_parameter(&mut self, input: &[u8]) -> Result<Value, String> {
+        self.preview_profile_change(input, Running::preview_profile_parameter)
+    }
+
+    /// Previews accepted targets and retains the exact edition for an explicit save.
+    ///
+    /// # Errors
+    /// The profile pin, proposed targets, rule scope or next edition refused.
+    pub fn preview_profile_targets(&mut self, input: &[u8]) -> Result<Value, String> {
+        self.preview_profile_change(input, Running::preview_profile_targets)
+    }
+
+    fn preview_profile_change(
+        &mut self,
+        input: &[u8],
+        preview: impl FnOnce(&Running<Shared>, &Value) -> Result<Value, Failure>,
+    ) -> Result<Value, String> {
         self.reviewed_parameter = None;
         let invalid = || "The Factory Profile change could not be read.".to_owned();
         let text = std::str::from_utf8(input).map_err(|_| invalid())?;
         let args = parse_parameter_editor_input(text).map_err(|_| invalid())?;
-        let proposal = self
-            .running
-            .preview_profile_parameter(&args)
-            .map_err(|failure| said(&failure))?;
+        let proposal = preview(&self.running, &args).map_err(|failure| said(&failure))?;
         let (review, display) = ParameterReview::from_preview(proposal).ok_or_else(invalid)?;
         self.reviewed_parameter = Some(review);
         Ok(display)
     }
 
-    /// Saves the canonical edition from the current parameter review.
+    /// Saves the canonical edition from the current profile review.
     ///
     /// # Errors
     /// The review is missing or stale, or the project refuses to save the edition.
@@ -353,7 +366,7 @@ impl Shell {
             .as_ref()
             .and_then(|review| review.profile_for(token))
         else {
-            return Err("Preview the parameter change again before saving it.".to_owned());
+            return Err("Preview the edition change again before saving it.".to_owned());
         };
         let path = self.save_factory_profile(profile.clone())?;
         self.reviewed_parameter = None;
