@@ -30,6 +30,9 @@ worker. Check the connection with `rb mailbox listener status --stream`. Use the
 to open, handle and acknowledge mail. To stop the supervisor and its worker, use
 `rb mailbox listener stop` with the same role and store.
 
+For a session handoff, keep the supervisor running and add `--managed-reasonbraid` to the
+[handoff check](governance.md#handoff-evidence-before-clearing-a-session).
+
 On 2026-12-03, the StitchCAD role was enrolled and reading its inbox while absent from the live
 directory. A live subscription received a readiness event and a mailbox notification. ANVIL
 independently confirmed the role online. The explanation was sent to the coordinator and tenant peers.

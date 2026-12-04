@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1230 — attest a managed ReasonBraid listener during session handoff
+
+D513. The session handoff option checks the local supervisor, worker and ready listener status. A held project file still blocks the handoff. Cleanup uses the strict census.
+
 ## STITCHCAD-G1-1229 — save exact reviewed Factory Profile changes in the browser
 
 Save reviewed change adds the exact preview to the project image. The edition list refreshes, the old edition remains available, and edits after a preview require a fresh review.
@@ -367,19 +371,15 @@ Native HPGL preflight checks pens, production notch roles, profile limits and ro
 ## STITCHCAD-G1-1119 — check saved named DXF production inputs through native commands
 
 Native preflight checks the current candidate and production policy against the pin and returns an unapproved record and profile digest.
-
 ## STITCHCAD-G1-1118 — check used named DXF fields under production policy
 
 Named DXF verifies used format, allowance, material and notch declarations and records the production stage and unapproved state.
-
 ## STITCHCAD-G1-1117 — prepare bound notches in pinned HPGL drafts
 
 Pinned HPGL uses the requested notch dimensions and pens for emitted strokes. The companion records used roles and permitted omissions.
-
 ## STITCHCAD-G1-1116 — project prepared bound notches in the plotter writer
 
 The plotter accepts prepared bound marks alongside authored strokes, checks each V at device resolution, and selects the notch pen for emitted marks.
-
 ## STITCHCAD-G1-1115 — compose job layers for bound DXF notch roles
 
 Named DXF applies job layers to active roles and records their declarations and provenance. Production skips sample-only dimension layers.

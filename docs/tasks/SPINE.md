@@ -52,8 +52,7 @@ mechanically-enforced form:
 - ID: `SPINE.26`
   Status: `done` (D498, `af080c8f`). After managed cutover, same role and `listener status --stream` owned/ready (rc=0).
 - ID: `SPINE.26.handoff`
-  Status: `pending` (D513 P2 before reset).
-  Clean tree with managed ReasonBraid: `bash scripts/check_handoff.sh --idle-cua` (rc=1) counts two listener-only holders. Use OS identity and owned/managed/ready status. Keep worker checks and presence.
+  Status: `done` (1230, D513). Session flag attests the ready pair, preserves live-file blocking and keeps ReasonBraid online.
 - ID: `SPINE.25`
   Status: `done` (1103, `f47448b3`). GitHub About was blank, then matched the committed description (rc=0).
 - ID: `SPINE.25.readme`
@@ -470,12 +469,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 ## Acceptance Checklist
 
-Completed leaves' checklists live in [`SPINE-evidence.md`](SPINE-evidence.md), split out at `SPINE.4.4`
-(defect D42) under the containment registry's remedy for a tree past 1000 lines. The leaf being landed keeps
-its checklist here, because `scripts/check_task_acceptance.sh` judges every staged `docs/tasks/*.md` and
-refuses one with no ticked boxes; the next slice moves it across. Neither file carries an unticked
-placeholder box (defect D15).
+Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.26.handoff
+- [x] Root cause — `bash scripts/check_handoff.sh --idle-cua` counted the managed pair (rc=1).
+- [x] Addressed — `bash scripts/check_handoff.sh --idle-cua --managed-reasonbraid` cleared (rc=0). A held checkout file blocked until release.
+- [x] No regression — `python3 -I -B docs/tasks/artifacts/handoff/contract.py`, 65 fixtures/36 guard faults (rc=0 on 3.9/3.14).
 
 ### `SPINE.23` — strict project-owned handoff census
 

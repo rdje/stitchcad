@@ -1,9 +1,11 @@
-"""Project handoff census: unavailable evidence refuses; idle CUA needs attestation."""
+"""Check project handoff readiness with operating-system process and handle evidence."""
 import argparse
 from dataclasses import dataclass
+import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -93,7 +95,7 @@ def parse_handles(text, root):
                 if fd == 'cwd':
                     cwd.add(pid)
                 else:
-                    handles[pid] = handles.get(pid, 0) + 1
+                    handles.setdefault(pid, []).append((Path(value), kind))
         else:
             raise Refusal('unexpected lsof field')
     if not named or complete != seen:
@@ -140,20 +142,103 @@ def idle_cua_pairs(processes, handles, root):
     return idle
 
 
-def census(root, caller, uid, idle_cua=False, run=subprocess.run):
+def reasonbraid_binding(command, action):
+    executable, separator, arguments = command.partition(' mailbox listener ')
+    if not separator or Path(executable).name != 'rb':
+        return None
+    try:
+        words = shlex.split(arguments)
+    except ValueError:
+        return None
+    if words[:1] != [action]:
+        return None
+    options = {}
+    for index, word in enumerate(words[1:], start=1):
+        key, equals, value = word.partition('=')
+        if key in ('--as', '--server'):
+            if not equals:
+                value = words[index + 1] if index + 1 < len(words) else ''
+            if key in options or not value or value.startswith('-'):
+                return None
+            options[key] = value
+    return options
+
+
+def reasonbraid_listener_directory(handles, store):
+    listeners = store / 'listeners'
+    if not handles or any(kind not in ('REG', 'DIR') for _, kind in handles):
+        return None
+    try:
+        scopes = [path.relative_to(listeners).parts for path, _ in handles]
+    except ValueError:
+        return None
+    if any(not parts or '..' in parts for parts in scopes):
+        return None
+    bindings = {parts[0] for parts in scopes}
+    if len(bindings) == 1:
+        binding = next(iter(bindings))
+        if re.fullmatch(r'[0-9a-f]{64}', binding):
+            return listeners / binding
+    return None
+
+
+def managed_reasonbraid_pair(processes, handles, root, run):
+    store = Path(root) / 'target/reasonbraid/cli'
+    candidates = []
+    for child in processes.values():
+        child_handles = handles.get(child.pid, ())
+        parent = processes.get(child.parent)
+        if not child_handles or parent is None:
+            continue
+        worker = reasonbraid_binding(child.command, 'run')
+        supervisor = reasonbraid_binding(parent.command, 'supervise')
+        if not worker or supervisor is None or any(
+            worker.get(key) != value for key, value in supervisor.items()
+        ):
+            continue
+        role, server = worker.get('--as'), worker.get('--server')
+        parent_handles = handles.get(parent.pid, ())
+        scope = reasonbraid_listener_directory([*parent_handles, *child_handles], store)
+        if (scope is not None and role and server
+                and (scope / 'supervisor/state.lock', 'REG') in parent_handles
+                and (scope / 'state.lock', 'REG') in child_handles):
+            candidates.append((parent.pid, child.pid, role, server))
+    if len(candidates) != 1:
+        return set()
+    parent, child, role, server = candidates[0]
+    try:
+        result = run(
+            ['rb', 'mailbox', 'listener', 'status', '--stream', '--as', role, '--server', server],
+            capture_output=True, text=True, timeout=3,
+            env={**os.environ, 'REASONBRAID_CLI_STATE': str(store)},
+        )
+        status = json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return set()
+    if (isinstance(status, dict) and status.get('owned') is True
+            and status.get('managed') is True and status.get('stream') == 'ready'):
+        return {parent, child}
+    return set()
+
+
+def census(root, caller, uid, idle_cua=False, run=subprocess.run, *, managed_reasonbraid=False):
     processes = parse_processes(command_output(['ps', '-Ao', 'pid=,ppid=,etime=,command='], run))
     excluded = caller_ancestry(processes, caller)
     handles, cwd, seen = parse_handles(command_output(['lsof', '-u', str(uid), '-Fpftn'], run), root)
     if caller not in seen:
         raise Refusal('caller missing from lsof evidence')
     idle = idle_cua_pairs(processes, handles, root) if idle_cua else set()
+    managed = managed_reasonbraid_pair(processes, handles, root, run) if managed_reasonbraid else set()
     blocking, advisory = [], []
     for pid in sorted(set(processes) | set(handles) | cwd):
         if pid in excluded:
             continue
+        if pid in managed:
+            advisory.append((pid, 'attested managed ReasonBraid listener'))
+            continue
         process = processes.get(pid)
         names_root = process is not None and root in process.command
-        count = handles.get(pid, 0)
+        count = len(handles.get(pid, ()))
         if count > 0 or (names_root and pid not in idle):
             blocking.append((pid, count, 'repo handle' if count else 'checkout argument'))
         elif pid in cwd or pid in idle:
@@ -161,14 +246,16 @@ def census(root, caller, uid, idle_cua=False, run=subprocess.run):
     return blocking, advisory
 
 
-def settled_census(root, caller, uid, idle_cua=False, run=subprocess.run, pause=time.sleep):
+def settled_census(root, caller, uid, idle_cua=False, run=subprocess.run, pause=time.sleep,
+                   *, managed_reasonbraid=False):
     """A job stays through every look;a passing reader of the checkout does not. No name is exempted."""
     suspects = None
     for look in range(LOOKS):
         if look:
             pause(LOOK_GAP_SECONDS)
         try:
-            blocking, advisory = census(root, caller, uid, idle_cua, run)
+            blocking, advisory = census(root, caller, uid, idle_cua, run,
+                                        managed_reasonbraid=managed_reasonbraid)
         except (Unresolved, UnicodeError):
             if look == LOOKS - 1:
                 raise
@@ -185,10 +272,13 @@ def main():
     parser.add_argument('--all', action='store_true', help='list advisory PIDs')
     parser.add_argument('--idle-cua', action='store_true',
                         help='attest that no CUA call/result remains in flight; real handles still block')
+    parser.add_argument('--managed-reasonbraid', action='store_true',
+                        help='attest the ready checkout-local ReasonBraid listener for a session handoff')
     args = parser.parse_args()
     root = str(Path(__file__).resolve().parent.parent)
     try:
-        blocking, advisory = settled_census(root, os.getpid(), os.getuid(), args.idle_cua)
+        blocking, advisory = settled_census(root, os.getpid(), os.getuid(), args.idle_cua,
+                                            managed_reasonbraid=args.managed_reasonbraid)
     except (Refusal, OSError, UnicodeError) as error:
         print('handoff: REFUSED — ' + str(error), file=sys.stderr)
         return 2
@@ -202,7 +292,7 @@ def main():
         for pid, reason in advisory:
             print('  advisory PID %d: %s' % (pid, reason))
     else:
-        print('  advisory: %d inherited-cwd/attested-idle process(es)' % len(advisory))
+        print('  advisory: %d inherited-cwd or attested process(es)' % len(advisory))
     return 0
 
 

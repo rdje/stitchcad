@@ -118,6 +118,72 @@ case('unnamed NPOLICY',lsof=BASE_LSOF+'f4\ntNPOLICY\nn\n')
 case('unnamed NEXUS',lsof=BASE_LSOF+'f4\ntNEXUS\nn\n')
 
 
+def verify_managed_reasonbraid(ns):
+    store = R + '/target/reasonbraid/cli'
+    binding = store + '/listeners/' + 'a' * 64
+    ready = '{"owned":true,"managed":true,"stream":"ready"}'
+    supervisor = '200 90 01:00 rb mailbox listener supervise --as example-role\n'
+    worker = (f'300 200 01:00 {ROOT / "target/runtime/rb"} mailbox listener run '
+              '--as=example-role --server=http://127.0.0.1:4310\n')
+    ps = BASE_PS + supervisor + worker
+    parent_files = file(200, path=binding + '/supervisor/state.lock')
+    child_files = file(300, path=binding + '/state.lock')
+    lsof = BASE_LSOF + parent_files + child_files
+    cases = (
+        ('strict', ps, lsof, ready, False, (200, 300), (), False),
+        ('ready pair', ps, lsof, ready, True, (), (200, 300), True),
+        ('worker with other parent', ps.replace('300 200', '300 90'),
+         lsof, ready, True, (200, 300), (), False),
+        ('different role', ps.replace('--as=example-role', '--as=other-role'),
+         lsof, ready, True, (200, 300), (), False),
+        ('same name, different command', ps.replace('listener run ', 'listener stop '),
+         lsof, ready, True, (200, 300), (), False),
+        ('different binding', ps,
+         BASE_LSOF + parent_files + child_files.replace('a' * 64, 'b' * 64),
+         ready, True, (200, 300), (), False),
+        ('extra handle from another listener', ps,
+         lsof + 'f4\ntREG\nn' + binding.replace('a' * 64, 'b' * 64) + '/state.lock\n',
+         ready, True, (200, 300), (), False),
+        ('missing ownership handle', ps, lsof.replace('/state.lock', '/state.json'),
+         ready, True, (200, 300), (), False),
+        ('extra project handle on supervisor', ps,
+         BASE_LSOF + parent_files + 'f4\ntREG\nn' + R + '/README.md\n' + child_files,
+         ready, True, (200, 300), (), False),
+        ('extra project handle on worker', ps, lsof + 'f4\ntREG\nn' + R + '/README.md\n',
+         ready, True, (200, 300), (), False),
+        ('another live project holder', ps, lsof + file(400),
+         ready, True, (400,), (200, 300), True),
+        ('status offline', ps, lsof, ready.replace('ready', 'reconnecting'),
+         True, (200, 300), (), True),
+        ('status unmanaged', ps, lsof, ready.replace('"managed":true', '"managed":false'),
+         True, (200, 300), (), True),
+        ('status ownership not proved', ps, lsof, ready.replace('"owned":true', '"owned":"true"'),
+         True, (200, 300), (), True),
+        ('status malformed', ps, lsof, 'bad status', True, (200, 300), (), True),
+        ('status timed out', ps, lsof, None, True, (200, 300), (), True),
+    )
+    for name, process_text, file_text, status, enabled, blocks, notes, asks_status in cases:
+        commands = []
+
+        def run(command, **kwargs):
+            name = command[0]
+            commands.append(name)
+            if name in ('ps', 'lsof'):
+                return SimpleNamespace(returncode=0, stdout=process_text if name == 'ps' else file_text)
+            assert command == ['rb', 'mailbox', 'listener', 'status', '--stream',
+                               '--as', 'example-role', '--server', 'http://127.0.0.1:4310']
+            assert kwargs['env']['REASONBRAID_CLI_STATE'] == store and kwargs['timeout'] == 3
+            if status is None:
+                raise subprocess.TimeoutExpired(command, timeout=3)
+            return SimpleNamespace(returncode=0, stdout=status)
+
+        blocking, advisory = ns['census'](R, 100, 999, run=run, managed_reasonbraid=enabled)
+        assert tuple(row[0] for row in blocking) == blocks, (name, blocking, blocks)
+        assert tuple(row[0] for row in advisory) == notes, (name, advisory, notes)
+        assert commands == (['ps', 'lsof', 'rb'] if asks_status else ['ps', 'lsof']), (name, commands)
+    return len(cases)
+
+
 def verify(ns):
     assert issubclass(ns['Unresolved'], ns['Refusal']), 'an unresolved look is a refusal'
     for name,ps,lsof,expected,advisory,idle,refusal,status_ps,status_lsof,deny in CASES:
@@ -226,6 +292,7 @@ def main_is_census(ns):
 
 source_plan()
 ns=runpy.run_path(str(SOURCE));verify(ns);main_is_census(ns)
+managed_cases = verify_managed_reasonbraid(ns)
 FAULTS=[
  ('nonzero evidence','if result.returncode != 0:','if False:'),
  ('empty evidence','if not result.stdout.strip():','if False:'),
@@ -257,17 +324,26 @@ FAULTS=[
  ('unresolved is a refusal','class Unresolved(Refusal):','class Unresolved(Exception):'),
  ('type unavailable is unresolved',"raise Unresolved('lsof type unavailable","raise Refusal('lsof type unavailable"),
  ('main takes both looks','= settled_census(root, os.getpid()','= census(root, os.getpid()'),
+ ('managed opt-in','if managed_reasonbraid else set()','if True else set()'),
+ ('managed parentage','parent = processes.get(child.parent)\n        if not child_handles',
+  'parent = processes.get(200)\n        if not child_handles'),
+ ('managed scope','if len(bindings) == 1:\n        binding = next(iter(bindings))',
+  'if bindings:\n        binding = min(bindings)'),
+ ('managed ready','and status.get(\'stream\') == \'ready\'','and True'),
+ ('managed ownership',"status.get('owned') is True", "bool(status.get('owned'))"),
+ ('managed registration',"status.get('managed') is True",'True'),
 ]
 for name,old,new in FAULTS:
     assert RAW.decode().count(old)==1,(name,'fault target')
     altered={'__name__':'handoff_fault'}
     exec(compile(RAW.decode().replace(old,new),str(SOURCE),'exec'),altered)
-    try:verify(altered);main_is_census(altered)
+    try:verify(altered);main_is_census(altered);verify_managed_reasonbraid(altered)
     except AssertionError:pass
     else:raise AssertionError('actual guard fault escaped: '+name)
 source_plan()
 assert SOURCE.read_bytes()==RAW
-print('handoff contract: %d fixtures / %d actual assertion reds / producer unchanged' % (len(CASES),len(FAULTS)))
+print('handoff contract: %d fixtures / %d actual assertion reds / producer unchanged'
+      % (len(CASES) + managed_cases, len(FAULTS)))
 
 def real_contract():
     environment = real_plan(activate=True)

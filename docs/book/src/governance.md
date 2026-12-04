@@ -389,13 +389,20 @@ A clean Git tree alone does not prove that verification jobs or writers have fin
 If every CUA call has finished and no CUA result needs action, `bash scripts/check_handoff.sh --idle-cua`
 explicitly attests that state. Only matching CUA sandbox/kernel or sandbox/worker pairs with no
 project file handles become advisory. Without that attestation, their checkout arguments still block.
-A real project handle always blocks, including one held by an attested tool runtime. `--all` lists
-advisory PIDs without exposing command arguments. Stop owned jobs and their children; preserve idle
-shared tool infrastructure. Then rerun the census and confirm all needed tool results are terminal.
+Any project file handle held by a CUA pair still blocks. `--all` lists advisory PIDs without exposing
+command arguments. Stop owned jobs and their children, then rerun the census and confirm all needed
+tool results are terminal.
+
+For a session handoff with the managed ReasonBraid listener active, add `--managed-reasonbraid`.
+The checker makes the supervisor and worker advisory only when their OS identities and open files
+match one checkout-local listener binding and `rb mailbox listener status --stream` reports the
+binding owned, managed and ready. A file outside that binding still blocks handoff. For example,
+after all CUA work is complete, run `bash scripts/check_handoff.sh --idle-cua --managed-reasonbraid`.
+Artifact cleanup continues to use the strict process check.
 
 The project-owned entry point replaces the inherited neutral checker for this workflow; the inherited
-copy remains unchanged as scaffold provenance.49 independent fixtures/17 actual in-memory guard faults
-verify framing, unavailable metadata and blocking rules. The OS-visible controlled live-file proof
+copy remains unchanged as scaffold provenance. The focused contract covers 65 fixtures and 36
+in-memory guard faults, including ReasonBraid attestation. The OS-visible controlled live-file proof
 was reverified after D217's inheritance repair. A current rerun requires OS visibility and a quiet workspace.
 This is a snapshot of this user's
 visible processes, not future-write prediction: jobs under other users and processes that close every

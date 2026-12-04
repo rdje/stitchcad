@@ -1,10 +1,10 @@
 # MEMORY — resume pointer (layer A; overwrite-only)
 
 - Derive HEAD/ahead from Git;push cadence400 per COMMIT.md.
-- Next SPINE.26.handoff fixes D513, which blocks the required OS-visible handoff check. Then G5-SHELLS.6.parameter-preview.native. Browser save keeps the exact reviewed edition. Windows awaits a desktop. .10 owns D499, D501, D504 and D505, .11 owns D502. G4.10 needs a plotter reference, G4.12 an expert session. Hosted G4.4 and D416 await SPINE.24 and push.
+- Next G5-SHELLS.6.parameter-preview.native, preview saved scalar edits in the desktop app. The browser saves the exact review. Windows awaits a desktop. .10 owns D499, D501, D504 and D505, .11 owns D502. G4.10 needs a plotter reference, G4.12 an expert session. Hosted G4.4 and D416 await SPINE.24 and push.
 - PNT active by director request2026-11-06. Director ruling2026-11-06:input checks on hold,all in on features (decision_product-work-takes-the-frontier.md). Stay on the roadmap through G6,commercial CAD parked:same decision. Pushed224a9805;hosted green.
 - Held,not cancelled:.5f.2 dependency/check/verify leaves are blocked;target/record-draft keeps the uncompiled .references.record drafts.
 - RAM:observe the trend,flag only a sustained rise above90%;no percentage stops work (docs/decisions/decision_ram-trend.md).
 - Producer inventory reconciled0966;.p.v/D156 runtime locality stay open.
-- ReasonBraid: reuse the saved role and checkout-local store. Keep `rb mailbox listener supervise` running. D513 (SPINE.26.handoff) owns attesting the managed listener before reset.
+- ReasonBraid: reuse the saved role and checkout-local store. Keep `rb mailbox listener supervise` running. Use `--managed-reasonbraid` for the session handoff check (D513).
 - Cleanup completed 2026-12-03 (docs/ARTIFACT_CLEANUP.md). Commit each slice, clear the brief and run the OS-visible handoff check.
