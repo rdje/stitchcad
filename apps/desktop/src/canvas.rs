@@ -168,6 +168,26 @@ impl OpenProject {
         ))
     }
 
+    fn inspect_profile_format_policy(
+        &mut self,
+        session: &str,
+        profile_id: String,
+        version: String,
+        target: String,
+        stage: String,
+    ) -> Result<Value, ProjectError> {
+        self.check_profile_session(session)?;
+        let args = Value::Object(BTreeMap::from([
+            ("profile_id".to_owned(), Value::Text(profile_id)),
+            ("content_version".to_owned(), Value::Text(version)),
+            ("target".to_owned(), Value::Text(target)),
+            ("stage".to_owned(), Value::Text(stage)),
+        ]));
+        Ok(sc_cli::profile_setup::edition_for_display(
+            self.api.call("inspect_profile_format_policy", &args)?,
+        ))
+    }
+
     fn list_profile_evidence(
         &mut self,
         session: &str,
@@ -585,6 +605,72 @@ mod project_tests {
             .path
             .join("exports/graded-refused.dxf.record.json")
             .exists());
+    }
+
+    #[test]
+    fn profile_format_policy_reads_the_pinned_edition_before_export() {
+        let (fixture, _) = project_fixture("profile-format-policy", false);
+        let (_, api) = open_saved_project(&fixture.root, &fixture.relative).expect("open project");
+        let mut project = OpenProject {
+            session: 8,
+            view: None,
+            api,
+            reviewed_change: None,
+        };
+        let profile = r#"{"profile_id":"cutting-room","schema_version":"2.0","content_version":"1.0.0",
+          "system":{"vendor":"Example","product":"CAD","version_range":["13.x"]},"accepts":["pdf-a0"],
+          "parameters":[{"name":"units","type":"enum","state":"unknown","domain":["mm","cm"],"default":"mm","resolve":"ask_human"}],
+          "constraints_ast":[],"composition":{"precedence":["hard_restriction","factory_override","preference","default"]}}"#;
+        let path = project
+            .save_profile_edition("8", parse(profile).expect("profile"))
+            .expect("save edition");
+        let path = fixture.path.join(path);
+        let prior = fs::read(&path).expect("saved edition bytes");
+        let trace = project.api.call("trace", &Value::Null).expect("trace");
+        let mut check = |session, version: &str, stage: &str| {
+            project.inspect_profile_format_policy(
+                session,
+                "cutting-room".to_owned(),
+                version.to_owned(),
+                "pdf-a0".to_owned(),
+                stage.to_owned(),
+            )
+        };
+        assert_eq!(
+            check("7", "1.0.0", "preview")
+                .expect_err("earlier project")
+                .code,
+            "project_changed"
+        );
+        assert!(check("8", "2.0.0", "preview").is_err());
+        assert_eq!(
+            check("8", "1.0.0", "draft")
+                .expect_err("unsupported stage")
+                .code,
+            "profile_format_policy_unsupported"
+        );
+        for stage in ["preview", "production"] {
+            let report = check("8", "1.0.0", stage).expect("inspect PDF units");
+            let report = report.as_object().expect("policy report");
+            assert_eq!(report["content_version"].as_text(), Some("1.0.0"));
+            assert_eq!(report["stage"].as_text(), Some(stage));
+            let fields = report["format_fields"].as_list().expect("format fields");
+            assert_eq!(fields.len(), 1);
+            let units = fields[0].as_object().expect("unit decision");
+            assert_eq!(units["disposition"].as_text(), Some("block"));
+            assert_eq!(units["resolution"].as_text(), Some("ask_human"));
+            let declaration = units["parameter"].as_object().expect("unit declaration");
+            assert_eq!(declaration["name"].as_text(), Some("units"));
+            assert_eq!(declaration["default"].as_text(), Some("mm"));
+            assert!(!declaration.contains_key("value"));
+        }
+        assert_eq!(
+            project.api.call("trace", &Value::Null).expect("trace"),
+            trace
+        );
+        assert_eq!(fs::read(path).expect("edition after inspection"), prior);
+        assert!(!fixture.path.join("exports").exists());
+        assert!(!fixture.path.join("artifacts").exists());
     }
 
     #[test]
@@ -1961,6 +2047,23 @@ pub(super) async fn inspect_profile_uncertainty(
         opened
             .ok_or_else(profile_project_unavailable)?
             .inspect_profile_uncertainty(&session, profile_id, version)
+            .map(|report| report.to_text())
+    })
+    .await
+}
+
+pub(super) async fn inspect_profile_format_policy(
+    app: AppHandle,
+    session: String,
+    profile_id: String,
+    version: String,
+    target: String,
+    stage: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .inspect_profile_format_policy(&session, profile_id, version, target, stage)
             .map(|report| report.to_text())
     })
     .await

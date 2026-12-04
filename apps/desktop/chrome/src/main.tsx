@@ -132,7 +132,21 @@ type ProfileEvidenceScope = {
 type ProfileUncertainty = {
   content_version: string;
   fields: { parameter: ProfileParameter; evidence_scopes: ProfileEvidenceScope[] }[];
+  format_options: ProfileFormatOption[];
 };
+type ProfileFormatStage = "draft" | "preview" | "production";
+type ProfileFormatOption = { target: string; stages: ProfileFormatStage[] };
+type ProfileFormatDecision = {
+  parameter: ProfileParameter;
+  disposition: "permit" | "badge" | "sidecar" | "block";
+  preference_badge: boolean;
+  resolution: "ask_human" | "solve_choice" | null;
+};
+type ProfileFormatReport = { target: string; stage: ProfileFormatStage; format_fields: ProfileFormatDecision[] };
+type ProfileFormatCheck =
+  | { kind: "idle" | "checking" }
+  | { kind: "ready"; report: ProfileFormatReport }
+  | { kind: "failed"; message: string };
 type ProfileUncertaintyLoad =
   | { kind: "loading" }
   | { kind: "ready"; report: ProfileUncertainty; catalog: ParameterCatalog }
@@ -610,12 +624,107 @@ function ProfileUncertaintyDashboard({ session, setup, profileId, contentVersion
       {expanded && load.kind === "loading" && <p role="status">Loading uncertainty and evidence…</p>}
       {expanded && load.kind === "failed" && <p className="error" role="alert">{load.message}</p>}
       {expanded && load.kind === "ready" && <>
+        <ProfileFormatPolicy options={load.report.format_options} catalog={load.catalog} setup={setup}
+          session={session} profileId={profileId} contentVersion={contentVersion} disabled={disabled} />
         {load.report.fields.length === 0 && <p role="status">There are no declared fields in this edition.</p>}
         {load.report.fields.map(({ parameter, evidence_scopes }) => <ProfileUncertaintyField key={parameter.name}
           parameter={parameter} scopes={evidence_scopes} catalog={load.catalog} setup={setup} />)}
       </>}
     </section>
   </>;
+}
+
+function ProfileFormatPolicy({ options, catalog, setup, session, profileId, contentVersion, disabled }: {
+  options: ProfileFormatOption[];
+  catalog: ParameterCatalog;
+  setup: ProfileSetup | null;
+  session: string;
+  profileId: string;
+  contentVersion: string;
+  disabled: boolean;
+}) {
+  const [selection, setSelection] = useState<{ target: string; stage: ProfileFormatStage | undefined }>({
+    target: options[0]?.target ?? "", stage: options[0]?.stages[0],
+  });
+  const [check, setCheck] = useState<ProfileFormatCheck>({ kind: "idle" });
+  const available = options.find(({ target }) => target === selection.target)?.stages ?? [];
+  const stageLabels = { draft: "Draft", preview: "Preview", production: "Production check" };
+  const busy = check.kind === "checking";
+
+  async function checkInputs(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const { target, stage } = selection;
+    if (disabled || busy || !stage || !available.includes(stage)) return;
+    setCheck({ kind: "checking" });
+    try {
+      const response = await invoke<string>("inspect_profile_format_policy", { session, profileId, contentVersion, target, stage });
+      setCheck({ kind: "ready", report: JSON.parse(response) as ProfileFormatReport });
+    } catch (failure) {
+      setCheck({ kind: "failed", message: errorMessage(failure, "The format inputs could not be checked.") });
+    }
+  }
+
+  return <details id="profile-format-policy">
+    <summary>Format inputs</summary>
+    {options.length > 0 ? <form id="profile-format-policy-form" onSubmit={checkInputs}>
+      <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
+        <label><span>Target</span><select id="profile-format-policy-target" required value={selection.target} onChange={(event) => {
+          const option = options.find(({ target }) => target === event.currentTarget.value);
+          if (!option) return;
+          const stage = option.stages.find((stage) => stage === selection.stage) ?? option.stages[0];
+          setSelection({ target: option.target, stage });
+          setCheck({ kind: "idle" });
+        }}>
+          {options.map(({ target }) => <option key={target} value={target}>
+            {catalog.artifact_targets.find(({ value }) => value === target)?.label ?? target}
+          </option>)}
+        </select></label>
+        <label><span>Stage</span><select id="profile-format-policy-stage" required value={selection.stage ?? ""} onChange={(event) => {
+          setSelection({ ...selection, stage: available.find((stage) => stage === event.currentTarget.value) });
+          setCheck({ kind: "idle" });
+        }}>
+          {available.map((stage) => <option key={stage} value={stage}>{stageLabels[stage]}</option>)}
+        </select></label>
+        <button type="submit">Check format inputs</button>
+      </fieldset>
+    </form> : <p role="status">No format checks are available for this edition’s targets.</p>}
+    {busy && <p role="status">Checking format inputs…</p>}
+    {check.kind === "failed" && <p className="error" role="alert">{check.message}</p>}
+    {check.kind === "ready" && <ProfileFormatDecisions fields={check.report.format_fields} catalog={catalog} setup={setup} />}
+  </details>;
+}
+
+function ProfileFormatDecisions({ fields, catalog, setup }: {
+  fields: ProfileFormatDecision[];
+  catalog: ParameterCatalog;
+  setup: ProfileSetup | null;
+}) {
+  const dispositions = { permit: "Permitted", badge: "Badge required", sidecar: "Export notes required", block: "Blocked" };
+  const resolutions = { ask_human: "Ask a person", solve_choice: "Solver choice for the drawing" };
+  return <section id="profile-format-policy-result" aria-label="Format input decisions" aria-live="polite">
+    <ul>{fields.map(({ parameter, disposition, preference_badge, resolution }) => {
+      const label = catalog.parameters.find(({ field }) => field === parameter.name)?.label ?? parameter.name.replaceAll("_", " ");
+      const fieldId = "profile-uncertainty-field-" + parameter.name;
+      const rows: [string, string][] = [];
+      if (parameter.value !== undefined) rows.push(["Value", profileValueLabel(parameter.value)]);
+      if (parameter.default !== undefined) rows.push(["Offered default", profileValueLabel(parameter.default)]);
+      if (resolution) rows.push(["Resolution", resolutions[resolution]]);
+      const effect = profileArtifactEffect(parameter.artifact_effect, setup);
+      if (effect) rows.push(["Artifact effect", effect]);
+      if (preference_badge) rows.push(["Preference", "Include its provenance"]);
+      return <li key={parameter.name}>
+        <strong>{label} · {dispositions[disposition]}</strong>
+        {rows.length > 0 && <EvidenceDetails rows={rows} />}
+        <button type="button" aria-label={"Inspect " + label} aria-controls={fieldId} onClick={() => {
+          const field = document.getElementById(fieldId) as HTMLDetailsElement | null;
+          if (field) {
+            field.open = true;
+            field.querySelector("summary")?.focus();
+          }
+        }}>Inspect field</button>
+      </li>;
+    })}</ul>
+  </section>;
 }
 
 function ProfileUncertaintyField({ parameter, scopes, catalog, setup }: {
@@ -631,12 +740,13 @@ function ProfileUncertaintyField({ parameter, scopes, catalog, setup }: {
   if (parameter.default !== undefined) rows.push(["Offered default", profileValueLabel(parameter.default)]);
   if (parameter.domain?.length) rows.push(["Allowed values", profileValueLabel(parameter.domain)]);
   if (parameter.resolve === "ask_human") rows.push(["Resolution", "Ask a person"]);
-  if (parameter.artifact_effect === "blocks_all") rows.push(["Artifact effect", "Blocks all artifacts"]);
-  if (parameter.artifact_effect === "blocks_release") rows.push(["Artifact effect", setup?.blocks_release ?? "Blocks release"]);
+  const effect = profileArtifactEffect(parameter.artifact_effect, setup);
+  if (effect) rows.push(["Artifact effect", effect]);
   if (parameter.provenance) rows.push(["Provenance", parameter.provenance]);
   if (parameter.evidence?.length) rows.push(["Citations", parameter.evidence.join(", ")]);
 
-  return <details className="profile-uncertainty-field" data-field={parameter.name} open={parameter.state === "unknown"}>
+  return <details className="profile-uncertainty-field" id={"profile-uncertainty-field-" + parameter.name}
+    data-field={parameter.name} open={parameter.state === "unknown"}>
     <summary>{label} · {states[parameter.state]}</summary>
     {rows.length > 0 && <EvidenceDetails rows={rows} />}
     {scopes.length === 0 && <p>No observations in this edition’s receiver and artifact scope.</p>}
@@ -1640,6 +1750,12 @@ function profileValueLabel(value: ProfileValue): string {
   return value;
 }
 
+function profileArtifactEffect(effect: ProfileParameter["artifact_effect"], setup: ProfileSetup | null): string | undefined {
+  if (effect === "blocks_all") return "Blocks all artifacts";
+  if (effect === "blocks_release") return setup?.blocks_release ?? "Blocks release";
+  return undefined;
+}
+
 function ProfileEditionReview({
   setup, profile, saved = false, proposed = false, targetChoices = [], ruleExplanations = profile.rule_explanations,
 }: {
@@ -1663,8 +1779,7 @@ function ProfileEditionReview({
           const unknown = parameter.state === "unknown";
           const choice = question?.choices.find(({ value }) => value === (unknown ? null : parameter.value));
           const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? []));
-          const effect = parameter.artifact_effect === "blocks_all" ? "Blocks all artifacts" :
-            parameter.artifact_effect === "blocks_release" ? setup?.blocks_release ?? "Blocks release" : undefined;
+          const effect = profileArtifactEffect(parameter.artifact_effect, setup);
           const label = unknown ? effect : saved || proposed ? profileStateLabels[parameter.state] : setup?.required_value;
           const defaultChoice = question?.choices.find(({ value }) => value === parameter.default);
           const fallback = parameter.default === undefined ? "" :

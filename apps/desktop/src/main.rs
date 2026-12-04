@@ -496,6 +496,37 @@ async fn inspect_profile_uncertainty(
 }
 
 #[tauri::command]
+async fn inspect_profile_format_policy(
+    session: String,
+    profile_id: String,
+    content_version: String,
+    target: String,
+    stage: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::inspect_profile_format_policy(
+            app,
+            session,
+            profile_id,
+            content_version,
+            target,
+            stage,
+        )
+        .await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, profile_id, content_version, target, stage, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Checking Factory Profile format inputs is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn list_profile_evidence(
     session: String,
     profile_id: String,
@@ -751,6 +782,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         list_profile_editions,
         read_profile_edition,
         inspect_profile_uncertainty,
+        inspect_profile_format_policy,
         list_profile_evidence,
         preview_profile_citations,
         preview_profile_observation,
@@ -779,6 +811,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         list_profile_editions,
         read_profile_edition,
         inspect_profile_uncertainty,
+        inspect_profile_format_policy,
         list_profile_evidence,
         preview_profile_citations,
         preview_profile_observation,

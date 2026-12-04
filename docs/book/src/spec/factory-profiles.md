@@ -1057,6 +1057,17 @@ focus its saved declaration and evidence. Changing the format, stage
 or edition clears the previous result. The check leaves the saved
 edition untouched and creates no export.
 
+### Check format inputs on desktop
+
+View the saved edition and open **Uncertainty and evidence**, then
+**Format inputs**. For example, choose **A0 PDF** and **Preview**, then
+select **Check format inputs**. An open units field can show
+**Blocked** and **Ask a person** even when it offers a default.
+Choose **Inspect field** to open and focus that declaration and its
+observations. Choose **Production check** to check the same input for
+the production stage. Changing the stage, target or edition clears the
+result. This works before drafting and leaves the project untouched.
+
 ### Preview an observation
 
 Open the project and call `preview_profile_observation` with Inspect

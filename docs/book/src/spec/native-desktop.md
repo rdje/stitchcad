@@ -318,6 +318,10 @@ classified and which exact observations support it. Open a claim to
 compare its receiver, import settings and artifact digests.
 [Desktop example](factory-profiles.md#view-uncertainty-and-evidence-on-desktop)
 
+Open **Format inputs** within that panel to check an accepted writer’s
+required settings before producing an export.
+[Format check example](factory-profiles.md#check-format-inputs-on-desktop)
+
 ### Preview a change to a saved parameter
 
 After **View edition**, choose **Edit parameters**. Choose an enum,

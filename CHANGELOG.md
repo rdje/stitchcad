@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1283 — show desktop format policy
+
+Check required writer inputs by stage and open the saved field from its result.
+
 ## STITCHCAD-G1-1282 — show desktop uncertainty and evidence
 
 Inspect saved fields and each exact evidence claim in the desktop app.
@@ -291,16 +295,12 @@ Both Chrome renderers show six clear skirt labels at both fitted sizes beside th
 ## STITCHCAD-G1-1170 — choose browser measurement units
 Both Chrome renderers showed the same cut edge in millimetres, centimetres and inches. The choice followed project opens in the tab and left the saved image identical.
 ## STITCHCAD-G1-1169 — read exact cut-edge measurements in the browser
-
-Both Chrome renderers showed the skirt front's fold edge as 660.000 mm through zoom, pan and fit. The shared geometry kernel fixes half-micrometre rounding errors in the readout (D492).
+Both Chrome renderers show 660.000 mm at the skirt fold through navigation. The kernel fixes half-micrometre rounding (D492).
 ## STITCHCAD-G1-1168 — snap to cut vertices in the browser
-
-Shift-click or use Shift+Enter to mark a cut vertex. Both browser renderers snapped the same skirt corner. The viewport rejects an out-of-range screen reach with a diagnostic (D490).
+Shift-click or Shift+Enter snaps the same skirt corner in both renderers. Out-of-range screen reach reports D490.
 ## STITCHCAD-G1-1167 — select cut edges in the browser
-
 Click a cut line or press Enter at the viewport centre to highlight its edge. WebGPU and Canvas 2D preserved selection through navigation and kept the saved project image identical.
 ## STITCHCAD-G1-1166 — keep edge and vertex searches exact at wide coordinates
-
 Fixed overflows in the shared viewport (D489). Wide edges keep their inclusive reach and ties, and vertex searches retain exact ordering across the full coordinate range.
 ## STITCHCAD-G1-1165 — zoom and drag on the Linux canvas
 
