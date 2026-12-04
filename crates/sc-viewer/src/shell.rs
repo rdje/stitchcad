@@ -437,12 +437,15 @@ impl Shell {
         let Value::Object(mut fields) = request else {
             return Err("Choose a target and saved Factory Profile edition.".to_owned());
         };
-        if fields.keys().any(|field| {
-            !matches!(
-                field.as_str(),
-                "target" | "factory_profile" | "roll_width_um" | "layout"
-            )
-        }) {
+        let candidate_list = command == "prepare_release" && fields.contains_key("artifacts");
+        if !candidate_list
+            && fields.keys().any(|field| {
+                !matches!(
+                    field.as_str(),
+                    "target" | "factory_profile" | "roll_width_um" | "layout"
+                )
+            })
+        {
             return Err("Choose a target, a saved edition and its writer settings.".to_owned());
         }
         fields.insert("do".to_owned(), text(command));

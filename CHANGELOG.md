@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1302 — prepare a combined browser release candidate
+
+Save and download selected targets in order as one candidate.
+
 ## STITCHCAD-G1-1301 — download verified browser release files
 
 Download the saved manifest and its exact members after checking their digests.
@@ -539,17 +543,13 @@ Keep locations and correction guidance while redacting private values (D439, `c7
 ## STITCHCAD-G1-1094 — prepare an exact Factory Profile review packet
 Review preparation stages the exact digest-confirmed payload and refuses path conflicts or mismatched digests (`62535a3e`).
 ## STITCHCAD-G1-1093 — preview sanitized public Factory Profile data
-
-Replay and native MCP preview registered public settings and a canonical digest without staging output (`8436c187`).
+Preview public settings and canonical digest without staging (`8436c187`).
 ## STITCHCAD-G1-1092 — check the contour selected for named DXF export
-
-Named DXF checks its selected cut or net contour. Open-allowance review retains sew lines (D438, `489b4d2f`).
+Check cut or net contours and retain sew lines in allowance review (D438, `489b4d2f`).
 ## STITCHCAD-G1-1091 — show used pen and scalar qualifications on HPGL drafts
-
-Plots show pen and scalar qualifications, and the companion preserves preferences after retries (`8b1af7e8`).
+Show pen and scalar qualifications and preserve settings on retries (`8b1af7e8`).
 ## STITCHCAD-G1-1090 — plot physical slit and V dimensions from the saved profile
-
-HPGL plots slit and V dimensions after compensation and refuses V mouths collapsed at plotter resolution (`0a7538b0`).
+Plot compensated slits and Vs and refuse collapsed V mouths (`0a7538b0`).
 ## STITCHCAD-G1-1089 — qualify omitted notch strokes on HPGL drafts
 
 Plots qualify omitted notch strokes and keep the cut contour, independent drills and observation record (`f50a1e3e`).

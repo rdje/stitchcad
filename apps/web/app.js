@@ -214,6 +214,10 @@ const prepareExport = document.getElementById("prepare-export");
 const checkExportProduction = document.getElementById("check-export-production");
 const previewExportManifest = document.getElementById("preview-export-manifest");
 const prepareReleaseCandidate = document.getElementById("prepare-release-candidate");
+const addReleaseTarget = document.getElementById("add-release-target");
+const releaseTargetControls = document.getElementById("release-target-controls");
+const releaseTargetList = document.getElementById("release-target-list");
+const prepareReleaseTargets = document.getElementById("prepare-release-targets");
 const cancelExportProduction = document.getElementById("cancel-export-production");
 const exportProductionResult = document.getElementById("export-production-result");
 const candidateDownloads = document.getElementById("release-candidate-downloads");
@@ -780,6 +784,7 @@ async function start() {
   let reviewedProfile = null;
   let editionChoices = [];
   let exportEditions = [];
+  const releaseTargets = new Map();
   let savedProfile = null;
   let parameterCatalog = null;
   const profileFormatOptions = new Map();
@@ -1602,12 +1607,7 @@ async function start() {
   function resetExportProfileSettings() {
     exportProfileSettings.hidden = !formats.get(exportFormat.value)?.target;
     exportProfileSettings.disabled = exportProfileSettings.hidden;
-    checkExportProduction.hidden = exportProfileSettings.hidden;
-    checkExportProduction.disabled = true;
-    previewExportManifest.hidden = exportProfileSettings.hidden;
-    previewExportManifest.disabled = true;
-    prepareReleaseCandidate.hidden = exportProfileSettings.hidden;
-    prepareReleaseCandidate.disabled = true;
+    setProductionButtons(true);
     exportRollSettings.hidden = exportFormat.value !== "profile-hpgl";
     exportRollWidth.disabled = exportRollSettings.hidden;
     exportPaperSettings.hidden = exportFormat.value !== "profile-pdf";
@@ -1619,6 +1619,41 @@ async function start() {
     exportRollWidth.value = "";
     exportRollWidth.removeAttribute("aria-invalid");
     exportProfileReplace.checked = false;
+  }
+
+  function setProductionButtons(disabled) {
+    for (const button of [checkExportProduction, previewExportManifest, prepareReleaseCandidate, addReleaseTarget]) {
+      button.hidden = exportProfileSettings.hidden;
+      button.disabled = button.hidden || disabled;
+    }
+    const target = formats.get(exportFormat.value)?.target;
+    addReleaseTarget.textContent = releaseTargets.has(target) ? "Update candidate target" : "Add to release candidate";
+  }
+
+  function showReleaseTargets() {
+    releaseTargetList.replaceChildren();
+    for (const [target, {label, description}] of releaseTargets) {
+      const row = document.createElement("li");
+      const text = document.createElement("span");
+      text.textContent = description;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.setAttribute("aria-label", `Remove ${label} from the candidate`);
+      remove.addEventListener("click", () => {
+        if (releaseTargetControls.disabled) return;
+        releaseTargets.delete(target);
+        clearProductionCheck();
+        showReleaseTargets();
+        setProductionButtons(prepareExport.disabled);
+        if (releaseTargetControls.hidden) (addReleaseTarget.hidden ? exportFormat : addReleaseTarget).focus();
+        else prepareReleaseTargets.focus();
+      });
+      row.append(text, remove);
+      releaseTargetList.append(row);
+    }
+    releaseTargetControls.hidden = releaseTargets.size === 0;
+    releaseTargetControls.disabled = releaseTargetControls.hidden;
   }
 
   function profileExportSettings(format) {
@@ -1790,6 +1825,8 @@ async function start() {
       previous?.close();
       state = opened.state;
       clearExports();
+      releaseTargets.clear();
+      showReleaseTargets();
       if (formats.get(exportFormat.value)?.target) exportFormat.value = "canonical";
       resetExportProfileSettings();
       clearGradedExports();
@@ -1858,9 +1895,8 @@ async function start() {
     exportControls.disabled = busy || !state?.piece_count;
     prepareExport.disabled = exportControls.disabled ||
       (!exportProfileSettings.hidden && !exportProfileEdition.value);
-    checkExportProduction.disabled = checkExportProduction.hidden || prepareExport.disabled;
-    previewExportManifest.disabled = checkExportProduction.disabled;
-    prepareReleaseCandidate.disabled = checkExportProduction.disabled;
+    setProductionButtons(prepareExport.disabled);
+    releaseTargetControls.disabled = busy || releaseTargetControls.hidden;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
     cancelOpening.hidden = opening === null;
@@ -2478,9 +2514,7 @@ async function start() {
     clearExports();
     exportProfileReplace.checked = false;
     prepareExport.disabled = exportControls.disabled || !exportProfileEdition.value;
-    checkExportProduction.disabled = checkExportProduction.hidden || prepareExport.disabled;
-    previewExportManifest.disabled = checkExportProduction.disabled;
-    prepareReleaseCandidate.disabled = checkExportProduction.disabled;
+    setProductionButtons(prepareExport.disabled);
   });
   for (const setting of [exportNotchContext, exportPaperLayout]) {
     setting.addEventListener("change", () => {
@@ -2592,15 +2626,10 @@ async function start() {
   checkExportProduction.addEventListener("click", () => runProductionReview(false));
   previewExportManifest.addEventListener("click", () => runProductionReview(true));
 
-  prepareReleaseCandidate.addEventListener("click", async () => {
-    if (prepareReleaseCandidate.disabled) return;
-    const selection = formats.get(exportFormat.value);
-    if (!selection?.target) return;
-    const settings = profileExportSettings(selection.format);
-    if (!settings) return;
+  async function prepareCandidate(request) {
     clearProductionCheck();
     await projectOperation("Preparing the release candidate…", async () => {
-      const {report, diagnostic} = await active.request("prepare_release", {target: selection.target, ...settings});
+      const {report, diagnostic} = await active.request("prepare_release", request);
       const title = document.createElement("strong");
       title.textContent = diagnostic ? "Release candidate blocked" : "Release candidate prepared · Unapproved";
       exportProductionResult.append(title);
@@ -2620,6 +2649,37 @@ async function start() {
       }
       showStatus("");
     });
+  }
+
+  prepareReleaseCandidate.addEventListener("click", () => {
+    if (prepareReleaseCandidate.disabled) return;
+    const selection = formats.get(exportFormat.value);
+    if (!selection?.target) return;
+    const settings = profileExportSettings(selection.format);
+    if (settings) return prepareCandidate({target: selection.target, ...settings});
+  });
+
+  addReleaseTarget.addEventListener("click", () => {
+    if (addReleaseTarget.disabled) return;
+    const selection = formats.get(exportFormat.value);
+    if (!selection?.target) return;
+    const settings = profileExportSettings(selection.format);
+    if (!settings) return;
+    const {target} = selection;
+    const label = {"dxf-aama-named": "Named DXF", plt: "HPGL", "pdf-a0": "PDF"}[target];
+    const edition = settings.factory_profile;
+    const details = [label, edition.profile_id + " · " + edition.content_version];
+    if (settings.roll_width_um) details.push(exportRollWidth.value.trim() + " mm usable");
+    if (settings.layout) details.push(settings.layout.toUpperCase().replace("_TILED", " tiled"));
+    releaseTargets.set(target, {request: {target, ...settings}, label, description: details.join(" · ")});
+    clearProductionCheck();
+    showReleaseTargets();
+    setProductionButtons(prepareExport.disabled);
+  });
+
+  prepareReleaseTargets.addEventListener("click", () => {
+    if (releaseTargetControls.disabled || releaseTargets.size === 0) return;
+    return prepareCandidate({artifacts: Array.from(releaseTargets.values(), ({request}) => request)});
   });
 
   async function moveView(action) {

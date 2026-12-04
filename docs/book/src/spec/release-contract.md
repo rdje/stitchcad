@@ -96,8 +96,10 @@ seals one or more distinct full-allowance PDF, named R12 DXF and HPGL targets
 with their provenance companions. The printed PDF can carry a declared fold.
 The [browser](browser-capabilities.md#prepare-a-release-candidate) and
 [desktop](native-desktop.md#prepare-a-release-candidate) apply the same
-checks to the selected target. The browser saves the candidate in its
-project image. The desktop saves it in the open project folder.
+checks to the selected target. The browser can also
+[prepare several distinct targets in order](browser-capabilities.md#combine-release-targets)
+and saves the candidate in its project image. The desktop saves it in
+the open project folder.
 Browser candidate downloads use the saved manifest's identity and member
 digests to verify the exact package files.
 The manifest

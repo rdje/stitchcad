@@ -156,13 +156,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-withdrawal.native.save` `done` (1276).
 - ID: `G5-SHELLS.7`
   Status: `in_review` (dashboard, live proof in .9/.10).
-- ID: `G5-SHELLS.7.profile` `done` (1277, scoped badges).
+- ID: `G5-SHELLS.7.profile` `done` (1277).
 - ID: `G5-SHELLS.7.policy` `done` (1278, format policy).
-- ID: `G5-SHELLS.7.policy.geometry` `done` (1279, linked export refusals).
+- ID: `G5-SHELLS.7.policy.geometry` `done` (1279).
 - ID: `G5-SHELLS.7.web` `done` (1280).
 - ID: `G5-SHELLS.7.web.policy` `done` (1281).
 - ID: `G5-SHELLS.7.native` `done` (1282).
-- ID: `G5-SHELLS.7.native.policy` `done` (1283, format inputs).
+- ID: `G5-SHELLS.7.native.policy` `done` (1283).
 - ID: `G5-SHELLS.8`
   Status: `in_progress` (wizard: formats, grading, cut/sew, blocks, settings, preview, progress/cancel).
 - ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2).
@@ -181,8 +181,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.web.prepare` `done` (1299).
 - ID: `G5-SHELLS.8.native.prepare` `done` (1300).
 - ID: `G5-SHELLS.8.web.package` `done` (1301).
-- ID: `G5-SHELLS.8.web.multi`
-  Status: `pending` (combine release targets).
+- ID: `G5-SHELLS.8.web.multi` `done` (1302).
+- ID: `G5-SHELLS.8.native.multi`
+  Status: `pending` (combine desktop targets).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity. D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
@@ -198,13 +199,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.web.multi` | `pending` | Bundle selected targets. |
+| 1 | `G5-SHELLS.8.native.multi` | `pending` | Bundle desktop targets. |
 ## Acceptance Checklist
-### G5-SHELLS.8.web.package
-- [x] Root cause — prior JS/Wasm offered no candidate downloads (rc=1).
-- [x] Addressed — `check-browser-release-package.mjs`: exact DXF/HPGL/PDF downloads and six invalid reads refused (rc=0).
-- [x] No regression — prepare and manifest replays plus rendered book (rc=0).
+### G5-SHELLS.8.web.multi
+- [x] Root cause — `check-browser-release-multi.mjs` on prior JS/Wasm found no combined prepare control (rc=1).
+- [x] Addressed — same replay matched seven ordered CLI files and refused partial saves (rc=0).
+- [x] No regression — single prepare and download replays, book census (rc=0).
 ## Verification Log
-Browser verifies saved members before download. Live proof .10.
+Browser combines ordered targets. Live proof .10.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1301.
+Seed `0e468ab0`. STITCHCAD-G1-1302.

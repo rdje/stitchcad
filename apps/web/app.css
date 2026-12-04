@@ -64,6 +64,9 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #project-name { max-width: 22ch; }
 #export-production-result { flex: 1 0 100%; overflow-wrap: anywhere; }
 #export-production-result pre { max-block-size: 15rem; overflow: auto; white-space: pre-wrap; }
+#release-target-controls { margin-block-start: .45rem; }
+#release-target-list { margin: 0; padding-inline-start: 1.4rem; overflow-wrap: anywhere; }
+#release-target-list button { margin-inline-start: .35rem; min-height: 2rem; }
 [hidden] { display: none; }
 
 .workspace { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); }

@@ -567,6 +567,21 @@ the same preparation reuses the exact candidate. Existing conflicting
 files block preparation.
 [Candidate identity and approval](release-contract.md#3-identity-approval-and-stale-ification)
 
+### Combine release targets
+
+Set a format, saved edition and writer settings, then choose
+**Add to release candidate**. For example, add **Factory Profile HPGL**
+with a 320 mm usable roll, then **Factory Profile PDF** with **A4 tiled**.
+The list keeps each selection and its order. It can hold one request per
+target. **Update candidate target** replaces that target's settings in
+place. Remove a target and add it again to move it to the end.
+
+Choose **Prepare selected targets** to check and save all selected
+files in one candidate with one manifest. A blocked target leaves the
+whole candidate unsaved. On success the verified download links include
+the manifest, each artifact and each companion.
+[Combined candidate requirements](release-contract.md#3-identity-approval-and-stale-ification)
+
 ## The product browser matrix
 
 These checks use the app at `68d9b8d9` and the edited skirt in headless Chrome
