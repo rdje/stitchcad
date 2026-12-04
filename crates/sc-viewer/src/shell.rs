@@ -591,9 +591,13 @@ impl Shell {
     #[must_use]
     pub fn opening_state(&self) -> Value {
         let mut fields = self.view_state();
-        let piece_list = self
-            .running
-            .pattern()
+        let pattern = self.running.pattern();
+        let cut_plan = pattern.map_or(Ok(None), |_| self.running.draft_cut_plan());
+        let cut_pieces = cut_plan
+            .as_ref()
+            .ok()
+            .and_then(|plan| plan.as_ref()?.as_object()?.get("pieces")?.as_object());
+        let piece_list = pattern
             .into_iter()
             .flat_map(|pattern| pattern.pieces_in_name_order())
             .map(|piece| {
@@ -605,10 +609,20 @@ impl Shell {
                         "labels".to_owned(),
                         Value::List(piece.labels.iter().map(|label| text(&label.text)).collect()),
                     ),
+                    (
+                        "cut_instructions".to_owned(),
+                        cut_pieces
+                            .and_then(|pieces| pieces.get(&piece.name))
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                    ),
                 ]))
             })
             .collect();
         fields.insert("piece_list".to_owned(), Value::List(piece_list));
+        if let Err(error) = cut_plan {
+            fields.insert("cut_plan_diagnostic".to_owned(), error.to_value());
+        }
         Value::Object(fields)
     }
 

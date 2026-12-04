@@ -99,11 +99,15 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .piece-choice[aria-current="true"] { background: #f9edcf; border-color: #9c671b; }
 #piece-panel tr > :last-child { text-align: end; font-variant-numeric: tabular-nums; }
 #show-piece-list[aria-expanded="true"] { background: #dce8df; }
-#piece-label-preview { margin-top: .9rem; }
-#piece-label-title { margin: 0 0 .4rem; font-size: .9rem; }
+#piece-label-preview, #piece-cut-preview { margin-top: .9rem; }
+#piece-label-title, #piece-cut-title { margin: 0 0 .4rem; font-size: .9rem; }
 #piece-label-lines { padding-inline-start: 1.2rem; }
 #piece-label-lines, #piece-label-empty { margin: 0; overflow-wrap: anywhere; }
 #piece-label-lines li { white-space: pre-wrap; }
+#piece-cut-fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem .6rem; margin: 0; }
+#piece-cut-fields[hidden] { display: none; }
+#piece-cut-fields dt { align-self: baseline; color: #53665b; }
+#piece-cut-notice { margin: 0; overflow-wrap: anywhere; }
 
 @media (max-width: 48rem) {
   .workspace:has(#piece-panel:not([hidden])) {

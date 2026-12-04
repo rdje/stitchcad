@@ -17,6 +17,9 @@ const pieceRows = document.getElementById("piece-rows");
 const pieceLabelPreview = document.getElementById("piece-label-preview");
 const pieceLabelLines = document.getElementById("piece-label-lines");
 const pieceLabelEmpty = document.getElementById("piece-label-empty");
+const pieceCutPreview = document.getElementById("piece-cut-preview");
+const pieceCutFields = document.getElementById("piece-cut-fields");
+const pieceCutNotice = document.getElementById("piece-cut-notice");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
 const measurementUnits = document.getElementById("measurement-unit");
@@ -62,7 +65,7 @@ function showPieces(pieces, selectPiece) {
     choice.type = "button";
     choice.className = "piece-choice";
     choice.textContent = piece.name;
-    choice.setAttribute("aria-controls", "piece-label-preview");
+    choice.setAttribute("aria-controls", "piece-label-preview piece-cut-preview");
     choice.addEventListener("click", () => selectPiece(piece.name));
     name.scope = "row";
     name.append(choice);
@@ -70,7 +73,7 @@ function showPieces(pieces, selectPiece) {
     quantity.textContent = piece.quantity;
     row.append(name, size, quantity);
     rows.append(row);
-    choices.set(piece.name, {button: choice, labels: piece.labels});
+    choices.set(piece.name, {button: choice, labels: piece.labels, cutInstructions: piece.cut_instructions});
   }
   pieceRows.replaceChildren(rows);
   pieceListButton.hidden = pieces.length === 0;
@@ -90,6 +93,38 @@ function showPieceLabels(choice) {
   pieceLabelLines.hidden = labels.length === 0;
   pieceLabelEmpty.hidden = labels.length > 0;
   pieceLabelPreview.hidden = choice === undefined;
+}
+
+function showPieceCut(choice, diagnostic) {
+  const cut = choice?.cutInstructions;
+  const checked = cut?.state === "known";
+  const fields = document.createDocumentFragment();
+  if (checked) {
+    const side = cut.cutting_side === "face" ? "Face up" : "Wrong side up";
+    const fold = cut.cut_on_fold ? `On ${cut.fold_edge}` : "Cut flat";
+    const pair = cut.mirroring;
+    let mirroring = "Single";
+    if (pair === "mirrored_pairs") mirroring = "Mirrored pairs";
+    else if (typeof pair === "object") {
+      const hand = pair.handedness === "left" ? "Left" : "Right";
+      mirroring = `${hand} · paired with ${pair.companion}`;
+    }
+    for (const [label, value] of [
+      ["Cutting side", side], ["Fabric fold", fold], ["Mirroring", mirroring],
+      ["Label fabric", cut.label.fabric], ["Colorway", cut.label.colorway],
+    ]) {
+      const term = document.createElement("dt");
+      const detail = document.createElement("dd");
+      term.textContent = label;
+      detail.textContent = value;
+      fields.append(term, detail);
+    }
+  }
+  pieceCutFields.replaceChildren(fields);
+  pieceCutFields.hidden = !checked;
+  pieceCutNotice.textContent = checked ? "" : diagnostic?.message ?? "This piece has no declared cut instructions.";
+  pieceCutNotice.hidden = checked;
+  pieceCutPreview.hidden = choice === undefined;
 }
 
 pieceListButton.addEventListener("click", () => showPiecePanel(piecePanel.hidden));
@@ -211,6 +246,7 @@ async function start() {
   let drag = null;
   let pieceChoices = new Map();
   let currentPieceChoice;
+  let cutPlanDiagnostic;
 
   function viewportBounds(element) {
     const stageBounds = stage.getBoundingClientRect();
@@ -231,6 +267,7 @@ async function start() {
       currentPieceChoice?.button.removeAttribute("aria-current");
       choice?.button.setAttribute("aria-current", "true");
       showPieceLabels(choice);
+      showPieceCut(choice, cutPlanDiagnostic);
       currentPieceChoice = choice;
     }
     let description = "";
@@ -276,6 +313,7 @@ async function start() {
       clearDownload(projectDownload);
       projectName.textContent = opened.name;
       project.hidden = false;
+      cutPlanDiagnostic = opened.cutPlanDiagnostic;
       pieceChoices = showPieces(opened.pieces, (piece) => moveView({do: "select_piece", piece}));
       paint();
       showStatus(state.failed ? state.status : "", state.failed);

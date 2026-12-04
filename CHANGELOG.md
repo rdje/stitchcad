@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1194 — show browser cut instructions for the selected piece
+
+Browser inspection shows checked cutting side, fold, mirroring and label fields. The release worker check passed for declared instructions, an absent fold, and an undeclared plan.
+
 ## STITCHCAD-G1-1193 — inspect the draft cut plan through MCP
 
 Pattern inspection reports checked cutting side, mirroring, fold and label fields. The MCP check matched release preview and confirmed that retiring the fold leaves geometry available with its diagnostic.
@@ -839,16 +843,12 @@ Commit hooks and CI enforce roadmap clauses and dependencies. `git show 8cae48f5
 
 ## STITCHCAD-G1-0983 — the gauge counts exit clauses through G6
 The gauge counts proved exit clauses through G6. `git show 20fc16a3 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0982 — the 400-commit gate closes;the director's roadmap ruling is recorded
 Local and hosted gates passed at 224a9805. The director's roadmap ruling is recorded in `git show 9442ab6a -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0981 — the handoff census waits for a passing reader (D391)
 Handoff blocks on a sustained reader. `git show 224a9805 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0980 — bring six stale checks back to what they watch (D390)
 Repaired six stale checks found before push. `git show 471510f5 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0979 — state the input-check hold in the semantic recipe chapter (D389)
 The recipe chapter reflects the input-check hold. `git show 5f14c2b5 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0978 — return feature work to the roadmap's owners (D388)

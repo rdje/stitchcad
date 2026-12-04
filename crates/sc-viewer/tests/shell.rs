@@ -129,6 +129,8 @@ fn a_saved_project_redraws_at_its_saved_revision() {
         .position(|(name, _, _)| *name == "skirt_front")
         .expect("front row");
     let front = rows[front_index].as_object().expect("a piece");
+    assert_eq!(front["cut_instructions"], Value::Null);
+    assert!(!state.contains_key("cut_plan_diagnostic"));
     let front_labels: Vec<_> = front["labels"]
         .as_list()
         .expect("labels")

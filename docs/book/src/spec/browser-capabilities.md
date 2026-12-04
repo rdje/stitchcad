@@ -68,6 +68,15 @@ project and reopen it to update the draft. An export can add or substitute
 labels under its own artifact policy. An undrafted project clears the list
 and preview. A refused open retains both.
 
+Read **Cut instructions** below the draft label when the source project has
+checked declarations. For example, a panel can show **Face up** and **On
+place_fold**, while a separate paired piece shows **Cut flat** and its
+handedness. The panel also shows the declared label fabric and colorway. The
+reference skirt has fold label text and reports its cut instructions as
+undeclared. Edit the source project and reopen it to change these fields.
+If the named fold edge cannot be found, the browser keeps the drawing
+available and shows the cut-plan diagnostic.
+
 The release WebAssembly build returned all five rows through the product
 worker for the revision `1` skirt. The focused check exercised outline and
 edge selection through the page code and verified identical saved bytes. The

@@ -35,7 +35,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `67a512e1` (macOS, D469–D471).
 - ID: `G5-SHELLS.1.targets`
   Status: `in_progress`
-  Goal: extend the native surface to Windows and Linux and wire platform build checks.
 - ID: `G5-SHELLS.1.targets.build`
   Status: `done`
   Evidence: `e15383ac` (build matrix, D472).
@@ -183,6 +182,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.cut-plan`
   Status: `done`
   Evidence: STITCHCAD-G1-1193. Pattern inspection returns the checked draft cut plan.
+- ID: `G5-SHELLS.4.cut-plan.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1194. Browser shows checked cut fields or the fold diagnostic.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel with size sets, base size, both paths, equivalence report and per-mode interchange options.
@@ -232,18 +234,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Browser cut instructions. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Native cut instructions. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior inspector omitted current cut instructions (`rc=0` source probe).
-- [x] Addressed — MCP cut plan equals release preview (`rc=0`).
-- [x] No regression — no declarations, retired fold, preserved drawing and unchanged audit (`rc=0`).
-
+- [x] Root cause — prior Wasm leaves the checked piece's fields empty (`rc=1`).
+- [x] Addressed — Wasm shows the fold, cutting side and paired hand (`rc=0`).
+- [x] No regression — labels, absent fold diagnosis, undeclared plan and five hashes (`rc=0`).
 ## Verification Log
 
-2026-12-04 UTC: focused MCP and book checks pass after declaring the glossary tokens.
-
+2026-12-04 UTC: Rust, Wasm, page harness and book pass. Missing edge here. MCP 1193 tested retirement.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1193.
+Seed `0e468ab0`. STITCHCAD-G1-1194.
