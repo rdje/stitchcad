@@ -55,7 +55,7 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `closures` | Not offered yet: the viewer shows a dart's legs and not what closing it does |
 | `walk` | Available through the API and MCP |
 | `plant_balance_notch` | Available through the API and MCP |
-| `regenerate` | Not offered yet: the viewer draws one size |
+| `regenerate` | Regenerate from recipe in the browser Grading panel |
 | `grade` | Not offered yet: the viewer draws one size |
 | `check_extremes` | Not offered yet: the viewer draws one size |
 | `export_graded` | Not offered yet: the viewer draws one size |

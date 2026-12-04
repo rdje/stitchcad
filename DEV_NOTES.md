@@ -25,6 +25,7 @@ The reference skirt's six authored labels match both piece previews, native MCP 
 Size-set inspection uses the same sample and override checks as release preview. An invalid override reports its input while the sample geometry remains inspectable (1203).
 The browser grading panel uses the checked size set from its opening worker. The release build replaces stale sizes on reopen and shows an invalid override beside the sample drawing (1204).
 Native chrome reads the same checked size set. The macOS build, drawing-status serialization and chrome checks passed for panel switching, refused open and invalid overrides (1205).
+Browser recipe regeneration uses the session command and returns exact digests and seam findings. The release worker matched the CLI report and preserved the sample drawing and saved bytes (1206).
 
 ## Native canvas pointer input
 
@@ -108,8 +109,7 @@ Units use the matrix. An open dialect or boundary mapping blocks because the wri
 
 ## DXF profile declarations
 
-A typed DXF request checks each pin label and the profile's accepted targets before borrowing
-the required declarations. Field-linked refusals cover missing, duplicate and wrong kinds.
+A typed DXF request checks each pin label and the profile's accepted targets before borrowing the required declarations. Field-linked refusals cover missing, duplicate and wrong kinds.
 An offered default stays in the declaration while its held value remains open.
 
 ## Artifact dependency traversal

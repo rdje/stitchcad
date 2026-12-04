@@ -102,6 +102,18 @@ details. A draft without a declared set shows that the sizes are open. If a
 declared size contains an invalid input override, the panel describes it and
 the sample drawing stays available. [Grading size sets](grading.md#a-size-set)
 
+## Regenerate sizes from the recipe
+
+Choose **Regenerate from recipe** in the reference skirt's Grading panel.
+The engine evaluates XS, S, M, L and XL in that order. Expand a size to see
+its canonical SHA-256 digest and each seam's finding. A seam can match,
+have declared ease or show a defect. The result names the revision that
+ran. If a size cannot be drawn, the message names it and gives the reason.
+
+The canvas keeps showing the sample. This run writes no project files.
+Opening another project clears the recipe results. A refused open keeps
+the previous project and its results. [Recipe regeneration](grading.md#regenerating)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

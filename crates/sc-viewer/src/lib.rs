@@ -208,6 +208,25 @@ pub mod exports {
         }
     }
 
+    /// Regenerates the open project's size set. Returns 0 with the preview or 1 with a diagnostic.
+    #[no_mangle]
+    pub extern "C" fn sc_shell_regenerate_sizes() -> u32 {
+        let result = SHELL.with(|cell| match cell.borrow_mut().as_mut() {
+            Some(shell) => shell.regenerate_sizes(),
+            None => Err("Open a project before regenerating sizes.".to_owned()),
+        });
+        match result {
+            Ok(report) => {
+                set_output(report.to_text());
+                0
+            }
+            Err(reason) => {
+                set_output(reason);
+                1
+            }
+        }
+    }
+
     /// Does the action in input 1 in the open shell, leaving its state as the output. Returns 0, or 1 if no shell is open.
     #[no_mangle]
     pub extern "C" fn sc_shell_act() -> u32 {

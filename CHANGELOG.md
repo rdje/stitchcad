@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1206 — regenerate the browser size set from its recipe
+
+Browser Grading runs the session recipe for all sizes and shows their digests and seam findings. The release worker matched the CLI report for five sizes and preserved the saved sample after success or refusal.
+
 ## STITCHCAD-G1-1205 — show the native grading size set
 
 Native grading shows the base size, saved order or a diagnostic. The macOS build, drawing-status serialization and focused chrome checks passed.
@@ -26,19 +30,15 @@ Native piece inspection shows declared, inherited and unspecified assembly layer
 ## STITCHCAD-G1-1200 — show browser assembly layer indices
 
 Browser piece inspection displays the declared or inherited assembly layer. Focused Rust and release worker checks distinguish zero from an unspecified layer and preserve saved bytes.
-
 ## STITCHCAD-G1-1199 — save and inspect assembly layer indices
 
 Piece layer declarations survive save and reopen. A mirror can inherit its source layer or declare its own. The focused MCP checks verified omitted indices and rejected invalid values without changing the prior draft.
-
 ## STITCHCAD-G1-1198 — show native material assignments
 
 Native piece inspection shows the checked material reference or open reason. The macOS build and focused chrome checks passed, including large revisions and stale selection.
-
 ## STITCHCAD-G1-1197 — show browser material assignments
 
 The selected piece shows its material, exact revision and source or its open reason. Rust, release WebAssembly and focused page checks passed, including unchanged saved bytes.
-
 ## STITCHCAD-G1-1196 — inspect checked piece material assignments
 
 MCP reports saved material references and open reasons. Two focused checks confirmed release preview parity, unchanged inspection after a refusal, and the existing cut-plan behavior.

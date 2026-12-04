@@ -84,6 +84,10 @@ self.onmessage = async ({data}) => {
       case "act":
         result = act(input);
         break;
+      case "regenerate":
+        if (wasm.sc_shell_regenerate_sizes() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
       case "save":
         if (wasm.sc_shell_save_project() !== 0) throw new Error(output());
         result = output();

@@ -81,6 +81,10 @@ Each entry in `points` names its `piece`, its `edge` and which `point` of that e
 
 **A size that cannot be drawn stops the whole thing,** and it says which size and why, including when a recipe's closure does not hold there.
 
+In the browser's **Grading** panel, choose **Regenerate from recipe** to see
+each size's digest and seam findings. The command-line and MCP reports also
+include the point, closure and fit details. [Browser controls](browser-capabilities.md#regenerate-sizes-from-the-recipe)
+
 ## Grading by rule
 
 A draft's `grading` says what its table is called and, for each piece, which corner it `stack`s on, as `edge/to`. `grade` then works a table out from a regeneration of each size, or takes one, as `table` for a project's file or `table_text` for the table itself, and rebuilds every size from the sample. It changes nothing in the Design.

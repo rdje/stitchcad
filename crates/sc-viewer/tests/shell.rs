@@ -380,6 +380,59 @@ fn a_browser_export_exposes_the_current_companion_when_the_writer_makes_one() {
 }
 
 #[test]
+fn regenerating_from_the_shell_matches_the_session_and_preserves_the_sample() {
+    let mut shell = open();
+    let image = shell.save_project_image().expect("save the sample");
+    let before = shell.state();
+    let report = shell.regenerate_sizes().expect("regenerate the skirt");
+    let report = report.as_object().expect("a report");
+    assert_eq!(
+        report["revision"],
+        before.as_object().expect("state")["revision"]
+    );
+    let transcript = replay(&shell.recording(), MemoryRepository::new()).expect("replay the shell");
+    let record = transcript
+        .as_list()
+        .expect("records")
+        .last()
+        .expect("last step");
+    let record = record.as_object().expect("record");
+    assert_eq!(record["do"].as_text(), Some("regenerate"));
+    let full = record["result"]
+        .as_object()
+        .expect("full regeneration report");
+    let previews = report["sizes"].as_list().expect("size previews");
+    let reports = full["sizes"].as_list().expect("size reports");
+    assert_eq!(previews.len(), reports.len());
+    let mut order = Vec::new();
+    for (size, detailed) in previews.iter().zip(reports) {
+        let size = size.as_object().expect("size preview");
+        let detailed = detailed.as_object().expect("size report");
+        order.push(size["size"].as_text().expect("size name"));
+        assert_eq!(size["size"], detailed["size"]);
+        assert_eq!(size["canonical_sha256"], detailed["canonical_sha256"]);
+        let findings = size["seams"].as_list().expect("seam previews");
+        let walked = detailed["walk"].as_list().expect("seam walks");
+        assert_eq!(findings.len(), walked.len());
+        for (finding, walk) in findings.iter().zip(walked) {
+            let finding = finding.as_object().expect("seam preview");
+            let walk = walk.as_object().expect("seam walk");
+            assert_eq!(finding["seam"], walk["seam"]);
+            assert_eq!(finding["finding"], walk["finding"]);
+        }
+    }
+    assert_eq!(order, ["XS", "S", "M", "L", "XL"]);
+    let after = shell.state();
+    for field in ["revision", "piece_count", "lines", "labels", "inputs"] {
+        assert_eq!(
+            before.as_object().expect("state")[field],
+            after.as_object().expect("state")[field]
+        );
+    }
+    assert_eq!(shell.save_project_image().expect("save again"), image);
+}
+
+#[test]
 fn the_book_and_the_shell_name_every_step_a_session_can_take() {
     let mut named: Vec<&str> = COVERAGE.iter().map(|(step, _)| *step).collect();
     let mut steps: Vec<&str> = STEPS.to_vec();

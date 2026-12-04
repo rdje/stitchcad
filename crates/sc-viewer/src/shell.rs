@@ -33,7 +33,10 @@ pub const COVERAGE: [(&str, &str); 29] = [
         "edit_edge",
         "Not offered yet: the viewer does not name a piece's edges",
     ),
-    ("regenerate", "Not offered yet: the viewer draws one size"),
+    (
+        "regenerate",
+        "Regenerate from recipe in the browser Grading panel",
+    ),
     ("grade", "Not offered yet: the viewer draws one size"),
     (
         "check_extremes",
@@ -258,6 +261,18 @@ impl Shell {
         self.issue(&step_named("save"))
             .map_err(|failure| said(&failure))?;
         Ok(super::image_to_text(&self.disk.0.borrow()))
+    }
+
+    /// Regenerates the current size set and returns its revision, size digests and seam findings.
+    ///
+    /// # Errors
+    /// The grading command refused a size or its result could not be read.
+    pub fn regenerate_sizes(&mut self) -> Result<Value, String> {
+        let record = self
+            .issue(&step_named("regenerate"))
+            .map_err(|failure| said(&failure))?;
+        regeneration_preview(&record)
+            .ok_or_else(|| "The regeneration report is incomplete.".to_owned())
     }
 
     fn from_opening(
@@ -728,6 +743,43 @@ impl Shell {
         fields.insert("steps".to_owned(), Value::List(self.recorded.clone()));
         Value::Object(fields)
     }
+}
+
+fn regeneration_preview(record: &Value) -> Option<Value> {
+    let record = record.as_object()?;
+    let report = record.get("result")?.as_object()?;
+    let sizes = report
+        .get("sizes")?
+        .as_list()?
+        .iter()
+        .map(|size| {
+            let size = size.as_object()?;
+            let seams = size
+                .get("walk")?
+                .as_list()?
+                .iter()
+                .map(|seam| {
+                    let seam = seam.as_object()?;
+                    Some(Value::Object(BTreeMap::from([
+                        ("seam".to_owned(), seam.get("seam")?.clone()),
+                        ("finding".to_owned(), seam.get("finding")?.clone()),
+                    ])))
+                })
+                .collect::<Option<Vec<_>>>()?;
+            Some(Value::Object(BTreeMap::from([
+                ("size".to_owned(), size.get("size")?.clone()),
+                (
+                    "canonical_sha256".to_owned(),
+                    size.get("canonical_sha256")?.clone(),
+                ),
+                ("seams".to_owned(), Value::List(seams)),
+            ])))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    Some(Value::Object(BTreeMap::from([
+        ("revision".to_owned(), record.get("revision")?.clone()),
+        ("sizes".to_owned(), Value::List(sizes)),
+    ])))
 }
 
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]

@@ -34,6 +34,10 @@ const gradingDetails = document.getElementById("grading-details");
 const gradingSample = document.getElementById("grading-sample");
 const gradingSizes = document.getElementById("grading-sizes");
 const gradingNotice = document.getElementById("grading-notice");
+const regenerateSizes = document.getElementById("regenerate-sizes");
+const regenerationResult = document.getElementById("regeneration-result");
+const regenerationTitle = document.getElementById("regeneration-title");
+const regenerationSizes = document.getElementById("regeneration-sizes");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
 const measurementUnits = document.getElementById("measurement-unit");
@@ -173,6 +177,37 @@ function showGrading(sizeSet, diagnostic) {
   gradingDetails.hidden = !sizeSet;
   gradingNotice.textContent = sizeSet ? "" : diagnostic?.message ?? "This draft has no declared size set.";
   gradingNotice.hidden = Boolean(sizeSet);
+}
+
+function showRegeneration(report) {
+  const sizes = document.createDocumentFragment();
+  for (const size of report?.sizes ?? []) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    const defects = size.seams.filter(({finding}) => finding === "defect").length;
+    summary.textContent = defects ? `${size.size} · Seam defects ${defects}` : `${size.size} · Regenerated`;
+    const digest = document.createElement("p");
+    digest.textContent = `SHA-256 ${size.canonical_sha256}`;
+    details.append(summary, digest);
+    if (size.seams.length) {
+      const findings = document.createElement("ul");
+      const labels = {matches: "Matches", declared_ease: "Declared ease", defect: "Defect"};
+      for (const {seam, finding} of size.seams) {
+        const row = document.createElement("li");
+        row.textContent = `${seam} · ${labels[finding] ?? finding}`;
+        findings.append(row);
+      }
+      details.append(findings);
+    } else {
+      const noSeams = document.createElement("p");
+      noSeams.textContent = "No seams declared.";
+      details.append(noSeams);
+    }
+    sizes.append(details);
+  }
+  regenerationTitle.textContent = report ? `Recipe results · revision ${report.revision}` : "";
+  regenerationSizes.replaceChildren(sizes);
+  regenerationResult.hidden = !report;
 }
 
 pieceListButton.addEventListener("click", () => showProjectPanel(piecePanel.hidden ? piecePanel : null));
@@ -371,6 +406,7 @@ async function start() {
       pieceChoices = showPieces(opened.pieces, (piece) => moveView({do: "select_piece", piece}));
       gradingButton.hidden = opened.pieces.length === 0;
       showGrading(opened.sizeSet, opened.sizeSetDiagnostic);
+      showRegeneration(null);
       paint();
       showStatus(state.failed ? state.status : "", state.failed);
       if (stage.clientWidth !== width || stage.clientHeight !== height) refit();
@@ -390,6 +426,7 @@ async function start() {
     folder.disabled = busy;
     imageFile.disabled = busy;
     saveProject.disabled = busy || state === null;
+    regenerateSizes.disabled = busy || gradingDetails.hidden;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
@@ -430,6 +467,16 @@ async function start() {
     opening = null;
     setBusy(false);
     showStatus("Project opening canceled.");
+  });
+
+  regenerateSizes.addEventListener("click", async () => {
+    if (regenerateSizes.disabled) return;
+    await projectOperation("Regenerating each size from the recipe…", async () => {
+      showRegeneration(null);
+      const report = await active.request("regenerate");
+      showRegeneration(report);
+      showStatus("Recipe regeneration complete.");
+    });
   });
 
   saveProject.addEventListener("click", () => projectOperation("Preparing project image…", async () => {

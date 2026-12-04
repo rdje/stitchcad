@@ -64,8 +64,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.cancel`
   Status: `done` (`68d9b8d9`, canceled open kept the active project).
 - ID: `G5-SHELLS.2.verify`
-  Status: `done`
-  Evidence: `b91325ca`. Chrome profile measured.
+  Status: `done` (`b91325ca`, Chrome profile measured).
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
   Goal: shared Rust zoom, pan, fit, snap, pick, labels and measurement in user units. Acceptance: implement the book's UX through the bus at micron-scale precision (ADR-0002).
@@ -119,47 +118,35 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: `1dbef01b`. Fold reads 660.000 mm. D494 repairs the experiment lock.
 - ID: `G5-SHELLS.3.measure.mac.units`
-  Status: `done`
-  Evidence: `0c9e5188`, D495. Metal units and fit clearance.
+  Status: `done` (`0c9e5188`, D495, Metal units and fit clearance).
 - ID: `G5-SHELLS.3.labels.mac`
-  Status: `done`
-  Evidence: `ba150439`. Native labels at both sizes.
+  Status: `done` (`ba150439`, native labels at both sizes).
 - ID: `G5-SHELLS.3.pick.linux`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1179. GTK selects cut edges on Wayland.
+  Status: `done` (1179, GTK selects cut edges on Wayland).
 - ID: `G5-SHELLS.3.snap.linux`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1180. GTK Shift-click snaps to the cut vertex.
+  Status: `done` (1180, GTK Shift-click snaps to the cut vertex).
 - ID: `G5-SHELLS.3.measure.linux`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1181. GTK readout shares the exact formatter.
+  Status: `done` (1181, GTK readout shares the exact formatter).
 - ID: `G5-SHELLS.3.measure.linux.units`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1182, D500. Inline units stay visible on Wayland.
+  Status: `done` (1182, D500, inline units stay visible on Wayland).
 - ID: `G5-SHELLS.3.labels.linux`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1184. Wayland draws six labels with GTK navigation and measurement.
+  Status: `done` (1184, Wayland draws six labels with GTK navigation and measurement).
 - ID: `G5-SHELLS.4`
   Status: `done` (focused verification, live checks in `.10`).
   Goal: piece list, selection, names, multiplicity, mirroring, fold, face/wrong-side, material, layer and labels. Acceptance: editable Piece fields or reasons for read-only values, and preview labels match exports.
 - ID: `G5-SHELLS.4.list.web`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1185. Rust and worker checks. Live proof in `.10`.
+  Status: `done` (1185, Rust and worker checks, live proof in `.10`).
 - ID: `G5-SHELLS.4.list.native`
   Status: `done`
   Evidence: `de50b2c7`, D503. macOS 27.2.1 displays five M × 1 rows, retains on refusal and clears undrafted. Seven hashes match.
 - ID: `G5-SHELLS.4.select.web`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1189. Closed browser cut outline. Live proof in `.10`.
+  Status: `done` (1189, closed browser cut outline, live proof in `.10`).
 - ID: `G5-SHELLS.4.select.native`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1190. Native outline and active row. D504 in `.10`.
+  Status: `done` (1190, native outline and active row, D504 in `.10`).
 - ID: `G5-SHELLS.4.labels.web`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1191. Browser draft labels. Live reload in `.10`.
+  Status: `done` (1191, browser draft labels, live reload in `.10`).
 - ID: `G5-SHELLS.4.labels.native`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1192. Native draft labels. Live proof in `.10`.
+  Status: `done` (1192, native draft labels, live proof in `.10`).
 - ID: `G5-SHELLS.4.cut-plan`
   Status: `done`
   Evidence: STITCHCAD-G1-1193. MCP checks the draft cut plan.
@@ -192,7 +179,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1202. Default A0 PDF contains the six authored skirt labels once.
 - ID: `G5-SHELLS.5`
   Status: `in_progress`
-  Goal: show sizes, base, both paths, interchange modes, tolerance and bounded divergence. Check extremes.
+  Goal: show sizes, base, both paths, interchange modes, equivalence, tolerance and bounded divergence. Check extremes.
 - ID: `G5-SHELLS.5.size-set`
   Status: `done`
   Evidence: STITCHCAD-G1-1203. MCP size set matches release preview.
@@ -200,6 +187,8 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done` (STITCHCAD-G1-1204, browser base, order and diagnostic).
 - ID: `G5-SHELLS.5.size-set.native`
   Status: `done` (STITCHCAD-G1-1205, native base, size order and diagnostic).
+- ID: `G5-SHELLS.5.regenerate.web`
+  Status: `done` (1206, browser regeneration and per-size seam findings).
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameters and diagnostic templates. Write through `sc-api`.
@@ -233,16 +222,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5` | `in_progress` | Browser recipe regeneration. |
+| 1 | `G5-SHELLS.5` | `in_progress` | Native recipe regeneration. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior chrome lacks a grading panel (rg rc=1).
-- [x] Addressed — macOS build and exact serde test pass (rc=0).
-- [x] No regression — panel switch, refused open, open/invalid declarations and five hashes pass (rc=0).
+- [x] Root cause — old Wasm lacks the regeneration export (Node rc=1).
+- [x] Addressed — release worker matches CLI for five size digests and 35 findings (rc=0).
+- [x] No regression — failed XS, refused open, sample bytes and six fixture hashes pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, exact Rust, chrome and book pass. Live proof in `.10`.
+2026-12-04 UTC: two exact Rust tests, release Wasm, worker/page and book pass. Live proof in `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1205.
+Seed `0e468ab0`. STITCHCAD-G1-1206.
