@@ -1066,6 +1066,10 @@ focus its saved declaration and evidence. Changing the format, stage
 or edition clears the previous result. The check leaves the saved
 edition untouched and creates no export.
 
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+stage names and decisions such as **Blocked** expand. **Inspect field**
+still opens the checked field, with the original default and evidence.
+
 ### Check format inputs on desktop
 
 View the saved edition and open **Uncertainty and evidence**, then

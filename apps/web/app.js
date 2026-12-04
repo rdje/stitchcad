@@ -737,6 +737,12 @@ function configureProfileSetupControls(message) {
   savedProfilePreview.setAttribute("aria-label", message("profile-editions-saved"));
   profileUncertaintyButton.textContent = message("profile-uncertainty");
   profileUncertaintyPanel.setAttribute("aria-label", message("profile-uncertainty-region"));
+  document.getElementById("profile-format-policy-title").textContent = message("profile-format-heading");
+  profileFormatPolicyEmpty.textContent = message("profile-format-empty");
+  document.getElementById("profile-format-policy-target-label").textContent = message("profile-format-target");
+  document.getElementById("profile-format-policy-stage-label").textContent = message("profile-format-stage");
+  document.getElementById("check-profile-format-policy").textContent = message("profile-format-check");
+  profileFormatPolicyResult.setAttribute("aria-label", message("profile-format-result"));
 }
 
 function configureDraftExportControls(message) {
@@ -1086,9 +1092,10 @@ async function start() {
   function chooseProfileFormatStage() {
     const available = profileFormatOptions.get(profileFormatPolicyTarget.value) ?? [];
     const selected = profileFormatPolicyStage.value;
-    const labels = {preview: "Preview", draft: "Draft", production: "Production check"};
     profileFormatPolicyStage.replaceChildren();
-    for (const stage of available) addSelectOption(profileFormatPolicyStage, stage, labels[stage]);
+    for (const stage of available) {
+      addSelectOption(profileFormatPolicyStage, stage, shellMessage("profile-format-stage-option", {stage}));
+    }
     profileFormatPolicyStage.value = available.includes(selected) ? selected : available[0] ?? "";
     clearProfileFormatPolicy();
   }
@@ -1106,30 +1113,28 @@ async function start() {
   }
 
   function showProfileFormatPolicy({format_fields: fields}) {
-    const dispositions = {permit: "Permitted", badge: "Badge required", sidecar: "Export notes required", block: "Blocked"};
-    const resolutions = {ask_human: "Ask a person", solve_choice: "Solver choice for the drawing"};
     const labels = new Map(parameterCatalog.parameters.map(({field, label}) => [field, label]));
     const list = document.createElement("ul");
     for (const {parameter, disposition, preference_badge: preferenceBadge, resolution} of fields) {
       const row = document.createElement("li");
       const title = document.createElement("strong");
       const label = labels.get(parameter.name) ?? parameter.name.replaceAll("_", " ");
-      title.textContent = `${label} · ${dispositions[disposition]}`;
+      title.textContent = shellMessage("profile-format-field", {field: label, disposition});
       const details = [];
-      if (Object.hasOwn(parameter, "value")) details.push(["Value", profileValueLabel(parameter.value)]);
-      if (Object.hasOwn(parameter, "default")) details.push(["Offered default", profileValueLabel(parameter.default)]);
-      if (resolution) details.push(["Resolution", resolutions[resolution]]);
+      if (Object.hasOwn(parameter, "value")) details.push([shellMessage("profile-uncertainty-value"), profileValueLabel(parameter.value)]);
+      if (Object.hasOwn(parameter, "default")) details.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default)]);
+      if (resolution) details.push([shellMessage("profile-uncertainty-resolution"), shellMessage("profile-format-resolution", {resolution})]);
       const effect = artifactEffectLabel(parameter.artifact_effect, profileSetup);
-      if (effect) details.push(["Artifact effect", effect]);
-      if (preferenceBadge) details.push(["Preference", "Include its provenance"]);
+      if (effect) details.push([shellMessage("profile-uncertainty-effect"), effect]);
+      if (preferenceBadge) details.push([shellMessage("profile-review-preference"), shellMessage("profile-format-preference")]);
       row.append(title);
       if (details.length) row.append(evidenceDetails(details));
       const field = Array.from(profileUncertaintyFields.children).find(({dataset}) => dataset.field === parameter.name);
       if (field) {
         const inspect = document.createElement("button");
         inspect.type = "button";
-        inspect.textContent = "Inspect field";
-        inspect.setAttribute("aria-label", "Inspect " + label);
+        inspect.textContent = shellMessage("profile-format-inspect");
+        inspect.setAttribute("aria-label", shellMessage("profile-format-inspect-field", {field: label}));
         inspect.addEventListener("click", () => {
           field.open = true;
           field.children[0].focus();
@@ -2319,7 +2324,7 @@ async function start() {
     const stage = profileFormatPolicyStage.value;
     if (!profileFormatOptions.get(target)?.includes(stage)) return;
     clearProfileFormatPolicy();
-    await projectOperation("Checking format inputs…", async () => {
+    await projectOperation(shellMessage("profile-format-checking"), async () => {
       showProfileFormatPolicy(await active.request("inspect_profile_format_policy", {profile_id, content_version, target, stage}));
       showStatus("");
     });

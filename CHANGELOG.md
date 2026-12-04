@@ -6,6 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1353 — localize browser format inputs
+
+Expand policy controls and decisions.
+
 ## STITCHCAD-G1-1352 — localize desktop uncertainty and evidence
 
 Share field and claim labels.
@@ -163,13 +167,9 @@ Save HTML with the exact JSON.
 ## STITCHCAD-G1-1312 — save a checked per-garment quote pack
 Save quote JSON by digest and protect conflicting bytes.
 ## STITCHCAD-G1-1311 — report per-garment quote readiness
-
 Check quote fields, seam walks and references. Preview unapproved.
-
 ## STITCHCAD-G1-1310 — preview authored quote issue data
-
-Keep the style ID, version and validated calendar date with the quote pack.
-
+Keep the style ID, version and validated date with the quote pack.
 ## STITCHCAD-G1-1309 — preview placed notions and counts in the quote pack
 
 Show the checked hardware inventory and unresolved physical copy allocation.
@@ -426,11 +426,11 @@ Native uses the browser cut outline. macOS build and renderer checks pass. D504 
 ## STITCHCAD-G1-1189 — select the browser piece outline from the list
 Piece choice highlights its cut outline. Rust and Wasm preserve saved bytes. Live browser proof stays in G5.
 ## STITCHCAD-G1-1188 — list draft pieces in the native shell
-macOS showed five size M pieces and cut counts. Toolbar scroll fixed in D503. Both projects matched all seven checksums.
+macOS showed 5 M pieces and cut counts. D503 fixed toolbar scroll. Both projects matched 7 checksums.
 ## STITCHCAD-G1-1187 — verify the native X11 viewport
-Xorg passed wheel zoom, drag, fit, resize, six labels and three measurement units. The two saved projects matched all 19 original checksums.
+Xorg passed wheel zoom, drag, fit, resize, 6 labels and 3 units. Both projects matched 19 checksums.
 ## STITCHCAD-G1-1186 — supervise the StitchCAD ReasonBraid listener
-The managed CLI took over the existing enrollment. Listener status reported an owned, ready stream after the direct subscription stopped.
+The managed CLI reused enrollment and showed an owned, ready stream after the direct listener stopped.
 ## STITCHCAD-G1-1185 — list draft pieces in the browser
 Browser lists piece names, sizes and cut quantities. Rust and Wasm checks pass. D501 tracks live browser proof.
 ## STITCHCAD-G1-1184 — display draft annotations on Linux

@@ -202,16 +202,16 @@
           <button id="withdraw-profile-observation" type="button" aria-controls="profile-withdrawal-edit" aria-expanded="false" hidden>Withdraw an observation</button>
           <section id="profile-uncertainty" class="profile-review" tabindex="-1" hidden>
             <details id="profile-format-policy">
-              <summary>Format inputs</summary>
-              <p id="profile-format-policy-empty" role="status" hidden>No format checks are available for this edition’s targets.</p>
+              <summary id="profile-format-policy-title"></summary>
+              <p id="profile-format-policy-empty" role="status" hidden></p>
               <form id="profile-format-policy-form" hidden>
                 <fieldset id="profile-format-policy-controls" class="profile-fields" disabled>
-                  <label>Target <select id="profile-format-policy-target" required></select></label>
-                  <label>Stage <select id="profile-format-policy-stage" required></select></label>
-                  <button type="submit">Check format inputs</button>
+                  <label><span id="profile-format-policy-target-label"></span> <select id="profile-format-policy-target" required></select></label>
+                  <label><span id="profile-format-policy-stage-label"></span> <select id="profile-format-policy-stage" required></select></label>
+                  <button id="check-profile-format-policy" type="submit"></button>
                 </fieldset>
               </form>
-              <section id="profile-format-policy-result" aria-label="Format input decisions" tabindex="-1" hidden></section>
+              <section id="profile-format-policy-result" tabindex="-1" hidden></section>
             </details>
             <div id="profile-uncertainty-fields"></div>
           </section>

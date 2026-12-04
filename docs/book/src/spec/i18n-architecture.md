@@ -248,6 +248,10 @@ and [desktop](factory-profiles.md#view-uncertainty-and-evidence-on-desktop)
 uncertainty dashboards expand field states, detail labels and observation
 badges. The report keeps its values, claim order, settings and digests exact.
 
+The [browser format check](factory-profiles.md#check-format-inputs-in-the-browser)
+expands stage labels, policy decisions and the action that opens a saved
+field. The selected writer and policy stage keep their stored keys.
+
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
 rejects missing IDs and arguments. For example, the check catches a missing

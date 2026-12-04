@@ -425,3 +425,35 @@ profile-evidence-procedure = Procedure
 profile-evidence-observations = Observations in this claim
 profile-uncertainty-loading = Loading uncertainty and evidence…
 profile-uncertainty-load-failed = The edition’s uncertainty could not be loaded.
+
+profile-format-heading = Format inputs
+profile-format-empty = No format checks are available for this edition’s targets.
+profile-format-target = Target
+profile-format-stage = Stage
+profile-format-stage-option =
+    { $stage ->
+        [draft] Draft
+        [preview] Preview
+        [production] Production check
+       *[other] { $stage }
+    }
+profile-format-check = Check format inputs
+profile-format-checking = Checking format inputs…
+profile-format-result = Format input decisions
+profile-format-field =
+    { $field } · { $disposition ->
+        [permit] Permitted
+        [badge] Badge required
+        [sidecar] Export notes required
+        [block] Blocked
+       *[other] { $disposition }
+    }
+profile-format-resolution =
+    { $resolution ->
+        [ask_human] { profile-uncertainty-ask }
+        [solve_choice] Solver choice for the drawing
+       *[other] { $resolution }
+    }
+profile-format-preference = Include its provenance
+profile-format-inspect = Inspect field
+profile-format-inspect-field = Inspect { $field }
