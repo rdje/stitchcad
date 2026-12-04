@@ -1216,17 +1216,20 @@ The form uses the same value controls and exact number format as the
 [browser editor](#record-an-observation-in-the-browser).
 
 The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
-expands the desktop form labels and typed value hints. Digests, JSON
-examples, receiver versions and entered values remain readable.
+expands the desktop form labels, typed value hints, review heading and
+save action. The review preserves the exact observation ID, digest,
+JSON settings, observed value and receiver version.
 
 For example, to review an observation while the cut layer answer is
 open, select the cut layer field and the observed boundary. Provide
 the tested DXF path and digest, operator, date and result. Select
-**Preview observation** to see the checked record, then select **Save
-reviewed observation** to append it to the private ledger in the open
-project folder. Edits require a fresh preview. If the project changes
-on disk before the save, reopen it and review the new observation
-against the updated ledger.
+**Preview observation** to check the artifact, recorded result and
+ledger path under **Proposed observation**. Select **Save reviewed
+observation** to append the record to the private ledger in the open
+project folder. While the save runs, the editor shows **Saving project
+changes…**. Edits require a fresh preview. If the project changes on
+disk before the save, reopen it and review the new observation against
+the updated ledger.
 
 ### Review a withdrawal on desktop
 

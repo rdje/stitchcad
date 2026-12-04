@@ -521,7 +521,7 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
       <h2 id="profile-editor-title">{shellMessage("profile-heading")}</h2>
       {session && <SavedProfileEditions session={session} setup={setup} disabled={disabled} revision={editionsRevision}
         setSaving={setSaving} refresh={() => setEditionsRevision((revision) => revision + 1)} />}
-      {saving && <p role="status">{shellMessage("profile-setup-saving")}</p>}
+      {saving && <p role="status">{shellMessage("profile-saving")}</p>}
       <p>{shellMessage("profile-setup-intro")}</p>
       {setup ? <>
         <form ref={form} id="profile-form" onSubmit={previewProfile} onInput={() => setReview({ kind: "idle" })}>
@@ -1213,10 +1213,10 @@ function ProfileObservationForm({ session, profile, disabled, fields, targets, s
     try {
       const response = await invoke<string>("preview_profile_observation", { session, draft: JSON.stringify({ observation }) });
       const proposal = JSON.parse(response) as ProfileObservationPreview;
-      if (typeof proposal.review !== "string") throw new Error("The observation preview returned no review token.");
+      if (typeof proposal.review !== "string") throw new Error(shellMessage("profile-observation-review-missing"));
       setReview({ kind: "ready", proposal });
     } catch (failure) {
-      setReview({ kind: "failed", message: errorMessage(failure, "The observation could not be previewed.") });
+      setReview({ kind: "failed", message: errorMessage(failure, shellMessage("profile-observation-preview-failed")) });
     }
   }
 
@@ -1228,7 +1228,7 @@ function ProfileObservationForm({ session, profile, disabled, fields, targets, s
       await saveObservation(proposal.review);
     } catch (failure) {
       setReview({ kind: "ready", proposal,
-        saveError: errorMessage(failure, "The reviewed observation could not be saved.") });
+        saveError: errorMessage(failure, shellMessage("profile-observation-save-failed")) });
     }
   }
 
@@ -1271,11 +1271,11 @@ function ProfileObservationForm({ session, profile, disabled, fields, targets, s
         <button type="submit">{shellMessage("profile-observation-preview")}</button>
       </fieldset>
     </form>
-    {review.kind === "preparing" && <p role="status">Checking the proposed observation…</p>}
+    {review.kind === "preparing" && <p role="status">{shellMessage("profile-observation-checking")}</p>}
     {review.kind === "failed" && <p className="error" role="alert">{review.message}</p>}
     {review.kind === "ready" && field && <>
       <ObservationPreview proposal={review.proposal} field={field} targets={targets} />
-      <button type="button" disabled={disabled} onClick={save}>Save reviewed observation</button>
+      <button type="button" disabled={disabled} onClick={save}>{shellMessage("profile-observation-save")}</button>
       {review.saveError && <p className="error" role="alert">{review.saveError}</p>}
     </>}
   </>;
@@ -1358,8 +1358,8 @@ function ObservationPreview({ proposal: { observation, path }, field, targets }:
   field: ProfileParameterSpec;
   targets: ParameterCatalog["artifact_targets"];
 }) {
-  return <EvidenceReview titleId="proposed-observation-title" title={"Proposed observation · " + observation.id}
-    rows={[...observationDetails(observation, field, targets), ["Project ledger", path]]} />;
+  return <EvidenceReview titleId="proposed-observation-title" title={shellMessage("profile-observation-proposed", {id: observation.id})}
+    rows={[...observationDetails(observation, field, targets), [shellMessage("profile-evidence-ledger"), path]]} />;
 }
 
 type EvidenceRow = [label: string, value: string, className?: string];
@@ -1369,16 +1369,20 @@ function observationDetails(observation: ProfileObservation, field: ProfileParam
   const { claim, system, target, observer, date, procedure, result, supersedes } = observation;
   const observed = field?.choices.find(({ value }) => value === claim.value)?.label ?? profileValueLabel(claim.value);
   const rows: EvidenceRow[] = [
-    ["Edition", claim.profile_id + " · " + claim.content_version],
-    ["Field", field?.label ?? claim.parameter.replaceAll("_", " ")], ["Observed value", observed],
-    ["Receiver", [system.vendor, system.product, system.version].join(" ")],
-    ["Artifact target", targets.find(({ value }) => value === target)?.label ?? target],
-    ["Import settings", JSON.stringify(observation.import_settings)],
+    [shellMessage("profile-editions-edition"), claim.profile_id + " · " + claim.content_version],
+    [shellMessage("profile-citation-field"), field?.label ?? claim.parameter.replaceAll("_", " ")],
+    [shellMessage("profile-observation-value"), observed],
+    [shellMessage("profile-evidence-receiver"), [system.vendor, system.product, system.version].join(" ")],
+    [shellMessage("profile-evidence-target"), targets.find(({ value }) => value === target)?.label ?? target],
+    [shellMessage("profile-evidence-import"), JSON.stringify(observation.import_settings)],
     [shellMessage("production-artifact-digests"),
       Object.entries(observation.artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n"), "profile-observation-digests"],
-    ["Procedure", procedure], ["Observer", observer], ["Date", date], ["Recorded result", observationResults[result]],
+    [shellMessage("profile-evidence-procedure"), procedure],
+    [shellMessage("profile-observation-observer"), observer],
+    [shellMessage("profile-observation-date"), date],
+    [shellMessage("profile-observation-result"), observationResults[result]],
   ];
-  if (supersedes) rows.push(["Supersedes", supersedes]);
+  if (supersedes) rows.push([shellMessage("profile-observation-supersedes"), supersedes]);
   return rows;
 }
 
