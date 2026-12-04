@@ -313,6 +313,11 @@ expanded. A successful project open clears the previous selection. If
 one file is unreadable, its path and reason appear beside the checked
 editions. [How editions are checked](factory-profiles.md#find-a-private-edition)
 
+Choose **Uncertainty and evidence** to see how each saved answer is
+classified and which exact observations support it. Open a claim to
+compare its receiver, import settings and artifact digests.
+[Desktop example](factory-profiles.md#view-uncertainty-and-evidence-on-desktop)
+
 ### Preview a change to a saved parameter
 
 After **View edition**, choose **Edit parameters**. Choose an enum,

@@ -475,6 +475,27 @@ async fn read_profile_edition(
 }
 
 #[tauri::command]
+async fn inspect_profile_uncertainty(
+    session: String,
+    profile_id: String,
+    content_version: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::inspect_profile_uncertainty(app, session, profile_id, content_version).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, profile_id, content_version, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Viewing Factory Profile uncertainty is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn list_profile_evidence(
     session: String,
     profile_id: String,
@@ -729,6 +750,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         save_profile_edition,
         list_profile_editions,
         read_profile_edition,
+        inspect_profile_uncertainty,
         list_profile_evidence,
         preview_profile_citations,
         preview_profile_observation,
@@ -756,6 +778,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         save_profile_edition,
         list_profile_editions,
         read_profile_edition,
+        inspect_profile_uncertainty,
         list_profile_evidence,
         preview_profile_citations,
         preview_profile_observation,

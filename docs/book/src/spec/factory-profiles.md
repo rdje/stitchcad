@@ -1006,6 +1006,20 @@ millimetres while the offered default and the human resolution remain
 visible. Two different artifact digests lead to two claim entries.
 Choosing another edition closes the current report.
 
+### View uncertainty and evidence on desktop
+
+In **Factory Profile**, view a saved edition and choose **Uncertainty
+and evidence**. Open a field to read its saved declaration, offered
+default, possible choices, export effect and citations. Open fields
+start expanded. This also works for a saved project without a drawing.
+
+For example, expand **Drawing units** and open the **Conflicting**
+claim. Read the observed edition, value, receiver, settings, artifact
+digests and procedure. The rows below identify which observations
+are active or withdrawn and show who ran each one and when. A claim
+about a different file has its own badge. Choosing another edition
+closes the report.
+
 ### Inspect format inputs for an artifact
 
 Call `inspect_profile_format_policy` with Inspect authority after

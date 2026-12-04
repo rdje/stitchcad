@@ -195,6 +195,9 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .profile-review { margin-block-start: .65rem; overflow-wrap: anywhere; }
 .profile-review dl { margin: .45rem 0 0; }
 .profile-review dd { margin: 0 0 .35rem; }
+.profile-uncertainty-field { border-block-start: 1px solid #dfe6dc; padding-block: .4rem; }
+.profile-uncertainty-field summary { cursor: pointer; }
+.profile-uncertainty-field details { margin-block: .5rem .25rem; margin-inline-start: .75rem; }
 .profile-observation-digests { white-space: pre-line; }
 .error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }
 .status .error { margin-top: 8px; }

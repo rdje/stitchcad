@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1282 — show desktop uncertainty and evidence
+
+Inspect saved fields and each exact evidence claim in the desktop app.
+
 ## STITCHCAD-G1-1281 — show browser format policy
 
 Check writer inputs by stage and open the saved field from its result.
@@ -279,16 +283,12 @@ The skirt fold shows 660.000 mm, 66.0000 cm or 25.98425 in. The unit survives pr
 ## STITCHCAD-G1-1174 — measure cut edges in the macOS viewport
 The skirt fold reads 660.000 mm through navigation with the shared formatter. D494 restores the canvas experiment lockfile.
 ## STITCHCAD-G1-1173 — snap to cut corners in the macOS viewport
-
-Shift-click marked the skirt fold's exact corner through drag, zoom and fit. Plain click still picked the edge. Both saved projects matched their original files.
+Shift-click marked the exact skirt fold corner through navigation. Click picked the edge. Both saved projects matched.
 ## STITCHCAD-G1-1172 — select cut edges in the macOS viewport
-
-In the Metal window, the skirt fold highlight followed drag, zoom and fit. Blank canvas and project open cleared it. Saved files matched byte for byte.
+The Metal skirt fold highlight followed navigation. Blank canvas and reopen cleared it. Saved bytes matched.
 ## STITCHCAD-G1-1171 — show readable browser pattern labels
-
-Both Chrome renderers show six skirt labels without overlap at both tested fitted sizes, including beside the measurement readout (D481, D493). Saved project bytes match.
+Both Chrome renderers show six clear skirt labels at both fitted sizes beside the measurement. Saved bytes match (D481, D493).
 ## STITCHCAD-G1-1170 — choose browser measurement units
-
 Both Chrome renderers showed the same cut edge in millimetres, centimetres and inches. The choice followed project opens in the tab and left the saved image identical.
 ## STITCHCAD-G1-1169 — read exact cut-edge measurements in the browser
 

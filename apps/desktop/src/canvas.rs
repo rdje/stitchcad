@@ -152,6 +152,22 @@ impl OpenProject {
             .read_profile_edition_for_display(&profile_id, &version)?)
     }
 
+    fn inspect_profile_uncertainty(
+        &mut self,
+        session: &str,
+        profile_id: String,
+        version: String,
+    ) -> Result<Value, ProjectError> {
+        self.check_profile_session(session)?;
+        let pin = Value::Object(BTreeMap::from([
+            ("profile_id".to_owned(), Value::Text(profile_id)),
+            ("content_version".to_owned(), Value::Text(version)),
+        ]));
+        Ok(sc_cli::profile_setup::edition_for_display(
+            self.api.call("inspect_profile_uncertainty", &pin)?,
+        ))
+    }
+
     fn list_profile_evidence(
         &mut self,
         session: &str,
@@ -623,6 +639,51 @@ mod project_tests {
 
         let withdrawal = r#"{"revocation":{"id":"ev:withdrawal","revokes":"ev:width","observer":"Fixture","date":"2026-12-04","reason":"Receiver run withdrawn"}}"#;
         let trace = project.api.call("trace", &Value::Null).expect("trace");
+        let uncertainty = |project: &mut OpenProject, session| {
+            project.inspect_profile_uncertainty(
+                session,
+                "cutting-room".to_owned(),
+                "1.0.0".to_owned(),
+            )
+        };
+        assert_eq!(
+            uncertainty(&mut project, "7")
+                .expect_err("stale session")
+                .code,
+            "project_changed"
+        );
+        let report = uncertainty(&mut project, "8").expect("current uncertainty");
+        let fields = report.as_object().expect("uncertainty report")["fields"]
+            .as_list()
+            .expect("saved fields");
+        let width = fields[0].as_object().expect("cutting width field");
+        assert_eq!(
+            width["parameter"].as_object().expect("saved declaration")["value"].as_text(),
+            Some("9223372036854775807")
+        );
+        let scopes = width["evidence_scopes"].as_list().expect("observed widths");
+        assert_eq!(scopes.len(), 2);
+        for (value, matches) in [("9223372036854775807", true), ("1500", false)] {
+            assert!(scopes.iter().any(|entry| {
+                let entry = entry.as_object().expect("claim report");
+                let scope = entry["scope"].as_object().expect("exact claim scope");
+                let claim = scope["claim"].as_object().expect("observed claim");
+                claim["value"].as_text() == Some(value)
+                    && entry["matches_value"] == Value::Bool(matches)
+            }));
+        }
+        assert_eq!(
+            project.api.call("trace", &Value::Null).expect("trace"),
+            trace
+        );
+        assert_eq!(
+            fs::read(&prior_path).expect("original edition"),
+            prior_bytes
+        );
+        assert_eq!(
+            fs::read_to_string(&ledger_path).expect("original ledger"),
+            ledger
+        );
         assert_eq!(
             project
                 .preview_profile_withdrawal("7", withdrawal)
@@ -1886,6 +1947,21 @@ pub(super) async fn read_profile_edition(
             .ok_or_else(profile_project_unavailable)?
             .read_profile_edition(&session, profile_id, version)
             .map(|profile| profile.to_text())
+    })
+    .await
+}
+
+pub(super) async fn inspect_profile_uncertainty(
+    app: AppHandle,
+    session: String,
+    profile_id: String,
+    version: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .inspect_profile_uncertainty(&session, profile_id, version)
+            .map(|report| report.to_text())
     })
     .await
 }
