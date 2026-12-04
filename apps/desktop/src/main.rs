@@ -475,6 +475,48 @@ async fn read_profile_edition(
 }
 
 #[tauri::command]
+async fn list_profile_evidence(
+    session: String,
+    profile_id: String,
+    content_version: String,
+    parameter: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::list_profile_evidence(app, session, profile_id, content_version, parameter).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, profile_id, content_version, parameter, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Viewing Factory Profile evidence is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
+async fn preview_profile_citations(
+    session: String,
+    change: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::preview_profile_citations(app, session, change).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, change, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Previewing Factory Profile changes is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn regenerate_sizes(view: String, app: AppHandle) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
@@ -607,6 +649,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         save_profile_edition,
         list_profile_editions,
         read_profile_edition,
+        list_profile_evidence,
+        preview_profile_citations,
         describe_profile_parameters,
         preview_profile_parameter,
         preview_profile_targets,
@@ -628,6 +672,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         save_profile_edition,
         list_profile_editions,
         read_profile_edition,
+        list_profile_evidence,
+        preview_profile_citations,
         describe_profile_parameters,
         preview_profile_parameter,
         preview_profile_targets,

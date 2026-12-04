@@ -146,6 +146,32 @@ impl OpenProject {
             .read_profile_edition_for_display(&profile_id, &version)?)
     }
 
+    fn list_profile_evidence(
+        &mut self,
+        session: &str,
+        profile_id: String,
+        version: String,
+        parameter: String,
+    ) -> Result<Value, ProjectError> {
+        self.check_profile_session(session)?;
+        let pin = Value::Object(BTreeMap::from([
+            ("profile_id".to_owned(), Value::Text(profile_id)),
+            ("content_version".to_owned(), Value::Text(version)),
+            ("parameter".to_owned(), Value::Text(parameter)),
+        ]));
+        Ok(sc_cli::profile_setup::edition_for_display(
+            self.api.call("list_profile_evidence", &pin)?,
+        ))
+    }
+
+    fn preview_profile_citations(
+        &mut self,
+        session: &str,
+        change: &str,
+    ) -> Result<Value, ProjectError> {
+        self.preview_profile_change(session, change, "preview_profile_citations")
+    }
+
     fn preview_profile_parameter(
         &mut self,
         session: &str,
@@ -425,6 +451,117 @@ mod project_tests {
             .path
             .join("exports/graded-refused.dxf.record.json")
             .exists());
+    }
+
+    #[test]
+    fn profile_citation_review_saves_an_exact_edition_to_the_open_project() {
+        let (fixture, _) = project_fixture("profile-citations", false);
+        let original = r#"{"profile_id":"cutting-room","schema_version":"2.0","content_version":"1.0.0",
+          "system":{"vendor":"Example","product":"CAD","version_range":["13.x"]},"accepts":["dxf-aama-named"],
+          "parameters":[{"name":"max_cutting_width_mm","type":"f32","state":"known","value":9223372036854775807}],
+          "constraints_ast":[{"ast_version":1,"id":"positive-width","scope":"profile","status":"hard",
+            "provenance":["Receiver manual"],"template":[{"text":"The cutting width must be positive."}],
+            "condition":{"op":"compare","relation":"gt","left":{"terms":[{"parameter":"max_cutting_width_mm","coefficient":1}],"constant":0},
+              "right":{"terms":[],"constant":0,"unit":"mm"}}}],
+          "composition":{"precedence":["hard_restriction","factory_override","preference","default"]}}"#;
+        let observation = r#"{"schema_version":1,"id":"ev:width","claim":{"profile_id":"cutting-room","content_version":"1.0.0","parameter":"max_cutting_width_mm","value":9223372036854775807},"system":{"vendor":"Example","product":"CAD","version":"13.2"},"target":"dxf-aama-named","import_settings":{"units":"mm"},"artifact_hashes":{"exports/skirt.dxf":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"procedure":"Inspect the synthetic cutting width","observer":"Fixture","date":"2026-12-04","result":"accepted"}"#;
+        let other = observation
+            .replace("ev:width", "ev:other")
+            .replace("9223372036854775807", "1500");
+        let ledger = format!(
+            r#"{{"schema_version":1,"events":[{{"observation":{observation}}},{{"observation":{other}}}]}}"#
+        );
+        let ledger_path = fixture.path.join("profiles/evidence.json");
+        fs::create_dir(fixture.path.join("profiles")).expect("private profile folder");
+        fs::write(&ledger_path, &ledger).expect("save the fixture ledger");
+        let (_, api) = open_saved_project(&fixture.root, &fixture.relative).expect("open project");
+        let mut project = OpenProject {
+            session: 8,
+            view: None,
+            api,
+            reviewed_change: None,
+        };
+        let prior = project
+            .save_profile_edition("8", parse(original).expect("base edition"))
+            .expect("save base edition");
+        let prior_path = fixture.path.join(prior);
+        let prior_bytes = fs::read(&prior_path).expect("base bytes");
+        let list = |project: &mut OpenProject, session| {
+            project.list_profile_evidence(
+                session,
+                "cutting-room".to_owned(),
+                "1.0.0".to_owned(),
+                "max_cutting_width_mm".to_owned(),
+            )
+        };
+        assert_eq!(
+            list(&mut project, "7").expect_err("stale session").code,
+            "project_changed"
+        );
+        let observations = list(&mut project, "8").expect("list evidence").to_text();
+        assert!(observations.contains("\"id\": \"ev:width\""));
+        assert!(observations.contains("\"value\": \"9223372036854775807\""));
+        assert!(!observations.contains("ev:other"));
+        let change = r#"{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.1.0","citations":{"parameter":"max_cutting_width_mm","evidence":["ev:width"]}}"#;
+        let proposal = project
+            .preview_profile_citations("8", change)
+            .expect("preview");
+        let token = proposal.as_object().expect("proposal")["review"]
+            .as_text()
+            .expect("review token");
+        let next_path = fixture.path.join("profiles/cutting-room/1.1.0.json");
+        assert!(!next_path.exists());
+        let invalid = change.replace("ev:width", "ev:other");
+        assert_eq!(
+            project
+                .preview_profile_citations("8", &invalid)
+                .expect_err("different value")
+                .code,
+            "profile_evidence_scope"
+        );
+        assert_eq!(
+            project
+                .save_reviewed_profile_parameter("8", token)
+                .expect_err("stale review")
+                .code,
+            "profile_review_stale"
+        );
+        let proposal = project
+            .preview_profile_citations("8", change)
+            .expect("review again");
+        let token = proposal.as_object().expect("proposal")["review"]
+            .as_text()
+            .expect("review token");
+        assert_eq!(
+            project
+                .save_reviewed_profile_parameter("8", token)
+                .expect("save review"),
+            "profiles/cutting-room/1.1.0.json"
+        );
+        let expected = original.replace("1.0.0", "1.1.0").replace(
+            "\"value\":9223372036854775807",
+            "\"value\":9223372036854775807,\"evidence\":[\"ev:width\"]",
+        );
+        let expected = parse(&expected).expect("expected saved edition");
+        assert_eq!(
+            fs::read_to_string(next_path).expect("saved edition"),
+            expected.to_text()
+        );
+        assert_eq!(fs::read(prior_path).expect("original edition"), prior_bytes);
+        assert_eq!(
+            fs::read_to_string(ledger_path).expect("original ledger"),
+            ledger
+        );
+        let (_, mut api) = open_saved_project(&fixture.root, &fixture.relative).expect("reopen");
+        let read =
+            parse(r#"{"profile_id":"cutting-room","content_version":"1.1.0"}"#).expect("pin");
+        let reopened = api
+            .call("read_profile_edition", &read)
+            .expect("reopen edition");
+        assert_eq!(
+            reopened.as_object().expect("edition reply")["profile"],
+            expected
+        );
     }
 
     #[test]
@@ -1328,6 +1465,36 @@ pub(super) async fn read_profile_edition(
             .ok_or_else(profile_project_unavailable)?
             .read_profile_edition(&session, profile_id, version)
             .map(|profile| profile.to_text())
+    })
+    .await
+}
+
+pub(super) async fn list_profile_evidence(
+    app: AppHandle,
+    session: String,
+    profile_id: String,
+    version: String,
+    parameter: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .list_profile_evidence(&session, profile_id, version, parameter)
+            .map(|report| report.to_text())
+    })
+    .await
+}
+
+pub(super) async fn preview_profile_citations(
+    app: AppHandle,
+    session: String,
+    change: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .preview_profile_citations(&session, &change)
+            .map(|review| review.to_text())
     })
     .await
 }

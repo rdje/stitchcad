@@ -109,6 +109,24 @@ type ProfileEdition = {
   constraints_ast: { id: string }[];
   rule_explanations?: Record<string, string>;
 };
+type ProfileEvidence = {
+  status: "active" | "superseded" | "revoked";
+  observation: {
+    id: string;
+    claim: { value: ProfileValue };
+    system: { vendor: string; product: string; version: string };
+    target: string;
+    observer: string;
+    date: string;
+    procedure: string;
+    result: "accepted" | "rejected" | "inconclusive";
+  };
+};
+type ProfileEvidenceLookup =
+  | { kind: "loading" }
+  | { kind: "ready"; observations: ProfileEvidence[] }
+  | { kind: "failed"; message: string };
+type ProfileEditorMode = "parameters" | "targets" | "rules" | "requirement" | "evidence";
 type ProfileParameterSpec = {
   field: string;
   label: string;
@@ -524,7 +542,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
   disabled: boolean;
   saveParameter: SaveParameterReview;
 }) {
-  const [editing, setEditing] = useState<"parameters" | "targets" | "rules" | "requirement" | null>(null);
+  const [editing, setEditing] = useState<ProfileEditorMode | null>(null);
   const [catalog, setCatalog] = useState<ParameterCatalog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState("");
@@ -545,6 +563,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
   }
   const fields = [...existing, ...additions];
   const entry = fields.find(({ parameter }) => parameter.name === selection) ?? fields[0];
+  const evidenceParameter = existing.find(({ parameter }) => parameter.name === selection)?.parameter;
   const groups = [{ label: "Saved fields", entries: existing }, { label: "Add a field", entries: additions }];
   const expanded = editing !== null;
 
@@ -560,7 +579,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     return () => { active = false; };
   }, [expanded, catalog]);
 
-  function toggleEditor(editor: "parameters" | "targets" | "rules" | "requirement") {
+  function toggleEditor(editor: ProfileEditorMode) {
     setEditing(editing === editor ? null : editor);
     setNextEdition("");
     setSelection("");
@@ -583,6 +602,9 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
       <button type="button" className="edit-profile-parameter" aria-controls="profile-requirement-edit"
         aria-expanded={editing === "requirement"} disabled={disabled}
         onClick={() => toggleEditor("requirement")}>Add a rule</button>}
+    {profile.parameters.length > 0 && <button type="button" className="edit-profile-parameter"
+      aria-controls="profile-evidence-edit" aria-expanded={editing === "evidence"} disabled={disabled}
+      onClick={() => toggleEditor("evidence")}>Edit evidence citations</button>}
     <section id="profile-parameter-edit" aria-label="Parameter change" hidden={editing !== "parameters"}>
       {editing === "parameters" && !catalog && loading}
       {editing === "parameters" && catalog && !entry && <p role="status">No editable fields are available.</p>}
@@ -623,6 +645,22 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
         catalog={catalog} />}
     </section>
+    <section id="profile-evidence-edit" aria-label="Evidence citations" hidden={editing !== "evidence"}>
+      {editing === "evidence" && !catalog && loading}
+      {editing === "evidence" && catalog && <>
+        <div className="profile-fields">
+          <label><span>Field</span>
+            <select value={selection} disabled={disabled} autoFocus onChange={(event) => setSelection(event.currentTarget.value)}>
+              <option value="" disabled>Choose a field</option>
+              {existing.map(({ parameter, spec }) => <option key={parameter.name} value={parameter.name}>{spec.label}</option>)}
+            </select>
+          </label>
+        </div>
+        {evidenceParameter && <ProfileEvidenceChange key={evidenceParameter.name} parameter={evidenceParameter}
+          session={session} setup={setup} profile={profile} disabled={disabled} nextEdition={nextEdition}
+          setNextEdition={setNextEdition} saveParameter={saveParameter} targetChoices={catalog.artifact_targets} />}
+      </>}
+    </section>
   </>;
 }
 
@@ -632,12 +670,13 @@ function useProfileChangeReview(session: string, profile: ProfileEdition, nextEd
   const busy = review.kind === "preparing";
 
   async function preview(fields: { parameter: ProfileParameter } | { accepts: string[] } |
-    { rule_ids: string[] } | { requirement: RuleRequirement }) {
+    { rule_ids: string[] } | { requirement: RuleRequirement } | { citations: { parameter: string; evidence: string[] } }) {
     if (busy || disabled) return;
     const { profile_id, content_version } = profile;
     const change = JSON.stringify({ profile_id, content_version, next_content_version: nextEdition.trim(), ...fields });
     const command = "rule_ids" in fields || "requirement" in fields ? "preview_profile_rules" :
-      "parameter" in fields ? "preview_profile_parameter" : "preview_profile_targets";
+      "parameter" in fields ? "preview_profile_parameter" :
+      "citations" in fields ? "preview_profile_citations" : "preview_profile_targets";
     setReview({ kind: "preparing" });
     try {
       const response = await invoke<string>(command, { session, change });
@@ -678,6 +717,77 @@ function ProfileChangeResult({ setup, targetChoices, review, disabled, save }: {
     <ProfileConstraintChecks checks={review.proposal.constraint_checks} />
     <button type="button" disabled={disabled} onClick={save}>Save reviewed change</button>
     {review.saveError && <p className="error" role="alert">{review.saveError}</p>}
+  </>;
+}
+
+function ProfileEvidenceChange({
+  session, setup, profile, parameter, disabled, nextEdition, setNextEdition, saveParameter, targetChoices,
+}: {
+  session: string;
+  setup: ProfileSetup | null;
+  profile: ProfileEdition;
+  parameter: ProfileParameter;
+  disabled: boolean;
+  nextEdition: string;
+  setNextEdition: (version: string) => void;
+  saveParameter: SaveParameterReview;
+  targetChoices: ParameterCatalog["artifact_targets"];
+}) {
+  const [lookup, setLookup] = useState<ProfileEvidenceLookup>({ kind: "loading" });
+  const { review, busy, preview, save, clear } = useProfileChangeReview(session, profile, nextEdition, disabled, saveParameter);
+  const { profile_id: profileId, content_version: contentVersion } = profile;
+  const { name: field, evidence: prior = [] } = parameter;
+  const cited = new Set(prior);
+
+  useEffect(() => {
+    let active = true;
+    invoke<string>("list_profile_evidence", { session, profileId, contentVersion, parameter: field }).then((response) => {
+      const { observations } = JSON.parse(response) as { observations: ProfileEvidence[] };
+      if (active) setLookup({ kind: "ready", observations });
+    }).catch((failure: unknown) => {
+      if (active) setLookup({ kind: "failed", message: errorMessage(failure, "The matching observations could not be loaded.") });
+    });
+    return () => { active = false; };
+  }, [session, profileId, contentVersion, field]);
+
+  if (lookup.kind === "loading") return <p role="status">Loading matching observations…</p>;
+  if (lookup.kind === "failed") return <p className="error" role="alert">{lookup.message}</p>;
+  if (!lookup.observations.length) return <p role="status">No matching observations for this field.</p>;
+  const statuses = { active: "Active", superseded: "Superseded", revoked: "Withdrawn" };
+  const results = { accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive" };
+
+  async function previewChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const selected = new Set(new FormData(event.currentTarget).getAll("citation").map(String));
+    const evidence = [...prior.filter((id) => selected.has(id)), ...[...selected].filter((id) => !cited.has(id))];
+    await preview({ citations: { parameter: field, evidence } });
+  }
+
+  return <>
+    <form id="profile-evidence-form" onSubmit={previewChange} onInput={clear}>
+      <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
+        <fieldset className="profile-evidence-choices">
+          <legend>Observations to cite</legend>
+          <ul className="profile-evidence-list">
+            {lookup.observations.map(({ observation, status }, index) => {
+              const { id, claim, system, target, observer, date, procedure, result } = observation;
+              const details = "profile-observation-" + index;
+              return <li key={id}>
+                <label><input type="checkbox" name="citation" value={id} defaultChecked={cited.has(id)}
+                  aria-describedby={details} /><span>{id}</span></label>
+                <small id={details}>{[statuses[status], results[result], "Observed " + profileValueLabel(claim.value),
+                  [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure].join(" · ")}</small>
+              </li>;
+            })}
+          </ul>
+        </fieldset>
+        <label><span>Next edition</span><input required value={nextEdition} autoComplete="off"
+          placeholder="1.1.0" onChange={(event) => setNextEdition(event.currentTarget.value)} /></label>
+        <button type="submit">Preview change</button>
+      </fieldset>
+    </form>
+    {review.kind !== "idle" &&
+      <ProfileChangeResult setup={setup} targetChoices={targetChoices} review={review} disabled={disabled} save={save} />}
   </>;
 }
 

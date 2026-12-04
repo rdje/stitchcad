@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1264 — edit citations on desktop
+
+Save reviewed citations in the project folder.
+
 ## STITCHCAD-G1-1263 — edit citations in the browser
 
 Select evidence and save the exact edition.
@@ -60,23 +64,19 @@ MCP checks rule conflicts and accepts an empty list.
 
 Desktop saves targets and refuses invalid rule scopes.
 ## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
-
 Browser saves targets and refuses missing rule targets.
 ## STITCHCAD-G1-1245 — preview changes to accepted profile targets
-
-MCP previews targets, flags invalid scopes and reports the edition to save.
+MCP previews targets, checks scopes and reports the edition.
 ## STITCHCAD-G1-1244 — edit exact numeric domains in the desktop app
-
-Desktop saves exact width and radius domains and checks invalid lists, defaults and solver choice.
+Desktop saves width and radius domains and checks lists, defaults and choices.
 ## STITCHCAD-G1-1243 — edit exact numeric domains in the browser
-
-Browser saves exact ordered widths and radii. Review checks duplicates, answers and offered defaults.
+Browser saves ordered widths and radii. Review checks duplicates, answers and defaults.
 ## STITCHCAD-G1-1242 — edit allowed enum and Boolean values in the desktop app
 
-Desktop reorders choices, clears excluded answers and preserves false defaults and earlier editions.
+Desktop reorders choices, clears excluded answers and preserves false defaults.
 ## STITCHCAD-G1-1241 — edit allowed enum and Boolean values in the browser
 
-Browser reviews ordered choices and unrestricted Booleans. Earlier editions stay available.
+Review ordered choices and unrestricted Booleans. Preserve earlier editions.
 ## STITCHCAD-G1-1240 — edit plotter pen assignments in the desktop app
 
 Desktop previews partial pens and defaults. Disk verification covers an integer above JavaScript's safe range.

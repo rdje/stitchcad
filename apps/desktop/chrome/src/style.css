@@ -170,13 +170,14 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 #saved-profile-editions { margin-block: .45rem .7rem; padding-block-end: .55rem; border-block-end: 1px solid #dfe6dc; }
 #saved-profile-editions ul { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
 .edit-profile-parameter, #profile-parameter-edit, #profile-target-edit, #profile-rule-edit,
-#profile-requirement-edit { margin-block-start: .55rem; }
-.profile-target-choices, .profile-rule-choices { min-width: 0; margin: 0; padding: .5rem; border: 1px solid #dfe6dc; }
-.profile-target-choices label, .profile-rule-list label { display: flex; align-items: center; gap: .45rem; }
-.profile-target-choices input, .profile-rule-list input { width: auto; min-height: 0; }
-.profile-rule-list, .profile-review ol { margin: .4rem 0; padding-inline-start: 1.5rem; overflow-wrap: anywhere; }
-.profile-rule-list li { margin-block: .4rem; }
-.profile-rule-list small { display: block; margin-block: .25rem; }
+#profile-requirement-edit, #profile-evidence-edit, #profile-evidence-form { margin-block-start: .55rem; }
+.profile-target-choices, .profile-rule-choices, .profile-evidence-choices { min-width: 0; margin: 0; padding: .5rem; border: 1px solid #dfe6dc; }
+.profile-evidence-choices { grid-column: 1 / -1; }
+.profile-target-choices label, .profile-rule-list label, .profile-evidence-list label { display: flex; align-items: center; gap: .45rem; }
+.profile-target-choices input, .profile-rule-list input, .profile-evidence-list input { width: auto; min-height: 0; }
+.profile-rule-list, .profile-evidence-list, .profile-review ol { margin: .4rem 0; padding-inline-start: 1.5rem; overflow-wrap: anywhere; }
+.profile-rule-list li, .profile-evidence-list li { margin-block: .4rem; }
+.profile-rule-list small, .profile-evidence-list small { display: block; margin-block: .25rem; }
 .profile-rule-list .rule-actions { display: flex; flex-wrap: wrap; gap: .3rem; }
 .profile-notch-fields, .profile-pair-fields, .profile-pen-fields, .profile-allowed-values {
   min-width: 0; margin: 0; padding: .5rem; border: 1px solid #dfe6dc;

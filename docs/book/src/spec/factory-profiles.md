@@ -1053,6 +1053,23 @@ Changing the field, checkboxes or version requires a fresh preview.
 The saved value, domain, rules and earlier editions remain exact. Use
 **Save project image** to download the project with the new edition.
 
+### Edit evidence citations on desktop
+
+Open the saved project folder and choose **Factory Profile**, then
+**Saved editions**. View the edition and select **Edit evidence
+citations**. Select a declared field to see its matching observations
+and the citations it already carries. The observation statuses and
+selection order follow the same rules as in the
+[browser editor](#edit-evidence-citations-in-the-browser).
+
+For example, to keep a current cutting-width observation and drop a
+withdrawn citation, leave the current one checked and clear the
+withdrawn one. Enter the next edition and select **Preview change**.
+Check the proposed citations and select **Save reviewed change** to
+write the new edition into the project folder. Reopen that edition to
+review its saved citation list. The earlier editions and ledger
+retain their original bytes.
+
 ## A profile on the shelf
 
 The test reads the roadmap example and checks the canonical output against the recorded digest.

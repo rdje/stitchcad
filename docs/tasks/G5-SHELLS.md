@@ -141,8 +141,9 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.evidence-candidates` `done` (1261, exact field observations and statuses).
 - ID: `G5-SHELLS.6.evidence-citations` `done` (1262, exact citation preview).
 - ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263, exact browser citations).
-- ID: `G5-SHELLS.6.evidence-citations.native`
-  Status: `pending` (select eligible observations and save reviewed citations on desktop).
+- ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264, save reviewed citations on desktop).
+- ID: `G5-SHELLS.6.evidence-observation`
+  Status: `pending` (preview an exact observation against the private ledger).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -162,13 +163,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-citations.native` | `pending` | Review and save citation changes on desktop. |
+| 1 | `G5-SHELLS.6.evidence-observation` | `pending` | Review a new observation before appending it. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-citations.web
-- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-citations.mjs target/tmp/before-browser-profile-citations.js target/tmp/before-browser-profile-citations.wasm` found no evidence editor (rc=1).
-- [x] Addressed — `node target/browser_app/piece-list.C78LVUCE/check-profile-citations.mjs` uses real Wasm with a simulated page to verify scope, statuses, invalidation, order, exact values and save/reopen (rc=0).
-- [x] No regression — browser target, length rule and edition replays, mdBook and censuses pass (rc=0). Live UI remains in `.10`.
+### G5-SHELLS.6.evidence-citations.native
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-citations.cjs target/tmp/before-desktop-profile-citations.tsx` found no citation editor (rc=1).
+- [x] Addressed — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-citations.cjs` verifies the simulated UI with Wasm. Exact native `profile_citation_review_saves_an_exact_edition_to_the_open_project` verifies scope, stale tokens, exact disk bytes and reopen (rc=0 each).
+- [x] No regression — desktop build, exact save/rollback, browser citation replay, native target and length forms, mdBook and censuses pass (rc=0). Live UI remains in `.10`.
 ## Verification Log
-2026-12-04 UTC. Browser citation replay, adjacent editing and book pass.
+2026-12-04 UTC. Desktop citation replay, exact save/reopen, rollback and book pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1263.
+Seed `0e468ab0`. STITCHCAD-G1-1264.
