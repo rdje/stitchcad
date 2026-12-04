@@ -266,6 +266,11 @@ each end. An undeclared bound appears as **No limit declared**. The check
 uses the open drawing's session and writes no project files.
 [Extreme-size checks](grading.md#the-two-ends-of-the-set)
 
+With [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization), the
+desktop result headings and verdicts expand. For example, the XS waist
+comparison shows **-779 µm**, and **No limit declared** expands for a
+check without a bound.
+
 ## Save a graded set
 
 Open the reference skirt and choose **Grading**. Select a **Graded DXF

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1337 — localize desktop grading results
+
+Share grading verdicts.
+
 ## STITCHCAD-G1-1336 — localize desktop grading controls
 
 Localize export labels.
@@ -184,13 +188,9 @@ Remove 38 reviewed paths, preserve 19 evidence logs and keep ReasonBraid ready.
 Protect listener state and attest the running pair during cleanup (D518).
 
 ## STITCHCAD-G1-1292 — cancel a browser production check
-
 Stop the check worker and keep the open project, edition and settings.
-
 ## STITCHCAD-G1-1291 — check desktop production inputs and geometry
-
 Check the open drawing and pinned profile, with field diagnostics and digests.
-
 ## STITCHCAD-G1-1290 — check browser production inputs and geometry
 
 Check DXF, HPGL or PDF geometry and show blocking fields or unapproved digests.
@@ -854,15 +854,15 @@ Repaired six stale checks found before push. `git show 471510f5 -- CHANGELOG.md`
 ## STITCHCAD-G1-0979 — state the input-check hold in the semantic recipe chapter (D389)
 The recipe chapter reflects the input-check hold. `git show 5f14c2b5 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0978 — return feature work to the roadmap's owners (D388)
-The director routed feature work to the roadmap owners. `git show 7ba05987 -- CHANGELOG.md`.
+Roadmap ownership restored. `git show 7ba05987 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0977 — hold input checks and open the thin executing path (D387)
-Director ruling held input checks for feature delivery. `git show 09d49e6f -- CHANGELOG.md`.
+Input checks held. `git show 09d49e6f -- CHANGELOG.md`.
 ## STITCHCAD-G1-0976 — record the measured distance to the G1 exit (D387)
 Measured G1 exit progress at 6/18 clauses. `git show 8620b30b -- CHANGELOG.md`.
 ## STITCHCAD-G1-0975 — declare every book name and check at each commit (D386)
 Added the book census gate and 795 declarations. `git show 8f660fa2 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0974 — re-anchor faults stranded by a refactor (D385)
-Re-anchored the fault mutations and ran all 14 recipe examples. `git show 9c26f69c -- CHANGELOG.md`.
+Restored mutations. 14 examples run. `git show 9c26f69c -- CHANGELOG.md`.
 ## STITCHCAD-G1-0973 — retire closed task leaves under the fixed ceiling
 Moved 67 closed leaves to record1094 and freed 885 lines. `git show 4e0f590e -- CHANGELOG.md`.
 ## STITCHCAD-G1-0972 — restore book publication and the G0-19 clause (D384)

@@ -194,12 +194,12 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
 - ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2, Fluent source and lint).
 - ID: `G5-SHELLS.12.catalog.native` `done` (1319).
-- ID: `G5-SHELLS.12.catalog.web` `done` (1320, D520 stale README denied apps; launch guides linked).
+- ID: `G5-SHELLS.12.catalog.web` `done` (1320, D520 README corrected).
 - ID: `G5-SHELLS.12.catalog.quote` `done` (1321).
 - ID: `G5-SHELLS.12.catalog.lint` `done` (1322).
 - ID: `G5-SHELLS.12.catalog.html` `done` (1323).
 - ID: `G5-SHELLS.12.catalog.web-viewport` `done` (1326).
-- ID: `G5-SHELLS.12.catalog.native-viewport` `done` (1327, WebView).
+- ID: `G5-SHELLS.12.catalog.native-viewport` `done` (1327).
 - ID: `G5-SHELLS.12.catalog.viewport-checks` `done` (1328).
 - ID: `G5-SHELLS.12.catalog.gtk-viewport` `done` (1329).
 - ID: `G5-SHELLS.12.catalog.web-project` `done` (1330).
@@ -209,7 +209,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.web-grading` `done` (1334).
 - ID: `G5-SHELLS.12.catalog.web-grading-results` `done` (1335).
 - ID: `G5-SHELLS.12.catalog.native-grading` `done` (1336).
-- ID: `G5-SHELLS.12.catalog.native-grading-results` `pending`.
+- ID: `G5-SHELLS.12.catalog.native-grading-results` `done` (1337).
+- ID: `G5-SHELLS.12.catalog.web-export` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -233,13 +234,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-grading-results` | `pending` | Desktop grading results. |
+| 1 | `G5-SHELLS.12.catalog.web-export` | `pending` | Draft export. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-grading
-- [x] Root cause — grade label stayed English (rc=1).
-- [x] Addressed — replay grade/export IPC and 186 IDs (rc=0).
-- [x] No regression — names, chrome and book (rc=0).
+### G5-SHELLS.12.catalog.native-grading-results
+- [x] Root cause — report title stayed English (rc=1).
+- [x] Addressed — replay verdicts, limits and 186 IDs (rc=0).
+- [x] No regression — digits, chrome and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1336.
+Seed `0e468ab0`. STITCHCAD-G1-1337.

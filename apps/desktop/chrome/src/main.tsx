@@ -298,7 +298,6 @@ type SavedEditionView =
   | { kind: "ready"; profile: ProfileEdition }
   | { kind: "failed"; error: string };
 
-const seamFindings = { matches: "Matches", declared_ease: "Declared ease", defect: "Defect" };
 const profileStateLabels: Partial<Record<ProfileParameterState, string>> = {
   assumed: "Assumed", preference: "Preference", choice: "Solver choice",
 };
@@ -333,7 +332,6 @@ function cutInstructionFields(cut: CheckedCut) {
 
 function ExtremeSizeChecks({ through, checks }: ExtremeReport) {
   const grouped = new Map<string, ExtremeCheck[]>();
-  const verdicts = { holds: "Passed", fails: "Failed", no_limit: "No limit declared" };
   for (const check of checks) {
     const size = grouped.get(check.size);
     if (size) size.push(check);
@@ -341,17 +339,19 @@ function ExtremeSizeChecks({ through, checks }: ExtremeReport) {
   }
   return (
     <section className="extreme-checks" aria-labelledby="extreme-checks-title">
-      <h4 id="extreme-checks-title">Checks by size</h4>
-      <p>Source · {through}</p>
+      <h4 id="extreme-checks-title">{shellMessage("grade-extremes-heading")}</h4>
+      <p>{shellMessage("grade-reader", {reader: through})}</p>
       {Array.from(grouped, ([size, rows]) => {
         const failures = rows.filter(({ verdict }) => verdict === "fails").length;
         const withoutLimits = rows.filter(({ verdict }) => verdict === "no_limit").length;
         return <details key={size}>
-          <summary>{size} · {rows.length} checks · {failures} failed · {withoutLimits} without limits</summary>
+          <summary>{shellMessage("grade-extremes-summary", {
+            size, checks: String(rows.length), failed: String(failures), open: String(withoutLimits),
+          })}</summary>
           <dl>{rows.map((check, index) => (
             <div key={index}>
-              <dt>{check.check.replaceAll("_", " ")} · {verdicts[check.verdict]}</dt>
-              <dd>{check.class} · {check.detail}</dd>
+              <dt>{shellMessage("grade-check-line", {check: check.check, verdict: check.verdict})}</dt>
+              <dd>{shellMessage("grade-check-detail", {class: check.class, detail: check.detail})}</dd>
             </div>
           ))}</dl>
         </details>;
@@ -363,46 +363,61 @@ function ExtremeSizeChecks({ through, checks }: ExtremeReport) {
 function GradingResults({ report }: { report: GradingReport }) {
   const comparison = report.equivalence;
   const extremes = "through" in report;
-  let title = comparison ? "Rule results" : "Recipe results";
-  if (extremes) title = "Extreme-size checks";
+  const {revision} = report;
+  const title = extremes ? shellMessage("grade-extremes-result", {revision})
+    : comparison ? shellMessage("grade-rules-result", {revision}) : shellMessage("grade-recipe-result", {revision});
   return (
     <section className="regeneration-result" aria-labelledby="regeneration-title">
-      <h3 id="regeneration-title">{title} · revision {report.revision}</h3>
+      <h3 id="regeneration-title">{title}</h3>
       {extremes && <ExtremeSizeChecks through={report.through} checks={report.checks} />}
       {comparison && <section className="grade-comparison" aria-labelledby="grade-comparison-title">
-        <h4 id="grade-comparison-title">Comparison with recipe</h4>
-        {comparison.provenance === "regenerations" && <p>Rules derived from this recipe.</p>}
-        <p>{comparison.compared} compared · {comparison.findings.length} beyond tolerance</p>
-        {comparison.not_compared?.length ? <p>Sizes without a recipe comparison · {comparison.not_compared.join(", ")}</p> : null}
+        <h4 id="grade-comparison-title">{shellMessage("grade-comparison-heading")}</h4>
+        {comparison.provenance === "regenerations" && <p>{shellMessage("grade-derived-rules")}</p>}
+        <p>{shellMessage("grade-comparison-summary", {
+          compared: String(comparison.compared), findings: String(comparison.findings.length),
+        })}</p>
+        {comparison.not_compared?.length ? <p>{shellMessage("grade-not-compared", {
+          sizes: comparison.not_compared.join(", "),
+        })}</p> : null}
         <details>
-          <summary>Tolerances</summary>
+          <summary>{shellMessage("grade-tolerances-heading")}</summary>
           <dl className="grade-tolerances">{comparison.classes.map(({ class: name, bound_um }) => (
-            <div key={name}><dt>{name}</dt><dd>{bound_um === undefined ? "Open" : `${bound_um} µm`}</dd></div>
+            <div key={name}><dt>{name}</dt><dd>{bound_um === undefined
+              ? shellMessage("grade-bound-open") : shellMessage("grade-bound", {bound: String(bound_um)})}</dd></div>
           ))}</dl>
         </details>
         {comparison.findings.length > 0 && <details>
-          <summary>Findings beyond tolerance</summary>
+          <summary>{shellMessage("grade-findings-heading")}</summary>
           <ul>{comparison.findings.map((item) => (
             <li key={JSON.stringify([item.size, item.quantity])}>
-              {item.size} · {item.quantity} · {item.difference_um} µm · {item.class} · {item.owner}
+              {shellMessage("grade-finding-line", {
+                size: item.size, quantity: item.quantity, difference: item.difference_um,
+                class: item.class, owner: item.owner,
+              })}
             </li>
           ))}</ul>
         </details>}
       </section>}
       {!extremes && report.sizes.map((size) => {
         const defects = size.seams.filter(({ finding }) => finding === "defect").length;
-        let finding = comparison ? "Rebuilt" : "Regenerated";
-        if (defects) finding = `Seam defects ${defects}`;
-        if (size.conflicts?.length) finding = `Fixed contour conflicts ${size.conflicts.length}`;
+        const name = size.size;
+        let summary = comparison
+          ? shellMessage("grade-size-rebuilt", {size: name}) : shellMessage("grade-size-regenerated", {size: name});
+        if (defects) summary = shellMessage("grade-size-defects", {size: name, count: String(defects)});
+        if (size.conflicts?.length) summary = shellMessage("grade-size-conflicts", {
+          size: name, count: String(size.conflicts.length),
+        });
         return <details key={size.size}>
-          <summary>{size.size} · {finding}</summary>
-          <p>SHA-256 {size.canonical_sha256}</p>
+          <summary>{summary}</summary>
+          <p>{shellMessage("grade-size-digest", {digest: size.canonical_sha256})}</p>
           {size.conflicts?.map((conflict) => (
-            <p key={conflict.contour}>{conflict.contour} is fixed at {conflict.at_sample} µm. This size measures {conflict.here} µm.</p>
+            <p key={conflict.contour}>{shellMessage("grade-conflict-line", {
+              contour: conflict.contour, sample: conflict.at_sample, measured: conflict.here,
+            })}</p>
           ))}
           {size.seams.length ? <ul>{size.seams.map(({ seam, finding }) => (
-            <li key={seam}>{seam} · {seamFindings[finding]}</li>
-          ))}</ul> : <p>No seams declared.</p>}
+            <li key={seam}>{shellMessage("grade-seam-line", {seam, finding})}</li>
+          ))}</ul> : <p>{shellMessage("grade-no-seams")}</p>}
         </details>;
       })}
     </section>
