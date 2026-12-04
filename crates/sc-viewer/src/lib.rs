@@ -388,6 +388,14 @@ pub mod exports {
         })
     }
 
+    /// Previews the private evidence withdrawal in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_withdrawal_preview() -> u32 {
+        profile_edition_report(|shell| {
+            with_slot(1, |bytes| shell.preview_profile_withdrawal(bytes))
+        })
+    }
+
     /// Saves the canonical observation selected by the review token in input 1.
     #[no_mangle]
     pub extern "C" fn sc_profile_observation_save() -> u32 {

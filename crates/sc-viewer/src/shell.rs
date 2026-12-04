@@ -372,6 +372,18 @@ impl Shell {
         Ok(display)
     }
 
+    /// Checks a proposed withdrawal and displays it with the original observation.
+    /// # Errors
+    /// The withdrawal fields, ID or active observation could not be verified.
+    pub fn preview_profile_withdrawal(&self, input: &[u8]) -> Result<Value, String> {
+        let text = std::str::from_utf8(input).map_err(|error| error.to_string())?;
+        let args = parse(text).map_err(|error| error.to_string())?;
+        self.running
+            .preview_profile_withdrawal(&args)
+            .map(edition_for_display)
+            .map_err(|failure| said(&failure))
+    }
+
     /// Saves the canonical observation from the current browser review.
     /// # Errors
     /// The review is missing or stale, or the project refuses to save the observation.

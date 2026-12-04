@@ -154,6 +154,7 @@
           <button id="add-profile-requirement" type="button" aria-controls="profile-requirement-edit" aria-expanded="false" hidden>Add a rule</button>
           <button id="edit-profile-evidence" type="button" aria-controls="profile-evidence-edit" aria-expanded="false" hidden>Edit evidence citations</button>
           <button id="record-profile-observation" type="button" aria-controls="profile-observation-edit" aria-expanded="false" hidden>Record an observation</button>
+          <button id="withdraw-profile-observation" type="button" aria-controls="profile-withdrawal-edit" aria-expanded="false" hidden>Withdraw an observation</button>
           <section id="profile-parameter-edit" aria-label="Parameter change" hidden>
             <p id="profile-parameter-empty" role="status" hidden>No editable fields are available.</p>
             <form id="profile-parameter-form" hidden>
@@ -318,6 +319,19 @@
             </form>
             <section id="profile-observation-preview" class="profile-review" aria-label="Proposed observation" hidden></section>
             <button id="save-profile-observation" type="button" hidden disabled>Save reviewed observation</button>
+          </section>
+          <section id="profile-withdrawal-edit" aria-label="Evidence withdrawal" hidden>
+            <form id="profile-withdrawal-form">
+              <fieldset id="profile-withdrawal-controls" class="profile-fields" disabled>
+                <label>Observation ID <input id="profile-withdrawal-subject" name="revokes" required autocomplete="off"></label>
+                <label>New withdrawal ID <input name="id" required autocomplete="off"></label>
+                <label>Observer <input name="observer" required></label>
+                <label>Date <input name="date" type="date" required></label>
+                <label>Reason <textarea name="reason" required rows="3"></textarea></label>
+                <button type="submit">Preview withdrawal</button>
+              </fieldset>
+            </form>
+            <section id="profile-withdrawal-preview" class="profile-review" aria-label="Proposed withdrawal" hidden></section>
           </section>
           <section id="profile-parameter-preview" class="profile-review" aria-label="Proposed edition" hidden></section>
           <ul id="profile-parameter-checks" aria-label="Constraint checks" hidden></ul>

@@ -1028,6 +1028,20 @@ observation with status `revoked`. Earlier records and saved profile
 editions keep their contents. If another session saved the project
 first, reopen and review the withdrawal against the latest ledger.
 
+### Review a withdrawal in the browser
+
+In **Factory Profile**, view a saved edition and open **Edit evidence
+citations**. Choose the field and select **Withdraw** beside an active
+observation to fill its ID. To enter a known ID directly, use
+**Withdraw an observation** in the saved-edition panel.
+
+Give the withdrawal a new ID, your name, the date and a reason. For
+example, use `ev:2026-07-14:units-withdrawal` when the test run above
+was withdrawn. Select **Preview withdrawal** and check both the proposed
+withdrawal and the original evidence, including the observed value,
+receiver, import settings and artifact digests. Preview is read-only.
+Editing a form field clears the review.
+
 ### Record an observation in the browser
 
 In **Factory Profile**, open **Saved editions**, choose an edition and

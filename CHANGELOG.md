@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1273 — preview browser withdrawals
+
+Select an active observation or enter its ID and review the withdrawal.
+
 ## STITCHCAD-G1-1272 — save evidence withdrawals
 
 Append a withdrawal and keep the original observation.
@@ -171,16 +175,12 @@ Native Grading uses the current drawing's session and shows the same signed find
 ## STITCHCAD-G1-1210 — compare rule and recipe grading in the browser
 Browser Grading rebuilds every declared size with rules, then shows size digests, tolerance bounds, signed differences and fixed-contour conflicts. The release worker matched the CLI and preserved the sample image.
 ## STITCHCAD-G1-1209 — document the reference skirt's grading differences
-
-The book distinguishes matching sew outlines from the 16 waist-seam findings. A focused check reads the finding count, affected sizes, largest difference and tolerance from the engine report.
+Book records matching outlines and 16 waist-seam findings. The check reads affected sizes, difference and tolerance from the report.
 ## STITCHCAD-G1-1208 — measure closure intake in each graded size
-
-Rule reconstruction measures dart, tuck and pleat intake on each rebuilt sew line. The edited reference skirt grades all five sizes, and the sample still checks its declared intake.
+Rule grading measures reconstructed dart, tuck and pleat intake. The skirt grades all five sizes and the sample checks its declared intake.
 ## STITCHCAD-G1-1207 — regenerate the native size set from its recipe
-
-Native Grading uses the session that drew the sample. The macOS build and focused checks passed for the current drawing, stale requests, later disk edits and the five-size report.
+Native Grading uses the drawing session. macOS checks cover stale requests, later disk edits and the five-size report.
 ## STITCHCAD-G1-1206 — regenerate the browser size set from its recipe
-
 Browser Grading runs the session recipe for all sizes and shows their digests and seam findings. The release worker matched the CLI report for five sizes and preserved the saved sample after success or refusal.
 ## STITCHCAD-G1-1205 — show the native grading size set
 

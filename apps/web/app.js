@@ -166,6 +166,12 @@ const profileObservationReceiver = document.getElementById("profile-observation-
 const profileObservationTarget = document.getElementById("profile-observation-target");
 const profileObservationPreview = document.getElementById("profile-observation-preview");
 const saveProfileObservation = document.getElementById("save-profile-observation");
+const profileWithdrawalButton = document.getElementById("withdraw-profile-observation");
+const profileWithdrawalPanel = document.getElementById("profile-withdrawal-edit");
+const profileWithdrawalForm = document.getElementById("profile-withdrawal-form");
+const profileWithdrawalControls = document.getElementById("profile-withdrawal-controls");
+const profileWithdrawalSubject = document.getElementById("profile-withdrawal-subject");
+const profileWithdrawalPreview = document.getElementById("profile-withdrawal-preview");
 const profileTargetFields = document.getElementById("profile-target-fields");
 const profileChangePreview = document.getElementById("profile-parameter-preview");
 const profileChangeChecks = document.getElementById("profile-parameter-checks");
@@ -750,6 +756,7 @@ async function start() {
     profileRequirementButton.hidden = true;
     profileEvidenceButton.hidden = true;
     profileObservationButton.hidden = true;
+    profileWithdrawalButton.hidden = true;
     closeProfileEditors();
   }
 
@@ -760,6 +767,7 @@ async function start() {
     closeRequirementEditor();
     closeEvidenceEditor();
     closeObservationEditor();
+    closeWithdrawalEditor();
   }
 
   function clearProfileChange() {
@@ -853,6 +861,14 @@ async function start() {
       name.textContent = id;
       label.append(checkbox, name);
       row.append(label, description);
+      if (status === "active") {
+        const withdraw = document.createElement("button");
+        withdraw.type = "button";
+        withdraw.textContent = "Withdraw";
+        withdraw.setAttribute("aria-label", "Withdraw observation " + id);
+        withdraw.addEventListener("click", () => openWithdrawalEditor(id));
+        row.append(withdraw);
+      }
       profileEvidenceList.append(row);
       profileEvidenceRows.push({id, checkbox});
     }
@@ -904,23 +920,26 @@ async function start() {
     showObservationValue();
   }
 
-  function showObservationPreview({observation, path}, field) {
-    const {id, claim, system, target, observer, date, procedure, result, supersedes} = observation;
-    const title = document.createElement("h3");
-    title.textContent = "Proposed observation · " + id;
-    const details = document.createElement("dl");
-    const targetLabel = parameterCatalog.artifact_targets.find(({value}) => value === target)?.label ?? target;
-    const observed = field.choices.find(({value}) => value === claim.value)?.label ?? profileValueLabel(claim.value);
+  function observationDetails(observation, field) {
+    const {claim, system, target, observer, date, procedure, result, supersedes} = observation;
+    const targetLabel = parameterCatalog?.artifact_targets.find(({value}) => value === target)?.label ?? target;
+    const observed = field?.choices.find(({value}) => value === claim.value)?.label ?? profileValueLabel(claim.value);
     const rows = [
       ["Edition", claim.profile_id + " · " + claim.content_version],
-      ["Field", field.label], ["Observed value", observed],
+      ["Field", field?.label ?? claim.parameter.replaceAll("_", " ")], ["Observed value", observed],
       ["Receiver", [system.vendor, system.product, system.version].join(" ")], ["Artifact target", targetLabel],
       ["Import settings", JSON.stringify(observation.import_settings)],
       ["Artifact digests", Object.entries(observation.artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n")],
       ["Procedure", procedure], ["Observer", observer], ["Date", date], ["Recorded result", observationResults[result]],
-      ["Project ledger", path],
     ];
     if (supersedes) rows.push(["Supersedes", supersedes]);
+    return rows;
+  }
+
+  function showEvidenceReview(panel, heading, rows) {
+    const title = document.createElement("h3");
+    title.textContent = heading;
+    const details = document.createElement("dl");
     for (const [name, value] of rows) {
       const label = document.createElement("dt");
       label.textContent = name;
@@ -929,8 +948,31 @@ async function start() {
       if (name === "Artifact digests") answer.classList.add("profile-observation-digests");
       details.append(label, answer);
     }
-    profileObservationPreview.replaceChildren(title, details);
-    profileObservationPreview.hidden = false;
+    panel.replaceChildren(title, details);
+    panel.hidden = false;
+  }
+
+  function clearWithdrawalPreview() {
+    profileWithdrawalPreview.hidden = true;
+    profileWithdrawalPreview.replaceChildren();
+  }
+
+  function closeWithdrawalEditor() {
+    profileWithdrawalControls.disabled = true;
+    profileWithdrawalPanel.hidden = true;
+    profileWithdrawalButton.setAttribute("aria-expanded", "false");
+    profileWithdrawalForm.reset();
+    clearWithdrawalPreview();
+  }
+
+  function openWithdrawalEditor(subject = "") {
+    if (profileWithdrawalButton.disabled || profileWithdrawalButton.hidden) return;
+    closeProfileEditors();
+    profileWithdrawalPanel.hidden = false;
+    profileWithdrawalControls.disabled = false;
+    profileWithdrawalButton.setAttribute("aria-expanded", "true");
+    profileWithdrawalSubject.value = subject;
+    profileWithdrawalSubject.focus();
   }
 
   function showRequirementValue() {
@@ -1449,6 +1491,8 @@ async function start() {
     profileObservationButton.disabled = busy || savedProfile === null;
     profileObservationControls.disabled = busy || observationFields.size === 0;
     saveProfileObservation.disabled = busy || reviewedObservation === null;
+    profileWithdrawalButton.disabled = busy || savedProfile === null;
+    profileWithdrawalControls.disabled = busy || profileWithdrawalPanel.hidden;
     saveProfileChange.disabled = busy || reviewedProfileChange === null;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
@@ -1570,6 +1614,7 @@ async function start() {
         type === "enum" || type === "bool" || type === "f32");
       profileEvidenceButton.hidden = saved.parameters.length === 0;
       profileObservationButton.hidden = saved.parameters.length === 0 || saved.accepts.length === 0;
+      profileWithdrawalButton.hidden = false;
       showStatus("Saved Factory Profile edition ready.");
     });
   });
@@ -1790,7 +1835,8 @@ async function start() {
     await projectOperation("Checking the proposed observation…", async () => {
       const proposal = await active.request("preview_profile_observation", {observation});
       if (typeof proposal.review !== "string") throw new Error("The observation preview returned no review token.");
-      showObservationPreview(proposal, field);
+      showEvidenceReview(profileObservationPreview, "Proposed observation · " + proposal.observation.id,
+        [...observationDetails(proposal.observation, field), ["Project ledger", proposal.path]]);
       reviewedObservation = proposal.review;
       saveProfileObservation.hidden = false;
       showStatus("Proposed observation ready.");
@@ -1805,6 +1851,31 @@ async function start() {
       await loadProfileEditions();
       profileEditionChoice.focus();
       showStatus("Observation saved in this project image · " + path);
+    });
+  });
+
+  profileWithdrawalButton.addEventListener("click", () => {
+    if (profileWithdrawalPanel.hidden) openWithdrawalEditor();
+    else closeWithdrawalEditor();
+  });
+
+  profileWithdrawalForm.addEventListener("input", clearWithdrawalPreview);
+  profileWithdrawalForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (profileWithdrawalControls.disabled) return;
+    clearWithdrawalPreview();
+    const data = new FormData(profileWithdrawalForm);
+    const revocation = Object.fromEntries(["id", "revokes", "observer", "date", "reason"]
+      .map((name) => [name, String(data.get(name) ?? "").trim()]));
+    await projectOperation("Checking the proposed withdrawal…", async () => {
+      const {revocation: checked, observation, path} = await active.request("preview_profile_withdrawal", {revocation});
+      const field = parameterCatalog?.parameters.find(({field}) => field === observation.claim.parameter);
+      showEvidenceReview(profileWithdrawalPreview, "Proposed withdrawal · " + checked.id, [
+        ["Observation to withdraw", checked.revokes], ["Requested by", checked.observer],
+        ["Withdrawal date", checked.date], ["Reason", checked.reason],
+        ...observationDetails(observation, field), ["Project ledger", path],
+      ]);
+      showStatus("Proposed withdrawal ready.");
     });
   });
 
