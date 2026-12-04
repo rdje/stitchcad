@@ -5,7 +5,7 @@
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
 use sc_cli::profile_setup::{
     edition_for_display, parse_observation_editor_input, parse_parameter_editor_input,
-    ObservationReview, ParameterReview,
+    ObservationReview, ParameterReview, WithdrawalReview,
 };
 use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
@@ -94,13 +94,13 @@ pub const COVERAGE: [(&str, &str); 31] = [
     ),
     (
         "stage_profile_withdrawal",
-        "Available through the API and MCP",
+        "Save reviewed withdrawal in the browser's Factory Profile panel",
     ),
     ("preview_profile_share", "Available through the API and MCP"),
     ("prepare_profile_share", "Available through the API and MCP"),
     (
         "save",
-        "Save project image, exports, reviewed editions and observations",
+        "Save project image, exports, reviewed editions and evidence",
     ),
     ("reopen", "The Reopen button"),
 ];
@@ -225,6 +225,7 @@ pub struct Shell {
     exported: Option<Exported>,
     reviewed_parameter: Option<ParameterReview>,
     reviewed_observation: Option<ObservationReview>,
+    reviewed_withdrawal: Option<WithdrawalReview>,
 }
 
 impl Shell {
@@ -375,13 +376,45 @@ impl Shell {
     /// Checks a proposed withdrawal and displays it with the original observation.
     /// # Errors
     /// The withdrawal fields, ID or active observation could not be verified.
-    pub fn preview_profile_withdrawal(&self, input: &[u8]) -> Result<Value, String> {
+    pub fn preview_profile_withdrawal(&mut self, input: &[u8]) -> Result<Value, String> {
+        self.reviewed_withdrawal = None;
         let text = std::str::from_utf8(input).map_err(|error| error.to_string())?;
         let args = parse(text).map_err(|error| error.to_string())?;
-        self.running
+        let proposal = self
+            .running
             .preview_profile_withdrawal(&args)
-            .map(edition_for_display)
-            .map_err(|failure| said(&failure))
+            .map_err(|failure| said(&failure))?;
+        let (review, display) = WithdrawalReview::from_preview(proposal)
+            .ok_or("The withdrawal preview is incomplete.")?;
+        self.reviewed_withdrawal = Some(review);
+        Ok(display)
+    }
+
+    /// Saves the canonical withdrawal from the current browser review.
+    /// # Errors
+    /// The review is missing or stale, or the project refuses to save the withdrawal.
+    pub fn save_reviewed_profile_withdrawal(&mut self, token: &str) -> Result<String, String> {
+        let revocation = self
+            .reviewed_withdrawal
+            .as_ref()
+            .and_then(|review| review.revocation_for(token))
+            .ok_or("Preview the withdrawal again before saving it.")?;
+        let stage = Value::Object(BTreeMap::from([
+            ("do".to_owned(), text("stage_profile_withdrawal")),
+            ("revocation".to_owned(), revocation.clone()),
+        ]));
+        let receipt = self
+            .running
+            .save_profile_withdrawal(&stage)
+            .map_err(|failure| said(&failure))?;
+        self.recorded.extend([stage, step_named("save")]);
+        self.reviewed_withdrawal = None;
+        receipt
+            .as_object()
+            .and_then(|record| record.get("result"))
+            .and_then(Value::as_text)
+            .map(str::to_owned)
+            .ok_or_else(|| "The withdrawal save returned no path.".to_owned())
     }
 
     /// Saves the canonical observation from the current browser review.
@@ -537,6 +570,7 @@ impl Shell {
             exported: None,
             reviewed_parameter: None,
             reviewed_observation: None,
+            reviewed_withdrawal: None,
         })
     }
 

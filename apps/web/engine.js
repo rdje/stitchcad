@@ -148,6 +148,11 @@ self.onmessage = async ({data}) => {
         if (wasm.sc_profile_withdrawal_preview() !== 0) throw new Error(output());
         result = JSON.parse(output());
         break;
+      case "save_profile_withdrawal":
+        send(encoder.encode(input));
+        if (wasm.sc_profile_withdrawal_save() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
       case "save_profile_observation":
         send(encoder.encode(input));
         if (wasm.sc_profile_observation_save() !== 0) throw new Error(output());

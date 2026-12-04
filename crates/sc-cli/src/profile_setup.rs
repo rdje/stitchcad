@@ -810,6 +810,25 @@ impl ObservationReview {
     }
 }
 
+/// Keeps the canonical withdrawal associated with an interactive evidence review.
+#[derive(Debug)]
+pub struct WithdrawalReview(ReviewedValue);
+
+impl WithdrawalReview {
+    /// Returns the canonical withdrawal and its display report with the token needed for saving.
+    #[must_use]
+    pub fn from_preview(preview: Value) -> Option<(Self, Value)> {
+        let (review, display) = ReviewedValue::from_preview(preview, "revocation")?;
+        Some((Self(review), display))
+    }
+
+    /// Resolves the token against this review's canonical withdrawal.
+    #[must_use]
+    pub fn revocation_for(&self, token: &str) -> Option<&Value> {
+        self.0.value_for(token)
+    }
+}
+
 #[derive(Debug)]
 struct ReviewedValue {
     token: String,

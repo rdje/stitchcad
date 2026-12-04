@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1274 — save browser withdrawals
+
+Save the reviewed event and reopen its original evidence as withdrawn.
+
 ## STITCHCAD-G1-1273 — preview browser withdrawals
 
 Select an active observation or enter its ID and review the withdrawal.
@@ -183,16 +187,12 @@ Native Grading uses the drawing session. macOS checks cover stale requests, late
 ## STITCHCAD-G1-1206 — regenerate the browser size set from its recipe
 Browser Grading runs the session recipe for all sizes and shows their digests and seam findings. The release worker matched the CLI report for five sizes and preserved the saved sample after success or refusal.
 ## STITCHCAD-G1-1205 — show the native grading size set
-
-Native grading shows the base size, saved order or a diagnostic. The macOS build, drawing-status serialization and focused chrome checks passed.
+Native grading shows the base size, saved order or a diagnostic. macOS, serialization and focused chrome checks passed.
 ## STITCHCAD-G1-1204 — show the browser grading size set
-
-Browser grading shows the base size, saved order or a diagnostic. Focused tests passed for valid, open and invalid declarations, panel switching, and unchanged saved images.
+Browser grading shows the base size, order or diagnostic. Checks cover valid, open and invalid declarations, panel switching and preserved images.
 ## STITCHCAD-G1-1203 — inspect the draft's declared size set
-
-MCP reports the base sample, declared size order and overrides. The focused check matched release preview and confirmed the diagnostic for an invalid override while preserving the sample drawing.
+MCP reports the sample, order and overrides. The check matches release preview and diagnoses an invalid override while preserving the sample.
 ## STITCHCAD-G1-1202 — verify the default printed labels match piece inspection
-
 Both piece previews and MCP show the same six authored skirt labels extracted from the default A0 PDF. Native and browser PDF bytes matched, and four source files matched their original bytes.
 ## STITCHCAD-G1-1201 — show native assembly layer indices
 

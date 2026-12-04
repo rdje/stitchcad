@@ -151,8 +151,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271, withdrawal preview).
 - ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272, append-only withdrawal).
 - ID: `G5-SHELLS.6.evidence-withdrawal.web` `done` (1273, browser withdrawal review).
-- ID: `G5-SHELLS.6.evidence-withdrawal.web.save`
-  Status: `pending` (save the exact withdrawal reviewed in the browser).
+- ID: `G5-SHELLS.6.evidence-withdrawal.web.save` `done` (1274, exact browser save).
+- ID: `G5-SHELLS.6.evidence-withdrawal.native`
+  Status: `pending` (desktop withdrawal review).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -172,13 +173,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-withdrawal.web.save` | `pending` | Save the browser withdrawal. |
+| 1 | `G5-SHELLS.6.evidence-withdrawal.native` | `pending` | Review a desktop withdrawal. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-withdrawal.web
-- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-withdrawal.mjs target/tmp/before-browser-profile-withdrawal.js target/tmp/before-browser-profile-withdrawal.wasm` found no browser withdrawal (rc=1).
-- [x] Addressed — `node target/browser_app/piece-list.C78LVUCE/check-profile-withdrawal.mjs` verifies row and ID entry, exact values, refusals and ledger preservation with release Wasm (rc=0).
-- [x] No regression — browser observation-save and citation replays, mdBook and book censuses pass (rc=0). Live UI check remains in `.10`.
+### G5-SHELLS.6.evidence-withdrawal.web.save
+- [x] Root cause — `node target/tmp/check-browser-withdrawal-save.mjs target/tmp/before-browser-profile-withdrawal-save.js target/tmp/before-browser-profile-withdrawal-save.wasm` found no save (rc=1).
+- [x] Addressed — `node target/tmp/check-browser-withdrawal-save.mjs` verifies stale review refusal, exact append and withdrawn state on reopen with release Wasm (rc=0).
+- [x] No regression — observation and citation replays, shell census, mdBook and book censuses pass (rc=0). Live UI stays in `.10`.
 ## Verification Log
-2026-12-04 UTC. Browser review with release Wasm, observation and citation replays and book pass. Work 1269 records task compaction.
+2026-12-04 UTC. Browser save and reopen checks pass. Task compaction in 1269.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1273.
+Seed `0e468ab0`. STITCHCAD-G1-1274.

@@ -1042,6 +1042,12 @@ withdrawal and the original evidence, including the observed value,
 receiver, import settings and artifact digests. Preview is read-only.
 Editing a form field clears the review.
 
+Select **Save reviewed withdrawal** to append the checked withdrawal to
+the open project image, then use its download to keep the update. Open
+the edition and choose the field under **Edit evidence citations** to
+see **Withdrawn** beside the original observation. The recorded result
+and citation IDs are still available for review.
+
 ### Record an observation in the browser
 
 In **Factory Profile**, open **Saved editions**, choose an edition and

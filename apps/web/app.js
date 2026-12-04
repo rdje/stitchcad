@@ -172,6 +172,7 @@ const profileWithdrawalForm = document.getElementById("profile-withdrawal-form")
 const profileWithdrawalControls = document.getElementById("profile-withdrawal-controls");
 const profileWithdrawalSubject = document.getElementById("profile-withdrawal-subject");
 const profileWithdrawalPreview = document.getElementById("profile-withdrawal-preview");
+const saveProfileWithdrawal = document.getElementById("save-profile-withdrawal");
 const profileTargetFields = document.getElementById("profile-target-fields");
 const profileChangePreview = document.getElementById("profile-parameter-preview");
 const profileChangeChecks = document.getElementById("profile-parameter-checks");
@@ -730,6 +731,7 @@ async function start() {
   const observationResults = {accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive"};
   let reviewedProfileChange = null;
   let reviewedObservation = null;
+  let reviewedWithdrawal = null;
 
   function clearProfilePreview() {
     reviewedProfile = null;
@@ -953,8 +955,11 @@ async function start() {
   }
 
   function clearWithdrawalPreview() {
+    reviewedWithdrawal = null;
     profileWithdrawalPreview.hidden = true;
     profileWithdrawalPreview.replaceChildren();
+    saveProfileWithdrawal.hidden = true;
+    saveProfileWithdrawal.disabled = true;
   }
 
   function closeWithdrawalEditor() {
@@ -1493,6 +1498,7 @@ async function start() {
     saveProfileObservation.disabled = busy || reviewedObservation === null;
     profileWithdrawalButton.disabled = busy || savedProfile === null;
     profileWithdrawalControls.disabled = busy || profileWithdrawalPanel.hidden;
+    saveProfileWithdrawal.disabled = busy || reviewedWithdrawal === null;
     saveProfileChange.disabled = busy || reviewedProfileChange === null;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
@@ -1868,14 +1874,28 @@ async function start() {
     const revocation = Object.fromEntries(["id", "revokes", "observer", "date", "reason"]
       .map((name) => [name, String(data.get(name) ?? "").trim()]));
     await projectOperation("Checking the proposed withdrawal…", async () => {
-      const {revocation: checked, observation, path} = await active.request("preview_profile_withdrawal", {revocation});
+      const {revocation: checked, observation, path, review} = await active.request("preview_profile_withdrawal", {revocation});
+      if (typeof review !== "string") throw new Error("The withdrawal preview returned no review token.");
       const field = parameterCatalog?.parameters.find(({field}) => field === observation.claim.parameter);
       showEvidenceReview(profileWithdrawalPreview, "Proposed withdrawal · " + checked.id, [
         ["Observation to withdraw", checked.revokes], ["Requested by", checked.observer],
         ["Withdrawal date", checked.date], ["Reason", checked.reason],
         ...observationDetails(observation, field), ["Project ledger", path],
       ]);
+      reviewedWithdrawal = review;
+      saveProfileWithdrawal.hidden = false;
       showStatus("Proposed withdrawal ready.");
+    });
+  });
+
+  saveProfileWithdrawal.addEventListener("click", async () => {
+    if (saveProfileWithdrawal.disabled || reviewedWithdrawal === null) return;
+    await projectOperation("Saving the reviewed withdrawal…", async () => {
+      const path = await active.request("save_profile_withdrawal", reviewedWithdrawal);
+      clearDownload(projectDownload);
+      await loadProfileEditions();
+      profileEditionChoice.focus();
+      showStatus("Withdrawal saved in this project image · " + path);
     });
   });
 

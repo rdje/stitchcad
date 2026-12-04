@@ -396,6 +396,20 @@ pub mod exports {
         })
     }
 
+    /// Saves the canonical withdrawal selected by the review token in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_withdrawal_save() -> u32 {
+        profile_edition_report(|shell| {
+            with_slot(1, |bytes| {
+                let review = std::str::from_utf8(bytes)
+                    .map_err(|_| "The withdrawal review could not be read.".to_owned())?;
+                shell
+                    .save_reviewed_profile_withdrawal(review)
+                    .map(Value::Text)
+            })
+        })
+    }
+
     /// Saves the canonical observation selected by the review token in input 1.
     #[no_mangle]
     pub extern "C" fn sc_profile_observation_save() -> u32 {
