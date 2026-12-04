@@ -845,6 +845,8 @@ function configureProfileWithdrawalControls(message) {
   document.getElementById("profile-withdrawal-date-label").textContent = message("profile-observation-date");
   document.getElementById("profile-withdrawal-reason-label").textContent = message("profile-withdrawal-reason");
   document.getElementById("preview-profile-withdrawal").textContent = message("profile-withdrawal-preview");
+  profileWithdrawalPreview.setAttribute("aria-label", message("profile-withdrawal-proposal"));
+  saveProfileWithdrawal.textContent = message("profile-withdrawal-save");
 }
 
 function configureDraftExportControls(message) {
@@ -2706,29 +2708,31 @@ async function start() {
     const data = new FormData(profileWithdrawalForm);
     const revocation = Object.fromEntries(["id", "revokes", "observer", "date", "reason"]
       .map((name) => [name, String(data.get(name) ?? "").trim()]));
-    await projectOperation("Checking the proposed withdrawal…", async () => {
+    await projectOperation(shellMessage("profile-withdrawal-checking"), async () => {
       const {revocation: checked, observation, path, review} = await active.request("preview_profile_withdrawal", {revocation});
-      if (typeof review !== "string") throw new Error("The withdrawal preview returned no review token.");
+      if (typeof review !== "string") throw new Error(shellMessage("profile-withdrawal-review-missing"));
       const field = parameterCatalog?.parameters.find(({field}) => field === observation.claim.parameter);
-      showEvidenceReview(profileWithdrawalPreview, "Proposed withdrawal · " + checked.id, [
-        ["Observation to withdraw", checked.revokes], ["Requested by", checked.observer],
-        ["Withdrawal date", checked.date], ["Reason", checked.reason],
-        ...observationDetails(observation, field), ["Project ledger", path],
+      showEvidenceReview(profileWithdrawalPreview, shellMessage("profile-withdrawal-proposed", {id: checked.id}), [
+        [shellMessage("profile-withdrawal-subject"), checked.revokes],
+        [shellMessage("profile-withdrawal-requester"), checked.observer],
+        [shellMessage("profile-withdrawal-date"), checked.date],
+        [shellMessage("profile-withdrawal-reason"), checked.reason],
+        ...observationDetails(observation, field), [shellMessage("profile-evidence-ledger"), path],
       ]);
       reviewedWithdrawal = review;
       saveProfileWithdrawal.hidden = false;
-      showStatus("Proposed withdrawal ready.");
+      showStatus(shellMessage("profile-withdrawal-ready"));
     });
   });
 
   saveProfileWithdrawal.addEventListener("click", async () => {
     if (saveProfileWithdrawal.disabled || reviewedWithdrawal === null) return;
-    await projectOperation("Saving the reviewed withdrawal…", async () => {
+    await projectOperation(shellMessage("profile-withdrawal-saving"), async () => {
       const path = await active.request("save_profile_withdrawal", reviewedWithdrawal);
       clearDownload(projectDownload);
       await loadProfileEditions();
       profileEditionChoice.focus();
-      showStatus("Withdrawal saved in this project image · " + path);
+      showStatus(shellMessage("profile-withdrawal-saved", {path}));
     });
   });
 

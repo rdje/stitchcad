@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1381 — localize browser withdrawal review and save
+
 ## STITCHCAD-G1-1380 — share desktop withdrawal form labels
 
 ## STITCHCAD-G1-1379 — localize browser withdrawal form
@@ -131,11 +133,8 @@ Preview unapproved.
 ## STITCHCAD-G1-1303 — save ordered desktop targets in one release candidate
 ## STITCHCAD-G1-1302 — save and download ordered browser targets in one candidate
 ## STITCHCAD-G1-1301 — verify browser manifest and member digests before download
-## STITCHCAD-G1-1300 — prepare a desktop release candidate
-Save the checked package atomically in the project folder.
-## STITCHCAD-G1-1299 — prepare a browser release candidate
-
-Save the checked package in the project image.
+## STITCHCAD-G1-1300 — save the checked desktop candidate atomically in the project folder
+## STITCHCAD-G1-1299 — save the checked browser candidate in the project image
 
 ## STITCHCAD-G1-1298 — preview a production manifest on desktop
 Review the drawing, dependencies and exact digests.

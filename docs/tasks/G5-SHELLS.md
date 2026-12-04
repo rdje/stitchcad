@@ -187,6 +187,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.native-observation-review` `done` (1378).
 - ID: `G5-SHELLS.12.catalog.web-withdrawal-inputs` `done` (1379).
 - ID: `G5-SHELLS.12.catalog.native-withdrawal-inputs` `done` (1380).
+- ID: `G5-SHELLS.12.catalog.web-withdrawal-review` `done` (1381).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -195,13 +196,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-withdrawal-review` | `pending` | Browser withdrawal review and save. |
+| 1 | `G5-SHELLS.12.catalog.native-withdrawal-review` | `pending` | Desktop withdrawal review and save. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-withdrawal-inputs
-- [x] Root cause — desktop withdrawal action stayed inline (rc=1).
-- [x] Addressed — 479 IDs, TS build and two browser-matched previews (rc=0).
-- [x] No regression — row ID, required inputs, six refusals, unchanged bytes and mdBook (rc=0).
+### G5-SHELLS.12.catalog.web-withdrawal-review
+- [x] Root cause — browser withdrawal review label stayed inline (rc=1).
+- [x] Addressed — 490 IDs, exact Wasm withdrawal and unchanged prior events (rc=0).
+- [x] No regression — edited and missing token guards, reopen, input replay and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1380.
+Seed `0e468ab0`. STITCHCAD-G1-1381.

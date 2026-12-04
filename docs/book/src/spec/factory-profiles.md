@@ -1159,16 +1159,16 @@ observation to fill its ID. To enter a known ID directly, use
 **Withdraw an observation** in the saved-edition panel.
 
 The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
-expands the browser withdrawal form labels and preview action. The
-observation ID filled by **Withdraw** remains exact. When entering an
-ID directly, copy it from the evidence row, including any punctuation.
+expands the browser withdrawal form, review labels and save messages.
+The observation ID filled by **Withdraw** remains exact. When entering
+an ID directly, copy it from the evidence row, including any punctuation.
 
 Give the withdrawal a new ID, your name, the date and a reason. For
 example, use `ev:2026-07-14:units-withdrawal` when the test run above
-was withdrawn. Select **Preview withdrawal** and check both the proposed
-withdrawal and the original evidence, including the observed value,
-receiver, import settings and artifact digests. Preview is read-only.
-Editing a form field clears the review.
+was withdrawn. Select **Preview withdrawal** and check the reason and
+ledger path under **Proposed withdrawal**. Review the original observed
+value, receiver, import settings and artifact digests in the same
+panel. Preview is read-only. Editing a form field clears the review.
 
 Select **Save reviewed withdrawal** to append the checked withdrawal to
 the open project image, then use its download to keep the update. Open
