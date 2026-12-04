@@ -832,6 +832,8 @@ function configureProfileObservationControls(message) {
   document.getElementById("profile-observation-result-inconclusive").textContent = message("profile-evidence-inconclusive");
   document.getElementById("profile-observation-supersedes-label").textContent = message("profile-observation-supersedes-optional");
   document.getElementById("preview-profile-observation").textContent = message("profile-observation-preview");
+  profileObservationPreview.setAttribute("aria-label", message("profile-observation-proposal"));
+  saveProfileObservation.textContent = message("profile-observation-save");
 }
 
 function configureDraftExportControls(message) {
@@ -1464,15 +1466,20 @@ async function start() {
     const targetLabel = parameterCatalog?.artifact_targets.find(({value}) => value === target)?.label ?? target;
     const observed = field?.choices.find(({value}) => value === claim.value)?.label ?? profileValueLabel(claim.value);
     const rows = [
-      ["Edition", claim.profile_id + " · " + claim.content_version],
-      ["Field", field?.label ?? claim.parameter.replaceAll("_", " ")], ["Observed value", observed],
-      ["Receiver", [system.vendor, system.product, system.version].join(" ")], ["Artifact target", targetLabel],
-      ["Import settings", JSON.stringify(observation.import_settings)],
+      [shellMessage("profile-editions-edition"), claim.profile_id + " · " + claim.content_version],
+      [shellMessage("profile-citation-field"), field?.label ?? claim.parameter.replaceAll("_", " ")],
+      [shellMessage("profile-observation-value"), observed],
+      [shellMessage("profile-evidence-receiver"), [system.vendor, system.product, system.version].join(" ")],
+      [shellMessage("profile-evidence-target"), targetLabel],
+      [shellMessage("profile-evidence-import"), JSON.stringify(observation.import_settings)],
       [shellMessage("production-artifact-digests"),
         Object.entries(observation.artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n"), "profile-observation-digests"],
-      ["Procedure", procedure], ["Observer", observer], ["Date", date], ["Recorded result", observationResults[result]],
+      [shellMessage("profile-evidence-procedure"), procedure],
+      [shellMessage("profile-observation-observer"), observer],
+      [shellMessage("profile-observation-date"), date],
+      [shellMessage("profile-observation-result"), observationResults[result]],
     ];
-    if (supersedes) rows.push(["Supersedes", supersedes]);
+    if (supersedes) rows.push([shellMessage("profile-observation-supersedes"), supersedes]);
     return rows;
   }
 
@@ -2652,25 +2659,25 @@ async function start() {
     };
     const supersedes = read("supersedes");
     if (supersedes) observation.supersedes = supersedes;
-    await projectOperation("Checking the proposed observation…", async () => {
+    await projectOperation(shellMessage("profile-observation-checking"), async () => {
       const proposal = await active.request("preview_profile_observation", {observation});
-      if (typeof proposal.review !== "string") throw new Error("The observation preview returned no review token.");
-      showEvidenceReview(profileObservationPreview, "Proposed observation · " + proposal.observation.id,
-        [...observationDetails(proposal.observation, field), ["Project ledger", proposal.path]]);
+      if (typeof proposal.review !== "string") throw new Error(shellMessage("profile-observation-review-missing"));
+      showEvidenceReview(profileObservationPreview, shellMessage("profile-observation-proposed", {id: proposal.observation.id}),
+        [...observationDetails(proposal.observation, field), [shellMessage("profile-evidence-ledger"), proposal.path]]);
       reviewedObservation = proposal.review;
       saveProfileObservation.hidden = false;
-      showStatus("Proposed observation ready.");
+      showStatus(shellMessage("profile-observation-ready"));
     });
   });
 
   saveProfileObservation.addEventListener("click", async () => {
     if (saveProfileObservation.disabled || reviewedObservation === null) return;
-    await projectOperation("Saving the reviewed observation…", async () => {
+    await projectOperation(shellMessage("profile-observation-saving"), async () => {
       const path = await active.request("save_profile_observation", reviewedObservation);
       clearDownload(projectDownload);
       await loadProfileEditions();
       profileEditionChoice.focus();
-      showStatus("Observation saved in this project image · " + path);
+      showStatus(shellMessage("profile-observation-saved", {path}));
     });
   });
 

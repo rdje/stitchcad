@@ -1188,17 +1188,21 @@ older observation you are correcting, provide its ID in **Supersedes
 observation ID** and use a new ID for the proposed record.
 
 The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
-expands the form labels, typed value hints and preview action. JSON
-examples, SHA-256, receiver versions and entered values stay readable.
+expands the form labels, typed value hints, review headings and save
+messages. The reviewed ID, observed value, receiver version, JSON
+settings, SHA-256 digest and ledger path retain their exact text.
 
 The form offers named choices for enum and Boolean fields. Enter
 lengths as numbers and compound fields as JSON, such as a pen map
 with a `draw` assignment. In a JSON field, write decimals as text.
 For example, enter `{"scale":"0.99"}` for an import scale.
 
-Select **Save reviewed observation** to append the observation to the
-private ledger. If you edit any field after previewing, preview it
-again before saving. Use **Save project image** to download the
+Under **Proposed observation**, check the edition, receiver, artifact,
+procedure and result. For example, confirm observation `ev:cut-line`
+names the tested DXF and edition `1.0.0` before selecting **Save reviewed
+observation**. This appends the checked observation to the private
+ledger and returns focus to the edition chooser. Editing a field
+requires a fresh preview. Use **Save project image** to download the
 project with the new observation. To cite it, reopen the saved edition
 and use **Edit evidence citations** on a field matching its scope.
 
