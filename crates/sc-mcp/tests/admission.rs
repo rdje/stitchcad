@@ -6757,6 +6757,124 @@ fn profile_target_preview_checks_scopes_and_preserves_saved_editions() {
 }
 
 #[test]
+fn profile_rule_preview_checks_the_ordered_ast_without_staging_it() {
+    let directory = project("profile-rule-preview");
+    let mut server = Server::start(&directory, &[]);
+    let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
+    server
+        .call("start_design", &opening())
+        .expect("open a project");
+    let base = server
+        .call("preview_profile_setup", setup)
+        .expect("guided base edition");
+    server
+        .call("stage_profile", &compact(&base))
+        .expect("stage the base");
+    server.call("save_project", "{}").expect("save the base");
+    let base_path = directory.join("profiles/cutting-room/1.0.0.json");
+    let reviewed_path = directory.join("profiles/cutting-room/1.1.0.json");
+    let base_bytes = std::fs::read(&base_path).expect("base bytes");
+    let trace = server.call("trace", "{}").expect("before previews");
+    let original = base.as_object().expect("base reply")["profile"]
+        .as_object()
+        .expect("original edition");
+    let rule = r#"{"ast_version":1,"id":"receiver-metric","scope":{"artifact":"dxf-aama-named"},"status":"hard","provenance":["Receiver acceptance notes"],"template":[{"label":"units"},{"text":" must be centimetres."}],"condition":{"op":"is","parameter":"units","value":"cm"}}"#;
+    let change = |rules: &Value| {
+        format!(
+            r#"{{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.1.0","constraints_ast":{}}}"#,
+            compact(rules)
+        )
+    };
+    let typed = parse(rule).expect("receiver rule");
+    let mut rules = original["constraints_ast"]
+        .as_list()
+        .expect("original rules")
+        .to_vec();
+    rules.insert(0, typed.clone());
+    let rules = Value::List(rules);
+    let preview = server
+        .call("preview_profile_rules", &change(&rules))
+        .expect("preview an authored conflict");
+    let report = preview.as_object().expect("preview fields");
+    let candidate = report["profile"].as_object().expect("proposed edition");
+    assert_eq!(
+        report["path"].as_text(),
+        Some("profiles/cutting-room/1.1.0.json")
+    );
+    assert_eq!(candidate["constraints_ast"], rules);
+    for (field, value) in original {
+        if field != "constraints_ast" && field != "content_version" {
+            assert_eq!(candidate[field], *value, "{field}");
+        }
+    }
+    let check = report["constraint_checks"].as_list().expect("checks")[0]
+        .as_object()
+        .expect("target check");
+    assert_eq!(check["target"].as_text(), Some("dxf-aama-named"));
+    assert_eq!(check["outcome"].as_text(), Some("proven_unsatisfiable"));
+
+    for (rules, code) in [
+        (
+            Value::List(vec![typed.clone(), typed]),
+            "profile_constraint_duplicate",
+        ),
+        (
+            Value::List(vec![
+                parse(&rule.replace("dxf-aama-named", "plt")).expect("unaccepted scope")
+            ]),
+            "profile_constraint_scope",
+        ),
+        (
+            Value::List(vec![parse(
+                &rule.replace("\"ast_version\":1", "\"ast_version\":2"),
+            )
+            .expect("unknown version")]),
+            "profile_constraint_version",
+        ),
+        (Value::Bool(false), "profile_field_malformed"),
+        (
+            original["constraints_ast"].clone(),
+            "profile_version_without_change",
+        ),
+    ] {
+        let error = server
+            .call("preview_profile_rules", &change(&rules))
+            .expect_err("invalid or unchanged rules");
+        assert_eq!(error.0, code);
+    }
+    let cleared = server
+        .call("preview_profile_rules", &change(&Value::List(Vec::new())))
+        .expect("review clearing the rules");
+    let edition = &cleared.as_object().expect("review fields")["profile"];
+    assert!(edition.as_object().expect("edition")["constraints_ast"]
+        .as_list()
+        .expect("rule list")
+        .is_empty());
+    assert_eq!(server.call("trace", "{}").expect("after previews"), trace);
+    assert!(!reviewed_path.exists());
+    let stage = Value::Object(BTreeMap::from([("profile".to_owned(), edition.clone())]));
+    server
+        .call("stage_profile", &compact(&stage))
+        .expect("stage reviewed clearing");
+    server
+        .call("save_project", "{}")
+        .expect("save reviewed rules");
+    let targets = r#"{"profile_id":"cutting-room","content_version":"1.1.0","next_content_version":"1.2.0","accepts":[]}"#;
+    server
+        .call("preview_profile_targets", targets)
+        .expect("the rule-free edition can drop its old target");
+    server.close();
+    assert_eq!(
+        std::fs::read(base_path).expect("unchanged first edition"),
+        base_bytes
+    );
+    assert_eq!(
+        std::fs::read_to_string(reviewed_path).expect("exact saved edition"),
+        edition.to_text()
+    );
+}
+
+#[test]
 fn the_book_lists_every_tool_and_what_it_needs() {
     let chapter = include_str!("../../../docs/book/src/spec/api-and-mcp.md");
     for tool in TOOLS {

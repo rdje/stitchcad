@@ -437,6 +437,43 @@ and `ge`. Scalar numeric operands support whole numbers, exact decimal text and 
 | `values` | The allowed values in a `one_of` node |
 | `value_of` | The current scalar value shown in a template |
 
+### Preview a rule list
+
+Open the project and call `preview_profile_rules` with Inspect and
+Propose authority. Give the exact base edition, the next content version
+and the complete replacement `constraints_ast` list in the order you
+want to keep. In this example, the new edition has one rule.
+
+```json
+{
+  "profile_id": "cutting-room",
+  "content_version": "1.0.0",
+  "next_content_version": "1.1.0",
+  "constraints_ast": [
+    {
+      "ast_version": 1,
+      "id": "metric-dxf",
+      "scope": {"artifact": "dxf-aama-named"},
+      "status": "hard",
+      "provenance": ["Factory DXF acceptance notes"],
+      "template": [{"label": "units"}, {"text": " must be centimetres."}],
+      "condition": {"op": "is", "parameter": "units", "value": "cm"}
+    }
+  ]
+}
+```
+
+StitchCAD validates each rule against the base edition's declared
+parameters and accepted targets. The preview shows the new rule order,
+any discrete constraint conflicts, and the proposed edition path.
+An empty list clears all rules in that new edition. For example, remove
+the rules scoped to a target before proposing to remove the target.
+
+The preview preserves saved files and the trace. To retain the reviewed
+edition, call `stage_profile` with its `profile` value, then call
+`save_project` with Commit authority.
+[API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
+
 ## Solving the scalar rules
 
 Call `solve_constraints` with a target and the solver's work limit. A call for

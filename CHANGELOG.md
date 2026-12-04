@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1248 — preview an ordered Factory Profile rule list
+
+MCP validates replacement rules and reports constraint conflicts before save. Preview an empty list to clear the rules in a new edition.
+
 ## STITCHCAD-G1-1247 — edit accepted profile targets in the desktop app
 
 Desktop reviews the registered targets and saves the exact edition in the open project. Invalid rule scopes refuse the preview.
@@ -93,15 +97,15 @@ MCP previews one typed field and its discrete constraints. Checks preserve autho
 
 ## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
 
-MCP describes all 13 registered fields with readable labels, typed choices and domain rules. The focused checks verified the catalog before project open and kept the existing four-question setup intact.
+MCP describes 13 registered fields, their labels, choices and domains, even before project open. The four setup questions keep their types.
 
 ## STITCHCAD-G1-1225 — inspect saved Factory Profile editions in the desktop app
 
-The desktop lists checked editions and shows their exact values. Focused checks covered stale project requests, unreadable files, exact numeric display and unchanged saved files.
+Desktop lists checked editions and exact values. Checks cover stale requests, unreadable files and untouched saved bytes.
 
 ## STITCHCAD-G1-1224 — inspect saved Factory Profile editions in the browser
 
-The browser displays selected editions and keeps unreadable files visible beside valid ones. Focused checks confirmed exact numeric display, unchanged project bytes and a refreshed list after saving.
+Browser shows exact edition values and unreadable files. Saving refreshes the list. Browsing preserves project bytes.
 
 ## STITCHCAD-G1-1223 — find private Factory Profile editions in the open project
 
@@ -658,7 +662,6 @@ Offsetting retains circular knife radii apart from polygon corners. `git show a7
 ## STITCHCAD-G1-1047 — check the sampled knife radius of profile candidates
 
 Profile candidates and grading share the sampled radius check and name any field that refuses the bend. `git show 90099217 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1046 — check candidate curve joins and cut intersections
 
 Candidate checks identify disconnected curves and cut intersections by implicated field. `git show 1082368c -- CHANGELOG.md`.
@@ -674,15 +677,12 @@ Candidate retries retain the first solver result, field-linked rejections and th
 ## STITCHCAD-G1-1042 — solve applicable Factory Profile constraints
 
 Factory Profile solving uses recorded domains and provenance, and preserves all four solver outcomes. `git show f1816523 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1041 — render Factory Profile rule explanations
 
 Factory Profile rule templates display field labels and values while keeping unknown facts visible. `git show 810aa940 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1040 — persist typed Factory Profile rules
 
 Factory Profiles persist versioned rules and validate fields, scope, units and templates (`4e3992e6`).
-
 ## STITCHCAD-G1-1039 — assign deterministic handles to numbered DXF records
 
 Numbered grading modes emit R13 handles. The post-fix ezdxf audit remains open.

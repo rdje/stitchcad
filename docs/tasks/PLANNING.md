@@ -727,9 +727,7 @@ D96 [sealed](../history/window3.md#stitchcad-defects-part28md). G1-SLICE.5a.3b.3
 Nine ledger arms and D30 pass. Full probes report 25 green suites (rc=0).
 The reader and retained record bytes are preserved.
 
-D97 is sealed with D83 in [`stitchcad-defects-part29.md`](../history/window3.md#stitchcad-defects-part29md).
-Current scalar parent now explicitly distinguishes128-bit canonical literals and i64 numeric bindings;
-canonical146 proof and the reviewed parent/contract agree. Historical pre-ruling plans stay intact.
+D97/D83 [sealed](../history/window3.md#stitchcad-defects-part29md). The scalar parent distinguishes 128-bit canonical literals from i64 bindings. The 146-case proof agrees with the contract. Historical plans stay intact.
 
 D98 is sealed in [`stitchcad-defects-part30.md`](../history/window3.md#stitchcad-defects-part30md).
 Correction to preserved G1-0053 .1v evidence: checker due rc=1, diagnostic Make wrapper rc=0.

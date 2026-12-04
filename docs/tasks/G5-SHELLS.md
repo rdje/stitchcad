@@ -239,7 +239,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.targets.native`
   Status: `done` (1247, desktop review and save).
 - ID: `G5-SHELLS.6.rules`
-  Status: `pending` (preview ordered typed rules).
+  Status: `done` (1248, ordered rule preview).
+- ID: `G5-SHELLS.6.rule-order`
+  Status: `pending` (reorder or retain saved rules by ID).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -260,16 +262,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.rules` | `pending` | Preview typed rule edits. |
+| 1 | `G5-SHELLS.6.rule-order` | `pending` | Preview saved rules by ID. |
 ## Acceptance Checklist
-### G5-SHELLS.6.targets.native
+### G5-SHELLS.6.rules
 
-- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-target-editor.cjs` with sibling `before-profile-target-editor.tsx` lacked target editing (rc=1).
-- [x] Addressed — exact native `profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` and chrome replay verify invalid scopes, stale reviews, disk bytes and reopen (rc=0).
-- [x] No regression — serial macOS build, scalar and numeric editor and save replays, mdBook and censuses pass (rc=0).
+- [x] Root cause — `python3 -I -B target/tmp/check-profile-rule-tool.py target/tmp/before-profile-rules-tools.json` found no rule preview (rc=1).
+- [x] Addressed — exact MCP `profile_rule_preview_checks_the_ordered_ast_without_staging_it` checks order, conflict, refusals, exact save and later target removal (rc=0).
+- [x] No regression — exact parameter, target and book tool tests, MCP schema probe and book censuses pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, exact save test, chrome and book pass.
+2026-12-04 UTC: serial MCP, exact admission tests and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1247.
+Seed `0e468ab0`. STITCHCAD-G1-1248.

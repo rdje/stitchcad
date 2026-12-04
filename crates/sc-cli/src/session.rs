@@ -3535,16 +3535,16 @@ impl<R: Repository> Running<R> {
             args,
             "parameter",
             "Give the exact profile pin, the next content version and one parameter.",
-            |candidate, value| {
+            |mut candidate, value| {
                 let replacement = Parameter::from_value(value).map_err(profile_edit_refusal)?;
-                crate::profile_setup::apply_parameter_edit(candidate, replacement).ok_or_else(
-                    || {
+                crate::profile_setup::apply_parameter_edit(&mut candidate, replacement)
+                    .ok_or_else(|| {
                         Failure::inspection(
                             "profile_parameter",
                             "The guided requirement could not be prepared.",
                         )
-                    },
-                )
+                    })?;
+                Ok(candidate.to_value())
             },
         )
     }
@@ -3558,7 +3558,7 @@ impl<R: Repository> Running<R> {
             args,
             "accepts",
             "Give the exact profile pin, the next content version and the accepted targets.",
-            |candidate, value| {
+            |mut candidate, value| {
                 let invalid = || {
                     Failure::inspection(
                         "invalid_input",
@@ -3571,7 +3571,29 @@ impl<R: Repository> Running<R> {
                     .iter()
                     .map(|target| target.as_text().map(str::to_owned).ok_or_else(invalid))
                     .collect::<Result<_, _>>()?;
-                Ok(())
+                Ok(candidate.to_value())
+            },
+        )
+    }
+
+    /// Previews a complete ordered rule list on a new edition of an exact private profile.
+    ///
+    /// # Errors
+    /// Either required authority, the pinned edition, the proposed rules or the content version refused.
+    pub fn preview_profile_rules(&self, args: &Value) -> Result<Value, Failure> {
+        self.preview_profile_edit(
+            args,
+            "constraints_ast",
+            "Give the exact profile pin, the next content version and the complete rule list.",
+            |candidate, rules| {
+                let Value::Object(mut fields) = candidate.to_value() else {
+                    return Err(Failure::inspection(
+                        "profile_edition",
+                        "The proposed Factory Profile edition could not be read.",
+                    ));
+                };
+                fields.insert("constraints_ast".to_owned(), rules.clone());
+                Ok(Value::Object(fields))
             },
         )
     }
@@ -3581,7 +3603,7 @@ impl<R: Repository> Running<R> {
         args: &Value,
         edit_field: &str,
         invalid_input: &str,
-        edit: impl FnOnce(&mut Profile, &Value) -> Result<(), Failure>,
+        edit: impl FnOnce(Profile, &Value) -> Result<Value, Failure>,
     ) -> Result<Value, Failure> {
         if !self.state.authorities.contains(&CommandAuthority::Propose) {
             return Err(Failure::inspection(
@@ -3606,14 +3628,13 @@ impl<R: Repository> Running<R> {
         })?;
         let mut candidate = previous.clone();
         candidate.content_version = next;
-        edit(&mut candidate, fields.get(edit_field).ok_or_else(invalid)?)?;
-        let profile = candidate.to_value();
+        let profile = edit(candidate, fields.get(edit_field).ok_or_else(invalid)?)?;
         let checked = Profile::read_with_ledger(&profile, &ledger).map_err(profile_edit_refusal)?;
         check_succession(&previous, &checked).map_err(|error| Failure::from(&error))?;
         let (path, _) = self.state.profile_save_contents(&checked)?;
         Ok(Value::Object(BTreeMap::from([
             ("path".to_owned(), Value::Text(path.to_string())),
-            ("profile".to_owned(), profile),
+            ("profile".to_owned(), checked.to_value()),
             (
                 "constraint_checks".to_owned(),
                 profile_constraint_checks(&checked),
