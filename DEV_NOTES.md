@@ -17,8 +17,7 @@ The saved draft validates signed 32-bit assembly indices before committing the c
 The browser displays the checked layer from the open draft. The worker and page checks passed for an inherited negative index, explicit zero, an unspecified layer and invalid data (1200).
 Native chrome shows the same assembly layer through pattern inspection. The focused chrome check preserves zero after a refused open and hides values from a stale selection (1201).
 The reference skirt's six authored labels match both piece previews, native MCP inspection and text extracted from the default generated PDF. Native and browser PDF bytes match (1202).
-Size-set inspection shares release preview's sample and override checks (1203). The browser opening worker replaces stale sizes on reopen and reports invalid overrides beside the sample drawing (1204).
-Native chrome reads the same checked size set. The macOS build, drawing-status serialization and chrome checks passed for panel switching, refused open and invalid overrides (1205).
+Size-set inspection shares release preview's sample and override checks (1203). Browser replaces stale sizes on reopen and shows invalid overrides beside the sample (1204). The macOS build, drawing-status serialization and chrome checks passed for panel switching, refused open and invalid overrides (1205).
 Browser recipe regeneration matches CLI digests and seam findings and preserves the sample and saved bytes (1206). Native uses the session that drew the current scene, rejects stale views and preserves the run after a disk edit. D507 and D508 precede rule grading (1207).
 Rebuilt dart and fold intake let the edited skirt grade all five sizes, with its front dart at 45 mm in M and 40 mm in XS (D507, 1208). Sew outlines match while waist seams differ by up to 780 µm (D508, 1209).
 Browser rule grading matches CLI digests, signed findings, bounds and fixed-contour conflicts while preserving the sample (1210). Native displays the same comparison from the open drafting session (1211).
@@ -33,6 +32,7 @@ Desktop Profile Editor reuses the typed preview with or without a drawing. The m
 Desktop Save reviewed edition ties the preview to the active open, including undrafted projects. The exact test preserves both editions after reopen, refuses stale sessions and same-version changes, and rolls back staged files, steps and trace on a stale save (1222).
 The active session lists checked private editions in numeric version order and reads exact pins. MCP verifies staged and reopened editions, separate unreadable and mismatched-path diagnostics and Inspect authority. The read leaves project bytes and trace intact (1223).
 Browser Saved editions reads the exact selected profile without changing its guided form or project image. Raw JavaScript JSON numbers round beyond the safe integer range. The read-only presentation uses decimal text, which the release page and exact shell test verify at 9007199254740993 (1224).
+Desktop Saved editions bounds reads by the current open project and reuses the exact-number presentation. Focused checks reject a stale open, discard a late chrome reply, preserve the guided form and keep the saved edition bytes and replay trace intact (1225).
 
 ## Native canvas pointer input
 

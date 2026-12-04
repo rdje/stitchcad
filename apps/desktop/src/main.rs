@@ -346,6 +346,43 @@ async fn save_profile_edition(
 }
 
 #[tauri::command]
+async fn list_profile_editions(session: String, app: AppHandle) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::list_profile_editions(app, session).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Viewing Factory Profile editions is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
+async fn read_profile_edition(
+    session: String,
+    profile_id: String,
+    content_version: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::read_profile_edition(app, session, profile_id, content_version).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, profile_id, content_version, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Viewing Factory Profile editions is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn regenerate_sizes(view: String, app: AppHandle) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
@@ -476,6 +513,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         describe_profile_setup,
         preview_profile_setup,
         save_profile_edition,
+        list_profile_editions,
+        read_profile_edition,
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,
@@ -490,6 +529,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         describe_profile_setup,
         preview_profile_setup,
         save_profile_edition,
+        list_profile_editions,
+        read_profile_edition,
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,

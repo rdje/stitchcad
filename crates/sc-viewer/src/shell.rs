@@ -317,7 +317,7 @@ impl Shell {
     pub fn read_profile_edition(&self, profile_id: &str, version: &str) -> Result<Value, String> {
         self.running
             .read_profile_edition(profile_id, version)
-            .map(|profile| sc_cli::profile_setup::edition_for_display(&profile))
+            .map(|profile| sc_cli::profile_setup::edition_for_display(profile.to_value()))
             .map_err(|failure| said(&failure))
     }
 

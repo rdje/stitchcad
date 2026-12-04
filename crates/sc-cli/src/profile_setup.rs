@@ -460,7 +460,7 @@ pub fn editor_preview(args: &Value) -> Value {
 ///
 /// The result is a read-only presentation. The checked profile itself is the canonical edition.
 #[must_use]
-pub fn edition_for_display(profile: &Profile) -> Value {
+pub fn edition_for_display(edition: Value) -> Value {
     fn numbers_as_text(value: Value) -> Value {
         match value {
             Value::Int(number) => Value::Text(number.to_string()),
@@ -475,5 +475,5 @@ pub fn edition_for_display(profile: &Profile) -> Value {
         }
     }
 
-    numbers_as_text(profile.to_value())
+    numbers_as_text(edition)
 }

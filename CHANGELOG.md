@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1225 — inspect saved Factory Profile editions in the desktop app
+
+The desktop lists checked editions and shows their exact values. Focused checks covered stale project requests, unreadable files, exact numeric display and unchanged saved files.
+
 ## STITCHCAD-G1-1224 — inspect saved Factory Profile editions in the browser
 
 The browser displays selected editions and keeps unreadable files visible beside valid ones. Focused checks confirmed exact numeric display, unchanged project bytes and a refreshed list after saving.
@@ -273,23 +277,19 @@ set binds to the compensated anchors in its companion and manifest.
 The two sewing marks bind to one inventoried zipper. The companion records
 their compensated endpoints, and preparation checks clearance from cut outlines.
 Two seam names cannot claim the same physical opening (D456).
-
 ## STITCHCAD-G1-1138 — preserve fold geometry in printable release candidates
 
 The PDF opens the cut and sew paths at a verified fold, labels a separate
 guide, and records the compensated endpoints in the candidate.
-
 ## STITCHCAD-G1-1137 — seal an ordered artifact list as one candidate
 
 One manifest binds the target settings, profile decisions and exact files of
 each selected export. Duplicate or failing requests are refused before staging.
-
 ## STITCHCAD-G1-1136 — seal full-contour HPGL package candidates
 
 Preparation binds the exact plot and companion to a canonical manifest with the
 usable roll width and selected pens. Production rejects cutting and marking on
 the same used pen channel (D455).
-
 ## STITCHCAD-G1-1135 — seal named R12 DXF package candidates
 
 Preparation saves a digest-bound named DXF and companion when the full cut

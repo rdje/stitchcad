@@ -203,21 +203,21 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.editions.web`
   Status: `done` (1224, exact numbers and image kept).
 - ID: `G5-SHELLS.6.editions.native`
-  Status: `pending` (view desktop editions).
+  Status: `done` (1225, exact read and stale refusal).
+- ID: `G5-SHELLS.6.parameters`
+  Status: `pending` (guided catalog of typed parameters).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence and export dashboard with badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
   Status: `pending` (artifact, dialect, grading and cut/sew wizard. Honor blocks, record options, preview files, progress and cancel).
 - ID: `G5-SHELLS.9`
-  Status: `pending`
-  Goal: prove UI, API and MCP command and agent parity on all targets.
+  Status: `pending` (UI, API and MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
   Status: `pending`
   Goal: pointer, keys, focus and screen-reader CI. D496 (P2): two fold clicks focused macOS WebView after undrafted→drafted, retry worked. D499 (P3): QEMU reorders drags, Xorg Shift-click kept an edge highlight.
   D501 (P2): Chrome lookup returned regular profile (3,889 s). D504 (P2): isolated macOS lookup 631 s, timeout 15 s. Bound targeting and selection. D505 (P3): cached labels differ. Pin reload Wasm and image digests.
 - ID: `G5-SHELLS.11`
-  Status: `pending`
-  Goal: target versions, first run, installs, updates, rollback and unsupported-target diagnostics.
+  Status: `pending` (target versions, first run, installs, updates, rollback and unsupported-target diagnostics).
   D491 (P3): add tab icon for Chrome's `/favicon.ico` 404. D502 (P2): managed Chrome woke shared off-checkout updater. Verify local launch.
 - ID: `G5-SHELLS.12`
   Status: `pending`
@@ -232,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.editions.native` | `pending` | Browse desktop editions. |
+| 1 | `G5-SHELLS.6.parameters` | `pending` | Describe typed fields. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.editions.web
+### G5-SHELLS.6.editions.native
 
-- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-editions.mjs` on prior HTML found no edition control (rc=1).
-- [x] Addressed — same check orders editions, displays `9007199254740993` exactly and preserves saved bytes (rc=0).
-- [x] No regression — `node target/browser_app/piece-list.C78LVUCE/check-profile-editor-save.mjs` matches terminal bytes after reopen (rc=0).
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-editions.cjs` on prior TSX found no edition control (rc=1).
+- [x] Addressed — same check lists editions, cancels stale replies and shows exact digits (rc=0).
+- [x] No regression — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-save.cjs` verifies exact saves and refused changes (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: release Wasm, exact shell test, page, book pass. Live proof `.10`.
+2026-12-04 UTC: macOS, save/read, grading, Wasm, book pass. Live proof `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1224.
+Seed `0e468ab0`. STITCHCAD-G1-1225.

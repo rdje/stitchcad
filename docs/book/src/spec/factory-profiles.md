@@ -142,8 +142,9 @@ the list reports the file and reason in `diagnostics` and keeps the
 other checked editions available. Reading the affected edition by pin
 returns the refusal. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
-The browser shows these choices and diagnostics in
-[Saved editions](browser-capabilities.md#view-a-saved-edition).
+The [browser](browser-capabilities.md#view-a-saved-edition) and
+[desktop](native-desktop.md#view-a-saved-edition) show these choices and
+diagnostics in **Saved editions**.
 
 ## Public share preview
 

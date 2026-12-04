@@ -85,15 +85,19 @@ type ProfileSetup = {
   required_value: string;
   blocks_release: string;
 };
+type ProfileValue = string | boolean | ProfileValue[] | { [field: string]: ProfileValue };
+type ProfileParameterState = "known" | "unknown" | "assumed" | "preference" | "choice";
 type ProfileEdition = {
   profile_id: string;
   content_version: string;
   system: { vendor: string; product: string; version_range: string[] };
   parameters: {
     name: string;
-    state: "known" | "unknown";
-    value?: string | boolean;
-    artifact_effect?: "blocks_release";
+    state: ProfileParameterState;
+    value?: ProfileValue;
+    domain?: ProfileValue[];
+    default?: ProfileValue;
+    artifact_effect?: "blocks_release" | "blocks_all";
   }[];
 };
 type ProfileDiagnostic = { field?: string; message: string };
@@ -111,8 +115,24 @@ type ProfileEditorProps = {
   saving: boolean;
   setSaving: (saving: boolean) => void;
 };
+type SavedEditions = {
+  editions: { profile_id: string; content_version: string; path: string }[];
+  diagnostics: { path: string; message: string }[];
+};
+type EditionsLoad =
+  | { kind: "loading" }
+  | { kind: "ready"; inventory: SavedEditions }
+  | { kind: "failed"; error: string };
+type SavedEditionView =
+  | { kind: "idle" }
+  | { kind: "reading" }
+  | { kind: "ready"; profile: ProfileEdition }
+  | { kind: "failed"; error: string };
 
 const seamFindings = { matches: "Matches", declared_ease: "Declared ease", defect: "Defect" };
+const profileStateLabels: Partial<Record<ProfileParameterState, string>> = {
+  assumed: "Assumed", preference: "Preference", choice: "Solver choice",
+};
 
 function errorMessage(error: unknown, fallback = "The saved project could not be opened.") {
   if (typeof error === "object" && error !== null && "message" in error
@@ -219,6 +239,7 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
   const [setup, setSetup] = useState<ProfileSetup | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [review, setReview] = useState<ProfileReview>({ kind: "idle" });
+  const [editionsRevision, setEditionsRevision] = useState(0);
   const form = useRef<HTMLFormElement>(null);
   const invalidField = review.kind === "invalid" ? review.diagnostic.field : undefined;
 
@@ -273,6 +294,7 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
         session, profile: JSON.stringify(review.profile),
       });
       setReview({ kind: "ready", profile: review.profile, save: { path } });
+      setEditionsRevision((revision) => revision + 1);
     } catch (error) {
       setReview({ kind: "ready", profile: review.profile, save: {
         error: errorMessage(error, "The Factory Profile edition could not be saved."),
@@ -286,6 +308,7 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
     <section className="project-details profile-editor" id="profile-editor" aria-labelledby="profile-editor-title"
       hidden={!shown} tabIndex={0}>
       <h2 id="profile-editor-title">Factory Profile</h2>
+      {session && <SavedProfileEditions session={session} setup={setup} disabled={disabled} revision={editionsRevision} />}
       <p>Set up a single-size named-layer DXF draft.</p>
       {setup ? <>
         <form ref={form} id="profile-form" onSubmit={previewProfile} onInput={() => setReview({ kind: "idle" })}>
@@ -340,23 +363,126 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
   );
 }
 
-function ProfileEditionReview({ setup, profile }: { setup: ProfileSetup; profile: ProfileEdition }) {
+function SavedProfileEditions({ session, setup, disabled, revision }: {
+  session: string;
+  setup: ProfileSetup | null;
+  disabled: boolean;
+  revision: number;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [editions, setEditions] = useState<EditionsLoad>({ kind: "loading" });
+  const [selection, setSelection] = useState("");
+  const [view, setView] = useState<SavedEditionView>({ kind: "idle" });
+  const request = useRef(0);
+  const reading = view.kind === "reading";
+  const ready = editions.kind === "ready" ? editions.inventory : null;
+
+  useEffect(() => {
+    if (!expanded) return;
+    let active = true;
+    setEditions({ kind: "loading" });
+    setSelection("");
+    setView({ kind: "idle" });
+    invoke<string>("list_profile_editions", { session }).then((response) => {
+      if (active) setEditions({ kind: "ready", inventory: JSON.parse(response) as SavedEditions });
+    }).catch((error: unknown) => {
+      if (active) setEditions({ kind: "failed", error: errorMessage(error, "Saved editions could not be loaded.") });
+    });
+    return () => {
+      active = false;
+      request.current += 1;
+    };
+  }, [expanded, session, revision]);
+
+  async function showEdition(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const edition = selection === "" ? undefined : ready?.editions[Number(selection)];
+    if (!edition || disabled || reading) return;
+    const current = ++request.current;
+    setView({ kind: "reading" });
+    try {
+      const { profile_id: profileId, content_version: contentVersion } = edition;
+      const response = await invoke<string>("read_profile_edition", { session, profileId, contentVersion });
+      if (request.current === current) setView({ kind: "ready", profile: JSON.parse(response) as ProfileEdition });
+    } catch (error) {
+      if (request.current === current) {
+        setView({ kind: "failed", error: errorMessage(error, "The selected edition could not be read.") });
+      }
+    }
+  }
+
+  return <>
+    <button type="button" aria-controls="saved-profile-editions" aria-expanded={expanded}
+      disabled={disabled || reading} onClick={() => setExpanded(!expanded)}>Saved editions</button>
+    <section id="saved-profile-editions" aria-label="Saved editions" hidden={!expanded}>
+      {editions.kind === "loading" && <p role="status">Loading saved Factory Profile editions…</p>}
+      {editions.kind === "failed" && <p role="alert" className="error">{editions.error}</p>}
+      {ready && <>
+        {ready.editions.length === 0 ? <p role="status">No saved Factory Profile editions.</p> :
+          <form id="profile-edition-form" onSubmit={showEdition}>
+            <fieldset className="profile-controls profile-fields" disabled={disabled || reading} aria-busy={reading}>
+              <label>
+                <span>Edition</span>
+                <select required value={selection} onChange={(event) => {
+                  setSelection(event.currentTarget.value);
+                  setView({ kind: "idle" });
+                }}>
+                  <option value="" disabled>Choose an edition</option>
+                  {ready.editions.map((edition, index) => (
+                    <option key={edition.path} value={index}>{edition.profile_id} · {edition.content_version}</option>
+                  ))}
+                </select>
+              </label>
+              <button type="submit">View edition</button>
+            </fieldset>
+          </form>}
+        {ready.diagnostics.length > 0 && <ul aria-label="Edition diagnostics">
+          {ready.diagnostics.map(({ path, message }) => <li key={path}>{path} · {message}</li>)}
+        </ul>}
+        {reading && <p role="status">Reading Factory Profile edition…</p>}
+        {view.kind === "failed" && <p role="alert" className="error">{view.error}</p>}
+        {view.kind === "ready" && <ProfileEditionReview setup={setup} profile={view.profile} saved />}
+      </>}
+    </section>
+  </>;
+}
+
+function profileValueLabel(value: ProfileValue): string {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (Array.isArray(value)) return value.map(profileValueLabel).join(", ");
+  if (typeof value === "object") {
+    return Object.entries(value).map(([field, item]) => field.replaceAll("_", " ") + " " + profileValueLabel(item)).join(", ");
+  }
+  return value;
+}
+
+function ProfileEditionReview({ setup, profile, saved = false }: {
+  setup: ProfileSetup | null;
+  profile: ProfileEdition;
+  saved?: boolean;
+}) {
   const { vendor, product, version_range } = profile.system;
+  const title = saved ? "saved-profile-review-title" : "profile-review-title";
   return (
-    <section className="profile-review" aria-labelledby="profile-review-title">
-      <h3 id="profile-review-title">{profile.profile_id} · {profile.content_version}</h3>
+    <section className="profile-review" aria-labelledby={title}>
+      <h3 id={title}>{profile.profile_id} · {profile.content_version}</h3>
       <p>{vendor} {product} · {version_range.join(", ")}</p>
       <dl>
-        {setup.questions.map((question) => {
-          const parameter = profile.parameters.find(({ name }) => name === question.field);
-          if (!parameter) return null;
+        {profile.parameters.map((parameter) => {
+          const question = setup?.questions.find(({ field }) => field === parameter.name);
           const unknown = parameter.state === "unknown";
-          const choice = question.choices.find(({ value }) => value === (unknown ? null : parameter.value));
-          const effect = unknown ? (parameter.artifact_effect && setup[parameter.artifact_effect]) : setup.required_value;
+          const choice = question?.choices.find(({ value }) => value === (unknown ? null : parameter.value));
+          const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? parameter.domain ?? []));
+          const effect = parameter.artifact_effect === "blocks_all" ? "Blocks all artifacts" :
+            parameter.artifact_effect === "blocks_release" ? setup?.blocks_release ?? "Blocks release" : undefined;
+          const label = unknown ? effect : saved ? profileStateLabels[parameter.state] : setup?.required_value;
+          const defaultChoice = question?.choices.find(({ value }) => value === parameter.default);
+          const fallback = parameter.default === undefined ? "" :
+            "Default " + (defaultChoice?.label ?? profileValueLabel(parameter.default));
           return (
-            <div key={question.field}>
-              <dt>{question.label}</dt>
-              <dd>{[choice?.label, effect].filter(Boolean).join(" · ")}</dd>
+            <div key={parameter.name}>
+              <dt>{question?.label ?? parameter.name.replaceAll("_", " ")}</dt>
+              <dd>{[value, label, fallback].filter(Boolean).join(" · ")}</dd>
             </div>
           );
         })}

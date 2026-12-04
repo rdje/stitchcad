@@ -114,17 +114,53 @@ impl OpenProject {
             })
     }
 
+    fn check_profile_session(&self, session: &str) -> Result<(), ProjectError> {
+        if self.session.to_string() == session {
+            Ok(())
+        } else {
+            Err(ProjectError::new(
+                "project_changed",
+                "This Factory Profile request belongs to an earlier open project.",
+            ))
+        }
+    }
+
+    fn list_profile_editions(&mut self, session: &str) -> Result<Value, ProjectError> {
+        self.check_profile_session(session)?;
+        Ok(self
+            .api
+            .call("list_profile_editions", &Value::Object(BTreeMap::new()))?)
+    }
+
+    fn read_profile_edition(
+        &mut self,
+        session: &str,
+        profile_id: String,
+        version: String,
+    ) -> Result<Value, ProjectError> {
+        self.check_profile_session(session)?;
+        let args = Value::Object(BTreeMap::from([
+            ("profile_id".to_owned(), Value::Text(profile_id)),
+            ("content_version".to_owned(), Value::Text(version)),
+        ]));
+        let reply = self.api.call("read_profile_edition", &args)?;
+        if let Value::Object(mut fields) = reply {
+            if let Some(edition) = fields.remove("profile") {
+                return Ok(sc_cli::profile_setup::edition_for_display(edition));
+            }
+        }
+        Err(ProjectError::new(
+            "profile_edition",
+            "The requested Factory Profile edition could not be read.",
+        ))
+    }
+
     fn save_profile_edition(
         &mut self,
         session: &str,
         profile: Value,
     ) -> Result<String, ProjectError> {
-        if self.session.to_string() != session {
-            return Err(ProjectError::new(
-                "project_changed",
-                "This Factory Profile preview belongs to an earlier open project.",
-            ));
-        }
+        self.check_profile_session(session)?;
         let receipt = self.api.save_profile_edition(profile).map_err(|error| {
             let message = sc_cli::profile_setup::save_error_key(&error.code)
                 .and_then(|key| {
@@ -350,7 +386,17 @@ mod project_tests {
                 .expect("reviewed edition")
                 .to_value()
         };
-        let first = preview(answers);
+        let mut first = preview(answers);
+        let Value::Object(fields) = &mut first else {
+            panic!("edition fields");
+        };
+        let Some(Value::List(parameters)) = fields.get_mut("parameters") else {
+            panic!("edition parameters");
+        };
+        parameters.push(
+            parse(r#"{"name":"max_cutting_width_mm","type":"f32","state":"known","value":9007199254740993}"#)
+                .expect("exact width"),
+        );
         let changed = answers.replace("\"mm\"", "\"cm\"");
         let second = preview(&changed.replace("\"1.0.0\"", "\"1.1.0\""));
         let first_path = "profiles/cutting-room/1.0.0.json";
@@ -416,6 +462,53 @@ mod project_tests {
             view: None,
             api,
         };
+        let recorded = reopened.api.recording();
+        let trace = reopened.api.call("trace", &args).expect("before reading");
+        assert_eq!(
+            reopened
+                .list_profile_editions("8")
+                .expect_err("stale list")
+                .code,
+            "project_changed"
+        );
+        assert_eq!(
+            reopened
+                .read_profile_edition("8", "cutting-room".to_owned(), "1.0.0".to_owned())
+                .expect_err("stale selection")
+                .code,
+            "project_changed"
+        );
+        let list = reopened
+            .list_profile_editions("9")
+            .expect("checked editions");
+        let rows = list.as_object().expect("inventory fields")["editions"]
+            .as_list()
+            .expect("editions");
+        assert_eq!(rows.len(), 2);
+        assert_eq!(
+            rows[0].as_object().expect("edition")["path"].as_text(),
+            Some(first_path)
+        );
+        let saved = reopened
+            .read_profile_edition("9", "cutting-room".to_owned(), "1.0.0".to_owned())
+            .expect("read exact edition");
+        let parameters = saved.as_object().expect("edition fields")["parameters"]
+            .as_list()
+            .expect("parameters");
+        assert_eq!(
+            parameters
+                .last()
+                .expect("width parameter")
+                .as_object()
+                .expect("width fields")["value"]
+                .as_text(),
+            Some("9007199254740993")
+        );
+        assert_eq!(reopened.api.recording(), recorded);
+        assert_eq!(
+            reopened.api.call("trace", &args).expect("after reading"),
+            trace
+        );
         for (profile, path) in [(first, first_path), (second, second_path)] {
             assert_eq!(
                 fs::read_to_string(fixture.path.join(path)).expect("canonical edition"),
@@ -845,6 +938,41 @@ pub(super) async fn save_profile_edition(
                 )
             })?
             .save_profile_edition(&session, profile)
+    })
+    .await
+}
+
+fn profile_project_unavailable() -> ProjectError {
+    ProjectError::new(
+        "project_unavailable",
+        "Open a saved project before viewing its Factory Profile editions.",
+    )
+}
+
+pub(super) async fn list_profile_editions(
+    app: AppHandle,
+    session: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .list_profile_editions(&session)
+            .map(|report| report.to_text())
+    })
+    .await
+}
+
+pub(super) async fn read_profile_edition(
+    app: AppHandle,
+    session: String,
+    profile_id: String,
+    version: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .read_profile_edition(&session, profile_id, version)
+            .map(|profile| profile.to_text())
     })
     .await
 }

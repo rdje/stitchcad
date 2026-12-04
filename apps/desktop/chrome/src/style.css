@@ -167,6 +167,8 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 }
 .profile-fields select:focus-visible { outline: 2px solid #1b5b4b; outline-offset: 3px; }
 .profile-fields [aria-invalid="true"] { border-color: #8c2525; }
+#saved-profile-editions { margin-block: .45rem .7rem; padding-block-end: .55rem; border-block-end: 1px solid #dfe6dc; }
+#saved-profile-editions ul { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
 .profile-review { margin-block-start: .65rem; overflow-wrap: anywhere; }
 .profile-review dl { margin: .45rem 0 0; }
 .profile-review dd { margin: 0 0 .35rem; }

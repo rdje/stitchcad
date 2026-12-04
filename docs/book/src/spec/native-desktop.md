@@ -301,6 +301,18 @@ editions stay available after reopening the project. Changing an
 answer clears the previous preview. If another session saves the
 project first, reopen the folder and review your answers again.
 
+### View a saved edition
+
+Choose **Saved editions** in the **Factory Profile** panel, select
+`cutting-room · 1.0.0` and choose **View edition**. StitchCAD displays the
+receiver, values and open answers from that edition. Numbers keep their
+exact stored digits, and the setup form keeps your current answers.
+
+The list refreshes when you open it or save another edition while it is
+expanded. A successful project open clears the previous selection. If
+one file is unreadable, its path and reason appear beside the checked
+editions. [How editions are checked](factory-profiles.md#find-a-private-edition)
+
 ## Names used in this chapter
 
 | Name | Meaning |
