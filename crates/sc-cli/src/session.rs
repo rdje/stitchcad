@@ -3263,6 +3263,33 @@ impl<R: Repository> Running<R> {
         Ok(Value::Object(record))
     }
 
+    /// Exports a graded set and saves it in one operation for interactive callers.
+    ///
+    /// # Errors
+    /// Either step can refuse. A refused save discards the files this export staged.
+    pub fn save_graded_export(&mut self, export: &Value) -> Result<Value, Failure> {
+        let verb = export
+            .as_object()
+            .and_then(|fields| fields.get("do"))
+            .and_then(Value::as_text);
+        if verb != Some("export_graded") {
+            return Err(Failure::usage("a graded save needs an export_graded step"));
+        }
+        let previous = self.state.base.clone();
+        let before = self.next;
+        let report = self.step(export)?;
+        let save = Value::Object(BTreeMap::from([(
+            "do".to_owned(),
+            Value::Text("save".to_owned()),
+        )]));
+        if let Err(failure) = self.step(&save) {
+            self.state.base = previous;
+            self.next = before;
+            return Err(failure);
+        }
+        Ok(report)
+    }
+
     /// Every step that changed anything so far, and who took it.
     #[must_use]
     pub fn trace(&self) -> Value {

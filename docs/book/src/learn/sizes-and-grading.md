@@ -36,7 +36,8 @@ the base **M** and the saved order **XS, S, M, L, XL**. Use **Regenerate from re
 to see each size's seams, **Grade with rules** to compare paths, or **Check extreme
 sizes** to see the smallest and largest members after the local rule reader runs.
 In the browser, choose **Prepare graded export** to download a DXF and its
-companions. [Browser grading and exports](../spec/browser-capabilities.md#inspect-the-grading-size-set)
+companions. On the desktop, **Save graded export** writes the set to the
+project folder. [Browser grading and exports](../spec/browser-capabilities.md#inspect-the-grading-size-set)
 
 Membership and authored garment and MTM chart foundations are implemented.
 Complete SizeSet composition, axes, breaks and resolved profile transformations remain open.

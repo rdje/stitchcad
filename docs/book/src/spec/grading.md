@@ -187,6 +187,10 @@ In the browser's **Grading** panel, choose a **Graded DXF mode** and
 **Prepare graded export**. Download the DXF, any rule file and all records
 from the list. [Browser example](browser-capabilities.md#export-a-graded-set)
 
+In the desktop **Grading** panel, choose the mode and **Save graded export**.
+The files are saved in the project folder and listed in the panel.
+[Desktop example](native-desktop.md#save-a-graded-set)
+
 `export_graded` takes a `mode`, `semantics` and a `path`, and writes one mode's files beside its record. [`notch_encoding`](notch-types.md) says how a numbered file carries a notch, and it is `drawn` unless it says `coded`. **No mode serves every receiver,** there is no universal one, and asking for one is refused. Which a receiver wants is its own to say, and none has said.
 
 A size label such as `XS Petite` is refused by the space-delimited rule

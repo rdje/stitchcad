@@ -245,6 +245,29 @@ each end. An undeclared bound appears as **No limit declared**. The check
 uses the open drawing's session and writes no project files.
 [Extreme-size checks](grading.md#the-two-ends-of-the-set)
 
+## Save a graded set
+
+Open the reference skirt and choose **Grading**. Select a **Graded DXF
+mode** and choose **Save graded export**. StitchCAD lists the files
+it saved under `exports/` in that project folder. The sample drawing
+stays visible.
+
+| Choice | Files |
+| --- | --- |
+| **Named layers + rule file (R12)** | `graded-base_plus_rules.dxf`, `graded-base_plus_rules.rul` and both records |
+| **Numbered layers + rule file (R13)** | `graded-embedded_rules.dxf`, `graded-embedded_rules.rul` and both records |
+| **All size contours (R13)** | `graded-all_contours.dxf` and its record |
+
+For example, the last choice saves `target/projects/skirt/exports/graded-all_contours.dxf`
+and `graded-all_contours.dxf.record.json` in the same folder. Keep the records
+and any rule file beside the DXF. All modes use the sew line for grading
+and leave allowance generation to the receiver.
+
+If the project changed on disk after opening, the save refuses. Open the
+project again to export from the new drawing. A refusal leaves earlier
+exports in place and the panel shows its reason.
+[Grading modes and losses](grading.md#the-three-modes)
+
 ## Names used in this chapter
 
 | Name | Meaning |

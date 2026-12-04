@@ -488,6 +488,22 @@ impl Api {
         ])
     }
 
+    /// Saves the files of a graded export from the active session.
+    ///
+    /// # Errors
+    /// The caller lacks an authority, the export refused or the project could not save.
+    pub fn save_graded_export(&mut self, args: &Value) -> Result<Value, ApiError> {
+        let export = with_verb("export_graded", args);
+        let report = self
+            .running
+            .as_mut()
+            .ok_or_else(Self::no_design)?
+            .save_graded_export(&export)?;
+        self.recorded
+            .extend([export, with_verb("save", &Value::Null)]);
+        Ok(report)
+    }
+
     /// Calls one tool.
     ///
     /// # Errors

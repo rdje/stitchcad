@@ -8,8 +8,7 @@ D489 and D490 widen exact distances and check reach conversion (`a605b213`, `33f
 The browser retains its unit across project workers (1170). macOS shares its exact conversion and retains the unit in the window (1174, 1175). D494 reconciles the experiment's lock. D495 gives the readout a scale-aware fitting margin.
 Labels wrap around authored anchors and reserve the measurement area (D481, D493, 1184). Project open sends the piece list once (1185, 1188). Both shells share name order with the canvas. D503 sizes the native scroll area to its WebView.
 Browser buttons project the closed cut outline with the canvas transform. The current row follows outline and boundary picks (1189). Native uses the same cut line, rejects stale scene numbers and checks buffer bounds. D504 leaves window proof to G5-SHELLS.10 (1190).
-Browser preview sends label text with the opening rows. The saved draft and rebuilt worker agree on `shell` and `place on fold at CF`. D505 tracks build provenance on live reload. The earlier Wasm was overwritten (1191).
-Native preview uses the same draft's label lines and admits selection from the current drawing only. macOS build and chrome checks passed (1192).
+The saved draft and rebuilt browser worker agree on `shell` and `place on fold at CF`. D505 tracks live reload provenance after the old Wasm was overwritten (1191). Native uses the same lines and accepts selection from the current drawing (1192).
 Pattern inspection checks the same cut declarations as release preview. A retired fold keeps the drawing available and returns the cut-plan diagnostic. MCP verified an unchanged audit trace (1193).
 The browser worker sends checked fields with the opening rows. The selected piece shows the declared fields or the specific diagnostic. Missing declarations stay open, and saving preserves the checked fixture bytes (1194).
 Native preview uses the same checked pattern description. The macOS build and chrome checks passed for the shared fixtures, including an absent fold (1195).
@@ -33,6 +32,7 @@ The browser shows end-size verdicts and names the local `.rul` reader. The skirt
 Native end-size checks use the active drawing and show the local reader and each verdict. MCP reproduced partial grading files after a rule-file refusal (D509, 1213).
 Both grading commands prepare every requested file before staging any. MCP reproduced a stray family, DXF and record before the fix and none after. The Rust check also covers a reserved path, retention of the prior family and all frozen mode file digests (D509, 1214).
 Browser Grading reads each file from the saved export set and offers its own link. The release worker and page checks match all ten MCP files, including records, and keep the sample and refusal behavior. The grading and availability chapters now describe the current shells (D510–D511, 1215).
+Desktop Grading saves the three modes from the current drawing. The exact test matched ten files to CLI replay, rejected the stale view and restored the pending project on a refused save. A later successful save wrote none of the rejected files. Forced index additions for all four file types refused (1216).
 
 ## Native canvas pointer input
 

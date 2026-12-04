@@ -153,8 +153,8 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.labels.export-parity`
   Status: `done` (1202, A0 PDF holds each of six skirt labels once).
 - ID: `G5-SHELLS.5`
-  Status: `in_progress`
-  Goal: show sizes, base, both paths, interchange modes, equivalence, tolerance and bounded divergence. Check extremes.
+  Status: `done` (focused checks. Parity and live proof in `.9` and `.10`).
+  Goal: both paths, size set, end checks, interchange modes and equivalence with bounds.
 - ID: `G5-SHELLS.5.size-set`
   Status: `done` (1203, MCP size set matches release preview).
 - ID: `G5-SHELLS.5.size-set.web`
@@ -178,11 +178,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.extremes.native`
   Status: `done` (1213, native end-size verdicts and reader).
 - ID: `G5-SHELLS.5.output-atomicity`
-  Status: `done` (1214, D509). MCP `XS Petite` rule refusals leave no partial files after save. Prior family and all mode digests match.
+  Status: `done` (1214, D509). `XS Petite` MCP refusals leave no partial files. Prior family and mode digests match.
 - ID: `G5-SHELLS.5.export.web`
   Status: `done` (1215, ten files match MCP). D510 guide's planned paths and D511 availability's stale G1 limits corrected.
 - ID: `G5-SHELLS.5.export.native`
-  Status: `pending` (all three modes from the active drawing).
+  Status: `done` (1216, all modes, stale view and stale-save rollback).
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: edit parameters, constraints and evidence with artifact effects. Use `sc-api` parameter and diagnostic templates for questions.
@@ -216,18 +216,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5.export.native` | `pending` | Save complete graded file sets. |
+| 1 | `G5-SHELLS.6` | `pending` | Start the Profile Editor. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.5.export.web
+### G5-SHELLS.5.export.native
 
-- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-graded-export.mjs` found no Grading export form (rc=1). The page only offered sample exports.
-- [x] Addressed — same command gives 4, 4 and 2 downloads, byte-equal to MCP, and an `XS Petite` refusal (rc=0).
-- [x] No regression — `cargo test -p sc-viewer --test shell graded_downloads_match_the_complete_saved_file_sets -- --exact` passes with the same sample, recording and save bytes (rc=0).
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-graded-export.cjs` on prior chrome found no Grading export form (rc=1).
+- [x] Addressed — same command on current chrome shows all modes, saved paths and refusal (rc=0).
+- [x] No regression — `cargo test --manifest-path apps/desktop/Cargo.toml grading_uses_only_the_open_drafting_session` matches 10 replayed files, refuses stale view/save and keeps rejected files out of a later save (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: release Wasm, page harness, exact Rust and book pass. Live browser proof belongs to `.10`.
+2026-12-04 UTC: macOS build, exact Rust, chrome, forced-entry artifact check and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1215.
+Seed `0e468ab0`. STITCHCAD-G1-1216.

@@ -309,6 +309,26 @@ async fn check_extreme_sizes(view: String, app: AppHandle) -> Result<String, Pro
 }
 
 #[tauri::command]
+async fn export_graded(
+    view: String,
+    mode: String,
+    app: AppHandle,
+) -> Result<Vec<String>, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::export_graded(app, view, mode).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (view, mode, app);
+        Err(ProjectError::new(
+            "viewport",
+            "The viewport is unavailable.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn navigate_viewport(action: Navigation, app: AppHandle) -> Result<(), ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
@@ -371,6 +391,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,
+        export_graded,
         navigate_viewport,
         select_viewport_piece,
         navigate_pointer
@@ -381,6 +402,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,
+        export_graded,
         navigate_viewport,
         select_viewport_piece
     ]);

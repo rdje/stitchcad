@@ -10,6 +10,10 @@ git_message_brief.txt
 /KNOWLEDGE_MAP.md
 profile-review/
 release-candidates/
+**/exports/graded-*.dxf
+**/exports/graded-*.dxf.record.json
+**/exports/graded-*.rul
+**/exports/graded-*.rul.record.json
 /conformance/profiles/acme-cmt-pt/profile.json
 /apps/desktop/gen/
 __pycache__/

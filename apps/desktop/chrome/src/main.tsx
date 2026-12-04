@@ -72,6 +72,11 @@ type Grading =
   | { kind: "running"; message: string }
   | { kind: "ready"; report: GradingReport }
   | { kind: "failed"; message: string };
+type GradedExport =
+  | { kind: "idle" }
+  | { kind: "running" }
+  | { kind: "saved"; files: string[] }
+  | { kind: "failed"; message: string };
 
 const seamFindings = { matches: "Matches", declared_ease: "Declared ease", defect: "Defect" };
 
@@ -185,8 +190,9 @@ function App() {
   const [panel, setPanel] = useState<"pieces" | "grading" | null>(null);
   const [selection, setSelection] = useState<PieceSelection | null>(null);
   const [grading, setGrading] = useState<Grading>({ kind: "idle" });
+  const [gradedExport, setGradedExport] = useState<GradedExport>({ kind: "idle" });
   const opening = state.kind === "opening";
-  const projectBusy = opening || grading.kind === "running";
+  const projectBusy = opening || grading.kind === "running" || gradedExport.kind === "running";
   const drawing = project?.drawing;
   const viewportReady = drawing?.status === "ready" && drawing.piece_count > 0;
   const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
@@ -219,6 +225,7 @@ function App() {
       const next = await invoke<Project>("inspect_project", { path });
       setProject(next);
       setGrading({ kind: "idle" });
+      setGradedExport({ kind: "idle" });
       if (next.drawing?.status !== "ready" || next.drawing.piece_list.length === 0) {
         setPanel(null);
       }
@@ -259,6 +266,20 @@ function App() {
       setGrading({ kind: "ready", report: JSON.parse(report) as GradingReport });
     } catch (error) {
       setGrading({ kind: "failed", message: errorMessage(error, "The sizes could not be graded.") });
+    }
+  }
+
+  async function saveGradedExport(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (projectBusy || moving || !sizeSet || drawing?.status !== "ready") return;
+    const mode = new FormData(event.currentTarget).get("mode");
+    if (typeof mode !== "string") return;
+    setGradedExport({ kind: "running" });
+    try {
+      const files = await invoke<string[]>("export_graded", { view: drawing.view, mode });
+      setGradedExport({ kind: "saved", files });
+    } catch (error) {
+      setGradedExport({ kind: "failed", message: errorMessage(error, "The graded export could not be saved.") });
     }
   }
 
@@ -377,6 +398,26 @@ function App() {
                     onClick={() => gradeSizes("check_extreme_sizes", "Checking the smallest and largest sizes…")}>
                     Check extreme sizes
                   </button>
+                </div>
+                <form id="graded-export-form" onSubmit={saveGradedExport}>
+                  <fieldset className="graded-export-controls" disabled={projectBusy || moving}
+                    aria-busy={gradedExport.kind === "running"}>
+                    <label htmlFor="graded-export-mode">Graded DXF mode</label>
+                    <select id="graded-export-mode" name="mode" onChange={() => setGradedExport({ kind: "idle" })}>
+                      <option value="base_plus_rules">Named layers + rule file (R12)</option>
+                      <option value="embedded_rules">Numbered layers + rule file (R13)</option>
+                      <option value="all_contours">All size contours (R13)</option>
+                    </select>
+                    <button type="submit">Save graded export</button>
+                  </fieldset>
+                </form>
+                <div role="status" className="graded-export-status">
+                  {gradedExport.kind === "running" && <p>Saving graded export…</p>}
+                  {gradedExport.kind === "failed" && <p className="error">{gradedExport.message}</p>}
+                  {gradedExport.kind === "saved" && <>
+                    <p>Saved {gradedExport.files.length} files in the project.</p>
+                    <ul>{gradedExport.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
+                  </>}
                 </div>
                 <div role="status" className="regeneration-status">
                   {grading.kind === "running" && <p>{grading.message}</p>}

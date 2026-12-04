@@ -7,10 +7,13 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1216 — save graded DXF sets in the desktop app
+
+The desktop Grading panel saves all three modes and lists every file. The macOS build and focused checks match the CLI bytes and keep a later disk edit intact after a refused save.
+
 ## STITCHCAD-G1-1215 — download graded DXF sets in the browser
 
 Browser Grading offers all three modes with one link per file and record. The release worker and page checks match ten files from MCP. The graded rule refusal keeps the sample and offers no files.
-
 ## STITCHCAD-G1-1214 — stage complete grading output sets
 
 Both grading commands stage complete file sets. MCP refusals leave no partial export for a later save. The focused checks retained a previous family and matched the frozen bytes for every export mode.
@@ -38,11 +41,9 @@ Native Grading uses the session that drew the sample. The macOS build and focuse
 ## STITCHCAD-G1-1206 — regenerate the browser size set from its recipe
 
 Browser Grading runs the session recipe for all sizes and shows their digests and seam findings. The release worker matched the CLI report for five sizes and preserved the saved sample after success or refusal.
-
 ## STITCHCAD-G1-1205 — show the native grading size set
 
 Native grading shows the base size, saved order or a diagnostic. The macOS build, drawing-status serialization and focused chrome checks passed.
-
 ## STITCHCAD-G1-1204 — show the browser grading size set
 
 Browser grading shows the base size, saved order or a diagnostic. Focused tests passed for valid, open and invalid declarations, panel switching, and unchanged saved images.
@@ -70,7 +71,6 @@ The selected piece shows its material, exact revision and source or its open rea
 ## STITCHCAD-G1-1196 — inspect checked piece material assignments
 
 MCP reports saved material references and open reasons. Two focused checks confirmed release preview parity, unchanged inspection after a refusal, and the existing cut-plan behavior.
-
 ## STITCHCAD-G1-1195 — show native cut instructions for the selected piece
 
 Native inspection shows checked cutting side, fold, mirroring and label fields. The macOS build and focused chrome checks passed for declared instructions and the open or invalid cases.

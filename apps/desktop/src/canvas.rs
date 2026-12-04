@@ -61,13 +61,18 @@ pub(super) enum GradingPath {
 }
 
 impl OpenDraft {
-    fn grade(&mut self, view: &str, path: GradingPath) -> Result<Value, ProjectError> {
+    fn check_view(&self, view: &str) -> Result<(), ProjectError> {
         if self.view != view {
             return Err(ProjectError::new(
                 "drawing_changed",
-                "This grading request belongs to an earlier drawing.",
+                "This request belongs to an earlier drawing.",
             ));
         }
+        Ok(())
+    }
+
+    fn grade(&mut self, view: &str, path: GradingPath) -> Result<Value, ProjectError> {
+        self.check_view(view)?;
         let args = Value::Object(BTreeMap::new());
         let report = match path {
             GradingPath::Recipe => regeneration_preview(&self.api.call("regenerate_sizes", &args)?),
@@ -77,12 +82,41 @@ impl OpenDraft {
         report
             .ok_or_else(|| ProjectError::new("grading_report", "The grading report is incomplete."))
     }
+
+    fn export_graded(&mut self, view: &str, mode: &str) -> Result<Vec<String>, ProjectError> {
+        self.check_view(view)?;
+        let args = Value::Object(BTreeMap::from([
+            ("mode".to_owned(), Value::Text(mode.to_owned())),
+            ("semantics".to_owned(), Value::Text("sew_as_1".to_owned())),
+            (
+                "path".to_owned(),
+                Value::Text(format!("exports/graded-{mode}")),
+            ),
+        ]));
+        self.api
+            .save_graded_export(&args)?
+            .as_object()
+            .and_then(|record| record.get("result"))
+            .and_then(Value::as_object)
+            .and_then(|result| result.get("files"))
+            .and_then(Value::as_list)
+            .filter(|files| !files.is_empty())
+            .and_then(|files| {
+                files
+                    .iter()
+                    .map(|file| file.as_text().map(str::to_owned))
+                    .collect()
+            })
+            .ok_or_else(|| {
+                ProjectError::new("grading_report", "The export file list is incomplete.")
+            })
+    }
 }
 
 #[cfg(test)]
 mod grading_tests {
     use super::{open_saved_project, GradingPath, OpenDraft};
-    use sc_store::{parse, DirectoryRepository, Value};
+    use sc_store::{parse, DirectoryRepository, FilePath, MemoryRepository, Repository, Value};
     use std::{collections::BTreeMap, fs, path::PathBuf, time::SystemTime};
 
     #[test]
@@ -120,7 +154,8 @@ mod grading_tests {
         let original = fields["steps"].as_list().expect("reference steps");
         let draft_and_save = vec![original[1].clone(), original.last().expect("save").clone()];
         fields.insert("steps".to_owned(), Value::List(draft_and_save));
-        sc_cli::replay(&Value::Object(fields), repository).expect("save the reference draft");
+        let reference = Value::Object(fields);
+        sc_cli::replay(&reference, repository).expect("save the reference draft");
 
         let (summary, mut api) = open_saved_project(root, &relative).expect("open the saved draft");
         api.call("draft_pattern", &Value::Object(BTreeMap::new()))
@@ -136,8 +171,58 @@ mod grading_tests {
                 .code,
             "drawing_changed"
         );
+        assert_eq!(
+            draft
+                .export_graded("0", "base_plus_rules")
+                .expect_err("older export view")
+                .code,
+            "drawing_changed"
+        );
+        assert!(!fixture.0.join("exports").exists());
+        let mut files = Vec::new();
+        for (mode, count) in [
+            ("base_plus_rules", 4),
+            ("embedded_rules", 4),
+            ("all_contours", 2),
+        ] {
+            let saved = draft
+                .export_graded("1", mode)
+                .expect("save the graded files");
+            assert_eq!(saved.len(), count);
+            assert_eq!(saved[0], format!("exports/graded-{mode}.dxf"));
+            files.extend(saved);
+        }
+        let mut replayed = MemoryRepository::new();
+        sc_cli::replay(&reference, &mut replayed).expect("seed the replay");
+        sc_cli::replay(
+            &draft.api.recording().expect("recorded exports"),
+            &mut replayed,
+        )
+        .expect("replay the native exports");
+        for file in files {
+            let expected = replayed
+                .read(&FilePath::new(&file).expect("file path"))
+                .expect("read replayed project")
+                .expect("replayed file");
+            assert_eq!(
+                fs::read(fixture.0.join(&file)).expect("saved export"),
+                expected
+            );
+        }
         let saved_draft = fixture.0.join("draft.json");
+        let original = fs::read(&saved_draft).expect("saved draft bytes");
         fs::write(&saved_draft, "{}").expect("simulate a later disk edit");
+        let refused = parse(
+            r#"{"mode":"all_contours","semantics":"sew_as_1","path":"exports/graded-refused"}"#,
+        )
+        .expect("graded export arguments");
+        let before = draft.api.recording();
+        let error = draft
+            .api
+            .save_graded_export(&refused)
+            .expect_err("a stale drawing must not replace the saved project");
+        assert_eq!(error.code, "stale_project");
+        assert_eq!(draft.api.recording(), before);
         let report = draft
             .grade("1", GradingPath::Recipe)
             .expect("regenerate the open draft");
@@ -185,7 +270,17 @@ mod grading_tests {
             .map(|check| check["size"].as_text())
             .collect();
         assert_eq!(failed, [Some("XS"), Some("XL")]);
-        assert_eq!(fs::read_to_string(saved_draft).expect("read disk"), "{}");
+        assert_eq!(fs::read_to_string(&saved_draft).expect("read disk"), "{}");
+        fs::write(&saved_draft, original).expect("restore the fixture");
+        draft
+            .api
+            .call("save_project", &Value::Object(BTreeMap::new()))
+            .expect("save after the conflict is gone");
+        assert!(!fixture.0.join("exports/graded-refused.dxf").exists());
+        assert!(!fixture
+            .0
+            .join("exports/graded-refused.dxf.record.json")
+            .exists());
     }
 }
 
@@ -543,6 +638,24 @@ pub(super) async fn grading_report(
     view: String,
     path: GradingPath,
 ) -> Result<String, ProjectError> {
+    with_open_draft(app, move |draft| {
+        draft.grade(&view, path).map(|report| report.to_text())
+    })
+    .await
+}
+
+pub(super) async fn export_graded(
+    app: AppHandle,
+    view: String,
+    mode: String,
+) -> Result<Vec<String>, ProjectError> {
+    with_open_draft(app, move |draft| draft.export_graded(&view, &mode)).await
+}
+
+async fn with_open_draft<T: Send + 'static>(
+    app: AppHandle,
+    operation: impl FnOnce(&mut OpenDraft) -> Result<T, ProjectError> + Send + 'static,
+) -> Result<T, ProjectError> {
     let canvas = app.state::<Canvas>();
     let _opening = canvas.opening.lock().await;
     let open_draft = Arc::clone(&canvas.open_draft);
@@ -553,10 +666,10 @@ pub(super) async fn grading_report(
         let draft = opened.as_mut().ok_or_else(|| {
             ProjectError::new(
                 "drawing_unavailable",
-                "Open a drafted project to grade its sizes.",
+                "Open a drafted project before grading.",
             )
         })?;
-        draft.grade(&view, path).map(|report| report.to_text())
+        operation(draft)
     })
     .await
     .map_err(|error| ProjectError::new("grading", error.to_string()))?
