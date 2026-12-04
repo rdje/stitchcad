@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1213 — check the extreme sizes in the desktop app
+
+Native Grading shows end sizes, verdicts and the local rule reader for the active drawing. The macOS build and focused checks passed. D509 schedules the repair for partial files after a graded export refusal.
+
 ## STITCHCAD-G1-1212 — check the extreme sizes in the browser
 
 Browser Grading shows the end-size verdicts and identifies StitchCAD's read-back of its own rule data. The reference skirt reports both end-size seam failures and distinguishes undeclared limits.
@@ -150,19 +154,15 @@ Both Chrome renderers showed the same cut edge in millimetres, centimetres and i
 ## STITCHCAD-G1-1169 — read exact cut-edge measurements in the browser
 
 Both Chrome renderers showed the skirt front's fold edge as 660.000 mm through zoom, pan and fit. The shared geometry kernel fixes half-micrometre rounding errors in the readout (D492).
-
 ## STITCHCAD-G1-1168 — snap to cut vertices in the browser
 
 Shift-click or use Shift+Enter to mark a cut vertex. Both browser renderers snapped the same skirt corner. The viewport rejects an out-of-range screen reach with a diagnostic (D490).
-
 ## STITCHCAD-G1-1167 — select cut edges in the browser
 
 Click a cut line or press Enter at the viewport centre to highlight its edge. WebGPU and Canvas 2D preserved selection through navigation and kept the saved project image identical.
-
 ## STITCHCAD-G1-1166 — keep edge and vertex searches exact at wide coordinates
 
 Fixed overflows in the shared viewport (D489). Wide edges keep their inclusive reach and ties, and vertex searches retain exact ordering across the full coordinate range.
-
 ## STITCHCAD-G1-1165 — zoom and drag on the Linux canvas
 
 GTK handles pointer input above the Vulkan drawing (D488). Weston verified anchored zoom, a drag across the controls, fit and all 13 saved file checksums.

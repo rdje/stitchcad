@@ -46,20 +46,27 @@ type OpenState =
 type GradeComparison = {
   provenance: "regenerations" | "received";
   compared: number;
-  not_compared: string[];
+  not_compared?: string[];
   classes: { class: string; bound_um?: number }[];
   findings: { size: string; quantity: string; difference_um: string; class: string; owner: string }[];
 };
-type GradingReport = {
-  revision: string;
+type GradeFamily = {
   sizes: {
     size: string;
     canonical_sha256: string;
     seams: { seam: string; finding: "matches" | "declared_ease" | "defect" }[];
     conflicts?: { contour: string; at_sample: string; here: string }[];
   }[];
-  equivalence?: GradeComparison;
 };
+type ExtremeCheck = {
+  size: string;
+  check: string;
+  verdict: "holds" | "fails" | "no_limit";
+  class: string;
+  detail: string;
+};
+type ExtremeReport = { through: string; checks: ExtremeCheck[] };
+type GradingReport = { revision: string; equivalence?: GradeComparison } & (GradeFamily | ExtremeReport);
 type Grading =
   | { kind: "idle" }
   | { kind: "running"; message: string }
@@ -91,16 +98,49 @@ function cutInstructionFields(cut: CheckedCut) {
   ];
 }
 
+function ExtremeSizeChecks({ through, checks }: ExtremeReport) {
+  const grouped = new Map<string, ExtremeCheck[]>();
+  const verdicts = { holds: "Passed", fails: "Failed", no_limit: "No limit declared" };
+  for (const check of checks) {
+    const size = grouped.get(check.size);
+    if (size) size.push(check);
+    else grouped.set(check.size, [check]);
+  }
+  return (
+    <section className="extreme-checks" aria-labelledby="extreme-checks-title">
+      <h4 id="extreme-checks-title">Checks by size</h4>
+      <p>Source · {through}</p>
+      {Array.from(grouped, ([size, rows]) => {
+        const failures = rows.filter(({ verdict }) => verdict === "fails").length;
+        const withoutLimits = rows.filter(({ verdict }) => verdict === "no_limit").length;
+        return <details key={size}>
+          <summary>{size} · {rows.length} checks · {failures} failed · {withoutLimits} without limits</summary>
+          <dl>{rows.map((check, index) => (
+            <div key={index}>
+              <dt>{check.check.replaceAll("_", " ")} · {verdicts[check.verdict]}</dt>
+              <dd>{check.class} · {check.detail}</dd>
+            </div>
+          ))}</dl>
+        </details>;
+      })}
+    </section>
+  );
+}
+
 function GradingResults({ report }: { report: GradingReport }) {
   const comparison = report.equivalence;
+  const extremes = "through" in report;
+  let title = comparison ? "Rule results" : "Recipe results";
+  if (extremes) title = "Extreme-size checks";
   return (
     <section className="regeneration-result" aria-labelledby="regeneration-title">
-      <h3 id="regeneration-title">{comparison ? "Rule results" : "Recipe results"} · revision {report.revision}</h3>
+      <h3 id="regeneration-title">{title} · revision {report.revision}</h3>
+      {extremes && <ExtremeSizeChecks through={report.through} checks={report.checks} />}
       {comparison && <section className="grade-comparison" aria-labelledby="grade-comparison-title">
         <h4 id="grade-comparison-title">Comparison with recipe</h4>
         {comparison.provenance === "regenerations" && <p>Rules derived from this recipe.</p>}
         <p>{comparison.compared} compared · {comparison.findings.length} beyond tolerance</p>
-        {comparison.not_compared.length > 0 && <p>Sizes without a recipe comparison · {comparison.not_compared.join(", ")}</p>}
+        {comparison.not_compared?.length ? <p>Sizes without a recipe comparison · {comparison.not_compared.join(", ")}</p> : null}
         <details>
           <summary>Tolerances</summary>
           <dl className="grade-tolerances">{comparison.classes.map(({ class: name, bound_um }) => (
@@ -116,7 +156,7 @@ function GradingResults({ report }: { report: GradingReport }) {
           ))}</ul>
         </details>}
       </section>}
-      {report.sizes.map((size) => {
+      {!extremes && report.sizes.map((size) => {
         const defects = size.seams.filter(({ finding }) => finding === "defect").length;
         let finding = comparison ? "Rebuilt" : "Regenerated";
         if (defects) finding = `Seam defects ${defects}`;
@@ -211,7 +251,7 @@ function App() {
     return changeView(() => invoke("select_viewport_piece", { view, piece }), "The piece could not be selected.");
   }
 
-  async function gradeSizes(command: "regenerate_sizes" | "grade_by_rules", message: string) {
+  async function gradeSizes(command: "regenerate_sizes" | "grade_by_rules" | "check_extreme_sizes", message: string) {
     if (projectBusy || moving || !sizeSet || drawing?.status !== "ready") return;
     setGrading({ kind: "running", message });
     try {
@@ -332,6 +372,10 @@ function App() {
                   <button className="grade-with-rules" type="button" disabled={projectBusy || moving}
                     onClick={() => gradeSizes("grade_by_rules", "Rebuilding each size with grade rules…")}>
                     Grade with rules
+                  </button>
+                  <button className="check-extreme-sizes" type="button" disabled={projectBusy || moving}
+                    onClick={() => gradeSizes("check_extreme_sizes", "Checking the smallest and largest sizes…")}>
+                    Check extreme sizes
                   </button>
                 </div>
                 <div role="status" className="regeneration-status">

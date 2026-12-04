@@ -236,6 +236,15 @@ Each size gives its digest, seam findings and any fixed-contour conflicts.
 **Regenerate from recipe** switches back to the recipe report.
 [Comparing the two paths](grading.md#comparing-the-two-paths)
 
+## Check the smallest and largest sizes
+
+Choose **Check extreme sizes** in **Grading**. The report names StitchCAD as
+the reader of its own generated rule data. Expand XS or XL in the reference
+skirt report to see the individual verdicts and the seam-ease failure at
+each end. An undeclared bound appears as **No limit declared**. The check
+uses the open drawing's session and writes no project files.
+[Extreme-size checks](grading.md#the-two-ends-of-the-set)
+
 ## Names used in this chapter
 
 | Name | Meaning |

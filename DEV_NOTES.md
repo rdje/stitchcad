@@ -32,6 +32,7 @@ The skirt matches on sew outlines while its waist seams reach 780 µm of diverge
 The browser shows rule and recipe results separately. The worker matches CLI digests, signed findings and bounds, distinguishes fixed contours, and preserves the sample (1210).
 Native grade-by-rules uses the same open drafting session as recipe regeneration. The chrome shows class bounds, signed findings and fixed-contour conflicts (1211).
 The browser shows end-size verdicts and names the local `.rul` reader. The skirt has one failed seam-ease check at each end. Undeclared limits have their own verdict (1212).
+Native end-size checks use the active drawing and show the local reader and each verdict. MCP reproduced partial grading files after a rule-file refusal (D509, 1213).
 
 ## Native canvas pointer input
 
@@ -132,8 +133,7 @@ to the observed version. Future versions, mismatched fields and dangling observa
 
 ## Append-only evidence history
 
-Observation and withdrawal IDs share one uniqueness check. A replacement keeps the exact scope
-of its active predecessor. A withdrawal leaves both the previous bytes and the reason available.
+Observation and withdrawal IDs share one uniqueness check. A replacement keeps the exact scope of its active predecessor. A withdrawal leaves both the previous bytes and the reason available.
 Project staging requires the existing event prefix, and the scoped badge derives from current events.
 
 ## Factory Profile observation records

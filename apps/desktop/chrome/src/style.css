@@ -143,7 +143,10 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .regeneration-result summary { cursor: pointer; }
 .regeneration-result details p, .regeneration-result ul { margin-block: .35rem; }
 .regeneration-result ul { padding-inline-start: 1.2rem; }
-.grade-comparison h4 { margin: 0 0 .25rem; font-size: .82rem; }
+.grade-comparison h4, .extreme-checks h4 { margin: 0 0 .25rem; font-size: .82rem; }
+.extreme-checks { margin-block-end: .55rem; }
+.extreme-checks details dl { display: grid; gap: .25rem; margin-block: .3rem; }
+.extreme-checks dt { font-weight: 650; color: #23332d; }
 .grade-comparison .grade-tolerances { display: grid; gap: .2rem; margin-block: .35rem; }
 .grade-tolerances > div { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .4rem; }
 .error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }

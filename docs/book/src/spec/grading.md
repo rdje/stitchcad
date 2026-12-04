@@ -158,9 +158,9 @@ With `equivalence_path` it writes all of that with every quantity in `quantities
 
 A size five breaks from a valid sample can still be wrong, so `check_extremes` rebuilds the smallest and largest sizes from a `.rul` file it has written and read back, and runs every check on each. It reports `through`, which says what read that file: **this project's own engine, because no target system is available,** and that is not the same evidence. Each check fails with its own words, and none clamps anything.
 
-In the browser's Grading panel, **Check extreme sizes** shows the reader,
+In the browser or desktop Grading panel, **Check extreme sizes** shows the reader,
 the checks at each end of the declared set and the comparison with recipe
-regeneration. [Browser controls](browser-capabilities.md#check-the-smallest-and-largest-sizes)
+regeneration. [Browser controls](browser-capabilities.md#check-the-smallest-and-largest-sizes) · [Desktop controls](native-desktop.md#check-the-smallest-and-largest-sizes)
 
 | Check | Class | What it refuses | Limit |
 | --- | --- | --- | --- |
@@ -184,6 +184,11 @@ radian or more are treated as corners.
 ## The three modes
 
 `export_graded` takes a `mode`, `semantics` and a `path`, and writes one mode's files beside its record. [`notch_encoding`](notch-types.md) says how a numbered file carries a notch, and it is `drawn` unless it says `coded`. **No mode serves every receiver,** there is no universal one, and asking for one is refused. Which a receiver wants is its own to say, and none has said.
+
+A size label such as `XS Petite` is refused by the space-delimited rule
+format. D509 tracks the current partial staging after that refusal. A later
+save can keep the DXF and its record from `export_graded`, or the family
+from `grade` when it requests both a family and a rule file.
 
 | `mode` | Target | What it writes |
 | --- | --- | --- |

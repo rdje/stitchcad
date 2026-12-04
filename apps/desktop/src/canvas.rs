@@ -12,7 +12,9 @@ use super::{
 use super::{EdgeMeasurement, PointerNavigation};
 use renderer::Renderer;
 use sc_api::Api;
-use sc_cli::{grade_rule_preview, piece_material_preview, regeneration_preview};
+use sc_cli::{
+    extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
+};
 use sc_store::Value;
 #[cfg(target_os = "macos")]
 use sc_viewport::DisplayUnit;
@@ -55,6 +57,7 @@ struct OpenDraft {
 pub(super) enum GradingPath {
     Recipe,
     Rules,
+    Extremes,
 }
 
 impl OpenDraft {
@@ -69,6 +72,7 @@ impl OpenDraft {
         let report = match path {
             GradingPath::Recipe => regeneration_preview(&self.api.call("regenerate_sizes", &args)?),
             GradingPath::Rules => grade_rule_preview(&self.api.call("grade_by_rules", &args)?),
+            GradingPath::Extremes => extreme_size_preview(&self.api.call("check_extremes", &args)?),
         };
         report
             .ok_or_else(|| ProjectError::new("grading_report", "The grading report is incomplete."))
@@ -164,6 +168,23 @@ mod grading_tests {
             findings[0].as_object().expect("first finding")["difference_um"].as_text(),
             Some("-779")
         );
+        let report = draft
+            .grade("1", GradingPath::Extremes)
+            .expect("check the open draft's end sizes");
+        let report = report.as_object().expect("report fields");
+        assert_eq!(
+            report["through"].as_text(),
+            Some("a .rul file, read back by this project's own engine")
+        );
+        let checks = report["checks"].as_list().expect("end-size checks");
+        assert_eq!(checks.len(), 18);
+        let failed: Vec<_> = checks
+            .iter()
+            .map(|check| check.as_object().expect("check fields"))
+            .filter(|check| check["verdict"].as_text() == Some("fails"))
+            .map(|check| check["size"].as_text())
+            .collect();
+        assert_eq!(failed, [Some("XS"), Some("XL")]);
         assert_eq!(fs::read_to_string(saved_draft).expect("read disk"), "{}");
     }
 }

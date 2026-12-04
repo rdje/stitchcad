@@ -9,7 +9,7 @@
 - Owner: repo-local workflow
 ## Goal
 
-Build native and web shells over the Rust bus. Replace the `G1-SLICE.13` viewer at UI↔API↔MCP parity. Admission `G4-PROFILES.14`, conformance and pilots G6, release G7.
+Build native and web shells over the Rust bus. Replace `G1-SLICE.13` at UI↔API↔MCP parity. `G4-PROFILES.14` admits G5, G6 owns lab and pilots, G7 release.
 ## Acceptance Criteria
 
 See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-to-leaf table.
@@ -71,49 +71,36 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
 - ID: `G5-SHELLS.3.nav.web`
-  Status: `done`
-  Evidence: `e16f6cca`, D485–D486.
+  Status: `done` (`e16f6cca`, D485–D486).
 - ID: `G5-SHELLS.3.nav.native`
   Status: `in_progress`
 - ID: `G5-SHELLS.3.nav.native.controls`
-  Status: `done`
-  Evidence: `83157996` (macOS toolbar, D487).
+  Status: `done` (`83157996`, macOS toolbar, D487).
 - ID: `G5-SHELLS.3.nav.native.pointer`
-  Status: `done`
-  Evidence: `3fbe76a2` (macOS gestures).
+  Status: `done` (`3fbe76a2`, macOS gestures).
 - ID: `G5-SHELLS.3.nav.native.platforms`
-  Status: `done`
-  Evidence: `2526d85b`, D488. GTK restores Wayland input.
+  Status: `done` (`2526d85b`, D488, GTK restores Wayland input).
 - ID: `G5-SHELLS.3.nav.native.verify`
   Status: `blocked`
   Goal: Windows pointer implementation needs `.1.targets.verify.hosted`.
 - ID: `G5-SHELLS.3.nav.x11`
-  Status: `done`
-  Evidence: 1187, Xorg viewport proof.
+  Status: `done` (1187, Xorg viewport proof).
 - ID: `G5-SHELLS.3.pick.range`
-  Status: `done`
-  Evidence: 1166, D489, exact edge and vertex searches at wide coordinates.
+  Status: `done` (1166, D489, exact searches of wide edges and vertices).
 - ID: `G5-SHELLS.3.pick.web`
-  Status: `done`
-  Evidence: `2373c618`. Both browser renderers and keyboard pick.
+  Status: `done` (`2373c618`, both browser renderers and keyboard pick).
 - ID: `G5-SHELLS.3.snap.web`
-  Status: `done`
-  Evidence: `33fab3a3`, D490. Both renderers snap the same corner.
+  Status: `done` (`33fab3a3`, D490, both renderers snap the same corner).
 - ID: `G5-SHELLS.3.measure.web`
-  Status: `done`
-  Evidence: `0d03d92c`, D492. Exact draft length rounding.
+  Status: `done` (`0d03d92c`, D492, exact draft length rounding).
 - ID: `G5-SHELLS.3.measure.units`
-  Status: `done`
-  Evidence: `1e166c91`. Units persist on open.
+  Status: `done` (`1e166c91`, units persist on open).
 - ID: `G5-SHELLS.3.labels.web`
-  Status: `done`
-  Evidence: `4807ea1a`, D481, D493. Labels clear the readout.
+  Status: `done` (`4807ea1a`, D481, D493, labels clear the readout).
 - ID: `G5-SHELLS.3.pick.mac`
-  Status: `done`
-  Evidence: `0d460d43`. Metal cut-edge pick.
+  Status: `done` (`0d460d43`, Metal cut-edge pick).
 - ID: `G5-SHELLS.3.snap.mac`
-  Status: `done`
-  Evidence: `64dce41a`. Metal vertex snap.
+  Status: `done` (`64dce41a`, Metal vertex snap).
 - ID: `G5-SHELLS.3.measure.mac`
   Status: `done` (`1dbef01b`, fold reads 660.000 mm, D494 experiment lock repair).
 - ID: `G5-SHELLS.3.measure.mac.units`
@@ -136,8 +123,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.list.web`
   Status: `done` (1185, Rust and worker checks, live proof in `.10`).
 - ID: `G5-SHELLS.4.list.native`
-  Status: `done`
-  Evidence: `de50b2c7`, D503. macOS 27.2.1 displays five M × 1 rows, retains on refusal and clears undrafted. Seven hashes match.
+  Status: `done` (`de50b2c7`, D503, macOS 27.2.1 shows five M × 1 rows, keeps on refusal, clears undrafted, seven hashes match).
 - ID: `G5-SHELLS.4.select.web`
   Status: `done` (1189, closed browser cut outline, live proof in `.10`).
 - ID: `G5-SHELLS.4.select.native`
@@ -182,13 +168,17 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.rule-intake`
   Status: `done` (1208, D507). With skirt hip at 1000 mm, `draft` then `grade` now measures XS intake at 40 mm and M at 45 mm. Previously XS carried M's declaration and refused.
 - ID: `G5-SHELLS.5.rule-evidence`
-  Status: `done` (1209, D508). Authored skirt `grade` finds 16 waist differences of up to 780 µm. Scoped the old outline-only claim in both chapters.
+  Status: `done` (1209, D508, 16 waist findings through 780 µm. Both chapters scoped to outlines and seams).
 - ID: `G5-SHELLS.5.grade.web`
   Status: `done` (1210, browser rule run and equivalence findings).
 - ID: `G5-SHELLS.5.grade.native`
   Status: `done` (1211, native rule grading uses the active drafting session).
 - ID: `G5-SHELLS.5.extremes.web`
   Status: `done` (1212, browser end-size verdicts and reader evidence).
+- ID: `G5-SHELLS.5.extremes.native`
+  Status: `done` (1213, native end-size verdicts and reader).
+- ID: `G5-SHELLS.5.output-atomicity`
+  Status: `pending` (D509 P2, next). MCP refuses `.rul` for `XS Petite`; save retains partial `grade` and `export_graded` files. Stage atomically.
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameter and diagnostic templates via `sc-api`.
@@ -203,15 +193,15 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: prove UI↔API↔MCP parity per command and through agent workflows on every native and web target. Own gaps.
 - ID: `G5-SHELLS.10`
   Status: `pending`
-  Goal: shipped-app pointer, key, focus and screen-reader CI. D496 (P2): two initial fold clicks after undrafted→drafted gave the macOS WebView focus. Retry worked. Fix delivery. D499 (P3): QEMU can reorder drag events. Xorg Shift-click kept the edge highlight. Verify native input.
-  D501 (P2): Chrome lookup returned the regular profile in 3,889 s. D504 (P2): isolated macOS app lookup timed out in 631 s despite 15 s. Verify bounded targeting and selection. D505 (P3): cached and rebuilt labels differed. Pin Wasm and image digests on live reload.
+  Goal: shipped-app pointer, key, focus and screen-reader CI. D496 (P2): after undrafted→drafted two fold clicks focused the macOS WebView. Retry worked. Fix delivery. D499 (P3): QEMU can reorder drags. Xorg Shift-click kept the edge highlight. Verify native input.
+  D501 (P2): Chrome lookup returned the regular profile (3,889 s). D504 (P2): isolated macOS app lookup took 631 s with a 15 s timeout. Verify bounded targeting and selection. D505 (P3): cached and rebuilt labels differ. Pin Wasm and image digests on live reload.
 - ID: `G5-SHELLS.11`
   Status: `pending`
-  Goal: platform matrix, installation, upgrades, rollback and first run. Acceptance: record versions and limits, exercise installs and updates, diagnose unsupported targets.
-  D491 (P3): supply the tab icon after Chrome's `/favicon.ico` 404. D502 (P2): managed Chrome woke its shared updater off-checkout. Verify the local launch without that side effect.
+  Goal: matrix, installs, upgrades, rollback and first run. Record versions and limits, exercise installs and updates, diagnose unsupported targets.
+  D491 (P3): Chrome's `/favicon.ico` 404 needs a tab icon. D502 (P2): managed Chrome woke the off-checkout shared updater. Verify a local launch without it.
 - ID: `G5-SHELLS.12`
   Status: `pending`
-  Goal: reviewed language pack for units, construction and warnings. Acceptance: review safety terms and coverage, use readable tokens and verify RTL preserves grain, winding and orientation.
+  Goal: language pack for units, construction and warnings. Review safety terms and coverage. Use readable tokens, verify RTL preserves grain, winding and orientation.
 - ID: `G5-SHELLS.13`
   Status: `pending`
   Goal: quote pack with quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date and style ID. Trace items to objects, block missing items and keep size-run quantities in Order.
@@ -222,16 +212,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5` | `in_progress` | Native extreme-size checks. |
+| 1 | `G5-SHELLS.5.output-atomicity` | `pending` | Repair partial grading outputs. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — old Wasm lacks the extreme-size export (Node rc=1).
-- [x] Addressed — worker matches CLI reader, 18 verdicts and findings (rc=0).
-- [x] No regression — open bounds, refusal, grading and eight hashes pass (rc=0).
+- [x] Root cause — prior native chrome lacks its end-size action (Node rc=1).
+- [x] Addressed — macOS build and exact active-drawing check pass (rc=0).
+- [x] No regression — chrome shows 18 verdicts, open bounds and retained results (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: exact Rust, release Wasm, worker/page and book pass. Live proof `.10`.
+2026-12-04 UTC: macOS build, exact Rust, chrome and book pass. Live proof `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1212.
+Seed `0e468ab0`. STITCHCAD-G1-1213.
