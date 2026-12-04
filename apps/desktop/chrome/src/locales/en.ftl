@@ -506,3 +506,8 @@ profile-change-ready = Proposed Factory Profile edition ready.
 profile-change-saving = Saving the reviewed Factory Profile change…
 profile-change-preview-failed = The profile change could not be previewed.
 profile-change-save-failed = The reviewed profile change could not be saved.
+
+profile-target-edit = Edit accepted targets
+profile-target-region = Accepted target change
+profile-target-choices = Accepted targets
+profile-target-loading = Loading accepted artifact targets…

@@ -401,6 +401,10 @@ select the formats this receiver accepts. For example, keep
 **Preview change**. Review the accepted targets and their constraint
 checks before choosing **Save reviewed change**.
 
+The expanded-text preview expands the editor labels and review actions.
+The format names come from StitchCAD’s registered targets, and selecting
+them keeps the same target IDs in the proposed edition.
+
 If a rule names a target you remove, the preview identifies its scope.
 Retain the target or revise the rule before removing it. Saving keeps
 the exact reviewed edition and its earlier editions. Use **Download

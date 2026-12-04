@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1364 — localize browser accepted-target controls
+
 ## STITCHCAD-G1-1363 — retain 16 closed catalogue task rows in Git
 
 ## STITCHCAD-G1-1362 — share desktop notch and shrinkage labels and exact proposals
@@ -56,13 +58,8 @@ Show exact HPGL target widths (D521).
 
 ## STITCHCAD-G1-1330 — expand browser open, cancel and storage messages
 
-## STITCHCAD-G1-1329 — localize GTK measurement labels
-
-Render the shared labels into the native Linux panel.
-
-## STITCHCAD-G1-1328 — check viewport message rendering in the desktop build
-
-Check 74 quote and viewport messages in both modes.
+## STITCHCAD-G1-1329 — render shared measurement labels in the GTK panel
+## STITCHCAD-G1-1328 — check 74 desktop quote and viewport messages in both modes
 
 ## STITCHCAD-G1-1327 — localize desktop WebView viewport copy
 

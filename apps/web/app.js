@@ -782,6 +782,14 @@ function configureProfileParameterControls(message) {
   saveProfileChange.textContent = message("profile-change-save");
 }
 
+function configureProfileTargetControls(message) {
+  profileTargetButton.textContent = message("profile-target-edit");
+  profileTargetPanel.setAttribute("aria-label", message("profile-target-region"));
+  document.getElementById("profile-target-version-label").textContent = message("profile-change-edition");
+  document.getElementById("profile-target-choices-label").textContent = message("profile-target-choices");
+  document.getElementById("preview-profile-targets").textContent = message("profile-change-preview");
+}
+
 function configureDraftExportControls(message) {
   document.getElementById("export-format-label").textContent = message("draft-export-format");
   document.getElementById("export-format-canonical").textContent = message("draft-pattern-json");
@@ -1014,6 +1022,7 @@ async function start() {
   configureGradingControls(shellMessage);
   configureProfileSetupControls(shellMessage);
   configureProfileParameterControls(shellMessage);
+  configureProfileTargetControls(shellMessage);
   configureDraftExportControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
@@ -2401,7 +2410,7 @@ async function start() {
     closeProfileEditors();
     profileTargetPanel.hidden = false;
     profileTargetButton.setAttribute("aria-expanded", "true");
-    await projectOperation("Loading accepted artifact targets…", async () => {
+    await projectOperation(shellMessage("profile-target-loading"), async () => {
       parameterCatalog ??= await active.request("describe_profile_parameters");
       loadTargetFields();
       showProfilePreview(shellMessage, profileSetup, savedProfile, savedProfilePreview, parameterCatalog.artifact_targets);

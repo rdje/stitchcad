@@ -182,6 +182,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.retention` `done` (1346).
 - 16 closed catalogue leaves (1347–1362): `git show 41408c3860412a329931a5813672618263e17416:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.12.catalog.retention-2` `done` (1363).
+- ID: `G5-SHELLS.12.catalog.web-accepted-targets` `done` (1364).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -203,13 +204,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-accepted-targets` | `pending` | Accepted target editor controls. |
+| 1 | `G5-SHELLS.12.catalog.native-accepted-targets` | `pending` | Accepted target editor controls. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.retention-2
-- [x] Root cause — task collection had 65 bytes of headroom (rc=0).
-- [x] Addressed — verified 16 closed IDs against Git subjects (rc=0).
-- [x] No regression — retained rows retrievable, open work preserved, size check and book (rc=0).
+### G5-SHELLS.12.catalog.web-accepted-targets
+- [x] Root cause — target loading status stayed inline (rc=1).
+- [x] Addressed — 410 IDs and target editor replay (rc=0).
+- [x] No regression — exact order, scope refusal, save, reopen and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1363.
+Seed `0e468ab0`. STITCHCAD-G1-1364.

@@ -194,7 +194,7 @@
           <section id="profile-saved-preview" class="profile-review" hidden></section>
           <button id="show-profile-uncertainty" type="button" aria-controls="profile-uncertainty" aria-expanded="false" hidden></button>
           <button id="edit-profile-parameter" type="button" aria-controls="profile-parameter-edit" aria-expanded="false" hidden></button>
-          <button id="edit-profile-targets" type="button" aria-controls="profile-target-edit" aria-expanded="false" hidden>Edit accepted targets</button>
+          <button id="edit-profile-targets" type="button" aria-controls="profile-target-edit" aria-expanded="false" hidden></button>
           <button id="edit-profile-rules" type="button" aria-controls="profile-rule-edit" aria-expanded="false" hidden>Edit saved rules</button>
           <button id="add-profile-requirement" type="button" aria-controls="profile-requirement-edit" aria-expanded="false" hidden>Add a rule</button>
           <button id="edit-profile-evidence" type="button" aria-controls="profile-evidence-edit" aria-expanded="false" hidden>Edit evidence citations</button>
@@ -287,15 +287,15 @@
               </fieldset>
             </form>
           </section>
-          <section id="profile-target-edit" aria-label="Accepted target change" hidden>
+          <section id="profile-target-edit" hidden>
             <form id="profile-target-form">
               <fieldset id="profile-target-controls" class="profile-fields" disabled>
-                <label>Next edition <input id="profile-target-version" required autocomplete="off" placeholder="1.1.0"></label>
+                <label><span id="profile-target-version-label"></span> <input id="profile-target-version" required autocomplete="off" placeholder="1.1.0"></label>
                 <fieldset id="profile-target-choices">
-                  <legend>Accepted targets</legend>
+                  <legend id="profile-target-choices-label"></legend>
                   <div id="profile-target-fields"></div>
                 </fieldset>
-                <button type="submit">Preview change</button>
+                <button id="preview-profile-targets" type="submit"></button>
               </fieldset>
             </form>
           </section>
