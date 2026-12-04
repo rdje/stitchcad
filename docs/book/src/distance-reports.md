@@ -27,6 +27,14 @@ clause can move after a Windows display run and hosted confirmation.
 Completing the remaining panels and verifying the workflows will let
 the full UX clause move.
 
+### Factory Profile rules and evidence
+
+Both shells can reorder and remove saved rules and add choice rules or exact
+length limits in a new edition. Evidence matching now follows each explicit
+Boolean domain. Guided selection of existing evidence is the next profile
+editor task. The G5 exit count remains zero of six.
+[Factory Profile evidence](spec/factory-profiles.md#evidence-for-restricted-booleans)
+
 ## 2026-12-04
 
 G4 reviewed the local profile model and handed application work to G5. The

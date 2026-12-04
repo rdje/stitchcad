@@ -32,7 +32,7 @@ Both shells group saved and undeclared scalar fields. Browser replay refuses a n
 Both shells edit registered notch shapes and preserve independent production/sample values. D514 documents required `sample_mm` for both. Browser and desktop replays verify missing sample refusals, exact dimensions, optional width, open defaults and reopen (1235–1236).
 Both editors copy the registered post-grade stage for a new shrinkage field. Browser Wasm and desktop chrome replays verify signed percentages, zero, complete defaults, partial-pair refusal, exact save, prior editions and reopen (1237–1238).
 Both editors preserve exact pen maps and open defaults. Native verifies disk bytes (1239–1240). Both retain ordered enum/Boolean and numeric domains, false defaults and earlier editions. Exact numeric checks reject duplicate and malformed choices (1241–1244).
-Both shells save targets (1245–1247), edit rules (1249, 1251–1255) and save exact limits (1256–1258). MCP checks conflicts (1248). D515 fixes notch labels (1250). D516 restricts Boolean evidence (1259).
+Both shells save targets and exact rules (1245–1258). D515 fixes notch labels (1250). D516 restricts Boolean evidence (1259). Compact task entries preserve all statuses (1260).
 
 ## Native canvas pointer input
 

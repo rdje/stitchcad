@@ -7,252 +7,139 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Task Tree
 - ID: `G5-SHELLS.1`
   Status: `in_progress` (Tauri/wgpu, `sc-api` boundaries, ADR-0002, OS CI, §10 budgets).
-- ID: `G5-SHELLS.1.host`
-  Status: `done` (`489f8a59`, macOS, D465–D466).
-- ID: `G5-SHELLS.1.canvas`
-  Status: `done`
-- ID: `G5-SHELLS.1.canvas.scene`
-  Status: `done` (`0e6c84cd`, geometry parity, D467–D468).
-- ID: `G5-SHELLS.1.canvas.surface`
-  Status: `done` (`67a512e1`, macOS, D469–D471).
+- ID: `G5-SHELLS.1.host` `done` (`489f8a59`, macOS, D465–D466).
+- ID: `G5-SHELLS.1.canvas` `done`
+- ID: `G5-SHELLS.1.canvas.scene` `done` (`0e6c84cd`, geometry parity, D467–D468).
+- ID: `G5-SHELLS.1.canvas.surface` `done` (`67a512e1`, macOS, D469–D471).
 - ID: `G5-SHELLS.1.targets`
   Status: `in_progress`
-- ID: `G5-SHELLS.1.targets.build`
-  Status: `done` (`e15383ac`, build matrix, D472).
-- ID: `G5-SHELLS.1.targets.surface`
-  Status: `done`
-- ID: `G5-SHELLS.1.targets.surface.windows`
-  Status: `done` (`779b502f`, DX12 and reparse refusal, D473–D475).
-- ID: `G5-SHELLS.1.targets.surface.linux`
-  Status: `done` (`1d53e7d6`, X11, D476–D477).
+- ID: `G5-SHELLS.1.targets.build` `done` (`e15383ac`, build matrix, D472).
+- ID: `G5-SHELLS.1.targets.surface` `done`
+- ID: `G5-SHELLS.1.targets.surface.windows` `done` (`779b502f`, DX12 and reparse refusal, D473–D475).
+- ID: `G5-SHELLS.1.targets.surface.linux` `done` (`1d53e7d6`, X11, D476–D477).
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
-- ID: `G5-SHELLS.1.targets.verify.wayland`
-  Status: `done` (`692c4991`, Wayland, five pieces at revision 0).
-- ID: `G5-SHELLS.1.targets.verify.windows`
-  Status: `done` (`dcf0e2ba`, Windows x64 check, D478).
+- ID: `G5-SHELLS.1.targets.verify.wayland` `done` (`692c4991`, Wayland, five pieces at revision 0).
+- ID: `G5-SHELLS.1.targets.verify.windows` `done` (`dcf0e2ba`, Windows x64 check, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked` (Windows display, hosted builds and junction after SPINE.24/push).
-- ID: `G5-SHELLS.2`
-  Status: `done`
-- ID: `G5-SHELLS.2.open`
-  Status: `done` (`0d6bbefb`, revision and refused-image checks).
-- ID: `G5-SHELLS.2.host`
-  Status: `done` (`6e17538d`, folder open, both renderers and D480).
-- ID: `G5-SHELLS.2.export`
-  Status: `done` (`2ec5d029`, nine downloads matched CLI bytes).
-- ID: `G5-SHELLS.2.persist`
-  Status: `done`
-- ID: `G5-SHELLS.2.persist.image`
-  Status: `done` (`75d927e8`, image D483).
-- ID: `G5-SHELLS.2.persist.indexeddb`
-  Status: `done` (`c7c16b16`, restart, D482/D484).
-- ID: `G5-SHELLS.2.cancel`
-  Status: `done` (`68d9b8d9`, cancel kept the project).
-- ID: `G5-SHELLS.2.verify`
-  Status: `done` (`b91325ca`, Chrome profile measured).
+- ID: `G5-SHELLS.2` `done`
+- ID: `G5-SHELLS.2.open` `done` (`0d6bbefb`, revision and refused-image checks).
+- ID: `G5-SHELLS.2.host` `done` (`6e17538d`, folder open, both renderers and D480).
+- ID: `G5-SHELLS.2.export` `done` (`2ec5d029`, nine downloads matched CLI bytes).
+- ID: `G5-SHELLS.2.persist` `done`
+- ID: `G5-SHELLS.2.persist.image` `done` (`75d927e8`, image D483).
+- ID: `G5-SHELLS.2.persist.indexeddb` `done` (`c7c16b16`, restart, D482/D484).
+- ID: `G5-SHELLS.2.cancel` `done` (`68d9b8d9`, cancel kept the project).
+- ID: `G5-SHELLS.2.verify` `done` (`b91325ca`, Chrome profile measured).
 - ID: `G5-SHELLS.3`
   Status: `in_progress` (viewport and µm measurements over the bus, ADR-0002).
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
-- ID: `G5-SHELLS.3.nav.web`
-  Status: `done` (`e16f6cca`, D485–D486).
+- ID: `G5-SHELLS.3.nav.web` `done` (`e16f6cca`, D485–D486).
 - ID: `G5-SHELLS.3.nav.native`
   Status: `in_progress`
-- ID: `G5-SHELLS.3.nav.native.controls`
-  Status: `done` (`83157996`, macOS toolbar, D487).
-- ID: `G5-SHELLS.3.nav.native.pointer`
-  Status: `done` (`3fbe76a2`, macOS gestures).
-- ID: `G5-SHELLS.3.nav.native.platforms`
-  Status: `done` (`2526d85b`, D488, GTK Wayland input).
+- ID: `G5-SHELLS.3.nav.native.controls` `done` (`83157996`, macOS toolbar, D487).
+- ID: `G5-SHELLS.3.nav.native.pointer` `done` (`3fbe76a2`, macOS gestures).
+- ID: `G5-SHELLS.3.nav.native.platforms` `done` (`2526d85b`, D488, GTK Wayland input).
 - ID: `G5-SHELLS.3.nav.native.verify`
   Status: `blocked` (Windows pointer after `.1.targets.verify.hosted`).
-- ID: `G5-SHELLS.3.nav.x11`
-  Status: `done` (1187, Xorg viewport).
-- ID: `G5-SHELLS.3.pick.range`
-  Status: `done` (1166, D489, exact search).
-- ID: `G5-SHELLS.3.pick.web`
-  Status: `done` (`2373c618`, both renderers and keyboard).
-- ID: `G5-SHELLS.3.snap.web`
-  Status: `done` (`33fab3a3`, D490, renderer corner parity).
-- ID: `G5-SHELLS.3.measure.web`
-  Status: `done` (`0d03d92c`, D492, exact length rounding).
-- ID: `G5-SHELLS.3.measure.units`
-  Status: `done` (`1e166c91`, units persist).
-- ID: `G5-SHELLS.3.labels.web`
-  Status: `done` (`4807ea1a`, D481/D493, labels clear readout).
-- ID: `G5-SHELLS.3.pick.mac`
-  Status: `done` (`0d460d43`, Metal cut-edge pick).
-- ID: `G5-SHELLS.3.snap.mac`
-  Status: `done` (`64dce41a`, Metal vertex snap).
-- ID: `G5-SHELLS.3.measure.mac`
-  Status: `done` (`1dbef01b`, 660.000 mm fold, D494 lock).
-- ID: `G5-SHELLS.3.measure.mac.units`
-  Status: `done` (`0c9e5188`, D495, Metal units/fit clearance).
-- ID: `G5-SHELLS.3.labels.mac`
-  Status: `done` (`ba150439`, labels at both sizes).
-- ID: `G5-SHELLS.3.pick.linux`
-  Status: `done` (1179, GTK Wayland cut-edge pick).
-- ID: `G5-SHELLS.3.snap.linux`
-  Status: `done` (1180, GTK Shift-click cut vertex).
-- ID: `G5-SHELLS.3.measure.linux`
-  Status: `done` (1181, GTK reuses exact formatter).
-- ID: `G5-SHELLS.3.measure.linux.units`
-  Status: `done` (1182, D500, Wayland inline units).
-- ID: `G5-SHELLS.3.labels.linux`
-  Status: `done` (1184, Wayland labels, nav, measurement).
-- ID: `G5-SHELLS.4`
-  Status: `done` (identity, count, mirror, fold, side, material, layer and export labels. Edit or explain read-only. Live `.10`).
-- ID: `G5-SHELLS.4.list.web`
-  Status: `done` (1185, Rust/worker checks).
-- ID: `G5-SHELLS.4.list.native`
-  Status: `done` (`de50b2c7`, D503 macOS 27.2.1, five M × 1, refused/undrafted, seven hashes).
-- ID: `G5-SHELLS.4.select.web`
-  Status: `done` (1189, closed outline).
-- ID: `G5-SHELLS.4.select.native`
-  Status: `done` (1190, outline/row, D504 `.10`).
-- ID: `G5-SHELLS.4.labels.web`
-  Status: `done` (1191, draft labels).
-- ID: `G5-SHELLS.4.labels.native`
-  Status: `done` (1192, draft labels).
-- ID: `G5-SHELLS.4.cut-plan`
-  Status: `done` (1193, MCP cut-plan checks).
-- ID: `G5-SHELLS.4.cut-plan.web`
-  Status: `done` (1194, cut fields and fold diagnostic).
-- ID: `G5-SHELLS.4.cut-plan.native`
-  Status: `done` (1195, cut fields and fold notice).
-- ID: `G5-SHELLS.4.materials`
-  Status: `done` (1196, D506, book/G3 claims, `8620b30b`).
-- ID: `G5-SHELLS.4.materials.web`
-  Status: `done` (1197, web material state).
-- ID: `G5-SHELLS.4.materials.native`
-  Status: `done` (1198, material parity).
-- ID: `G5-SHELLS.4.layer-index`
-  Status: `done` (1199, MCP layer inheritance/refusal).
-- ID: `G5-SHELLS.4.layer-index.web`
-  Status: `done` (1200, checked layer).
-- ID: `G5-SHELLS.4.layer-index.native`
-  Status: `done` (1201, checked layer).
-- ID: `G5-SHELLS.4.labels.export-parity`
-  Status: `done` (1202, six skirt labels once in A0 PDF).
-- ID: `G5-SHELLS.5`
-  Status: `done` (size set, end checks, interchange, two grading paths and bounds. Proof `.9`/`.10`).
-- ID: `G5-SHELLS.5.size-set`
-  Status: `done` (1203, MCP/release size-set parity).
-- ID: `G5-SHELLS.5.size-set.web`
-  Status: `done` (1204, base/order/diagnostic).
-- ID: `G5-SHELLS.5.size-set.native`
-  Status: `done` (1205, base/order/diagnostic).
-- ID: `G5-SHELLS.5.regenerate.web`
-  Status: `done` (1206, regeneration/seam findings).
-- ID: `G5-SHELLS.5.regenerate.native`
-  Status: `done` (1207, native recipe on open drawing).
-- ID: `G5-SHELLS.5.rule-intake`
-  Status: `done` (1208, D507). Hip 1000, XS dart 40 mm, M 45 mm. XS refused M’s prior declaration.
-- ID: `G5-SHELLS.5.rule-evidence`
-  Status: `done` (1209, D508, 16 waist findings through 780 µm, chapter scope).
-- ID: `G5-SHELLS.5.grade.web`
-  Status: `done` (1210, rules and equivalence).
-- ID: `G5-SHELLS.5.grade.native`
-  Status: `done` (1211, rules on open draft).
-- ID: `G5-SHELLS.5.extremes.web`
-  Status: `done` (1212, end verdicts/reader).
-- ID: `G5-SHELLS.5.extremes.native`
-  Status: `done` (1213, end verdicts/reader).
-- ID: `G5-SHELLS.5.output-atomicity`
-  Status: `done` (1214, D509, `XS Petite` refusal keeps family/digests).
-- ID: `G5-SHELLS.5.export.web`
-  Status: `done` (1215, ten files match MCP, D510–D511 claims).
-- ID: `G5-SHELLS.5.export.native`
-  Status: `done` (1216, all modes, stale view and stale-save rollback).
+- ID: `G5-SHELLS.3.nav.x11` `done` (1187, Xorg viewport).
+- ID: `G5-SHELLS.3.pick.range` `done` (1166, D489, exact search).
+- ID: `G5-SHELLS.3.pick.web` `done` (`2373c618`, both renderers and keyboard).
+- ID: `G5-SHELLS.3.snap.web` `done` (`33fab3a3`, D490, renderer corner parity).
+- ID: `G5-SHELLS.3.measure.web` `done` (`0d03d92c`, D492, exact length rounding).
+- ID: `G5-SHELLS.3.measure.units` `done` (`1e166c91`, units persist).
+- ID: `G5-SHELLS.3.labels.web` `done` (`4807ea1a`, D481/D493, labels clear readout).
+- ID: `G5-SHELLS.3.pick.mac` `done` (`0d460d43`, Metal cut-edge pick).
+- ID: `G5-SHELLS.3.snap.mac` `done` (`64dce41a`, Metal vertex snap).
+- ID: `G5-SHELLS.3.measure.mac` `done` (`1dbef01b`, 660.000 mm fold, D494 lock).
+- ID: `G5-SHELLS.3.measure.mac.units` `done` (`0c9e5188`, D495, Metal units/fit clearance).
+- ID: `G5-SHELLS.3.labels.mac` `done` (`ba150439`, labels at both sizes).
+- ID: `G5-SHELLS.3.pick.linux` `done` (1179, GTK Wayland cut-edge pick).
+- ID: `G5-SHELLS.3.snap.linux` `done` (1180, GTK Shift-click cut vertex).
+- ID: `G5-SHELLS.3.measure.linux` `done` (1181, GTK reuses exact formatter).
+- ID: `G5-SHELLS.3.measure.linux.units` `done` (1182, D500, Wayland inline units).
+- ID: `G5-SHELLS.3.labels.linux` `done` (1184, Wayland labels, nav, measurement).
+- ID: `G5-SHELLS.4` `done` (identity, count, mirror, fold, side, material, layer and export labels. Edit or explain read-only. Live `.10`).
+- ID: `G5-SHELLS.4.list.web` `done` (1185, Rust/worker checks).
+- ID: `G5-SHELLS.4.list.native` `done` (`de50b2c7`, D503 macOS 27.2.1, five M × 1, refused/undrafted, seven hashes).
+- ID: `G5-SHELLS.4.select.web` `done` (1189, closed outline).
+- ID: `G5-SHELLS.4.select.native` `done` (1190, outline/row, D504 `.10`).
+- ID: `G5-SHELLS.4.labels.web` `done` (1191, draft labels).
+- ID: `G5-SHELLS.4.labels.native` `done` (1192, draft labels).
+- ID: `G5-SHELLS.4.cut-plan` `done` (1193, MCP cut-plan checks).
+- ID: `G5-SHELLS.4.cut-plan.web` `done` (1194, cut fields and fold diagnostic).
+- ID: `G5-SHELLS.4.cut-plan.native` `done` (1195, cut fields and fold notice).
+- ID: `G5-SHELLS.4.materials` `done` (1196, D506, book/G3 claims, `8620b30b`).
+- ID: `G5-SHELLS.4.materials.web` `done` (1197, web material state).
+- ID: `G5-SHELLS.4.materials.native` `done` (1198, material parity).
+- ID: `G5-SHELLS.4.layer-index` `done` (1199, MCP layer inheritance/refusal).
+- ID: `G5-SHELLS.4.layer-index.web` `done` (1200, checked layer).
+- ID: `G5-SHELLS.4.layer-index.native` `done` (1201, checked layer).
+- ID: `G5-SHELLS.4.labels.export-parity` `done` (1202, six skirt labels once in A0 PDF).
+- ID: `G5-SHELLS.5` `done` (size set, end checks, interchange, two grading paths and bounds. Proof `.9`/`.10`).
+- ID: `G5-SHELLS.5.size-set` `done` (1203, MCP/release size-set parity).
+- ID: `G5-SHELLS.5.size-set.web` `done` (1204, base/order/diagnostic).
+- ID: `G5-SHELLS.5.size-set.native` `done` (1205, base/order/diagnostic).
+- ID: `G5-SHELLS.5.regenerate.web` `done` (1206, regeneration/seam findings).
+- ID: `G5-SHELLS.5.regenerate.native` `done` (1207, native recipe on open drawing).
+- ID: `G5-SHELLS.5.rule-intake` `done` (1208, D507). Hip 1000, XS dart 40 mm, M 45 mm. XS refused M’s prior declaration.
+- ID: `G5-SHELLS.5.rule-evidence` `done` (1209, D508, 16 waist findings through 780 µm, chapter scope).
+- ID: `G5-SHELLS.5.grade.web` `done` (1210, rules and equivalence).
+- ID: `G5-SHELLS.5.grade.native` `done` (1211, rules on open draft).
+- ID: `G5-SHELLS.5.extremes.web` `done` (1212, end verdicts/reader).
+- ID: `G5-SHELLS.5.extremes.native` `done` (1213, end verdicts/reader).
+- ID: `G5-SHELLS.5.output-atomicity` `done` (1214, D509, `XS Petite` refusal keeps family/digests).
+- ID: `G5-SHELLS.5.export.web` `done` (1215, ten files match MCP, D510–D511 claims).
+- ID: `G5-SHELLS.5.export.native` `done` (1216, all modes, stale view and stale-save rollback).
 - ID: `G5-SHELLS.6`
   Status: `in_progress` (edit parameters, constraints and evidence with artifact effects through `sc-api` templates).
-- ID: `G5-SHELLS.6.questions`
-  Status: `done` (1217, CLI parity/D512).
-- ID: `G5-SHELLS.6.answers`
-  Status: `done` (1218, typed CLI parity).
-- ID: `G5-SHELLS.6.preview.web`
-  Status: `done` (1219, CLI parity, images).
-- ID: `G5-SHELLS.6.save.web`
-  Status: `done` (1220, exact bytes/version refusal).
-- ID: `G5-SHELLS.6.preview.native`
-  Status: `done` (1221, parity, optional drawing).
-- ID: `G5-SHELLS.6.save.native`
-  Status: `done` (1222, exact save/rollback).
-- ID: `G5-SHELLS.6.editions`
-  Status: `done` (1223, checked MCP editions).
-- ID: `G5-SHELLS.6.editions.web`
-  Status: `done` (1224, exact numbers, stable image).
-- ID: `G5-SHELLS.6.editions.native`
-  Status: `done` (1225, exact read/stale refusal).
-- ID: `G5-SHELLS.6.parameters`
-  Status: `done` (1226, 13 MCP fields).
-- ID: `G5-SHELLS.6.parameter-preview`
-  Status: `done` (1227, typed edit and verdicts).
-- ID: `G5-SHELLS.6.parameter-preview.web`
-  Status: `done` (1228, scalar preview).
-- ID: `G5-SHELLS.6.parameter-save.web`
-  Status: `done` (1229, exact save).
-- ID: `G5-SHELLS.6.parameter-preview.native`
-  Status: `done` (1231, scalar preview).
-- ID: `G5-SHELLS.6.parameter-save.native`
-  Status: `done` (1232, exact save).
-- ID: `G5-SHELLS.6.parameter-add.web`
-  Status: `done` (1233, add scalars).
-- ID: `G5-SHELLS.6.parameter-add.native`
-  Status: `done` (1234, add scalars).
-- ID: `G5-SHELLS.6.parameter-notch.web`
-  Status: `done` (1235, notches/D514).
-- ID: `G5-SHELLS.6.parameter-notch.native`
-  Status: `done` (1236, notches).
-- ID: `G5-SHELLS.6.parameter-pair.web`
-  Status: `done` (1237, shrinkage).
-- ID: `G5-SHELLS.6.parameter-pair.native`
-  Status: `done` (1238, shrinkage).
-- ID: `G5-SHELLS.6.parameter-pens.web`
-  Status: `done` (1239, exact pens).
-- ID: `G5-SHELLS.6.parameter-pens.native`
-  Status: `done` (1240, exact pens).
-- ID: `G5-SHELLS.6.parameter-options.web`
-  Status: `done` (1241, allowed values).
-- ID: `G5-SHELLS.6.parameter-options.native`
-  Status: `done` (1242, allowed values).
-- ID: `G5-SHELLS.6.parameter-numbers.web`
-  Status: `done` (1243, numeric domains).
-- ID: `G5-SHELLS.6.parameter-numbers.native`
-  Status: `done` (1244, numeric domains).
-- ID: `G5-SHELLS.6.targets`
-  Status: `done` (1245, typed target preview).
-- ID: `G5-SHELLS.6.targets.web`
-  Status: `done` (1246, review and save).
-- ID: `G5-SHELLS.6.targets.native`
-  Status: `done` (1247, review and save).
-- ID: `G5-SHELLS.6.rules`
-  Status: `done` (1248, ordered rule preview).
-- ID: `G5-SHELLS.6.rule-order`
-  Status: `done` (1249, retain exact rules by ID).
-- ID: `G5-SHELLS.6.rule-labels`
-  Status: `done` (1250, D515 notch rule labels).
-- ID: `G5-SHELLS.6.rule-order.web`
-  Status: `done` (1251, order and removal).
-- ID: `G5-SHELLS.6.rule-order.native`
-  Status: `done` (1252, retained rules).
-- ID: `G5-SHELLS.6.rule-requirement`
-  Status: `done` (1253, guided choice rule preview).
-- ID: `G5-SHELLS.6.rule-requirement.web`
-  Status: `done` (1254, choice rules).
-- ID: `G5-SHELLS.6.rule-requirement.native`
-  Status: `done` (1255, choice rules).
-- ID: `G5-SHELLS.6.rule-limit`
-  Status: `done` (1256, exact limit preview).
-- ID: `G5-SHELLS.6.rule-limit.web`
-  Status: `done` (1257, length limits).
-- ID: `G5-SHELLS.6.rule-limit.native`
-  Status: `done` (1258, length limits).
-- ID: `G5-SHELLS.6.evidence-boolean-scope`
-  Status: `done` (1259, D516 P2, Boolean evidence respects domains).
-- ID: `G5-SHELLS.6.compact-task-status`
-  Status: `pending` (20,000 task lines. Keep IDs and statuses, then add evidence selection).
+- ID: `G5-SHELLS.6.questions` `done` (1217, CLI parity/D512).
+- ID: `G5-SHELLS.6.answers` `done` (1218, typed CLI parity).
+- ID: `G5-SHELLS.6.preview.web` `done` (1219, CLI parity, images).
+- ID: `G5-SHELLS.6.save.web` `done` (1220, exact bytes/version refusal).
+- ID: `G5-SHELLS.6.preview.native` `done` (1221, parity, optional drawing).
+- ID: `G5-SHELLS.6.save.native` `done` (1222, exact save/rollback).
+- ID: `G5-SHELLS.6.editions` `done` (1223, checked MCP editions).
+- ID: `G5-SHELLS.6.editions.web` `done` (1224, exact numbers, stable image).
+- ID: `G5-SHELLS.6.editions.native` `done` (1225, exact read/stale refusal).
+- ID: `G5-SHELLS.6.parameters` `done` (1226, 13 MCP fields).
+- ID: `G5-SHELLS.6.parameter-preview` `done` (1227, typed edit and verdicts).
+- ID: `G5-SHELLS.6.parameter-preview.web` `done` (1228, scalar preview).
+- ID: `G5-SHELLS.6.parameter-save.web` `done` (1229, exact save).
+- ID: `G5-SHELLS.6.parameter-preview.native` `done` (1231, scalar preview).
+- ID: `G5-SHELLS.6.parameter-save.native` `done` (1232, exact save).
+- ID: `G5-SHELLS.6.parameter-add.web` `done` (1233, add scalars).
+- ID: `G5-SHELLS.6.parameter-add.native` `done` (1234, add scalars).
+- ID: `G5-SHELLS.6.parameter-notch.web` `done` (1235, notches/D514).
+- ID: `G5-SHELLS.6.parameter-notch.native` `done` (1236, notches).
+- ID: `G5-SHELLS.6.parameter-pair.web` `done` (1237, shrinkage).
+- ID: `G5-SHELLS.6.parameter-pair.native` `done` (1238, shrinkage).
+- ID: `G5-SHELLS.6.parameter-pens.web` `done` (1239, exact pens).
+- ID: `G5-SHELLS.6.parameter-pens.native` `done` (1240, exact pens).
+- ID: `G5-SHELLS.6.parameter-options.web` `done` (1241, allowed values).
+- ID: `G5-SHELLS.6.parameter-options.native` `done` (1242, allowed values).
+- ID: `G5-SHELLS.6.parameter-numbers.web` `done` (1243, numeric domains).
+- ID: `G5-SHELLS.6.parameter-numbers.native` `done` (1244, numeric domains).
+- ID: `G5-SHELLS.6.targets` `done` (1245, typed target preview).
+- ID: `G5-SHELLS.6.targets.web` `done` (1246, review and save).
+- ID: `G5-SHELLS.6.targets.native` `done` (1247, review and save).
+- ID: `G5-SHELLS.6.rules` `done` (1248, ordered rule preview).
+- ID: `G5-SHELLS.6.rule-order` `done` (1249, retain exact rules by ID).
+- ID: `G5-SHELLS.6.rule-labels` `done` (1250, D515 notch rule labels).
+- ID: `G5-SHELLS.6.rule-order.web` `done` (1251, order and removal).
+- ID: `G5-SHELLS.6.rule-order.native` `done` (1252, retained rules).
+- ID: `G5-SHELLS.6.rule-requirement` `done` (1253, guided choice rule preview).
+- ID: `G5-SHELLS.6.rule-requirement.web` `done` (1254, choice rules).
+- ID: `G5-SHELLS.6.rule-requirement.native` `done` (1255, choice rules).
+- ID: `G5-SHELLS.6.rule-limit` `done` (1256, exact limit preview).
+- ID: `G5-SHELLS.6.rule-limit.web` `done` (1257, length limits).
+- ID: `G5-SHELLS.6.rule-limit.native` `done` (1258, length limits).
+- ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2, Boolean evidence respects domains).
+- ID: `G5-SHELLS.6.compact-task-status` `done` (1260, preserved completed statuses under the line cap).
+- ID: `G5-SHELLS.6.evidence-candidates`
+  Status: `pending` (list observations that match a saved field).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -272,13 +159,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.compact-task-status` | `pending` | Fit new evidence leaves at the cap. |
+| 1 | `G5-SHELLS.6.evidence-candidates` | `pending` | List evidence eligible for citation. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-boolean-scope
-- [x] Root cause — `python3 -I -B target/tmp/check-boolean-evidence-domain.py --fixed` accepted true evidence for false-only domains (rc=1).
-- [x] Addressed — same MCP probe with `--fixed --recovery` refuses both invalid citations and appends the corrected edition (rc=0).
-- [x] No regression — nine evidence tests, valid Boolean controls, prior bytes and ledger, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.compact-task-status
+- [x] Root cause — `python3 -I -B target/tmp/check-compact-task-status.py target/tmp/before-compact-task-status.sh` lost inline statuses (rc=1).
+- [x] Addressed — same probe with `scripts/check_roadmap_lock.sh --compare-index` preserves all prior IDs/statuses and correctly refuses blocked leaves (rc=0).
+- [x] No regression — `bash scripts/check_roadmap_lock.sh --self-test` 51 arms, live-doc, mdBook and censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. D516 scope and recovery pass.
+2026-12-04 UTC. Compacted 114 statuses. Old graph comparison and size pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1259.
+Seed `0e468ab0`. STITCHCAD-G1-1260.

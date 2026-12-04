@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1260 — compact completed task statuses
+
+The task reader preserves both formats and the line cap.
+
 ## STITCHCAD-G1-1259 — check evidence against Boolean domains
 
 D516. Explicit domains refuse out-of-scope citations. A corrected edition can be appended.
@@ -46,19 +50,15 @@ Review order and save exact retained rules.
 ## STITCHCAD-G1-1250 — restore notch labels in Factory Profile rules
 
 MCP restores notch labels. A test checks registry coverage.
-
 ## STITCHCAD-G1-1249 — preview retained Factory Profile rules by ID
 
 Preview reorders saved IDs and retains exact rule content.
-
 ## STITCHCAD-G1-1248 — preview an ordered Factory Profile rule list
 
 MCP checks replacement rules for conflicts and accepts an empty list.
-
 ## STITCHCAD-G1-1247 — edit accepted profile targets in the desktop app
 
 Desktop saves targets and refuses invalid rule scopes.
-
 ## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
 
 Browser saves targets and refuses missing rule targets.
@@ -100,13 +100,13 @@ Browser previews notches exactly. D514 documents the required sample value and s
 Desktop adds open numeric, Boolean and enum fields and saves reviewed answers exactly.
 ## STITCHCAD-G1-1233 — add missing scalar fields to a Factory Profile in the browser
 
-Browser Edit parameters groups saved and undeclared fields. It previews open answers and saves exact numeric, Boolean and enum declarations.
+Browser groups saved and undeclared fields and saves exact numeric, Boolean and enum answers.
 ## STITCHCAD-G1-1232 — save exact reviewed Factory Profile changes in the desktop app
 
 Desktop saves the canonical reviewed edition and refreshes its list. Checks cover prior editions, stale reviews and rollback on save refusal.
 ## STITCHCAD-G1-1231 — preview scalar Factory Profile edits in the desktop app
 
-Desktop previews scalar changes and discrete constraints in saved projects, including undrafted projects. Checks cover earlier bytes and stale sessions.
+Desktop previews scalar edits in undrafted projects and checks earlier bytes and stale sessions.
 ## STITCHCAD-G1-1230 — attest a managed ReasonBraid listener during session handoff
 
 D513. The session handoff option checks the local supervisor, worker and ready listener status. A held project file still blocks the handoff. Cleanup uses the strict census.

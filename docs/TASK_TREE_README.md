@@ -7,8 +7,8 @@ top-level task's recursive breakdown and its execution evidence.
 
 1. Copy [`tasks/TEMPLATE.md`](tasks/TEMPLATE.md) to `tasks/<TREE-ID>.md`.
 2. Fill the metadata, goal, non-goals, and acceptance criteria.
-3. Break the goal into leaves (`<TREE-ID>.1`, `<TREE-ID>.2`, …). A leaf is the smallest
-   unit that can be finished, verified, and committed as one signoff-quality slice.
+3. Give each verifiable commit a leaf (`<TREE-ID>.1`, `<TREE-ID>.2`, …).
+   A completed leaf can put `done` in backticks immediately after its ID.
 4. Set the **Current Frontier** table to the next executable leaf.
 5. Register the tree in the Active Task Trees table in [`TASK_TREE.md`](TASK_TREE.md).
 

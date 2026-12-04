@@ -82,17 +82,24 @@ class Tree:
         done = subprocess.run(("git",) + tuple(args), capture_output=True, text=True, encoding="utf-8")
         if done.returncode not in (0, 1):
             raise SystemExit("ROADMAP-LOCK: git grep failed: %s" % done.stderr.strip())
-        found, current = {}, None
-        for line in done.stdout.splitlines():
-            match = re.match(r"- ID: `([^`]+)`", line)
-            if match:
-                current = match.group(1)
-                found.setdefault(current, "")
-                continue
-            status = re.match(r"\s*Status: `([^`]+)`", line)
-            if status and current:
-                found[current] = status.group(1)
-        return found
+        return leaf_statuses(done.stdout)
+
+
+def leaf_statuses(text):
+    found, current = {}, None
+    for line in text.splitlines():
+        match = re.match(r"- ID: `([^`]+)`(?: `(done|blocked)`)?", line)
+        if match:
+            current, inline = match.groups()
+            found.setdefault(current, "")
+            if inline is not None:
+                found[current] = inline
+                current = None
+            continue
+        status = re.match(r"\s*Status: `([^`]+)`", line)
+        if status and current:
+            found[current] = status.group(1)
+    return found
 
 
 def rows_of(text):
@@ -390,6 +397,14 @@ def self_test():
     arm("no leaf refused", leaf_rule("X-1: s", {"A.1": "pending"}), "names no")
     arm("unknown leaf refused", leaf_rule("X-1 (leaf B.1): s", {"A.1": "pending"}), "not in the task tree")
     arm("blocked leaf refused", leaf_rule("X-1 (leaf A.1): s", {"A.1": "blocked"}), "is `blocked`")
+    mixed_leaves = leaf_statuses(
+        "- ID: `A.1` `done` (receipt)\n"
+        "- ID: `A.2`\n  Status: `pending`\n"
+        "- ID: `A.3` `blocked`\n"
+    )
+    expected_leaves = {"A.1": "done", "A.2": "pending", "A.3": "blocked"}
+    arm("mixed leaf forms preserve statuses", [] if mixed_leaves == expected_leaves else [str(mixed_leaves)], None)
+    arm("compact blocked leaf refused", leaf_rule("X-1 (leaf A.3): s", mixed_leaves), "is `blocked`")
     arm("owner in the tree passes", owner_rule(rows, {"G1-SLICE.11": "", "G2-2D.8": ""}), None)
     arm("missing owner refused", owner_rule(rows, {"G1-SLICE.11": ""}), "not a tree leaf")
     arm("book agrees", book_rule(book_ok, rows), None)
