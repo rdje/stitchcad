@@ -6,6 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1349 — localize browser profile review
+
+Expand edition details and rule headings.
+
 ## STITCHCAD-G1-1348 — localize desktop saved editions
 
 Share inventory and reading messages.
@@ -219,9 +223,7 @@ Check DXF, HPGL and PDF. Show blockers or unapproved digests.
 ## STITCHCAD-G1-1289 — save a pinned PDF preview on desktop
 Save true-scale A0 or tiled A0/A3/A4 with the record.
 ## STITCHCAD-G1-1288 — save a pinned HPGL draft on desktop
-
-Save plot and pen record with exact width and edition.
-
+Save the plot and record with exact width and edition.
 ## STITCHCAD-G1-1287 — save a pinned DXF draft on desktop
 Save named DXF and record atomically. Stale or refused saves keep prior files.
 ## STITCHCAD-G1-1286 — export a pinned PDF preview in the browser
@@ -231,9 +233,7 @@ Enter an exact usable roll width and download the plot and its companion.
 ## STITCHCAD-G1-1284 — export a pinned DXF draft in the browser
 Protect the pinned draft and record together on export (D517).
 ## STITCHCAD-G1-1283 — show desktop format policy
-
 Check writer inputs by stage and open the saved field.
-
 ## STITCHCAD-G1-1282 — show desktop uncertainty and evidence
 Inspect saved fields and exact evidence claims.
 ## STITCHCAD-G1-1281 — show browser format policy
@@ -390,13 +390,13 @@ Rule grading measures reconstructed dart, tuck and pleat intake. The skirt grade
 ## STITCHCAD-G1-1207 — regenerate the native size set from its recipe
 Native uses the drawing session. macOS covers stale requests, disk edits and five sizes.
 ## STITCHCAD-G1-1206 — regenerate the browser size set from its recipe
-Browser Grading runs the session recipe for all sizes and shows their digests and seam findings. The release worker matched the CLI report for five sizes and preserved the saved sample after success or refusal.
+Browser Grading runs all sizes and shows digests and seam findings. Five sizes match the CLI. Success or refusal preserves the saved sample.
 ## STITCHCAD-G1-1205 — show the native grading size set
 Native grading shows the base size, saved order or a diagnostic. macOS, serialization and focused chrome checks passed.
 ## STITCHCAD-G1-1204 — show the browser grading size set
 Browser grading shows the base size, order or diagnostic. Checks cover valid, open and invalid declarations, panel switching and preserved images.
 ## STITCHCAD-G1-1203 — inspect the draft's declared size set
-MCP reports the sample, order and overrides. The check matches release preview and diagnoses an invalid override while preserving the sample.
+MCP and release preview agree on sample, order and overrides. Invalid overrides report a diagnostic and preserve the sample.
 ## STITCHCAD-G1-1202 — verify the default printed labels match piece inspection
 Both piece previews and MCP show the same six authored skirt labels extracted from the default A0 PDF. Native and browser PDF bytes matched, and four source files matched their original bytes.
 ## STITCHCAD-G1-1201 — show native assembly layer indices

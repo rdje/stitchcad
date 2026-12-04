@@ -321,14 +321,19 @@ function ruleExplanation(explanations, id) {
   return explanations && Object.hasOwn(explanations, id) ? explanations[id] : "";
 }
 
-function showProfilePreview(setup, profile, preview = profilePreview, targetChoices = [], explanations = profile.rule_explanations) {
+function showProfilePreview(message, setup, profile, preview = profilePreview, targetChoices = [], explanations = profile.rule_explanations) {
   const title = document.createElement("h3");
-  title.textContent = profile.profile_id + " · " + profile.content_version;
+  title.textContent = message("draft-edition-choice", {profile: profile.profile_id, version: profile.content_version});
   const receiver = document.createElement("p");
   const {vendor, product, version_range: versions} = profile.system;
-  receiver.textContent = vendor + " " + product + " · " + versions.join(", ");
+  receiver.textContent = message("profile-review-receiver", {vendor, product, versions: versions.join(", ")});
   const review = document.createElement("dl");
   const guided = preview === profilePreview;
+  const states = {
+    assumed: message("profile-review-assumed"),
+    preference: message("profile-review-preference"),
+    choice: message("profile-review-choice"),
+  };
   for (const parameter of profile.parameters) {
     const question = setup?.questions.find(({field}) => field === parameter.name);
     const unknown = parameter.state === "unknown";
@@ -336,20 +341,19 @@ function showProfilePreview(setup, profile, preview = profilePreview, targetChoi
     const field = document.createElement("dt");
     field.textContent = question?.label ?? parameter.name.replaceAll("_", " ");
     const answer = document.createElement("dd");
-    const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? []));
+    const value = choice?.label ?? (unknown ? message("profile-review-unknown") : profileValueLabel(parameter.value ?? []));
     const effect = artifactEffectLabel(parameter.artifact_effect, setup);
-    const state = {
-      assumed: "Assumed", preference: "Preference", choice: "Solver choice",
-    }[parameter.state];
-    const label = unknown ? effect : guided ? setup.required_value : state;
+    const label = unknown ? effect : guided ? setup.required_value : states[parameter.state];
     const defaultChoice = question?.choices.find(({value}) => value === parameter.default);
     const fallback = parameter.default === undefined
       ? ""
-      : "Default " + (defaultChoice?.label ?? profileValueLabel(parameter.default));
-    const allowed = !guided && parameter.domain?.length ? "Allowed values " + parameter.domain.map((item) =>
-      question?.choices.find(({value}) => value === item)?.label ?? profileValueLabel(item)).join(", ") : "";
-    const source = parameter.provenance ? "Source " + parameter.provenance : "";
-    const evidence = parameter.evidence?.length ? "Evidence " + parameter.evidence.join(", ") : "";
+      : message("profile-review-default", {value: defaultChoice?.label ?? profileValueLabel(parameter.default)});
+    const allowed = !guided && parameter.domain?.length
+      ? message("profile-review-allowed", {values: parameter.domain.map((item) =>
+        question?.choices.find(({value}) => value === item)?.label ?? profileValueLabel(item)).join(", ")})
+      : "";
+    const source = parameter.provenance ? message("profile-review-source", {source: parameter.provenance}) : "";
+    const evidence = parameter.evidence?.length ? message("profile-review-evidence", {ids: parameter.evidence.join(", ")}) : "";
     answer.textContent = [value, label, fallback, allowed, source, evidence].filter(Boolean).join(" · ");
     review.append(field, answer);
   }
@@ -357,9 +361,10 @@ function showProfilePreview(setup, profile, preview = profilePreview, targetChoi
   if (!guided) {
     if (explanations) {
       const ruleList = document.createElement("ol");
-      ruleList.setAttribute("aria-label", "Rules in this edition");
+      ruleList.setAttribute("aria-label", message("profile-review-rules-region"));
       const ruleHeading = document.createElement("p");
-      ruleHeading.textContent = profile.constraints_ast.length ? "Rules in order" : "No rules in this edition";
+      ruleHeading.textContent = profile.constraints_ast.length
+        ? message("profile-review-rules-order") : message("profile-review-rules-empty");
       preview.append(ruleHeading);
       for (const {id} of profile.constraints_ast) {
         const row = document.createElement("li");
@@ -371,7 +376,8 @@ function showProfilePreview(setup, profile, preview = profilePreview, targetChoi
     const accepted = document.createElement("p");
     const targets = (profile.accepts ?? []).map((value) =>
       targetChoices.find((choice) => choice.value === value)?.label ?? value);
-    accepted.textContent = "Accepted targets · " + (targets.length ? targets.join(", ") : "None");
+    accepted.textContent = targets.length ? message("profile-review-targets", {targets: targets.join(", ")})
+      : message("profile-review-no-targets");
     preview.append(accepted);
   }
   preview.hidden = false;
@@ -2169,7 +2175,7 @@ async function start() {
       const proposal = await active.request(command, {
         profile_id, content_version, next_content_version: nextEdition.trim(), ...change,
       });
-      showProfilePreview(profileSetup, proposal.profile, profileChangePreview,
+      showProfilePreview(shellMessage, profileSetup, proposal.profile, profileChangePreview,
         parameterCatalog?.artifact_targets, proposal.rule_explanations);
       showProfileConstraintChecks(proposal.constraint_checks);
       reviewedProfileChange = proposal.review;
@@ -2252,7 +2258,7 @@ async function start() {
     await projectOperation(shellMessage("profile-editions-reading"), async () => {
       const saved = await active.request("read_profile_edition", {profile_id, content_version});
       savedProfile = saved;
-      showProfilePreview(profileSetup, saved, savedProfilePreview, parameterCatalog?.artifact_targets);
+      showProfilePreview(shellMessage, profileSetup, saved, savedProfilePreview, parameterCatalog?.artifact_targets);
       profileUncertaintyButton.hidden = false;
       profileParameterButton.hidden = false;
       profileTargetButton.hidden = false;
@@ -2330,7 +2336,7 @@ async function start() {
     await projectOperation("Loading accepted artifact targets…", async () => {
       parameterCatalog ??= await active.request("describe_profile_parameters");
       loadTargetFields();
-      showProfilePreview(profileSetup, savedProfile, savedProfilePreview, parameterCatalog.artifact_targets);
+      showProfilePreview(shellMessage, profileSetup, savedProfile, savedProfilePreview, parameterCatalog.artifact_targets);
       showStatus("");
     });
     if (!profileTargetControls.disabled) profileTargetVersion.focus();
@@ -2662,7 +2668,7 @@ async function start() {
         showStatus("");
         return;
       }
-      showProfilePreview(profileSetup, profile);
+      showProfilePreview(shellMessage, profileSetup, profile);
       reviewedProfile = profile;
       saveProfileEdition.hidden = false;
       showStatus(shellMessage("profile-setup-preview-ready"));

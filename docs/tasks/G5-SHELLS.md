@@ -182,6 +182,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.retention` `done` (1346).
 - ID: `G5-SHELLS.12.catalog.web-editions` `done` (1347).
 - ID: `G5-SHELLS.12.catalog.native-editions` `done` (1348).
+- ID: `G5-SHELLS.12.catalog.web-profile-review` `done` (1349).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -203,13 +204,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-profile-review` | `pending` | Edition review. |
+| 1 | `G5-SHELLS.12.catalog.native-profile-review` | `pending` | Edition review. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-editions
-- [x] Root cause — React edition control stayed English (rc=1).
-- [x] Addressed — 299 IDs and IPC replay (rc=0).
-- [x] No regression — precise digits, stale read, image and book (rc=0).
+### G5-SHELLS.12.catalog.web-profile-review
+- [x] Root cause — edition title and receiver stayed inline (rc=1).
+- [x] Addressed — 313 IDs and review replay (rc=0).
+- [x] No regression — exact rules, guided save, image and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1348.
+Seed `0e468ab0`. STITCHCAD-G1-1349.
