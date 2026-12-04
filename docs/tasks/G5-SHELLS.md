@@ -200,6 +200,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.web-production` `done` (1340).
 - ID: `G5-SHELLS.12.catalog.native-production` `done` (1341).
 - ID: `G5-SHELLS.12.catalog.web-candidate` `done` (1342).
+- ID: `G5-SHELLS.12.catalog.native-candidate` `done` (1343, D521 P3).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -221,13 +222,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-candidate` | `pending` | D521 P3. 9007199254740.991 mm reads .99 in target row. |
+| 1 | `G5-SHELLS.12.catalog.web-profile-setup` | `pending` | Guided setup. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-candidate
-- [x] Root cause — browser replay refused inline prepare label (rc=1).
-- [x] Addressed — 276 IDs and Wasm replay (rc=0).
-- [x] No regression — ten downloads, refusal, CLI and book (rc=0).
+### G5-SHELLS.12.catalog.native-candidate
+- [x] Root cause — React width 9007199254740.991 lost a digit (rc=1).
+- [x] Addressed — 277 IDs, exact widths and IPC replay (rc=0).
+- [x] No regression — seven CLI files, refusal and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1342.
+Seed `0e468ab0`. STITCHCAD-G1-1343.

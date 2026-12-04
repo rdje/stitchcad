@@ -92,6 +92,12 @@ const draftFormatLabels = {
   hpgl: shellMessage("draft-format-hpgl"),
   pdf: shellMessage("draft-format-pdf-preview"),
 };
+const draftPaperLabels = new Map([
+  ["a0", shellMessage("draft-paper-a0")],
+  ["a0_tiled", shellMessage("draft-paper-a0-tiled")],
+  ["a3_tiled", shellMessage("draft-paper-a3-tiled")],
+  ["a4_tiled", shellMessage("draft-paper-a4-tiled")],
+]);
 type ProductionReport = {
   profile_content_sha256: string;
   factory_candidate_fields?: Record<string, { value?: ProfileValue }>;
@@ -2099,7 +2105,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
       const fallback = {
         manifest: shellMessage("production-preview-failed"),
         check: shellMessage("production-check-failed"),
-        prepare: "The release candidate could not be prepared.",
+        prepare: shellMessage("candidate-prepare-failed"),
         save: shellMessage("draft-save-failed"),
       }[action];
       setResult({ kind: "failed", field, message: errorMessage(failure, fallback) });
@@ -2159,10 +2165,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
         {settings.format === "pdf" && <label><span>{shellMessage("draft-paper-layout")}</span>
           <select name="paper_layout" value={settings.paperLayout} required
             onChange={(event) => changeSettings({ paperLayout: event.currentTarget.value })}>
-            <option value="a0">{shellMessage("draft-paper-a0")}</option>
-            <option value="a0_tiled">{shellMessage("draft-paper-a0-tiled")}</option>
-            <option value="a3_tiled">{shellMessage("draft-paper-a3-tiled")}</option>
-            <option value="a4_tiled">{shellMessage("draft-paper-a4-tiled")}</option>
+            {Array.from(draftPaperLabels, ([layout, label]) => <option key={layout} value={layout}>{label}</option>)}
           </select>
         </label>}
         <label className="draft-export-replace"><input type="checkbox" checked={settings.replace}
@@ -2175,24 +2178,30 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
         <button ref={manifestButton} type="button" disabled={!edition}
           onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "manifest")}>{shellMessage("production-preview")}</button>
         <button type="button" disabled={!edition}
-          onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "prepare")}>Prepare release candidate</button>
+          onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "prepare")}>{shellMessage("candidate-prepare")}</button>
         <button ref={addTargetButton} type="button" disabled={!edition} onClick={(event) => addTarget(event.currentTarget.form)}>
-          {targets.some(({ artifact }) => artifact.format === settings.format) ? "Update candidate target" : "Add to release candidate"}
+          {targets.some(({ artifact }) => artifact.format === settings.format) ? shellMessage("candidate-update") : shellMessage("candidate-add")}
         </button>
       </fieldset>
-      {targets.length > 0 && <fieldset className="profile-controls release-targets" aria-label="Selected release targets" disabled={disabled || busy}>
+      {targets.length > 0 && <fieldset className="profile-controls release-targets" aria-label={shellMessage("candidate-targets")} disabled={disabled || busy}>
         <ol>{targets.map(({ profileId, contentVersion, artifact }) => {
           const label = draftFormatLabels[artifact.format];
-          const details = [label, profileId, contentVersion];
-          if (artifact.format === "hpgl") details.push(artifact.rollWidthUm / 1000 + " mm usable");
-          if (artifact.format === "pdf") details.push(artifact.layout.toUpperCase().replace("_TILED", " tiled"));
+          const details = [label, shellMessage("draft-edition-choice", {profile: profileId, version: contentVersion})];
+          if (artifact.format === "hpgl") {
+            const micrometres = BigInt(artifact.rollWidthUm);
+            const whole = (micrometres / 1000n).toString();
+            const fraction = (micrometres % 1000n).toString().padStart(3, "0").replace(/0+$/, "");
+            const width = fraction ? whole + "." + fraction : whole;
+            details.push(shellMessage("candidate-usable-width", {width}));
+          }
+          if (artifact.format === "pdf") details.push(draftPaperLabels.get(artifact.layout) ?? artifact.layout);
           return <li key={artifact.format}>{details.join(" · ")}
-            <button type="button" aria-label={`Remove ${label} from the candidate`}
-              onClick={() => removeTarget(artifact.format)}>Remove</button>
+            <button type="button" aria-label={shellMessage("candidate-remove-target", {format: label})}
+              onClick={() => removeTarget(artifact.format)}>{shellMessage("candidate-remove")}</button>
           </li>;
         })}</ol>
         <button ref={prepareTargetsButton} type="button"
-          onClick={() => runDraftAction({ artifacts: targets }, "prepare")}>Prepare selected targets</button>
+          onClick={() => runDraftAction({ artifacts: targets }, "prepare")}>{shellMessage("candidate-prepare-selected")}</button>
       </fieldset>}
       {checking && <button ref={cancelButton} type="button" disabled={!checkingJob || canceling}
         onClick={cancelProductionCheck}>{previewing ? shellMessage("production-cancel-preview") : shellMessage("production-cancel-check")}</button>}
@@ -2206,14 +2215,14 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
     </div>}
     <div role="status">
       {saving && <p>{shellMessage("draft-saving")}</p>}
-      {preparing && <p>Preparing the release candidate…</p>}
+      {preparing && <p>{shellMessage("candidate-preparing")}</p>}
       {checking && (previewing
         ? <p>{canceling ? shellMessage("production-canceling-preview") : shellMessage("production-previewing")}</p>
         : <p>{canceling ? shellMessage("production-canceling-check") : shellMessage("production-checking")}</p>)}
       {canceledReview && <p>{canceledReview === "manifest" ? shellMessage("production-preview-canceled") : shellMessage("production-check-canceled")}</p>}
       {result.kind === "checked" && <p>{shellMessage("production-checked")}</p>}
       {result.kind === "manifest" && <p>{shellMessage("production-previewed")}</p>}
-      {result.kind === "candidate" && <p>Release candidate prepared · Unapproved</p>}
+      {result.kind === "candidate" && <p>{shellMessage("candidate-prepared")}</p>}
       {result.kind === "saved" && <>
         <p>{shellMessage("draft-saved")}</p>
         <ul>{result.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
@@ -2225,10 +2234,10 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
       manifest={result.manifest} edition={shellMessage("draft-edition-choice", {
         profile: edition.profile_id, version: edition.content_version,
       })} />}
-    {result.kind === "candidate" && <section className="profile-review" aria-label="Release candidate">
+    {result.kind === "candidate" && <section className="profile-review" aria-label={shellMessage("candidate-region")}>
       <EvidenceDetails rows={[
-        ["Candidate SHA-256", result.receipt.package_identity.digest],
-        ["Manifest in project", result.receipt.manifest_path],
+        [shellMessage("candidate-digest"), result.receipt.package_identity.digest],
+        [shellMessage("candidate-manifest-path"), result.receipt.manifest_path],
       ]} />
     </section>}
   </section>;

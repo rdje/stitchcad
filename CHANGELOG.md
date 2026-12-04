@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1343 — localize desktop release candidates
+
+Show exact HPGL target widths (D521).
+
 ## STITCHCAD-G1-1342 — localize browser release candidates
 
 Expand target controls, results and downloads.
@@ -192,16 +196,12 @@ Stop the check worker and keep the open project, edition and settings.
 ## STITCHCAD-G1-1291 — check desktop production inputs and geometry
 Check the open drawing and pinned profile, with field diagnostics and digests.
 ## STITCHCAD-G1-1290 — check browser production inputs and geometry
-
-Check DXF, HPGL or PDF geometry and show blocking fields or unapproved digests.
-
+Check DXF, HPGL and PDF. Show blockers or unapproved digests.
 ## STITCHCAD-G1-1289 — save a pinned PDF preview on desktop
-
-Save true-scale A0 or tiled A0, A3 or A4 with the matching record.
-
+Save true-scale A0 or tiled A0/A3/A4 with the record.
 ## STITCHCAD-G1-1288 — save a pinned HPGL draft on desktop
 
-Save the plot and pen record from a saved edition and exact usable roll width.
+Save plot and pen record with exact width and edition.
 
 ## STITCHCAD-G1-1287 — save a pinned DXF draft on desktop
 Save named DXF and record atomically. Stale or refused saves keep prior files.
@@ -210,10 +210,10 @@ Download the true-scale A0 or tiled A0, A3 or A4 preview and record.
 ## STITCHCAD-G1-1285 — export a pinned HPGL draft in the browser
 Enter an exact usable roll width and download the plot and its companion.
 ## STITCHCAD-G1-1284 — export a pinned DXF draft in the browser
-Write and download the draft and record from a saved edition. Both outputs are protected (D517).
+Protect the pinned draft and record together on export (D517).
 ## STITCHCAD-G1-1283 — show desktop format policy
 
-Check required writer inputs by stage and open the saved field from its result.
+Check writer inputs by stage and open the saved field.
 
 ## STITCHCAD-G1-1282 — show desktop uncertainty and evidence
 

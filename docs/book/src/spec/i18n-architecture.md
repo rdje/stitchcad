@@ -223,10 +223,11 @@ example, the manifest preview expands the message that a dependency blocks
 release while keeping its field path and design revision exact. Artifact
 digests and the manifest fields remain available for comparison.
 
-[Browser release candidates](browser-capabilities.md#combine-release-targets)
-use Fluent for target controls, results and download labels. Updating the
-HPGL target keeps its place in the list and the saved package still uses
-the selected width and exact edition.
+The [browser](browser-capabilities.md#combine-release-targets) and
+[desktop](native-desktop.md#combine-release-targets) candidate controls
+use Fluent for target actions and results. The browser also expands the
+download labels. Updating an HPGL target keeps its place in the list and
+shows the exact usable width alongside the edition.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and

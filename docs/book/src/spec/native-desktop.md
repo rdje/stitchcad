@@ -409,6 +409,9 @@ release candidate**. For example, add **HPGL** at 320 mm usable width,
 then **PDF preview** with **A4 tiled**. The list preserves each target's
 settings and order. **Update candidate target** replaces a target's
 settings in place. Remove a target and add it again to move it to the end.
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+the target actions and preparation messages expand. For example, an HPGL
+target entered at 320.125 mm retains all three decimal places in the list.
 
 Select **Prepare selected targets** to save one unapproved candidate
 with one manifest and an artifact and companion for each target. If any

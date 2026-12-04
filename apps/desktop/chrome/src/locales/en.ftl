@@ -344,3 +344,4 @@ candidate-region = Release candidate
 candidate-format-named-dxf = Named DXF
 candidate-format-pdf = PDF
 candidate-usable-width = { $width } mm usable
+candidate-prepare-failed = The release candidate could not be prepared.
