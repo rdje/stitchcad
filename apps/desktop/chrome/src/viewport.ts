@@ -43,6 +43,7 @@ function mountAnnotations(
   const native = window as ViewportWindow;
   const annotations = document.createElement("canvas");
   annotations.className = "draft-annotations";
+  annotations.dir = "ltr";
   annotations.setAttribute("role", "img");
   const context = annotations.getContext("2d");
   const notice = document.createElement("p");

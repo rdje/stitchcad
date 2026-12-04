@@ -96,7 +96,7 @@ where mistranslation causes a wrong cut or a rejection.
 
 ## 5. The externalization lint
 
-A CI lint fails the build on an inline user-facing string. Its rule and its exemptions are declared here
+A CI lint must fail the build on an inline user-facing string. Its rule and its exemptions are declared here
 because a lint with undeclared exemptions teaches authors to add one:
 
 | Exemption | Why it is not a user-facing string |
@@ -110,6 +110,10 @@ because a lint with undeclared exemptions teaches authors to add one:
 Three rules make the lint worth running: a string literal in a UI, CLI or MCP surface that is not a message
 id is a refusal; a message id used with no catalogue entry is a refusal; and a catalogue entry no code
 references is reported, because a dead message is a translation somebody will pay for.
+
+The current inventory census checks the message families and exemption table.
+It passes with the inline **Save quote pack** label in both shells. Closing
+that gap belongs to `G5-SHELLS.12.catalog` (D519).
 
 ## 6. Locale-independent canonical files
 
@@ -146,8 +150,9 @@ substitution and every argument with a marker, so four classes of defect appear 
 | an argument rendered as text | the marker shows a value that should have been typed |
 | a direction assumption | the mode has an RTL variant that mirrors layout only (§8) |
 
-It runs in CI on every surface, and a pseudolocalization failure is a build failure: the point of running
-it before a translator exists is that the fixes are cheap then and expensive after a pack ships.
+The G5 requirement is to run it in CI on every surface and fail the build on a
+pseudolocalization failure. Running it early catches layout and copy defects
+before they reach a translated pack.
 
 ## 8. RTL: mirrored layout, never mirrored geometry
 
@@ -161,6 +166,21 @@ it before a translator exists is that the fixes are cheap then and expensive aft
   difference in geometry is `i18n_geometry_mirrored`, which is the defect class this section exists for.
 - **A piece label keeps its own vocabulary.** "Place on fold" is translated; `skirt_back_left` is not, and
   the ⚠ terms the glossary marks are the ones a reviewer confirms before a pack ships (§4).
+
+Use the checkout launchers to preview the English interface in right-to-left
+reading order.
+
+```sh
+python3 -I -B scripts/run_browser.py --offline --rtl-preview
+python3 -I -B scripts/run_desktop.py --offline --rtl-preview
+```
+
+For example, the browser's piece list sits at the right of the viewport in
+a wide window. The selection readout follows the start edge and the annotation
+notice follows the end edge. The canvas keeps its drafting coordinates. The
+flag changes the generated interface page for the run. The language stays
+English. Live keyboard, screen-reader and cross-platform UI checks remain
+part of the G5 review.
 
 ## 9. Shipping stages and review thresholds
 

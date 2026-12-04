@@ -25,13 +25,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
   Status: `blocked` (Windows display/build/junction after SPINE.24/push).
 - ID: `G5-SHELLS.2` `done`
 - ID: `G5-SHELLS.2.open` `done` (`0d6bbefb`, revision/refused image).
-- ID: `G5-SHELLS.2.host` `done` (`6e17538d`, open folder on both renderers, D480).
-- ID: `G5-SHELLS.2.export` `done` (`2ec5d029`, nine downloads match CLI).
+- ID: `G5-SHELLS.2.host` `done` (`6e17538d`, both renderers, D480).
+- ID: `G5-SHELLS.2.export` `done` (`2ec5d029`, CLI parity).
 - ID: `G5-SHELLS.2.persist` `done`
 - ID: `G5-SHELLS.2.persist.image` `done` (`75d927e8`, image D483).
 - ID: `G5-SHELLS.2.persist.indexeddb` `done` (`c7c16b16`, restart, D482/D484).
-- ID: `G5-SHELLS.2.cancel` `done` (`68d9b8d9`, cancel preserves project).
-- ID: `G5-SHELLS.2.verify` `done` (`b91325ca`, Chrome profile measured).
+- ID: `G5-SHELLS.2.cancel` `done` (`68d9b8d9`).
+- ID: `G5-SHELLS.2.verify` `done` (`b91325ca`, Chrome).
 - ID: `G5-SHELLS.3`
   Status: `in_progress` (viewport and µm measurements over the bus, ADR-0002).
 - ID: `G5-SHELLS.3.nav`
@@ -190,7 +190,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.11`
   Status: `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon missing. D502 P2 off-checkout Chrome updater woke. Local launch.
 - ID: `G5-SHELLS.12`
-  Status: `pending` (localize units, construction and alerts. Check safety, coverage and RTL grain/winding/orientation).
+  Status: `in_progress` (units, construction, alerts, reviewed pack and RTL).
+- ID: `G5-SHELLS.12.rtl` `done` (1318).
+- ID: `G5-SHELLS.12.catalog` `pending` (D519 P2, Fluent source and lint).
 - ID: `G5-SHELLS.13`
   Status: `in_review` (G5-06, .9/.10. Order counts open).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
@@ -212,13 +214,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12` | `pending` | Language pack and RTL. |
+| 1 | `G5-SHELLS.12.catalog` | `pending` | Fluent catalogues. |
 ## Acceptance Checklist
-### G5-SHELLS.13.native.save
-- [x] Root cause — prior desktop lacked quote save (rc=1).
-- [x] Addressed — native exact JSON/HTML, retry and conflict tests (rc=0).
-- [x] No regression — native preview and book census (rc=0).
+### G5-SHELLS.12.rtl
+- [x] Root cause — prior launcher refused RTL preview (rc=2).
+- [x] Addressed — both launchers and `check-rtl-geometry.mjs` (rc=0).
+- [x] No regression — default pages and book census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1317.
+Seed `0e468ab0`. STITCHCAD-G1-1318.

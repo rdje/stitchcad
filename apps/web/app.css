@@ -242,7 +242,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #draft-annotations { pointer-events: none; }
 #annotation-status {
   position: absolute;
-  inset: auto .9rem .9rem auto;
+  inset-block-end: .9rem;
+  inset-inline-end: .9rem;
   max-width: calc(100% - 1.8rem);
   margin: 0;
   padding: .35rem .65rem;
@@ -254,7 +255,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #empty { z-index: 1; margin: 1rem; text-align: center; color: #53665b; }
 #selection {
   position: absolute;
-  inset: auto auto .9rem .9rem;
+  inset-block-end: .9rem;
+  inset-inline-start: .9rem;
   max-width: calc(100% - 1.8rem);
   pointer-events: none;
 }

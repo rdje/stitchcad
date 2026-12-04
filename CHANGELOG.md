@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1318 — preview right-to-left shells
+
+Both launchers can mirror English chrome while retaining drawing and saved bytes.
+
 ## STITCHCAD-G1-1317 — save the checked desktop quote
 
 Save exact quote JSON and printable HTML together in the active desktop project.
@@ -733,16 +737,12 @@ The roadmap's example validates,and a test reads it out of the roadmap itself. A
 ## STITCHCAD-G1-1026 — the G3 exit review reads 10 met and 1 not met,and every garment the roadmap names is proved
 G3 met ten of eleven clauses. An independent drafting engine remains parked with commercial CAD. `git show 5cf60a19 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1025 — what a notch means and how a file says it,in both dialects,with a documented default
-
-Notch types have declared dialect representations. The numbered exports use the required layer 13. `git show 267f4fd6 -- CHANGELOG.md`.
+Notch types use declared dialect representations and numbered layer 13 (`267f4fd6`).
 ## STITCHCAD-G1-1024 — a reader written separately from the format,which agrees and is not an engine
-
-The independent reader puts all graded corners within 10 µm. Independent drafting remains open. `git show 398140d9 -- CHANGELOG.md`.
+Independent reader places graded corners within 10 µm. Independent drafting stays open (`398140d9`).
 ## STITCHCAD-G1-1023 — every size frozen beside the offset corpus,with the suite proved by a mutation
-
 The size and offset corpus passes clean and detects a one-micrometre mutation. `git show ab3cab25 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1022 — three named grading modes,each with its own files and what it loses
-
 Three grading modes declare their losses and match the graded corners in an internal replay. `git show e429da5d -- CHANGELOG.md`.
 ## STITCHCAD-G1-1021 — the two ends of a size set,checked after coming through a written file
 

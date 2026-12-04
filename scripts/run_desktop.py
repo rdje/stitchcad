@@ -45,7 +45,7 @@ def icon_png():
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(pixels)) + chunk(b'IEND', b'')
 
 
-def build_chrome(environment, offline):
+def build_chrome(environment, offline, rtl_preview):
     desktop = ROOT / DESKTOP
     npm = shutil.which('npm', path=environment.get('PATH'))
     if npm is None:
@@ -67,7 +67,10 @@ def build_chrome(environment, offline):
         )
         subprocess.run([npm, '--no-update-notifier', 'run', 'build'],
                        cwd=stage, env=npm_environment, check=True)
-        shutil.copyfile(stage / 'public/index.html', stage / 'web/index.html')
+        page = (stage / 'public/index.html').read_bytes()
+        if rtl_preview:
+            page = page.replace(b'<html lang="en">', b'<html lang="en" dir="rtl">', 1)
+        (stage / 'web/index.html').write_bytes(page)
         for source in SHARED_CHROME:
             shutil.copyfile(ROOT / source, stage / 'web' / source.name)
         png = icon_png()
@@ -85,6 +88,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build-only', action='store_true', help='compile without opening a window')
     parser.add_argument('--offline', action='store_true', help='use the repository-local dependency caches')
+    parser.add_argument('--rtl-preview', action='store_true', help='preview right-to-left layout in the desktop app')
     args = parser.parse_args()
     local = runpy.run_path(str(ROOT / 'scripts/local_environment.py'))
     # Tauri generates these schemas relative to its Cargo manifest.
@@ -116,7 +120,7 @@ def main():
     environment.update((name, str(ROOT / path)) for name, path in linux_stores.items())
     if os.name == 'nt':
         environment.update(TEMP=environment['TMPDIR'], TMP=environment['TMPDIR'])
-    build_chrome(environment, args.offline)
+    build_chrome(environment, args.offline, args.rtl_preview)
     os.chdir(ROOT)
     command = 'build' if args.build_only else 'run'
     cargo_executable = shutil.which('cargo', path=environment.get('PATH'))
