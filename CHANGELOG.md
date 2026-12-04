@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1294 — verify daily artifact cleanup
+
+Remove 38 reviewed paths, preserve 19 evidence logs and keep ReasonBraid ready.
+
 ## STITCHCAD-G1-1293 — protect the managed listener during cleanup
 
 Protect listener state and attest the running pair during cleanup (D518).
@@ -436,19 +440,15 @@ The preview records walked seams and fused attachments. Fixture and native check
 ## STITCHCAD-G1-1126 — bind cut instructions to the current release drawing
 Record cutting side, quantity, pairing, fold and labels. Refuse removed fold transfers.
 ## STITCHCAD-G1-1125 — bind authored material references to release piece assignments
-
 Native drafts retain material references with source and revision. Manifests report assignments and unresolved pieces.
 ## STITCHCAD-G1-1124 — bind declared size sets to the release manifest preview
-
 The preview validates the size declaration and overrides, records its revision and identifies the checked pair's size.
 The release diagnostic inventory now includes all native preflight refusals (D449).
 ## STITCHCAD-G1-1123 — preview the nine release manifest fields from checked sources
-
-Native preview binds a current design, profile decisions and output hashes. It exposes missing construction declarations and keeps completeness pending.
-Drafting refuses repeated piece names before editing the design (D447).
-The command and MCP references now describe draft edits and list both release tools (D446, D448).
+Bind the design, profile decisions and hashes. Flag missing construction and open completeness.
+Refuse repeat piece names before editing (D447).
+Document draft edits and both release tools (D446, D448).
 ## STITCHCAD-G1-1122 — bind production preflight to exact artifact and companion bytes
-
 Preflight reports both member paths, SHA-256 digests and byte lengths of writer output and canonical companion.
 ## STITCHCAD-G1-1121 — check saved PDF production inputs and true-scale layout
 

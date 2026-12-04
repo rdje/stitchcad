@@ -117,6 +117,10 @@ python3 -I -B docs/tasks/artifacts/artifact_cleanup/cleanup.py apply target/arti
 The managed option requires the live supervisor and its worker to hold files only in their
 protected listener directory. An unattested listener or any other project job still blocks removal.
 
+The December 4 run removed three reviewed output trees and 35 strays. The independent census
+confirmed all 38 paths were absent, 5,943 skipped paths remained, and 2,095 tracked inputs and
+19 preserved logs matched their recorded hashes. The managed listener reported ready after cleanup.
+
 After a real run, inspect selected-path residue without activating the producer launcher, which
 would recreate scratch. Overwrite the latest cleanup record in docs/ARTIFACT_CLEANUP.md and
 commit its owned task. Rebuild native/WASM/book outputs and run the appropriate controls only

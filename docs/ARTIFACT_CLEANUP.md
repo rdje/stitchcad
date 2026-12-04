@@ -38,4 +38,4 @@ Full guide:docs/book/src/annexes/artifact-cleanup.md. Probe controls never apply
 
 ## Latest cleanup
 
-- 2026-12-03 UTC, SPINE.21.20261203. Removed 3 trees and 567 strays. All 570 paths were absent. Preserved 12 attachments and copied 519 logs byte for byte to `target/history-proof-cleanup-20261203/`.
+- 2026-12-04 UTC, SPINE.21.20261204. Removed 3 trees and 35 strays (80,086,498 bytes). All 38 paths were absent. Verified 19 log copies in `target/history-proof-cleanup-20261204/` and the live listener.

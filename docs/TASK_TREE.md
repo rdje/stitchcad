@@ -53,7 +53,7 @@ the owning leaf (`PLANNING.1`, then `PLANNING.3`'s coverage map).
 | Tree | Lane (roadmap source) | Status | Frontier (next leaf) | Owner |
 | --- | --- | --- | --- | --- |
 | [`PLANNING`](tasks/PLANNING.md) | roadmap → tree mapping (all lanes) | `active` | `.5` — derive the index↔tree frontier agreement (D34, which recurred on `2026-09-30`) | repo-local |
-| [`SPINE`](tasks/SPINE.md) | repository identity, hygiene, adopted policy | `active` | `.21.20261204` daily cleanup. `.24` tracks legacy artifacts before push | repo-local |
+| [`SPINE`](tasks/SPINE.md) | repository identity, hygiene, adopted policy | `active` | `.21.20261204` cleanup done. `.24` tracks legacy artifacts before push | repo-local |
 | [`G0-CONTRACT`](tasks/G0-CONTRACT.md) | §11 gate **G0** — product & semantic contract | `active` | `.15f` pendingP2 behind G1; normal review18/1, human closure unapproved (§6.1) | repo-local |
 | [`G1-SLICE`](tasks/G1-SLICE.md) | §11 gate **G1** — executable architecture slice | `active` | exit reviewed,7 of7 clauses,closure unapproved;`.9` and `.14` open for G2;input-check leaves held by director2026-11-06 | repo-local |
 | [`G2-2D`](tasks/G2-2D.md) | §11 gate **G2** — correct 2D slice (vertical proof) | `active` | `.4.third-party-reader.hosted` waits for CI. `.7` waits on a ruler | repo-local |
