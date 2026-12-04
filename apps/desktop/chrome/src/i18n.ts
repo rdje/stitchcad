@@ -1,15 +1,9 @@
-import { FluentBundle, FluentResource } from "@fluent/bundle";
+import { FluentBundle, FluentResource, type FluentVariable } from "@fluent/bundle";
 import english from "./locales/en.ftl";
 
-const messages = new FluentBundle("en");
-const resourceErrors = messages.addResource(new FluentResource(english));
-if (resourceErrors.length) throw resourceErrors[0];
+declare function createShellMessage(locale: string, fluent: {
+  FluentBundle: typeof FluentBundle;
+  FluentResource: typeof FluentResource;
+}, source: string): (id: string, args?: Record<string, FluentVariable>) => string;
 
-export function shellMessage(id: string): string {
-  const pattern = messages.getMessage(id)?.value;
-  if (pattern == null) throw new Error(`Missing English shell message ${id}`);
-  const errors: Error[] = [];
-  const text = messages.formatPattern(pattern, null, errors);
-  if (errors.length) throw errors[0];
-  return text;
-}
+export const shellMessage = createShellMessage("en", { FluentBundle, FluentResource }, english);

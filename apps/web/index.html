@@ -7,6 +7,8 @@
     <title>StitchCAD</title>
     <link rel="stylesheet" href="app.css">
     <script defer src="annotations.js"></script>
+    <script defer src="fluent.js"></script>
+    <script defer src="i18n.js"></script>
     <script defer src="quote.js"></script>
     <script defer src="viewport.js"></script>
     <script defer src="app.js"></script>
@@ -74,8 +76,8 @@
             <p id="export-profile-empty" role="status" hidden>Save a Factory Profile edition to use this format.</p>
           </fieldset>
           <button id="prepare-export" type="submit">Prepare export</button>
-          <button id="preview-quote-pack" type="button" aria-controls="quote-pack-result" disabled>Preview quote pack</button>
-          <button id="save-quote-pack" type="button" aria-controls="quote-pack-downloads" disabled>Save quote pack</button>
+          <button id="preview-quote-pack" type="button" aria-controls="quote-pack-result" hidden disabled></button>
+          <button id="save-quote-pack" type="button" aria-controls="quote-pack-downloads" hidden disabled></button>
           <button id="check-export-production" type="button" hidden disabled>Check production inputs</button>
           <button id="preview-export-manifest" type="button" hidden disabled>Preview production manifest</button>
           <button id="prepare-release-candidate" type="button" hidden disabled>Prepare release candidate</button>
@@ -416,10 +418,10 @@
     <footer>
       <p id="status" role="status">Starting StitchCAD…</p>
       <section id="export-production-result" aria-label="Production check" tabindex="-1" hidden></section>
-      <section id="quote-pack-result" aria-label="Quote pack preview" tabindex="-1" hidden></section>
-      <div id="quote-pack-downloads" class="downloads" role="group" aria-label="Quote pack downloads" hidden>
-        <a id="quote-pack-json" hidden download>Download quote JSON</a>
-        <a id="quote-pack-html" hidden download>Download printable quote</a>
+      <section id="quote-pack-result" tabindex="-1" hidden></section>
+      <div id="quote-pack-downloads" class="downloads" role="group" hidden>
+        <a id="quote-pack-json" hidden download></a>
+        <a id="quote-pack-html" hidden download></a>
       </div>
       <div id="release-candidate-downloads" class="downloads" role="group" aria-label="Release candidate downloads" hidden></div>
       <button id="cancel-opening" type="button" hidden>Cancel opening</button>

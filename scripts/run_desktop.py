@@ -15,7 +15,7 @@ import zlib
 ROOT = Path(__file__).resolve().parent.parent
 CHROME = Path('apps/desktop/chrome')
 DESKTOP = Path('target/desktop')
-SHARED_CHROME = tuple(Path('crates/sc-viewer/shell') / name for name in ('annotations.js', 'quote.js'))
+SHARED_CHROME = tuple(Path('crates/sc-viewer/shell') / name for name in ('annotations.js', 'i18n.js', 'quote.js'))
 CHROME_FILES = (
     'package.json',
     'package-lock.json',

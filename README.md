@@ -17,17 +17,11 @@ Three properties define it:
   façade, with scoped authority — an agent may inspect, propose, commit and generate, but approval
   stays human.
 
-**Status:** executable Rust foundations are available; no user-facing application exists yet.
-The G0 semantic contract has been reviewed; human closure remains unapproved. G1 implements
-ontology, measurement inputs and borrowed/normalized formula syntax with owned identities,
-sourced namespaces and complete immutable recipe kind proofs. Whole-factory review checks source dependencies.
-Exact numeric and binding APIs plus canonical scalar state models are available.
-Scalar reads, tolerance/size contexts, typed requests, authorized Piece-list reads and private
-Measurement/Material/Notch previews and atomic metadata-group commits include in-memory replay/audit.
-Bounded snapshot undo/redo and explicit metadata input policy/progress/cancellation are implemented.
-Scoped scalar expression,lazy source and source-backed Design-input recipe execution include explicit Tan policies.
-Geometry integration,persistence,complete resource bounds and full bus acceptance remain pending.
-[`LIVE_STATUS.md`](LIVE_STATUS.md) tracks verified progress; the mdBook explains implemented behavior and remaining proof boundaries.
+**Status:** The browser and desktop apps open saved projects for 2D inspection,
+grading, Factory Profile work and exports. The app launchers use npm for UI
+resources. The mdBook gives the launch commands and the live tracker records
+the verified gates. [Browser guide](docs/book/src/spec/browser-capabilities.md) ·
+[Desktop guide](docs/book/src/spec/native-desktop.md) · [Live status](LIVE_STATUS.md)
 
 ## Audience and scope
 

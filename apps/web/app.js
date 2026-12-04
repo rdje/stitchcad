@@ -808,8 +808,18 @@ async function browserImage(mode, command) {
 }
 
 async function start() {
-  const response = await fetch("sc_viewer.wasm");
+  const [response, catalogue] = await Promise.all([fetch("sc_viewer.wasm"), fetch("en.ftl")]);
   if (!response.ok) throw new Error("The StitchCAD module could not be loaded.");
+  if (!catalogue.ok) throw new Error("The English interface messages could not be loaded.");
+  const shellMessage = createShellMessage("en", globalThis.FluentBundle, await catalogue.text());
+  previewQuotePack.textContent = shellMessage("quote-preview");
+  saveQuotePack.textContent = shellMessage("quote-save");
+  quotePackResult.setAttribute("aria-label", shellMessage("quote-preview-region"));
+  quotePackDownloads.setAttribute("aria-label", shellMessage("quote-download-region"));
+  quotePackJson.textContent = shellMessage("quote-download-json");
+  quotePackHtml.textContent = shellMessage("quote-download-html");
+  previewQuotePack.hidden = false;
+  saveQuotePack.hidden = false;
   const program = await WebAssembly.compileStreaming(response);
   const viewport = await createPatternViewport(stage, document.getElementById("surface"), annotationLayer,
     (name) => { backend.textContent = name; });
@@ -1972,7 +1982,7 @@ async function start() {
   previewQuotePack.addEventListener("click", async () => {
     if (previewQuotePack.disabled) return;
     clearQuotePack();
-    await projectOperation("Checking quote pack…", async () => {
+    await projectOperation(shellMessage("quote-checking"), async () => {
       const {report, diagnostic} = await active.request("preview_quote_pack");
       if (diagnostic) throw new Error(diagnostic.message);
       showQuotePack(report);
@@ -1983,11 +1993,11 @@ async function start() {
   saveQuotePack.addEventListener("click", async () => {
     if (saveQuotePack.disabled) return;
     clearQuoteDownloads();
-    await projectOperation("Saving quote pack…", async () => {
+    await projectOperation(shellMessage("quote-saving"), async () => {
       const {files, diagnostic} = await active.request("export_quote_pack");
       if (diagnostic) {
         const message = diagnostic.failed === "quote_pack_blocked"
-          ? "Preview the quote pack to see which draft fields need input." : diagnostic.message;
+          ? shellMessage("quote-save-blocked") : diagnostic.message;
         throw new Error(message);
       }
       clearDownload(projectDownload);
@@ -2001,7 +2011,7 @@ async function start() {
       }
       quotePackDownloads.hidden = false;
       quotePackJson.focus();
-      showStatus("Unapproved quote pack saved in the project image.");
+      showStatus(shellMessage("quote-saved-image"));
     });
   });
 

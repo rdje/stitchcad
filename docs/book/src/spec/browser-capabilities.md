@@ -5,7 +5,8 @@ the browser version and what its test exercised.
 
 ## Open a project in the browser app
 
-Run the checkout launcher and open the loopback address it prints.
+Run the checkout launcher with Cargo, Python and npm available. Open the
+loopback address it prints.
 
 ```sh
 python3 -I -B scripts/run_browser.py
@@ -13,7 +14,8 @@ python3 -I -B scripts/run_browser.py
 
 It builds the WebAssembly module and serves a fresh site under
 `target/browser_app/`. The default address is `http://127.0.0.1:8766/`.
-`--port 0` selects a free port, and `--offline` uses the project's Cargo cache.
+`--port 0` selects a free port. `--offline` uses the project's Cargo and npm
+caches for the WebAssembly module and Fluent interface library.
 Stop the server with Ctrl+C.
 
 Choose **Open project folder** and select a saved folder, for example

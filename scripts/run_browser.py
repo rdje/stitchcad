@@ -1,9 +1,12 @@
 """Build and serve the StitchCAD browser application from the checkout."""
 
 import argparse
+import base64
 from functools import partial
+import hashlib
 import hmac
 import http.server
+import json
 import os
 from pathlib import Path
 import runpy
@@ -12,12 +15,15 @@ import shutil
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 
 ROOT = Path(__file__).resolve().parent.parent
 SHELL = Path('crates/sc-viewer/shell')
 WEB = Path('apps/web')
+CHROME = Path('apps/desktop/chrome')
+NPM_CACHE = Path('target/desktop/npm-cache')
 
 
 class BrowserHandler(http.server.SimpleHTTPRequestHandler):
@@ -95,10 +101,36 @@ def serve(site, port, name, browser, environment):
                         child.wait()
 
 
+def stage_fluent(site, environment, offline):
+    npm = shutil.which('npm', path=environment.get('PATH'))
+    if npm is None:
+        raise OSError('Install Node.js and npm before building the browser interface.')
+    lock = json.loads((ROOT / CHROME / 'package-lock.json').read_text(encoding='utf-8'))
+    fluent = lock['packages']['node_modules/@fluent/bundle']
+    npm_environment = {name: value for name, value in environment.items()
+                       if name.lower() != 'npm_config_cache'}
+    npm_environment['npm_config_cache'] = str(ROOT / NPM_CACHE)
+    with tempfile.TemporaryDirectory(prefix='fluent.', dir=site) as staging:
+        npm_cache_mode = '--offline' if offline else '--prefer-offline'
+        subprocess.run([npm, '--no-update-notifier', 'pack', '--json', '--ignore-scripts', npm_cache_mode,
+                        '--pack-destination', staging, fluent['resolved']],
+                       cwd=staging, env=npm_environment, stdout=subprocess.DEVNULL, check=True)
+        archive = Path(staging) / f"fluent-bundle-{fluent['version']}.tgz"
+        digest = base64.b64encode(hashlib.sha512(archive.read_bytes()).digest()).decode('ascii')
+        if fluent['integrity'] != 'sha512-' + digest:
+            raise OSError('The Fluent package differs from the dependency lock.')
+        with tarfile.open(archive, 'r:gz') as package:
+            bundle = package.getmember('package/index.js')
+            if not bundle.isfile():
+                raise OSError('The Fluent package is missing its standalone script.')
+            with package.extractfile(bundle) as source:
+                (site / 'fluent.js').write_bytes(source.read())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8766)
-    parser.add_argument('--offline', action='store_true', help='use the repository-local Cargo cache')
+    parser.add_argument('--offline', action='store_true', help='use the repository-local Cargo and npm caches')
     parser.add_argument('--dev-session', type=Path, help='serve the development viewer with this session')
     parser.add_argument('--chrome', metavar='EXECUTABLE', help='launch Chrome with local browser storage')
     parser.add_argument('--rtl-preview', action='store_true', help='preview right-to-left layout in the browser app')
@@ -117,6 +149,8 @@ def main():
     store = Path('target/browser_app')
     session = args.dev_session
     if session is None:
+        sources['i18n.js'] = SHELL / 'i18n.js'
+        sources['en.ftl'] = CHROME / 'src/locales/en.ftl'
         sources['quote.js'] = SHELL / 'quote.js'
         sources.update({name: WEB / name for name in ('index.html', 'app.css', 'app.js', 'engine.js')})
     else:
@@ -135,6 +169,10 @@ def main():
     if sys.platform != 'linux':
         linux_stores.clear()
     directories = (store, profile, cache, crashes, *linux_stores.values()) if chrome else (store,)
+    inputs = tuple(sources.values())
+    if session is None:
+        directories += (NPM_CACHE,)
+        inputs += (CHROME / 'package-lock.json',)
     command = ['cargo', 'build', '--locked', '--release', '--target', 'wasm32-unknown-unknown',
                '-j', '2', '-p', 'sc-viewer']
     if args.offline:
@@ -146,7 +184,7 @@ def main():
             temporary = local['select'](ROOT, 'TMPDIR', os.environ.get('TMPDIR'))
             if store_path.exists():
                 inspect_browser_store(local, managed, profile, temporary)
-        environment = local['enter_producer'](ROOT, directories=directories, sources=tuple(sources.values()))
+        environment = local['enter_producer'](ROOT, directories=directories, sources=inputs)
         wasm_folder = Path(environment['CARGO_TARGET_DIR']) / 'wasm32-unknown-unknown/release'
         wasm_parent = wasm_folder.relative_to(ROOT)
         wasm = wasm_folder / 'sc_viewer.wasm'
@@ -161,6 +199,8 @@ def main():
             site = Path(generated)
             for name, source in sources.items():
                 shutil.copyfile(ROOT / source, site / name)
+            if session is None:
+                stage_fluent(site, environment, args.offline)
             if args.rtl_preview:
                 page = site / 'index.html'
                 page.write_bytes(page.read_bytes().replace(

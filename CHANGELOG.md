@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1320 — share Fluent quote controls with the browser
+
+Serve the pinned runtime and shared catalogue. Correct stale app status (D520).
+
 ## STITCHCAD-G1-1319 — render desktop quote controls with Fluent
 
 Bundle the English catalogue and verify the controls use its messages.
@@ -751,22 +755,18 @@ Three grading modes declare losses and replay graded corners (`e429da5d`).
 ## STITCHCAD-G1-1021 — the two ends of a size set,checked after coming through a written file
 Extreme sizes replay grade rules against assumed limits (`130d733e`).
 ## STITCHCAD-G1-1020 — the two paths compared by quantity,with each finding named and nothing reconciled
-The grade report compares both paths by quantity and flags the bodice armhole difference. `git show 611e32aa -- CHANGELOG.md`.
+The grade report flags the bodice armhole difference (`611e32aa`).
 ## STITCHCAD-G1-1019 — grade rules and the .rul file,with the difference between the two paths measured
-Named grade rules rebuild each size. Bodice curves differ up to 4.5 mm between the two paths. `git show 32077fae -- CHANGELOG.md`.
+Rules rebuild each size. Bodice paths differ up to 4.5 mm (`32077fae`).
 ## STITCHCAD-G1-1018 — every size of a garment,regenerated from its recipe with what drove each point
 Size regeneration records the inputs and formula driving each point. The sample matches the golden. `git show 732e4af9 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1017 — trousers,with a pocket that is an object and a buttonhole that has no length of its own
-
 Trousers regenerate in five sizes with a fitted inseam, structured pocket and derived buttonhole. `git show 29e0d7fa -- CHANGELOG.md`.
 ## STITCHCAD-G1-1016 — a classic collar,whose two edges differ by exactly the roll it declares
-
 Collar arcs preserve the declared roll and fit both necks at five sizes. `git show 3eef4f76 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1015 — a bodice and set-in sleeve,with a cap fitted to its armhole by a declared ease
-
 The bodice and sleeve walk to the declared sleeve ease at five sizes. `git show 2b413c7a -- CHANGELOG.md`.
 ## STITCHCAD-G1-1014 — references that survive an edit,through the core's own journal
-
 Edge edits preserve or flag notch, grade and seam references. Unresolved references block DXF and PDF. `git show 5e7e9760 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1013 — walking and truing as commands,on a drafting document the Design owns
 

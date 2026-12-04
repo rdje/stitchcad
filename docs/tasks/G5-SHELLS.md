@@ -19,10 +19,10 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.1.targets.surface.linux` `done` (`1d53e7d6`, D476–D477).
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
-- ID: `G5-SHELLS.1.targets.verify.wayland` `done` (`692c4991`, Wayland, five pieces at revision 0).
-- ID: `G5-SHELLS.1.targets.verify.windows` `done` (`dcf0e2ba`, Windows x64 check, D478).
+- ID: `G5-SHELLS.1.targets.verify.wayland` `done` (`692c4991`, revision 0).
+- ID: `G5-SHELLS.1.targets.verify.windows` `done` (`dcf0e2ba`, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
-  Status: `blocked` (Windows display/build/junction after SPINE.24/push).
+  Status: `blocked` (Windows after SPINE.24/push).
 - ID: `G5-SHELLS.2` `done`
 - ID: `G5-SHELLS.2.open` `done` (`0d6bbefb`, revision/refused image).
 - ID: `G5-SHELLS.2.host` `done` (`6e17538d`, both renderers, D480).
@@ -33,7 +33,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.2.cancel` `done` (`68d9b8d9`).
 - ID: `G5-SHELLS.2.verify` `done` (`b91325ca`, Chrome).
 - ID: `G5-SHELLS.3`
-  Status: `in_progress` (viewport and µm measurements over the bus, ADR-0002).
+  Status: `in_progress` (viewport, µm, ADR-0002).
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
 - ID: `G5-SHELLS.3.nav.web` `done` (`e16f6cca`, D485–D486).
@@ -188,13 +188,14 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.10`
   Status: `pending` (pointer, keys, focus, access). D496 P2 macOS first fold two clicks. D499 P3 QEMU drags, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s; D504 P2 macOS lookup 631 vs 15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.11`
-  Status: `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon missing. D502 P2 off-checkout Chrome updater woke. Local launch.
+  Status: `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon. D502 P2 Chrome updater.
 - ID: `G5-SHELLS.12`
   Status: `in_progress` (units, construction, alerts, reviewed pack and RTL).
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
 - ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2, Fluent source and lint).
 - ID: `G5-SHELLS.12.catalog.native` `done` (1319).
-- ID: `G5-SHELLS.12.catalog.web` `pending`.
+- ID: `G5-SHELLS.12.catalog.web` `done` (1320, D520 stale README denied apps; launch guides linked).
+- ID: `G5-SHELLS.12.catalog.quote` `pending`.
 - ID: `G5-SHELLS.13`
   Status: `in_review` (G5-06, .9/.10. Order counts open).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
@@ -216,13 +217,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web` | `pending` | Browser Fluent catalogue. |
+| 1 | `G5-SHELLS.12.catalog.quote` | `pending` | Quote details. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native
-- [x] Root cause — old button ignored catalogue mutation (rc=1).
-- [x] Addressed — offline build and catalogue mutation (rc=0).
-- [x] No regression — quote preview/save and book census (rc=0).
+### G5-SHELLS.12.catalog.web
+- [x] Root cause — old browser ignored catalogue mutation (rc=1).
+- [x] Addressed — launcher integrity and quote label mutation (rc=0).
+- [x] No regression — quote operations and book census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1319.
+Seed `0e468ab0`. STITCHCAD-G1-1320.

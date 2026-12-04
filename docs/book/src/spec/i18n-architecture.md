@@ -112,8 +112,8 @@ id is a refusal; a message id used with no catalogue entry is a refusal; and a c
 references is reported, because a dead message is a translation somebody will pay for.
 
 The current inventory census checks the message families and exemption table.
-It passes with the inline **Save quote pack** label in the browser. Closing
-that gap belongs to `G5-SHELLS.12.catalog` (D519).
+The quote controls now use Fluent. The interface-wide check for inline labels
+belongs to `G5-SHELLS.12.catalog` (D519).
 
 ## 6. Locale-independent canonical files
 
@@ -122,10 +122,10 @@ refusals with Fluent. Its questions map to typed fields. Canonical files retain
 their machine keys and the profile's authored English rule explanations. The
 interview has one locale. Additional packs follow the review rules in §9.
 
-The desktop app bundles an English Fluent catalogue for its quote controls and
-status messages. For example, **Save quote pack** resolves to the same button
-label in the normal and right-to-left layouts. The saved JSON and HTML still
-come from the checked draft.
+The browser and desktop apps use one English Fluent catalogue for their quote
+controls and status messages. For example, **Save quote pack** uses the same
+message ID in both shells and in either layout direction. The saved JSON and
+HTML still come from the checked draft.
 
 **A decimal comma in input does not change the stored meaning of a value.** The boundary is exact:
 
