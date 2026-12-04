@@ -3582,6 +3582,52 @@ impl<R: Repository> Running<R> {
         )
     }
 
+    /// Previews replacing one saved field's evidence citations.
+    /// # Errors
+    /// Either required authority, the pinned edition, the field, its citations or the next version refused.
+    pub fn preview_profile_citations(&self, args: &Value) -> Result<Value, Failure> {
+        self.preview_profile_edit(
+            args,
+            "citations",
+            "Give the exact profile pin, the next content version and one citation change.",
+            |mut candidate, value| {
+                let invalid = || {
+                    Failure::inspection(
+                        "invalid_input",
+                        "Give a saved parameter and its complete list of evidence IDs.",
+                    )
+                };
+                let fields = value
+                    .as_object()
+                    .filter(|fields| fields.len() == 2)
+                    .ok_or_else(invalid)?;
+                let name = fields
+                    .get("parameter")
+                    .and_then(Value::as_text)
+                    .ok_or_else(invalid)?;
+                let evidence = fields
+                    .get("evidence")
+                    .and_then(Value::as_list)
+                    .ok_or_else(invalid)?
+                    .iter()
+                    .map(|id| id.as_text().map(str::to_owned).ok_or_else(invalid))
+                    .collect::<Result<_, _>>()?;
+                let parameter = candidate
+                    .parameters
+                    .iter_mut()
+                    .find(|parameter| parameter.name == name)
+                    .ok_or_else(|| {
+                        Failure::inspection(
+                            "profile_evidence_parameter",
+                            format!("The saved profile has no field named {name}."),
+                        )
+                    })?;
+                parameter.evidence = evidence;
+                Ok(candidate.to_value())
+            },
+        )
+    }
+
     /// Previews the accepted artifact targets on a new edition of an exact private profile.
     ///
     /// # Errors

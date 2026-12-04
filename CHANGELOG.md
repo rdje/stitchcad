@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1262 — preview citation changes
+
+Review citation IDs while preserving the exact field.
+
 ## STITCHCAD-G1-1261 — list eligible profile evidence
 
 MCP lists scoped observations and their current status.
@@ -17,24 +21,20 @@ The task reader preserves both formats and the line cap.
 
 ## STITCHCAD-G1-1259 — check evidence against Boolean domains
 
-D516. Explicit domains refuse out-of-scope citations. A corrected edition can be appended.
+D516. Refuse citations outside an explicit domain. Append a corrected edition.
 
 ## STITCHCAD-G1-1258 — create length rules on desktop
 
 Save a reviewed millimetre limit in a new edition.
-
 ## STITCHCAD-G1-1257 — create length rules in the browser
 
 Review exact millimetre limits and save the checked edition.
-
 ## STITCHCAD-G1-1256 — preview exact millimetre limits
 
 MCP checks a scoped upper or lower bound and retains the saved rules.
-
 ## STITCHCAD-G1-1255 — create choice rules on desktop
 
 Save a checked choice rule in a new edition.
-
 ## STITCHCAD-G1-1254 — create choice rules in the browser
 
 Review field, scope, source and checks before saving.
@@ -88,7 +88,7 @@ Browser edits registered pen functions, partial maps and open defaults. Reviewed
 Desktop saves exact post-grade X/Y percentages. The replay covers partial-pair refusal, open defaults, zero and reopening.
 ## STITCHCAD-G1-1237 — edit signed material shrinkage in the browser
 
-Browser saves both signed X/Y percentages or an open answer and keeps the declared post-grade stage.
+Browser saves signed X/Y percentages or an open answer at the declared post-grade stage.
 ## STITCHCAD-G1-1236 — edit production and sample notch fields in the desktop app
 
 Desktop saves separate notch dimensions and defaults, and refuses missing sample values.
@@ -112,13 +112,13 @@ Desktop previews scalar edits in undrafted projects and checks earlier bytes and
 D513. Handoff attests the supervisor, worker and ready listener. Held project files still block. Cleanup uses the strict census.
 ## STITCHCAD-G1-1229 — save exact reviewed Factory Profile changes in the browser
 
-Browser saves the exact reviewed edition to the image and refreshes the list. Editing again clears the review.
+Browser saves the reviewed edition and refreshes the list. Editing clears review.
 ## STITCHCAD-G1-1228 — preview scalar Factory Profile edits in the browser
 
-Browser previews scalar fields and target constraints. Replay preserves exact values and images and requires explicit removal of stale citations.
+Browser previews scalar edits and target checks. Replay preserves values and bytes. Remove stale citations explicitly.
 ## STITCHCAD-G1-1227 — preview a typed change to an exact Factory Profile edition
 
-MCP previews one typed field and its discrete constraints. Checks preserve authored rules and original files and refuse invalid editions.
+MCP previews a typed field and its constraints, refuses invalid editions and preserves saved rules and files.
 ## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
 
 MCP describes 13 fields, labels, choices and domains before project open. Setup question types stay intact.

@@ -7378,6 +7378,142 @@ fn profile_evidence_listing_keeps_only_matching_observations() {
 }
 
 #[test]
+fn profile_citation_preview_preserves_the_exact_saved_field() {
+    let directory = project("profile-citation-preview");
+    let mut server = Server::start(&directory, &[]);
+    let base = r#"{"profile":{"profile_id":"cutting-room","schema_version":"2.0","content_version":"1.0.0",
+      "system":{"vendor":"Example","product":"CAD","version_range":["13.x"]},"accepts":["dxf-aama-named"],
+      "parameters":[{"name":"max_cutting_width_mm","type":"f32","state":"known","value":9223372036854775807}],
+      "constraints_ast":[{"ast_version":1,"id":"positive-width","scope":"profile","status":"hard",
+        "provenance":["Receiver manual"],"template":[{"text":"The cutting width must be positive."}],
+        "condition":{"op":"compare","relation":"gt","left":{"terms":[{"parameter":"max_cutting_width_mm","coefficient":1}],"constant":0},
+          "right":{"terms":[],"constant":0,"unit":"mm"}}}],
+      "composition":{"precedence":["hard_restriction","factory_override","preference","default"]}}}"#;
+    server
+        .call("start_design", &opening())
+        .expect("open a project");
+    server
+        .call(
+            "stage_profile",
+            &compact(&parse(base).expect("base fixture")),
+        )
+        .expect("stage the exact edition");
+    server.call("save_project", "{}").expect("save the base");
+    server.close();
+
+    let observation = r#"{"schema_version":1,"id":"ev:width","claim":{"profile_id":"cutting-room","content_version":"1.0.0","parameter":"max_cutting_width_mm","value":9223372036854775807},"system":{"vendor":"Example","product":"CAD","version":"13.2"},"target":"dxf-aama-named","import_settings":{"units":"mm"},"artifact_hashes":{"exports/skirt.dxf":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"procedure":"Inspect the simulated cutting width","observer":"Synthetic fixture","date":"2026-12-04","result":"accepted"}"#;
+    let other = observation
+        .replace("ev:width", "ev:other-width")
+        .replace("9223372036854775807", "1500");
+    let ledger = format!(
+        r#"{{"schema_version":1,"events":[{{"observation":{observation}}},{{"observation":{other}}}]}}"#
+    );
+    let ledger_path = directory.join("profiles/evidence.json");
+    let base_path = directory.join("profiles/cutting-room/1.0.0.json");
+    let next_path = directory.join("profiles/cutting-room/1.1.0.json");
+    let base_bytes = std::fs::read_to_string(&base_path).expect("base bytes");
+    std::fs::write(&ledger_path, &ledger).expect("fixture ledger");
+    let change = r#"{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.1.0","citations":{"parameter":"max_cutting_width_mm","evidence":["ev:width"]}}"#;
+
+    let mut reader = Server::start(&directory, &["--authority", "inspect"]);
+    assert_eq!(
+        reader
+            .call("preview_profile_citations", change)
+            .expect_err("missing Propose authority")
+            .0,
+        "unauthorized"
+    );
+    reader.close();
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call("open_project", "{}")
+        .expect("open saved project");
+    let trace = server.call("trace", "{}").expect("before preview");
+    let proposal = server
+        .call("preview_profile_citations", change)
+        .expect("preview matching citation");
+    let proposed = &proposal.as_object().expect("proposal fields")["profile"];
+    let base = parse(&base_bytes).expect("canonical base");
+    let Value::Object(mut expected) = base else {
+        panic!("base profile");
+    };
+    expected.insert(
+        "content_version".to_owned(),
+        Value::Text("1.1.0".to_owned()),
+    );
+    let Some(Value::List(parameters)) = expected.get_mut("parameters") else {
+        panic!("base parameters");
+    };
+    let Some(Value::Object(parameter)) = parameters.first_mut() else {
+        panic!("saved width");
+    };
+    parameter.insert(
+        "evidence".to_owned(),
+        Value::List(vec![Value::Text("ev:width".to_owned())]),
+    );
+    assert_eq!(*proposed, Value::Object(expected));
+    for (change, code) in [
+        (
+            change.replace("ev:width", "ev:missing"),
+            "profile_evidence_dangling",
+        ),
+        (
+            change.replace("ev:width", "ev:other-width"),
+            "profile_evidence_scope",
+        ),
+        (
+            change.replace("max_cutting_width_mm", "min_knife_radius_mm"),
+            "profile_evidence_parameter",
+        ),
+        (change.replace("\"ev:width\"", "false"), "invalid_input"),
+        (
+            change.replace("\"ev:width\"", ""),
+            "profile_version_without_change",
+        ),
+    ] {
+        assert_eq!(
+            server
+                .call("preview_profile_citations", &change)
+                .expect_err("invalid citation change")
+                .0,
+            code
+        );
+    }
+    assert_eq!(server.call("trace", "{}").expect("after previews"), trace);
+    assert!(!next_path.exists());
+    let stage = Value::Object(BTreeMap::from([("profile".to_owned(), proposed.clone())]));
+    server
+        .call("stage_profile", &compact(&stage))
+        .expect("stage the reviewed edition");
+    server
+        .call("save_project", "{}")
+        .expect("save reviewed citation");
+    let clear = change
+        .replace("1.1.0", "1.2.0")
+        .replace("1.0.0", "1.1.0")
+        .replace("\"ev:width\"", "");
+    let cleared = server
+        .call("preview_profile_citations", &clear)
+        .expect("preview removing the citation");
+    let cleared = &cleared.as_object().expect("clear preview")["profile"];
+    assert!(cleared.to_text().contains("\"value\": 9223372036854775807"));
+    assert!(!cleared.to_text().contains("\"evidence\""));
+    server.close();
+    assert_eq!(
+        std::fs::read_to_string(&next_path).expect("saved citation edition"),
+        proposed.to_text()
+    );
+    assert_eq!(
+        std::fs::read_to_string(&base_path).expect("prior profile"),
+        base_bytes
+    );
+    assert_eq!(
+        std::fs::read_to_string(&ledger_path).expect("unchanged ledger"),
+        ledger
+    );
+}
+
+#[test]
 fn the_book_lists_every_tool_and_what_it_needs() {
     let chapter = include_str!("../../../docs/book/src/spec/api-and-mcp.md");
     for tool in TOOLS {

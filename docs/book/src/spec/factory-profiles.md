@@ -1006,6 +1006,31 @@ Each row retains the observation, including its recorded result, source
 and artifact hashes. Listing leaves the profile and evidence ledger
 intact. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
+### Review citation changes
+
+Use the observation IDs from **Find evidence for a saved field** to
+review new citations for one declared parameter. Call
+`preview_profile_citations` with Inspect and Propose authority. For
+example, add a matching cut layer observation to the next edition.
+
+```json
+{
+  "profile_id": "cutting-room",
+  "content_version": "1.0.0",
+  "next_content_version": "1.1.0",
+  "citations": {
+    "parameter": "cut_sew_swap",
+    "evidence": ["ev:cut-line"]
+  }
+}
+```
+
+Give the complete list you want to cite. An empty list clears the
+citations for that field. The preview checks the observation scope and
+keeps the saved value, domain and rules exact. To save, pass the
+reviewed profile to `stage_profile`, then call `save_project`.
+Earlier editions and the ledger keep their original bytes.
+
 ## A profile on the shelf
 
 The test reads the roadmap example and checks the canonical output against the recorded digest.

@@ -139,8 +139,9 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2, Boolean evidence respects domains).
 - ID: `G5-SHELLS.6.compact-task-status` `done` (1260, preserved completed statuses under the line cap).
 - ID: `G5-SHELLS.6.evidence-candidates` `done` (1261, exact field observations and statuses).
-- ID: `G5-SHELLS.6.evidence-citations`
-  Status: `pending` (review citation IDs while preserving exact saved values).
+- ID: `G5-SHELLS.6.evidence-citations` `done` (1262, exact citation preview).
+- ID: `G5-SHELLS.6.evidence-citations.web`
+  Status: `pending` (select eligible observations and save reviewed citations in the browser).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -160,13 +161,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-citations` | `pending` | Review citation changes on a saved field. |
+| 1 | `G5-SHELLS.6.evidence-citations.web` | `pending` | Review and save citation changes in the browser. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-candidates
-- [x] Root cause — `python3 -I -B target/tmp/check-list-profile-evidence-tool.py target/tmp/before-list-profile-evidence-mcp` found no evidence list tool (rc=1).
-- [x] Addressed — exact MCP `profile_evidence_listing_keeps_only_matching_observations` checks scope, authority, statuses and prior bytes (rc=0).
-- [x] No regression — D516 MCP recovery probe, tool schema, book listing, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.evidence-citations
+- [x] Root cause — `python3 -I -B target/tmp/check-preview-profile-citations-tool.py target/tmp/before-preview-profile-citations-mcp` found no citation-only preview (rc=1).
+- [x] Addressed — `cargo test --locked --offline -j 1 -p sc-mcp --test admission profile_citation_preview_preserves_the_exact_saved_field -- --exact` verifies scope, exact 19-digit value, rule preservation, preview and save (rc=0).
+- [x] No regression — exact MCP evidence listing, D516 recovery, tool schema, book listing, mdBook and censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Evidence listing, D516 and book pass.
+2026-12-04 UTC. Citation review and save, evidence listing and book pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1261.
+Seed `0e468ab0`. STITCHCAD-G1-1262.
