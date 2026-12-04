@@ -499,6 +499,8 @@ one file is unreadable, its path and reason appear beside the checked
 editions. The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
 expands the inventory and reading messages. For example, you can still
 select the pinned cutting-room edition and read its values at full precision.
+The review also expands **Allowed values**, provenance, evidence and rule
+headings while keeping their stored values and order visible.
 [How editions are checked](factory-profiles.md#find-a-private-edition)
 
 Choose **Uncertainty and evidence** to see how each saved answer is

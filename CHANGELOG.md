@@ -6,6 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1350 — localize desktop profile review
+
+Share edition details and rule headings.
+
 ## STITCHCAD-G1-1349 — localize browser profile review
 
 Expand edition details and rule headings.
@@ -199,13 +203,9 @@ Review the drawing, dependencies and exact digests.
 ## STITCHCAD-G1-1297 — preview a production manifest in the browser
 Review the nine fields, open sources and digests before preparation.
 ## STITCHCAD-G1-1296 — cancel a desktop production check
-
 Stop the check and keep the project and writer settings.
-
 ## STITCHCAD-G1-1295 — isolate desktop production checks
-
 Check the drawing and saved profile in a worker.
-
 ## STITCHCAD-G1-1294 — verify daily artifact cleanup
 
 Remove 38 reviewed paths, preserve 19 evidence logs and keep ReasonBraid ready.
@@ -398,7 +398,7 @@ Browser grading shows the base size, order or diagnostic. Checks cover valid, op
 ## STITCHCAD-G1-1203 — inspect the draft's declared size set
 MCP and release preview agree on sample, order and overrides. Invalid overrides report a diagnostic and preserve the sample.
 ## STITCHCAD-G1-1202 — verify the default printed labels match piece inspection
-Both piece previews and MCP show the same six authored skirt labels extracted from the default A0 PDF. Native and browser PDF bytes matched, and four source files matched their original bytes.
+Both previews and MCP match the six skirt labels in the A0 PDF. PDF bytes match across shells, and four source files retain their bytes.
 ## STITCHCAD-G1-1201 — show native assembly layer indices
 Native shows declared, inherited and unspecified layers. macOS checks cover negative layers, explicit zero and stale selection.
 ## STITCHCAD-G1-1200 — show browser assembly layer indices
@@ -414,7 +414,7 @@ MCP reports saved material references and open reasons. Checks confirm release p
 ## STITCHCAD-G1-1195 — show native cut instructions for the selected piece
 Native shows checked side, fold, mirroring and labels. macOS build and chrome checks cover declared, open and invalid cases.
 ## STITCHCAD-G1-1194 — show browser cut instructions for the selected piece
-Browser inspection shows checked cutting side, fold, mirroring and label fields. The release worker check passed for declared instructions, an absent fold, and an undeclared plan.
+Browser inspection shows checked side, fold, mirroring and labels. Wasm covers declared instructions, absent fold and undeclared plan.
 ## STITCHCAD-G1-1193 — inspect the draft cut plan through MCP
 MCP reports checked side, mirroring, fold and label fields. Release preview matches. Retiring a fold preserves geometry and gives a diagnostic.
 ## STITCHCAD-G1-1192 — preview draft labels in the native piece list

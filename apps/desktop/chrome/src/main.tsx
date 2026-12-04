@@ -309,7 +309,9 @@ type SavedEditionView =
   | { kind: "failed"; error: string };
 
 const profileStateLabels: Partial<Record<ProfileParameterState, string>> = {
-  assumed: "Assumed", preference: "Preference", choice: "Solver choice",
+  assumed: shellMessage("profile-review-assumed"),
+  preference: shellMessage("profile-review-preference"),
+  choice: shellMessage("profile-review-choice"),
 };
 
 function errorMessage(error: unknown, fallback: string) {
@@ -1858,23 +1860,25 @@ function ProfileEditionReview({
   const targets = (profile.accepts ?? []).map((value) => targetChoices.find((choice) => choice.value === value)?.label ?? value);
   return (
     <section className="profile-review" aria-labelledby={title}>
-      <h3 id={title}>{profile.profile_id} · {profile.content_version}</h3>
-      <p>{vendor} {product} · {version_range.join(", ")}</p>
+      <h3 id={title}>{shellMessage("draft-edition-choice", {profile: profile.profile_id, version: profile.content_version})}</h3>
+      <p>{shellMessage("profile-review-receiver", {vendor, product, versions: version_range.join(", ")})}</p>
       <dl>
         {profile.parameters.map((parameter) => {
           const question = setup?.questions.find(({ field }) => field === parameter.name);
           const unknown = parameter.state === "unknown";
           const choice = question?.choices.find(({ value }) => value === (unknown ? null : parameter.value));
-          const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? []));
+          const value = choice?.label ?? (unknown ? shellMessage("profile-review-unknown") : profileValueLabel(parameter.value ?? []));
           const effect = profileArtifactEffect(parameter.artifact_effect, setup);
           const label = unknown ? effect : saved || proposed ? profileStateLabels[parameter.state] : setup?.required_value;
           const defaultChoice = question?.choices.find(({ value }) => value === parameter.default);
-          const fallback = parameter.default === undefined ? "" :
-            "Default " + (defaultChoice?.label ?? profileValueLabel(parameter.default));
-          const allowed = (saved || proposed) && parameter.domain?.length ? "Allowed values " + parameter.domain.map((item) =>
-            question?.choices.find(({ value }) => value === item)?.label ?? profileValueLabel(item)).join(", ") : "";
-          const source = parameter.provenance ? "Source " + parameter.provenance : "";
-          const evidence = parameter.evidence?.length ? "Evidence " + parameter.evidence.join(", ") : "";
+          const fallback = parameter.default === undefined ? ""
+            : shellMessage("profile-review-default", {value: defaultChoice?.label ?? profileValueLabel(parameter.default)});
+          const allowed = (saved || proposed) && parameter.domain?.length
+            ? shellMessage("profile-review-allowed", {values: parameter.domain.map((item) =>
+              question?.choices.find(({ value }) => value === item)?.label ?? profileValueLabel(item)).join(", ")})
+            : "";
+          const source = parameter.provenance ? shellMessage("profile-review-source", {source: parameter.provenance}) : "";
+          const evidence = parameter.evidence?.length ? shellMessage("profile-review-evidence", {ids: parameter.evidence.join(", ")}) : "";
           return (
             <div key={parameter.name}>
               <dt>{question?.label ?? parameter.name.replaceAll("_", " ")}</dt>
@@ -1884,14 +1888,16 @@ function ProfileEditionReview({
         })}
       </dl>
       {ruleExplanations && (profile.constraints_ast.length ? <>
-        <p>Rules in order</p>
-        <ol aria-label="Rules in this edition">
+        <p>{shellMessage("profile-review-rules-order")}</p>
+        <ol aria-label={shellMessage("profile-review-rules-region")}>
           {profile.constraints_ast.map(({ id }) => <li key={id}>
             {id}{Object.hasOwn(ruleExplanations, id) && " · " + ruleExplanations[id]}
           </li>)}
         </ol>
-      </> : <p>No rules in this edition</p>)}
-      {(saved || proposed) && <p>Accepted targets · {targets.length ? targets.join(", ") : "None"}</p>}
+      </> : <p>{shellMessage("profile-review-rules-empty")}</p>)}
+      {(saved || proposed) && <p>{targets.length
+        ? shellMessage("profile-review-targets", {targets: targets.join(", ")})
+        : shellMessage("profile-review-no-targets")}</p>}
     </section>
   );
 }

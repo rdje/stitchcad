@@ -239,7 +239,7 @@ The [browser](browser-capabilities.md#view-a-saved-edition) and
 [desktop](native-desktop.md#view-a-saved-edition) saved-edition panels
 expand their list and read controls. Exact edition pins, stored values
 and the diagnostic path of an unreadable edition remain visible.
-The browser also expands review labels for defaults, allowed values,
+Both shells expand review labels for defaults, allowed values,
 provenance, evidence, rule order and accepted targets. The engine supplies
 the saved choice labels and rule explanations.
 
