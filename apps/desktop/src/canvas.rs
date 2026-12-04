@@ -54,7 +54,12 @@ struct OpenProject {
     session: u64,
     view: Option<String>,
     api: Api,
-    reviewed_change: Option<ParameterReview>,
+    reviewed_change: Option<ReviewedProfileEdit>,
+}
+
+enum ReviewedProfileEdit {
+    Edition(ParameterReview),
+    Observation(sc_cli::profile_setup::ObservationReview),
 }
 
 pub(super) enum GradingPath {
@@ -178,11 +183,53 @@ impl OpenProject {
         draft: &str,
     ) -> Result<Value, ProjectError> {
         self.check_profile_session(session)?;
+        self.reviewed_change = None;
         let args = sc_cli::profile_setup::parse_observation_editor_input(draft)
             .map_err(|message| ProjectError::new("profile_observation", message))?;
-        Ok(sc_cli::profile_setup::edition_for_display(
-            self.api.call("preview_profile_observation", &args)?,
-        ))
+        let preview = self.api.call("preview_profile_observation", &args)?;
+        let (review, display) = sc_cli::profile_setup::ObservationReview::from_preview(preview)
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "profile_observation",
+                    "The observation preview is incomplete.",
+                )
+            })?;
+        self.reviewed_change = Some(ReviewedProfileEdit::Observation(review));
+        Ok(display)
+    }
+
+    fn save_reviewed_profile_observation(
+        &mut self,
+        session: &str,
+        token: &str,
+    ) -> Result<String, ProjectError> {
+        self.check_profile_session(session)?;
+        let observation = self
+            .reviewed_change
+            .as_ref()
+            .and_then(|review| match review {
+                ReviewedProfileEdit::Observation(observation) => observation.observation_for(token),
+                ReviewedProfileEdit::Edition(_) => None,
+            })
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "profile_review_stale",
+                    "Preview the observation again before saving it.",
+                )
+            })?;
+        let receipt = self.api.save_profile_observation(observation.clone())?;
+        self.reviewed_change = None;
+        receipt
+            .as_object()
+            .and_then(|record| record.get("result"))
+            .and_then(Value::as_text)
+            .map(str::to_owned)
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "profile_observation",
+                    "The observation save returned no path.",
+                )
+            })
     }
 
     fn preview_profile_parameter(
@@ -226,7 +273,7 @@ impl OpenProject {
                 "The proposed Factory Profile edition could not be read.",
             )
         })?;
-        self.reviewed_change = Some(review);
+        self.reviewed_change = Some(ReviewedProfileEdit::Edition(review));
         Ok(display)
     }
 
@@ -239,7 +286,10 @@ impl OpenProject {
         let profile = self
             .reviewed_change
             .as_ref()
-            .and_then(|review| review.profile_for(token))
+            .and_then(|review| match review {
+                ReviewedProfileEdit::Edition(edition) => edition.profile_for(token),
+                ReviewedProfileEdit::Observation(_) => None,
+            })
             .cloned()
             .ok_or_else(|| {
                 ProjectError::new(
@@ -603,9 +653,12 @@ mod project_tests {
             fs::read_to_string(next_path).expect("saved edition"),
             expected.to_text()
         );
-        assert_eq!(fs::read(prior_path).expect("original edition"), prior_bytes);
         assert_eq!(
-            fs::read_to_string(ledger_path).expect("original ledger"),
+            fs::read(&prior_path).expect("original edition"),
+            prior_bytes
+        );
+        assert_eq!(
+            fs::read_to_string(&ledger_path).expect("original ledger"),
             ledger
         );
         let (_, mut api) = open_saved_project(&fixture.root, &fixture.relative).expect("reopen");
@@ -618,6 +671,97 @@ mod project_tests {
             reopened.as_object().expect("edition reply")["profile"],
             expected
         );
+
+        let candidate = project
+            .preview_profile_observation("8", &draft)
+            .expect("review observation");
+        let token = candidate.as_object().expect("observation preview")["review"]
+            .as_text()
+            .expect("review token");
+        assert_eq!(
+            project
+                .save_reviewed_profile_observation("7", token)
+                .expect_err("older project")
+                .code,
+            "project_changed"
+        );
+        assert_eq!(
+            project
+                .save_reviewed_profile_observation("8", "wrong-token")
+                .expect_err("older review")
+                .code,
+            "profile_review_stale"
+        );
+        let parallel = observation.replace("ev:width", "ev:parallel");
+        let concurrent = format!(
+            r#"{{"schema_version":1,"events":[{{"observation":{observation}}},{{"observation":{other}}},{{"observation":{parallel}}}]}}"#
+        );
+        fs::write(&ledger_path, &concurrent).expect("simulate a newer ledger save");
+        let trace = project
+            .api
+            .call("trace", &Value::Null)
+            .expect("baseline trace");
+        assert_eq!(
+            project
+                .save_reviewed_profile_observation("8", token)
+                .expect_err("stale project save")
+                .code,
+            "stale_project"
+        );
+        assert_eq!(
+            project
+                .api
+                .call("trace", &Value::Null)
+                .expect("after refused save"),
+            trace
+        );
+        assert_eq!(
+            fs::read_to_string(&ledger_path).expect("concurrent ledger"),
+            concurrent
+        );
+        fs::write(&ledger_path, &ledger).expect("restore verified test fixture");
+        assert_eq!(
+            project
+                .save_reviewed_profile_observation("8", token)
+                .expect("save on the original project"),
+            "profiles/evidence.json"
+        );
+        assert_eq!(
+            project
+                .save_reviewed_profile_observation("8", token)
+                .expect_err("review was consumed")
+                .code,
+            "profile_review_stale"
+        );
+        let retained = parse(&ledger).expect("original ledger");
+        let current = parse(&fs::read_to_string(&ledger_path).expect("new ledger"))
+            .expect("parse new ledger");
+        let old_events = retained.as_object().expect("original ledger")["events"]
+            .as_list()
+            .expect("old events");
+        let events = current.as_object().expect("saved ledger")["events"]
+            .as_list()
+            .expect("saved events");
+        assert_eq!(events.len(), old_events.len() + 1);
+        assert!(events.starts_with(old_events));
+        let saved_observation =
+            parse(&observation.replace("ev:width", "ev:review")).expect("exact observation");
+        assert_eq!(
+            events
+                .last()
+                .expect("appended event")
+                .as_object()
+                .expect("event fields")["observation"],
+            saved_observation
+        );
+        assert_eq!(fs::read(prior_path).expect("original edition"), prior_bytes);
+        let (_, mut api) = open_saved_project(&fixture.root, &fixture.relative)
+            .expect("reopen the updated ledger");
+        let pin = parse(r#"{"profile_id":"cutting-room","content_version":"1.0.0","parameter":"max_cutting_width_mm"}"#).expect("exact field pin");
+        let listed = api
+            .call("list_profile_evidence", &pin)
+            .expect("reopen observation");
+        assert!(listed.to_text().contains("\"id\": \"ev:review\""));
     }
 
     #[test]
@@ -1565,6 +1709,19 @@ pub(super) async fn preview_profile_observation(
             .ok_or_else(profile_project_unavailable)?
             .preview_profile_observation(&session, &draft)
             .map(|report| report.to_text())
+    })
+    .await
+}
+
+pub(super) async fn save_reviewed_profile_observation(
+    app: AppHandle,
+    session: String,
+    token: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .save_reviewed_profile_observation(&session, &token)
     })
     .await
 }

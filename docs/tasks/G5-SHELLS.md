@@ -147,8 +147,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-observation.web` `done` (1267, browser observation preview).
 - ID: `G5-SHELLS.6.evidence-observation.web.save` `done` (1268, exact browser observation save).
 - ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269, desktop observation preview).
-- ID: `G5-SHELLS.6.evidence-observation.native.save`
-  Status: `pending` (save the exact reviewed observation in the desktop project folder).
+- ID: `G5-SHELLS.6.evidence-observation.native.save` `done` (1270, exact disk save).
+- ID: `G5-SHELLS.6.evidence-withdrawal`
+  Status: `pending` (preview withdrawing an active observation).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -168,13 +169,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-observation.native.save` | `pending` | Save the desktop review through the shared ledger command. |
+| 1 | `G5-SHELLS.6.evidence-withdrawal` | `pending` | Review a withdrawal and its subject. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-observation.native
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-observation.cjs target/tmp/before-desktop-profile-observation.tsx` found no observation editor (rc=1).
-- [x] Addressed — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-observation.cjs` exercises the simulated UI with Wasm. Exact native `profile_citation_review_saves_an_exact_edition_to_the_open_project` verifies the active project, typed input and preserved ledger bytes (rc=0 each).
-- [x] No regression — desktop build, exact save/rollback, citation and length replays, mdBook and censuses pass (rc=0). Live UI remains in `.10`.
+### G5-SHELLS.6.evidence-observation.native.save
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-observation-save.cjs target/tmp/before-desktop-profile-observation-save.tsx` found no observation save (rc=1).
+- [x] Addressed — exact native `profile_citation_review_saves_an_exact_edition_to_the_open_project` proves append, stale save rollback and reopen. `node target/tmp/native-piece-check.eaEVrbZO/check-profile-observation-save.cjs` verifies the simulated UI with Wasm (rc=0 each).
+- [x] No regression — desktop build, exact edition rollback, related desktop replays, mdBook and censuses pass (rc=0). Live UI remains in `.10`.
 ## Verification Log
-2026-12-04 UTC. Native preview and book pass. The 1,500,043-byte task size refusal was cleared by condensing G5 text. The 142 IDs, statuses and receipt tokens match the pre-compaction inventory.
+2026-12-04 UTC. Desktop observation save, append, rollback and reopen pass with book. Work 1269 records the task size repair and intact inventory.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1269.
+Seed `0e468ab0`. STITCHCAD-G1-1270.

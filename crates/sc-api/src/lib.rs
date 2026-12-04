@@ -548,6 +548,24 @@ impl Api {
         Ok(receipt)
     }
 
+    /// Appends and saves one evidence observation in the active project.
+    /// # Errors
+    /// The caller lacks Commit authority, the observation refused or the project could not save.
+    pub fn save_profile_observation(&mut self, observation: Value) -> Result<Value, ApiError> {
+        let stage = with_verb(
+            "stage_profile_observation",
+            &object(vec![("observation", observation)]),
+        );
+        let receipt = self
+            .running
+            .as_mut()
+            .ok_or_else(Self::no_design)?
+            .save_profile_observation(&stage)?;
+        self.recorded
+            .extend([stage, with_verb("save", &Value::Null)]);
+        Ok(receipt)
+    }
+
     /// Reads the exact saved edition's display values and rule explanations for an app.
     /// # Errors
     /// The caller needs Inspect authority and a valid saved edition in the open project.

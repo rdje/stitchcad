@@ -1019,10 +1019,10 @@ again before saving. Use **Save project image** to download the
 project with the new observation. To cite it, reopen the saved edition
 and use **Edit evidence citations** on a field matching its scope.
 
-### Preview an observation on desktop
+### Record an observation on desktop
 
 Open the saved project folder and choose **Factory Profile**, then
-**Saved editions**. View the edition and select **Preview an
+**Saved editions**. View the edition and select **Record an
 observation**. Choose a declared field and enter the receiver version,
 artifact target, settings and outcome from the procedure you ran.
 The form uses the same value controls and exact number format as the
@@ -1031,8 +1031,11 @@ The form uses the same value controls and exact number format as the
 For example, to review an observation while the cut layer answer is
 open, select the cut layer field and the observed boundary. Provide
 the tested DXF path and digest, operator, date and result. Select
-**Preview observation** to see the checked record. Append the
-reviewed observation with the [MCP save workflow](#save-an-observation).
+**Preview observation** to see the checked record, then select **Save
+reviewed observation** to append it to the private ledger in the open
+project folder. Edits require a fresh preview. If the project changes
+on disk before the save, reopen it and review the new observation
+against the updated ledger.
 
 ### Evidence for restricted Booleans
 

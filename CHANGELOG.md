@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1270 — save observations on desktop
+
+Save the reviewed record in the project folder.
+
 ## STITCHCAD-G1-1269 — preview observations on desktop
 
 Review a scoped observation in the open project.
@@ -135,20 +139,16 @@ MCP lists private editions and unreadable files without writes.
 ## STITCHCAD-G1-1222 — save reviewed Factory Profile editions in the desktop app
 Desktop reopens both editions and rolls back stale saves.
 ## STITCHCAD-G1-1221 — preview a Factory Profile in the desktop app
-
 Desktop matches terminal previews, shows blockers and preserves files.
 ## STITCHCAD-G1-1220 — save reviewed Factory Profile editions in the browser
-
 Browser matches terminal bytes, reopens editions and refuses same-version edits.
 ## STITCHCAD-G1-1219 — preview a Factory Profile in the browser
-
 Browser previews questions and open answers, matches the terminal edition and preserves images.
 ## STITCHCAD-G1-1218 — preview typed Factory Profile answers
-
-The API and MCP preview a private edition from the named DXF setup. Known answers produce typed requirements and an explicit unknown stays open. The preview matched the original terminal edition and left the project empty.
+API/MCP previews match named-DXF terminal editions. Typed answers and open unknowns survive, and preview leaves the project empty.
 ## STITCHCAD-G1-1217 — share the guided Factory Profile questions
 
-The API and MCP read the same four named DXF questions as the terminal. Answers keep their types and every question offers an explicit unknown. Focused checks passed with the terminal transcript and saved edition unchanged.
+API/MCP and terminal share four typed named-DXF questions with an unknown choice. Focused checks preserve the transcript and edition.
 ## STITCHCAD-G1-1216 — save graded DXF sets in the desktop app
 
 The desktop Grading panel saves all three modes and lists every file. The macOS build and focused checks match the CLI bytes and keep a later disk edit intact after a refused save.

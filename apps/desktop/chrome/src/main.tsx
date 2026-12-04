@@ -128,10 +128,10 @@ type ProfileEvidenceLookup =
   | { kind: "ready"; observations: ProfileEvidence[] }
   | { kind: "failed"; message: string };
 type ProfileEditorMode = "parameters" | "targets" | "rules" | "requirement" | "evidence" | "observation";
-type ProfileObservationPreview = { observation: ProfileObservation; path: string };
+type ProfileObservationPreview = { observation: ProfileObservation; path: string; review: string };
 type ProfileObservationReview =
   | { kind: "idle" | "preparing" }
-  | { kind: "ready"; proposal: ProfileObservationPreview }
+  | { kind: "ready"; proposal: ProfileObservationPreview; saveError?: string }
   | { kind: "failed"; message: string };
 const observationResults = { accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive" };
 type ProfileParameterSpec = {
@@ -173,7 +173,7 @@ type ProfileChangeReview =
   | { kind: "idle" | "preparing" }
   | { kind: "ready"; proposal: ProfileChangePreview; saveError?: string }
   | { kind: "failed"; message: string };
-type SaveParameterReview = (token: string) => Promise<void>;
+type SaveProfileReview = (token: string) => Promise<void>;
 type ProfileDiagnostic = { field?: string; message: string };
 type ProfilePreviewReply = { profile: ProfileEdition } | { diagnostic: ProfileDiagnostic };
 type ProfileReview =
@@ -450,7 +450,7 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
   const [editions, setEditions] = useState<EditionsLoad>({ kind: "loading" });
   const [selection, setSelection] = useState("");
   const [view, setView] = useState<SavedEditionView>({ kind: "idle" });
-  const [savedParameter, setSavedParameter] = useState<string | null>(null);
+  const [savedChangePath, setSavedChangePath] = useState<string | null>(null);
   const request = useRef(0);
   const reading = view.kind === "reading";
   const ready = editions.kind === "ready" ? editions.inventory : null;
@@ -489,12 +489,12 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
     }
   }
 
-  async function saveParameter(review: string) {
+  async function saveReview(command: "save_profile_parameter" | "save_profile_observation", review: string) {
     setSaving(true);
-    setSavedParameter(null);
+    setSavedChangePath(null);
     try {
-      const path = await invoke<string>("save_profile_parameter", { session, review });
-      setSavedParameter(path);
+      const path = await invoke<string>(command, { session, review });
+      setSavedChangePath(path);
       refresh();
     } finally {
       setSaving(false);
@@ -534,20 +534,23 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
         {view.kind === "ready" && <>
           <ProfileEditionReview setup={setup} profile={view.profile} saved />
           <ProfileParameterEditor key={JSON.stringify([session, view.profile.profile_id, view.profile.content_version])}
-            setup={setup} profile={view.profile} session={session} disabled={disabled} saveParameter={saveParameter} />
+            setup={setup} profile={view.profile} session={session} disabled={disabled}
+            saveParameter={(review) => saveReview("save_profile_parameter", review)}
+            saveObservation={(review) => saveReview("save_profile_observation", review)} />
         </>}
       </>}
-      {savedParameter && <p role="status">Saved <code>{savedParameter}</code></p>}
+      {savedChangePath && <p role="status">Saved <code>{savedChangePath}</code></p>}
     </section>
   </>;
 }
 
-function ProfileParameterEditor({ session, setup, profile, disabled, saveParameter }: {
+function ProfileParameterEditor({ session, setup, profile, disabled, saveParameter, saveObservation }: {
   session: string;
   setup: ProfileSetup | null;
   profile: ProfileEdition;
   disabled: boolean;
-  saveParameter: SaveParameterReview;
+  saveParameter: SaveProfileReview;
+  saveObservation: SaveProfileReview;
 }) {
   const [editing, setEditing] = useState<ProfileEditorMode | null>(null);
   const [catalog, setCatalog] = useState<ParameterCatalog | null>(null);
@@ -614,7 +617,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
       onClick={() => toggleEditor("evidence")}>Edit evidence citations</button>}
     {profile.parameters.length > 0 && profile.accepts.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-observation-edit" aria-expanded={editing === "observation"} disabled={disabled}
-      onClick={() => toggleEditor("observation")}>Preview an observation</button>}
+      onClick={() => toggleEditor("observation")}>Record an observation</button>}
     <section id="profile-parameter-edit" aria-label="Parameter change" hidden={editing !== "parameters"}>
       {editing === "parameters" && !catalog && loading}
       {editing === "parameters" && catalog && !entry && <p role="status">No editable fields are available.</p>}
@@ -674,13 +677,14 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     <section id="profile-observation-edit" aria-label="New evidence observation" hidden={editing !== "observation"}>
       {editing === "observation" && !catalog && loading}
       {editing === "observation" && catalog && <ProfileObservationForm session={session} profile={profile}
-        disabled={disabled} fields={existing.map(({ spec }) => spec)} targets={catalog.artifact_targets} />}
+        disabled={disabled} fields={existing.map(({ spec }) => spec)} targets={catalog.artifact_targets}
+        saveObservation={saveObservation} />}
     </section>
   </>;
 }
 
 function useProfileChangeReview(session: string, profile: ProfileEdition, nextEdition: string, disabled: boolean,
-  saveParameter: SaveParameterReview) {
+  saveParameter: SaveProfileReview) {
   const [review, setReview] = useState<ProfileChangeReview>({ kind: "idle" });
   const busy = review.kind === "preparing";
 
@@ -745,7 +749,7 @@ function ProfileEvidenceChange({
   disabled: boolean;
   nextEdition: string;
   setNextEdition: (version: string) => void;
-  saveParameter: SaveParameterReview;
+  saveParameter: SaveProfileReview;
   targetChoices: ParameterCatalog["artifact_targets"];
 }) {
   const [lookup, setLookup] = useState<ProfileEvidenceLookup>({ kind: "loading" });
@@ -805,12 +809,13 @@ function ProfileEvidenceChange({
   </>;
 }
 
-function ProfileObservationForm({ session, profile, disabled, fields, targets }: {
+function ProfileObservationForm({ session, profile, disabled, fields, targets, saveObservation }: {
   session: string;
   profile: ProfileEdition;
   disabled: boolean;
   fields: ProfileParameterSpec[];
   targets: ParameterCatalog["artifact_targets"];
+  saveObservation: SaveProfileReview;
 }) {
   const [selection, setSelection] = useState("");
   const [review, setReview] = useState<ProfileObservationReview>({ kind: "idle" });
@@ -852,9 +857,23 @@ function ProfileObservationForm({ session, profile, disabled, fields, targets }:
     setReview({ kind: "preparing" });
     try {
       const response = await invoke<string>("preview_profile_observation", { session, draft: JSON.stringify({ observation }) });
-      setReview({ kind: "ready", proposal: JSON.parse(response) as ProfileObservationPreview });
+      const proposal = JSON.parse(response) as ProfileObservationPreview;
+      if (typeof proposal.review !== "string") throw new Error("The observation preview returned no review token.");
+      setReview({ kind: "ready", proposal });
     } catch (failure) {
       setReview({ kind: "failed", message: errorMessage(failure, "The observation could not be previewed.") });
+    }
+  }
+
+  async function save() {
+    if (disabled || review.kind !== "ready") return;
+    const { proposal } = review;
+    setReview({ kind: "ready", proposal });
+    try {
+      await saveObservation(proposal.review);
+    } catch (failure) {
+      setReview({ kind: "ready", proposal,
+        saveError: errorMessage(failure, "The reviewed observation could not be saved.") });
     }
   }
 
@@ -899,7 +918,11 @@ function ProfileObservationForm({ session, profile, disabled, fields, targets }:
     </form>
     {review.kind === "preparing" && <p role="status">Checking the proposed observation…</p>}
     {review.kind === "failed" && <p className="error" role="alert">{review.message}</p>}
-    {review.kind === "ready" && field && <ObservationPreview proposal={review.proposal} field={field} targets={targets} />}
+    {review.kind === "ready" && field && <>
+      <ObservationPreview proposal={review.proposal} field={field} targets={targets} />
+      <button type="button" disabled={disabled} onClick={save}>Save reviewed observation</button>
+      {review.saveError && <p className="error" role="alert">{review.saveError}</p>}
+    </>}
   </>;
 }
 
@@ -937,7 +960,7 @@ function ProfileTargetsChange({
   disabled: boolean;
   nextEdition: string;
   setNextEdition: (version: string) => void;
-  saveParameter: SaveParameterReview;
+  saveParameter: SaveProfileReview;
   targetChoices: ParameterCatalog["artifact_targets"];
 }) {
   const { review, busy, preview, save, clear } = useProfileChangeReview(session, profile, nextEdition, disabled, saveParameter);
@@ -980,7 +1003,7 @@ function ProfileRulesChange({
   disabled: boolean;
   nextEdition: string;
   setNextEdition: (version: string) => void;
-  saveParameter: SaveParameterReview;
+  saveParameter: SaveProfileReview;
   targetChoices: ParameterCatalog["artifact_targets"];
 }) {
   const [rules, setRules] = useState(() => profile.constraints_ast.map(({ id }) => id));
@@ -1039,7 +1062,7 @@ function ProfileRequirementChange({
   disabled: boolean;
   nextEdition: string;
   setNextEdition: (version: string) => void;
-  saveParameter: SaveParameterReview;
+  saveParameter: SaveProfileReview;
   catalog: ParameterCatalog;
 }) {
   const [field, setField] = useState("");
@@ -1133,7 +1156,7 @@ function ProfileParameterChange({
   disabled: boolean;
   nextEdition: string;
   setNextEdition: (version: string) => void;
-  saveParameter: SaveParameterReview;
+  saveParameter: SaveProfileReview;
   notchShapes: ParameterCatalog["notch_shapes"];
   penFunctions: ParameterCatalog["pen_functions"];
   targetChoices: ParameterCatalog["artifact_targets"];
