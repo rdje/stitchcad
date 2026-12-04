@@ -23,6 +23,21 @@ pub enum EvidenceBadge {
     Revoked,
 }
 
+impl EvidenceBadge {
+    /// The badge's token in an evidence report.
+    #[must_use]
+    pub const fn token(self) -> &'static str {
+        match self {
+            Self::NoEvidence => "no_evidence",
+            Self::Accepted => "accepted",
+            Self::Rejected => "rejected",
+            Self::Conflicting => "conflicting",
+            Self::Inconclusive => "inconclusive",
+            Self::Revoked => "revoked",
+        }
+    }
+}
+
 /// A withdrawal that keeps the original observation available for inspection.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RevocationRecord {
@@ -119,6 +134,70 @@ impl Event {
 enum Ended {
     Superseded,
     Revoked,
+}
+
+fn observation_status(ended: Option<Ended>) -> &'static str {
+    match ended {
+        None => "active",
+        Some(Ended::Superseded) => "superseded",
+        Some(Ended::Revoked) => "revoked",
+    }
+}
+
+#[derive(Default)]
+struct BadgeEvidence {
+    accepted: bool,
+    rejected: bool,
+    inconclusive: bool,
+    revoked: bool,
+}
+
+impl BadgeEvidence {
+    fn observe(&mut self, result: ObservationResult, ended: Option<Ended>) {
+        match ended {
+            Some(Ended::Revoked) => self.revoked = true,
+            Some(Ended::Superseded) => {}
+            None => match result {
+                ObservationResult::Accepted => self.accepted = true,
+                ObservationResult::Rejected => self.rejected = true,
+                ObservationResult::Inconclusive => self.inconclusive = true,
+            },
+        }
+    }
+
+    fn badge(&self) -> EvidenceBadge {
+        match (
+            self.accepted,
+            self.rejected,
+            self.inconclusive,
+            self.revoked,
+        ) {
+            (true, true, ..) => EvidenceBadge::Conflicting,
+            (true, false, ..) => EvidenceBadge::Accepted,
+            (false, true, ..) => EvidenceBadge::Rejected,
+            (false, false, true, _) => EvidenceBadge::Inconclusive,
+            (false, false, false, true) => EvidenceBadge::Revoked,
+            (false, false, false, false) => EvidenceBadge::NoEvidence,
+        }
+    }
+}
+
+struct ScopeSummary {
+    scope: Value,
+    matches_value: bool,
+    evidence: BadgeEvidence,
+    observations: Vec<Value>,
+}
+
+impl ScopeSummary {
+    fn into_value(self) -> Value {
+        Value::Object(BTreeMap::from([
+            entry("scope", self.scope),
+            entry("matches_value", Value::Bool(self.matches_value)),
+            text_entry("badge", self.evidence.badge().token()),
+            entry("observations", Value::List(self.observations)),
+        ]))
+    }
 }
 
 /// An append-only collection of observations and withdrawals, keyed by their record IDs.
@@ -292,11 +371,7 @@ impl EvidenceLedger {
                 if !record.scope().matches_profile(profile, parameter) {
                     return None;
                 }
-                let status = match self.ended.get(record.id()) {
-                    None => "active",
-                    Some(Ended::Superseded) => "superseded",
-                    Some(Ended::Revoked) => "revoked",
-                };
+                let status = observation_status(self.ended.get(record.id()).copied());
                 Some(Value::Object(BTreeMap::from([
                     entry("observation", record.to_value()),
                     text_entry("status", status),
@@ -305,13 +380,44 @@ impl EvidenceLedger {
             .collect()
     }
 
+    /// Groups observations by exact claim for a field in the checked receiver and artifact envelope.
+    /// Reports observed values for open fields and says which values match the saved field.
+    #[must_use]
+    pub fn scopes_for(&self, profile: &Profile, parameter: &Parameter) -> Vec<Value> {
+        let mut scopes = BTreeMap::new();
+        for event in &self.events {
+            let Event::Observation(record) = event else {
+                continue;
+            };
+            let scope = record.scope();
+            if !scope.matches_edition_field(profile, parameter) {
+                continue;
+            }
+            let scope_value = Value::Object(scope.entries());
+            let report = scopes
+                .entry(scope_value.to_text())
+                .or_insert_with(|| ScopeSummary {
+                    scope: scope_value,
+                    matches_value: scope.matches_value(parameter),
+                    evidence: BadgeEvidence::default(),
+                    observations: Vec::new(),
+                });
+            let ended = self.ended.get(record.id()).copied();
+            let result = record.result();
+            report.evidence.observe(result, ended);
+            report.observations.push(Value::Object(BTreeMap::from([
+                text_entry("id", record.id()),
+                text_entry("result", result.token()),
+                text_entry("status", observation_status(ended)),
+            ])));
+        }
+        scopes.into_values().map(ScopeSummary::into_value).collect()
+    }
+
     /// Derives the current badge for the exact observed field, settings and bytes.
     #[must_use]
     pub fn badge(&self, scope: &ClaimScope) -> EvidenceBadge {
-        let mut accepted = false;
-        let mut rejected = false;
-        let mut inconclusive = false;
-        let mut revoked = false;
+        let mut evidence = BadgeEvidence::default();
         for event in &self.events {
             let Event::Observation(record) = event else {
                 continue;
@@ -319,24 +425,9 @@ impl EvidenceLedger {
             if record.scope() != scope {
                 continue;
             }
-            match self.ended.get(record.id()) {
-                Some(Ended::Revoked) => revoked = true,
-                Some(Ended::Superseded) => {}
-                None => match record.result() {
-                    ObservationResult::Accepted => accepted = true,
-                    ObservationResult::Rejected => rejected = true,
-                    ObservationResult::Inconclusive => inconclusive = true,
-                },
-            }
+            evidence.observe(record.result(), self.ended.get(record.id()).copied());
         }
-        match (accepted, rejected, inconclusive, revoked) {
-            (true, true, ..) => EvidenceBadge::Conflicting,
-            (true, false, ..) => EvidenceBadge::Accepted,
-            (false, true, ..) => EvidenceBadge::Rejected,
-            (false, false, true, _) => EvidenceBadge::Inconclusive,
-            (false, false, false, true) => EvidenceBadge::Revoked,
-            (false, false, false, false) => EvidenceBadge::NoEvidence,
-        }
+        evidence.badge()
     }
 
     /// The canonical ledger with all original events in their append order.

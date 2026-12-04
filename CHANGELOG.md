@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1277 — inspect profile uncertainty
+
+Read saved field states and badges for each exact observed claim.
+
 ## STITCHCAD-G1-1276 — save desktop withdrawals
 
 Save the reviewed event in the open project and preserve newer disk edits.
@@ -219,16 +223,12 @@ Native shows checked side, fold, mirroring and labels. macOS build and chrome ch
 ## STITCHCAD-G1-1194 — show browser cut instructions for the selected piece
 Browser inspection shows checked cutting side, fold, mirroring and label fields. The release worker check passed for declared instructions, an absent fold, and an undeclared plan.
 ## STITCHCAD-G1-1193 — inspect the draft cut plan through MCP
-
-Pattern inspection reports checked cutting side, mirroring, fold and label fields. The MCP check matched release preview and confirmed that retiring the fold leaves geometry available with its diagnostic.
+MCP reports checked side, mirroring, fold and label fields. Release preview matches. Retiring a fold preserves geometry and gives a diagnostic.
 ## STITCHCAD-G1-1192 — preview draft labels in the native piece list
-
 Native selection shows the piece’s draft label text. The macOS build and chrome checks passed, including retention after a refused open and hiding stale selections.
 ## STITCHCAD-G1-1191 — preview the selected piece’s draft label text
-
 The browser shows the selected piece’s authored labels below its list. The Rust and release worker checks confirmed the exact text and an unchanged saved image. Live reload stays in G5.
 ## STITCHCAD-G1-1190 — select native pieces from the list
-
 Native piece selection uses the same cut outline as the browser. The macOS build and renderer test passed. D504 tracks the remaining window check.
 ## STITCHCAD-G1-1189 — select the browser piece outline from the list
 

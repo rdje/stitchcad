@@ -7516,6 +7516,164 @@ fn profile_evidence_listing_and_withdrawal_save_preserve_history() {
 }
 
 #[test]
+fn profile_uncertainty_keeps_evidence_scoped_and_leaves_open_fields_open() {
+    let directory = project("profile-uncertainty");
+    let mut server = Server::start(&directory, &[]);
+    let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":null,"dxf_version_target":"r12","cut_sew_swap":false,"seam_allowance_policy":"excluded"}}"#;
+    server
+        .call("start_design", &opening())
+        .expect("open project");
+    let profile = server
+        .call("preview_profile_setup", setup)
+        .expect("guided profile with unknown units");
+    server
+        .call("stage_profile", &compact(&profile))
+        .expect("stage the profile");
+    server.call("save_project", "{}").expect("save the profile");
+
+    let observation = r#"{"observation":{"schema_version":1,"id":"ev:accepted","claim":{"profile_id":"cutting-room","content_version":"1.0.0","parameter":"units","value":"mm"},"system":{"vendor":"Example","product":"CAD","version":"13.2"},"target":"dxf-aama-named","import_settings":{"units":"mm"},"artifact_hashes":{"exports/skirt.dxf":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"procedure":"Check the synthetic reference square","observer":"Fixture","date":"2026-12-04","result":"accepted"}}"#;
+    let same_scope = observation
+        .replace("ev:accepted", "ev:rejected")
+        .replace(r#""result":"accepted""#, r#""result":"rejected""#);
+    let other_settings = observation
+        .replace("ev:accepted", "ev:settings")
+        .replace(
+            r#""import_settings":{"units":"mm"}"#,
+            r#""import_settings":{"units":"cm"}"#,
+        )
+        .replace(r#""result":"accepted""#, r#""result":"inconclusive""#);
+    let other_bytes = observation
+        .replace("ev:accepted", "ev:bytes")
+        .replace(&"a".repeat(64), &"b".repeat(64));
+    let known = observation.replace("ev:accepted", "ev:version").replace(
+        r#""parameter":"units","value":"mm""#,
+        r#""parameter":"dxf_version_target","value":"r12""#,
+    );
+    for record in [
+        observation,
+        &same_scope,
+        &other_settings,
+        &other_bytes,
+        &known,
+    ] {
+        server
+            .call("stage_profile_observation", record)
+            .expect("stage compatible observation");
+    }
+    server.call(
+        "stage_profile_withdrawal",
+        r#"{"revocation":{"id":"ev:withdrawal","revokes":"ev:bytes","observer":"Fixture","date":"2026-12-04","reason":"The other run was withdrawn."}}"#,
+    ).expect("stage the withdrawal");
+    server.call("save_project", "{}").expect("save evidence");
+    server.close();
+
+    let pin = r#"{"profile_id":"cutting-room","content_version":"1.0.0"}"#;
+    let mut denied = Server::start(&directory, &["--authority", "propose"]);
+    assert_eq!(
+        denied
+            .call("inspect_profile_uncertainty", pin)
+            .expect_err("Inspect is required")
+            .0,
+        "unauthorized"
+    );
+    denied.close();
+    let mut reader = Server::start(&directory, &["--authority", "inspect"]);
+    reader
+        .call("open_project", "{}")
+        .expect("open saved project");
+    let ledger_path = directory.join("profiles/evidence.json");
+    let ledger = std::fs::read(&ledger_path).expect("ledger before inspection");
+    let trace = reader.call("trace", "{}").expect("trace before inspection");
+    let report = reader
+        .call("inspect_profile_uncertainty", pin)
+        .expect("inspect the saved edition");
+    let report = report.as_object().expect("uncertainty report");
+    assert_eq!(report["profile_id"].as_text(), Some("cutting-room"));
+    assert_eq!(report["content_version"].as_text(), Some("1.0.0"));
+    let fields = report["fields"].as_list().expect("profile fields");
+    let field = |name| {
+        fields
+            .iter()
+            .find_map(|value| {
+                let row = value.as_object().expect("field row");
+                let parameter = row["parameter"].as_object().expect("field declaration");
+                (parameter["name"].as_text() == Some(name)).then_some((row, parameter))
+            })
+            .expect("saved field")
+    };
+    let (units, parameter) = field("units");
+    assert_eq!(parameter["state"].as_text(), Some("unknown"));
+    assert_eq!(parameter["resolve"].as_text(), Some("ask_human"));
+    assert_eq!(
+        parameter["artifact_effect"].as_text(),
+        Some("blocks_release")
+    );
+    assert!(!parameter.contains_key("value"));
+    let scopes = units["evidence_scopes"]
+        .as_list()
+        .expect("separate claim scopes");
+    assert_eq!(scopes.len(), 3);
+    for scope in scopes {
+        let scope = scope.as_object().expect("scope report");
+        assert_eq!(scope["matches_value"], Value::Bool(false));
+        let observations = scope["observations"]
+            .as_list()
+            .expect("observations for this scope");
+        let first = observations[0].as_object().expect("record fields");
+        let badge = match first["id"].as_text().expect("observation ID") {
+            "ev:accepted" => {
+                assert_eq!(observations.len(), 2);
+                assert_eq!(
+                    observations[1].as_object().expect("second record")["id"].as_text(),
+                    Some("ev:rejected")
+                );
+                "conflicting"
+            }
+            "ev:settings" => "inconclusive",
+            "ev:bytes" => {
+                assert_eq!(first["status"].as_text(), Some("revoked"));
+                "revoked"
+            }
+            other => panic!("unexpected evidence {other}"),
+        };
+        assert_eq!(scope["badge"].as_text(), Some(badge));
+    }
+    let (known, _) = field("dxf_version_target");
+    let scopes = known["evidence_scopes"]
+        .as_list()
+        .expect("known field scopes");
+    let scope = scopes[0].as_object().expect("known field scope");
+    assert_eq!(scope["matches_value"], Value::Bool(true));
+    assert_eq!(scope["badge"].as_text(), Some("accepted"));
+    let (empty, _) = field("cut_sew_swap");
+    assert!(empty["evidence_scopes"]
+        .as_list()
+        .expect("no observed scopes")
+        .is_empty());
+    for (invalid, code) in [
+        (pin.replace("1.0.0", "9.0.0"), "profile_edition_missing"),
+        (pin.replacen('{', r#"{"extra":true,"#, 1), "invalid_input"),
+    ] {
+        assert_eq!(
+            reader
+                .call("inspect_profile_uncertainty", &invalid)
+                .expect_err("invalid pin")
+                .0,
+            code
+        );
+    }
+    assert_eq!(
+        reader.call("trace", "{}").expect("trace after inspection"),
+        trace
+    );
+    assert_eq!(
+        std::fs::read(ledger_path).expect("ledger after inspection"),
+        ledger
+    );
+    reader.close();
+}
+
+#[test]
 fn profile_citation_preview_preserves_the_exact_saved_field() {
     let directory = project("profile-citation-preview");
     let mut server = Server::start(&directory, &[]);

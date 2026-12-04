@@ -62,28 +62,28 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.3.measure.linux.units` `done` (1182, D500, Wayland inline units).
 - ID: `G5-SHELLS.3.labels.linux` `done` (1184, Wayland labels/nav/measurement).
 - ID: `G5-SHELLS.4` `done` (Identity, count, mirror, fold, side, material, layer, export labels. Edit or explain read-only. Live `.10`).
-- ID: `G5-SHELLS.4.list.web` `done` (1185, Rust/worker checks).
+- ID: `G5-SHELLS.4.list.web` `done` (1185, Rust/worker).
 - ID: `G5-SHELLS.4.list.native` `done` (`de50b2c7`, D503 macOS 27.2.1, 5 M × 1, refused/undrafted, 7 hashes).
-- ID: `G5-SHELLS.4.select.web` `done` (1189, closed outline).
+- ID: `G5-SHELLS.4.select.web` `done` (1189, outline).
 - ID: `G5-SHELLS.4.select.native` `done` (1190, outline/row, D504 `.10`).
 - ID: `G5-SHELLS.4.labels.web` `done` (1191, draft labels).
 - ID: `G5-SHELLS.4.labels.native` `done` (1192, draft labels).
-- ID: `G5-SHELLS.4.cut-plan` `done` (1193, MCP cut-plan checks).
-- ID: `G5-SHELLS.4.cut-plan.web` `done` (1194, cut fields and fold diagnostic).
-- ID: `G5-SHELLS.4.cut-plan.native` `done` (1195, cut fields and fold notice).
+- ID: `G5-SHELLS.4.cut-plan` `done` (1193, MCP).
+- ID: `G5-SHELLS.4.cut-plan.web` `done` (1194, fields/fold diagnostic).
+- ID: `G5-SHELLS.4.cut-plan.native` `done` (1195, fields/fold notice).
 - ID: `G5-SHELLS.4.materials` `done` (1196, D506, book/G3 claims, `8620b30b`).
-- ID: `G5-SHELLS.4.materials.web` `done` (1197, web material state).
-- ID: `G5-SHELLS.4.materials.native` `done` (1198, material parity).
+- ID: `G5-SHELLS.4.materials.web` `done` (1197, state).
+- ID: `G5-SHELLS.4.materials.native` `done` (1198, parity).
 - ID: `G5-SHELLS.4.layer-index` `done` (1199, MCP layer inheritance/refusal).
-- ID: `G5-SHELLS.4.layer-index.web` `done` (1200, checked layer).
-- ID: `G5-SHELLS.4.layer-index.native` `done` (1201, checked layer).
+- ID: `G5-SHELLS.4.layer-index.web` `done` (1200).
+- ID: `G5-SHELLS.4.layer-index.native` `done` (1201).
 - ID: `G5-SHELLS.4.labels.export-parity` `done` (1202, six skirt labels once in A0 PDF).
 - ID: `G5-SHELLS.5` `done` (size set, end checks, interchange, two grading paths and bounds. Proof `.9`/`.10`).
-- ID: `G5-SHELLS.5.size-set` `done` (1203, MCP/release size-set parity).
+- ID: `G5-SHELLS.5.size-set` `done` (1203, MCP/release parity).
 - ID: `G5-SHELLS.5.size-set.web` `done` (1204, base/order/diagnostic).
 - ID: `G5-SHELLS.5.size-set.native` `done` (1205, base/order/diagnostic).
-- ID: `G5-SHELLS.5.regenerate.web` `done` (1206, regeneration/seam findings).
-- ID: `G5-SHELLS.5.regenerate.native` `done` (1207, native recipe on open drawing).
+- ID: `G5-SHELLS.5.regenerate.web` `done` (1206, seam findings).
+- ID: `G5-SHELLS.5.regenerate.native` `done` (1207, recipe on open drawing).
 - ID: `G5-SHELLS.5.rule-intake` `done` (1208, D507). Hip 1000, dart XS 40/M 45 mm. XS refused M declaration.
 - ID: `G5-SHELLS.5.rule-evidence` `done` (1209, D508, 16 waist findings to 780 µm, chapter scope).
 - ID: `G5-SHELLS.5.grade.web` `done` (1210, rules and equivalence).
@@ -122,15 +122,15 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.parameter-options.native` `done` (1242).
 - ID: `G5-SHELLS.6.parameter-numbers.web` `done` (1243).
 - ID: `G5-SHELLS.6.parameter-numbers.native` `done` (1244).
-- ID: `G5-SHELLS.6.targets` `done` (1245, typed target preview).
+- ID: `G5-SHELLS.6.targets` `done` (1245, typed preview).
 - ID: `G5-SHELLS.6.targets.web` `done` (1246).
 - ID: `G5-SHELLS.6.targets.native` `done` (1247).
 - ID: `G5-SHELLS.6.rules` `done` (1248, ordered rule preview).
-- ID: `G5-SHELLS.6.rule-order` `done` (1249, retain exact rules by ID).
+- ID: `G5-SHELLS.6.rule-order` `done` (1249, exact rules by ID).
 - ID: `G5-SHELLS.6.rule-labels` `done` (1250, D515 notch rule labels).
 - ID: `G5-SHELLS.6.rule-order.web` `done` (1251).
 - ID: `G5-SHELLS.6.rule-order.native` `done` (1252).
-- ID: `G5-SHELLS.6.rule-requirement` `done` (1253, guided choice rule preview).
+- ID: `G5-SHELLS.6.rule-requirement` `done` (1253, guided choice preview).
 - ID: `G5-SHELLS.6.rule-requirement.web` `done` (1254).
 - ID: `G5-SHELLS.6.rule-requirement.native` `done` (1255).
 - ID: `G5-SHELLS.6.rule-limit` `done` (1256, exact limit preview).
@@ -138,15 +138,15 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.rule-limit.native` `done` (1258).
 - ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2, Boolean evidence respects domains).
 - ID: `G5-SHELLS.6.compact-task-status` `done` (1260, status compaction under line cap).
-- ID: `G5-SHELLS.6.evidence-candidates` `done` (1261, scoped observations and statuses).
+- ID: `G5-SHELLS.6.evidence-candidates` `done` (1261, scoped status).
 - ID: `G5-SHELLS.6.evidence-citations` `done` (1262, exact citation preview).
-- ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263, exact browser citations).
-- ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264, desktop citation save).
-- ID: `G5-SHELLS.6.evidence-observation` `done` (1265, private observation preview).
+- ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263, exact save).
+- ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264, save).
+- ID: `G5-SHELLS.6.evidence-observation` `done` (1265, private preview).
 - ID: `G5-SHELLS.6.evidence-observation.save` `done` (1266, atomic ledger append).
-- ID: `G5-SHELLS.6.evidence-observation.web` `done` (1267, browser observation preview).
-- ID: `G5-SHELLS.6.evidence-observation.web.save` `done` (1268, exact browser observation save).
-- ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269, desktop observation preview).
+- ID: `G5-SHELLS.6.evidence-observation.web` `done` (1267, preview).
+- ID: `G5-SHELLS.6.evidence-observation.web.save` `done` (1268, exact save).
+- ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269, preview).
 - ID: `G5-SHELLS.6.evidence-observation.native.save` `done` (1270, exact disk save).
 - ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271, withdrawal preview).
 - ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272, append-only withdrawal).
@@ -155,7 +155,10 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-withdrawal.native` `done` (1275, desktop preview).
 - ID: `G5-SHELLS.6.evidence-withdrawal.native.save` `done` (1276, exact disk save).
 - ID: `G5-SHELLS.7`
-  Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
+  Status: `in_progress` (evidence and artifact policy dashboard).
+- ID: `G5-SHELLS.7.profile` `done` (1277, field states and scoped badges).
+- ID: `G5-SHELLS.7.policy`
+  Status: `pending` (artifact policy trace by field).
 - ID: `G5-SHELLS.8`
   Status: `pending` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
 - ID: `G5-SHELLS.9`
@@ -173,13 +176,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.7` | `pending` | Show saved uncertainty and evidence. |
+| 1 | `G5-SHELLS.7.policy` | `pending` | Explain artifact policy decisions. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-withdrawal.native.save
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-withdrawal-save.cjs target/tmp/before-desktop-profile-withdrawal-save.tsx` found no save (rc=1).
-- [x] Addressed — exact `profile_citation_review_saves_an_exact_edition_to_the_open_project` proves append, stale rollback and reopen. `node target/tmp/native-piece-check.eaEVrbZO/check-profile-withdrawal-save.cjs` checks token and refusal UI (rc=0 each).
-- [x] No regression — macOS build, edition rollback, observation and citation replays and book pass (rc=0). Live proof in `.10`.
+### G5-SHELLS.7.profile
+- [x] Root cause — `python3 -I -B target/tmp/check-profile-uncertainty-tool.py target/tmp/before-profile-uncertainty-mcp` found no inspection tool (rc=1).
+- [x] Addressed — exact MCP `profile_uncertainty_keeps_evidence_scoped_and_leaves_open_fields_open` checks states, scope, badges, authority and preserved ledger/trace (rc=0).
+- [x] No regression — badge supersession, Boolean domains, citation version, withdrawal and tool tests and book censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Native save and reopen checks pass. Task compaction in 1269.
+2026-12-04 UTC. MCP, ledger and book pass. Task bytes 1,500,030 → 1,499,763 before receipts. Verified 147 other G5 IDs/statuses/receipts preserved.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1276.
+Seed `0e468ab0`. STITCHCAD-G1-1277.

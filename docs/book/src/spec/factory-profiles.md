@@ -963,6 +963,34 @@ an older profile version. For example, version 1.3.1 can add a citation to an un
 observed under 1.3.0. That badge still applies to the exact 1.3.0 claim. A withdrawal remains
 readable by ID and changes the scoped badge to revoked when it removes the last active evidence.
 
+### Inspect a saved edition's uncertainty
+
+Open the project and call `inspect_profile_uncertainty` with Inspect
+authority and the exact pin. For example, use the following arguments.
+
+```json
+{"profile_id":"cutting-room","content_version":"1.0.0"}
+```
+
+Each field includes its saved declaration and the observed claims in
+its supported receiver and artifact envelope. Inspect the declaration
+for its state, value or proposed default, citations, resolution and
+explicit artifact effect. An empty claim list means the ledger has no
+observations in that envelope for this field.
+
+Each claim has its own badge. For example, if two runs on the same
+DXF, receiver version, settings and procedure give opposing results,
+that claim is conflicting. A run with different settings or artifact
+bytes has its own badge. The observation IDs and statuses inside each
+claim follow ledger order.
+
+An open units field can have an accepted observation of millimetres.
+Its declaration still has no value and the observed claim reports
+`matches_value` as false. The saved version, value, receiver, settings,
+byte digests and procedure are all available to check before using
+that result. The report is read-only. The effect for a particular
+export is checked through [release policy](release-contract.md).
+
 ### Preview an observation
 
 Open the project and call `preview_profile_observation` with Inspect
@@ -1263,6 +1291,10 @@ $ cargo test -p sc-profiles --test schema
 | `EvidenceLedger::stage` | Stages the append-only history for the project's next save |
 | `observation` | The complete typed evidence record supplied to the observation preview |
 | `revocation` | The complete withdrawal record supplied to the withdrawal preview |
+| `evidence_scopes` | Exact observed claims for a saved field, each with its own badge and history |
+| `scope` | The observed field, value, receiver, target, settings, artifact digests and procedure |
+| `matches_value` | Whether the observed value is held or selectable in the queried edition |
+| `badge` | The current evidence result for one exact claim scope |
 | `profiles/evidence.json` | Project-relative evidence ledger |
 | `supersedes` | The earlier observation that a new one cites for replacement |
 | `revokes` | The active observation that a withdrawal ends |

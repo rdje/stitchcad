@@ -90,8 +90,8 @@ impl ClaimScope {
             && profile.accepts.contains(&self.target)
     }
 
-    fn matches_profile(&self, profile: &Profile, parameter: &Parameter) -> bool {
-        let value_matches = match parameter.state {
+    fn matches_value(&self, parameter: &Parameter) -> bool {
+        match parameter.state {
             State::Unknown => false,
             State::Choice | State::Preference => {
                 parameter.value.as_ref() == Some(&self.value)
@@ -103,12 +103,55 @@ impl ClaimScope {
                         ))
             }
             State::Known | State::Assumed => parameter.value.as_ref() == Some(&self.value),
-        };
-        value_matches
-            && self.profile_id == profile.profile_id
+        }
+    }
+
+    fn matches_edition_field(&self, profile: &Profile, parameter: &Parameter) -> bool {
+        self.profile_id == profile.profile_id
             && self.content_version <= profile.content_version
             && self.parameter == parameter.name
             && self.matches_receiver_and_target(profile)
+    }
+
+    fn matches_profile(&self, profile: &Profile, parameter: &Parameter) -> bool {
+        self.matches_edition_field(profile, parameter) && self.matches_value(parameter)
+    }
+
+    fn entries(&self) -> BTreeMap<String, Value> {
+        BTreeMap::from([
+            entry(
+                "claim",
+                Value::Object(BTreeMap::from([
+                    text_entry("profile_id", &self.profile_id),
+                    text_entry("content_version", &self.content_version.to_string()),
+                    text_entry("parameter", &self.parameter),
+                    entry("value", self.value.to_value()),
+                ])),
+            ),
+            entry(
+                "system",
+                Value::Object(BTreeMap::from([
+                    text_entry("vendor", &self.vendor),
+                    text_entry("product", &self.product),
+                    text_entry("version", &self.version),
+                ])),
+            ),
+            text_entry("target", &self.target),
+            entry(
+                "import_settings",
+                Value::Object(self.import_settings.clone()),
+            ),
+            entry(
+                "artifact_hashes",
+                Value::Object(
+                    self.artifact_hashes
+                        .iter()
+                        .map(|(path, digest)| text_entry(path.as_str(), digest))
+                        .collect(),
+                ),
+            ),
+            text_entry("procedure", &self.procedure),
+        ])
     }
 }
 
@@ -211,43 +254,10 @@ impl EvidenceRecord {
     /// The canonical representation of the observation.
     #[must_use]
     pub fn to_value(&self) -> Value {
-        let scope = &self.scope;
-        let mut fields = BTreeMap::from([
+        let mut fields = self.scope.entries();
+        fields.extend([
             entry("schema_version", Value::Int(1)),
             text_entry("id", &self.id),
-            entry(
-                "claim",
-                Value::Object(BTreeMap::from([
-                    text_entry("profile_id", &scope.profile_id),
-                    text_entry("content_version", &scope.content_version.to_string()),
-                    text_entry("parameter", &scope.parameter),
-                    entry("value", scope.value.to_value()),
-                ])),
-            ),
-            entry(
-                "system",
-                Value::Object(BTreeMap::from([
-                    text_entry("vendor", &scope.vendor),
-                    text_entry("product", &scope.product),
-                    text_entry("version", &scope.version),
-                ])),
-            ),
-            text_entry("target", &scope.target),
-            entry(
-                "import_settings",
-                Value::Object(scope.import_settings.clone()),
-            ),
-            entry(
-                "artifact_hashes",
-                Value::Object(
-                    scope
-                        .artifact_hashes
-                        .iter()
-                        .map(|(path, digest)| text_entry(path.as_str(), digest))
-                        .collect(),
-                ),
-            ),
-            text_entry("procedure", &scope.procedure),
             text_entry("observer", &self.observer),
             text_entry("date", &self.date),
             text_entry("result", self.result.token()),

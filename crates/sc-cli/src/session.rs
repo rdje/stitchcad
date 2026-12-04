@@ -3682,6 +3682,41 @@ impl<R: Repository> Running<R> {
         self.state.checked_profile_pin(profile_id, edition, &ledger)
     }
 
+    /// Reads a saved edition's field states and badges for each exact observed claim.
+    /// # Errors
+    /// The caller needs Inspect authority and a valid edition and ledger.
+    pub fn inspect_profile_uncertainty(
+        &self,
+        profile_id: &str,
+        edition: &str,
+    ) -> Result<Value, Failure> {
+        let ledger = self.profile_edition_ledger()?;
+        let profile = self
+            .state
+            .checked_profile_pin(profile_id, edition, &ledger)?;
+        let fields = profile
+            .parameters
+            .iter()
+            .map(|parameter| {
+                Value::Object(BTreeMap::from([
+                    ("parameter".to_owned(), parameter.to_value()),
+                    (
+                        "evidence_scopes".to_owned(),
+                        Value::List(ledger.scopes_for(&profile, parameter)),
+                    ),
+                ]))
+            })
+            .collect();
+        Ok(Value::Object(BTreeMap::from([
+            ("profile_id".to_owned(), Value::Text(profile.profile_id)),
+            (
+                "content_version".to_owned(),
+                Value::Text(profile.content_version.to_string()),
+            ),
+            ("fields".to_owned(), Value::List(fields)),
+        ])))
+    }
+
     /// Lists observations eligible for citation by one field in an exact saved edition.
     /// # Errors
     /// The caller needs Inspect authority and a valid edition, ledger and declared field.
