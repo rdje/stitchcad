@@ -517,6 +517,26 @@ async fn preview_profile_citations(
 }
 
 #[tauri::command]
+async fn preview_profile_observation(
+    session: String,
+    draft: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::preview_profile_observation(app, session, draft).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, draft, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Previewing Factory Profile observations is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn regenerate_sizes(view: String, app: AppHandle) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
@@ -651,6 +671,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         read_profile_edition,
         list_profile_evidence,
         preview_profile_citations,
+        preview_profile_observation,
         describe_profile_parameters,
         preview_profile_parameter,
         preview_profile_targets,
@@ -674,6 +695,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         read_profile_edition,
         list_profile_evidence,
         preview_profile_citations,
+        preview_profile_observation,
         describe_profile_parameters,
         preview_profile_parameter,
         preview_profile_targets,

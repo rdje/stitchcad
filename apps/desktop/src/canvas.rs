@@ -172,6 +172,19 @@ impl OpenProject {
         self.preview_profile_change(session, change, "preview_profile_citations")
     }
 
+    fn preview_profile_observation(
+        &mut self,
+        session: &str,
+        draft: &str,
+    ) -> Result<Value, ProjectError> {
+        self.check_profile_session(session)?;
+        let args = sc_cli::profile_setup::parse_observation_editor_input(draft)
+            .map_err(|message| ProjectError::new("profile_observation", message))?;
+        Ok(sc_cli::profile_setup::edition_for_display(
+            self.api.call("preview_profile_observation", &args)?,
+        ))
+    }
+
     fn preview_profile_parameter(
         &mut self,
         session: &str,
@@ -502,6 +515,49 @@ mod project_tests {
         assert!(observations.contains("\"id\": \"ev:width\""));
         assert!(observations.contains("\"value\": \"9223372036854775807\""));
         assert!(!observations.contains("ev:other"));
+
+        let draft = observation.replace("ev:width", "ev:review").replace(
+            "\"value\":9223372036854775807",
+            "\"value\":\"9223372036854775807\"",
+        );
+        let draft = format!(r#"{{"observation":{draft}}}"#);
+        assert_eq!(
+            project
+                .preview_profile_observation("7", &draft)
+                .expect_err("stale session")
+                .code,
+            "project_changed"
+        );
+        let candidate = project
+            .preview_profile_observation("8", &draft)
+            .expect("preview the exact observation");
+        let candidate = candidate.as_object().expect("observation preview");
+        assert_eq!(candidate["path"].as_text(), Some("profiles/evidence.json"));
+        assert!(candidate["observation"]
+            .to_text()
+            .contains("\"value\": \"9223372036854775807\""));
+        let wrong_receiver = draft.replace("13.2", "12.2");
+        assert_eq!(
+            project
+                .preview_profile_observation("8", &wrong_receiver)
+                .expect_err("different receiver")
+                .code,
+            "profile_evidence_scope"
+        );
+        let malformed = draft.replace(
+            r#""import_settings":{"units":"mm"}"#,
+            r#""import_settings":"[""#,
+        );
+        let failure = project
+            .preview_profile_observation("8", &malformed)
+            .expect_err("malformed settings");
+        assert_eq!(failure.code, "profile_observation");
+        assert!(failure.message.contains("Import settings"));
+        assert_eq!(
+            fs::read_to_string(&ledger_path).expect("unchanged ledger"),
+            ledger
+        );
+
         let change = r#"{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.1.0","citations":{"parameter":"max_cutting_width_mm","evidence":["ev:width"]}}"#;
         let proposal = project
             .preview_profile_citations("8", change)
@@ -1495,6 +1551,20 @@ pub(super) async fn preview_profile_citations(
             .ok_or_else(profile_project_unavailable)?
             .preview_profile_citations(&session, &change)
             .map(|review| review.to_text())
+    })
+    .await
+}
+
+pub(super) async fn preview_profile_observation(
+    app: AppHandle,
+    session: String,
+    draft: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .preview_profile_observation(&session, &draft)
+            .map(|report| report.to_text())
     })
     .await
 }

@@ -109,24 +109,31 @@ type ProfileEdition = {
   constraints_ast: { id: string }[];
   rule_explanations?: Record<string, string>;
 };
-type ProfileEvidence = {
-  status: "active" | "superseded" | "revoked";
-  observation: {
-    id: string;
-    claim: { value: ProfileValue };
-    system: { vendor: string; product: string; version: string };
-    target: string;
-    observer: string;
-    date: string;
-    procedure: string;
-    result: "accepted" | "rejected" | "inconclusive";
-  };
+type ProfileObservation = {
+  id: string;
+  claim: { profile_id: string; content_version: string; parameter: string; value: ProfileValue };
+  system: { vendor: string; product: string; version: string };
+  target: string;
+  import_settings: Record<string, unknown>;
+  artifact_hashes: Record<string, string>;
+  observer: string;
+  date: string;
+  procedure: string;
+  result: "accepted" | "rejected" | "inconclusive";
+  supersedes?: string;
 };
+type ProfileEvidence = { status: "active" | "superseded" | "revoked"; observation: ProfileObservation };
 type ProfileEvidenceLookup =
   | { kind: "loading" }
   | { kind: "ready"; observations: ProfileEvidence[] }
   | { kind: "failed"; message: string };
-type ProfileEditorMode = "parameters" | "targets" | "rules" | "requirement" | "evidence";
+type ProfileEditorMode = "parameters" | "targets" | "rules" | "requirement" | "evidence" | "observation";
+type ProfileObservationPreview = { observation: ProfileObservation; path: string };
+type ProfileObservationReview =
+  | { kind: "idle" | "preparing" }
+  | { kind: "ready"; proposal: ProfileObservationPreview }
+  | { kind: "failed"; message: string };
+const observationResults = { accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive" };
 type ProfileParameterSpec = {
   field: string;
   label: string;
@@ -605,6 +612,9 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     {profile.parameters.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-evidence-edit" aria-expanded={editing === "evidence"} disabled={disabled}
       onClick={() => toggleEditor("evidence")}>Edit evidence citations</button>}
+    {profile.parameters.length > 0 && profile.accepts.length > 0 && <button type="button" className="edit-profile-parameter"
+      aria-controls="profile-observation-edit" aria-expanded={editing === "observation"} disabled={disabled}
+      onClick={() => toggleEditor("observation")}>Preview an observation</button>}
     <section id="profile-parameter-edit" aria-label="Parameter change" hidden={editing !== "parameters"}>
       {editing === "parameters" && !catalog && loading}
       {editing === "parameters" && catalog && !entry && <p role="status">No editable fields are available.</p>}
@@ -660,6 +670,11 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
           session={session} setup={setup} profile={profile} disabled={disabled} nextEdition={nextEdition}
           setNextEdition={setNextEdition} saveParameter={saveParameter} targetChoices={catalog.artifact_targets} />}
       </>}
+    </section>
+    <section id="profile-observation-edit" aria-label="New evidence observation" hidden={editing !== "observation"}>
+      {editing === "observation" && !catalog && loading}
+      {editing === "observation" && catalog && <ProfileObservationForm session={session} profile={profile}
+        disabled={disabled} fields={existing.map(({ spec }) => spec)} targets={catalog.artifact_targets} />}
     </section>
   </>;
 }
@@ -754,7 +769,6 @@ function ProfileEvidenceChange({
   if (lookup.kind === "failed") return <p className="error" role="alert">{lookup.message}</p>;
   if (!lookup.observations.length) return <p role="status">No matching observations for this field.</p>;
   const statuses = { active: "Active", superseded: "Superseded", revoked: "Withdrawn" };
-  const results = { accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive" };
 
   async function previewChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -775,7 +789,7 @@ function ProfileEvidenceChange({
               return <li key={id}>
                 <label><input type="checkbox" name="citation" value={id} defaultChecked={cited.has(id)}
                   aria-describedby={details} /><span>{id}</span></label>
-                <small id={details}>{[statuses[status], results[result], "Observed " + profileValueLabel(claim.value),
+                <small id={details}>{[statuses[status], observationResults[result], "Observed " + profileValueLabel(claim.value),
                   [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure].join(" · ")}</small>
               </li>;
             })}
@@ -789,6 +803,129 @@ function ProfileEvidenceChange({
     {review.kind !== "idle" &&
       <ProfileChangeResult setup={setup} targetChoices={targetChoices} review={review} disabled={disabled} save={save} />}
   </>;
+}
+
+function ProfileObservationForm({ session, profile, disabled, fields, targets }: {
+  session: string;
+  profile: ProfileEdition;
+  disabled: boolean;
+  fields: ProfileParameterSpec[];
+  targets: ParameterCatalog["artifact_targets"];
+}) {
+  const [selection, setSelection] = useState("");
+  const [review, setReview] = useState<ProfileObservationReview>({ kind: "idle" });
+  const field = fields.find(({ field }) => field === selection);
+  const busy = review.kind === "preparing";
+  const clear = () => setReview({ kind: "idle" });
+  const valueHints: Record<string, string> = {
+    f32: "Millimetres, for example 1500.25.",
+    vec2f: 'A JSON pair, for example ["-0.8", "1.25"].',
+    notch_spec: "A JSON record with the notch code and dimensions.",
+    pen_map: "A JSON object with registered pen functions and numbers.",
+  };
+
+  async function previewObservation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!field || disabled || busy) return;
+    const form = new FormData(event.currentTarget);
+    const read = (name: string) => String(form.get(name) ?? "").trim();
+    const value = field.choices.length === 0
+      ? read("observed_value")
+      : field.choices.find((_, index) => String(index) === form.get("observed_value"))?.value;
+    if (value === undefined) return;
+    const { profile_id, content_version, system: { vendor, product } } = profile;
+    const supersedes = read("supersedes");
+    const observation = {
+      schema_version: 1,
+      id: read("id"),
+      claim: { profile_id, content_version, parameter: field.field, value },
+      system: { vendor, product, version: read("receiver") },
+      target: read("target"),
+      import_settings: read("settings"),
+      artifact_hashes: read("artifacts"),
+      procedure: read("procedure"),
+      observer: read("observer"),
+      date: read("date"),
+      result: read("result"),
+      ...(supersedes ? { supersedes } : {}),
+    };
+    setReview({ kind: "preparing" });
+    try {
+      const response = await invoke<string>("preview_profile_observation", { session, draft: JSON.stringify({ observation }) });
+      setReview({ kind: "ready", proposal: JSON.parse(response) as ProfileObservationPreview });
+    } catch (failure) {
+      setReview({ kind: "failed", message: errorMessage(failure, "The observation could not be previewed.") });
+    }
+  }
+
+  return <>
+    <form id="profile-observation-form" onSubmit={previewObservation} onInput={clear}>
+      <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
+        <label><span>Observation ID</span><input name="id" required autoComplete="off" placeholder="ev:cut-line" /></label>
+        <label><span>Field</span>
+          <select name="field" required value={selection} onChange={(event) => { setSelection(event.currentTarget.value); clear(); }}>
+            <option value="" disabled>Choose a field</option>
+            {fields.map(({ field, label }) => <option key={field} value={field}>{label}</option>)}
+          </select>
+        </label>
+        {field && <label key={field.field}><span>Observed value</span>
+          {field.choices.length > 0 ? <select name="observed_value" required defaultValue="">
+            <option value="" disabled>Choose a value</option>
+            {field.choices.map(({ label }, index) => <option key={label} value={String(index)}>{label}</option>)}
+          </select> : <>
+            <input name="observed_value" required autoComplete="off" aria-describedby="profile-observation-value-hint" />
+            <small id="profile-observation-value-hint">{valueHints[field.kind]}</small>
+          </>}
+        </label>}
+        <label><span>Exact receiver version</span><input name="receiver" required placeholder="13.2" autoComplete="off"
+          defaultValue={profile.system.version_range.find((version) => !version.endsWith(".x")) ?? ""} /></label>
+        <label><span>Artifact target</span><select name="target" required>
+          {profile.accepts.map((target) => <option key={target} value={target}>
+            {targets.find(({ value }) => value === target)?.label ?? target}
+          </option>)}
+        </select></label>
+        <label><span>Import settings (JSON)</span><textarea name="settings" required rows={2} defaultValue="{}" /></label>
+        <label><span>Artifact paths and SHA-256 digests (JSON)</span><textarea name="artifacts" required rows={3} /></label>
+        <label><span>Procedure</span><textarea name="procedure" required rows={3} /></label>
+        <label><span>Observer</span><input name="observer" required /></label>
+        <label><span>Date</span><input name="date" type="date" required /></label>
+        <label><span>Recorded result</span><select name="result" required defaultValue="">
+          <option value="" disabled>Choose a result</option>
+          {Object.entries(observationResults).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+        <label><span>Supersedes observation ID (optional)</span><input name="supersedes" autoComplete="off" /></label>
+        <button type="submit">Preview observation</button>
+      </fieldset>
+    </form>
+    {review.kind === "preparing" && <p role="status">Checking the proposed observation…</p>}
+    {review.kind === "failed" && <p className="error" role="alert">{review.message}</p>}
+    {review.kind === "ready" && field && <ObservationPreview proposal={review.proposal} field={field} targets={targets} />}
+  </>;
+}
+
+function ObservationPreview({ proposal: { observation, path }, field, targets }: {
+  proposal: ProfileObservationPreview;
+  field: ProfileParameterSpec;
+  targets: ParameterCatalog["artifact_targets"];
+}) {
+  const { id, claim, system, target, observer, date, procedure, result, supersedes } = observation;
+  const observed = field.choices.find(({ value }) => value === claim.value)?.label ?? profileValueLabel(claim.value);
+  const rows = [
+    ["Edition", claim.profile_id + " · " + claim.content_version],
+    ["Field", field.label], ["Observed value", observed],
+    ["Receiver", [system.vendor, system.product, system.version].join(" ")],
+    ["Artifact target", targets.find(({ value }) => value === target)?.label ?? target],
+    ["Import settings", JSON.stringify(observation.import_settings)],
+    ["Artifact digests", Object.entries(observation.artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n")],
+    ["Procedure", procedure], ["Observer", observer], ["Date", date], ["Recorded result", observationResults[result]],
+    ["Project ledger", path],
+  ];
+  if (supersedes) rows.push(["Supersedes", supersedes]);
+  return <section className="profile-review" aria-labelledby="proposed-observation-title">
+    <h3 id="proposed-observation-title">Proposed observation · {id}</h3>
+    <dl>{rows.map(([name, value]) => <div key={name}><dt>{name}</dt>
+      <dd className={name === "Artifact digests" ? "profile-observation-digests" : undefined}>{value}</dd></div>)}</dl>
+  </section>;
 }
 
 function ProfileTargetsChange({

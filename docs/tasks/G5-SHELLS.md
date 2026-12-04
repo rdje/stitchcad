@@ -1,7 +1,7 @@
 # G5-SHELLS: application shells & validated 2D UX (roadmap gate G5)
 - `G5-SHELLS` · `active` · Owner: repo-local workflow · Created: `2026-09-29` · `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002
 ## Goal
-Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔MCP parity. `G4-PROFILES.14` admits G5. G6 lab/pilots, G7 release.
+UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. Entry `G4-PROFILES.14`, then G6 lab/pilots and G7 release.
 ## Acceptance Criteria
 §11 clause table in `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
 ## Task Tree
@@ -15,22 +15,22 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
   Status: `in_progress`
 - ID: `G5-SHELLS.1.targets.build` `done` (`e15383ac`, build matrix, D472).
 - ID: `G5-SHELLS.1.targets.surface` `done`
-- ID: `G5-SHELLS.1.targets.surface.windows` `done` (`779b502f`, DX12 and reparse refusal, D473–D475).
+- ID: `G5-SHELLS.1.targets.surface.windows` `done` (`779b502f`, DX12/reparse refusal, D473–D475).
 - ID: `G5-SHELLS.1.targets.surface.linux` `done` (`1d53e7d6`, X11, D476–D477).
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
 - ID: `G5-SHELLS.1.targets.verify.wayland` `done` (`692c4991`, Wayland, five pieces at revision 0).
 - ID: `G5-SHELLS.1.targets.verify.windows` `done` (`dcf0e2ba`, Windows x64 check, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
-  Status: `blocked` (Windows display, hosted builds and junction after SPINE.24/push).
+  Status: `blocked` (Windows display/build/junction after SPINE.24/push).
 - ID: `G5-SHELLS.2` `done`
-- ID: `G5-SHELLS.2.open` `done` (`0d6bbefb`, revision and refused-image checks).
-- ID: `G5-SHELLS.2.host` `done` (`6e17538d`, folder open, both renderers and D480).
-- ID: `G5-SHELLS.2.export` `done` (`2ec5d029`, nine downloads matched CLI bytes).
+- ID: `G5-SHELLS.2.open` `done` (`0d6bbefb`, revision/refused image).
+- ID: `G5-SHELLS.2.host` `done` (`6e17538d`, open folder on both renderers, D480).
+- ID: `G5-SHELLS.2.export` `done` (`2ec5d029`, nine downloads match CLI).
 - ID: `G5-SHELLS.2.persist` `done`
 - ID: `G5-SHELLS.2.persist.image` `done` (`75d927e8`, image D483).
 - ID: `G5-SHELLS.2.persist.indexeddb` `done` (`c7c16b16`, restart, D482/D484).
-- ID: `G5-SHELLS.2.cancel` `done` (`68d9b8d9`, cancel kept the project).
+- ID: `G5-SHELLS.2.cancel` `done` (`68d9b8d9`, cancel preserves project).
 - ID: `G5-SHELLS.2.verify` `done` (`b91325ca`, Chrome profile measured).
 - ID: `G5-SHELLS.3`
   Status: `in_progress` (viewport and µm measurements over the bus, ADR-0002).
@@ -41,7 +41,7 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
   Status: `in_progress`
 - ID: `G5-SHELLS.3.nav.native.controls` `done` (`83157996`, macOS toolbar, D487).
 - ID: `G5-SHELLS.3.nav.native.pointer` `done` (`3fbe76a2`, macOS gestures).
-- ID: `G5-SHELLS.3.nav.native.platforms` `done` (`2526d85b`, D488, GTK Wayland input).
+- ID: `G5-SHELLS.3.nav.native.platforms` `done` (`2526d85b`, D488 GTK Wayland).
 - ID: `G5-SHELLS.3.nav.native.verify`
   Status: `blocked` (Windows pointer after `.1.targets.verify.hosted`).
 - ID: `G5-SHELLS.3.nav.x11` `done` (1187, Xorg viewport).
@@ -54,16 +54,16 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.3.pick.mac` `done` (`0d460d43`, Metal cut-edge pick).
 - ID: `G5-SHELLS.3.snap.mac` `done` (`64dce41a`, Metal vertex snap).
 - ID: `G5-SHELLS.3.measure.mac` `done` (`1dbef01b`, 660.000 mm fold, D494 lock).
-- ID: `G5-SHELLS.3.measure.mac.units` `done` (`0c9e5188`, D495, Metal units/fit clearance).
+- ID: `G5-SHELLS.3.measure.mac.units` `done` (`0c9e5188`, D495 Metal units/fit).
 - ID: `G5-SHELLS.3.labels.mac` `done` (`ba150439`, labels at both sizes).
 - ID: `G5-SHELLS.3.pick.linux` `done` (1179, GTK Wayland cut-edge pick).
 - ID: `G5-SHELLS.3.snap.linux` `done` (1180, GTK Shift-click cut vertex).
 - ID: `G5-SHELLS.3.measure.linux` `done` (1181, GTK reuses exact formatter).
 - ID: `G5-SHELLS.3.measure.linux.units` `done` (1182, D500, Wayland inline units).
-- ID: `G5-SHELLS.3.labels.linux` `done` (1184, Wayland labels, nav, measurement).
-- ID: `G5-SHELLS.4` `done` (identity, count, mirror, fold, side, material, layer and export labels. Edit or explain read-only. Live `.10`).
+- ID: `G5-SHELLS.3.labels.linux` `done` (1184, Wayland labels/nav/measurement).
+- ID: `G5-SHELLS.4` `done` (Identity, count, mirror, fold, side, material, layer, export labels. Edit or explain read-only. Live `.10`).
 - ID: `G5-SHELLS.4.list.web` `done` (1185, Rust/worker checks).
-- ID: `G5-SHELLS.4.list.native` `done` (`de50b2c7`, D503 macOS 27.2.1, five M × 1, refused/undrafted, seven hashes).
+- ID: `G5-SHELLS.4.list.native` `done` (`de50b2c7`, D503 macOS 27.2.1, 5 M × 1, refused/undrafted, 7 hashes).
 - ID: `G5-SHELLS.4.select.web` `done` (1189, closed outline).
 - ID: `G5-SHELLS.4.select.native` `done` (1190, outline/row, D504 `.10`).
 - ID: `G5-SHELLS.4.labels.web` `done` (1191, draft labels).
@@ -84,17 +84,17 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.5.size-set.native` `done` (1205, base/order/diagnostic).
 - ID: `G5-SHELLS.5.regenerate.web` `done` (1206, regeneration/seam findings).
 - ID: `G5-SHELLS.5.regenerate.native` `done` (1207, native recipe on open drawing).
-- ID: `G5-SHELLS.5.rule-intake` `done` (1208, D507). Hip 1000, XS dart 40 mm, M 45 mm. XS refused M’s prior declaration.
-- ID: `G5-SHELLS.5.rule-evidence` `done` (1209, D508, 16 waist findings through 780 µm, chapter scope).
+- ID: `G5-SHELLS.5.rule-intake` `done` (1208, D507). Hip 1000, dart XS 40/M 45 mm. XS refused M declaration.
+- ID: `G5-SHELLS.5.rule-evidence` `done` (1209, D508, 16 waist findings to 780 µm, chapter scope).
 - ID: `G5-SHELLS.5.grade.web` `done` (1210, rules and equivalence).
 - ID: `G5-SHELLS.5.grade.native` `done` (1211, rules on open draft).
 - ID: `G5-SHELLS.5.extremes.web` `done` (1212, end verdicts/reader).
 - ID: `G5-SHELLS.5.extremes.native` `done` (1213, end verdicts/reader).
-- ID: `G5-SHELLS.5.output-atomicity` `done` (1214, D509, `XS Petite` refusal keeps family/digests).
+- ID: `G5-SHELLS.5.output-atomicity` `done` (1214, D509, `XS Petite` refusal preserves family/digests).
 - ID: `G5-SHELLS.5.export.web` `done` (1215, ten files match MCP, D510–D511 claims).
-- ID: `G5-SHELLS.5.export.native` `done` (1216, all modes, stale view and stale-save rollback).
+- ID: `G5-SHELLS.5.export.native` `done` (1216, all modes, stale view/save rollback).
 - ID: `G5-SHELLS.6`
-  Status: `in_progress` (edit parameters, constraints and evidence with artifact effects through `sc-api` templates).
+  Status: `in_progress` (Edit parameters, constraints, evidence and artifact effects through `sc-api` templates).
 - ID: `G5-SHELLS.6.questions` `done` (1217, CLI parity/D512).
 - ID: `G5-SHELLS.6.answers` `done` (1218, typed CLI parity).
 - ID: `G5-SHELLS.6.preview.web` `done` (1219, CLI parity, images).
@@ -109,45 +109,46 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.parameter-preview.web` `done` (1228, scalar preview).
 - ID: `G5-SHELLS.6.parameter-save.web` `done` (1229, exact save).
 - ID: `G5-SHELLS.6.parameter-preview.native` `done` (1231, scalar preview).
-- ID: `G5-SHELLS.6.parameter-save.native` `done` (1232, exact save).
-- ID: `G5-SHELLS.6.parameter-add.web` `done` (1233, add scalars).
-- ID: `G5-SHELLS.6.parameter-add.native` `done` (1234, add scalars).
+- ID: `G5-SHELLS.6.parameter-save.native` `done` (1232).
+- ID: `G5-SHELLS.6.parameter-add.web` `done` (1233).
+- ID: `G5-SHELLS.6.parameter-add.native` `done` (1234).
 - ID: `G5-SHELLS.6.parameter-notch.web` `done` (1235, notches/D514).
-- ID: `G5-SHELLS.6.parameter-notch.native` `done` (1236, notches).
-- ID: `G5-SHELLS.6.parameter-pair.web` `done` (1237, shrinkage).
-- ID: `G5-SHELLS.6.parameter-pair.native` `done` (1238, shrinkage).
-- ID: `G5-SHELLS.6.parameter-pens.web` `done` (1239, exact pens).
-- ID: `G5-SHELLS.6.parameter-pens.native` `done` (1240, exact pens).
-- ID: `G5-SHELLS.6.parameter-options.web` `done` (1241, allowed values).
-- ID: `G5-SHELLS.6.parameter-options.native` `done` (1242, allowed values).
-- ID: `G5-SHELLS.6.parameter-numbers.web` `done` (1243, numeric domains).
-- ID: `G5-SHELLS.6.parameter-numbers.native` `done` (1244, numeric domains).
+- ID: `G5-SHELLS.6.parameter-notch.native` `done` (1236).
+- ID: `G5-SHELLS.6.parameter-pair.web` `done` (1237).
+- ID: `G5-SHELLS.6.parameter-pair.native` `done` (1238).
+- ID: `G5-SHELLS.6.parameter-pens.web` `done` (1239).
+- ID: `G5-SHELLS.6.parameter-pens.native` `done` (1240).
+- ID: `G5-SHELLS.6.parameter-options.web` `done` (1241).
+- ID: `G5-SHELLS.6.parameter-options.native` `done` (1242).
+- ID: `G5-SHELLS.6.parameter-numbers.web` `done` (1243).
+- ID: `G5-SHELLS.6.parameter-numbers.native` `done` (1244).
 - ID: `G5-SHELLS.6.targets` `done` (1245, typed target preview).
-- ID: `G5-SHELLS.6.targets.web` `done` (1246, review and save).
-- ID: `G5-SHELLS.6.targets.native` `done` (1247, review and save).
+- ID: `G5-SHELLS.6.targets.web` `done` (1246).
+- ID: `G5-SHELLS.6.targets.native` `done` (1247).
 - ID: `G5-SHELLS.6.rules` `done` (1248, ordered rule preview).
 - ID: `G5-SHELLS.6.rule-order` `done` (1249, retain exact rules by ID).
 - ID: `G5-SHELLS.6.rule-labels` `done` (1250, D515 notch rule labels).
-- ID: `G5-SHELLS.6.rule-order.web` `done` (1251, order and removal).
-- ID: `G5-SHELLS.6.rule-order.native` `done` (1252, retained rules).
+- ID: `G5-SHELLS.6.rule-order.web` `done` (1251).
+- ID: `G5-SHELLS.6.rule-order.native` `done` (1252).
 - ID: `G5-SHELLS.6.rule-requirement` `done` (1253, guided choice rule preview).
-- ID: `G5-SHELLS.6.rule-requirement.web` `done` (1254, choice rules).
-- ID: `G5-SHELLS.6.rule-requirement.native` `done` (1255, choice rules).
+- ID: `G5-SHELLS.6.rule-requirement.web` `done` (1254).
+- ID: `G5-SHELLS.6.rule-requirement.native` `done` (1255).
 - ID: `G5-SHELLS.6.rule-limit` `done` (1256, exact limit preview).
-- ID: `G5-SHELLS.6.rule-limit.web` `done` (1257, length limits).
-- ID: `G5-SHELLS.6.rule-limit.native` `done` (1258, length limits).
+- ID: `G5-SHELLS.6.rule-limit.web` `done` (1257).
+- ID: `G5-SHELLS.6.rule-limit.native` `done` (1258).
 - ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2, Boolean evidence respects domains).
-- ID: `G5-SHELLS.6.compact-task-status` `done` (1260, preserved completed statuses under the line cap).
-- ID: `G5-SHELLS.6.evidence-candidates` `done` (1261, exact field observations and statuses).
+- ID: `G5-SHELLS.6.compact-task-status` `done` (1260, status compaction under line cap).
+- ID: `G5-SHELLS.6.evidence-candidates` `done` (1261, scoped observations and statuses).
 - ID: `G5-SHELLS.6.evidence-citations` `done` (1262, exact citation preview).
 - ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263, exact browser citations).
-- ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264, save reviewed citations on desktop).
+- ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264, desktop citation save).
 - ID: `G5-SHELLS.6.evidence-observation` `done` (1265, private observation preview).
 - ID: `G5-SHELLS.6.evidence-observation.save` `done` (1266, atomic ledger append).
 - ID: `G5-SHELLS.6.evidence-observation.web` `done` (1267, browser observation preview).
 - ID: `G5-SHELLS.6.evidence-observation.web.save` `done` (1268, exact browser observation save).
-- ID: `G5-SHELLS.6.evidence-observation.native`
-  Status: `pending` (enter and preview a new observation on a checked desktop edition).
+- ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269, desktop observation preview).
+- ID: `G5-SHELLS.6.evidence-observation.native.save`
+  Status: `pending` (save the exact reviewed observation in the desktop project folder).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -167,13 +168,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-observation.native` | `pending` | Enter and preview a new observation on desktop. |
+| 1 | `G5-SHELLS.6.evidence-observation.native.save` | `pending` | Save the desktop review through the shared ledger command. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-observation.web.save
-- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-observation-save.mjs target/tmp/before-browser-profile-observation-save.js target/tmp/before-browser-profile-observation-save.wasm` found no observation save (rc=1).
-- [x] Addressed — `node target/browser_app/piece-list.C78LVUCE/check-profile-observation-save.mjs` verifies token refusal, exact values and ledger append order after reopen with real Wasm on a simulated page (rc=0).
-- [x] No regression — shell command coverage and browser observation preview, citation, target and length replays, mdBook and censuses pass (rc=0). Live UI remains in `.10`.
+### G5-SHELLS.6.evidence-observation.native
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-observation.cjs target/tmp/before-desktop-profile-observation.tsx` found no observation editor (rc=1).
+- [x] Addressed — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-observation.cjs` exercises the simulated UI with Wasm. Exact native `profile_citation_review_saves_an_exact_edition_to_the_open_project` verifies the active project, typed input and preserved ledger bytes (rc=0 each).
+- [x] No regression — desktop build, exact save/rollback, citation and length replays, mdBook and censuses pass (rc=0). Live UI remains in `.10`.
 ## Verification Log
-2026-12-04 UTC. Browser observation save, append and reopen, related editors and book pass.
+2026-12-04 UTC. Native preview and book pass. The 1,500,043-byte task size refusal was cleared by condensing G5 text. The 142 IDs, statuses and receipt tokens match the pre-compaction inventory.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1268.
+Seed `0e468ab0`. STITCHCAD-G1-1269.

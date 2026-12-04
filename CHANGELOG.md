@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1269 — preview observations on desktop
+
+Review a scoped observation in the open project.
+
 ## STITCHCAD-G1-1268 — save observations in the browser
 
 Save exact reviewed records in the project image.
@@ -123,26 +127,22 @@ MCP checks a field and its constraints. Saved rules and bytes are preserved.
 ## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
 MCP lists 13 fields and domains before open. Setup question types are preserved.
 ## STITCHCAD-G1-1225 — inspect saved Factory Profile editions in the desktop app
-
-Desktop lists exact editions and diagnoses stale requests and unreadable files.
+Desktop lists exact editions and reports stale pins or unreadable files.
 ## STITCHCAD-G1-1224 — inspect saved Factory Profile editions in the browser
-
 Browser shows exact editions and diagnostics. Saving refreshes its list.
 ## STITCHCAD-G1-1223 — find private Factory Profile editions in the open project
-
 MCP lists private editions and unreadable files without writes.
 ## STITCHCAD-G1-1222 — save reviewed Factory Profile editions in the desktop app
-
-Desktop saves the review, reopens both editions and rolls back a stale save.
+Desktop reopens both editions and rolls back stale saves.
 ## STITCHCAD-G1-1221 — preview a Factory Profile in the desktop app
 
-Desktop matches terminal previews, shows release blockers and preserves files.
+Desktop matches terminal previews, shows blockers and preserves files.
 ## STITCHCAD-G1-1220 — save reviewed Factory Profile editions in the browser
 
-Browser saves terminal-equivalent bytes, reopens both editions and refuses same-version edits.
+Browser matches terminal bytes, reopens editions and refuses same-version edits.
 ## STITCHCAD-G1-1219 — preview a Factory Profile in the browser
 
-Browser preview shows factory questions, requirements and open answers. It matched the terminal edition and preserved project images.
+Browser previews questions and open answers, matches the terminal edition and preserves images.
 ## STITCHCAD-G1-1218 — preview typed Factory Profile answers
 
 The API and MCP preview a private edition from the named DXF setup. Known answers produce typed requirements and an explicit unknown stays open. The preview matched the original terminal edition and left the project empty.

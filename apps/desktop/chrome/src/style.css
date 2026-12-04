@@ -161,16 +161,18 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .profile-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .6rem; }
 .profile-fields label { display: grid; align-content: start; gap: .3rem; margin: 0; }
 .profile-fields small, .profile-review dt { color: #53665b; }
-.profile-fields select {
+.profile-fields select, .profile-fields textarea {
   width: 100%; min-width: 0; min-height: 36px; border: 1px solid #b1bdb5;
   border-radius: 6px; background: #fff; font: inherit;
 }
-.profile-fields select:focus-visible { outline: 2px solid #1b5b4b; outline-offset: 3px; }
+.profile-fields select:focus-visible, .profile-fields textarea:focus-visible { outline: 2px solid #1b5b4b; outline-offset: 3px; }
+.profile-fields textarea { resize: vertical; }
 .profile-fields [aria-invalid="true"] { border-color: #8c2525; }
 #saved-profile-editions { margin-block: .45rem .7rem; padding-block-end: .55rem; border-block-end: 1px solid #dfe6dc; }
 #saved-profile-editions ul { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
 .edit-profile-parameter, #profile-parameter-edit, #profile-target-edit, #profile-rule-edit,
-#profile-requirement-edit, #profile-evidence-edit, #profile-evidence-form { margin-block-start: .55rem; }
+#profile-requirement-edit, #profile-evidence-edit, #profile-evidence-form,
+#profile-observation-edit { margin-block-start: .55rem; }
 .profile-target-choices, .profile-rule-choices, .profile-evidence-choices { min-width: 0; margin: 0; padding: .5rem; border: 1px solid #dfe6dc; }
 .profile-evidence-choices { grid-column: 1 / -1; }
 .profile-target-choices label, .profile-rule-list label, .profile-evidence-list label { display: flex; align-items: center; gap: .45rem; }
@@ -193,6 +195,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .profile-review { margin-block-start: .65rem; overflow-wrap: anywhere; }
 .profile-review dl { margin: .45rem 0 0; }
 .profile-review dd { margin: 0 0 .35rem; }
+.profile-observation-digests { white-space: pre-line; }
 .error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }
 .status .error { margin-top: 8px; }
 
