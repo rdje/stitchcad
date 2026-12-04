@@ -586,7 +586,20 @@ impl Api {
     /// # Errors
     /// The caller lacks an authority, the quote fails its checks or the project could not save.
     pub fn save_quote_pack(&mut self) -> Result<Value, ApiError> {
-        let export = with_verb("export_quote_pack", &Value::Null);
+        self.save_quote_pack_request(&Value::Null)
+    }
+
+    /// Saves the checked quote and printable document with optional order quantities.
+    /// # Errors
+    /// The request is malformed, the caller lacks an authority or the quote could not save.
+    pub fn save_quote_pack_request(&mut self, args: &Value) -> Result<Value, ApiError> {
+        if !matches!(args, Value::Null | Value::Object(_)) {
+            return Err(ApiError::new(
+                "invalid_input",
+                "Quote settings must be an object.",
+            ));
+        }
+        let export = with_verb("export_quote_pack", args);
         let receipt = self
             .running
             .as_mut()

@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1388 — apply desktop revision checks to quote order counts
+
 ## STITCHCAD-G1-1387 — enter and review browser quote order counts
 
 ## STITCHCAD-G1-1386 — carry exact quote counts through Wasm
@@ -158,12 +160,9 @@ Preview unapproved.
 ## STITCHCAD-G1-1291 — check desktop drawing and pinned profile with diagnostics and digests
 ## STITCHCAD-G1-1290 — check browser DXF, HPGL and PDF with blockers or unapproved digests
 ## STITCHCAD-G1-1289 — save pinned desktop true-scale A0 or tiled A0/A3/A4 PDF and record
-## STITCHCAD-G1-1288 — save a pinned HPGL draft on desktop
-Save the plot and record with exact width and edition.
-## STITCHCAD-G1-1287 — save a pinned DXF draft on desktop
-Save named DXF and record atomically. Stale or refused saves keep prior files.
-## STITCHCAD-G1-1286 — export a pinned PDF preview in the browser
-Download the true-scale A0 or tiled A0, A3 or A4 preview and record.
+## STITCHCAD-G1-1288 — save desktop HPGL and record with exact width and pinned edition
+## STITCHCAD-G1-1287 — save pinned desktop named DXF and record atomically, preserving prior files on refusal
+## STITCHCAD-G1-1286 — download pinned browser true-scale A0 or tiled A0/A3/A4 PDF and record
 ## STITCHCAD-G1-1285 — export a pinned HPGL draft in the browser
 Enter an exact usable roll width and download the plot and its companion.
 ## STITCHCAD-G1-1284 — export a pinned DXF draft in the browser

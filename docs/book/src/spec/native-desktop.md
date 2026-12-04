@@ -722,5 +722,14 @@ explanation, including exact numbers.
 | `target/projects/skirt` | Example local directory holding the saved reference skirt |
 | `inspect_project` | Desktop command that opens the saved project through `sc-api` and prepares its view |
 | `navigate_viewport` | Desktop command for centred zoom and fit |
+| `preview_quote_pack` | Desktop command that checks the current session and drawing before previewing a quote |
+| `save_quote_pack` | Desktop command that checks the current session and drawing before saving the quote files |
 | `dirs-sys` | Transitive native library that resolves OS user directories |
 | `hexf-parse` | Hexadecimal number parser removed from the native shader dependency graph |
+
+Desktop command integrations can pass the [quote request settings](command-line.md#include-order-quantities)
+as JSON text. For example, `{"order_quantities":{"M":24}}` requests 24 size M
+garments. Both commands parse the count as a whole number after confirming the
+open project and drawing revision. The save returns the paths and digests for
+the checked JSON and printable HTML. Omitting the request gives the usual
+per-garment quote.

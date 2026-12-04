@@ -141,10 +141,32 @@ impl OpenProject {
         }
     }
 
-    fn preview_quote_pack(&mut self, session: &str, view: &str) -> Result<Value, ProjectError> {
+    fn quote_request(request: Option<&str>) -> Result<Value, ProjectError> {
+        let Some(request) = request else {
+            return Ok(Value::Null);
+        };
+        let settings = sc_store::parse(request)
+            .map_err(|error| ProjectError::new("invalid_input", error.to_string()))?;
+        if settings.as_object().is_none() {
+            return Err(ProjectError::new(
+                "invalid_input",
+                "Quote settings must be an object.",
+            ));
+        }
+        Ok(settings)
+    }
+
+    fn preview_quote_pack(
+        &mut self,
+        session: &str,
+        view: &str,
+        request: Option<&str>,
+    ) -> Result<Value, ProjectError> {
         self.check_project_session(session)?;
         self.check_view(view)?;
-        let receipt = self.api.call("preview_quote_pack", &Value::Null)?;
+        let receipt = self
+            .api
+            .call("preview_quote_pack", &Self::quote_request(request)?)?;
         receipt
             .as_object()
             .and_then(|fields| fields.get("result"))
@@ -155,10 +177,17 @@ impl OpenProject {
             })
     }
 
-    fn save_quote_pack(&mut self, session: &str, view: &str) -> Result<Value, ProjectError> {
+    fn save_quote_pack(
+        &mut self,
+        session: &str,
+        view: &str,
+        request: Option<&str>,
+    ) -> Result<Value, ProjectError> {
         self.check_project_session(session)?;
         self.check_view(view)?;
-        let receipt = self.api.save_quote_pack()?;
+        let receipt = self
+            .api
+            .save_quote_pack_request(&Self::quote_request(request)?)?;
         receipt
             .as_object()
             .and_then(|fields| fields.get("result"))
@@ -1133,19 +1162,21 @@ mod project_tests {
 
         assert_eq!(
             project
-                .preview_quote_pack("7", "1")
+                .preview_quote_pack("7", "1", Some("{"))
                 .expect_err("older project")
                 .code,
             "project_changed"
         );
         assert_eq!(
             project
-                .preview_quote_pack("8", "0")
+                .preview_quote_pack("8", "0", Some("{"))
                 .expect_err("older drawing")
                 .code,
             "drawing_changed"
         );
-        let preview = project.preview_quote_pack("8", "1").expect("current quote");
+        let preview = project
+            .preview_quote_pack("8", "1", None)
+            .expect("current quote");
         assert_eq!(
             preview,
             sc_cli::profile_setup::edition_for_display(expected)
@@ -1153,6 +1184,13 @@ mod project_tests {
         assert_eq!(
             preview.as_object().expect("quote report")["package_completeness"].as_text(),
             Some("blocked")
+        );
+        assert_eq!(
+            project
+                .preview_quote_pack("8", "1", Some("[]"))
+                .expect_err("settings must be an object")
+                .code,
+            "invalid_input"
         );
         let after = project
             .api
@@ -1208,7 +1246,7 @@ mod project_tests {
         let mut project = reopen();
         assert_eq!(
             project
-                .save_quote_pack("8", "0")
+                .save_quote_pack("8", "0", Some(r#"{"order_quantities":{"M":1}}"#))
                 .expect_err("older drawing")
                 .code,
             "drawing_changed"
@@ -1220,7 +1258,7 @@ mod project_tests {
             .expect("canonical quote");
         let canonical = preview.as_object().expect("preview receipt")["result"].to_text();
         let receipt = project
-            .save_quote_pack("8", "1")
+            .save_quote_pack("8", "1", None)
             .expect("save the checked quote");
         let fields = receipt.as_object().expect("save receipt");
         assert_eq!(fields["approval"].as_text(), Some("unapproved"));
@@ -1245,8 +1283,64 @@ mod project_tests {
             .expect("HTML text")
             .contains("<td>90</td>"));
         assert_eq!(
-            reopen().save_quote_pack("8", "1").expect("repeat the save"),
+            reopen()
+                .save_quote_pack("8", "1", None)
+                .expect("repeat the save"),
             receipt
+        );
+
+        let order = r#"{"order_quantities":{"M":9007199254740993}}"#;
+        let draft_path = fixture.path.join("draft.json");
+        let draft = fs::read(&draft_path).expect("draft before order");
+        let order_preview = project
+            .preview_quote_pack("8", "1", Some(order))
+            .expect("preview order quantities");
+        let order_counts = &order_preview.as_object().expect("quote")["order_quantities"];
+        assert_eq!(
+            order_counts.as_object().expect("counts")["total_quantity"].as_text(),
+            Some("9007199254740993")
+        );
+        assert_eq!(fs::read(&draft_path).expect("draft after preview"), draft);
+        let before = project.api.recording();
+        let steps = before.as_ref().expect("recording").as_object().expect("session")["steps"]
+            .as_list().expect("recorded steps");
+        assert_eq!(steps.last(), Some(&parse(
+            r#"{"do":"preview_quote_pack","order_quantities":{"M":9007199254740993}}"#,
+        ).expect("exact preview request")));
+        let invalid = project
+            .save_quote_pack("8", "1", Some(r#"{"order_quantities":{"L":1}}"#))
+            .expect_err("unknown order size");
+        assert_eq!(invalid.field.as_deref(), Some("order_quantities"));
+        assert_eq!(project.api.recording(), before);
+        let ordered = project
+            .save_quote_pack("8", "1", Some(order))
+            .expect("save ordered quote");
+        let order_files = ordered.as_object().expect("order receipt");
+        assert_ne!(order_files["path"], fields["path"]);
+        let order_json = fixture
+            .path
+            .join(order_files["path"].as_text().expect("order data path"));
+        let order_html = fixture.path.join(
+            order_files["document_path"].as_text().expect("order HTML path"),
+        );
+        let data = fs::read_to_string(order_json).expect("saved order data");
+        let printable = fs::read_to_string(order_html).expect("saved order document");
+        assert!(data.contains(r#""total_quantity": 9007199254740993"#));
+        assert!(printable.contains("<td>M</td><td>9007199254740993</td>"));
+        assert_eq!(
+            sc_store::sha256_hex(data.as_bytes()),
+            order_files["sha256"].as_text().expect("data digest")
+        );
+        assert_eq!(
+            sc_store::sha256_hex(printable.as_bytes()),
+            order_files["document_sha256"].as_text().expect("HTML digest")
+        );
+        assert_eq!(fs::read(draft_path).expect("draft after order"), draft);
+        assert_eq!(
+            reopen()
+                .save_quote_pack("8", "1", Some(order))
+                .expect("repeat order"),
+            ordered
         );
 
         fs::write(&html, b"existing quote review").expect("conflicting local document");
@@ -1254,7 +1348,7 @@ mod project_tests {
         let trace = changed.api.recording();
         assert_eq!(
             changed
-                .save_quote_pack("8", "1")
+                .save_quote_pack("8", "1", None)
                 .expect_err("quote file conflict")
                 .code,
             "quote_pack_conflict"
@@ -2856,6 +2950,7 @@ pub(super) async fn preview_quote_pack(
     app: AppHandle,
     session: String,
     view: String,
+    request: Option<String>,
 ) -> Result<String, ProjectError> {
     with_open_project(app, move |opened| {
         opened
@@ -2865,7 +2960,7 @@ pub(super) async fn preview_quote_pack(
                     "Open a drafted project before previewing a quote pack.",
                 )
             })?
-            .preview_quote_pack(&session, &view)
+            .preview_quote_pack(&session, &view, request.as_deref())
             .map(|report| report.to_text())
     })
     .await
@@ -2875,6 +2970,7 @@ pub(super) async fn save_quote_pack(
     app: AppHandle,
     session: String,
     view: String,
+    request: Option<String>,
 ) -> Result<String, ProjectError> {
     with_open_project(app, move |opened| {
         opened
@@ -2884,7 +2980,7 @@ pub(super) async fn save_quote_pack(
                     "Open a drafted project before saving a quote pack.",
                 )
             })?
-            .save_quote_pack(&session, &view)
+            .save_quote_pack(&session, &view, request.as_deref())
             .map(|report| report.to_text())
     })
     .await

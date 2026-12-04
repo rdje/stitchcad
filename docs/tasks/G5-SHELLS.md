@@ -191,6 +191,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.native-withdrawal-review` `done` (1382).
 - ID: `G5-SHELLS.12.catalog.native-legend` `done` (1383).
 - ID: `G5-SHELLS.12.catalog.web-profile-lint` `done` (1384).
+- ID: `G5-SHELLS.12.catalog.native-artifact-effect` `pending` (inline policy labels, D519).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -198,20 +199,20 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.13.order-counts.contract` `done` (1385).
 - ID: `G5-SHELLS.13.order-counts.wasm` `done` (1386).
 - ID: `G5-SHELLS.13.order-counts.web` `done` (1387).
-- ID: `G5-SHELLS.13.order-counts.native-transport` `pending` (desktop revision guard and exact counts).
+- ID: `G5-SHELLS.13.order-counts.native-transport` `done` (1388).
 - ID: `G5-SHELLS.13.order-counts.native` `pending` (desktop order controls).
 - ID: `G5-SHELLS.13.order-counts.verify` `pending` (after both shells).
 - ID: `G5-SHELLS.14` `pending` (G5 exit/G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.order-counts.native-transport` | `pending` | Exact order input through the desktop revision guard. |
+| 1 | `G5-SHELLS.13.order-counts.native` | `pending` | Desktop order controls and reviewed quantities. |
 ## Acceptance Checklist
-### G5-SHELLS.13.order-counts.web
-- [x] Root cause — browser showed no order fields (replay rc=1).
-- [x] Addressed — exact browser preview/download, two display modes and 504 IDs (rc=0).
-- [x] No regression — blank order, stale links, refusals, reopen, markup and book (rc=0).
+### G5-SHELLS.13.order-counts.native-transport
+- [x] Root cause — native quote commands accepted only session and view (source check rc=0).
+- [x] Addressed — two native quote tests cover exact counts, guards and saved digests (rc=0).
+- [x] No regression — default quote, malformed requests, repeat, collision and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1387.
+Seed `0e468ab0`. STITCHCAD-G1-1388.

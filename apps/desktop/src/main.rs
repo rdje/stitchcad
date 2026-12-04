@@ -815,15 +815,16 @@ async fn cancel_profile_production(job: String, app: AppHandle) -> Result<(), Pr
 async fn preview_quote_pack(
     session: String,
     view: String,
+    request: Option<String>,
     app: AppHandle,
 ) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
-        canvas::preview_quote_pack(app, session, view).await
+        canvas::preview_quote_pack(app, session, view, request).await
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
     {
-        let _ = (session, view, app);
+        let _ = (session, view, request, app);
         Err(ProjectError::new(
             "viewport",
             "Quote pack preview is unavailable on this target.",
@@ -835,15 +836,16 @@ async fn preview_quote_pack(
 async fn save_quote_pack(
     session: String,
     view: String,
+    request: Option<String>,
     app: AppHandle,
 ) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
-        canvas::save_quote_pack(app, session, view).await
+        canvas::save_quote_pack(app, session, view, request).await
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
     {
-        let _ = (session, view, app);
+        let _ = (session, view, request, app);
         Err(ProjectError::new(
             "viewport",
             "Quote pack save is unavailable on this target.",
