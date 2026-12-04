@@ -155,6 +155,19 @@ impl OpenProject {
             })
     }
 
+    fn save_quote_pack(&mut self, session: &str, view: &str) -> Result<Value, ProjectError> {
+        self.check_project_session(session)?;
+        self.check_view(view)?;
+        let receipt = self.api.save_quote_pack()?;
+        receipt
+            .as_object()
+            .and_then(|fields| fields.get("result"))
+            .cloned()
+            .ok_or_else(|| {
+                ProjectError::new("quote_receipt", "The quote save returned no receipt.")
+            })
+    }
+
     fn export_profile_draft(
         &mut self,
         session: &str,
@@ -634,7 +647,7 @@ mod project_tests {
         }
     }
 
-    fn project_fixture(label: &str, with_drawing: bool) -> (Fixture, Value) {
+    fn empty_fixture(label: &str) -> Fixture {
         let current = std::env::current_dir().expect("working directory");
         let root = current
             .ancestors()
@@ -649,11 +662,15 @@ mod project_tests {
         let relative = format!("target/tmp/native-{label}-{}-{nonce}", std::process::id());
         let path = root.join(&relative);
         fs::create_dir(&path).expect("unique project directory");
-        let fixture = Fixture {
+        Fixture {
             root: root.to_path_buf(),
             relative,
             path,
-        };
+        }
+    }
+
+    fn project_fixture(label: &str, with_drawing: bool) -> (Fixture, Value) {
+        let fixture = empty_fixture(label);
         let repository = DirectoryRepository::new(&fixture.path).expect("project files");
         let session = parse(include_str!(
             "../../../conformance/reference-skirt/session.json"
@@ -1146,6 +1163,108 @@ mod project_tests {
             before
         );
         assert!(!fixture.path.join("exports").exists());
+    }
+
+    #[test]
+    fn quote_save_persists_both_documents_and_refuses_a_conflict() {
+        let fixture = empty_fixture("quote-save");
+        let session = parse(r#"{
+          "format":1, "design":"01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "inputs":[{"token":"body_w", "um":80000}],
+          "recipe":"let ease: length = 10 mm\nlet w: length = body_w + ease\nlet h: length = 60 mm\n",
+          "steps":[{"do":"draft", "style":"Panel", "size":"M", "pieces":[{
+            "name":"panel", "quantity":1, "start":["zero","zero"], "grain":[[["ease","ease"],["ease","h"]]],
+            "edges":[{"to":["w","zero"],"width":"ease","corner":"miter"},
+              {"to":["w","h"],"width":"ease","corner":"miter"},
+              {"to":["zero","h"],"width":"ease","corner":"miter"},
+              {"to":["zero","zero"],"width":"ease","corner":"miter"}]
+          }],
+          "release_materials":{
+            "assignments":{"panel":{"material_id":"0000000000000000000000000C"}},
+            "declarations":[{"id":"0000000000000000000000000C", "name":"Main cloth",
+              "revision":1, "source":"0000000000000000000000000D"}]
+          },
+          "release_ease":{"id":"0000000000000000000000000A", "source":"0000000000000000000000000B", "revision":1,
+            "mappings":[{"body":"body_w", "garment_pom":"w", "ease":"ease", "fit":"semi", "measurement":{
+              "landmarks":["left side","right side"], "procedure":"Measure flat.", "tolerance_um":1000
+            }}]},
+          "quote_issue":{"style_id":"P1", "version":"sample A", "issue_date":"2026-12-04"},
+          "release_notions":[]}, {"do":"save"}]
+        }"#).expect("authored quote fixture");
+        let repository = DirectoryRepository::new(&fixture.path).expect("project files");
+        sc_cli::replay(&session, repository).expect("save the drafted project");
+        let reopen = || {
+            let (_, mut api) =
+                open_saved_project(&fixture.root, &fixture.relative).expect("open project");
+            api.call("draft_pattern", &Value::Null)
+                .expect("draw the saved project");
+            OpenProject {
+                session: 8,
+                view: Some("1".to_owned()),
+                api,
+                reviewed_change: None,
+            }
+        };
+        let mut project = reopen();
+        assert_eq!(
+            project
+                .save_quote_pack("8", "0")
+                .expect_err("older drawing")
+                .code,
+            "drawing_changed"
+        );
+        assert!(!fixture.path.join("exports").exists());
+        let preview = project
+            .api
+            .call("preview_quote_pack", &Value::Null)
+            .expect("canonical quote");
+        let canonical = preview.as_object().expect("preview receipt")["result"].to_text();
+        let receipt = project
+            .save_quote_pack("8", "1")
+            .expect("save the checked quote");
+        let fields = receipt.as_object().expect("save receipt");
+        assert_eq!(fields["approval"].as_text(), Some("unapproved"));
+        let json = fixture
+            .path
+            .join(fields["path"].as_text().expect("JSON path"));
+        let html = fixture
+            .path
+            .join(fields["document_path"].as_text().expect("HTML path"));
+        let json_bytes = fs::read(&json).expect("saved canonical JSON");
+        let html_bytes = fs::read(&html).expect("saved printable HTML");
+        assert_eq!(json_bytes, canonical.as_bytes());
+        assert_eq!(
+            fields["sha256"].as_text(),
+            Some(sc_store::sha256_hex(&json_bytes).as_str())
+        );
+        assert_eq!(
+            fields["document_sha256"].as_text(),
+            Some(sc_store::sha256_hex(&html_bytes).as_str())
+        );
+        assert!(std::str::from_utf8(&html_bytes)
+            .expect("HTML text")
+            .contains("<td>90</td>"));
+        assert_eq!(
+            reopen().save_quote_pack("8", "1").expect("repeat the save"),
+            receipt
+        );
+
+        fs::write(&html, b"existing quote review").expect("conflicting local document");
+        let mut changed = reopen();
+        let trace = changed.api.recording();
+        assert_eq!(
+            changed
+                .save_quote_pack("8", "1")
+                .expect_err("quote file conflict")
+                .code,
+            "quote_pack_conflict"
+        );
+        assert_eq!(changed.api.recording(), trace);
+        assert_eq!(
+            fs::read(html).expect("retained conflict"),
+            b"existing quote review"
+        );
+        assert_eq!(fs::read(json).expect("retained quote data"), json_bytes);
     }
 
     #[test]
@@ -2747,6 +2866,25 @@ pub(super) async fn preview_quote_pack(
                 )
             })?
             .preview_quote_pack(&session, &view)
+            .map(|report| report.to_text())
+    })
+    .await
+}
+
+pub(super) async fn save_quote_pack(
+    app: AppHandle,
+    session: String,
+    view: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "project_unavailable",
+                    "Open a drafted project before saving a quote pack.",
+                )
+            })?
+            .save_quote_pack(&session, &view)
             .map(|report| report.to_text())
     })
     .await

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1317 — save the checked desktop quote
+
+Save exact quote JSON and printable HTML together in the active desktop project.
+
 ## STITCHCAD-G1-1316 — preview a quote pack on desktop
 
 Share quote details with the browser and verify the desktop session and drawing.
@@ -714,23 +718,19 @@ Hooks and CI refuse forced artifact additions and freeze legacy outputs (`aab368
 ## STITCHCAD-G1-1037 — complete guarded daily artifact cleanup
 Removed three output trees and stray logs. Residue check passed (`37748599`).
 ## STITCHCAD-G1-1032 — the dev shell's check fails on the hosted Linux runner,and the gauge now shows why a check failed
-G2-02 had passed on this Mac only. On Linux two of its checks fail. A failing check's last lines now reach the gauge's output,so the next run says which. The book says the check has passed on macOS only.
+Two G2-02 checks failed on Linux. The gauge shows failure output, and the book scopes the pass to macOS.
 ## STITCHCAD-G1-1031 — the first hosted run:Z3 agrees with the kernel,ezdxf finds a real defect,and Windows needed long paths
-Z3 agreed on every seed. ezdxf read every entity where our files say,and repaired the numbered files' missing handles:D416,open. Windows could not check out paths of 241 characters,and now enables long paths.
+Z3 agreed on all seeds. ezdxf repaired missing handles (D416). Windows enables long paths for the 241-character checkout paths.
 ## STITCHCAD-G1-1030 — the publication contract pins 1029's changes,and the CI-environment suite is green
 That contract accepts a change only against an immutable commit,so it now names c12defe5. Two frozen cargo commands name each run's own build directory. Part1096 retains 11 older closed leaves of the runtime-proof file.
 ## STITCHCAD-G1-1029 — the full pre-push gate is green again,after nine defects 47 commits left unseen
-
 A fault harness built a copy of the workspace into the shared build,the D400 cause left in place. Six censuses,inventories and frozen lists had drifted,because they ran only before a push. Seven chapter censuses now run at every commit.
 Part1095 retains 26 closed spine leaves whole,because the task files had 420 bytes left.
 ## STITCHCAD-G1-1028 — the director's three open decisions are decided,and a DXF library nobody here wrote joins the hosted run
-
 No book is bought:the reference blocks take FreeSewing,MIT. Nothing is fetched here:Z3 and ezdxf run on the hosted runner. The PDF library evaluation is measured there before the first language pack. Pushes are due at a gate exit too.
 ## STITCHCAD-G1-1027 — a factory profile file is read and checked,and every mistake in it names the field to fix
-
 The roadmap's example validates,and a test reads it out of the roadmap itself. An unknown holds no value and its default only ever gets offered. The content version moves when the content does,and only then. Nothing reads a profile yet.
 ## STITCHCAD-G1-1026 — the G3 exit review reads 10 met and 1 not met,and every garment the roadmap names is proved
-
 G3 met ten of eleven clauses. An independent drafting engine remains parked with commercial CAD. `git show 5cf60a19 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1025 — what a notch means and how a file says it,in both dialects,with a documented default
 

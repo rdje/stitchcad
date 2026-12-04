@@ -581,6 +581,21 @@ impl Api {
         Ok(receipt)
     }
 
+    /// Saves the checked quote and printable document from the active session.
+    /// # Errors
+    /// The caller lacks an authority, the quote fails its checks or the project could not save.
+    pub fn save_quote_pack(&mut self) -> Result<Value, ApiError> {
+        let export = with_verb("export_quote_pack", &Value::Null);
+        let receipt = self
+            .running
+            .as_mut()
+            .ok_or_else(Self::no_design)?
+            .save_quote_pack(&export)?;
+        self.recorded
+            .extend([export, with_verb("save", &Value::Null)]);
+        Ok(receipt)
+    }
+
     /// Saves a private Factory Profile edition in the active project.
     ///
     /// # Errors

@@ -192,7 +192,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12`
   Status: `pending` (localize units, construction and alerts. Check safety, coverage and RTL grain/winding/orientation).
 - ID: `G5-SHELLS.13`
-  Status: `in_progress` (factory quote per G5-06. Order counts open).
+  Status: `in_review` (G5-06, .9/.10. Order counts open).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
 - ID: `G5-SHELLS.13.pom` `done` (1305).
 - ID: `G5-SHELLS.13.pom.metadata` `done` (1306).
@@ -206,19 +206,19 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.13.web.preview` `done` (1314).
 - ID: `G5-SHELLS.13.web.save` `done` (1315).
 - ID: `G5-SHELLS.13.native.preview` `done` (1316).
-- ID: `G5-SHELLS.13.native.save` `pending`.
+- ID: `G5-SHELLS.13.native.save` `done` (1317).
 - ID: `G5-SHELLS.14`
   Status: `pending` (exit checks and G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.native.save` | `pending` | Save the desktop quote. |
+| 1 | `G5-SHELLS.12` | `pending` | Language pack and RTL. |
 ## Acceptance Checklist
-### G5-SHELLS.13.native.preview
-- [x] Root cause — prior desktop lacked quote preview (rc=1).
-- [x] Addressed — native session/view and desktop report checks (rc=0).
-- [x] No regression — browser quote checks and book census (rc=0).
+### G5-SHELLS.13.native.save
+- [x] Root cause — prior desktop lacked quote save (rc=1).
+- [x] Addressed — native exact JSON/HTML, retry and conflict tests (rc=0).
+- [x] No regression — native preview and book census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1316.
+Seed `0e468ab0`. STITCHCAD-G1-1317.

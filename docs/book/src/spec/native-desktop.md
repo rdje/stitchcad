@@ -395,6 +395,19 @@ shows **Quote ready for review** and remains unapproved. The preview writes
 no project files. It is available before a Factory Profile edition is selected.
 [Quote declarations and example](command-line.md#preview-the-quote-pack-inventory)
 
+### Save a checked quote pack
+
+Choose **Save quote pack** in **Export draft**. The app checks the active
+drawing and saves the canonical JSON and printable HTML together under
+`exports/` in the open project folder. The report shows both file paths.
+Open the HTML file in a browser to read or print it. For example, the
+garment targets chart shows the measurement for each declared size in
+millimetres. Both files describe one garment and remain unapproved.
+
+An identical repeat reuses the saved files. A blocked quote or different
+bytes at either destination refuse the save and leave the project intact.
+[File identities and conflicts](command-line.md#save-a-checked-quote-pack)
+
 ## Preview a Factory Profile
 
 Open a saved project folder and choose **Factory Profile**. Enter the

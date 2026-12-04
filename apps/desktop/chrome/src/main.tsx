@@ -1874,15 +1874,18 @@ type DraftExportContext = {
 
 function QuotePackControls({ session, view, disabled, setSaving }: DraftExportContext) {
   const [preview, setPreview] = useState<QuotePreview>({ kind: "idle" });
+  const [save, setSave] = useState<ExportState>({ kind: "idle" });
   const content = useRef<HTMLElement>(null);
   const running = preview.kind === "running";
+  const saving = save.kind === "running";
+  const busy = disabled || running || saving;
 
   useEffect(() => {
     if (preview.kind === "ready") content.current?.focus();
   }, [preview]);
 
   async function previewQuote() {
-    if (disabled || running) return;
+    if (busy) return;
     setSaving(true);
     setPreview({ kind: "running" });
     try {
@@ -1895,9 +1898,38 @@ function QuotePackControls({ session, view, disabled, setSaving }: DraftExportCo
     }
   }
 
+  async function saveQuote() {
+    if (busy) return;
+    setSaving(true);
+    setSave({ kind: "running" });
+    try {
+      const report = await invoke<string>("save_quote_pack", { session, view });
+      const { path, document_path } = JSON.parse(report) as { path: string; document_path: string };
+      setSave({ kind: "saved", files: [path, document_path] });
+    } catch (error) {
+      const blocked = typeof error === "object" && error !== null && "code" in error
+        && error.code === "quote_pack_blocked";
+      const message = blocked ? "Preview the quote pack to see which draft fields need input."
+        : errorMessage(error, "The quote pack could not be saved.");
+      setSave({ kind: "failed", message });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return <div className="profile-review">
-    <button type="button" disabled={disabled || running} aria-controls="quote-pack-preview"
-      onClick={previewQuote}>Preview quote pack</button>
+    <div className="quote-pack-actions">
+      <button type="button" disabled={busy} aria-controls="quote-pack-preview" onClick={previewQuote}>Preview quote pack</button>
+      <button type="button" disabled={busy} aria-controls="quote-pack-save" onClick={saveQuote}>Save quote pack</button>
+    </div>
+    <div id="quote-pack-save" role="status">
+      {saving && <p>Saving quote pack…</p>}
+      {save.kind === "saved" && <>
+        <p>Unapproved quote pack saved in the project folder.</p>
+        <ul>{save.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
+      </>}
+    </div>
+    {save.kind === "failed" && <p className="error" role="alert">{save.message}</p>}
     {running && <p role="status">Checking quote pack…</p>}
     {preview.kind === "failed" && <p className="error" role="alert">{preview.message}</p>}
     <section id="quote-pack-preview" className="quote-pack-preview" aria-labelledby="quote-pack-title"

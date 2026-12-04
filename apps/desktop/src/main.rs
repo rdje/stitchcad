@@ -832,6 +832,26 @@ async fn preview_quote_pack(
 }
 
 #[tauri::command]
+async fn save_quote_pack(
+    session: String,
+    view: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::save_quote_pack(app, session, view).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, view, app);
+        Err(ProjectError::new(
+            "viewport",
+            "Quote pack save is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn prepare_release_candidate(
     session: String,
     view: String,
@@ -980,6 +1000,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         check_profile_production,
         cancel_profile_production,
         preview_quote_pack,
+        save_quote_pack,
         prepare_release_candidate,
         navigate_viewport,
         select_viewport_piece,
@@ -1014,6 +1035,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         check_profile_production,
         cancel_profile_production,
         preview_quote_pack,
+        save_quote_pack,
         prepare_release_candidate,
         navigate_viewport,
         select_viewport_piece
