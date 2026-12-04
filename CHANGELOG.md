@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1310 — preview authored quote issue data
+
+Keep the style ID, version and validated calendar date with the quote pack.
+
 ## STITCHCAD-G1-1309 — preview placed notions and counts in the quote pack
 
 Show the checked hardware inventory and unresolved physical copy allocation.
@@ -635,17 +639,13 @@ Put the sew boundary on cut for downstream allowance and record its owner (D428,
 ## STITCHCAD-G1-1062 — apply unresolved allowance policy in named DXF drafts
 Keep the sew boundary and record omitted cut and notches or enforce blocks (`799d33bc`).
 ## STITCHCAD-G1-1061 — apply unresolved notch policy in named DXF drafts
-
-Unresolved notch geometry omits its strokes and records affected pieces. An explicit block prevents both files (`c924ded6`).
+Omit unresolved notch strokes with piece records or enforce blocks (`c924ded6`).
 ## STITCHCAD-G1-1060 — export a named Factory Profile draft from a session
-
-The saved DXF and record retain the checked settings from the pinned profile (`7cf06236`).
+Save DXF and its checked, pinned settings (`7cf06236`).
 ## STITCHCAD-G1-1059 — scope profile candidate solving per artifact
-
-Candidate solving uses requested and applicable rule fields. Explanations use authored values (`95cf266f`).
+Solve relevant rules and explain authored values (`95cf266f`).
 ## STITCHCAD-G1-1058 — enforce named DXF draft format settings
-
-The named writer uses selected millimetre, R12 and cut/sew settings and records their provenance (`d90af9aa`).
+Write pinned millimetre, R12 and cut/sew settings with provenance (`d90af9aa`).
 ## STITCHCAD-G1-1057 — evaluate bound DXF format decisions
 
 Open format fields carry their resolution paths, and assumptions and preferences carry provenance (`d0ed38c8`).

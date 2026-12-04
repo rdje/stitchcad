@@ -23,8 +23,8 @@ pub use composition::{
 
 pub use candidates::{CandidateOutcome, CandidateStop, GeometryRejection};
 pub use evidence::{
-    ClaimScope, EvidenceBadge, EvidenceLedger, EvidenceRecord, ObservationResult, RevocationRecord,
-    EVIDENCE_LEDGER_PATH,
+    date_is_valid, ClaimScope, EvidenceBadge, EvidenceLedger, EvidenceRecord, ObservationResult,
+    RevocationRecord, EVIDENCE_LEDGER_PATH,
 };
 pub use notch_binding::{
     notch_dimension_um, NotchArtifactField, NotchArtifactScope, NotchBindingFields, NotchContext,

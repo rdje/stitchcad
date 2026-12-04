@@ -3872,9 +3872,9 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     assert_eq!(
         quote["blocking_fields"],
         parse(
-            r#"["release_materials.assignments[facing]","release_ease.mappings","release_notions"]"#
+            r#"["release_materials.assignments[facing]","release_ease.mappings","release_notions","quote_issue"]"#
         )
-        .expect("open fabric, POM and notions fields")
+        .expect("open quote fields")
     );
     assert_eq!(
         quote["pieces"],
@@ -4621,6 +4621,10 @@ fn release_manifest_preview_checks_notion_counts_against_placed_buttons() {
     };
     let pending_quote = quote(&mut server);
     assert_eq!(pending_quote["notions"], pending);
+    assert_eq!(
+        pending_quote["quote_issue"],
+        parse(r#"{"state":"unknown"}"#).expect("open issue")
+    );
     assert!(pending_quote["blocking_fields"]
         .as_list()
         .expect("quote blockers")
@@ -4640,6 +4644,9 @@ fn release_manifest_preview_checks_notion_counts_against_placed_buttons() {
         .expect("notion declaration")
     };
     draft.insert("release_notions".to_owned(), declaration(1));
+    let issue = parse(r#"{"style_id":"SK-04","version":"sample B","issue_date":"2024-02-29"}"#)
+        .expect("authored quote issue");
+    draft.insert("quote_issue".to_owned(), issue.clone());
     write(&mut server, &draft).expect("matches the placed button");
     server
         .call("save_project", "{}")
@@ -4653,6 +4660,7 @@ fn release_manifest_preview_checks_notion_counts_against_placed_buttons() {
     let ready = notions(&mut server);
     let ready_quote = quote(&mut server);
     assert_eq!(ready_quote["notions"], ready);
+    assert_eq!(ready_quote["quote_issue"], issue);
     assert!(!ready_quote["blocking_fields"]
         .as_list()
         .expect("quote blockers")
@@ -8255,7 +8263,7 @@ fn the_draft_tools_schema_admits_everything_a_draft_holds() {
         .as_object()
         .expect("properties")
         .clone();
-    let mut held = vec!["trues".to_owned()];
+    let mut held = vec!["trues".to_owned(), "quote_issue".to_owned()];
     for text in [
         include_str!("../../../conformance/reference-bodice/session.json"),
         include_str!("../../../conformance/reference-trousers/session.json"),

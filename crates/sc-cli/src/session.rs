@@ -8,9 +8,9 @@ use crate::outline::svg;
 use crate::release_manifest::{
     artifact_requests, candidate_path, check_attachments, check_candidate, declared_cut_scope,
     declared_ease_scope, declared_material_scope, declared_size_scope, manifest_preview,
-    notion_scope, quote_inventory, quote_pom_chart, quote_stitch_scope, read_candidate_files,
-    retain_verified_members, sewing_scope, stage_candidate, ManifestScope, ProductionCheck,
-    QuoteScope,
+    notion_scope, quote_inventory, quote_issue, quote_pom_chart, quote_stitch_scope,
+    read_candidate_files, retain_verified_members, sewing_scope, stage_candidate, ManifestScope,
+    ProductionCheck, QuoteScope,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -1506,6 +1506,8 @@ impl<R: Repository> Session<R> {
             .map_err(|error| Failure::at(step, "layer_index_invalid", error))?;
         declared_material_scope(&prospective, &description)
             .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
+        quote_issue(&description)
+            .map_err(|error| Failure::at(step, "quote_issue_invalid", error))?;
         if fields.contains_key("pieces") {
             declared_ease_scope(&prospective, &description, &self.inputs, || Ok(&known))
                 .map_err(|error| Failure::at(step, "release_ease_scope_invalid", error))?;
@@ -2040,6 +2042,8 @@ impl<R: Repository> Session<R> {
         let notions = notion_scope(drawing, &description, || Ok(&lengths))
             .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?
             .map(|scope| scope.declaration);
+        let issue = quote_issue(&description)
+            .map_err(|error| Failure::at(step, "quote_issue_invalid", error))?;
         Ok(quote_inventory(
             drawing,
             &self.bus.state().definition().drafting,
@@ -2049,6 +2053,7 @@ impl<R: Repository> Session<R> {
                 sewing,
                 seam_allowances: allowances,
                 notions,
+                issue,
             },
         ))
     }

@@ -452,7 +452,9 @@ fn read_hashes(reader: &mut Reader, value: &Value) -> Option<BTreeMap<FilePath, 
     Some(hashes)
 }
 
-fn date_is_valid(date: &str) -> bool {
+/// Checks a Gregorian calendar date written as `YYYY-MM-DD`.
+#[must_use]
+pub fn date_is_valid(date: &str) -> bool {
     let mut parts = date.split('-');
     let (Some(year), Some(month), Some(day), None) =
         (parts.next(), parts.next(), parts.next(), parts.next())

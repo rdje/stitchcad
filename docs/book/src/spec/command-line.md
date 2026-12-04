@@ -896,6 +896,30 @@ Repeated physical copies remain open until the copy allocation is known.
 Use an explicit empty inventory for a draft with no hardware.
 [Hardware declarations](#previewing-the-release-manifest)
 
+#### Style ID, issue date and version
+
+Include `quote_issue` in an explicit draft when you issue a quote pack.
+It records the style ID and version you assign, and a calendar date in
+year-month-day order. The preview copies the authored issue information
+and carries the exact design revision and draft digest alongside it.
+
+```json
+{
+  "quote_issue": {
+    "style_id": "SK-04",
+    "version": "sample B",
+    "issue_date": "2026-12-04"
+  }
+}
+```
+
+An undated draft leaves its issue information open. An invalid date or a
+blank style ID or version is refused before the draft is saved.
+
+| Field | What it holds |
+| --- | --- |
+| `quote_issue` | Authored style ID, pack version and issue date |
+
 ### Previewing the release manifest
 
 Use the same arguments as a production check and set the replay step or MCP

@@ -23,7 +23,7 @@ pub(super) use package::{
     artifact_requests, candidate_path, check_candidate, read_candidate_files,
     retain_verified_members, stage_candidate,
 };
-pub(super) use quote::{quote_inventory, quote_pom_chart, QuoteScope};
+pub(super) use quote::{quote_inventory, quote_issue, quote_pom_chart, QuoteScope};
 pub(super) use sewing::{check_attachments, quote_stitch_scope, sewing_scope, stitch_settings};
 
 pub(crate) struct DeclarationScope {

@@ -4,7 +4,7 @@ use super::{
 };
 use crate::{design::Input, draft::Lengths, family::Size};
 use sc_artifacts::Pattern;
-use sc_profiles::State;
+use sc_profiles::{date_is_valid, State};
 use sc_store::Value;
 use std::collections::BTreeMap;
 
@@ -14,6 +14,34 @@ pub(crate) struct QuoteScope {
     pub(crate) sewing: DeclarationScope,
     pub(crate) seam_allowances: Value,
     pub(crate) notions: Option<DeclarationScope>,
+    pub(crate) issue: Option<Value>,
+}
+
+pub(crate) fn quote_issue(description: &BTreeMap<String, Value>) -> Result<Option<Value>, String> {
+    let Some(value) = description.get("quote_issue") else {
+        return Ok(None);
+    };
+    let fields = value.as_object().ok_or("quote_issue must be an object")?;
+    for field in ["style_id", "version"] {
+        if !fields
+            .get(field)
+            .and_then(Value::as_text)
+            .is_some_and(|text| !text.trim().is_empty())
+        {
+            return Err(format!("quote_issue.{field} must be nonblank text"));
+        }
+    }
+    if !fields
+        .get("issue_date")
+        .and_then(Value::as_text)
+        .is_some_and(date_is_valid)
+    {
+        return Err("quote_issue.issue_date must be a calendar date written YYYY-MM-DD".to_owned());
+    }
+    if fields.len() != 3 {
+        return Err("quote_issue has style_id, version and issue_date".to_owned());
+    }
+    Ok(Some(value.clone()))
 }
 
 pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteScope) -> Value {
@@ -23,6 +51,7 @@ pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteSco
         sewing,
         seam_allowances,
         notions,
+        issue,
     } = scope;
     let materials = materials.as_ref().map(|scope| &scope.record);
     let mut blocking_fields = Vec::new();
@@ -89,6 +118,10 @@ pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteSco
             open()
         }
     };
+    let issue = issue.unwrap_or_else(|| {
+        blocking_fields.push(text("quote_issue"));
+        open()
+    });
     object([
         (
             "design_revision",
@@ -102,6 +135,7 @@ pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteSco
             ]),
         ),
         ("style", text(&drawing.style)),
+        ("quote_issue", issue),
         ("inventory_state", text(state.token())),
         ("package_completeness", text("pending")),
         ("pieces", Value::List(pieces)),
