@@ -246,15 +246,15 @@
                   </div>
                 </fieldset>
                 <label id="profile-parameter-option-row" hidden>
-                  <span id="profile-parameter-option-label">Value</span>
+                  <span id="profile-parameter-option-label"></span>
                   <select id="profile-parameter-option"></select>
                 </label>
                 <label id="profile-parameter-number-row" hidden>
-                  <span id="profile-parameter-number-label">Value</span>
+                  <span id="profile-parameter-number-label"></span>
                   <input id="profile-parameter-number" inputmode="decimal" autocomplete="off">
                 </label>
                 <fieldset id="profile-parameter-notch" hidden disabled>
-                  <legend id="profile-parameter-notch-label">Value</legend>
+                  <legend id="profile-parameter-notch-label"></legend>
                   <label>Shape <select id="profile-parameter-notch-shape"></select></label>
                   <label>Depth (mm) <input id="profile-parameter-notch-depth" inputmode="decimal" autocomplete="off"></label>
                   <label>Width (mm, optional) <input id="profile-parameter-notch-width" inputmode="decimal" autocomplete="off"></label>
@@ -264,25 +264,25 @@
                   </label>
                 </fieldset>
                 <fieldset id="profile-parameter-pair" hidden disabled>
-                  <legend id="profile-parameter-pair-label">Value</legend>
+                  <legend id="profile-parameter-pair-label"></legend>
                   <label>X shrinkage (%) <input id="profile-parameter-pair-x" autocomplete="off"></label>
                   <label>Y shrinkage (%) <input id="profile-parameter-pair-y" autocomplete="off"></label>
                 </fieldset>
                 <fieldset id="profile-parameter-pens" hidden disabled>
-                  <legend id="profile-parameter-pens-label">Value</legend>
+                  <legend id="profile-parameter-pens-label"></legend>
                   <div class="profile-fields" id="profile-parameter-pen-fields"></div>
                 </fieldset>
-                <label id="profile-parameter-effect-row" hidden>Artifact effect
+                <label id="profile-parameter-effect-row" hidden><span id="profile-parameter-effect-label"></span>
                   <select id="profile-parameter-effect">
-                    <option value="">Use the project policy</option>
-                    <option value="blocks_release">Blocks release</option>
-                    <option value="blocks_all">Blocks all artifacts</option>
+                    <option id="profile-parameter-effect-project" value=""></option>
+                    <option id="profile-parameter-effect-block-release" value="blocks_release"></option>
+                    <option id="profile-parameter-effect-block-all" value="blocks_all"></option>
                   </select>
                 </label>
-                <label id="profile-parameter-source-row" hidden>Source of preference <input id="profile-parameter-source"></label>
+                <label id="profile-parameter-source-row" hidden><span id="profile-parameter-source-label"></span> <input id="profile-parameter-source"></label>
                 <label id="profile-parameter-evidence-row" hidden>
                   <input id="profile-parameter-clear-evidence" type="checkbox">
-                  Clear this field’s evidence references for the proposed edition
+                  <span id="profile-parameter-clear-evidence-label"></span>
                 </label>
                 <button id="preview-profile-parameter" type="submit"></button>
               </fieldset>

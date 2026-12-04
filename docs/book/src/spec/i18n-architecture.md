@@ -257,6 +257,8 @@ The [browser](browser-capabilities.md#preview-a-change-to-a-saved-parameter) and
 [desktop](native-desktop.md#preview-a-change-to-a-saved-parameter) parameter
 editors expand field groups, answer states and preview and save controls.
 The typed values and edition pins passed to the preview and save stay exact.
+The browser also expands default, artifact effect, preference source and
+evidence controls. The preview keeps the selected values and authored source.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and

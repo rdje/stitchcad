@@ -757,6 +757,12 @@ function configureProfileParameterControls(message) {
   document.getElementById("profile-parameter-assumed").textContent = message("profile-review-assumed");
   document.getElementById("profile-parameter-preference").textContent = message("profile-review-preference");
   profileParameterSolverChoice.textContent = message("profile-review-choice");
+  document.getElementById("profile-parameter-effect-label").textContent = message("profile-uncertainty-effect");
+  document.getElementById("profile-parameter-effect-project").textContent = message("profile-parameter-project-policy");
+  document.getElementById("profile-parameter-effect-block-release").textContent = message("profile-parameter-block-release");
+  document.getElementById("profile-parameter-effect-block-all").textContent = message("profile-parameter-block-all");
+  document.getElementById("profile-parameter-source-label").textContent = message("profile-parameter-preference-source");
+  document.getElementById("profile-parameter-clear-evidence-label").textContent = message("profile-parameter-clear-evidence");
   document.getElementById("preview-profile-parameter").textContent = message("profile-change-preview");
   profileChangePreview.setAttribute("aria-label", message("profile-change-proposed"));
   profileChangeChecks.setAttribute("aria-label", message("profile-change-checks"));
@@ -1670,7 +1676,8 @@ async function start() {
         : domain.map((value) => spec.choices.find((choice) => choice.value === value));
     }
     profileParameterOption.replaceChildren();
-    addSelectOption(profileParameterOption, "", unknown ? "No default" : "Choose a value").disabled = !unknown;
+    const emptyLabel = unknown ? shellMessage("profile-parameter-no-default") : shellMessage("profile-parameter-choose-value");
+    addSelectOption(profileParameterOption, "", emptyLabel).disabled = !unknown;
     for (const [index, choice] of parameterValueChoices.entries()) {
       addSelectOption(profileParameterOption, String(index), choice.label);
     }
@@ -1697,7 +1704,7 @@ async function start() {
     profileParameterOption.required = showOption && !unknown;
     profileParameterNumberRow.hidden = !showNumber;
     profileParameterNumber.required = showNumber && !unknown;
-    const label = unknown ? "Offered default" : "Value";
+    const label = unknown ? shellMessage("profile-uncertainty-default") : shellMessage("profile-uncertainty-value");
     profileParameterOptionLabel.textContent = label;
     profileParameterNumberLabel.textContent = label;
     profileParameterNotch.hidden = !showNotch;

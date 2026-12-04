@@ -190,6 +190,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.native-format` `done` (1354).
 - ID: `G5-SHELLS.12.catalog.web-parameter-controls` `done` (1355).
 - ID: `G5-SHELLS.12.catalog.native-parameter-controls` `done` (1356).
+- ID: `G5-SHELLS.12.catalog.web-parameter-values` `done` (1357).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -211,13 +212,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-parameter-values` | `pending` | Values and provenance controls. |
+| 1 | `G5-SHELLS.12.catalog.native-parameter-values` | `pending` | Values and provenance controls. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-parameter-controls
-- [x] Root cause — React edit button stayed inline (rc=1).
-- [x] Addressed — 379 IDs, TS build and parameter IPC replay (rc=0).
-- [x] No regression — exact browser parity, refused save retained, reopen and book (rc=0).
+### G5-SHELLS.12.catalog.web-parameter-values
+- [x] Root cause — offered default stayed inline (rc=1).
+- [x] Addressed — 386 IDs and four value previews (rc=0).
+- [x] No regression — citation refusal, exact 16-digit save, ledger and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1356.
+Seed `0e468ab0`. STITCHCAD-G1-1357.

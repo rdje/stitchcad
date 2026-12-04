@@ -279,6 +279,13 @@ longer applies. The original observation stays in the project.
 Previewing leaves the open project image and guided setup intact.
 [Typed preview contract](factory-profiles.md#preview-a-parameter-change)
 
+The expanded-text preview also expands **Offered default**, **Artifact
+effect**, **Source of preference** and the evidence checkbox. For
+example, choose **Unknown** and **Blocks all artifacts** for an open
+drawing-units answer. The preview keeps the chosen default and the
+artifact effect. A preference records the source you enter with the
+selected value.
+
 ### Add a parameter
 
 In **Edit parameters**, choose a field under **Add a field**. It starts

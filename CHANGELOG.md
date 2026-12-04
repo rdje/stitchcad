@@ -6,29 +6,18 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
-## STITCHCAD-G1-1356 — share desktop parameter controls
+## STITCHCAD-G1-1357 — localize browser parameter values and provenance
+Four previews and exact width save.
 
-Match browser review and save.
-
-## STITCHCAD-G1-1355 — localize browser parameter controls
-
-Expand field groups, states and review actions.
-
+## STITCHCAD-G1-1356 — share desktop parameter review and save controls
+## STITCHCAD-G1-1355 — expand browser parameter groups, states and actions
 ## STITCHCAD-G1-1354 — share desktop format controls and decisions
 ## STITCHCAD-G1-1353 — expand browser format controls and decisions
 ## STITCHCAD-G1-1352 — localize desktop uncertainty and claim labels
 
-## STITCHCAD-G1-1351 — localize browser uncertainty and evidence
-
-Expand field states and observed claim details.
-
-## STITCHCAD-G1-1350 — localize desktop profile review
-
-Share edition details and rule headings.
-
-## STITCHCAD-G1-1349 — localize browser profile review
-
-Expand edition details and rule headings.
+## STITCHCAD-G1-1351 — expand browser field states and claim details
+## STITCHCAD-G1-1350 — localize desktop edition details and rule headings
+## STITCHCAD-G1-1349 — expand browser edition details and rule headings
 
 ## STITCHCAD-G1-1348 — localize desktop saved editions
 
