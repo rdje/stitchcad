@@ -171,15 +171,16 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.native.draft` `done` (1287).
 - ID: `G5-SHELLS.8.native.hpgl` `done` (1288).
 - ID: `G5-SHELLS.8.native.pdf` `done` (1289, four PDF layouts).
-- ID: `G5-SHELLS.8.web.preflight` `done` (1290, production checks).
+- ID: `G5-SHELLS.8.web.preflight` `done` (1290).
 - ID: `G5-SHELLS.8.native.preflight` `done` (1291).
 - ID: `G5-SHELLS.8.web.cancel` `done` (1292).
 - ID: `G5-SHELLS.8.native.cancel` `done` (1296).
 - ID: `G5-SHELLS.8.native.cancel.worker` `done` (1295).
 - ID: `G5-SHELLS.8.web.manifest` `done` (1297).
 - ID: `G5-SHELLS.8.native.manifest` `done` (1298).
-- ID: `G5-SHELLS.8.web.prepare`
-  Status: `pending` (prepare an unapproved candidate).
+- ID: `G5-SHELLS.8.web.prepare` `done` (1299).
+- ID: `G5-SHELLS.8.native.prepare`
+  Status: `pending` (prepare a desktop candidate).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity. D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
@@ -195,13 +196,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.web.prepare` | `pending` | Prepare checked package. |
+| 1 | `G5-SHELLS.8.native.prepare` | `pending` | Save a checked package. |
 ## Acceptance Checklist
-### G5-SHELLS.8.native.manifest
-- [x] Root cause — `check-production-manifest.cjs` on prior TSX found no preview (rc=1).
-- [x] Addressed — macOS worker matches nine CLI fields for DXF/HPGL/PDF. TSX checks owners, cancel and focus (rc=0).
-- [x] No regression — exact open drawing and worker lifecycle tests, check replays and rendered book pass (rc=0).
+### G5-SHELLS.8.web.prepare
+- [x] Root cause — `check-browser-release-prepare.mjs` on prior JS/Wasm found no control (rc=1).
+- [x] Addressed — exact fresh CLI DXF/HPGL/PDF bytes, idempotent retry and both refusal cases (rc=0).
+- [x] No regression — manifest/check replays, exact shell command census and book pass (rc=0).
 ## Verification Log
-Both manifest previews write no files. Live proof in .10.
+Fresh CLI PDF fixture replaces the prior fixture's intentional corruption. Live proof .10.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1298.
+Seed `0e468ab0`. STITCHCAD-G1-1299.

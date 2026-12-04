@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1299 — prepare a browser release candidate
+
+Save the exact checked package in the project image for an eligible draft.
+
 ## STITCHCAD-G1-1298 — preview a production manifest on desktop
 
 Review the current drawing, open dependencies and exact file digests.
@@ -502,17 +506,13 @@ Version the private map from logical identities to parameters. Omit it from publ
 ## STITCHCAD-G1-1106 — keep PDF piece captions clear of outlines
 The PDF checks caption clearance beside the grainline and reserves space above narrow pieces. The reference skirt still fits A0.
 ## STITCHCAD-G1-1105 — apply material compensation to PDF previews
-
-Pinned previews apply signed X/Y shrinkage and retain the scale square. The footer and companion identify assumed or open material.
+Apply signed X/Y shrinkage and retain true scale. Record assumed or open material.
 ## STITCHCAD-G1-1104 — apply notch geometry to PDF previews
-
-Pinned previews draw selected slit and V dimensions at true scale. Open notch geometry preserves the outline and records omissions when policy allows the preview.
+Draw selected slit and V dimensions at true scale. Keep outlines and record permitted open omissions.
 ## STITCHCAD-G1-1103 — describe StitchCAD in GitHub About
-
 GitHub About describes parametric drafting, grading, export and versioned Factory Profiles.
 The book introduction identifies the runnable headless tools.
 ## STITCHCAD-G1-1102 — review selected allowance contours in PDF
-
 Pinned PDF previews show the profile's cut or net outline and qualify omitted cut contours (`ad5261f3`).
 ## STITCHCAD-G1-1101 — use pinned drawing units in PDF previews
 

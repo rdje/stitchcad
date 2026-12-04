@@ -400,7 +400,24 @@ impl Shell {
         self.production_review("preview_release_manifest", request)
     }
 
+    /// Prepares and saves an unapproved release candidate in the open project image.
+    /// # Errors
+    /// The request is malformed or the preparation returned no receipt.
+    pub fn prepare_release_candidate(&mut self, request: Value) -> Result<Value, String> {
+        let step = Self::production_step("prepare_release", request)?;
+        let result = self.running.save_release_candidate(&step);
+        if result.is_ok() {
+            self.recorded.extend([step, step_named("save")]);
+        }
+        Self::production_response(result)
+    }
+
     fn production_review(&mut self, command: &str, request: Value) -> Result<Value, String> {
+        let step = Self::production_step(command, request)?;
+        Self::production_response(self.issue(&step))
+    }
+
+    fn production_step(command: &str, request: Value) -> Result<Value, String> {
         let Value::Object(mut fields) = request else {
             return Err("Choose a target and saved Factory Profile edition.".to_owned());
         };
@@ -410,22 +427,23 @@ impl Shell {
                 "target" | "factory_profile" | "roll_width_um" | "layout"
             )
         }) {
-            return Err(
-                "The production check takes a target, a saved edition and its writer settings."
-                    .to_owned(),
-            );
+            return Err("Choose a target, a saved edition and its writer settings.".to_owned());
         }
         fields.insert("do".to_owned(), text(command));
-        let (key, value) = match self.issue(&Value::Object(fields)) {
+        Ok(Value::Object(fields))
+    }
+
+    fn production_response(result: Result<Value, Failure>) -> Result<Value, String> {
+        let (key, value) = match result {
             Ok(Value::Object(mut receipt)) => (
                 "report",
                 edition_for_display(
                     receipt
                         .remove("result")
-                        .ok_or("The production check returned no report.")?,
+                        .ok_or("The production command returned no report.")?,
                 ),
             ),
-            Ok(_) => return Err("The production check returned no report.".to_owned()),
+            Ok(_) => return Err("The production command returned no report.".to_owned()),
             Err(failure) => ("diagnostic", failure.to_value()),
         };
         Ok(Value::Object(BTreeMap::from([(key.to_owned(), value)])))

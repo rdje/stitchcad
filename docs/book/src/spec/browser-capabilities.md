@@ -543,6 +543,24 @@ no files. **Cancel manifest preview** stops the worker and keeps the open
 project available.
 [Manifest fields and release scope](release-contract.md#2-the-manifest-field-by-field)
 
+### Prepare a release candidate
+
+Select **Prepare release candidate** with a complete draft, a saved
+Factory Profile edition and the writer settings. For example, choose
+**Factory Profile PDF** with **A4 tiled** after reviewing the manifest.
+The production writer must produce the same bytes twice and pass the
+package completeness checks. An open ease set blocks preparation and the
+result identifies the unresolved sources.
+
+A successful result shows the unapproved candidate identity and its
+manifest path. The manifest, artifact and companion are saved together
+in the open project image under `release-candidates/<sha256>/`.
+Choose **Save project image** and download the image to keep the package,
+or use **Save browser copy** when that control is available. Repeating
+the same preparation reuses the exact candidate. Existing conflicting
+files block preparation.
+[Candidate identity and approval](release-contract.md#3-identity-approval-and-stale-ification)
+
 ## The product browser matrix
 
 These checks use the app at `68d9b8d9` and the edited skirt in headless Chrome

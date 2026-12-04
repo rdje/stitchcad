@@ -139,6 +139,11 @@ self.onmessage = async ({data}) => {
         if (wasm.sc_production_manifest_preview() !== 0) throw new Error(output());
         result = JSON.parse(output());
         break;
+      case "prepare_release":
+        send(encoder.encode(JSON.stringify(input)));
+        if (wasm.sc_prepare_release_candidate() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
       case "list_profile_evidence":
         send(encoder.encode(JSON.stringify(input)));
         if (wasm.sc_profile_evidence_list() !== 0) throw new Error(output());

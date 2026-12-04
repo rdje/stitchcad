@@ -3541,6 +3541,23 @@ impl<R: Repository> Running<R> {
         self.step_and_save(export)
     }
 
+    /// Prepares and saves one complete unapproved release candidate for an interactive caller.
+    ///
+    /// # Errors
+    /// Preparation or save was refused. A refused save discards the candidate's staged files.
+    pub fn save_release_candidate(&mut self, request: &Value) -> Result<Value, Failure> {
+        let verb = request
+            .as_object()
+            .and_then(|fields| fields.get("do"))
+            .and_then(Value::as_text);
+        if verb != Some("prepare_release") {
+            return Err(Failure::usage(
+                "a release candidate save needs a prepare_release step",
+            ));
+        }
+        self.step_and_save(request)
+    }
+
     /// Stages a Factory Profile edition and saves it in one operation.
     ///
     /// # Errors

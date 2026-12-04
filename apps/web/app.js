@@ -213,6 +213,7 @@ const exportProfileEmpty = document.getElementById("export-profile-empty");
 const prepareExport = document.getElementById("prepare-export");
 const checkExportProduction = document.getElementById("check-export-production");
 const previewExportManifest = document.getElementById("preview-export-manifest");
+const prepareReleaseCandidate = document.getElementById("prepare-release-candidate");
 const cancelExportProduction = document.getElementById("cancel-export-production");
 const exportProductionResult = document.getElementById("export-production-result");
 const exportFile = document.getElementById("export-file");
@@ -1579,6 +1580,8 @@ async function start() {
     checkExportProduction.disabled = true;
     previewExportManifest.hidden = exportProfileSettings.hidden;
     previewExportManifest.disabled = true;
+    prepareReleaseCandidate.hidden = exportProfileSettings.hidden;
+    prepareReleaseCandidate.disabled = true;
     exportRollSettings.hidden = exportFormat.value !== "profile-hpgl";
     exportRollWidth.disabled = exportRollSettings.hidden;
     exportPaperSettings.hidden = exportFormat.value !== "profile-pdf";
@@ -1622,10 +1625,7 @@ async function start() {
       : (diagnostic ? "Production check blocked" : "Production inputs checked · Unapproved");
     exportProductionResult.append(title);
     if (diagnostic) {
-      const message = document.createElement("p");
-      message.textContent = diagnostic.message;
-      exportProductionResult.append(message);
-      if (diagnostic.field) exportProductionResult.append(evidenceDetails([["Field", diagnostic.field]]));
+      showProductionDiagnostic(diagnostic);
     } else if (preview) {
       showManifestDetails(report, edition);
     } else {
@@ -1637,7 +1637,18 @@ async function start() {
       ]));
       showArtifactDigests(report.artifact_hashes, report.profile_content_sha256);
     }
-    exportProductionResult.setAttribute("aria-label", preview ? "Production manifest preview" : "Production check");
+    revealProductionResult(preview ? "Production manifest preview" : "Production check");
+  }
+
+  function showProductionDiagnostic(diagnostic) {
+    const message = document.createElement("p");
+    message.textContent = diagnostic.message;
+    exportProductionResult.append(message);
+    if (diagnostic.field) exportProductionResult.append(evidenceDetails([["Field", diagnostic.field]]));
+  }
+
+  function revealProductionResult(label) {
+    exportProductionResult.setAttribute("aria-label", label);
     exportProductionResult.hidden = false;
     exportProductionResult.focus();
   }
@@ -1823,6 +1834,7 @@ async function start() {
       (!exportProfileSettings.hidden && !exportProfileEdition.value);
     checkExportProduction.disabled = checkExportProduction.hidden || prepareExport.disabled;
     previewExportManifest.disabled = checkExportProduction.disabled;
+    prepareReleaseCandidate.disabled = checkExportProduction.disabled;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
     cancelOpening.hidden = opening === null;
@@ -2442,6 +2454,7 @@ async function start() {
     prepareExport.disabled = exportControls.disabled || !exportProfileEdition.value;
     checkExportProduction.disabled = checkExportProduction.hidden || prepareExport.disabled;
     previewExportManifest.disabled = checkExportProduction.disabled;
+    prepareReleaseCandidate.disabled = checkExportProduction.disabled;
   });
   for (const setting of [exportNotchContext, exportPaperLayout]) {
     setting.addEventListener("change", () => {
@@ -2552,6 +2565,32 @@ async function start() {
   }
   checkExportProduction.addEventListener("click", () => runProductionReview(false));
   previewExportManifest.addEventListener("click", () => runProductionReview(true));
+
+  prepareReleaseCandidate.addEventListener("click", async () => {
+    if (prepareReleaseCandidate.disabled) return;
+    const selection = formats.get(exportFormat.value);
+    if (!selection?.target) return;
+    const settings = profileExportSettings(selection.format);
+    if (!settings) return;
+    clearProductionCheck();
+    await projectOperation("Preparing the release candidate…", async () => {
+      const {report, diagnostic} = await active.request("prepare_release", {target: selection.target, ...settings});
+      const title = document.createElement("strong");
+      title.textContent = diagnostic ? "Release candidate blocked" : "Release candidate prepared · Unapproved";
+      exportProductionResult.append(title);
+      if (diagnostic) {
+        showProductionDiagnostic(diagnostic);
+      } else {
+        clearDownload(projectDownload);
+        exportProductionResult.append(evidenceDetails([
+          ["Candidate SHA-256", report.package_identity.digest],
+          ["Manifest in project", report.manifest_path],
+        ]));
+      }
+      revealProductionResult("Release candidate");
+      showStatus("");
+    });
+  });
 
   async function moveView(action) {
     const worker = active;
