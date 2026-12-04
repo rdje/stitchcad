@@ -165,14 +165,15 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.7.native.policy` `done` (1283, format inputs).
 - ID: `G5-SHELLS.8`
   Status: `in_progress` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
-- ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2 output protection).
-- ID: `G5-SHELLS.8.web.hpgl` `done` (1285, exact roll width).
-- ID: `G5-SHELLS.8.web.pdf` `done` (1286, four PDF layouts).
-- ID: `G5-SHELLS.8.native.draft` `done` (1287, atomic save).
-- ID: `G5-SHELLS.8.native.hpgl` `done` (1288, exact roll width).
+- ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2).
+- ID: `G5-SHELLS.8.web.hpgl` `done` (1285).
+- ID: `G5-SHELLS.8.web.pdf` `done` (1286).
+- ID: `G5-SHELLS.8.native.draft` `done` (1287).
+- ID: `G5-SHELLS.8.native.hpgl` `done` (1288).
 - ID: `G5-SHELLS.8.native.pdf` `done` (1289, four PDF layouts).
-- ID: `G5-SHELLS.8.web.preflight`
-  Status: `pending` (geometry-aware production checks).
+- ID: `G5-SHELLS.8.web.preflight` `done` (1290, production checks).
+- ID: `G5-SHELLS.8.native.preflight`
+  Status: `pending` (desktop production checks).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity on all targets. D517 native recheck in 1287).
 - ID: `G5-SHELLS.10`
@@ -188,13 +189,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.web.preflight` | `pending` | Production check. |
+| 1 | `G5-SHELLS.8.native.preflight` | `pending` | Production check. |
 ## Acceptance Checklist
-### G5-SHELLS.8.native.pdf
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-pdf-export.cjs` on prior TSX found no PDF option (rc=1).
-- [x] Addressed — macOS build and exact `profile_pdf_preview_saves_exact_layouts_at_true_scale` pass with four layouts and open-unit refusal (rc=0).
-- [x] No regression — PDF/HPGL replays, exact native HPGL test and book pass (rc=0).
+### G5-SHELLS.8.web.preflight
+- [x] Root cause — `node target/tmp/check-browser-production-check.mjs` on prior JS/Wasm found no geometry check (rc=1).
+- [x] Addressed — current release Wasm checks all three formats, reports the blocked field and retains image bytes (rc=0).
+- [x] No regression — three draft replays, exact `the_book_and_the_shell_name_every_step_a_session_can_take` and book pass (rc=0).
 ## Verification Log
-All three formats use one native save path. D517 in 1287.
+Browser production check creates no files. Live proof in .10.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1289.
+Seed `0e468ab0`. STITCHCAD-G1-1290.

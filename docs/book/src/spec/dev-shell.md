@@ -70,7 +70,7 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `render` | Not offered: it draws the schematic that predates drafting |
 | `draft` | On opening and after every edit |
 | `export_pattern` | The export buttons |
-| `check_profile_release` | Available through the API and MCP |
+| `check_profile_release` | The Check production inputs button |
 | `preview_release_manifest` | Available through the API and MCP |
 | `prepare_release` | Available through the API and MCP |
 | `export` | Not offered: it writes the schematic that predates drafting |

@@ -211,15 +211,17 @@ const exportPaperLayout = document.getElementById("export-paper-layout");
 const exportProfileReplace = document.getElementById("export-profile-replace");
 const exportProfileEmpty = document.getElementById("export-profile-empty");
 const prepareExport = document.getElementById("prepare-export");
+const checkExportProduction = document.getElementById("check-export-production");
+const exportProductionResult = document.getElementById("export-production-result");
 const exportFile = document.getElementById("export-file");
 const exportRecord = document.getElementById("export-record");
 const imageSuffix = ".stitchcad.json";
 const formats = new Map([
   ["canonical", {format: "canonical", path: "exports/pattern.json", mime: "application/json"}],
   ["dxf", {format: "dxf", semantics: "cut_as_1", path: "exports/pattern.dxf", mime: "application/octet-stream"}],
-  ["profile-dxf", {format: "profile_dxf_draft", extension: "dxf", mime: "application/octet-stream"}],
-  ["profile-hpgl", {format: "profile_hpgl_draft", extension: "plt", mime: "application/octet-stream"}],
-  ["profile-pdf", {format: "profile_pdf_preview", extension: "pdf", mime: "application/pdf"}],
+  ["profile-dxf", {format: "profile_dxf_draft", target: "dxf-aama-named", extension: "dxf", mime: "application/octet-stream"}],
+  ["profile-hpgl", {format: "profile_hpgl_draft", target: "plt", extension: "plt", mime: "application/octet-stream"}],
+  ["profile-pdf", {format: "profile_pdf_preview", target: "pdf-a0", extension: "pdf", mime: "application/pdf"}],
   ["a0", {format: "pdf", layout: "a0", path: "exports/pattern-a0.pdf", mime: "application/pdf"}],
   ["a3", {format: "pdf", layout: "a3_tiled", path: "exports/pattern-a3.pdf", mime: "application/pdf"}],
   ["a4", {format: "pdf", layout: "a4_tiled", path: "exports/pattern-a4.pdf", mime: "application/pdf"}],
@@ -622,6 +624,12 @@ function clearDownload(link) {
 function clearExports() {
   clearDownload(exportFile);
   clearDownload(exportRecord);
+  clearProductionCheck();
+}
+
+function clearProductionCheck() {
+  exportProductionResult.hidden = true;
+  exportProductionResult.replaceChildren();
 }
 
 function clearGradedExports() {
@@ -1521,6 +1529,7 @@ async function start() {
 
   async function loadProfileEditions() {
     clearProfileEditions();
+    clearProductionCheck();
     const {editions, diagnostics} = await active.request("list_profile_editions");
     if (!exportProfileSettings.hidden) showExportEditions(editions);
     editionChoices = editions;
@@ -1561,8 +1570,10 @@ async function start() {
   }
 
   function resetExportProfileSettings() {
-    exportProfileSettings.hidden = !formats.get(exportFormat.value)?.extension;
+    exportProfileSettings.hidden = !formats.get(exportFormat.value)?.target;
     exportProfileSettings.disabled = exportProfileSettings.hidden;
+    checkExportProduction.hidden = exportProfileSettings.hidden;
+    checkExportProduction.disabled = true;
     exportRollSettings.hidden = exportFormat.value !== "profile-hpgl";
     exportRollWidth.disabled = exportRollSettings.hidden;
     exportPaperSettings.hidden = exportFormat.value !== "profile-pdf";
@@ -1574,6 +1585,57 @@ async function start() {
     exportRollWidth.value = "";
     exportRollWidth.removeAttribute("aria-invalid");
     exportProfileReplace.checked = false;
+  }
+
+  function profileExportSettings(format) {
+    const edition = exportEditions.find(({path}) => path === exportProfileEdition.value);
+    if (!edition) return null;
+    const settings = {factory_profile: edition};
+    if (format === "profile_hpgl_draft") {
+      const millimetres = /^(\d*)(?:\.(\d{1,3}))?$/.exec(exportRollWidth.value.trim());
+      const micrometres = millimetres && Number(millimetres[1] + (millimetres[2] ?? "").padEnd(3, "0"));
+      if (!Number.isSafeInteger(micrometres) || micrometres <= 0) {
+        exportRollWidth.setAttribute("aria-invalid", "true");
+        showStatus("Enter a positive roll width in millimetres with up to three decimal places.", true);
+        exportRollWidth.focus();
+        return null;
+      }
+      settings.roll_width_um = micrometres;
+    }
+    if (format === "profile_pdf_preview") {
+      const layout = exportPaperLayout.value;
+      if (!layout) return null;
+      settings.layout = layout;
+    }
+    return settings;
+  }
+
+  function showProductionCheck({report, diagnostic}, edition) {
+    const title = document.createElement("strong");
+    title.textContent = diagnostic ? "Production check blocked" : "Production inputs checked · Unapproved";
+    exportProductionResult.append(title);
+    if (diagnostic) {
+      const message = document.createElement("p");
+      message.textContent = diagnostic.message;
+      exportProductionResult.append(message);
+      if (diagnostic.field) exportProductionResult.append(evidenceDetails([["Field", diagnostic.field]]));
+    } else {
+      const choices = Object.entries(report.factory_candidate_fields ?? {})
+        .filter(([, parameter]) => Object.hasOwn(parameter, "value"))
+        .map(([name, parameter]) => [name.replaceAll("_", " "), profileValueLabel(parameter.value)]);
+      exportProductionResult.append(evidenceDetails([
+        ["Factory Profile", edition.profile_id + " · " + edition.content_version], ...choices,
+      ]));
+      const files = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "Artifact digests";
+      const artifacts = Object.entries(report.artifact_hashes).map(([path, file]) =>
+        [path, file.byte_length + " bytes · " + file.sha256]);
+      files.append(summary, evidenceDetails([["Profile digest", report.profile_content_sha256], ...artifacts]));
+      exportProductionResult.append(files);
+    }
+    exportProductionResult.hidden = false;
+    exportProductionResult.focus();
   }
 
   function viewportBounds(element) {
@@ -1641,7 +1703,7 @@ async function start() {
       previous?.close();
       state = opened.state;
       clearExports();
-      if (formats.get(exportFormat.value)?.extension) exportFormat.value = "canonical";
+      if (formats.get(exportFormat.value)?.target) exportFormat.value = "canonical";
       resetExportProfileSettings();
       clearGradedExports();
       clearDownload(projectDownload);
@@ -1709,6 +1771,7 @@ async function start() {
     exportControls.disabled = busy || !state?.piece_count;
     prepareExport.disabled = exportControls.disabled ||
       (!exportProfileSettings.hidden && !exportProfileEdition.value);
+    checkExportProduction.disabled = checkExportProduction.hidden || prepareExport.disabled;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
     cancelOpening.hidden = opening === null;
@@ -2325,6 +2388,7 @@ async function start() {
     clearExports();
     exportProfileReplace.checked = false;
     prepareExport.disabled = exportControls.disabled || !exportProfileEdition.value;
+    checkExportProduction.disabled = checkExportProduction.hidden || prepareExport.disabled;
   });
   for (const setting of [exportNotchContext, exportPaperLayout]) {
     setting.addEventListener("change", () => {
@@ -2341,32 +2405,18 @@ async function start() {
     event.preventDefault();
     const selection = formats.get(exportFormat.value);
     if (exportControls.disabled || !selection) return;
-    const {mime, extension, ...request} = selection;
-    if (extension) {
-      const edition = exportEditions.find(({path}) => path === exportProfileEdition.value);
-      if (!edition) return;
+    const {mime, extension, target, ...request} = selection;
+    if (target) {
+      const settings = profileExportSettings(request.format);
+      if (!settings) return;
+      const edition = settings.factory_profile;
       const context = exportNotchContext.value;
       const notchContext = context === "sample" || context === "production" ? context : undefined;
       const suffixes = [edition.content_version];
       if (notchContext) suffixes.push(notchContext);
-      if (request.format === "profile_hpgl_draft") {
-        const millimetres = /^(\d*)(?:\.(\d{1,3}))?$/.exec(exportRollWidth.value.trim());
-        const micrometres = millimetres && Number(millimetres[1] + (millimetres[2] ?? "").padEnd(3, "0"));
-        if (!Number.isSafeInteger(micrometres) || micrometres <= 0) {
-          exportRollWidth.setAttribute("aria-invalid", "true");
-          showStatus("Enter a positive roll width in millimetres with up to three decimal places.", true);
-          exportRollWidth.focus();
-          return;
-        }
-        request.roll_width_um = micrometres;
-        suffixes.push(micrometres + "um");
-      }
-      if (request.format === "profile_pdf_preview") {
-        const layout = exportPaperLayout.value;
-        if (!layout) return;
-        request.layout = layout;
-        suffixes.push(layout.replaceAll("_", "-"));
-      }
+      if (settings.roll_width_um) suffixes.push(settings.roll_width_um + "um");
+      if (settings.layout) suffixes.push(settings.layout.replaceAll("_", "-"));
+      Object.assign(request, settings);
       request.path = `exports/factory/${edition.profile_id}/${suffixes.join("-")}.${extension}`;
       request.factory_profile = notchContext ? {...edition, notch_context: notchContext} : edition;
       request.replace = exportProfileReplace.checked;
@@ -2386,6 +2436,20 @@ async function start() {
         throw error;
       }
       showStatus(result.status);
+    });
+  });
+
+  checkExportProduction.addEventListener("click", async () => {
+    if (checkExportProduction.disabled) return;
+    const selection = formats.get(exportFormat.value);
+    if (!selection?.target) return;
+    const settings = profileExportSettings(selection.format);
+    if (!settings) return;
+    clearProductionCheck();
+    await projectOperation("Checking production inputs and geometry…", async () => {
+      const result = await active.request("check_profile_release", {target: selection.target, ...settings});
+      showProductionCheck(result, settings.factory_profile);
+      showStatus("");
     });
   });
 

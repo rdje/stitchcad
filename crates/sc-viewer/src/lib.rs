@@ -346,6 +346,18 @@ pub mod exports {
         })
     }
 
+    /// Checks production inputs for the saved edition, target and writer settings in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_production_check() -> u32 {
+        profile_edition_report(|shell| {
+            with_slot(1, |bytes| {
+                let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
+                let request = parse(text).map_err(|error| error.to_string())?;
+                shell.check_profile_production(request)
+            })
+        })
+    }
+
     fn profile_pin_report(read: impl FnOnce(&Shell, &str, &str) -> Result<Value, String>) -> u32 {
         profile_edition_report(|shell| {
             with_slot(1, |bytes| {

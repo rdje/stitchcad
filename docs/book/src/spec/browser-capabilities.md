@@ -505,6 +505,23 @@ and the adjacent record. Changing the edition, notch dimensions or paper
 layout clears the links to the previous files.
 [Factory Profile PDF and printing rules](pdf-output.md#factory-profile-previews)
 
+### Check a draft’s production inputs
+
+With a drafted project open, select **Factory Profile DXF**, **Factory
+Profile HPGL** or **Factory Profile PDF** and choose a saved edition.
+For HPGL, give the usable roll width. For PDF, choose the paper layout.
+Select **Check production inputs** to evaluate the current drawing and
+the inputs that the selected writer will use. Bound notches use the
+production dimensions, including when the draft form has **Sample** selected.
+
+For example, the named DXF check can select 111 mm after rejecting a
+100 mm cutting-width choice. A used shrinkage field without a value
+blocks the check and identifies the field. The checked result remains
+unapproved. Open **Artifact digests** for the saved profile and the
+two proposed output digests and sizes. The check creates neither file.
+Changing the edition or writer settings clears the result.
+[Production policy and approval](release-contract.md)
+
 ## The product browser matrix
 
 These checks use the app at `68d9b8d9` and the edited skirt in headless Chrome

@@ -74,7 +74,10 @@ pub const COVERAGE: [(&str, &str); 31] = [
     ),
     ("draft", "On opening and after every edit"),
     ("export_pattern", "The export buttons"),
-    ("check_profile_release", "Available through the API and MCP"),
+    (
+        "check_profile_release",
+        "The Check production inputs button",
+    ),
     (
         "preview_release_manifest",
         "Available through the API and MCP",
@@ -369,6 +372,40 @@ impl Shell {
             .inspect_profile_format_policy(profile_id, version, target, stage)
             .map(edition_for_display)
             .map_err(|failure| said(&failure))
+    }
+
+    /// Checks the current drawing against a saved profile and production writer settings.
+    /// # Errors
+    /// The request is malformed or the command returned no report.
+    pub fn check_profile_production(&mut self, request: Value) -> Result<Value, String> {
+        let Value::Object(mut fields) = request else {
+            return Err("Choose a target and saved Factory Profile edition.".to_owned());
+        };
+        if fields.keys().any(|field| {
+            !matches!(
+                field.as_str(),
+                "target" | "factory_profile" | "roll_width_um" | "layout"
+            )
+        }) {
+            return Err(
+                "The production check takes a target, a saved edition and its writer settings."
+                    .to_owned(),
+            );
+        }
+        fields.insert("do".to_owned(), text("check_profile_release"));
+        let (key, value) = match self.issue(&Value::Object(fields)) {
+            Ok(Value::Object(mut receipt)) => (
+                "report",
+                edition_for_display(
+                    receipt
+                        .remove("result")
+                        .ok_or("The production check returned no report.")?,
+                ),
+            ),
+            Ok(_) => return Err("The production check returned no report.".to_owned()),
+            Err(failure) => ("diagnostic", failure.to_value()),
+        };
+        Ok(Value::Object(BTreeMap::from([(key.to_owned(), value)])))
     }
 
     /// Lists the matching evidence for a saved field, preserving exact numbers for display.
