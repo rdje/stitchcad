@@ -24,7 +24,7 @@
         <button id="save-project" type="button" disabled></button>
         <button id="open-browser-copy" type="button" hidden disabled></button>
         <button id="save-browser-copy" type="button" hidden disabled></button>
-        <button id="show-piece-list" type="button" aria-controls="piece-panel" aria-expanded="false" hidden>Piece list</button>
+        <button id="show-piece-list" type="button" aria-controls="piece-panel" aria-expanded="false" hidden></button>
         <button id="show-grading" type="button" aria-controls="grading-panel" aria-expanded="false" hidden>Grading</button>
         <button id="show-profile-editor" type="button" aria-controls="profile-editor" aria-expanded="false" hidden>Factory Profile</button>
       </div>
@@ -97,32 +97,36 @@
     </header>
     <div class="workspace">
       <aside class="workspace-panel" id="piece-panel" aria-labelledby="piece-title" hidden>
-        <h2 id="piece-title">Draft pieces</h2>
+        <h2 id="piece-title"></h2>
         <table>
           <thead>
-            <tr><th scope="col">Piece</th><th scope="col">Size</th><th scope="col">Cut</th></tr>
+            <tr>
+              <th id="piece-name-heading" scope="col"></th>
+              <th id="piece-size-heading" scope="col"></th>
+              <th id="piece-cut-heading" scope="col"></th>
+            </tr>
           </thead>
           <tbody id="piece-rows"></tbody>
         </table>
         <dl id="piece-layer" hidden>
-          <dt>Assembly layer</dt><dd id="piece-layer-value"></dd>
+          <dt id="piece-layer-label"></dt><dd id="piece-layer-value"></dd>
         </dl>
         <section id="piece-label-preview" aria-labelledby="piece-label-title" hidden>
-          <h3 id="piece-label-title">Draft label text</h3>
+          <h3 id="piece-label-title"></h3>
           <ul id="piece-label-lines"></ul>
-          <p id="piece-label-empty" hidden>This piece has no labels in the draft.</p>
+          <p id="piece-label-empty" hidden></p>
         </section>
         <section id="piece-cut-preview" aria-labelledby="piece-cut-title" hidden>
-          <h3 id="piece-cut-title">Cut instructions</h3>
+          <h3 id="piece-cut-title"></h3>
           <dl id="piece-cut-fields"></dl>
           <p id="piece-cut-notice" hidden></p>
         </section>
         <section id="piece-material-preview" aria-labelledby="piece-material-title" hidden>
-          <h3 id="piece-material-title">Material assignment</h3>
+          <h3 id="piece-material-title"></h3>
           <dl id="piece-material-fields" hidden>
-            <dt>Material</dt><dd id="piece-material-name"></dd>
-            <dt>Revision</dt><dd id="piece-material-revision"></dd>
-            <dt>Source</dt><dd id="piece-material-source"></dd>
+            <dt id="piece-material-name-label"></dt><dd id="piece-material-name"></dd>
+            <dt id="piece-material-revision-label"></dt><dd id="piece-material-revision"></dd>
+            <dt id="piece-material-source-label"></dt><dd id="piece-material-source"></dd>
           </dl>
           <p id="piece-material-notice" hidden></p>
         </section>

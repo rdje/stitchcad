@@ -174,7 +174,8 @@ for (const file of [quote, desktop, desktopViewport, browser]) checkMessages(fil
 checkInlineCopy(quote);
 checkInlineCopy(functionScope(desktop, "QuotePackControls"));
 for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows",
-  "configureProjectControls", "configureViewportControls", "viewportSelection"]) {
+  "configureProjectControls", "configureViewportControls", "viewportSelection",
+  "configurePieceControls", "showPieceCut", "showPieceMaterial"]) {
   checkInlineCopy(functionScope(browser, name));
 }
 const handlers = new Map([["previewQuotePack", 0], ["saveQuotePack", 0]]);

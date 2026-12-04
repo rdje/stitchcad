@@ -82,11 +82,11 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.5.size-set` `done` (1203).
 - ID: `G5-SHELLS.5.size-set.web` `done` (1204).
 - ID: `G5-SHELLS.5.size-set.native` `done` (1205).
-- ID: `G5-SHELLS.5.regenerate.web` `done` (1206, seam findings).
-- ID: `G5-SHELLS.5.regenerate.native` `done` (1207, recipe on open drawing).
+- ID: `G5-SHELLS.5.regenerate.web` `done` (1206).
+- ID: `G5-SHELLS.5.regenerate.native` `done` (1207).
 - ID: `G5-SHELLS.5.rule-intake` `done` (1208, D507). Hip 1000, dart XS 40/M 45 mm. XS refused M declaration.
 - ID: `G5-SHELLS.5.rule-evidence` `done` (1209, D508, 16 waist findings to 780 µm, chapter scope).
-- ID: `G5-SHELLS.5.grade.web` `done` (1210, rules and equivalence).
+- ID: `G5-SHELLS.5.grade.web` `done` (1210).
 - ID: `G5-SHELLS.5.grade.native` `done` (1211, rules on open draft).
 - ID: `G5-SHELLS.5.extremes.web` `done` (1212, end verdicts/reader).
 - ID: `G5-SHELLS.5.extremes.native` `done` (1213, end verdicts/reader).
@@ -204,7 +204,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.gtk-viewport` `done` (1329).
 - ID: `G5-SHELLS.12.catalog.web-project` `done` (1330).
 - ID: `G5-SHELLS.12.catalog.native-project` `done` (1331).
-- ID: `G5-SHELLS.12.catalog.web-pieces` `pending`.
+- ID: `G5-SHELLS.12.catalog.web-pieces` `done` (1332).
+- ID: `G5-SHELLS.12.catalog.native-pieces` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -228,13 +229,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-pieces` | `pending` | Browser piece inspection. |
+| 1 | `G5-SHELLS.12.catalog.native-pieces` | `pending` | Desktop piece copy. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-project
-- [x] Root cause — desktop opening title stayed English (rc=1).
-- [x] Addressed — replay expanded form, summary and failures (rc=0).
-- [x] No regression — same IPC and diagnostic, desktop build and book (rc=0).
+### G5-SHELLS.12.catalog.web-pieces
+- [x] Root cause — cutting-side label skipped expansion (rc=1).
+- [x] Addressed — replay cut and material copy, 130 IDs (rc=0).
+- [x] No regression — same Wasm geometry, names, exact revision, bytes and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1331.
+Seed `0e468ab0`. STITCHCAD-G1-1332.

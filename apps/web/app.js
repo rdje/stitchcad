@@ -465,23 +465,25 @@ function showPieceLabels(choice) {
   pieceLabelPreview.hidden = choice === undefined;
 }
 
-function showPieceCut(choice, diagnostic) {
+function showPieceCut(choice, diagnostic, message) {
   const cut = choice?.cutInstructions;
   const checked = cut?.state === "known";
   const fields = document.createDocumentFragment();
   if (checked) {
-    const side = cut.cutting_side === "face" ? "Face up" : "Wrong side up";
-    const fold = cut.cut_on_fold ? `On ${cut.fold_edge}` : "Cut flat";
+    const side = cut.cutting_side === "face" ? message("piece-face-up") : message("piece-wrong-side-up");
+    const fold = cut.cut_on_fold ? message("piece-on-fold", {edge: cut.fold_edge}) : message("piece-cut-flat");
     const pair = cut.mirroring;
-    let mirroring = "Single";
-    if (pair === "mirrored_pairs") mirroring = "Mirrored pairs";
+    let mirroring = message("piece-single");
+    if (pair === "mirrored_pairs") mirroring = message("piece-mirrored-pairs");
     else if (typeof pair === "object") {
-      const hand = pair.handedness === "left" ? "Left" : "Right";
-      mirroring = `${hand} · paired with ${pair.companion}`;
+      const {companion} = pair;
+      mirroring = pair.handedness === "left"
+        ? message("piece-left-with", {companion}) : message("piece-right-with", {companion});
     }
     for (const [label, value] of [
-      ["Cutting side", side], ["Fabric fold", fold], ["Mirroring", mirroring],
-      ["Label fabric", cut.label.fabric], ["Colorway", cut.label.colorway],
+      [message("piece-cutting-side"), side], [message("piece-fabric-fold"), fold],
+      [message("piece-mirroring"), mirroring], [message("piece-label-fabric"), cut.label.fabric],
+      [message("piece-colorway"), cut.label.colorway],
     ]) {
       const term = document.createElement("dt");
       const detail = document.createElement("dd");
@@ -492,19 +494,20 @@ function showPieceCut(choice, diagnostic) {
   }
   pieceCutFields.replaceChildren(fields);
   pieceCutFields.hidden = !checked;
-  pieceCutNotice.textContent = checked ? "" : diagnostic?.message ?? "This piece has no declared cut instructions.";
+  pieceCutNotice.textContent = checked ? "" : diagnostic?.message ?? message("piece-cut-undeclared");
   pieceCutNotice.hidden = checked;
   pieceCutPreview.hidden = choice === undefined;
 }
 
-function showPieceMaterial(choice, diagnostic) {
+function showPieceMaterial(choice, diagnostic, message) {
   const material = choice?.material;
   const assigned = material?.state === "known";
   pieceMaterialName.textContent = material?.name ?? "";
   pieceMaterialRevision.textContent = material?.revision ?? "";
   pieceMaterialSource.textContent = material?.source ?? "";
   pieceMaterialFields.hidden = !assigned;
-  pieceMaterialNotice.textContent = assigned ? "" : diagnostic?.message ?? material?.reason ?? "No material is assigned to this piece.";
+  pieceMaterialNotice.textContent = assigned
+    ? "" : diagnostic?.message ?? material?.reason ?? message("piece-material-unassigned");
   pieceMaterialNotice.hidden = assigned;
   pieceMaterialPreview.hidden = choice === undefined;
 }
@@ -663,6 +666,22 @@ function configureProjectControls(message) {
   document.getElementById("project-name-label").textContent = message("project-name");
   document.getElementById("project-revision-label").textContent = message("project-revision");
   document.getElementById("piece-count-label").textContent = message("project-pieces");
+}
+
+function configurePieceControls(message) {
+  pieceListButton.textContent = message("piece-list");
+  document.getElementById("piece-title").textContent = message("piece-heading");
+  document.getElementById("piece-name-heading").textContent = message("piece-name");
+  document.getElementById("piece-size-heading").textContent = message("piece-size");
+  document.getElementById("piece-cut-heading").textContent = message("piece-cut-quantity");
+  document.getElementById("piece-layer-label").textContent = message("piece-layer");
+  document.getElementById("piece-label-title").textContent = message("piece-draft-labels");
+  pieceLabelEmpty.textContent = message("piece-labels-empty");
+  document.getElementById("piece-cut-title").textContent = message("piece-cut-instructions");
+  document.getElementById("piece-material-title").textContent = message("piece-material-assignment");
+  document.getElementById("piece-material-name-label").textContent = message("piece-material");
+  document.getElementById("piece-material-revision-label").textContent = message("piece-material-revision");
+  document.getElementById("piece-material-source-label").textContent = message("piece-material-source");
 }
 
 function configureViewportControls(message) {
@@ -860,6 +879,7 @@ async function start() {
   const pseudoPreview = document.documentElement.hasAttribute("data-pseudo-preview");
   const shellMessage = createShellMessage("en", globalThis.FluentBundle, await catalogue.text(), pseudoPreview);
   configureProjectControls(shellMessage);
+  configurePieceControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
   const program = await WebAssembly.compileStreaming(response);
@@ -1877,10 +1897,10 @@ async function start() {
       currentPieceChoice?.button.removeAttribute("aria-current");
       choice?.button.setAttribute("aria-current", "true");
       pieceLayer.hidden = choice === undefined;
-      pieceLayerValue.textContent = choice?.layerIndex?.toString() ?? "Unspecified";
+      pieceLayerValue.textContent = choice?.layerIndex?.toString() ?? shellMessage("piece-layer-open");
       showPieceLabels(choice);
-      showPieceCut(choice, cutPlanDiagnostic);
-      showPieceMaterial(choice, materialsDiagnostic);
+      showPieceCut(choice, cutPlanDiagnostic, shellMessage);
+      showPieceMaterial(choice, materialsDiagnostic, shellMessage);
       currentPieceChoice = choice;
     }
     const description = viewportSelection(selected, shellMessage);

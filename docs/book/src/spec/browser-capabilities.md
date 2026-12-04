@@ -90,6 +90,11 @@ for the selected piece. A panel assigned to **Main cloth** shows revision
 The section reads the saved material declarations. **Label fabric** under
 **Cut instructions** describes the wording for the printed label. [Material declarations](command-line.md#previewing-the-release-manifest)
 
+With [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization), the list,
+its headings and cut instructions such as **Face up** expand. The declared
+fold name **place_fold**, fabric name, material revision and draft label text
+retain their authored values.
+
 The release WebAssembly build returned all five rows through the product
 worker for the revision `1` skirt. The focused check exercised outline and
 edge selection through the page code and verified identical saved bytes. The

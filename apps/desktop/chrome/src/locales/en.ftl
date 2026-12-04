@@ -127,3 +127,35 @@ project-open-button = Open
 project-path-hint = Use a path relative to the StitchCAD checkout.
 project-open-failed = The saved project could not be opened.
 project-drawing-unavailable = Drawing unavailable. { $diagnostic }
+
+### Draft piece inspection.
+
+piece-list = Piece list
+piece-heading = Draft pieces
+piece-name = Piece
+piece-size = Size
+piece-cut-quantity = Cut
+piece-layer = Assembly layer
+piece-layer-open = Unspecified
+piece-draft-labels = Draft label text
+piece-labels-empty = This piece has no labels in the draft.
+piece-cut-instructions = Cut instructions
+piece-cutting-side = Cutting side
+piece-face-up = Face up
+piece-wrong-side-up = Wrong side up
+piece-fabric-fold = Fabric fold
+piece-on-fold = On { $edge }
+piece-cut-flat = Cut flat
+piece-mirroring = Mirroring
+piece-single = Single
+piece-mirrored-pairs = Mirrored pairs
+piece-left-with = Left · paired with { $companion }
+piece-right-with = Right · paired with { $companion }
+piece-label-fabric = Label fabric
+piece-colorway = Colorway
+piece-cut-undeclared = This piece has no declared cut instructions.
+piece-material-assignment = Material assignment
+piece-material = Material
+piece-material-revision = Revision
+piece-material-source = Source
+piece-material-unassigned = No material is assigned to this piece.

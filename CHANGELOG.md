@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1332 — localize browser piece inspection
+
+Expand cut instructions.
+
 ## STITCHCAD-G1-1331 — localize desktop project controls
 
 Expand the open form and project summary.
@@ -236,13 +240,9 @@ Save the reviewed event in the open project and preserve newer disk edits.
 Open withdrawal review from an active row or a known observation ID.
 
 ## STITCHCAD-G1-1274 — save browser withdrawals
-
 Save the reviewed event and reopen its original evidence as withdrawn.
-
 ## STITCHCAD-G1-1273 — preview browser withdrawals
-
 Select an active observation or enter its ID and review the withdrawal.
-
 ## STITCHCAD-G1-1272 — save evidence withdrawals
 
 Append a withdrawal and keep the original observation.
@@ -816,7 +816,7 @@ The reference skirt drafts five pieces and produces byte-identical exports. `git
 ## STITCHCAD-G1-0998 — seam allowances:the offset engine passes its pathology corpus;G2-05 is met
 Checked per-edge widths, folds and five corner treatments with loop removal. Independent checks covered 37 cases of acute tips, loops and seam-length error. Corner shapes await domain review. Gauge 26 of 66.
 ## STITCHCAD-G1-0997 — sc-geometry:the 2D kernel,with exact predicates
-Lines,arcs and cubic Béziers in whole micrometres. Orientation and crossings are exact,so a near tie cannot flip,and each is compared with arbitrary precision over hundreds of thousands of seeds. Boundaries close exactly,and report winding and self-crossings. NURBS is refused by name. Offsets come next.
+Lines, arcs and cubics use whole micrometres. Exact orientation and crossing checks match arbitrary precision over hundreds of thousands of seeds. Boundaries check closure, winding and crossings. NURBS receives a named refusal.
 ## STITCHCAD-G1-0996 — the G1 exit review passes;the frontier moves to G2
 The checks reported 7 met, 0 not met. Clause limits and director approval remain. The next work is the geometry kernel.
 ## STITCHCAD-G1-0995 — the canvas spike's verdict:WebGPU in the browser,native wgpu on the desktop;G1 reaches 7 of 7

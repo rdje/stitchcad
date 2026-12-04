@@ -194,7 +194,11 @@ copy. The [desktop project form](native-desktop.md#open-a-saved-project) shares
 the summary and opening messages. For example, **Saved revision** expands
 while the displayed revision retains its exact digits.
 
-The desktop CI build renders quote, viewport and project messages in
+The [browser piece inspector](browser-capabilities.md#inspect-the-draft-pieces)
+uses Fluent for headings and cut vocabulary. For example, the message for a
+left piece paired with another keeps its companion's authored name.
+
+The desktop CI build renders quote, viewport, project and piece messages in
 normal and expanded mode. It checks named arguments visible at each call and
 rejects missing IDs and arguments. For example, the check catches a missing
 length in the browser's cut-edge readout and checks that a quote retains all
