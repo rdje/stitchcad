@@ -81,7 +81,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.5` `done` (Size set, two grading paths, bounds and interchange. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.5.size-set` `done` (1203).
 - ID: `G5-SHELLS.5.size-set.web` `done` (1204).
-- ID: `G5-SHELLS.5.size-set.native` `done` (1205, base/order/diagnostic).
+- ID: `G5-SHELLS.5.size-set.native` `done` (1205).
 - ID: `G5-SHELLS.5.regenerate.web` `done` (1206, seam findings).
 - ID: `G5-SHELLS.5.regenerate.native` `done` (1207, recipe on open drawing).
 - ID: `G5-SHELLS.5.rule-intake` `done` (1208, D507). Hip 1000, dart XS 40/M 45 mm. XS refused M declaration.
@@ -203,7 +203,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.viewport-checks` `done` (1328).
 - ID: `G5-SHELLS.12.catalog.gtk-viewport` `done` (1329).
 - ID: `G5-SHELLS.12.catalog.web-project` `done` (1330).
-- ID: `G5-SHELLS.12.catalog.native-project` `pending`.
+- ID: `G5-SHELLS.12.catalog.native-project` `done` (1331).
+- ID: `G5-SHELLS.12.catalog.web-pieces` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -227,13 +228,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-project` | `pending` | Desktop project copy. |
+| 1 | `G5-SHELLS.12.catalog.web-pieces` | `pending` | Browser piece inspection. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-project
-- [x] Root cause — empty browser copy message skipped expansion (rc=1).
-- [x] Addressed — replay open, cancel and browser copy states (rc=0).
-- [x] No regression — saved Wasm image bytes, 95 messages and book (rc=0).
+### G5-SHELLS.12.catalog.native-project
+- [x] Root cause — desktop opening title stayed English (rc=1).
+- [x] Addressed — replay expanded form, summary and failures (rc=0).
+- [x] No regression — same IPC and diagnostic, desktop build and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1330.
+Seed `0e468ab0`. STITCHCAD-G1-1331.

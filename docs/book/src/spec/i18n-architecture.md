@@ -189,11 +189,12 @@ measurement labels into the Linux GTK application at build time. For example,
 **Measure in** expands beside the **mm**, **cm** and **in** controls on Linux.
 
 The [browser project controls](browser-capabilities.md#open-a-project-in-the-browser-app)
-also use Fluent, including the messages for opening, canceling, downloading an
-image and saving a browser copy. The chosen file name and saved revision come
-from the project.
+use Fluent for opening, canceling, downloading an image and saving a browser
+copy. The [desktop project form](native-desktop.md#open-a-saved-project) shares
+the summary and opening messages. For example, **Saved revision** expands
+while the displayed revision retains its exact digits.
 
-The desktop CI build renders quote, viewport and browser project messages in
+The desktop CI build renders quote, viewport and project messages in
 normal and expanded mode. It checks named arguments visible at each call and
 rejects missing IDs and arguments. For example, the check catches a missing
 length in the browser's cut-edge readout and checks that a quote retains all

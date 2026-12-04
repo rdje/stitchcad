@@ -53,6 +53,10 @@ python3 -I -B scripts/local_environment.py -- \
 ```
 
 Enter `target/projects/skirt` in **Project folder**, then choose **Open**.
+With [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization), the
+project form and summary labels expand. The folder path, saved revision and
+piece count still come from the opened project.
+
 The canvas fits the five pieces beneath the controls. Solid dark lines are
 cut edges, dashed lines are sew edges, and orange marks are notches. The
 viewport also draws grain and internal construction lines. Resize the window

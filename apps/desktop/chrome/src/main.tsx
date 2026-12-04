@@ -305,7 +305,7 @@ const profileStateLabels: Partial<Record<ProfileParameterState, string>> = {
   assumed: "Assumed", preference: "Preference", choice: "Solver choice",
 };
 
-function errorMessage(error: unknown, fallback = "The saved project could not be opened.") {
+function errorMessage(error: unknown, fallback: string) {
   if (typeof error === "object" && error !== null && "message" in error
       && typeof error.message === "string") {
     return error.message;
@@ -2317,7 +2317,7 @@ function App() {
       }
       setState({ kind: "idle" });
     } catch (error) {
-      setState({ kind: "failed", message: errorMessage(error) });
+      setState({ kind: "failed", message: errorMessage(error, shellMessage("project-open-failed")) });
     }
   }
 
@@ -2396,17 +2396,17 @@ function App() {
       </header>
       <main>
         <section aria-labelledby="open-title">
-          <h1 id="open-title">Open a project</h1>
+          <h1 id="open-title">{shellMessage("project-open-title")}</h1>
           <form onSubmit={openProject} aria-busy={opening}>
-            <label htmlFor="project-path">Project folder</label>
+            <label htmlFor="project-path">{shellMessage("project-folder-label")}</label>
             <div className="open-row">
               <input id="project-path" name="path" value={path}
                 onChange={(event) => setPath(event.currentTarget.value)}
                 placeholder="target/projects/skirt" aria-describedby="path-hint"
                 autoComplete="off" spellCheck={false} required disabled={projectBusy} />
-              <button type="submit" disabled={projectBusy || moving || !path.trim()}>Open</button>
+              <button type="submit" disabled={projectBusy || moving || !path.trim()}>{shellMessage("project-open-button")}</button>
             </div>
-            <p className="hint" id="path-hint">Use a path relative to the StitchCAD checkout.</p>
+            <p className="hint" id="path-hint">{shellMessage("project-path-hint")}</p>
           </form>
           {state.kind === "failed" && <p className="error" role="alert">{state.message}</p>}
         </section>
@@ -2524,13 +2524,13 @@ function App() {
             </section>
           )}
           <div className="status" role="status">
-            {opening && <p>Opening project…</p>}
+            {opening && <p>{shellMessage("project-opening")}</p>}
             {project && !showingPanel && (
               <dl className="project">
-                <dt>Project</dt><dd>{project.path}</dd>
-                <dt>Saved revision</dt><dd>{project.revision}</dd>
+                <dt>{shellMessage("project-name")}</dt><dd>{project.path}</dd>
+                <dt>{shellMessage("project-revision")}</dt><dd>{project.revision}</dd>
                 {drawing?.status === "ready" && <>
-                  <dt>Pieces</dt><dd>{drawing.piece_count}</dd>
+                  <dt>{shellMessage("project-pieces")}</dt><dd>{drawing.piece_count}</dd>
                 </>}
               </dl>
             )}
@@ -2541,7 +2541,7 @@ function App() {
             )}
             {viewError && <p className="error">{viewError}</p>}
             {drawing?.status === "unavailable" && (
-              <p className="error">Drawing unavailable. {drawing.message}</p>
+              <p className="error">{shellMessage("project-drawing-unavailable", {diagnostic: drawing.message})}</p>
             )}
           </div>
         </div>

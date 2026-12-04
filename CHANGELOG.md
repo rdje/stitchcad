@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1331 — localize desktop project controls
+
+Expand the open form and project summary.
+
 ## STITCHCAD-G1-1330 — localize browser project controls
 
 Expand open, cancel and storage messages.
@@ -248,13 +252,9 @@ Append a withdrawal and keep the original observation.
 Review the withdrawal and its active subject.
 
 ## STITCHCAD-G1-1270 — save observations on desktop
-
 Save the reviewed record in the project folder.
-
 ## STITCHCAD-G1-1269 — preview observations on desktop
-
 Review a scoped observation in the open project.
-
 ## STITCHCAD-G1-1268 — save observations in the browser
 
 Save exact reviewed records in the project image.
@@ -814,7 +814,7 @@ The reference skirt drafts five pieces and produces byte-identical exports. `git
 ## STITCHCAD-G1-0999 — the canonicalizer:one written form for a drawn pattern
 `sc-artifacts` canonicalizes pattern bytes without timestamps. The diff distinguishes formatting from geometry and names the moved notch's piece and field. A golden pins bytes for DXF and PDF.
 ## STITCHCAD-G1-0998 — seam allowances:the offset engine passes its pathology corpus;G2-05 is met
-Per-edge widths,folds and five corner treatments,with loops removed and the result checked before it is returned. 37 corpus cases cover acute tips,loops and seam-length error,judged by checks sharing no code with the engine. The corner shapes are an engineer's,unreviewed by a sewing expert. The gauge reads 26 of 66.
+Checked per-edge widths, folds and five corner treatments with loop removal. Independent checks covered 37 cases of acute tips, loops and seam-length error. Corner shapes await domain review. Gauge 26 of 66.
 ## STITCHCAD-G1-0997 — sc-geometry:the 2D kernel,with exact predicates
 Lines,arcs and cubic Béziers in whole micrometres. Orientation and crossings are exact,so a near tie cannot flip,and each is compared with arbitrary precision over hundreds of thousands of seeds. Boundaries close exactly,and report winding and self-crossings. NURBS is refused by name. Offsets come next.
 ## STITCHCAD-G1-0996 — the G1 exit review passes;the frontier moves to G2

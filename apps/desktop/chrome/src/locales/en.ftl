@@ -98,7 +98,7 @@ viewport-no-cut-edge = No cut edge here.
 viewport-action-failed = The viewport action failed.
 viewport-movement-failed = The viewport movement failed.
 
-### Browser project controls and storage.
+### Project controls and storage.
 
 project-open-folder = Open project folder
 project-open-image = Open project image
@@ -121,3 +121,9 @@ project-copy-saved = Browser copy saved.
 project-storage-unavailable = Browser storage is unavailable. Use a project image file.
 project-storage-blocked = Close the other tabs using this browser copy and try again.
 project-storage-aborted = Browser storage did not finish.
+project-open-title = Open a project
+project-folder-label = Project folder
+project-open-button = Open
+project-path-hint = Use a path relative to the StitchCAD checkout.
+project-open-failed = The saved project could not be opened.
+project-drawing-unavailable = Drawing unavailable. { $diagnostic }
