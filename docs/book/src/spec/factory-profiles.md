@@ -1244,6 +1244,11 @@ beside an active observation. For a known ID such as
 `ev:2026-07-14:units#acme`, select **Withdraw an observation** and enter
 the ID directly.
 
+The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
+expands the desktop withdrawal form labels and preview action. The
+form trims surrounding whitespace before preview. The observation ID,
+observer, date and reason retain the remaining text.
+
 Enter a new withdrawal ID, the observer, date and reason. Select
 **Preview withdrawal** to check the proposal against the open project's
 ledger. The preview shows the original observation with its exact

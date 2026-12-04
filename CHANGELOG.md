@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1380 — share desktop withdrawal form labels
+
 ## STITCHCAD-G1-1379 — localize browser withdrawal form
 
 ## STITCHCAD-G1-1378 — share desktop observation review
@@ -127,10 +129,8 @@ Preview unapproved.
 ## STITCHCAD-G1-1305 — preview declared recipe POM targets in size order with ease provenance
 ## STITCHCAD-G1-1304 — CLI and MCP quote inventory shows ordered cut counts, fabric sources and open assignments
 ## STITCHCAD-G1-1303 — save ordered desktop targets in one release candidate
-## STITCHCAD-G1-1302 — prepare a combined browser release candidate
-Save and download ordered targets as one candidate.
-## STITCHCAD-G1-1301 — download verified browser release files
-Verify digests before downloading the manifest and members.
+## STITCHCAD-G1-1302 — save and download ordered browser targets in one candidate
+## STITCHCAD-G1-1301 — verify browser manifest and member digests before download
 ## STITCHCAD-G1-1300 — prepare a desktop release candidate
 Save the checked package atomically in the project folder.
 ## STITCHCAD-G1-1299 — prepare a browser release candidate

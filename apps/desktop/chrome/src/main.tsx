@@ -963,7 +963,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
       onClick={() => toggleEditor("observation")}>{shellMessage("profile-observation-record")}</button>}
     <button type="button" className="edit-profile-parameter" aria-controls="profile-withdrawal-edit"
       aria-expanded={editing === "withdrawal"} disabled={disabled}
-      onClick={() => toggleEditor("withdrawal")}>Withdraw an observation</button>
+      onClick={() => toggleEditor("withdrawal")}>{shellMessage("profile-withdrawal-record")}</button>
     <section id="profile-parameter-edit" aria-label={shellMessage("profile-parameter-region")} hidden={editing !== "parameters"}>
       {editing === "parameters" && !catalog && loading}
       {editing === "parameters" && catalog && !entry && <p role="status">{shellMessage("profile-parameter-empty")}</p>}
@@ -1027,7 +1027,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         disabled={disabled} fields={existing.map(({ spec }) => spec)} targets={catalog.artifact_targets}
         saveObservation={saveObservation} />}
     </section>
-    <section id="profile-withdrawal-edit" aria-label="Evidence withdrawal" hidden={editing !== "withdrawal"}>
+    <section id="profile-withdrawal-edit" aria-label={shellMessage("profile-withdrawal-region")} hidden={editing !== "withdrawal"}>
       {editing === "withdrawal" && !catalog && loading}
       {editing === "withdrawal" && catalog && <ProfileWithdrawalForm session={session} subject={selection}
         disabled={disabled} catalog={catalog} saveWithdrawal={saveWithdrawal} />}
@@ -1323,12 +1323,12 @@ function ProfileWithdrawalForm({ session, subject, disabled, catalog, saveWithdr
   return <>
     <form id="profile-withdrawal-form" onSubmit={preview} onInput={() => setReview({ kind: "idle" })}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
-        <label><span>Observation ID</span><input name="revokes" required autoComplete="off" defaultValue={subject} autoFocus /></label>
-        <label><span>New withdrawal ID</span><input name="id" required autoComplete="off" /></label>
-        <label><span>Observer</span><input name="observer" required /></label>
-        <label><span>Date</span><input name="date" type="date" required /></label>
-        <label><span>Reason</span><textarea name="reason" rows={3} required /></label>
-        <button type="submit">Preview withdrawal</button>
+        <label><span>{shellMessage("profile-observation-id")}</span><input name="revokes" required autoComplete="off" defaultValue={subject} autoFocus /></label>
+        <label><span>{shellMessage("profile-withdrawal-id")}</span><input name="id" required autoComplete="off" /></label>
+        <label><span>{shellMessage("profile-observation-observer")}</span><input name="observer" required /></label>
+        <label><span>{shellMessage("profile-observation-date")}</span><input name="date" type="date" required /></label>
+        <label><span>{shellMessage("profile-withdrawal-reason")}</span><textarea name="reason" rows={3} required /></label>
+        <button type="submit">{shellMessage("profile-withdrawal-preview")}</button>
       </fieldset>
     </form>
     {review.kind === "preparing" && <p role="status">Checking the proposed withdrawal…</p>}
