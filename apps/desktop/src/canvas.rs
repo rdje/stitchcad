@@ -12,7 +12,7 @@ use super::{
 use super::{EdgeMeasurement, PointerNavigation};
 use renderer::Renderer;
 use sc_api::Api;
-use sc_cli::profile_setup::{parse_parameter_editor_input, ParameterReview};
+use sc_cli::profile_setup::{parse_parameter_editor_input, ParameterReview, WithdrawalReview};
 use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
 };
@@ -60,6 +60,7 @@ struct OpenProject {
 enum ReviewedProfileEdit {
     Edition(ParameterReview),
     Observation(sc_cli::profile_setup::ObservationReview),
+    Withdrawal(WithdrawalReview),
 }
 
 pub(super) enum GradingPath {
@@ -207,9 +208,49 @@ impl OpenProject {
         self.reviewed_change = None;
         let args = sc_store::parse(draft)
             .map_err(|error| ProjectError::new("profile_withdrawal", error.to_string()))?;
-        Ok(sc_cli::profile_setup::edition_for_display(
-            self.api.call("preview_profile_withdrawal", &args)?,
-        ))
+        let preview = self.api.call("preview_profile_withdrawal", &args)?;
+        let (review, display) = WithdrawalReview::from_preview(preview).ok_or_else(|| {
+            ProjectError::new(
+                "profile_withdrawal",
+                "The withdrawal preview is incomplete.",
+            )
+        })?;
+        self.reviewed_change = Some(ReviewedProfileEdit::Withdrawal(review));
+        Ok(display)
+    }
+
+    fn save_reviewed_profile_withdrawal(
+        &mut self,
+        session: &str,
+        token: &str,
+    ) -> Result<String, ProjectError> {
+        self.check_profile_session(session)?;
+        let revocation = self
+            .reviewed_change
+            .as_ref()
+            .and_then(|review| match review {
+                ReviewedProfileEdit::Withdrawal(withdrawal) => withdrawal.revocation_for(token),
+                ReviewedProfileEdit::Edition(_) | ReviewedProfileEdit::Observation(_) => None,
+            })
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "profile_review_stale",
+                    "Preview the withdrawal again before saving it.",
+                )
+            })?;
+        let receipt = self.api.save_profile_withdrawal(revocation.clone())?;
+        self.reviewed_change = None;
+        receipt
+            .as_object()
+            .and_then(|record| record.get("result"))
+            .and_then(Value::as_text)
+            .map(str::to_owned)
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "profile_withdrawal",
+                    "The withdrawal save returned no path.",
+                )
+            })
     }
 
     fn save_reviewed_profile_observation(
@@ -223,7 +264,7 @@ impl OpenProject {
             .as_ref()
             .and_then(|review| match review {
                 ReviewedProfileEdit::Observation(observation) => observation.observation_for(token),
-                ReviewedProfileEdit::Edition(_) => None,
+                ReviewedProfileEdit::Edition(_) | ReviewedProfileEdit::Withdrawal(_) => None,
             })
             .ok_or_else(|| {
                 ProjectError::new(
@@ -302,7 +343,7 @@ impl OpenProject {
             .as_ref()
             .and_then(|review| match review {
                 ReviewedProfileEdit::Edition(edition) => edition.profile_for(token),
-                ReviewedProfileEdit::Observation(_) => None,
+                ReviewedProfileEdit::Observation(_) | ReviewedProfileEdit::Withdrawal(_) => None,
             })
             .cloned()
             .ok_or_else(|| {
@@ -831,7 +872,10 @@ mod project_tests {
                 .expect("event fields")["observation"],
             saved_observation
         );
-        assert_eq!(fs::read(prior_path).expect("original edition"), prior_bytes);
+        assert_eq!(
+            fs::read(&prior_path).expect("original edition"),
+            prior_bytes
+        );
         let (_, mut api) = open_saved_project(&fixture.root, &fixture.relative)
             .expect("reopen the updated ledger");
         let pin = parse(r#"{"profile_id":"cutting-room","content_version":"1.0.0","parameter":"max_cutting_width_mm"}"#).expect("exact field pin");
@@ -839,6 +883,106 @@ mod project_tests {
             .call("list_profile_evidence", &pin)
             .expect("reopen observation");
         assert!(listed.to_text().contains("\"id\": \"ev:review\""));
+
+        let candidate = project
+            .preview_profile_withdrawal("8", withdrawal)
+            .expect("review withdrawal");
+        let token = candidate.as_object().expect("withdrawal preview")["review"]
+            .as_text()
+            .expect("withdrawal token");
+        assert_eq!(
+            project
+                .save_reviewed_profile_withdrawal("7", token)
+                .expect_err("older project")
+                .code,
+            "project_changed"
+        );
+        assert_eq!(
+            project
+                .save_reviewed_profile_observation("8", token)
+                .expect_err("withdrawal review cannot save an observation")
+                .code,
+            "profile_review_stale"
+        );
+        assert_eq!(
+            project
+                .save_reviewed_profile_withdrawal("8", "older-token")
+                .expect_err("older review")
+                .code,
+            "profile_review_stale"
+        );
+        let with_event = |event| {
+            let mut fields = current.as_object().expect("current ledger").clone();
+            let Some(Value::List(events)) = fields.get_mut("events") else {
+                panic!("current events");
+            };
+            events.push(event);
+            Value::Object(fields).to_text()
+        };
+        let concurrent = with_event(
+            parse(&format!(r#"{{"observation":{parallel}}}"#)).expect("concurrent event"),
+        );
+        fs::write(&ledger_path, &concurrent).expect("simulate a newer ledger save");
+        let trace = project.api.call("trace", &Value::Null).expect("trace");
+        assert_eq!(
+            project
+                .save_reviewed_profile_withdrawal("8", token)
+                .expect_err("newer disk ledger")
+                .code,
+            "stale_project"
+        );
+        assert_eq!(
+            project.api.call("trace", &Value::Null).expect("trace"),
+            trace
+        );
+        assert_eq!(
+            fs::read_to_string(&ledger_path).expect("newer ledger"),
+            concurrent
+        );
+        fs::write(&ledger_path, current.to_text()).expect("restore verified test fixture");
+        assert_eq!(
+            project
+                .save_reviewed_profile_withdrawal("8", token)
+                .expect("save the reviewed withdrawal"),
+            "profiles/evidence.json"
+        );
+        assert_eq!(
+            project
+                .save_reviewed_profile_withdrawal("8", token)
+                .expect_err("review was consumed")
+                .code,
+            "profile_review_stale"
+        );
+        assert_eq!(
+            fs::read_to_string(&ledger_path).expect("saved withdrawal"),
+            with_event(request)
+        );
+        assert_eq!(
+            fs::read(&prior_path).expect("original edition"),
+            prior_bytes
+        );
+        let (_, mut api) =
+            open_saved_project(&fixture.root, &fixture.relative).expect("reopen the withdrawal");
+        let reopened = api
+            .call("list_profile_evidence", &pin)
+            .expect("read history");
+        let rows = reopened.as_object().expect("evidence report")["observations"]
+            .as_list()
+            .expect("observation rows");
+        assert_eq!(rows.len(), 2);
+        let original = rows[0].as_object().expect("original evidence row");
+        assert_eq!(original["status"].as_text(), Some("revoked"));
+        assert_eq!(
+            original["observation"],
+            parse(observation).expect("original evidence")
+        );
+        let edition = api
+            .call("read_profile_edition", &read)
+            .expect("read cited edition");
+        assert_eq!(
+            edition.as_object().expect("edition reply")["profile"],
+            expected
+        );
     }
 
     #[test]
@@ -1800,6 +1944,19 @@ pub(super) async fn preview_profile_withdrawal(
             .ok_or_else(profile_project_unavailable)?
             .preview_profile_withdrawal(&session, &draft)
             .map(|report| report.to_text())
+    })
+    .await
+}
+
+pub(super) async fn save_reviewed_profile_withdrawal(
+    app: AppHandle,
+    session: String,
+    token: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .save_reviewed_profile_withdrawal(&session, &token)
     })
     .await
 }

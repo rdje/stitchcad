@@ -137,10 +137,11 @@ type ProfileWithdrawalPreview = {
   revocation: { id: string; revokes: string; observer: string; date: string; reason: string };
   observation: ProfileObservation;
   path: string;
+  review: string;
 };
 type ProfileWithdrawalReview =
   | { kind: "idle" | "preparing" }
-  | { kind: "ready"; proposal: ProfileWithdrawalPreview }
+  | { kind: "ready"; proposal: ProfileWithdrawalPreview; saveError?: string }
   | { kind: "failed"; message: string };
 const observationResults = { accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive" };
 type ProfileParameterSpec = {
@@ -498,7 +499,7 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
     }
   }
 
-  async function saveReview(command: "save_profile_parameter" | "save_profile_observation", review: string) {
+  async function saveReview(command: "save_profile_parameter" | "save_profile_observation" | "save_profile_withdrawal", review: string) {
     setSaving(true);
     setSavedChangePath(null);
     try {
@@ -545,7 +546,8 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
           <ProfileParameterEditor key={JSON.stringify([session, view.profile.profile_id, view.profile.content_version])}
             setup={setup} profile={view.profile} session={session} disabled={disabled}
             saveParameter={(review) => saveReview("save_profile_parameter", review)}
-            saveObservation={(review) => saveReview("save_profile_observation", review)} />
+            saveObservation={(review) => saveReview("save_profile_observation", review)}
+            saveWithdrawal={(review) => saveReview("save_profile_withdrawal", review)} />
         </>}
       </>}
       {savedChangePath && <p role="status">Saved <code>{savedChangePath}</code></p>}
@@ -553,13 +555,14 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
   </>;
 }
 
-function ProfileParameterEditor({ session, setup, profile, disabled, saveParameter, saveObservation }: {
+function ProfileParameterEditor({ session, setup, profile, disabled, saveParameter, saveObservation, saveWithdrawal }: {
   session: string;
   setup: ProfileSetup | null;
   profile: ProfileEdition;
   disabled: boolean;
   saveParameter: SaveProfileReview;
   saveObservation: SaveProfileReview;
+  saveWithdrawal: SaveProfileReview;
 }) {
   const [editing, setEditing] = useState<ProfileEditorMode | null>(null);
   const [catalog, setCatalog] = useState<ParameterCatalog | null>(null);
@@ -702,7 +705,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     <section id="profile-withdrawal-edit" aria-label="Evidence withdrawal" hidden={editing !== "withdrawal"}>
       {editing === "withdrawal" && !catalog && loading}
       {editing === "withdrawal" && catalog && <ProfileWithdrawalForm session={session} subject={selection}
-        disabled={disabled} catalog={catalog} />}
+        disabled={disabled} catalog={catalog} saveWithdrawal={saveWithdrawal} />}
     </section>
   </>;
 }
@@ -953,11 +956,12 @@ function ProfileObservationForm({ session, profile, disabled, fields, targets, s
   </>;
 }
 
-function ProfileWithdrawalForm({ session, subject, disabled, catalog }: {
+function ProfileWithdrawalForm({ session, subject, disabled, catalog, saveWithdrawal }: {
   session: string;
   subject: string;
   disabled: boolean;
   catalog: ParameterCatalog;
+  saveWithdrawal: SaveProfileReview;
 }) {
   const [review, setReview] = useState<ProfileWithdrawalReview>({ kind: "idle" });
   const busy = review.kind === "preparing";
@@ -971,9 +975,23 @@ function ProfileWithdrawalForm({ session, subject, disabled, catalog }: {
     setReview({ kind: "preparing" });
     try {
       const response = await invoke<string>("preview_profile_withdrawal", { session, draft: JSON.stringify({ revocation }) });
-      setReview({ kind: "ready", proposal: JSON.parse(response) as ProfileWithdrawalPreview });
+      const proposal = JSON.parse(response) as ProfileWithdrawalPreview;
+      if (typeof proposal.review !== "string") throw new Error("The withdrawal preview returned no review token.");
+      setReview({ kind: "ready", proposal });
     } catch (failure) {
       setReview({ kind: "failed", message: errorMessage(failure, "The withdrawal could not be previewed.") });
+    }
+  }
+
+  async function save() {
+    if (disabled || review.kind !== "ready") return;
+    const { proposal } = review;
+    setReview({ kind: "ready", proposal });
+    try {
+      await saveWithdrawal(proposal.review);
+    } catch (failure) {
+      setReview({ kind: "ready", proposal,
+        saveError: errorMessage(failure, "The reviewed withdrawal could not be saved.") });
     }
   }
 
@@ -990,7 +1008,11 @@ function ProfileWithdrawalForm({ session, subject, disabled, catalog }: {
     </form>
     {review.kind === "preparing" && <p role="status">Checking the proposed withdrawal…</p>}
     {review.kind === "failed" && <p className="error" role="alert">{review.message}</p>}
-    {review.kind === "ready" && <WithdrawalPreview proposal={review.proposal} catalog={catalog} />}
+    {review.kind === "ready" && <>
+      <WithdrawalPreview proposal={review.proposal} catalog={catalog} />
+      <button type="button" disabled={disabled} onClick={save}>Save reviewed withdrawal</button>
+      {review.saveError && <p className="error" role="alert">{review.saveError}</p>}
+    </>}
   </>;
 }
 

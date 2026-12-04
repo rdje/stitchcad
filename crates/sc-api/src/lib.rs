@@ -569,6 +569,24 @@ impl Api {
         Ok(receipt)
     }
 
+    /// Appends and saves one withdrawal in the active project.
+    /// # Errors
+    /// The caller lacks Commit authority, the withdrawal refused or the project could not save.
+    pub fn save_profile_withdrawal(&mut self, revocation: Value) -> Result<Value, ApiError> {
+        let stage = with_verb(
+            "stage_profile_withdrawal",
+            &object(vec![("revocation", revocation)]),
+        );
+        let receipt = self
+            .running
+            .as_mut()
+            .ok_or_else(Self::no_design)?
+            .save_profile_withdrawal(&stage)?;
+        self.recorded
+            .extend([stage, with_verb("save", &Value::Null)]);
+        Ok(receipt)
+    }
+
     /// Reads the exact saved edition's display values and rule explanations for an app.
     /// # Errors
     /// The caller needs Inspect authority and a valid saved edition in the open project.

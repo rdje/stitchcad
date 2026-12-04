@@ -1105,7 +1105,14 @@ Enter a new withdrawal ID, the observer, date and reason. Select
 **Preview withdrawal** to check the proposal against the open project's
 ledger. The preview shows the original observation with its exact
 value, receiver, procedure and artifact digests. Editing the form
-clears the preview. The review is read-only.
+clears the preview.
+
+Select **Save reviewed withdrawal** to append the checked event to the
+private ledger in the open project folder. Use **Edit evidence citations**
+to inspect the original observation with status **Withdrawn**. The saved
+edition still references its original evidence IDs. If the project was
+saved elsewhere before the withdrawal, reopen it and review the updated
+ledger before saving.
 
 ### Evidence for restricted Booleans
 

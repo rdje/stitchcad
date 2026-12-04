@@ -557,6 +557,26 @@ async fn preview_profile_withdrawal(
 }
 
 #[tauri::command]
+async fn save_profile_withdrawal(
+    session: String,
+    review: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::save_reviewed_profile_withdrawal(app, session, review).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, review, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Saving Factory Profile withdrawals is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn save_profile_observation(
     session: String,
     review: String,
@@ -713,6 +733,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         preview_profile_citations,
         preview_profile_observation,
         preview_profile_withdrawal,
+        save_profile_withdrawal,
         save_profile_observation,
         describe_profile_parameters,
         preview_profile_parameter,
@@ -739,6 +760,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         preview_profile_citations,
         preview_profile_observation,
         preview_profile_withdrawal,
+        save_profile_withdrawal,
         save_profile_observation,
         describe_profile_parameters,
         preview_profile_parameter,

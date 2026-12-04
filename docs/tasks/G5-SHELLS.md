@@ -94,7 +94,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.5.export.web` `done` (1215, ten files match MCP, D510–D511 claims).
 - ID: `G5-SHELLS.5.export.native` `done` (1216, all modes, stale view/save rollback).
 - ID: `G5-SHELLS.6`
-  Status: `in_progress` (Edit parameters, constraints, evidence and artifact effects through `sc-api` templates).
+  Status: `in_review` (Both shells edit parameters, constraints, evidence and artifact effects. Live proof in `.9` and `.10`).
 - ID: `G5-SHELLS.6.questions` `done` (1217, CLI parity/D512).
 - ID: `G5-SHELLS.6.answers` `done` (1218, typed CLI parity).
 - ID: `G5-SHELLS.6.preview.web` `done` (1219, CLI parity, images).
@@ -153,8 +153,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-withdrawal.web` `done` (1273, browser withdrawal review).
 - ID: `G5-SHELLS.6.evidence-withdrawal.web.save` `done` (1274, exact browser save).
 - ID: `G5-SHELLS.6.evidence-withdrawal.native` `done` (1275, desktop preview).
-- ID: `G5-SHELLS.6.evidence-withdrawal.native.save`
-  Status: `pending` (save the exact desktop withdrawal).
+- ID: `G5-SHELLS.6.evidence-withdrawal.native.save` `done` (1276, exact disk save).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -174,13 +173,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-withdrawal.native.save` | `pending` | Save the desktop withdrawal. |
+| 1 | `G5-SHELLS.7` | `pending` | Show saved uncertainty and evidence. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-withdrawal.native
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-withdrawal.cjs target/tmp/before-desktop-profile-withdrawal.tsx` found no desktop review (rc=1).
-- [x] Addressed — exact native `profile_citation_review_saves_an_exact_edition_to_the_open_project` verifies session and preserved ledger/trace. `node target/tmp/native-piece-check.eaEVrbZO/check-profile-withdrawal.cjs` covers row, ID and exact values (rc=0 each).
-- [x] No regression — macOS build, edition rollback, observation and citation replays and book pass (rc=0). Live UI stays in `.10`.
+### G5-SHELLS.6.evidence-withdrawal.native.save
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-withdrawal-save.cjs target/tmp/before-desktop-profile-withdrawal-save.tsx` found no save (rc=1).
+- [x] Addressed — exact `profile_citation_review_saves_an_exact_edition_to_the_open_project` proves append, stale rollback and reopen. `node target/tmp/native-piece-check.eaEVrbZO/check-profile-withdrawal-save.cjs` checks token and refusal UI (rc=0 each).
+- [x] No regression — macOS build, edition rollback, observation and citation replays and book pass (rc=0). Live proof in `.10`.
 ## Verification Log
-2026-12-04 UTC. Native preview checks pass. Task compaction in 1269.
+2026-12-04 UTC. Native save and reopen checks pass. Task compaction in 1269.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1275.
+Seed `0e468ab0`. STITCHCAD-G1-1276.

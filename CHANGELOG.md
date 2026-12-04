@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1276 — save desktop withdrawals
+
+Save the reviewed event in the open project and preserve newer disk edits.
+
 ## STITCHCAD-G1-1275 — preview desktop withdrawals
 
 Open withdrawal review from an active row or a known observation ID.
@@ -207,16 +211,12 @@ Piece layers survive reopening. Mirrors inherit or override their source layer. 
 ## STITCHCAD-G1-1198 — show native material assignments
 Native piece inspection shows the checked material reference or open reason. The macOS build and focused chrome checks passed, including large revisions and stale selection.
 ## STITCHCAD-G1-1197 — show browser material assignments
-
-The selected piece shows its material, exact revision and source or its open reason. Rust, release WebAssembly and focused page checks passed, including unchanged saved bytes.
+Browser shows the piece's material, exact revision and source or open reason. Rust, Wasm and page checks preserve saved bytes.
 ## STITCHCAD-G1-1196 — inspect checked piece material assignments
-
-MCP reports saved material references and open reasons. Two focused checks confirmed release preview parity, unchanged inspection after a refusal, and the existing cut-plan behavior.
+MCP reports saved material references and open reasons. Checks confirm release parity, refusal behavior and the cut plan.
 ## STITCHCAD-G1-1195 — show native cut instructions for the selected piece
-
-Native inspection shows checked cutting side, fold, mirroring and label fields. The macOS build and focused chrome checks passed for declared instructions and the open or invalid cases.
+Native shows checked side, fold, mirroring and labels. macOS build and chrome checks cover declared, open and invalid cases.
 ## STITCHCAD-G1-1194 — show browser cut instructions for the selected piece
-
 Browser inspection shows checked cutting side, fold, mirroring and label fields. The release worker check passed for declared instructions, an absent fold, and an undeclared plan.
 ## STITCHCAD-G1-1193 — inspect the draft cut plan through MCP
 
