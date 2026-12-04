@@ -368,3 +368,4 @@ profile-editions-diagnostics = Edition diagnostics
 profile-editions-saved = Saved edition
 profile-editions-reading = Reading Factory Profile edition…
 profile-editions-ready = Saved Factory Profile edition ready.
+profile-editions-read-failed = The selected edition could not be read.

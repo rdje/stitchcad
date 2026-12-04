@@ -589,7 +589,7 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
     invoke<string>("list_profile_editions", { session }).then((response) => {
       if (active) setEditions({ kind: "ready", inventory: JSON.parse(response) as SavedEditions });
     }).catch((error: unknown) => {
-      if (active) setEditions({ kind: "failed", error: errorMessage(error, "Saved editions could not be loaded.") });
+      if (active) setEditions({ kind: "failed", error: errorMessage(error, shellMessage("draft-load-editions-failed")) });
     });
     return () => {
       active = false;
@@ -609,7 +609,7 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
       if (request.current === current) setView({ kind: "ready", profile: JSON.parse(response) as ProfileEdition });
     } catch (error) {
       if (request.current === current) {
-        setView({ kind: "failed", error: errorMessage(error, "The selected edition could not be read.") });
+        setView({ kind: "failed", error: errorMessage(error, shellMessage("profile-editions-read-failed")) });
       }
     }
   }
@@ -628,33 +628,35 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
 
   return <>
     <button type="button" aria-controls="saved-profile-editions" aria-expanded={expanded}
-      disabled={disabled || reading} onClick={() => setExpanded(!expanded)}>Saved editions</button>
-    <section id="saved-profile-editions" aria-label="Saved editions" hidden={!expanded}>
-      {editions.kind === "loading" && <p role="status">Loading saved Factory Profile editions…</p>}
+      disabled={disabled || reading} onClick={() => setExpanded(!expanded)}>{shellMessage("profile-editions")}</button>
+    <section id="saved-profile-editions" aria-label={shellMessage("profile-editions")} hidden={!expanded}>
+      {editions.kind === "loading" && <p role="status">{shellMessage("draft-load-editions")}</p>}
       {editions.kind === "failed" && <p role="alert" className="error">{editions.error}</p>}
       {ready && <>
-        {ready.editions.length === 0 ? <p role="status">No saved Factory Profile editions.</p> :
+        {ready.editions.length === 0 ? <p role="status">{shellMessage("profile-editions-empty")}</p> :
           <form id="profile-edition-form" onSubmit={showEdition}>
             <fieldset className="profile-controls profile-fields" disabled={disabled || reading} aria-busy={reading}>
               <label>
-                <span>Edition</span>
+                <span>{shellMessage("profile-editions-edition")}</span>
                 <select required value={selection} onChange={(event) => {
                   setSelection(event.currentTarget.value);
                   setView({ kind: "idle" });
                 }}>
-                  <option value="" disabled>Choose an edition</option>
+                  <option value="" disabled>{shellMessage("draft-choose-edition")}</option>
                   {ready.editions.map((edition, index) => (
-                    <option key={edition.path} value={index}>{edition.profile_id} · {edition.content_version}</option>
+                    <option key={edition.path} value={index}>{shellMessage("draft-edition-choice", {
+                      profile: edition.profile_id, version: edition.content_version,
+                    })}</option>
                   ))}
                 </select>
               </label>
-              <button type="submit">View edition</button>
+              <button type="submit">{shellMessage("profile-editions-view")}</button>
             </fieldset>
           </form>}
-        {ready.diagnostics.length > 0 && <ul aria-label="Edition diagnostics">
+        {ready.diagnostics.length > 0 && <ul aria-label={shellMessage("profile-editions-diagnostics")}>
           {ready.diagnostics.map(({ path, message }) => <li key={path}>{path} · {message}</li>)}
         </ul>}
-        {reading && <p role="status">Reading Factory Profile edition…</p>}
+        {reading && <p role="status">{shellMessage("profile-editions-reading")}</p>}
         {view.kind === "failed" && <p role="alert" className="error">{view.error}</p>}
         {view.kind === "ready" && <>
           <ProfileEditionReview setup={setup} profile={view.profile} saved />
@@ -668,7 +670,7 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
             contentVersion={view.profile.content_version} disabled={disabled} />
         </>}
       </>}
-      {savedChangePath && <p role="status">Saved <code>{savedChangePath}</code></p>}
+      {savedChangePath && <p role="status">{shellMessage("profile-setup-saved-folder")} <code>{savedChangePath}</code></p>}
     </section>
   </>;
 }
@@ -2206,7 +2208,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
       {checking && <button ref={cancelButton} type="button" disabled={!checkingJob || canceling}
         onClick={cancelProductionCheck}>{previewing ? shellMessage("production-cancel-preview") : shellMessage("production-cancel-check")}</button>}
     </form> : <p role="status">{shellMessage("draft-export-profile-empty")}</p>)}
-    {ready && ready.diagnostics.length > 0 && <ul aria-label="Edition diagnostics">
+    {ready && ready.diagnostics.length > 0 && <ul aria-label={shellMessage("profile-editions-diagnostics")}>
       {ready.diagnostics.map(({ path, message }) => <li key={path}>{path} · {message}</li>)}
     </ul>}
     {result.kind === "failed" && <div id="draft-export-error" role="alert">

@@ -496,7 +496,10 @@ exact stored digits, and the setup form keeps your current answers.
 The list refreshes when you open it or save another edition while it is
 expanded. A successful project open clears the previous selection. If
 one file is unreadable, its path and reason appear beside the checked
-editions. [How editions are checked](factory-profiles.md#find-a-private-edition)
+editions. The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
+expands the inventory and reading messages. For example, you can still
+select the pinned cutting-room edition and read its values at full precision.
+[How editions are checked](factory-profiles.md#find-a-private-edition)
 
 Choose **Uncertainty and evidence** to see how each saved answer is
 classified and which exact observations support it. Open a claim to

@@ -181,6 +181,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - 25 closed catalogue leaves (1319–1345, D520/D521): `git show b5f37922945a2faa45081a3c4c66fcb4216a6238:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.12.catalog.retention` `done` (1346).
 - ID: `G5-SHELLS.12.catalog.web-editions` `done` (1347).
+- ID: `G5-SHELLS.12.catalog.native-editions` `done` (1348).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -202,13 +203,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-editions` | `pending` | Saved editions. |
+| 1 | `G5-SHELLS.12.catalog.web-profile-review` | `pending` | Edition review. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-editions
-- [x] Root cause — edition replay missed expanded inventory label (rc=1).
-- [x] Addressed — 298 IDs and edition replay (rc=0).
-- [x] No regression — exact values, diagnostics, image and book (rc=0).
+### G5-SHELLS.12.catalog.native-editions
+- [x] Root cause — React edition control stayed English (rc=1).
+- [x] Addressed — 299 IDs and IPC replay (rc=0).
+- [x] No regression — precise digits, stale read, image and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1347.
+Seed `0e468ab0`. STITCHCAD-G1-1348.
