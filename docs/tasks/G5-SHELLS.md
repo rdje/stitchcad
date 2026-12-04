@@ -247,7 +247,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.rule-order.web`
   Status: `done` (1251, browser rule order and removal).
 - ID: `G5-SHELLS.6.rule-order.native`
-  Status: `pending` (desktop retained rules).
+  Status: `done` (1252, desktop retained rules).
+- ID: `G5-SHELLS.6.rule-requirement`
+  Status: `pending` (preview enum/Boolean rules, retain saved rules).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -255,29 +257,27 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
-  Status: `pending` (pointer, keys, focus, screen-reader CI). D496 P2 macOS first draft needed two fold clicks. D499 P3 QEMU reordered drags, Xorg Shift-click kept edge. D501 P2 regular Chrome 3,889 s. D504 P2 isolated macOS lookup 631 s vs 15 s. Bound targeting/selection. D505 P3 pin reload Wasm/image hashes for cached labels.
+  Status: `pending` (pointer, keys, focus, screen readers). D496 P2 macOS first fold needed two clicks. D499 P3 QEMU drag order, Xorg Shift-click kept edge. Bound targeting/selection: D501 P2 Chrome 3,889 s, D504 P2 macOS lookup 631 s vs 15 s. D505 P3 pin Wasm/image hashes for labels.
 - ID: `G5-SHELLS.11`
-  Status: `pending` (target versions, first run, install/update/rollback, unsupported-target diagnostics). D491 P3 Chrome `/favicon.ico` missing. D502 P2 Chrome woke shared off-checkout updater. Check local launch.
+  Status: `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 missing `/favicon.ico`. D502 P2 shared off-checkout Chrome updater woke. Check local launch.
 - ID: `G5-SHELLS.12`
   Status: `pending` (localize units, construction and warnings. Review safety, coverage, RTL grain, winding, orientation).
 - ID: `G5-SHELLS.13`
-  Status: `pending` (quote pack quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version/date/style ID. Trace, block gaps, counts in Order).
+  Status: `pending` (quote pack: quantities, fabrics, graded POM, stitch, SPI, allowances, notions, edition/date/style. Trace, block gaps, Order counts).
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.rule-order.native` | `pending` | Review and save retained rules on desktop. |
+| 1 | `G5-SHELLS.6.rule-requirement` | `pending` | Preview a plain-language requirement. |
 ## Acceptance Checklist
-### G5-SHELLS.6.rule-order.web
+### G5-SHELLS.6.rule-order.native
 
-- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-rule-order.mjs target/tmp/before-profile-rule-order-web.js` found no rule editor (rc=1).
-- [x] Addressed — same Node probe with release Wasm checks order, removal, empty preview, invalidation, exact save and reopen (rc=0).
-- [x] No regression — Node edition, targets and parameter save probes, mdBook and censuses pass (rc=0).
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-rule-order.cjs target/tmp/before-profile-rule-order-native.tsx` lacked a rule editor (rc=1).
+- [x] Addressed — same Node probe plus exact native `canvas::project_tests::profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` verify exact saved rules (rc=0).
+- [x] No regression — desktop build, Node targets and numeric domains, mdBook and censuses pass (rc=0).
 ## Verification Log
-
-2026-12-04 UTC. Browser rule replay, release Wasm and book pass.
+2026-12-04 UTC. Desktop rule replay, native disk save and book pass.
 ## Commit Log
-
-Seed `0e468ab0`. STITCHCAD-G1-1251.
+Seed `0e468ab0`. STITCHCAD-G1-1252.

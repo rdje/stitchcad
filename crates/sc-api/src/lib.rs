@@ -534,6 +534,18 @@ impl Api {
         Ok(receipt)
     }
 
+    /// Reads the exact saved edition's display values and rule explanations for an app.
+    /// # Errors
+    /// The caller needs Inspect authority and a valid saved edition in the open project.
+    pub fn read_profile_edition_for_display(
+        &self,
+        profile_id: &str,
+        version: &str,
+    ) -> Result<Value, ApiError> {
+        let profile = self.running()?.read_profile_edition(profile_id, version)?;
+        Ok(profile_setup::saved_edition_for_display(&profile))
+    }
+
     /// Calls one tool.
     ///
     /// # Errors

@@ -7,17 +7,21 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1252 — reorder or remove saved profile rules on desktop
+
+Desktop saves exact retained rules and keeps earlier editions.
+
 ## STITCHCAD-G1-1251 — reorder or remove saved profile rules in the browser
 
-Review the new order and save exact retained rules. Earlier editions stay available.
+Review rule order, save exact rules and reopen earlier editions.
 
 ## STITCHCAD-G1-1250 — restore notch labels in Factory Profile rules
 
-MCP evaluates notch encoding and sample notch explanations. A registry test covers all supported field and choice labels.
+MCP evaluates notch encoding and sample notch labels. A test covers every registered field and choice.
 
 ## STITCHCAD-G1-1249 — preview retained Factory Profile rules by ID
 
-The rule preview accepts an ordered list of saved IDs and retains their exact conditions, templates and provenance.
+Preview reorders saved IDs while preserving their conditions, templates and provenance.
 
 ## STITCHCAD-G1-1248 — preview an ordered Factory Profile rule list
 
@@ -29,15 +33,15 @@ Desktop saves exact reviewed targets in the open project and refuses invalid rul
 
 ## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
 
-The browser reviews and saves exact accepted targets. A missing target in a rule scope blocks preview.
+Browser saves exact reviewed targets and refuses missing rule targets.
 
 ## STITCHCAD-G1-1245 — preview changes to accepted profile targets
 
-MCP previews accepted targets and reports invalid rule scopes. Stage and save the reviewed edition.
+MCP previews accepted targets and flags invalid scopes. Stage and save to keep the edition.
 
 ## STITCHCAD-G1-1244 — edit exact numeric domains in the desktop app
 
-The desktop editor previews and saves ordered widths and radii. The focused replay verifies exact numbers, invalid lists, offered defaults and solver choice.
+Desktop saves exact ordered widths and radii. The replay checks invalid lists, offered defaults and solver choice.
 
 ## STITCHCAD-G1-1243 — edit exact numeric domains in the browser
 
@@ -796,19 +800,15 @@ Xpdf and CoreGraphics measured 34 PDF distances within a pixel. `git show 463416
 ## STITCHCAD-G1-1002 — the reference skirt drafts through the command line
 
 The reference skirt drafts five pieces and produces byte-identical exports. `git show ce6da343 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1001 — the PDF writer:true scale,with a scale square,never rescaled
 
 `write_pdf` writes on A0 or tiled across A3 or A4 sheets,with registration marks,sheet order and overlap. A drawing that does not fit is refused rather than shrunk. It writes PDF directly with no dependency,because the library comparison the roadmap asks for could not be run here,and the chapter says so.
-
 ## STITCHCAD-G1-1000 — the DXF writer,for the one named target
 
 `write_dxf` writes `dxf-aama-named`:R12,named layers,polylines only,one block per piece,with a complete record that states what the named layers lose. No file holds a date. Nothing but a reader in this repository has read one,and no CAD system has opened one.
-
 ## STITCHCAD-G1-0999 — the canonicalizer:one written form for a drawn pattern
 
 `sc-artifacts` holds a pattern in one byte form,with no clock in it,and compares two by meaning first,so a reformat reads as formatting and a moved notch names its piece and field. A frozen golden pins the bytes. DXF and PDF come next and read this form.
-
 ## STITCHCAD-G1-0998 — seam allowances:the offset engine passes its pathology corpus;G2-05 is met
 
 Per-edge widths,folds and five corner treatments,with loops removed and the result checked before it is returned. 37 corpus cases cover acute tips,loops and seam-length error,judged by checks sharing no code with the engine. The corner shapes are an engineer's,unreviewed by a sewing expert. The gauge reads 26 of 66.

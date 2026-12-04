@@ -376,6 +376,26 @@ async fn preview_profile_targets(
 }
 
 #[tauri::command]
+async fn preview_profile_rules(
+    session: String,
+    change: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::preview_profile_rules(app, session, change).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, change, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Previewing Factory Profile changes is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn save_profile_parameter(
     session: String,
     review: String,
@@ -590,6 +610,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         describe_profile_parameters,
         preview_profile_parameter,
         preview_profile_targets,
+        preview_profile_rules,
         save_profile_parameter,
         regenerate_sizes,
         grade_by_rules,
@@ -610,6 +631,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         describe_profile_parameters,
         preview_profile_parameter,
         preview_profile_targets,
+        preview_profile_rules,
         save_profile_parameter,
         regenerate_sizes,
         grade_by_rules,

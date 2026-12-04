@@ -141,20 +141,9 @@ impl OpenProject {
         version: String,
     ) -> Result<Value, ProjectError> {
         self.check_profile_session(session)?;
-        let args = Value::Object(BTreeMap::from([
-            ("profile_id".to_owned(), Value::Text(profile_id)),
-            ("content_version".to_owned(), Value::Text(version)),
-        ]));
-        let reply = self.api.call("read_profile_edition", &args)?;
-        if let Value::Object(mut fields) = reply {
-            if let Some(edition) = fields.remove("profile") {
-                return Ok(sc_cli::profile_setup::edition_for_display(edition));
-            }
-        }
-        Err(ProjectError::new(
-            "profile_edition",
-            "The requested Factory Profile edition could not be read.",
-        ))
+        Ok(self
+            .api
+            .read_profile_edition_for_display(&profile_id, &version)?)
     }
 
     fn preview_profile_parameter(
@@ -171,6 +160,14 @@ impl OpenProject {
         change: &str,
     ) -> Result<Value, ProjectError> {
         self.preview_profile_change(session, change, "preview_profile_targets")
+    }
+
+    fn preview_profile_rules(
+        &mut self,
+        session: &str,
+        change: &str,
+    ) -> Result<Value, ProjectError> {
+        self.preview_profile_change(session, change, "preview_profile_rules")
     }
 
     fn preview_profile_change(
@@ -460,6 +457,12 @@ mod project_tests {
             parse(r#"{"name":"max_cutting_width_mm","type":"f32","state":"known","value":9007199254740993}"#)
                 .expect("exact width"),
         );
+        let Some(Value::List(rules)) = fields.get_mut("constraints_ast") else {
+            panic!("edition rules");
+        };
+        let wide_rule = parse(r#"{"ast_version":1,"id":"wide-rule","scope":"profile","status":"hard","provenance":["Exact test value"],"template":[{"label":"max_cutting_width_mm"},{"text":" has a receiver limit."}],"condition":{"op":"compare","relation":"le","left":{"terms":[{"parameter":"max_cutting_width_mm","coefficient":"1/3"}],"constant":0,"unit":"mm"},"right":{"terms":[],"constant":9007199254740993,"unit":"mm"}}}"#)
+            .expect("exact wide rule");
+        rules.push(wide_rule.clone());
         let changed = answers.replace("\"mm\"", "\"cm\"");
         let second = preview(&changed.replace("\"1.0.0\"", "\"1.1.0\""));
         let first_path = "profiles/cutting-room/1.0.0.json";
@@ -744,6 +747,52 @@ mod project_tests {
         assert_eq!(
             fs::read_to_string(fixture.path.join(pen_path)).expect("prior pen edition"),
             stored_pens
+        );
+        let rules = r#"{"profile_id":"cutting-room","content_version":"1.4.0","next_content_version":"1.5.0","rule_ids":["wide-rule","factory-drawing-units"]}"#;
+        let reviewed = reopened
+            .preview_profile_rules("9", rules)
+            .expect("preview retained rules");
+        assert_eq!(
+            reopened
+                .preview_profile_rules("8", rules)
+                .expect_err("stale rule editor")
+                .code,
+            "project_changed"
+        );
+        let rule_token = reviewed.as_object().expect("preview")["review"]
+            .as_text()
+            .expect("rule token");
+        let rule_path = "profiles/cutting-room/1.5.0.json";
+        assert!(!fixture.path.join(rule_path).exists());
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", rule_token)
+                .expect("save retained rules"),
+            rule_path
+        );
+        let stored_rules = fs::read_to_string(fixture.path.join(rule_path)).expect("saved rules");
+        assert_eq!(sc_store::sha256_hex(stored_rules.as_bytes()), rule_token);
+        let canonical = parse(&stored_rules).expect("canonical rule edition");
+        let canonical = canonical.as_object().expect("canonical fields");
+        let retained = canonical["constraints_ast"]
+            .as_list()
+            .expect("retained rules");
+        assert_eq!(retained.len(), 2);
+        assert_eq!(retained[0], wide_rule);
+        assert!(!canonical.contains_key("rule_explanations"));
+        let display = reopened
+            .read_profile_edition("9", "cutting-room".to_owned(), "1.5.0".to_owned())
+            .expect("reopen retained rules");
+        assert_eq!(
+            display.as_object().expect("display fields")["rule_explanations"]
+                .as_object()
+                .expect("rule explanations")["wide-rule"]
+                .as_text(),
+            Some("maximum cutting width has a receiver limit.")
+        );
+        assert_eq!(
+            fs::read_to_string(fixture.path.join(target_path)).expect("prior target edition"),
+            stored_targets
         );
         for (profile, path) in [(first, first_path), (second, second_path)] {
             assert_eq!(
@@ -1241,6 +1290,20 @@ pub(super) async fn preview_profile_targets(
         opened
             .ok_or_else(profile_project_unavailable)?
             .preview_profile_targets(&session, &change)
+            .map(|preview| preview.to_text())
+    })
+    .await
+}
+
+pub(super) async fn preview_profile_rules(
+    app: AppHandle,
+    session: String,
+    change: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .preview_profile_rules(&session, &change)
             .map(|preview| preview.to_text())
     })
     .await

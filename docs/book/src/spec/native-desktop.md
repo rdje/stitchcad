@@ -431,6 +431,19 @@ change** writes the exact proposed edition to the open project folder.
 Earlier editions stay available in **Saved editions** after reopening.
 [Accepted-target preview contract](factory-profiles.md#preview-accepted-artifact-targets)
 
+### Reorder or remove saved rules
+
+In **Saved editions**, view an edition with rules and choose **Edit saved
+rules**. Enter the next edition number. Read the explanations beside the
+rule names. Use **Move earlier** and **Move later** to change their order,
+or uncheck rules you want to omit. Uncheck every rule for an empty list.
+
+Choose **Preview change** to see the new order and its constraint checks.
+For example, move the DXF version rule before the drawing units rule, then
+choose **Save reviewed change**. The project saves the exact retained
+conditions and sources in the new edition. Reopen the project to see both
+editions. [Saved rule preview contract](factory-profiles.md#reorder-saved-rules-by-id)
+
 ## Names used in this chapter
 
 | Name | Meaning |
