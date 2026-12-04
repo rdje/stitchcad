@@ -12,6 +12,23 @@ type Fields = BTreeMap<String, Value>;
 pub fn regeneration_preview(record: &Value) -> Option<Value> {
     let record = record.as_object()?;
     let report = record.get("result")?.as_object()?;
+    size_run_preview(record, report).map(Value::Object)
+}
+
+/// Shows the graded sizes, fixed-contour conflicts and comparison with recipe regeneration.
+#[must_use]
+pub fn grade_rule_preview(record: &Value) -> Option<Value> {
+    let record = record.as_object()?;
+    let report = record.get("result")?.as_object()?;
+    let mut preview = size_run_preview(record, report)?;
+    let mut comparison = report.get("equivalence")?.as_object()?.clone();
+    let findings = display_measurements(comparison.get("findings")?, &["difference_um"])?;
+    comparison.insert("findings".to_owned(), findings);
+    preview.insert("equivalence".to_owned(), Value::Object(comparison));
+    Some(Value::Object(preview))
+}
+
+fn size_run_preview(record: &Fields, report: &Fields) -> Option<Fields> {
     let sizes = report
         .get("sizes")?
         .as_list()?
@@ -30,20 +47,44 @@ pub fn regeneration_preview(record: &Value) -> Option<Value> {
                     ])))
                 })
                 .collect::<Option<Vec<_>>>()?;
-            Some(Value::Object(BTreeMap::from([
+            let mut preview = BTreeMap::from([
                 ("size".to_owned(), size.get("size")?.clone()),
                 (
                     "canonical_sha256".to_owned(),
                     size.get("canonical_sha256")?.clone(),
                 ),
                 ("seams".to_owned(), Value::List(seams)),
-            ])))
+            ]);
+            if let Some(conflicts) = size.get("conflicts") {
+                preview.insert(
+                    "conflicts".to_owned(),
+                    display_measurements(conflicts, &["at_sample", "here"])?,
+                );
+            }
+            Some(Value::Object(preview))
         })
         .collect::<Option<Vec<_>>>()?;
-    Some(Value::Object(BTreeMap::from([
+    Some(BTreeMap::from([
         ("revision".to_owned(), record.get("revision")?.clone()),
         ("sizes".to_owned(), Value::List(sizes)),
-    ])))
+    ]))
+}
+
+// Keep displayed measurements exact across the JSON bridge to JavaScript.
+fn display_measurements(entries: &Value, fields: &[&str]) -> Option<Value> {
+    let rows = entries
+        .as_list()?
+        .iter()
+        .map(|entry| {
+            let mut row = entry.as_object()?.clone();
+            for &field in fields {
+                let value = row.get_mut(field)?;
+                *value = Value::Text(value.as_int()?.to_string());
+            }
+            Some(Value::Object(row))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    Some(Value::List(rows))
 }
 
 /// One size of a set: its name, and what it changes.

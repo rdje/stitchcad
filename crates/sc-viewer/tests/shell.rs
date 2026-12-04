@@ -433,6 +433,32 @@ fn regenerating_from_the_shell_matches_the_session_and_preserves_the_sample() {
 }
 
 #[test]
+fn grading_in_the_shell_preserves_the_sample_and_reports_the_path_differences() {
+    let mut shell = open();
+    let image = shell.save_project_image().expect("save the sample");
+    let before = shell.state();
+    let report = shell.grade_sizes().expect("grade the skirt");
+    let report = report.as_object().expect("a report");
+    let comparison = report["equivalence"].as_object().expect("comparison");
+    assert_eq!(comparison["provenance"].as_text(), Some("regenerations"));
+    assert_eq!(comparison["compared"].as_int(), Some(275));
+    let findings = comparison["findings"].as_list().expect("findings");
+    assert_eq!(findings.len(), 16);
+    let first = findings[0].as_object().expect("first finding");
+    assert_eq!(first["size"].as_text(), Some("XS"));
+    assert_eq!(first["quantity"].as_text(), Some("seam waist_back_left"));
+    assert_eq!(first["difference_um"].as_text(), Some("-779"));
+    let after = shell.state();
+    for field in ["revision", "piece_count", "lines", "labels", "inputs"] {
+        assert_eq!(
+            before.as_object().expect("state")[field],
+            after.as_object().expect("state")[field]
+        );
+    }
+    assert_eq!(shell.save_project_image().expect("save again"), image);
+}
+
+#[test]
 fn the_book_and_the_shell_name_every_step_a_session_can_take() {
     let mut named: Vec<&str> = COVERAGE.iter().map(|(step, _)| *step).collect();
     let mut steps: Vec<&str> = STEPS.to_vec();

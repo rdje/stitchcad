@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1210 — compare rule and recipe grading in the browser
+
+Browser Grading rebuilds every declared size with rules, then shows size digests, tolerance bounds, signed differences and fixed-contour conflicts. The release worker matched the CLI and preserved the sample image.
+
 ## STITCHCAD-G1-1209 — document the reference skirt's grading differences
 
 The book distinguishes matching sew outlines from the 16 waist-seam findings. A focused check reads the finding count, affected sizes, largest difference and tolerance from the engine report.
@@ -102,19 +106,15 @@ Inline mm, cm and in controls stay visible on Wayland (D500). The exact fold mea
 ## STITCHCAD-G1-1181 — measure cut edges on Linux
 
 Wayland reads the skirt front fold at 660.000 mm through navigation. Blank canvas, vertex snap and project open clear the readout.
-
 ## STITCHCAD-G1-1180 — snap to cut vertices on Linux
 
 Wayland marks the exact fold corner with Shift active, preserves it through navigation and keeps plain edge clicks. All 19 fixture hashes match.
-
 ## STITCHCAD-G1-1179 — select cut edges in the Linux viewport
 
 Ubuntu Wayland shows the cut-edge highlight through pan, zoom and fit. Blank space and project opens clear it. All 19 fixture hashes match.
-
 ## STITCHCAD-G1-1178 — restore live ReasonBraid presence
 
 Reused the enrolled role, opened a live subscription, confirmed visibility with ANVIL and reported the cause to the coordinator and peers (D498).
-
 ## STITCHCAD-G1-1177 — protect saved test projects during daily cleanup
 
 Cleanup preserved all 12 binary attachments and removed 570 reviewed paths (D497). Independent residue and tracked-content checks passed.

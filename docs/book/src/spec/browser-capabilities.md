@@ -114,6 +114,20 @@ The canvas keeps showing the sample. This run writes no project files.
 Opening another project clears the recipe results. A refused open keeps
 the previous project and its results. [Recipe regeneration](grading.md#regenerating)
 
+## Grade with rules and compare the paths
+
+Open the reference skirt and choose **Grading**, then **Grade with rules**.
+The engine derives the rules from the recipe's size runs and rebuilds the
+family from the base. The comparison shows 275 quantities checked and 16
+findings beyond tolerance. Open **Tolerances** for the bounds and expand
+**Findings beyond tolerance** to see a size, quantity, difference, class and
+owner. For example, the XS left back waist seam differs by −779 µm in the seam class.
+
+Each rebuilt size lists its digest, seam findings and any fixed-contour
+conflicts. The canvas keeps the sample and the operation writes no files.
+Run **Regenerate from recipe** again to return to the recipe report.
+[Comparing the two paths](grading.md#comparing-the-two-paths)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

@@ -4,7 +4,8 @@
 //! replays through the command-line program to the same result, which is the proof that this has no other way to change a Design.
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
 use sc_cli::{
-    piece_material_preview, regeneration_preview, saved_session_opening, Failure, Running,
+    grade_rule_preview, piece_material_preview, regeneration_preview, saved_session_opening,
+    Failure, Running,
 };
 use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
 use sc_viewport::{
@@ -39,7 +40,7 @@ pub const COVERAGE: [(&str, &str); 29] = [
         "regenerate",
         "Regenerate from recipe in the browser Grading panel",
     ),
-    ("grade", "Not offered yet: the viewer draws one size"),
+    ("grade", "Grade with rules in the browser Grading panel"),
     (
         "check_extremes",
         "Not offered yet: the viewer draws one size",
@@ -275,6 +276,18 @@ impl Shell {
             .map_err(|failure| said(&failure))?;
         regeneration_preview(&record)
             .ok_or_else(|| "The regeneration report is incomplete.".to_owned())
+    }
+
+    /// Grades the current size set using rules derived from its recipe and compares the paths.
+    ///
+    /// # Errors
+    /// The grading command refused a size or its result could not be read.
+    pub fn grade_sizes(&mut self) -> Result<Value, String> {
+        let record = self
+            .issue(&step_named("grade"))
+            .map_err(|error| said(&error))?;
+        grade_rule_preview(&record)
+            .ok_or_else(|| "The rule grading report is incomplete.".to_owned())
     }
 
     fn from_opening(

@@ -132,6 +132,9 @@ So walking a size that came from a rule can find a defect that regenerating that
 
 `grade` always reports `equivalence`, comparing what the rules gave against what the recipe draws at that size. **Neither wins, and nothing is reconciled.** The [instantiation chapter](instantiation-paths.md) says why, and this is what you get.
 
+In the browser's Grading panel, **Grade with rules** shows the comparison
+and each size's digest and seam findings. [Browser controls](browser-capabilities.md#grade-with-rules-and-compare-the-paths)
+
 | Field | What it holds |
 | --- | --- |
 | `provenance` | Where the table came from, because a table worked out here and one received are different evidence |

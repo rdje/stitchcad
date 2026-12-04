@@ -115,8 +115,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: `64dce41a`. Metal vertex snap.
 - ID: `G5-SHELLS.3.measure.mac`
-  Status: `done`
-  Evidence: `1dbef01b`. Fold reads 660.000 mm. D494 repairs the experiment lock.
+  Status: `done` (`1dbef01b`, fold reads 660.000 mm, D494 experiment lock repair).
 - ID: `G5-SHELLS.3.measure.mac.units`
   Status: `done` (`0c9e5188`, D495, Metal units and fit clearance).
 - ID: `G5-SHELLS.3.labels.mac`
@@ -184,18 +183,20 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done` (1208, D507). With skirt hip at 1000 mm, `draft` then `grade` now measures XS intake at 40 mm and M at 45 mm. Previously XS carried M's declaration and refused.
 - ID: `G5-SHELLS.5.rule-evidence`
   Status: `done` (1209, D508). Authored skirt `grade` finds 16 waist differences of up to 780 µm. Scoped the old outline-only claim in both chapters.
+- ID: `G5-SHELLS.5.grade.web`
+  Status: `done` (1210, browser rule run and equivalence findings).
 - ID: `G5-SHELLS.6`
   Status: `pending`
-  Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameters and diagnostic templates. Write through `sc-api`.
+  Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameter and diagnostic templates via `sc-api`.
 - ID: `G5-SHELLS.7`
   Status: `pending`
-  Goal: uncertainty dashboard with evidence scope and export dependencies. Acceptance: trace blocks to unknowns, fields and policy. Derive badges from evidence.
+  Goal: uncertainty dashboard with evidence scope and export dependencies. Trace blocks to unknowns, fields and policy. Derive badges from evidence.
 - ID: `G5-SHELLS.8`
   Status: `pending`
-  Goal: export wizard for profile artifacts, dialect, grading, cut/sew modes, policy and preview. Acceptance: honor blocks, record manifest options, preview files, report progress and cancel.
+  Goal: wizard for profile artifacts, dialect, grading, cut/sew and policy. Honor blocks, record manifest options, preview files, report progress and cancel.
 - ID: `G5-SHELLS.9`
   Status: `pending`
-  Goal: prove UI↔API↔MCP parity. Each command's coverage row names all three paths. Agents complete native and web workflows on all targets. Own gaps.
+  Goal: prove UI↔API↔MCP parity per command and through agent workflows on every native and web target. Own gaps.
 - ID: `G5-SHELLS.10`
   Status: `pending`
   Goal: shipped-app pointer, key, focus and screen-reader CI. D496 (P2): two initial fold clicks after undrafted→drafted gave the macOS WebView focus. Retry worked. Fix delivery. D499 (P3): QEMU can reorder drag events. Xorg Shift-click kept the edge highlight. Verify native input.
@@ -217,16 +218,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5` | `in_progress` | Browser rule grading. |
+| 1 | `G5-SHELLS.5` | `in_progress` | Native rule grading. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — old chapter generalizes its outline result. CLI finds 16 seam differences (rc=0).
-- [x] Addressed — exact claim test matches count, sizes, distance and tolerance (rc=0).
-- [x] No regression — same test retains outline and other garment claims, and book builds (rc=0).
+- [x] Root cause — old Wasm lacks the rule grading export (Node rc=1).
+- [x] Addressed — release worker matches CLI digests, 16 findings and bounds (rc=0).
+- [x] No regression — fixed contours, refusal, recipe view and saved bytes match (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: CLI compared 275 quantities; exact claim test and book pass.
+2026-12-04 UTC: two exact Rust checks, release Wasm, worker/page, seven hashes and book pass. Live proof in `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1209.
+Seed `0e468ab0`. STITCHCAD-G1-1210.

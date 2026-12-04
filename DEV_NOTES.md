@@ -29,6 +29,7 @@ Browser recipe regeneration uses the session command and returns exact digests a
 Native recipe regeneration uses the session that drew the current scene. The exact test rejects an older view and proves a later disk edit cannot change the run. D507 and D508 precede rule grading (1207).
 Rule reconstruction measures dart and fold intake on the rebuilt line. The edited reference skirt grades all five sizes, with its front dart at 45 mm in M and 40 mm in XS (D507, 1208).
 The skirt matches on sew outlines while its waist seams reach 780 µm of divergence. The book now scopes its agreement claim to the geometry it measures (D508, 1209).
+The browser shows rule and recipe results separately. The worker matches CLI digests, signed findings and bounds, distinguishes fixed contours, and preserves the sample (1210).
 
 ## Native canvas pointer input
 
@@ -111,8 +112,7 @@ Each bound declaration produces a disposition and, if open, its observation or s
 
 ## DXF profile declarations
 
-A typed DXF request checks each pin label and the profile's accepted targets before borrowing the required declarations. Field-linked refusals cover missing, duplicate and wrong kinds.
-An offered default stays in the declaration while its held value remains open.
+A typed DXF request checks each pin label and the profile's accepted targets before borrowing the required declarations. Field-linked refusals cover missing, duplicate and wrong kinds. An offered default stays in the declaration while its held value remains open.
 
 ## Artifact dependency traversal
 

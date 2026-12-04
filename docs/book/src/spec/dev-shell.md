@@ -56,7 +56,7 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `walk` | Available through the API and MCP |
 | `plant_balance_notch` | Available through the API and MCP |
 | `regenerate` | Regenerate from recipe in the browser Grading panel |
-| `grade` | Not offered yet: the viewer draws one size |
+| `grade` | Grade with rules in the browser Grading panel |
 | `check_extremes` | Not offered yet: the viewer draws one size |
 | `export_graded` | Not offered yet: the viewer draws one size |
 | `edit_edge` | Not offered yet: the viewer does not name a piece's edges |

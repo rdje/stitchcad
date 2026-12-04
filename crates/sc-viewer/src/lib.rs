@@ -211,9 +211,19 @@ pub mod exports {
     /// Regenerates the open project's size set. Returns 0 with the preview or 1 with a diagnostic.
     #[no_mangle]
     pub extern "C" fn sc_shell_regenerate_sizes() -> u32 {
+        size_report(super::shell::Shell::regenerate_sizes)
+    }
+
+    /// Grades the open project's size set. Returns 0 with the preview or 1 with a diagnostic.
+    #[no_mangle]
+    pub extern "C" fn sc_shell_grade_sizes() -> u32 {
+        size_report(super::shell::Shell::grade_sizes)
+    }
+
+    fn size_report(run: fn(&mut super::shell::Shell) -> Result<sc_store::Value, String>) -> u32 {
         let result = SHELL.with(|cell| match cell.borrow_mut().as_mut() {
-            Some(shell) => shell.regenerate_sizes(),
-            None => Err("Open a project before regenerating sizes.".to_owned()),
+            Some(shell) => run(shell),
+            None => Err("Open a drafted project before grading sizes.".to_owned()),
         });
         match result {
             Ok(report) => {

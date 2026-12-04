@@ -35,9 +35,17 @@ const gradingSample = document.getElementById("grading-sample");
 const gradingSizes = document.getElementById("grading-sizes");
 const gradingNotice = document.getElementById("grading-notice");
 const regenerateSizes = document.getElementById("regenerate-sizes");
+const gradeWithRules = document.getElementById("grade-with-rules");
 const regenerationResult = document.getElementById("regeneration-result");
 const regenerationTitle = document.getElementById("regeneration-title");
 const regenerationSizes = document.getElementById("regeneration-sizes");
+const gradeComparison = document.getElementById("grade-comparison");
+const gradeTableSource = document.getElementById("grade-table-source");
+const gradeComparisonSummary = document.getElementById("grade-comparison-summary");
+const gradeNotCompared = document.getElementById("grade-not-compared");
+const gradeTolerances = document.getElementById("grade-tolerances");
+const gradeFindings = document.getElementById("grade-findings");
+const gradeFindingRows = document.getElementById("grade-finding-rows");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
 const measurementUnits = document.getElementById("measurement-unit");
@@ -179,16 +187,51 @@ function showGrading(sizeSet, diagnostic) {
   gradingNotice.hidden = Boolean(sizeSet);
 }
 
-function showRegeneration(report) {
+function showGradeComparison(comparison) {
+  gradeComparison.hidden = !comparison;
+  gradeFindings.open = false;
+  gradeTableSource.textContent = comparison?.provenance === "regenerations" ? "Rules derived from this recipe." : "";
+  gradeComparisonSummary.textContent = comparison ? `${comparison.compared} compared · ${comparison.findings.length} beyond tolerance` : "";
+  const missing = comparison?.not_compared ?? [];
+  gradeNotCompared.hidden = missing.length === 0;
+  gradeNotCompared.textContent = missing.length ? `Sizes without a recipe comparison · ${missing.join(", ")}` : "";
+  const tolerances = document.createDocumentFragment();
+  for (const bound of comparison?.classes ?? []) {
+    const name = document.createElement("dt");
+    name.textContent = bound.class;
+    const value = document.createElement("dd");
+    value.textContent = bound.bound_um === undefined ? "Open" : `${bound.bound_um} µm`;
+    tolerances.append(name, value);
+  }
+  gradeTolerances.replaceChildren(tolerances);
+  const findings = document.createDocumentFragment();
+  for (const finding of comparison?.findings ?? []) {
+    const row = document.createElement("li");
+    row.textContent = `${finding.size} · ${finding.quantity} · ${finding.difference_um} µm · ${finding.class} · ${finding.owner}`;
+    findings.append(row);
+  }
+  gradeFindingRows.replaceChildren(findings);
+  gradeFindings.hidden = !comparison?.findings.length;
+}
+
+function showGradingResult(report) {
   const sizes = document.createDocumentFragment();
   for (const size of report?.sizes ?? []) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     const defects = size.seams.filter(({finding}) => finding === "defect").length;
-    summary.textContent = defects ? `${size.size} · Seam defects ${defects}` : `${size.size} · Regenerated`;
+    let finding = report.equivalence ? "Rebuilt" : "Regenerated";
+    if (defects) finding = `Seam defects ${defects}`;
+    if (size.conflicts?.length) finding = `Fixed contour conflicts ${size.conflicts.length}`;
+    summary.textContent = `${size.size} · ${finding}`;
     const digest = document.createElement("p");
     digest.textContent = `SHA-256 ${size.canonical_sha256}`;
     details.append(summary, digest);
+    for (const conflict of size.conflicts ?? []) {
+      const notice = document.createElement("p");
+      notice.textContent = `${conflict.contour} is fixed at ${conflict.at_sample} µm. This size measures ${conflict.here} µm.`;
+      details.append(notice);
+    }
     if (size.seams.length) {
       const findings = document.createElement("ul");
       const labels = {matches: "Matches", declared_ease: "Declared ease", defect: "Defect"};
@@ -205,9 +248,11 @@ function showRegeneration(report) {
     }
     sizes.append(details);
   }
-  regenerationTitle.textContent = report ? `Recipe results · revision ${report.revision}` : "";
+  const title = report?.equivalence ? "Rule results" : "Recipe results";
+  regenerationTitle.textContent = report ? `${title} · revision ${report.revision}` : "";
   regenerationSizes.replaceChildren(sizes);
   regenerationResult.hidden = !report;
+  showGradeComparison(report?.equivalence);
 }
 
 pieceListButton.addEventListener("click", () => showProjectPanel(piecePanel.hidden ? piecePanel : null));
@@ -406,7 +451,7 @@ async function start() {
       pieceChoices = showPieces(opened.pieces, (piece) => moveView({do: "select_piece", piece}));
       gradingButton.hidden = opened.pieces.length === 0;
       showGrading(opened.sizeSet, opened.sizeSetDiagnostic);
-      showRegeneration(null);
+      showGradingResult(null);
       paint();
       showStatus(state.failed ? state.status : "", state.failed);
       if (stage.clientWidth !== width || stage.clientHeight !== height) refit();
@@ -427,6 +472,7 @@ async function start() {
     imageFile.disabled = busy;
     saveProject.disabled = busy || state === null;
     regenerateSizes.disabled = busy || gradingDetails.hidden;
+    gradeWithRules.disabled = regenerateSizes.disabled;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
@@ -469,15 +515,22 @@ async function start() {
     showStatus("Project opening canceled.");
   });
 
-  regenerateSizes.addEventListener("click", async () => {
-    if (regenerateSizes.disabled) return;
-    await projectOperation("Regenerating each size from the recipe…", async () => {
-      showRegeneration(null);
-      const report = await active.request("regenerate");
-      showRegeneration(report);
-      showStatus("Recipe regeneration complete.");
+  async function runGrading(button, method, running, complete) {
+    if (button.disabled) return;
+    await projectOperation(running, async () => {
+      showGradingResult(null);
+      const report = await active.request(method);
+      showGradingResult(report);
+      showStatus(complete);
     });
-  });
+  }
+
+  regenerateSizes.addEventListener("click", () => runGrading(
+    regenerateSizes, "regenerate", "Regenerating each size from the recipe…", "Recipe regeneration complete.",
+  ));
+  gradeWithRules.addEventListener("click", () => runGrading(
+    gradeWithRules, "grade", "Rebuilding each size with grade rules…", "Rule grading complete.",
+  ));
 
   saveProject.addEventListener("click", () => projectOperation("Preparing project image…", async () => {
     clearDownload(projectDownload);
