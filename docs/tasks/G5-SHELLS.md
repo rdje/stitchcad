@@ -102,7 +102,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.snap.mac`
   Status: `done` (`64dce41a`, Metal vertex snap).
 - ID: `G5-SHELLS.3.measure.mac`
-  Status: `done` (`1dbef01b`, fold reads 660.000 mm, D494 experiment lock repair).
+  Status: `done` (`1dbef01b`, 660.000 mm fold, D494 lock repair).
 - ID: `G5-SHELLS.3.measure.mac.units`
   Status: `done` (`0c9e5188`, D495, Metal units and fit clearance).
 - ID: `G5-SHELLS.3.labels.mac`
@@ -191,15 +191,17 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.answers`
   Status: `done` (1218, typed CLI parity).
 - ID: `G5-SHELLS.6.preview.web`
-  Status: `done` (1219, CLI parity, saved images preserved).
+  Status: `done` (1219, CLI parity, images preserved).
 - ID: `G5-SHELLS.6.save.web`
   Status: `done` (1220, exact bytes and version refusal).
 - ID: `G5-SHELLS.6.preview.native`
-  Status: `done` (1221, CLI parity with or without a drawing).
+  Status: `done` (1221, CLI parity, drawing optional).
 - ID: `G5-SHELLS.6.save.native`
   Status: `done` (1222, exact bytes and stale-save rollback).
 - ID: `G5-SHELLS.6.editions`
-  Status: `pending` (list and read private editions through the active session).
+  Status: `done` (1223, checked editions via MCP).
+- ID: `G5-SHELLS.6.editions.web`
+  Status: `pending` (browse browser editions).
 - ID: `G5-SHELLS.7`
   Status: `pending`
   Goal: dashboard for scoped evidence and export dependencies, with badges. Trace blocks to unknowns, fields and policy.
@@ -230,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.editions` | `pending` | Discover editions. |
+| 1 | `G5-SHELLS.6.editions.web` | `pending` | Browse browser editions. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.save.native
+### G5-SHELLS.6.editions
 
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-save.cjs` on prior TSX found no save action (rc=1).
-- [x] Addressed — `cargo test --manifest-path apps/desktop/Cargo.toml --bin stitchcad-desktop canvas::project_tests::profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal -- --exact` saves exact bytes and rolls back a stale save (rc=0).
-- [x] No regression — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-preview.cjs` matches the terminal edition and resets on reopen (rc=0).
+- [x] Root cause — `python3 -I -B target/tmp/check-profile-edition-tools.py target/tmp/profile-edition-tools-before.json` found no edition tools (rc=1).
+- [x] Addressed — `cargo test -p sc-mcp --test admission private_profile_editions_are_checked_in_the_active_project -- --exact` checks staged and reopened editions, order, bad files and authority (rc=0).
+- [x] No regression — `python3 -I -B target/tmp/check-profile-preview-parity.py` matches the CLI edition without writing (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, exact save, chrome, book pass. Live proof `.10`.
+2026-12-04 UTC: MCP rejects list arrays. Exact MCP, schema, CLI and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1222.
+Seed `0e468ab0`. STITCHCAD-G1-1223.

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1223 — find private Factory Profile editions in the open project
+
+MCP lists checked editions in version order and reads the exact one selected. Focused checks covered staged and reopened editions, unreadable files, private access and unchanged project bytes.
+
 ## STITCHCAD-G1-1222 — save reviewed Factory Profile editions in the desktop app
 
 The desktop saves the reviewed version in the open project folder. Its focused checks kept both editions after reopening and discarded staged work when the saved project had changed.
@@ -238,19 +242,15 @@ Rust clients can borrow the current draft through the API. The development viewe
 ## STITCHCAD-G1-1147 — open a saved project in the macOS desktop shell
 
 Tauri and React chrome load a saved project through the shared Rust API. The window reported the skirt's revision and rejected an escaping path. A local compatibility implementation resolves the native runtime license conflict (D465).
-
 ## STITCHCAD-G1-1146 — review G4 and hand local implementation to G5
 
 G4 stands at five of eight clauses. The verified model supports the G5 shell. The hosted oracle, physical plotter reference and sewing-expert session keep their G4 owners. The task index reflects the handoff (D464).
-
 ## STITCHCAD-G1-1145 — verify the native artifact policy and repair MCP discovery
 
 All 24 matrix cells and scoped release paths passed. MCP lists both object request forms and the current construction scope (D462/D463). Two reference A0 replays matched exactly.
-
 ## STITCHCAD-G1-1144 — print the checked button and buttonhole on prepared PDFs
 
 Each inventoried pair binds the printed button centre and compensated hole span. Drafting rejects a buttonhole crossing a concave sew boundary (D461).
-
 ## STITCHCAD-G1-1143 — bind named DXF and HPGL labels to the checked cut plan
 
 Both machine formats and their companions use the checked material, colorway, side and pairing. Plot placement reserves the fixed-size header. D457 is closed on all three targets.

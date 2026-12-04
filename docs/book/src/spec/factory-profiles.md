@@ -122,6 +122,26 @@ the edition, use `stage_profile` and `save_project` with Commit authority.
 Observations and release checks belong to their usual project workflows.
 [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
+## Find a private edition
+
+After opening a project, call `list_profile_editions` with `{}`. Its
+`editions` list names each checked profile, schema version, content
+version and project-relative path. Editions are ordered by profile
+name and then by numeric version. The list includes editions staged
+in the active session before a save.
+
+To inspect an exact edition, call `read_profile_edition` with
+`{"profile_id":"cutting-room","content_version":"1.0.0"}`. The
+returned `profile` contains its private field values, rules and
+evidence references. Both tools require Inspect authority and leave
+the project and its session trace intact. Their view is the open
+project session. Reopen after another session saves new editions.
+
+If one edition is unreadable or its identity disagrees with its path,
+the list reports the file and reason in `diagnostics` and keeps the
+other checked editions available. Reading the affected edition by pin
+returns the refusal. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
+
 ## Public share preview
 
 The [share preview](command-line.md#previewing-public-factory-profile-data) derives a
@@ -722,6 +742,8 @@ $ cargo test -p sc-profiles --test schema
 | `G4-PROFILES.9` | The leaf for an editor |
 | `Profile::read` | Reads a file and follows its evidence references |
 | `Profile::read_with_ledger` | Checks each profile citation against the saved observation and its scope |
+| `editions` | Checked private profile editions in the open project |
+| `diagnostics` | The path and reason for each edition that could not be read |
 | `ProfileShareRole` | Contributor, domain expert or maintainer for this public packet |
 | `contributor` | The person who consents to release the previewed packet |
 | `approval_statement` | Writes the exact canonical action, role and public packet digest |

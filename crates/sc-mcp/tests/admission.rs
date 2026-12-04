@@ -6118,6 +6118,161 @@ fn profile_setup_previews_typed_requirements_without_staging_an_edition() {
 }
 
 #[test]
+fn private_profile_editions_are_checked_in_the_active_project() {
+    let directory = project("private-profile-editions");
+    let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":false,"seam_allowance_policy":null}}"#;
+    let pin = r#"{"profile_id":"cutting-room","content_version":"1.0.0"}"#;
+    let mut writer = Server::start(&directory, &[]);
+    writer
+        .call("start_design", &opening())
+        .expect("open a project");
+    let empty = writer
+        .call("list_profile_editions", "{}")
+        .expect("empty editions");
+    assert_eq!(
+        empty,
+        parse(r#"{"editions":[],"diagnostics":[]}"#).expect("empty inventory")
+    );
+    assert_eq!(
+        writer
+            .call("list_profile_editions", "[]")
+            .expect_err("requires an empty object")
+            .0,
+        "invalid_input"
+    );
+    let first = writer
+        .call("preview_profile_setup", setup)
+        .expect("first edition");
+    for (version, units) in [
+        ("1.0.0", r#""mm""#),
+        ("1.2.0", r#""cm""#),
+        ("1.10.0", "null"),
+    ] {
+        let answers = setup
+            .replace(r#""1.0.0""#, &format!("\"{version}\""))
+            .replace(r#""mm""#, units);
+        let preview = writer
+            .call("preview_profile_setup", &answers)
+            .expect("preview an edition");
+        writer
+            .call("stage_profile", &compact(&preview))
+            .expect("stage the reviewed edition");
+    }
+    let first_path = directory.join("profiles/cutting-room/1.0.0.json");
+    assert!(!first_path.exists());
+    assert_eq!(
+        writer
+            .call("read_profile_edition", pin)
+            .expect("staged edition"),
+        first
+    );
+    writer
+        .call("save_project", "{}")
+        .expect("save the editions");
+    writer.close();
+
+    let profile_dir = first_path.parent().expect("profile directory");
+    let first_bytes = std::fs::read(&first_path).expect("first edition bytes");
+    std::fs::write(profile_dir.join("2.0.0.json"), b"broken json").expect("unreadable edition");
+    std::fs::write(profile_dir.join("3.0.0.json"), &first_bytes).expect("misnamed edition");
+    let mut reader = Server::start(&directory, &["--authority", "inspect"]);
+    assert!(reader.call("list_profile_editions", "{}").is_err());
+    reader
+        .call("open_project", "{}")
+        .expect("open the saved project");
+    let before = reader.call("trace", "{}").expect("initial trace");
+    let report = reader
+        .call("list_profile_editions", "{}")
+        .expect("editions and diagnostics");
+    let report = report.as_object().expect("inventory fields");
+    let editions = report["editions"].as_list().expect("edition list");
+    let contents: Vec<_> = editions
+        .iter()
+        .map(|value| {
+            let row = value.as_object().expect("edition fields");
+            assert_eq!(row["profile_id"].as_text(), Some("cutting-room"));
+            assert_eq!(row["schema_version"].as_text(), Some("2.0"));
+            let version = row["content_version"].as_text().expect("content version");
+            assert_eq!(
+                row["path"].as_text(),
+                Some(format!("profiles/cutting-room/{version}.json").as_str())
+            );
+            version
+        })
+        .collect();
+    assert_eq!(contents, ["1.0.0", "1.2.0", "1.10.0"]);
+    let diagnostics = report["diagnostics"].as_list().expect("file diagnostics");
+    assert_eq!(diagnostics.len(), 2);
+    for (row, (version, code)) in diagnostics.iter().zip([
+        ("2.0.0", "profile_edition_unreadable"),
+        ("3.0.0", "profile_edition_identity"),
+    ]) {
+        let row = row.as_object().expect("diagnostic fields");
+        assert_eq!(
+            row["path"].as_text(),
+            Some(format!("profiles/cutting-room/{version}.json").as_str())
+        );
+        assert_eq!(row["code"].as_text(), Some(code));
+        let request = pin.replace("1.0.0", version);
+        assert_eq!(
+            reader
+                .call("read_profile_edition", &request)
+                .expect_err("invalid saved edition")
+                .0,
+            code
+        );
+    }
+    assert_eq!(
+        reader
+            .call("read_profile_edition", pin)
+            .expect("first exact edition"),
+        first
+    );
+    for (request, code) in [
+        (pin.replace("1.0.0", "1.02.0"), "profile_edition_pin"),
+        (
+            pin.replace("cutting-room", "../outside"),
+            "profile_edition_pin",
+        ),
+        (pin.replace("1.0.0", "4.0.0"), "profile_edition_missing"),
+        (
+            pin.replace('}', r#","path":"inputs.json"}"#),
+            "invalid_input",
+        ),
+    ] {
+        assert_eq!(
+            reader
+                .call("read_profile_edition", &request)
+                .expect_err("invalid selection")
+                .0,
+            code
+        );
+    }
+    assert_eq!(reader.call("trace", "{}").expect("final trace"), before);
+    reader.close();
+    assert_eq!(
+        std::fs::read(&first_path).expect("unchanged first edition"),
+        first_bytes
+    );
+    let mut refused = Server::start(&directory, &["--authority", "propose"]);
+    assert_eq!(
+        refused
+            .call("list_profile_editions", "{}")
+            .expect_err("requires Inspect")
+            .0,
+        "unauthorized"
+    );
+    assert_eq!(
+        refused
+            .call("read_profile_edition", pin)
+            .expect_err("requires Inspect")
+            .0,
+        "unauthorized"
+    );
+    refused.close();
+}
+
+#[test]
 fn the_book_lists_every_tool_and_what_it_needs() {
     let chapter = include_str!("../../../docs/book/src/spec/api-and-mcp.md");
     for tool in TOOLS {

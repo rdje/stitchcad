@@ -1123,6 +1123,16 @@ impl Parameter {
 }
 
 impl Profile {
+    /// The project path for a canonical private profile identity and exact content version.
+    #[must_use]
+    pub fn edition_path(profile_id: &str, edition: &str) -> Option<FilePath> {
+        let version = content_version(edition)?;
+        if !id_is_good(profile_id) || version.to_string() != edition {
+            return None;
+        }
+        FilePath::new(&format!("profiles/{profile_id}/{edition}.json")).ok()
+    }
+
     /// Reads a stored profile and validates its citations against the saved evidence ledger.
     ///
     /// Reads the requested files without migrating the project or consuming staged changes.

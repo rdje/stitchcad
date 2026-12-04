@@ -37,6 +37,7 @@ use sc_measure::DesignSources;
 use sc_profiles::{
     check_cutting_width, check_offset_knife_radius, check_succession, preview_profile_share,
     CandidateOutcome, EvidenceLedger, GeometryRejection, Profile, ProfileSharePreview, Refusal,
+    SCHEMA_VERSION,
 };
 use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
@@ -3321,6 +3322,132 @@ impl<R: Repository> Running<R> {
     #[must_use]
     pub fn has_file(&self, path: &str) -> bool {
         sc_store::FilePath::new(path).is_ok_and(|path| self.state.base.file(&path).is_some())
+    }
+
+    fn profile_edition_ledger(&self) -> Result<EvidenceLedger, Failure> {
+        if !self.state.authorities.contains(&CommandAuthority::Inspect) {
+            return Err(Failure::inspection(
+                "unauthorized",
+                "reading private profile editions needs the Inspect authority",
+            ));
+        }
+        EvidenceLedger::load(&self.state.base).map_err(|refusals| {
+            refusals.first().map_or_else(
+                || {
+                    Failure::inspection(
+                        "profile_edition_unreadable",
+                        "The evidence ledger could not be read.",
+                    )
+                },
+                Failure::from,
+            )
+        })
+    }
+
+    fn checked_profile_edition(
+        path: &FilePath,
+        bytes: &[u8],
+        ledger: &EvidenceLedger,
+    ) -> Result<Profile, Failure> {
+        let unreadable = || {
+            Failure::inspection(
+                "profile_edition_unreadable",
+                "The private edition could not be read.",
+            )
+        };
+        let text = std::str::from_utf8(bytes).map_err(|_| unreadable())?;
+        let value = sc_store::parse(text).map_err(|_| unreadable())?;
+        let profile = Profile::read_with_ledger(&value, ledger)
+            .map_err(|refusals| refusals.first().map_or_else(unreadable, Failure::from))?;
+        let canonical_path =
+            Profile::edition_path(&profile.profile_id, &profile.content_version.to_string());
+        if canonical_path.as_ref() != Some(path) {
+            return Err(Failure::inspection(
+                "profile_edition_identity",
+                "The profile identity and edition do not match its project path.",
+            ));
+        }
+        Ok(profile)
+    }
+
+    /// Lists checked private Factory Profile editions and per-file diagnostics in the open project.
+    ///
+    /// # Errors
+    /// The caller lacks Inspect authority or the evidence ledger could not be read.
+    pub fn list_profile_editions(&self) -> Result<Value, Failure> {
+        let ledger = self.profile_edition_ledger()?;
+        let mut editions = BTreeMap::new();
+        let mut diagnostics = Vec::new();
+        for (path, bytes) in self.state.base.files() {
+            let Some((_, edition)) = path
+                .as_str()
+                .strip_prefix("profiles/")
+                .and_then(|tail| tail.strip_suffix(".json"))
+                .and_then(|tail| tail.split_once('/'))
+            else {
+                continue;
+            };
+            if edition.contains('/') {
+                continue;
+            }
+            match Self::checked_profile_edition(path, bytes, &ledger) {
+                Ok(profile) => {
+                    let value = Value::Object(BTreeMap::from([
+                        (
+                            "profile_id".to_owned(),
+                            Value::Text(profile.profile_id.clone()),
+                        ),
+                        (
+                            "schema_version".to_owned(),
+                            Value::Text(SCHEMA_VERSION.to_owned()),
+                        ),
+                        (
+                            "content_version".to_owned(),
+                            Value::Text(profile.content_version.to_string()),
+                        ),
+                        ("path".to_owned(), Value::Text(path.to_string())),
+                    ]));
+                    editions.insert((profile.profile_id, profile.content_version), value);
+                }
+                Err(failure) => diagnostics.push(Value::Object(BTreeMap::from([
+                    ("path".to_owned(), Value::Text(path.to_string())),
+                    ("code".to_owned(), Value::Text(failure.code.to_owned())),
+                    ("message".to_owned(), Value::Text(failure.message)),
+                ]))),
+            }
+        }
+        Ok(Value::Object(BTreeMap::from([
+            (
+                "editions".to_owned(),
+                Value::List(editions.into_values().collect()),
+            ),
+            ("diagnostics".to_owned(), Value::List(diagnostics)),
+        ])))
+    }
+
+    /// Reads one checked private Factory Profile edition in the open project by exact pin.
+    ///
+    /// # Errors
+    /// The caller lacks Inspect authority or the pin, edition or evidence could not be verified.
+    pub fn read_profile_edition(
+        &self,
+        profile_id: &str,
+        edition: &str,
+    ) -> Result<Profile, Failure> {
+        let ledger = self.profile_edition_ledger()?;
+        let path = Profile::edition_path(profile_id, edition).ok_or_else(|| {
+            Failure::inspection(
+                "profile_edition_pin",
+                "Give a profile name and exact content version.",
+            )
+        })?;
+        let bytes = self.state.base.file(&path).ok_or_else(|| {
+            Failure::inspection(
+                "profile_edition_missing",
+                "The open project has no profile at that edition.",
+            )
+        })?;
+        Self::checked_profile_edition(&path, bytes, &ledger)
     }
 
     /// The drafted pattern, or `None` when nothing has been drafted since the Design last changed.
