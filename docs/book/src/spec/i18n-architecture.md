@@ -112,8 +112,11 @@ id is a refusal; a message id used with no catalogue entry is a refusal; and a c
 references is reported, because a dead message is a translation somebody will pay for.
 
 The desktop CI build checks message IDs throughout the two shells and checks
-inline labels in the migrated quote and browser rendering functions. It reports
-the source file and line for a missing ID or an inline label in those functions.
+inline labels in the migrated quote and browser rendering functions. For
+browser profiles, the check covers setup, parameter, target, rule, requirement,
+citation, observation and withdrawal controls. For example, an inline
+accessible name for the citation region fails the check. It reports the source
+file and line for a missing ID or an inline label in the checked functions.
 Both launchers check the browser's static quote controls, including accessibility
 labels and tooltips. The script reports unused catalogue messages. The inventory
 census checks the documented diagnostic families and exemptions.

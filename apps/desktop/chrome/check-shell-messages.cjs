@@ -179,6 +179,9 @@ for (const name of ["QuotePackControls", "cutInstructionFields", "ExtremeSizeChe
 for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows",
   "configureProjectControls", "configureViewportControls", "viewportSelection",
   "configurePieceControls", "showPieceCut", "showPieceMaterial",
+  "configureProfileSetupControls", "configureProfileParameterControls", "configureProfileTargetControls",
+  "configureProfileRuleControls", "configureProfileRequirementControls", "configureProfileCitationControls",
+  "configureProfileObservationControls", "configureProfileWithdrawalControls",
   "configureDraftExportControls",
   "configureGradingControls", "showGrading", "showGradeComparison", "showExtremeChecks", "showGradingResult"]) {
   checkInlineCopy(functionScope(browser, name));

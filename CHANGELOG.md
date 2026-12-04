@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1384 — lint browser profile control copy
+
 ## STITCHCAD-G1-1383 — localize desktop drawing legend
 
 ## STITCHCAD-G1-1382 — share desktop withdrawal review
@@ -143,10 +145,8 @@ Preview unapproved.
 ## STITCHCAD-G1-1298 — desktop manifest previews drawing, dependencies and exact digests
 ## STITCHCAD-G1-1297 — browser manifest previews nine fields, open sources and digests
 ## STITCHCAD-G1-1296 — cancel desktop checks, preserving project and writer settings
-## STITCHCAD-G1-1295 — isolate desktop production checks
-Check the drawing and saved profile in a worker.
-## STITCHCAD-G1-1294 — verify daily artifact cleanup
-Remove 38 reviewed paths, preserve 19 evidence logs and keep ReasonBraid ready.
+## STITCHCAD-G1-1295 — check the desktop drawing and saved profile in a worker
+## STITCHCAD-G1-1294 — clear 38 reviewed paths, preserve 19 logs and keep ReasonBraid ready
 ## STITCHCAD-G1-1293 — protect the managed listener during cleanup
 Protect listener state and attest the running pair during cleanup (D518).
 ## STITCHCAD-G1-1292 — cancel a browser production check
