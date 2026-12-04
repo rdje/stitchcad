@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1339 — localize desktop draft export controls
+
+Share draft export labels.
+
 ## STITCHCAD-G1-1338 — localize browser draft export controls
 
 Expand export labels.
@@ -64,20 +68,16 @@ Preview expanded navigation, names and selections.
 Check quote arguments, rendering and integer precision.
 
 ## STITCHCAD-G1-1324 — preview expanded interface text
-
-Both app launchers can expand Fluent messages and mark their arguments.
-
+Both launchers expand Fluent messages and mark arguments.
 ## STITCHCAD-G1-1323 — check static quote labels before launch
-
-Guard browser quote markup against inline text, accessibility labels and tooltips.
-
+Check browser quote text, accessible names and tooltips.
 ## STITCHCAD-G1-1322 — check quote messages at build time
 
-Refuse inline quote text and missing Fluent IDs in both shell scripts.
+Reject inline quote text and missing IDs in both shells.
 
 ## STITCHCAD-G1-1321 — render the shared quote report with Fluent
 
-Externalize quote details and blockers while retaining exact integer lengths.
+Share quote details and blockers with exact lengths.
 
 ## STITCHCAD-G1-1320 — share Fluent quote controls with the browser
 
@@ -97,7 +97,7 @@ Save exact quote JSON and printable HTML together in the active desktop project.
 
 ## STITCHCAD-G1-1316 — preview a quote pack on desktop
 
-Share quote details with the browser and verify the desktop session and drawing.
+Share quote details and verify the desktop session and drawing.
 
 ## STITCHCAD-G1-1315 — save and download a checked browser quote
 
@@ -105,7 +105,7 @@ Save the exact JSON and printable HTML together and offer verified downloads.
 
 ## STITCHCAD-G1-1314 — preview a quote pack in the browser
 
-Read quote readiness and draft details with focused WebAssembly and CLI parity checks.
+Check quote readiness and details against the CLI.
 
 ## STITCHCAD-G1-1313 — save a printable quote document
 

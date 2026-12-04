@@ -87,7 +87,11 @@ type DraftExportRequest = {
   notchContext: string | null;
   replace: boolean;
 };
-const draftFormatLabels = { dxf: "Named-layer DXF", hpgl: "HPGL", pdf: "PDF preview" };
+const draftFormatLabels = {
+  dxf: shellMessage("draft-format-named-dxf"),
+  hpgl: shellMessage("draft-format-hpgl"),
+  pdf: shellMessage("draft-format-pdf-preview"),
+};
 type ProductionReport = {
   profile_content_sha256: string;
   factory_candidate_fields?: Record<string, { value?: ProfileValue }>;
@@ -1996,7 +2000,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
     invoke<string>("list_profile_editions", { session }).then((response) => {
       if (active) setInventory({ kind: "ready", inventory: JSON.parse(response) as SavedEditions });
     }).catch((failure: unknown) => {
-      if (active) setInventory({ kind: "failed", error: errorMessage(failure, "Saved editions could not be loaded.") });
+      if (active) setInventory({ kind: "failed", error: errorMessage(failure, shellMessage("draft-load-editions-failed")) });
     });
     return () => { active = false; };
   }, [session]);
@@ -2019,7 +2023,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
       const millimetres = /^(\d*)(?:\.(\d{1,3}))?$/.exec(settings.rollWidth.trim());
       const rollWidthUm = millimetres ? Number(millimetres[1] + (millimetres[2] ?? "").padEnd(3, "0")) : 0;
       if (!Number.isSafeInteger(rollWidthUm) || rollWidthUm <= 0) {
-        setResult({ kind: "failed", field: "roll_width", message: "Enter a positive roll width in millimetres with up to three decimal places." });
+        setResult({ kind: "failed", field: "roll_width", message: shellMessage("draft-roll-width-invalid") });
         const input = form.elements.namedItem("roll_width");
         if (input instanceof HTMLElement) input.focus();
         return;
@@ -2096,7 +2100,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
         manifest: "The production manifest could not be previewed.",
         check: "The production inputs could not be checked.",
         prepare: "The release candidate could not be prepared.",
-        save: "The draft could not be saved.",
+        save: shellMessage("draft-save-failed"),
       }[action];
       setResult({ kind: "failed", field, message: errorMessage(failure, fallback) });
     } finally {
@@ -2121,51 +2125,51 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
   }
 
   return <section className="project-details profile-editor" id="draft-export-panel" aria-labelledby="draft-export-title">
-    <h2 id="draft-export-title">Factory Profile draft export</h2>
+    <h2 id="draft-export-title">{shellMessage("draft-export-title")}</h2>
     <QuotePackControls session={session} view={view} disabled={disabled || busy} setSaving={setSaving} />
-    {inventory.kind === "loading" && <p role="status">Loading saved Factory Profile editions…</p>}
+    {inventory.kind === "loading" && <p role="status">{shellMessage("draft-load-editions")}</p>}
     {inventory.kind === "failed" && <p className="error" role="alert">{inventory.error}</p>}
     {ready && (ready.editions.length > 0 ? <form id="draft-export-form" onSubmit={(event) => {
       event.preventDefault();
       return runCurrentDraftAction(event.currentTarget, "save");
     }}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
-        <label><span>Draft format</span><select name="format" value={settings.format}
+        <label><span>{shellMessage("draft-export-format")}</span><select name="format" value={settings.format}
           onChange={(event) => changeSettings({ format: event.currentTarget.value })}>
           {Object.entries(draftFormatLabels).map(([format, label]) => <option key={format} value={format}>{label}</option>)}
         </select></label>
-        <label><span>Factory Profile edition</span><select name="edition" value={settings.edition} required
+        <label><span>{shellMessage("draft-profile-edition")}</span><select name="edition" value={settings.edition} required
           onChange={(event) => changeSettings({ edition: event.currentTarget.value })}>
-          <option value="" disabled>Choose an edition</option>
+          <option value="" disabled>{shellMessage("draft-choose-edition")}</option>
           {ready.editions.map(({ path, profile_id, content_version }) => <option key={path} value={path}>
-            {profile_id} · {content_version}
+            {shellMessage("draft-edition-choice", {profile: profile_id, version: content_version})}
           </option>)}
         </select></label>
-        <label><span>Notch dimensions</span><select name="notch_context" value={settings.notchContext}
+        <label><span>{shellMessage("draft-notch-dimensions")}</span><select name="notch_context" value={settings.notchContext}
           onChange={(event) => changeSettings({ notchContext: event.currentTarget.value })}>
-          <option value="">No bound notches</option>
-          <option value="sample">Sample</option>
-          <option value="production">Production</option>
+          <option value="">{shellMessage("draft-no-bound-notches")}</option>
+          <option value="sample">{shellMessage("draft-notch-sample")}</option>
+          <option value="production">{shellMessage("draft-notch-production")}</option>
         </select></label>
-        {settings.format === "hpgl" && <label><span>Usable roll width (mm)</span>
+        {settings.format === "hpgl" && <label><span>{shellMessage("draft-roll-width")}</span>
           <input name="roll_width" type="text" inputMode="decimal" required placeholder="320" value={settings.rollWidth}
             aria-invalid={rollWidthInvalid || undefined} aria-errormessage={rollWidthInvalid ? "draft-export-error" : undefined}
             onChange={(event) => changeSettings({ rollWidth: event.currentTarget.value })} />
         </label>}
-        {settings.format === "pdf" && <label><span>Paper layout</span>
+        {settings.format === "pdf" && <label><span>{shellMessage("draft-paper-layout")}</span>
           <select name="paper_layout" value={settings.paperLayout} required
             onChange={(event) => changeSettings({ paperLayout: event.currentTarget.value })}>
-            <option value="a0">A0</option>
-            <option value="a0_tiled">A0 tiled</option>
-            <option value="a3_tiled">A3 tiled</option>
-            <option value="a4_tiled">A4 tiled</option>
+            <option value="a0">{shellMessage("draft-paper-a0")}</option>
+            <option value="a0_tiled">{shellMessage("draft-paper-a0-tiled")}</option>
+            <option value="a3_tiled">{shellMessage("draft-paper-a3-tiled")}</option>
+            <option value="a4_tiled">{shellMessage("draft-paper-a4-tiled")}</option>
           </select>
         </label>}
         <label className="draft-export-replace"><input type="checkbox" checked={settings.replace}
           onChange={(event) => setSettings({ ...settings, replace: event.currentTarget.checked })} />
-          Replace the existing draft
+          {shellMessage("draft-export-replace")}
         </label>
-        <button type="submit" disabled={!edition}>Save draft</button>
+        <button type="submit" disabled={!edition}>{shellMessage("draft-save")}</button>
         <button ref={checkButton} type="button" disabled={!edition}
           onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "check")}>Check production inputs</button>
         <button ref={manifestButton} type="button" disabled={!edition}
@@ -2192,7 +2196,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
       </fieldset>}
       {checking && <button ref={cancelButton} type="button" disabled={!checkingJob || canceling}
         onClick={cancelProductionCheck}>{previewing ? "Cancel manifest preview" : "Cancel production check"}</button>}
-    </form> : <p role="status">Save a Factory Profile edition to use this format.</p>)}
+    </form> : <p role="status">{shellMessage("draft-export-profile-empty")}</p>)}
     {ready && ready.diagnostics.length > 0 && <ul aria-label="Edition diagnostics">
       {ready.diagnostics.map(({ path, message }) => <li key={path}>{path} · {message}</li>)}
     </ul>}
@@ -2201,7 +2205,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
       {result.field && !rollWidthInvalid && <EvidenceDetails rows={[["Field", result.field]]} />}
     </div>}
     <div role="status">
-      {saving && <p>Saving draft…</p>}
+      {saving && <p>{shellMessage("draft-saving")}</p>}
       {preparing && <p>Preparing the release candidate…</p>}
       {checking && (previewing
         ? <p>{canceling ? "Canceling manifest preview…" : "Previewing the production manifest…"}</p>
@@ -2211,7 +2215,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
       {result.kind === "manifest" && <p>Production manifest preview · Unapproved</p>}
       {result.kind === "candidate" && <p>Release candidate prepared · Unapproved</p>}
       {result.kind === "saved" && <>
-        <p>Saved the draft and its record in the project.</p>
+        <p>{shellMessage("draft-saved")}</p>
         <ul>{result.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
       </>}
     </div>
@@ -2403,7 +2407,7 @@ function App() {
               <button type="button" aria-controls="grading-panel" aria-expanded={showingGrading}
                 onClick={() => setPanel(showingGrading ? null : "grading")}>{shellMessage("grade-heading")}</button>
               {draftExportView && <button type="button" aria-controls="draft-export-panel" aria-expanded={showingDraftExport}
-                onClick={() => setPanel(showingDraftExport ? null : "export")}>Export draft</button>}
+                onClick={() => setPanel(showingDraftExport ? null : "export")}>{shellMessage("draft-open-export")}</button>}
             </>}
           </fieldset>
         )}

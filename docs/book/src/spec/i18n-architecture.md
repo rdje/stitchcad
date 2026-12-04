@@ -208,9 +208,13 @@ Both shells use Fluent for grading verdicts, headings and counts. Exact
 differences and contour measurements use decimal arguments. For example, the
 XS waist difference has all its digits and its sign in both modes.
 
-The [browser draft export form](browser-capabilities.md#download-a-draft)
-uses Fluent for format names, profile settings and download labels. The
-option values and saved file names continue to identify the output format.
+The [browser](browser-capabilities.md#download-a-draft) and
+[desktop](native-desktop.md#save-a-factory-profile-dxf-draft) draft export
+forms use Fluent for format names, profile settings and export messages.
+For example, the expanded desktop form keeps the profile ID and edition
+version intact and sends exactly 2,000,125 micrometres for a usable HPGL roll
+width of 2000.125 mm. The option values and saved file paths retain their
+original identifiers.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and

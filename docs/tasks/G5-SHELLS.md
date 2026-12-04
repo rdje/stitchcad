@@ -192,7 +192,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12`
   Status: `in_progress` (units, construction, alerts, review, RTL).
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
-- ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2, Fluent source and lint).
+- ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2).
 - ID: `G5-SHELLS.12.catalog.native` `done` (1319).
 - ID: `G5-SHELLS.12.catalog.web` `done` (1320, D520 README corrected).
 - ID: `G5-SHELLS.12.catalog.quote` `done` (1321).
@@ -211,7 +211,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.native-grading` `done` (1336).
 - ID: `G5-SHELLS.12.catalog.native-grading-results` `done` (1337).
 - ID: `G5-SHELLS.12.catalog.web-export` `done` (1338).
-- ID: `G5-SHELLS.12.catalog.native-export` `pending`.
+- ID: `G5-SHELLS.12.catalog.native-export` `done` (1339).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -231,17 +231,17 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.13.native.preview` `done` (1316).
 - ID: `G5-SHELLS.13.native.save` `done` (1317).
 - ID: `G5-SHELLS.14`
-  Status: `pending` (exit checks and G6 handoff).
+  Status: `pending` (G5 exit/G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-export` | `pending` | Draft export. |
+| 1 | `G5-SHELLS.12.catalog.web-production` | `pending` | Review controls. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-export
-- [x] Root cause — width error stayed English (rc=1).
-- [x] Addressed — draft replay and 216 IDs (rc=0).
-- [x] No regression — exact HPGL, record, image and book (rc=0).
+### G5-SHELLS.12.catalog.native-export
+- [x] Root cause — expanded draft form failed (rc=1).
+- [x] Addressed — frontend build and 226 IDs (rc=0).
+- [x] No regression — exact HPGL/PDF requests, paths and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1338.
+Seed `0e468ab0`. STITCHCAD-G1-1339.

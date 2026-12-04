@@ -303,6 +303,11 @@ For example, choose `cutting-room · 1.0.0` and select **Save draft**. StitchCAD
 shows both paths. Keep the files together to retain the selected edition,
 export settings and profile qualifications.
 
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+the form expands its labels and save messages while preserving the edition
+identifier, version and paths. An invalid HPGL width returns focus to
+**Usable roll width (mm)** and shows the supported precision.
+
 For a cut contour with bound notches, choose **Sample** or **Production**
 under **Notch dimensions**. The resulting file name includes the choice.
 The draft is unapproved in either case. If the DXF or companion already
