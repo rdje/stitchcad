@@ -652,6 +652,17 @@ function clearQuoteDownloads() {
   quotePackDownloads.hidden = true;
 }
 
+function configureQuoteControls(message) {
+  previewQuotePack.textContent = message("quote-preview");
+  saveQuotePack.textContent = message("quote-save");
+  quotePackResult.setAttribute("aria-label", message("quote-preview-region"));
+  quotePackDownloads.setAttribute("aria-label", message("quote-download-region"));
+  quotePackJson.textContent = message("quote-download-json");
+  quotePackHtml.textContent = message("quote-download-html");
+  previewQuotePack.hidden = false;
+  saveQuotePack.hidden = false;
+}
+
 function quoteRows(rows) {
   const list = document.createElement("ul");
   for (const text of rows) {
@@ -812,14 +823,7 @@ async function start() {
   if (!response.ok) throw new Error("The StitchCAD module could not be loaded.");
   if (!catalogue.ok) throw new Error("The English interface messages could not be loaded.");
   const shellMessage = createShellMessage("en", globalThis.FluentBundle, await catalogue.text());
-  previewQuotePack.textContent = shellMessage("quote-preview");
-  saveQuotePack.textContent = shellMessage("quote-save");
-  quotePackResult.setAttribute("aria-label", shellMessage("quote-preview-region"));
-  quotePackDownloads.setAttribute("aria-label", shellMessage("quote-download-region"));
-  quotePackJson.textContent = shellMessage("quote-download-json");
-  quotePackHtml.textContent = shellMessage("quote-download-html");
-  previewQuotePack.hidden = false;
-  saveQuotePack.hidden = false;
+  configureQuoteControls(shellMessage);
   const program = await WebAssembly.compileStreaming(response);
   const viewport = await createPatternViewport(stage, document.getElementById("surface"), annotationLayer,
     (name) => { backend.textContent = name; });

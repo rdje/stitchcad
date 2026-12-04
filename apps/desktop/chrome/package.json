@@ -3,7 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "build": "tsc --noEmit && esbuild src/main.tsx --bundle --minify --target=safari17 --loader:.ftl=text --outfile=web/main.js"
+    "build": "tsc --noEmit && esbuild src/main.tsx --bundle --minify --target=safari17 --loader:.ftl=text --outfile=web/main.js",
+    "check:quote-messages": "node check-quote-messages.cjs"
   },
   "dependencies": {
     "@fluent/bundle": "0.19.1",

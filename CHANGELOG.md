@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1322 — check quote messages at build time
+
+Refuse inline quote text and missing Fluent IDs in both shell scripts.
+
 ## STITCHCAD-G1-1321 — render the shared quote report with Fluent
 
 Externalize quote details and blockers while retaining exact integer lengths.
@@ -777,20 +781,16 @@ The sewing graph is saved through the bus. The skirt's seven seams walk to a mat
 ## STITCHCAD-G1-1012 — closures with their meaning,and slash and spread from the recipe
 Darts, tucks, pleats and gathers carry measured intake. Drafting applies slash and spread each time. `git show 4f4cd2b5 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1011 — the G2 exit review,and what a person can measure
-G2's review reads 7 met,1 not met:a printed square on paper,which needs a person. Physical evaluation now says how,in five minutes,and how to make and measure a first toile,with each assumed constant's falsifying measurement and a record a test reads. Nothing has been performed. The frontier moves to G3.
+G2 met seven of eight clauses. Printed scale awaits measurement. The book records the print and first-toile evaluation protocols.
 ## STITCHCAD-G1-1010 — the agent gate:two pinned-model sessions with only MCP and the book golden-match
 Two MCP sessions drafted the reference skirt within 10 µm of the golden. `git show a5538d8f -- CHANGELOG.md`.
 ## STITCHCAD-G1-1009 — the API and MCP server,over local stdio
-
 The MCP server exposes the command bus through tested local stdio with scoped authority. `git show 739d4187 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1007 — the conformance matrix,and a determinism policy with teeth
-
 The conformance matrix tied claims to checks and the geometry census rejected platform math. `git show 62e763fc -- CHANGELOG.md`.
 ## STITCHCAD-G1-1006 — mutation tests,each fault caught by the check that names it
-
 Named checks caught all 31 injected reference-skirt faults. `git show ab080112 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1005 — a project holds how to draw the garment,and reopens to the same bytes
-
 The saved definition reopens to byte-identical geometry and preserves design identity. `git show a427c79f -- CHANGELOG.md`.
 ## STITCHCAD-G1-1004 — a viewer and editor over the same commands
 

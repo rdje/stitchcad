@@ -111,9 +111,11 @@ Three rules make the lint worth running: a string literal in a UI, CLI or MCP su
 id is a refusal; a message id used with no catalogue entry is a refusal; and a catalogue entry no code
 references is reported, because a dead message is a translation somebody will pay for.
 
-The current inventory census checks the message families and exemption table.
-The quote controls now use Fluent. The interface-wide check for inline labels
-belongs to `G5-SHELLS.12.catalog` (D519).
+The desktop CI build checks the desktop quote panel, browser quote actions and
+shared report code. An inline label or missing message ID reports the source
+file and line. The check also reports unused quote messages. The inventory
+census continues to check the documented diagnostic families and exemptions.
+`G5-SHELLS.12.catalog` tracks the remaining interface coverage (D519).
 
 ## 6. Locale-independent canonical files
 

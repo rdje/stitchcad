@@ -39,15 +39,15 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.3.nav.web` `done` (`e16f6cca`, D485–D486).
 - ID: `G5-SHELLS.3.nav.native`
   Status: `in_progress`
-- ID: `G5-SHELLS.3.nav.native.controls` `done` (`83157996`, macOS toolbar, D487).
-- ID: `G5-SHELLS.3.nav.native.pointer` `done` (`3fbe76a2`, macOS gestures).
+- ID: `G5-SHELLS.3.nav.native.controls` `done` (`83157996`, D487).
+- ID: `G5-SHELLS.3.nav.native.pointer` `done` (`3fbe76a2`).
 - ID: `G5-SHELLS.3.nav.native.platforms` `done` (`2526d85b`, D488 GTK Wayland).
 - ID: `G5-SHELLS.3.nav.native.verify`
   Status: `blocked` (Windows pointer after `.1.targets.verify.hosted`).
 - ID: `G5-SHELLS.3.nav.x11` `done` (1187, Xorg viewport).
 - ID: `G5-SHELLS.3.pick.range` `done` (1166, D489, exact search).
-- ID: `G5-SHELLS.3.pick.web` `done` (`2373c618`, both renderers and keyboard).
-- ID: `G5-SHELLS.3.snap.web` `done` (`33fab3a3`, D490, renderer corner parity).
+- ID: `G5-SHELLS.3.pick.web` `done` (`2373c618`).
+- ID: `G5-SHELLS.3.snap.web` `done` (`33fab3a3`, D490).
 - ID: `G5-SHELLS.3.measure.web` `done` (`0d03d92c`, D492, exact length rounding).
 - ID: `G5-SHELLS.3.measure.units` `done` (`1e166c91`, units persist).
 - ID: `G5-SHELLS.3.labels.web` `done` (`4807ea1a`, D481/D493, labels clear readout).
@@ -196,7 +196,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.native` `done` (1319).
 - ID: `G5-SHELLS.12.catalog.web` `done` (1320, D520 stale README denied apps; launch guides linked).
 - ID: `G5-SHELLS.12.catalog.quote` `done` (1321).
-- ID: `G5-SHELLS.12.catalog.lint` `pending`.
+- ID: `G5-SHELLS.12.catalog.lint` `done` (1322).
+- ID: `G5-SHELLS.12.catalog.html` `pending`.
 - ID: `G5-SHELLS.13`
   Status: `in_review` (G5-06, .9/.10. Order counts open).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
@@ -218,13 +219,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.lint` | `pending` | Quote text lint. |
+| 1 | `G5-SHELLS.12.catalog.html` | `pending` | Static quote markup. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.quote
-- [x] Root cause — old report ignored catalogue mutation (rc=1).
-- [x] Addressed — `check-fluent-quote-report.cjs`, exact units and blockers (rc=0).
-- [x] No regression — quote flows and census (rc=0).
+### G5-SHELLS.12.catalog.lint
+- [x] Root cause — inventory census passed with inline copy (rc=0).
+- [x] Addressed — lint refused inline and missing IDs (rc=1), warned on unused (rc=0).
+- [x] No regression — desktop build and book census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1321.
+Seed `0e468ab0`. STITCHCAD-G1-1322.
