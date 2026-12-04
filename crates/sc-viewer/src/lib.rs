@@ -389,6 +389,12 @@ pub mod exports {
         production_request(Shell::preview_production_manifest)
     }
 
+    /// Previews the per-garment quote pack for the open draft.
+    #[no_mangle]
+    pub extern "C" fn sc_quote_pack_preview() -> u32 {
+        profile_edition_report(Shell::preview_quote_pack)
+    }
+
     /// Prepares and saves an unapproved candidate for the writer settings in input 1.
     #[no_mangle]
     pub extern "C" fn sc_prepare_release_candidate() -> u32 {

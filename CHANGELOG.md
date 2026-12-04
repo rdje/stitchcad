@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1314 — preview a quote pack in the browser
+
+Read quote readiness and draft details with focused WebAssembly and CLI parity checks.
+
 ## STITCHCAD-G1-1313 — save a printable quote document
 
 Save a self-contained HTML quote alongside the exact checked JSON.
@@ -683,16 +687,12 @@ Share radius checks across profile candidates and grading (`90099217`).
 ## STITCHCAD-G1-1046 — check candidate curve joins and cut intersections
 Name fields implicated in disconnected curves and crossed cuts (`1082368c`).
 ## STITCHCAD-G1-1045 — check candidate cutting width across the grain
-
 Profile width checks apply to the cut boundary, including seam allowances. `git show 43e1fb31 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1044 — watch the constraint propagation failure control
-
 Independent enumeration detects a weakened propagation predicate in the hosted negative control. `git show 38c595be -- CHANGELOG.md`.
 ## STITCHCAD-G1-1043 — retry Factory Profile candidates within one work budget
-
 Candidate retries retain the first solver result, field-linked rejections and the budget verdict. `git show 3a90eed7 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1042 — solve applicable Factory Profile constraints
-
 Factory Profile solving uses recorded domains and provenance, and preserves all four solver outcomes. `git show f1816523 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1041 — render Factory Profile rule explanations
 

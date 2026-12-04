@@ -582,6 +582,22 @@ whole candidate unsaved. On success the verified download links include
 the manifest, each artifact and each companion.
 [Combined candidate requirements](release-contract.md#3-identity-approval-and-stale-ification)
 
+### Preview a quote pack
+
+Open a drafted project and choose **Preview quote pack**. The report names
+the design revision and shows the style ID, issue version and date when
+declared. Expand **Piece inventory** for the material and cut count of each
+piece. A front panel with a quantity of two calls for two cuts per garment.
+Expand **Garment targets by size** to review each size's target, and
+**Measurement instructions** for landmarks, procedure and tolerance. The
+other sections list stitch settings, seam allowances and placed notions.
+
+**Quote pack needs input** lists open fields, such as a missing fabric
+assignment or a seam without a stitch type and density. A complete report
+shows **Quote ready for review** and remains unapproved. The preview writes
+no project files. Opening a different project clears the report.
+[Quote declarations and example](command-line.md#preview-the-quote-pack-inventory)
+
 ## The product browser matrix
 
 These checks use the app at `68d9b8d9` and the edited skirt in headless Chrome

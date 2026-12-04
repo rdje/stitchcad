@@ -82,7 +82,7 @@ pub const COVERAGE: [(&str, &str); 33] = [
         "preview_release_manifest",
         "Available through the API and MCP",
     ),
-    ("preview_quote_pack", "Available through the API and MCP"),
+    ("preview_quote_pack", "The Preview quote pack button"),
     ("export_quote_pack", "Available through the API and MCP"),
     ("prepare_release", "Available through the API and MCP"),
     (
@@ -400,6 +400,13 @@ impl Shell {
     /// The request is malformed or the manifest could not be returned.
     pub fn preview_production_manifest(&mut self, request: Value) -> Result<Value, String> {
         self.production_review("preview_release_manifest", request)
+    }
+
+    /// Reads the per-garment quote pack and its open fields without staging files.
+    /// # Errors
+    /// The command returned no report.
+    pub fn preview_quote_pack(&mut self) -> Result<Value, String> {
+        Self::production_response(self.issue(&step_named("preview_quote_pack")))
     }
 
     /// Prepares and saves an unapproved release candidate in the open project image.

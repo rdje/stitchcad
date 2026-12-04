@@ -143,13 +143,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263).
 - ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264).
 - ID: `G5-SHELLS.6.evidence-observation` `done` (1265).
-- ID: `G5-SHELLS.6.evidence-observation.save` `done` (1266, append).
+- ID: `G5-SHELLS.6.evidence-observation.save` `done` (1266).
 - ID: `G5-SHELLS.6.evidence-observation.web` `done` (1267).
 - ID: `G5-SHELLS.6.evidence-observation.web.save` `done` (1268).
 - ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269).
 - ID: `G5-SHELLS.6.evidence-observation.native.save` `done` (1270).
-- ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271, preview).
-- ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272, append only).
+- ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271).
+- ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272).
 - ID: `G5-SHELLS.6.evidence-withdrawal.web` `done` (1273).
 - ID: `G5-SHELLS.6.evidence-withdrawal.web.save` `done` (1274).
 - ID: `G5-SHELLS.6.evidence-withdrawal.native` `done` (1275).
@@ -203,20 +203,20 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.13.readiness` `done` (1311).
 - ID: `G5-SHELLS.13.export` `done` (1312).
 - ID: `G5-SHELLS.13.format` `done` (1313).
-- ID: `G5-SHELLS.13.web.preview`
-  Status: `pending`.
+- ID: `G5-SHELLS.13.web.preview` `done` (1314).
+- ID: `G5-SHELLS.13.web.save` `pending`.
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.web.preview` | `pending` | Browser quote preview. |
+| 1 | `G5-SHELLS.13.web.save` | `pending` | Save and download quotes. |
 ## Acceptance Checklist
-### G5-SHELLS.13.format
-- [x] Root cause — prior CLI saved JSON only (rc=1).
-- [x] Addressed — `check_quote_document.py`: HTML content, escaping, upgrade and conflict (rc=0).
-- [x] No regression — MCP refusal and book census (rc=0).
+### G5-SHELLS.13.web.preview
+- [x] Root cause — prior browser lacked quote preview (rc=1).
+- [x] Addressed — `check-browser-quote-preview.mjs`: Wasm/CLI parity and unchanged save (rc=0).
+- [x] No regression — combined release and censuses (rc=0).
 ## Verification Log
 Quote JSON/HTML. Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1313.
+Seed `0e468ab0`. STITCHCAD-G1-1314.

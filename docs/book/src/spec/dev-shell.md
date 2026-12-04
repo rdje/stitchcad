@@ -72,7 +72,7 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `export_pattern` | The export buttons |
 | `check_profile_release` | The Check production inputs button |
 | `preview_release_manifest` | Available through the API and MCP |
-| `preview_quote_pack` | Available through the API and MCP |
+| `preview_quote_pack` | The Preview quote pack button |
 | `export_quote_pack` | Available through the API and MCP |
 | `prepare_release` | Available through the API and MCP |
 | `export` | Not offered: it writes the schematic that predates drafting |

@@ -62,7 +62,10 @@ dl { display: flex; flex-wrap: wrap; gap: .55rem 1.3rem; margin: 0 0 0 auto; }
 dt { color: #c3d6c9; font-size: .75rem; }
 dd { margin: 0; overflow-wrap: anywhere; }
 #project-name { max-width: 22ch; }
-#export-production-result { flex: 1 0 100%; overflow-wrap: anywhere; }
+#export-production-result, #quote-pack-result { flex: 1 0 100%; overflow-wrap: anywhere; }
+#quote-pack-result { max-block-size: min(45vh, 24rem); overflow: auto; }
+#quote-pack-result summary { cursor: pointer; }
+#quote-pack-result details + details { margin-block-start: .25rem; }
 #export-production-result pre { max-block-size: 15rem; overflow: auto; white-space: pre-wrap; }
 #release-target-controls { margin-block-start: .45rem; }
 #release-target-list { margin: 0; padding-inline-start: 1.4rem; overflow-wrap: anywhere; }
