@@ -99,15 +99,18 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .piece-choice[aria-current="true"] { background: #f9edcf; border-color: #9c671b; }
 #piece-panel tr > :last-child { text-align: end; font-variant-numeric: tabular-nums; }
 #show-piece-list[aria-expanded="true"] { background: #dce8df; }
+#piece-label-preview { margin-top: .9rem; }
+#piece-label-title { margin: 0 0 .4rem; font-size: .9rem; }
+#piece-label-lines { padding-inline-start: 1.2rem; }
+#piece-label-lines, #piece-label-empty { margin: 0; overflow-wrap: anywhere; }
+#piece-label-lines li { white-space: pre-wrap; }
 
 @media (max-width: 48rem) {
   .workspace:has(#piece-panel:not([hidden])) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(18rem, 1fr);
+    grid-template-rows: 12rem minmax(18rem, 1fr);
   }
   #piece-panel {
-    contain: none;
-    max-height: 12rem;
     border-inline-end: 0;
     border-block-end: 1px solid #c3d6c9;
   }

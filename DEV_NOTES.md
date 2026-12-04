@@ -10,6 +10,7 @@ The browser retains its unit across project workers (1170). macOS shares its exa
 Labels wrap around authored anchors and reserve the measurement area (D481, D493, 1184). Project open sends the piece list once (1185, 1188). Both shells share name order with the canvas. D503 sizes the native scroll area to its WebView.
 Browser piece buttons send a view-only action. The shell projects a closed cut outline with the same transform as the canvas. The current row follows both outline and boundary picks (1189).
 Both shells share the arranged cut line. Native rows carry a scene number to reject stale input. The renderer test checks the added segments and their buffer bound. D504 leaves native window proof to G5-SHELLS.10 (1190).
+Browser preview sends label text with the opening rows. The saved draft and rebuilt worker agree on `shell` and `place on fold at CF`. D505 tracks build provenance on live reload. The earlier Wasm was overwritten (1191).
 
 ## Native canvas pointer input
 
@@ -396,5 +397,4 @@ new authored retention owner;all original nodes remain exact and only that expli
 permitted. Final public/source/retention checks pass. Product/book scope and G1 6/18 In Progress
 stay unchanged;the book adds retrieval guidance. Original Closure physical relations remain next.
 Promotion declined:existing whole-record retention and original graph contracts own scope.
-
 [Whole earlier journal and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

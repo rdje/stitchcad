@@ -601,6 +601,10 @@ impl Shell {
                     ("name".to_owned(), text(&piece.name)),
                     ("size".to_owned(), text(&piece.size)),
                     ("quantity".to_owned(), Value::Int(i64::from(piece.quantity))),
+                    (
+                        "labels".to_owned(),
+                        Value::List(piece.labels.iter().map(|label| text(&label.text)).collect()),
+                    ),
                 ]))
             })
             .collect();

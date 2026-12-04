@@ -102,9 +102,8 @@ fn a_saved_project_redraws_at_its_saved_revision() {
     assert_eq!(state["revision"], expected["revision"]);
     assert_eq!(input(state, "hip_girth"), 1_000_000);
     assert_eq!(state["piece_count"], Value::Int(5));
-    let pieces: Vec<_> = state["piece_list"]
-        .as_list()
-        .expect("piece list")
+    let rows = state["piece_list"].as_list().expect("piece list");
+    let pieces: Vec<_> = rows
         .iter()
         .map(|piece| {
             let fields = piece.as_object().expect("piece fields");
@@ -123,6 +122,24 @@ fn a_saved_project_redraws_at_its_saved_revision() {
             ("skirt_front", "M", 1),
             ("waistband", "M", 1),
             ("waistband_interfacing", "M", 1),
+        ]
+    );
+    let front_index = pieces
+        .iter()
+        .position(|(name, _, _)| *name == "skirt_front")
+        .expect("front row");
+    let front = rows[front_index].as_object().expect("a piece");
+    let front_labels: Vec<_> = front["labels"]
+        .as_list()
+        .expect("labels")
+        .iter()
+        .map(|label| label.as_text().expect("label text"))
+        .collect();
+    assert_eq!(
+        front_labels,
+        [
+            "skirt_front, size M, cut 1, shell, colorway not specified",
+            "place on fold at CF",
         ]
     );
     assert_eq!(cuts(state), cuts(&expected));

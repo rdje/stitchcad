@@ -44,7 +44,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `git show e15383ac -- docs/tasks/G5-SHELLS.md` (build matrix, D472).
 - ID: `G5-SHELLS.1.targets.surface`
   Status: `done`
-  Goal: integrate the native drawing surface on Windows and Linux.
 - ID: `G5-SHELLS.1.targets.surface.windows`
   Status: `done`
   Evidence: `779b502f`. DX12 and reparse refusal, D473–D475.
@@ -77,7 +76,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `git show 2ec5d029 -- docs/tasks/G5-SHELLS.md`. Nine browser downloads matched the native CLI bytes.
 - ID: `G5-SHELLS.2.persist`
   Status: `done`
-  Result: the same project image can reopen from a file or from IndexedDB.
 - ID: `G5-SHELLS.2.persist.image`
   Status: `done`
   Evidence: `git show 75d927e8 -- docs/tasks/G5-SHELLS.md`. Portable images and D483.
@@ -96,13 +94,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Acceptance: implement the book's UX, route each interaction through the bus, and demonstrate micron-scale precision (ADR-0002).
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
-  Goal: zoom, pan and fit through the shared Rust viewport contract.
+  Goal: zoom, pan and fit in the viewport and controls through shared Rust.
 - ID: `G5-SHELLS.3.nav.web`
   Status: `done`
   Evidence: `e16f6cca`, D485–D486.
 - ID: `G5-SHELLS.3.nav.native`
   Status: `in_progress`
-  Goal: native viewport navigation across the control surface and canvas.
 - ID: `G5-SHELLS.3.nav.native.controls`
   Status: `done`
   Evidence: `83157996` (macOS toolbar, D487).
@@ -182,6 +179,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.select.native`
   Status: `done`
   Evidence: STITCHCAD-G1-1190. Native outline and active row. Live check remains in `.10` (D504).
+- ID: `G5-SHELLS.4.labels.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1191. Browser previews authored label text. Live reload in `.10`.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel with size sets, base size, both paths, equivalence report and per-mode interchange options.
@@ -207,7 +207,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: native pointer, key, focus and screen-reader tests. Run the shipped app in CI on a native target.
   D496 (P2): two first fold clicks after undrafted→drafted open focused the macOS WebView. Retry worked. Trace and fix first-click delivery.
   D499 (P3): QEMU can reorder drag events. Automated Shift-click kept the edge highlight on Xorg. Verify native input delivery.
-  D501 (P2): Chrome lookup took 3,889 s and returned the regular profile. Verify selection in a targeted tab with bounded waits.
+  D501 (P2): Chrome lookup took 3,889 s and returned the regular profile. Verify selection in a targeted tab with bounded waits. D505 (P3): cached and rebuilt label words differed. Pin the Wasm and image digests on live reload.
   D504 (P2): isolated macOS test-app lookup returned `timeoutReached` after 631 s despite 15 s. Retest bounded targeting and complete live piece selection.
 - ID: `G5-SHELLS.11`
   Status: `pending`
@@ -232,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Piece fields and labels. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Native draft label preview. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `21cf3970` printed row names as text (`rc=0`).
-- [x] Addressed — desktop build and full-outline GPU buffer test passed (`rc=0`).
-- [x] No regression — shared outline test and all seven fixture hashes passed (`rc=0`).
+- [x] Root cause — previous Wasm sends no piece label text (`rc=1` in preview check).
+- [x] Addressed — Rust and rebuilt worker match the saved text for the front (`rc=0`).
+- [x] No regression — second piece, edge, clear, refused open, undrafted and identical save (`rc=0`).
 
 ## Verification Log
 
-2026-12-04 UTC: renderer, book and censuses pass. D504 blocked window proof.
+2026-12-04 UTC: Rust, release Wasm, DOM/Canvas 2D and book checks pass.
 
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1190.
+Seed `0e468ab0`. STITCHCAD-G1-1191.

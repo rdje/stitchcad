@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1191 — preview the selected piece’s draft label text
+
+The browser shows the selected piece’s authored labels below its list. The Rust and release worker checks confirmed the exact text and an unchanged saved image. Live reload stays in G5.
+
 ## STITCHCAD-G1-1190 — select native pieces from the list
 
 Native piece selection uses the same cut outline as the browser. The macOS build and renderer test passed. D504 tracks the remaining window check.
@@ -855,16 +859,12 @@ Moved 67 closed leaves to record1094 and freed 885 lines. `git show 4e0f590e -- 
 Restored book publication and isolated G0-19 builds. `git show cda4e19c -- CHANGELOG.md`.
 ## STITCHCAD-G1-0971 — name every failing probe suite (D383)
 Failing probe paths are listed. The formula language suite passed 16/0. `git show 663098f5 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0970 — restore the sealed changelog index route (D382)
 The live changelog links only the sealed index. `git show ae0d87a7 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0969 — run the overdue daily artifact cleanup
 Guarded cleanup removed 182 regenerable paths with zero residue. `git show 7fbfe387 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0968 — watch the RAM trend instead of stopping at a percentage
 The host monitor flags a sustained rise above 90%. `git show d688014b -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0967 — own the due pre-push gate
 Pre-push gate ownership and hosted checks. `git show 87db5807 -- CHANGELOG.md`.
 

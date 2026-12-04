@@ -87,7 +87,9 @@ The browser, macOS app and Linux app display the draft's labels on the pattern.
 The reference skirt shows piece names, size, cut quantity, material and the **place on fold at CF**
 instruction. Long labels wrap. When labels need to shift to make room, a line
 connects the box to its authored location. Zoom or enlarge the viewport when
-the app reports that some labels need more room.
+the app reports that some labels need more room. Choose a piece in the
+[browser list](browser-capabilities.md#inspect-the-draft-pieces) to read its
+draft label text at any zoom.
 
 Chrome 158.0.8127.91 displayed all six skirt labels at 1120 × 780 and
 840 × 620 with both renderers, and macOS 27.2.1 displayed the same six at

@@ -14,6 +14,9 @@ const pieceCount = document.getElementById("piece-count");
 const pieceListButton = document.getElementById("show-piece-list");
 const piecePanel = document.getElementById("piece-panel");
 const pieceRows = document.getElementById("piece-rows");
+const pieceLabelPreview = document.getElementById("piece-label-preview");
+const pieceLabelLines = document.getElementById("piece-label-lines");
+const pieceLabelEmpty = document.getElementById("piece-label-empty");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
 const measurementUnits = document.getElementById("measurement-unit");
@@ -59,6 +62,7 @@ function showPieces(pieces, selectPiece) {
     choice.type = "button";
     choice.className = "piece-choice";
     choice.textContent = piece.name;
+    choice.setAttribute("aria-controls", "piece-label-preview");
     choice.addEventListener("click", () => selectPiece(piece.name));
     name.scope = "row";
     name.append(choice);
@@ -66,12 +70,26 @@ function showPieces(pieces, selectPiece) {
     quantity.textContent = piece.quantity;
     row.append(name, size, quantity);
     rows.append(row);
-    choices.set(piece.name, choice);
+    choices.set(piece.name, {button: choice, labels: piece.labels});
   }
   pieceRows.replaceChildren(rows);
   pieceListButton.hidden = pieces.length === 0;
   if (pieceListButton.hidden) showPiecePanel(false);
   return choices;
+}
+
+function showPieceLabels(choice) {
+  const labels = choice?.labels ?? [];
+  const lines = document.createDocumentFragment();
+  for (const text of labels) {
+    const line = document.createElement("li");
+    line.textContent = text;
+    lines.append(line);
+  }
+  pieceLabelLines.replaceChildren(lines);
+  pieceLabelLines.hidden = labels.length === 0;
+  pieceLabelEmpty.hidden = labels.length > 0;
+  pieceLabelPreview.hidden = choice === undefined;
 }
 
 pieceListButton.addEventListener("click", () => showPiecePanel(piecePanel.hidden));
@@ -210,8 +228,9 @@ async function start() {
     const selected = state.selected;
     const choice = pieceChoices.get(selected?.piece);
     if (choice !== currentPieceChoice) {
-      currentPieceChoice?.removeAttribute("aria-current");
-      choice?.setAttribute("aria-current", "true");
+      currentPieceChoice?.button.removeAttribute("aria-current");
+      choice?.button.setAttribute("aria-current", "true");
+      showPieceLabels(choice);
       currentPieceChoice = choice;
     }
     let description = "";
@@ -282,7 +301,7 @@ async function start() {
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
     cancelOpening.hidden = opening === null;
     viewportControls.disabled = busy || !state?.piece_count;
-    for (const choice of pieceChoices.values()) choice.disabled = busy;
+    for (const {button} of pieceChoices.values()) button.disabled = busy;
     stage.tabIndex = viewportControls.disabled ? -1 : 0;
     stage.dataset.navigable = String(!viewportControls.disabled);
   }

@@ -59,9 +59,14 @@ Use **Piece list** again to hide the panel and give the canvas more room.
 The outline stays highlighted as you pan, zoom or fit the pattern. Click open
 space to clear it. A cut-edge or vertex selection marks the corresponding row
 in the list. Piece selection leaves the drawing, revision and project files
-intact. For fold and material text, see the
-[draft annotations](viewport.md#read-draft-annotations). Opening an undrafted
-project clears the list. A refused project leaves the previous list available.
+intact. Read **Draft label text** below the rows for the selected piece. For
+`skirt_front`, the reference draft says **shell** and has a separate **place
+on fold at CF** line. Scroll inside the panel when the preview is below the visible
+rows. These read-only lines come from the draft, which also supplies the
+[canvas annotations](viewport.md#read-draft-annotations). Change the source
+project and reopen it to update the draft. An export can add or substitute
+labels under its own artifact policy. An undrafted project clears the list
+and preview. A refused open retains both.
 
 The release WebAssembly build returned all five rows through the product
 worker for the revision `1` skirt. The focused check exercised outline and
