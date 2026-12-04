@@ -62,6 +62,8 @@ const profileIdentity = document.getElementById("profile-identity");
 const profileQuestions = document.getElementById("profile-questions");
 const profileDiagnostic = document.getElementById("profile-diagnostic");
 const profilePreview = document.getElementById("profile-preview");
+const saveProfileEdition = document.getElementById("save-profile-edition");
+const savedProfileEdition = document.getElementById("saved-profile-edition");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
 const measurementUnits = document.getElementById("measurement-unit");
@@ -508,10 +510,16 @@ async function start() {
   let profileSetup = null;
   let profileInputs = new Map();
   let invalidProfileInput = null;
+  let reviewedProfile = null;
 
   function clearProfilePreview() {
+    reviewedProfile = null;
     profilePreview.hidden = true;
     profilePreview.replaceChildren();
+    saveProfileEdition.hidden = true;
+    saveProfileEdition.disabled = true;
+    savedProfileEdition.hidden = true;
+    savedProfileEdition.textContent = "";
     profileDiagnostic.hidden = true;
     profileDiagnostic.textContent = "";
     invalidProfileInput?.removeAttribute("aria-invalid");
@@ -622,6 +630,7 @@ async function start() {
     gradedExportControls.disabled = regenerateSizes.disabled;
     profileButton.disabled = busy || active === null;
     profileControls.disabled = busy || profileSetup === null;
+    saveProfileEdition.disabled = busy || reviewedProfile === null;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
@@ -718,9 +727,23 @@ async function start() {
         return;
       }
       showProfilePreview(profileSetup, profile);
+      reviewedProfile = profile;
+      saveProfileEdition.hidden = false;
       showStatus("Factory Profile preview ready.");
     });
     if (!profilePanel.hidden) invalidProfileInput?.focus();
+  });
+
+  saveProfileEdition.addEventListener("click", async () => {
+    if (saveProfileEdition.disabled || reviewedProfile === null) return;
+    await projectOperation("Saving Factory Profile edition…", async () => {
+      const path = await active.request("save_profile_setup", reviewedProfile);
+      clearDownload(projectDownload);
+      reviewedProfile = null;
+      savedProfileEdition.textContent = "Saved in this project image · " + path;
+      savedProfileEdition.hidden = false;
+      showStatus("");
+    });
   });
 
   gradedExportMode.addEventListener("change", clearGradedExports);

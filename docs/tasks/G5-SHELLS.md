@@ -58,16 +58,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.persist`
   Status: `done`
 - ID: `G5-SHELLS.2.persist.image`
-  Status: `done` (`75d927e8`, portable images and D483).
+  Status: `done` (`75d927e8`, image D483).
 - ID: `G5-SHELLS.2.persist.indexeddb`
-  Status: `done` (`c7c16b16`, restart, D482 and D484 passed).
+  Status: `done` (`c7c16b16`, restart, D482/D484).
 - ID: `G5-SHELLS.2.cancel`
   Status: `done` (`68d9b8d9`, cancel kept the project).
 - ID: `G5-SHELLS.2.verify`
   Status: `done` (`b91325ca`, Chrome profile measured).
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
-  Goal: Rust zoom, pan, fit, snap, pick, labels and user-unit measurements via the bus at micron precision (ADR-0002).
+  Goal: Rust viewport tools and user-unit measurements through the bus at micron precision (ADR-0002).
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
 - ID: `G5-SHELLS.3.nav.web`
@@ -125,7 +125,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.list.native`
   Status: `done` (`de50b2c7`, D503, macOS 27.2.1 five M × 1 rows, refusal/undrafted transitions, seven hashes).
 - ID: `G5-SHELLS.4.select.web`
-  Status: `done` (1189, closed browser cut outline).
+  Status: `done` (1189, browser closed outline).
 - ID: `G5-SHELLS.4.select.native`
   Status: `done` (1190, native outline and active row, D504 in `.10`).
 - ID: `G5-SHELLS.4.labels.web`
@@ -141,7 +141,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.materials`
   Status: `done` (1196, D506 fixed stale book claims from `8620b30b` and the G3 summary).
 - ID: `G5-SHELLS.4.materials.web`
-  Status: `done` (1197, browser shows checked material or open reason).
+  Status: `done` (1197, web material or open reason).
 - ID: `G5-SHELLS.4.materials.native`
   Status: `done` (1198, native shows the same checked material as web).
 - ID: `G5-SHELLS.4.layer-index`
@@ -168,7 +168,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.rule-intake`
   Status: `done` (1208, D507). At 1000 mm hip, skirt `grade` measures 40 mm for XS and 45 mm for M. XS formerly refused M's declaration.
 - ID: `G5-SHELLS.5.rule-evidence`
-  Status: `done` (1209, D508, 16 waist findings through 780 µm. Book scopes outlines and seams).
+  Status: `done` (1209, D508, 16 waist findings through 780 µm, chapter scope).
 - ID: `G5-SHELLS.5.grade.web`
   Status: `done` (1210, browser rule run and equivalence findings).
 - ID: `G5-SHELLS.5.grade.native`
@@ -193,7 +193,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.preview.web`
   Status: `done` (1219, browser matches CLI and preserves images).
 - ID: `G5-SHELLS.6.save.web`
-  Status: `pending` (save the reviewed private edition).
+  Status: `done` (1220, reviewed bytes and version refusal verified).
+- ID: `G5-SHELLS.6.preview.native`
+  Status: `pending` (desktop guided setup and preview).
 - ID: `G5-SHELLS.7`
   Status: `pending`
   Goal: dashboard for evidence scope and export dependencies. Trace blocks to unknowns, fields and policy. Use evidence badges.
@@ -224,18 +226,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.save.web` | `pending` | Save the browser edition. |
+| 1 | `G5-SHELLS.6.preview.native` | `pending` | Preview a desktop edition. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.preview.web
+### G5-SHELLS.6.save.web
 
-- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-editor-preview.mjs` on prior HTML found no Factory Profile form (rc=1).
-- [x] Addressed — same command previews the CLI edition, scopes invalid input and retains images (rc=0).
-- [x] No regression — `node target/browser_app/piece-list.C78LVUCE/check-graded-export.mjs` matches ten MCP files and keeps the existing PDF paths (rc=0).
+- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-editor-save.mjs` on prior HTML found no save action (rc=1).
+- [x] Addressed — same command saves exact CLI bytes, refuses a same-version change and reopens both editions (rc=0).
+- [x] No regression — `python3 -I -B target/tmp/check-profile-question-parity.py` matches CLI transcript and edition bytes (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: release Wasm, page harness and book pass. Live proof `.10`.
+2026-12-04 UTC: release Wasm, page, CLI, book pass. Live proof `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1219.
+Seed `0e468ab0`. STITCHCAD-G1-1220.

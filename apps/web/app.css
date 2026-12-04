@@ -158,6 +158,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #profile-preview h3 { margin: 0; font-size: .9rem; }
 #profile-preview dl { display: grid; gap: .3rem; margin-block-start: .6rem; }
 #profile-preview dt { color: #53665b; }
+#save-profile-edition { margin-block-start: .55rem; }
 
 @media (max-width: 48rem) {
   .workspace:has(.workspace-panel:not([hidden])) {

@@ -266,6 +266,31 @@ pub mod exports {
         0
     }
 
+    /// Saves the reviewed Factory Profile in input 1 and reports its path in the project image.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_setup_save() -> u32 {
+        let result = with_slot(1, |bytes| {
+            let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
+            let profile = parse(text).map_err(|error| error.to_string())?;
+            SHELL.with(|cell| {
+                cell.borrow_mut()
+                    .as_mut()
+                    .ok_or_else(|| "Open a project before saving a Factory Profile.".to_owned())?
+                    .save_factory_profile(profile)
+            })
+        });
+        match result {
+            Ok(path) => {
+                set_output(path);
+                0
+            }
+            Err(reason) => {
+                set_output(reason);
+                1
+            }
+        }
+    }
+
     fn size_report(run: fn(&mut super::shell::Shell) -> Result<sc_store::Value, String>) -> u32 {
         let result = SHELL.with(|cell| match cell.borrow_mut().as_mut() {
             Some(shell) => run(shell),

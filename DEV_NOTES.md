@@ -11,8 +11,7 @@ Browser buttons project the closed cut outline with the canvas transform. The cu
 The saved draft and rebuilt browser worker agree on `shell` and `place on fold at CF`. D505 tracks live reload provenance after the old Wasm was overwritten (1191). Native uses the same lines and accepts selection from the current drawing (1192).
 Pattern inspection checks the same cut declarations as release preview. A retired fold keeps the drawing available and returns the cut-plan diagnostic. MCP verified an unchanged audit trace (1193).
 The browser worker sends checked fields with the opening rows. The selected piece shows the declared fields or the specific diagnostic. Missing declarations stay open, and saving preserves the checked fixture bytes (1194).
-Native preview uses the same checked pattern description. The macOS build and chrome checks passed for the shared fixtures, including an absent fold (1195).
-Pattern inspection shares material validation with release preview. It preserves saved reference identity and open reasons through reopen. A refused assignment leaves the prior inspection intact (1196).
+Native previews the same checked cut description, including an absent fold (1195). Pattern inspection shares material validation with release preview, preserving saved references and open reasons through reopen and prior results after refusal (1196).
 The browser renders checked assignment metadata and keeps the revision as decimal text across the Wasm bridge. The exact test covers the largest supported revision and the worker check preserves saved bytes (1197).
 Native chrome reads the same checked projection. It retains the current assignment on a refused open and clears material details for stale or cleared selections (1198).
 The saved draft validates signed 32-bit assembly indices before committing the change. A mirror inherits an index unless it overrides it. Inspection keeps omitted and zero values distinct (1199).
@@ -33,6 +32,7 @@ Desktop Grading saves the three modes from the current drawing. The exact test m
 The CLI and API read one Factory Profile question catalog and Fluent resource. MCP returned typed choices and an explicit open answer without reading a project. A mixed-answer CLI transcript and saved edition matched their prior bytes (1217).
 The preview calls the same typed builder as the terminal. MCP kept an explicit unknown open, refused a missing choice or string Boolean, and matched the original CLI edition without a project write. The terminal transcript and edition bytes still match (1218).
 Browser Profile Editor reads the localized fields from the worker and previews the typed edition without a save. The release page check matched the original CLI edition, recovered a field error, retained a refused open's form and preserved drafted and undrafted images (1219).
+Browser Save reviewed edition commits through the session's versioned profile rules. The release page check matched the original CLI profile bytes, refused a change at the same version, and reopened both saved editions in the project image (1220).
 
 ## Native canvas pointer input
 

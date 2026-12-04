@@ -84,6 +84,7 @@ project files. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
 In the browser, choose **Factory Profile** in a saved project and use
 **Preview profile** to review named DXF requirements and open answers.
+Choose **Save reviewed edition** to add it to the project image.
 [Browser example](browser-capabilities.md#preview-a-factory-profile)
 
 Give `preview_profile_setup` the proposed edition, receiving software

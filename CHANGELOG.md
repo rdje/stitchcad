@@ -7,10 +7,13 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1220 — save reviewed Factory Profile editions in the browser
+
+The browser adds the reviewed private edition to its project image. The focused check matched the terminal bytes and reopened two editions after a same-version change was refused.
+
 ## STITCHCAD-G1-1219 — preview a Factory Profile in the browser
 
 The browser form shows the factory questions, typed requirements and open answers in plain language. Its focused Wasm and page checks matched the terminal edition and preserved the project images.
-
 ## STITCHCAD-G1-1218 — preview typed Factory Profile answers
 
 The API and MCP preview a private edition from the named DXF setup. Known answers produce typed requirements and an explicit unknown stays open. The preview matched the original terminal edition and left the project empty.
@@ -194,15 +197,12 @@ Managed Chrome reopened a byte-identical project after restart. An aborted save 
 ## STITCHCAD-G1-1158 — save and reopen portable project images in the browser
 
 Chrome reopened the downloaded skirt at revision 1. Its seven files matched native bytes. Undrafted projects reopen with their diagnostic, and invalid UTF-8 leaves the active project available.
-
 ## STITCHCAD-G1-1157 — download browser drafts with their companion records
 
 Chrome downloaded JSON, DXF and three PDF layouts from the open revision. All five drafts and four records matched native export bytes. Undrafted projects keep the export controls disabled.
-
 ## STITCHCAD-G1-1156 — open saved folders in the browser app
 
 The checkout serves a local project picker and shares its renderer with the development viewer. Chrome opened and refit the skirt with WebGPU and Canvas 2D. Both launcher paths refuse linked output parents (D480).
-
 ## STITCHCAD-G1-1155 — reopen saved projects through WebAssembly
 
 Chrome restored the edited skirt at revision 1 with all five pieces, retained it after a bad image, and reported an undrafted project at its saved revision. The viewer command table reflects the sew lines already drawn (D479).

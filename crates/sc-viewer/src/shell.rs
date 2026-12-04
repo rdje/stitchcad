@@ -80,10 +80,13 @@ pub const COVERAGE: [(&str, &str); 29] = [
         "export",
         "Not offered: it writes the schematic that predates drafting",
     ),
-    ("stage_profile", "Available through the API and MCP"),
+    (
+        "stage_profile",
+        "Save reviewed edition in the browser's Factory Profile panel",
+    ),
     ("preview_profile_share", "Available through the API and MCP"),
     ("prepare_profile_share", "Available through the API and MCP"),
-    ("save", "The Save button, and after each export"),
+    ("save", "Save project image, exports and reviewed editions"),
     ("reopen", "The Reopen button"),
 ];
 
@@ -270,6 +273,31 @@ impl Shell {
         self.issue(&step_named("save"))
             .map_err(|failure| said(&failure))?;
         Ok(super::image_to_text(&self.disk.0.borrow()))
+    }
+
+    /// Validates and saves a Factory Profile edition in the open project image.
+    ///
+    /// # Errors
+    /// The profile was refused or the project image could not save it.
+    pub fn save_factory_profile(&mut self, profile: Value) -> Result<String, String> {
+        let stage = Value::Object(BTreeMap::from([
+            ("do".to_owned(), text("stage_profile")),
+            ("profile".to_owned(), profile),
+        ]));
+        let receipt = self.issue(&stage).map_err(|failure| {
+            let setup = sc_cli::profile_setup::messages();
+            sc_cli::profile_setup::save_error_key(failure.code())
+                .and_then(|key| sc_cli::profile_setup::render(setup.as_ref()?, key, None))
+                .unwrap_or_else(|| said(&failure))
+        })?;
+        let path = receipt
+            .as_object()
+            .and_then(|record| record.get("result"))
+            .and_then(Value::as_text)
+            .ok_or_else(|| "The Factory Profile save returned no path.".to_owned())?;
+        self.issue(&step_named("save"))
+            .map_err(|failure| said(&failure))?;
+        Ok(path.to_owned())
     }
 
     /// Regenerates the current size set and returns its revision, size digests and seam findings.

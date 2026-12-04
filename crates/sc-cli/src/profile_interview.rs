@@ -177,13 +177,7 @@ fn command(verb: &str) -> Value {
 }
 
 fn save_failure(failure: Failure) -> End {
-    End::Refused(match failure.code() {
-        "profile_change_without_version" | "profile_version_without_change" => {
-            "profile_version_conflict"
-        }
-        "stale_project" => "stale_project",
-        _ => "profile_cannot_save",
-    })
+    End::Refused(profile_setup::save_error_key(failure.code()).unwrap_or("profile_cannot_save"))
 }
 
 fn interview(project: &str, ui: &mut Interview<impl BufRead, impl Write>) -> Result<(), End> {

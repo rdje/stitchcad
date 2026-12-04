@@ -182,6 +182,19 @@ Changing an answer clears the preview until you run it again. Opening
 another project clears the form, and a refused open keeps its current
 answers. [How the guided preview is built](factory-profiles.md#preview-guided-answers)
 
+### Save the reviewed edition
+
+After reviewing the profile, choose **Save reviewed edition**. StitchCAD
+adds it to the current project image and shows its path. For example,
+`cutting-room` at edition `1.0.0` is saved as
+`profiles/cutting-room/1.0.0.json`. Use **Save project image** to download
+the updated project or **Save browser copy** when that option is available.
+
+Change the edition before saving different answers for the same profile.
+For example, after `1.0.0`, change the answers and preview `1.1.0`. Saving
+preserves the prior edition. A version conflict preserves the current
+project and reports how to correct the edition.
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

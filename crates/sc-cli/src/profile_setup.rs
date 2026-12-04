@@ -129,6 +129,18 @@ pub fn render(
     problems.is_empty().then(|| message.into_owned())
 }
 
+/// Gives the guided setup message key for an edition conflict.
+#[must_use]
+pub fn save_error_key(code: &str) -> Option<&'static str> {
+    match code {
+        "profile_change_without_version" | "profile_version_without_change" => {
+            Some("profile_version_conflict")
+        }
+        "stale_project" => Some("stale_project"),
+        _ => None,
+    }
+}
+
 /// Describes the four questions and choices without opening a project.
 #[must_use]
 pub fn describe() -> Option<Value> {
