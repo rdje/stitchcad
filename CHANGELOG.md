@@ -7,10 +7,13 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1218 — preview typed Factory Profile answers
+
+The API and MCP preview a private edition from the named DXF setup. Known answers produce typed requirements and an explicit unknown stays open. The preview matched the original terminal edition and left the project empty.
+
 ## STITCHCAD-G1-1217 — share the guided Factory Profile questions
 
 The API and MCP read the same four named DXF questions as the terminal. Answers keep their types and every question offers an explicit unknown. Focused checks passed with the terminal transcript and saved edition unchanged.
-
 ## STITCHCAD-G1-1216 — save graded DXF sets in the desktop app
 
 The desktop Grading panel saves all three modes and lists every file. The macOS build and focused checks match the CLI bytes and keep a later disk edit intact after a refused save.
@@ -170,15 +173,12 @@ GTK handles pointer input above the Vulkan drawing (D488). Weston verified ancho
 ## STITCHCAD-G1-1164 — zoom at the pointer and drag the macOS canvas
 
 The macOS wheel held a skirt seam under the pointer. A drag crossed the toolbar, and Fit pattern restored all five pieces. Both saved projects matched their original files.
-
 ## STITCHCAD-G1-1163 — add native toolbar zoom and fit
 
 The macOS toolbar zoomed the skirt around the canvas centre and restored the fit. Both saved projects matched their original files. The controls moved into view above the canvas (D487).
-
 ## STITCHCAD-G1-1162 — navigate the browser pattern with wheel, drag and keyboard
 
 Chrome centered wheel zoom on the pointer, panned outside the canvas and restored the fit. Both renderers preserved project bytes. D485 corrects the roadmap citation, and D486 brings app source into the task-tree checks.
-
 ## STITCHCAD-G1-1161 — verify the product browser profile
 
 Chrome drew and refit the skirt through WebGPU and Canvas 2D. Both isolation settings worked, the served WASM had zero imports, and nine draft downloads matched native bytes.

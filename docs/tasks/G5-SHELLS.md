@@ -189,7 +189,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.questions`
   Status: `done` (1217, typed CLI questions in MCP, exact CLI parity). D512 scopes replay to session changes.
 - ID: `G5-SHELLS.6.answers`
-  Status: `pending` (preview a typed edition from choices).
+  Status: `done` (1218, typed preview matches original CLI edition).
+- ID: `G5-SHELLS.6.preview.web`
+  Status: `pending` (browser guided form and preview).
 - ID: `G5-SHELLS.7`
   Status: `pending`
   Goal: dashboard for evidence scope and export dependencies. Trace blocks to unknowns, fields and policy. Use evidence badges.
@@ -220,18 +222,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.answers` | `pending` | Preview a typed edition. |
+| 1 | `G5-SHELLS.6.preview.web` | `pending` | Preview the edition in the browser. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.questions
+### G5-SHELLS.6.answers
 
-- [x] Root cause — old MCP `tools/call describe_profile_setup` returned JSON-RPC −32602 (process rc=0). Question data lived in the CLI binary.
-- [x] Addressed — `cargo test -p sc-mcp --test admission profile_setup_questions_keep_their_types_without_opening_a_project -- --exact` returns four typed questions (rc=0).
-- [x] No regression — `python3 -I -B target/tmp/check-profile-question-parity.py` matches CLI transcript and edition bytes (rc=0).
+- [x] Root cause — old MCP `tools/call preview_profile_setup` returned JSON-RPC −32602 (process rc=0). The rule builder was terminal-only.
+- [x] Addressed — `python3 -I -B target/tmp/check-profile-preview-parity.py` matches the original CLI edition in MCP and leaves the project empty (rc=0).
+- [x] No regression — `python3 -I -B target/tmp/check-profile-question-parity.py` matches the terminal transcript and edition bytes (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: exact MCP, CLI, byte parity and book pass.
+2026-12-04 UTC: exact MCP, CLI, schema choices, preview parity and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1217.
+Seed `0e468ab0`. STITCHCAD-G1-1218.

@@ -1,8 +1,7 @@
 //! The guided terminal entry point for a Factory Profile.
 use fluent_bundle::{FluentArgs, FluentBundle, FluentResource};
 use sc_cli::{profile_setup, saved_session_opening, Failure, Running};
-use sc_constraints::{Expr, Rule, Scope, TemplatePart};
-use sc_profiles::{ContentVersion, Effect, Parameter, Profile, Resolve, State, TargetSystem};
+use sc_profiles::{Profile, TargetSystem};
 use sc_store::{DirectoryRepository, Value};
 use std::collections::BTreeMap;
 use std::io::{self, BufRead, Write};
@@ -96,19 +95,34 @@ impl<I: BufRead, O: Write> Interview<I, O> {
 
     fn ask_profile(&mut self) -> Result<Profile, End> {
         self.say("profile_intro", None)?;
-        let profile_id = self.ask("profile_name", "profile_name_invalid", profile_name)?;
-        let content_version = self.ask("profile_edition", "profile_edition_invalid", edition)?;
-        let vendor = self.ask("profile_vendor", "profile_text_invalid", printable)?;
-        let product = self.ask("profile_product", "profile_text_invalid", printable)?;
+        let profile_id = self.ask(
+            "profile_name",
+            "profile_name_invalid",
+            profile_setup::profile_name,
+        )?;
+        let content_version = self.ask(
+            "profile_edition",
+            "profile_edition_invalid",
+            profile_setup::edition,
+        )?;
+        let vendor = self.ask(
+            "profile_vendor",
+            "profile_text_invalid",
+            profile_setup::printable,
+        )?;
+        let product = self.ask(
+            "profile_product",
+            "profile_text_invalid",
+            profile_setup::printable,
+        )?;
         let version = self.ask(
             "profile_receiver_edition",
             "profile_receiver_edition_invalid",
-            receiver_edition,
+            profile_setup::receiver_edition,
         )?;
-        let mut parameters = Vec::new();
-        let mut rules = Vec::new();
+        let mut answers = [None; profile_setup::QUESTIONS.len()];
         let mut review = Vec::new();
-        for question in profile_setup::QUESTIONS {
+        for (question, answer) in profile_setup::QUESTIONS.into_iter().zip(&mut answers) {
             let options: Vec<_> = question
                 .options
                 .iter()
@@ -116,47 +130,14 @@ impl<I: BufRead, O: Write> Interview<I, O> {
                 .chain(["profile_unknown"])
                 .collect();
             let selected = self.choose(question.prompt, &options)?;
-            let answer = question.options.get(selected).map(|(_, answer)| *answer);
+            *answer = question.options.get(selected).map(|(_, answer)| *answer);
             let mut labels = FluentArgs::new();
             labels.set("field", self.render(question.label, None)?);
             labels.set(
                 "answer",
                 self.render(options.get(selected).ok_or(End::Io)?, None)?,
             );
-            if let Some(answer) = answer {
-                let template = self.render("profile_rule", Some(&labels))?;
-                let mut rule = Rule::hard(
-                    question.rule,
-                    vec![TemplatePart::Text(template)],
-                    Expr::Is(question.field.to_owned(), answer.operand()),
-                );
-                rule.scope = Scope::Artifact(sc_artifacts::TARGET.to_owned());
-                rule.provenance
-                    .push(self.render("profile_rule_source", None)?);
-                rules.push(rule);
-            }
             review.push(labels);
-            parameters.push(Parameter {
-                name: question.field.to_owned(),
-                kind: question.kind,
-                domain: question
-                    .options
-                    .iter()
-                    .map(|(_, option)| option.parameter())
-                    .collect(),
-                state: if answer.is_some() {
-                    State::Known
-                } else {
-                    State::Unknown
-                },
-                value: answer.map(profile_setup::Answer::parameter),
-                default: None,
-                evidence: Vec::new(),
-                resolve: answer.is_none().then_some(Resolve::AskHuman),
-                artifact_effect: answer.is_none().then_some(Effect::BlocksRelease),
-                transformation_stage: None,
-                provenance: None,
-            });
         }
         let mut receiver = FluentArgs::new();
         receiver.set("vendor", vendor.as_str());
@@ -173,7 +154,7 @@ impl<I: BufRead, O: Write> Interview<I, O> {
         {
             return Err(End::Cancelled);
         }
-        Ok(Profile {
+        profile_setup::Setup {
             profile_id,
             content_version,
             system: TargetSystem {
@@ -181,46 +162,11 @@ impl<I: BufRead, O: Write> Interview<I, O> {
                 product,
                 version_range: vec![version],
             },
-            accepts: vec![sc_artifacts::TARGET.to_owned()],
-            parameters,
-            logical_bindings: BTreeMap::new(),
-            rules,
-        })
+            answers,
+        }
+        .build(&self.messages)
+        .ok_or(End::Io)
     }
-}
-
-fn profile_name(text: &str) -> Option<String> {
-    let mut bytes = text.bytes();
-    let starts_with_letter = bytes.next().is_some_and(|byte| byte.is_ascii_lowercase());
-    (starts_with_letter
-        && bytes.all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-'))
-    .then(|| text.to_owned())
-}
-
-fn edition(text: &str) -> Option<ContentVersion> {
-    let mut parts = text.split('.').map(|part| {
-        let canonical = !part.is_empty()
-            && part.bytes().all(|byte| byte.is_ascii_digit())
-            && (part.len() == 1 || !part.starts_with('0'));
-        canonical.then(|| part.parse::<u32>().ok()).flatten()
-    });
-    let version = ContentVersion(parts.next()??, parts.next()??, parts.next()??);
-    parts.next().is_none().then_some(version)
-}
-
-fn printable(text: &str) -> Option<String> {
-    text.chars()
-        .all(|character| !character.is_control())
-        .then(|| text.to_owned())
-}
-
-fn receiver_edition(text: &str) -> Option<String> {
-    let core = text.strip_suffix(".x").unwrap_or(text);
-    core.split('.')
-        .all(|part| {
-            !part.is_empty() && part != "x" && part.bytes().all(|byte| byte.is_ascii_alphanumeric())
-        })
-        .then(|| text.to_owned())
 }
 
 fn command(verb: &str) -> Value {

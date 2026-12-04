@@ -5996,6 +5996,18 @@ fn profile_setup_questions_keep_their_types_without_opening_a_project() {
     let response = response.as_object().expect("setup fields");
     assert_eq!(response["artifact"].as_text(), Some("dxf-aama-named"));
     let questions = response["questions"].as_list().expect("questions");
+    let preview = TOOLS
+        .iter()
+        .find(|tool| tool.name == "preview_profile_setup")
+        .expect("preview tool");
+    let schema = parse(preview.schema).expect("preview schema");
+    let properties = schema.as_object().expect("schema")["properties"]
+        .as_object()
+        .expect("properties")["answers"]
+        .as_object()
+        .expect("answer schema")["properties"]
+        .as_object()
+        .expect("answer properties");
     let expected = [
         ("units", r#"["mm","cm",null]"#),
         ("dxf_version_target", r#"["r12","r13","r2000",null]"#),
@@ -6012,7 +6024,12 @@ fn profile_setup_questions_keep_their_types_without_opening_a_project() {
             .iter()
             .map(|choice| choice.as_object().expect("choice fields")["value"].clone())
             .collect();
-        assert_eq!(Value::List(typed), parse(values).expect("typed answers"));
+        let typed = Value::List(typed);
+        assert_eq!(typed, parse(values).expect("typed answers"));
+        assert_eq!(
+            typed,
+            properties[field].as_object().expect("answer schema")["enum"]
+        );
         assert_eq!(
             choices
                 .last()
@@ -6024,6 +6041,74 @@ fn profile_setup_questions_keep_their_types_without_opening_a_project() {
         );
     }
     server.close();
+    assert_eq!(
+        std::fs::read_dir(&directory)
+            .expect("empty project")
+            .count(),
+        0
+    );
+}
+
+#[test]
+fn profile_setup_previews_typed_requirements_without_staging_an_edition() {
+    let directory = project("profile-setup-preview");
+    let request = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":false,"seam_allowance_policy":null}}"#;
+    let mut server = Server::start(&directory, &["--authority", "inspect,propose"]);
+    let response = server
+        .call("preview_profile_setup", request)
+        .expect("a preview");
+    let profile = response.as_object().expect("preview fields")["profile"]
+        .as_object()
+        .expect("typed edition");
+    assert_eq!(profile["profile_id"].as_text(), Some("cutting-room"));
+    assert_eq!(profile["content_version"].as_text(), Some("1.0.0"));
+    let params = profile["parameters"].as_list().expect("four parameters");
+    assert_eq!(params.len(), 4);
+    let lines = params[2].as_object().expect("cut line choice");
+    assert_eq!(lines["name"].as_text(), Some("cut_sew_swap"));
+    assert_eq!(lines["value"], Value::Bool(false));
+    let allowance = params[3].as_object().expect("open allowance");
+    assert_eq!(allowance["name"].as_text(), Some("seam_allowance_policy"));
+    assert_eq!(allowance["state"].as_text(), Some("unknown"));
+    assert_eq!(allowance["resolve"].as_text(), Some("ask_human"));
+    assert_eq!(
+        allowance["artifact_effect"].as_text(),
+        Some("blocks_release")
+    );
+    assert!(!allowance.contains_key("value"));
+    assert!(!allowance.contains_key("default"));
+    let rules = profile["constraints_ast"]
+        .as_list()
+        .expect("rules for known choices");
+    assert_eq!(rules.len(), 3);
+    assert!(rules[2].to_text().contains("The cut boundary"));
+
+    for (invalid, field) in [
+        (
+            request.replace(r#""cut_sew_swap":false"#, r#""cut_sew_swap":"false""#),
+            "cut_sew_swap",
+        ),
+        (
+            request.replace(r#","seam_allowance_policy":null"#, ""),
+            "seam_allowance_policy",
+        ),
+    ] {
+        let (code, message) = server
+            .call("preview_profile_setup", &invalid)
+            .expect_err("invalid answer");
+        assert_eq!(code, "profile_setup");
+        assert!(message.starts_with(field), "{message}");
+    }
+    server.close();
+    let mut inspector = Server::start(&directory, &["--authority", "inspect"]);
+    assert_eq!(
+        inspector
+            .call("preview_profile_setup", request)
+            .expect_err("requires propose")
+            .0,
+        "unauthorized"
+    );
+    inspector.close();
     assert_eq!(
         std::fs::read_dir(&directory)
             .expect("empty project")

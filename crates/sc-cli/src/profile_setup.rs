@@ -1,15 +1,17 @@
 //! Shared questions for the guided Factory Profile setup.
 
 use fluent_bundle::{FluentArgs, FluentBundle, FluentResource};
-use sc_constraints::Value as Operand;
-use sc_profiles::{Kind, ParamValue};
+use sc_constraints::{Expr, Rule, Scope, TemplatePart, Value as Operand};
+use sc_profiles::{
+    ContentVersion, Effect, Kind, ParamValue, Parameter, Profile, Resolve, State, TargetSystem,
+};
 use sc_store::Value;
 use std::collections::BTreeMap;
 
 const MESSAGES: &str = include_str!("../locales/en/profile.ftl");
 
 /// An explicit setup choice, before it becomes a profile parameter.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Answer {
     /// A named choice in the profile's registered vocabulary.
     Symbol(&'static str),
@@ -18,18 +20,14 @@ pub enum Answer {
 }
 
 impl Answer {
-    /// The authored value of the parameter or its declared domain member.
-    #[must_use]
-    pub fn parameter(self) -> ParamValue {
+    fn parameter(self) -> ParamValue {
         match self {
             Self::Symbol(token) => ParamValue::Symbol(token.to_owned()),
             Self::Bool(value) => ParamValue::Bool(value),
         }
     }
 
-    /// The value in the condition of a rule derived from this answer.
-    #[must_use]
-    pub fn operand(self) -> Operand {
+    fn operand(self) -> Operand {
         match self {
             Self::Symbol(token) => Operand::Symbol(token.to_owned()),
             Self::Bool(value) => Operand::Bool(value),
@@ -49,14 +47,12 @@ impl Answer {
 pub struct Question {
     /// The stable Factory Profile parameter name.
     pub field: &'static str,
-    /// The type of that parameter.
-    pub kind: Kind,
+    kind: Kind,
     /// The message key for the question.
     pub prompt: &'static str,
     /// The message key for the field's short label.
     pub label: &'static str,
-    /// The stable ID of the rule made from a known answer.
-    pub rule: &'static str,
+    rule: &'static str,
     /// The message key and typed value for each explicit answer.
     pub options: &'static [(&'static str, Answer)],
 }
@@ -166,4 +162,228 @@ pub fn describe() -> Option<Value> {
         ),
         ("questions".to_owned(), Value::List(questions)),
     ])))
+}
+
+/// Parses the short name used for versioned private editions.
+#[must_use]
+pub fn profile_name(text: &str) -> Option<String> {
+    let mut bytes = text.bytes();
+    let starts_with_letter = bytes.next().is_some_and(|byte| byte.is_ascii_lowercase());
+    (starts_with_letter
+        && bytes.all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-'))
+    .then(|| text.to_owned())
+}
+
+/// Parses a canonical three-number content version.
+#[must_use]
+pub fn edition(text: &str) -> Option<ContentVersion> {
+    let mut parts = text.split('.').map(|part| {
+        let canonical = !part.is_empty()
+            && part.bytes().all(|byte| byte.is_ascii_digit())
+            && (part.len() == 1 || !part.starts_with('0'));
+        canonical.then(|| part.parse::<u32>().ok()).flatten()
+    });
+    let version = ContentVersion(parts.next()??, parts.next()??, parts.next()??);
+    parts.next().is_none().then_some(version)
+}
+
+/// Parses a nonempty receiver name without control characters.
+#[must_use]
+pub fn printable(text: &str) -> Option<String> {
+    (!text.is_empty() && text.chars().all(|character| !character.is_control()))
+        .then(|| text.to_owned())
+}
+
+/// Parses a receiver version or a version family.
+#[must_use]
+pub fn receiver_edition(text: &str) -> Option<String> {
+    let core = text.strip_suffix(".x").unwrap_or(text);
+    core.split('.')
+        .all(|part| {
+            !part.is_empty() && part != "x" && part.bytes().all(|byte| byte.is_ascii_alphanumeric())
+        })
+        .then(|| text.to_owned())
+}
+
+/// One edition's identity and responses to the named DXF setup.
+#[derive(Debug)]
+pub struct Setup {
+    /// The private profile's short name.
+    pub profile_id: String,
+    /// The edition to preview.
+    pub content_version: ContentVersion,
+    /// The receiving software named by the operator.
+    pub system: TargetSystem,
+    /// Responses in question order. An open answer holds no value.
+    pub answers: [Option<Answer>; QUESTIONS.len()],
+}
+
+impl Setup {
+    /// Builds the edition with the declared domain, rules and open answers.
+    #[must_use]
+    pub fn build(self, messages: &FluentBundle<FluentResource>) -> Option<Profile> {
+        let mut parameters = Vec::new();
+        let mut rules = Vec::new();
+        for (question, answer) in QUESTIONS.into_iter().zip(self.answers) {
+            if let Some(answer) = answer {
+                let (label, _) = question
+                    .options
+                    .iter()
+                    .find(|(_, option)| *option == answer)?;
+                let mut labels = FluentArgs::new();
+                labels.set("field", render(messages, question.label, None)?);
+                labels.set("answer", render(messages, label, None)?);
+                let template = render(messages, "profile_rule", Some(&labels))?;
+                let mut rule = Rule::hard(
+                    question.rule,
+                    vec![TemplatePart::Text(template)],
+                    Expr::Is(question.field.to_owned(), answer.operand()),
+                );
+                rule.scope = Scope::Artifact(sc_artifacts::TARGET.to_owned());
+                rule.provenance
+                    .push(render(messages, "profile_rule_source", None)?);
+                rules.push(rule);
+            }
+            parameters.push(Parameter {
+                name: question.field.to_owned(),
+                kind: question.kind,
+                domain: question
+                    .options
+                    .iter()
+                    .map(|(_, option)| option.parameter())
+                    .collect(),
+                state: if answer.is_some() {
+                    State::Known
+                } else {
+                    State::Unknown
+                },
+                value: answer.map(Answer::parameter),
+                default: None,
+                evidence: Vec::new(),
+                resolve: answer.is_none().then_some(Resolve::AskHuman),
+                artifact_effect: answer.is_none().then_some(Effect::BlocksRelease),
+                transformation_stage: None,
+                provenance: None,
+            });
+        }
+        Some(Profile {
+            profile_id: self.profile_id,
+            content_version: self.content_version,
+            system: self.system,
+            accepts: vec![sc_artifacts::TARGET.to_owned()],
+            parameters,
+            logical_bindings: BTreeMap::new(),
+            rules,
+        })
+    }
+}
+
+/// The setup field and diagnostic produced by a refused preview.
+#[derive(Debug)]
+pub struct PreviewError {
+    /// The identity field or question that needs attention.
+    pub field: &'static str,
+    message: &'static str,
+}
+
+impl PreviewError {
+    /// Renders the field's diagnostic with the setup messages.
+    #[must_use]
+    pub fn explanation(&self) -> String {
+        messages()
+            .and_then(|messages| render(&messages, self.message, None))
+            .unwrap_or_else(|| "The Factory Profile setup could not be prepared.".to_owned())
+    }
+}
+
+fn required<T>(
+    fields: &BTreeMap<String, Value>,
+    field: &'static str,
+    message: &'static str,
+    parse: impl FnOnce(&str) -> Option<T>,
+) -> Result<T, PreviewError> {
+    fields
+        .get(field)
+        .and_then(Value::as_text)
+        .map(str::trim)
+        .and_then(parse)
+        .ok_or(PreviewError { field, message })
+}
+
+/// Forms a private edition from setup answers before any project save.
+///
+/// # Errors
+/// An identity or answer is absent or invalid, or the setup messages cannot be read.
+pub fn preview(args: &Value) -> Result<Profile, PreviewError> {
+    let fields = args
+        .as_object()
+        .filter(|fields| fields.len() <= 6)
+        .ok_or(PreviewError {
+            field: "profile",
+            message: "profile_setup_input_invalid",
+        })?;
+    let profile_id = required(fields, "profile_id", "profile_name_invalid", profile_name)?;
+    let content_version = required(
+        fields,
+        "content_version",
+        "profile_edition_invalid",
+        edition,
+    )?;
+    let vendor = required(fields, "vendor", "profile_setup_vendor_required", printable)?;
+    let product = required(
+        fields,
+        "product",
+        "profile_setup_product_required",
+        printable,
+    )?;
+    let version = required(
+        fields,
+        "receiver_version",
+        "profile_receiver_edition_invalid",
+        receiver_edition,
+    )?;
+    let selected = fields
+        .get("answers")
+        .and_then(Value::as_object)
+        .filter(|answers| answers.len() <= QUESTIONS.len())
+        .ok_or(PreviewError {
+            field: "answers",
+            message: "profile_setup_answers_required",
+        })?;
+    let mut answers = [None; QUESTIONS.len()];
+    for (question, answer) in QUESTIONS.into_iter().zip(&mut answers) {
+        let value = selected.get(question.field).ok_or(PreviewError {
+            field: question.field,
+            message: "profile_setup_answer_required",
+        })?;
+        if *value != Value::Null {
+            *answer = Some(
+                question
+                    .options
+                    .iter()
+                    .find(|(_, option)| option.wire_value() == *value)
+                    .map(|(_, option)| *option)
+                    .ok_or(PreviewError {
+                        field: question.field,
+                        message: "profile_setup_answer_invalid",
+                    })?,
+            );
+        }
+    }
+    let setup = Setup {
+        profile_id,
+        content_version,
+        system: TargetSystem {
+            vendor,
+            product,
+            version_range: vec![version],
+        },
+        answers,
+    };
+    messages()
+        .and_then(|messages| setup.build(&messages))
+        .ok_or(PreviewError {
+            field: "profile",
+            message: "profile_setup_unavailable",
+        })
 }

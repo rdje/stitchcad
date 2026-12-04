@@ -79,6 +79,39 @@ the field open when recorded in the interview.
 Reading the setup does not inspect any saved Factory Profile or write any
 project files. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
+## Preview guided answers
+
+Give `preview_profile_setup` the proposed edition, receiving software
+and all four answers. For example, this describes a millimetre Release 12
+drawing with the cut boundary on its cut layer and an open allowance policy.
+
+```json
+{
+  "profile_id": "cutting-room",
+  "content_version": "1.0.0",
+  "vendor": "Example",
+  "product": "CAD",
+  "receiver_version": "13.x",
+  "answers": {
+    "units": "mm",
+    "dxf_version_target": "r12",
+    "cut_sew_swap": false,
+    "seam_allowance_policy": null
+  }
+}
+```
+
+The tool returns the private `profile` object for review. The three
+selected answers become typed parameters and requirements for the named
+DXF draft. The allowance remains unknown with **Ask a person** and
+**Blocks release** for its artifact effect. An absent answer or a value
+outside the choices produces a diagnostic naming its field.
+
+The preview takes Propose authority and writes no project files. To keep
+the edition, use `stage_profile` and `save_project` with Commit authority.
+Observations and release checks belong to their usual project workflows.
+[API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
+
 ## Public share preview
 
 The [share preview](command-line.md#previewing-public-factory-profile-data) derives a

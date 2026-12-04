@@ -23,8 +23,7 @@ Size-set inspection shares release preview's sample and override checks (1203). 
 Native chrome reads the same checked size set. The macOS build, drawing-status serialization and chrome checks passed for panel switching, refused open and invalid overrides (1205).
 Browser recipe regeneration uses the session command and returns exact digests and seam findings. The release worker matched the CLI report and preserved the sample drawing and saved bytes (1206).
 Native recipe regeneration uses the session that drew the current scene. The exact test rejects an older view and proves a later disk edit cannot change the run. D507 and D508 precede rule grading (1207).
-Rule reconstruction measures dart and fold intake on the rebuilt line. The edited reference skirt grades all five sizes, with its front dart at 45 mm in M and 40 mm in XS (D507, 1208).
-The skirt matches on sew outlines while its waist seams reach 780 µm of divergence. The book now scopes its agreement claim to the geometry it measures (D508, 1209).
+Rebuilt dart and fold intake let the edited skirt grade all five sizes, with its front dart at 45 mm in M and 40 mm in XS (D507, 1208). Sew outlines match while waist seams differ by up to 780 µm (D508, 1209).
 The browser shows rule and recipe results separately. The worker matches CLI digests, signed findings and bounds, distinguishes fixed contours, and preserves the sample (1210).
 Native grade-by-rules uses the same open drafting session as recipe regeneration. The chrome shows class bounds, signed findings and fixed-contour conflicts (1211).
 The browser shows end-size verdicts and names the local `.rul` reader. The skirt has one failed seam-ease check at each end. Undeclared limits have their own verdict (1212).
@@ -33,6 +32,7 @@ Both grading commands prepare every requested file before staging any. MCP repro
 Browser Grading reads each file from the saved export set and offers its own link. The release worker and page checks match all ten MCP files, including records, and keep the sample and refusal behavior. The grading and availability chapters now describe the current shells (D510–D511, 1215).
 Desktop Grading saves the three modes from the current drawing. The exact test matched ten files to CLI replay, rejected the stale view and restored the pending project on a refused save. A later successful save wrote none of the rejected files. Forced index additions for all four file types refused (1216).
 The CLI and API read one Factory Profile question catalog and Fluent resource. MCP returned typed choices and an explicit open answer without reading a project. A mixed-answer CLI transcript and saved edition matched their prior bytes (1217).
+The preview calls the same typed builder as the terminal. MCP kept an explicit unknown open, refused a missing choice or string Boolean, and matched the original CLI edition without a project write. The terminal transcript and edition bytes still match (1218).
 
 ## Native canvas pointer input
 
