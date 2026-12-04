@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1330 — localize browser project controls
+
+Expand open, cancel and storage messages.
+
 ## STITCHCAD-G1-1329 — localize GTK measurement labels
 
 Render the shared labels into the native Linux panel.
@@ -264,19 +268,15 @@ Review a scoped observation and exact recorded values.
 Append a checked record and protect earlier events.
 
 ## STITCHCAD-G1-1265 — preview evidence observations
-
 Check scope and ledger links before recording.
 
 ## STITCHCAD-G1-1264 — edit citations on desktop
-
 Save reviewed citations in the project folder.
 
 ## STITCHCAD-G1-1263 — edit citations in the browser
-
 Select evidence and save the exact edition.
 
 ## STITCHCAD-G1-1262 — preview citation changes
-
 Review citation IDs while preserving the exact field.
 ## STITCHCAD-G1-1261 — list eligible profile evidence
 
@@ -828,9 +828,9 @@ Six browser operations matched the native results. `git show 2c98f38f -- CHANGEL
 ## STITCHCAD-G1-0992 — the license census finds no copyleft;G1-06 is met
 `bash scripts/check_licenses.sh` rejects copyleft and unreviewed licenses from Cargo metadata and checks isolated solver builds for both targets. Gauge 22 of 66.
 ## STITCHCAD-G1-0991 — three runtime profiles build;a session can draw and export;G1-01 is met
-Three runtime profiles built, sessions gained schematic drawing and export, and saves preserved unknown content. `git show c196bb39 -- CHANGELOG.md`.
+Three profiles build, draw, export and preserve unknown saved data. `git show c196bb39 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0990 — a headless command line drives the real command bus;G1-04 is met
-The headless replay drives the real command bus. `git show 22116031 -- CHANGELOG.md`.
+Command bus replay. `git show 22116031 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0989 — strict clippy passes on the store;a false record corrected (D393)
 0988's leaf recorded a clippy pass that was really a failure,hidden by reading it through tail. The lint is fixed and the record corrected. No behavior changes.
 ## STITCHCAD-G1-0988 — projects save,migrate and autosave;G1-05 is the first clause met

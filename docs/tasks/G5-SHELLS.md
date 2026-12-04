@@ -74,13 +74,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.4.materials` `done` (1196, D506, book/G3 claims, `8620b30b`).
 - ID: `G5-SHELLS.4.materials.web` `done` (1197).
 - ID: `G5-SHELLS.4.materials.native` `done` (1198).
-- ID: `G5-SHELLS.4.layer-index` `done` (1199, MCP layer inheritance/refusal).
+- ID: `G5-SHELLS.4.layer-index` `done` (1199).
 - ID: `G5-SHELLS.4.layer-index.web` `done` (1200).
 - ID: `G5-SHELLS.4.layer-index.native` `done` (1201).
 - ID: `G5-SHELLS.4.labels.export-parity` `done` (1202, six skirt labels once in A0 PDF).
 - ID: `G5-SHELLS.5` `done` (Size set, two grading paths, bounds and interchange. Proof `.9`/`.10`).
-- ID: `G5-SHELLS.5.size-set` `done` (1203, MCP/release parity).
-- ID: `G5-SHELLS.5.size-set.web` `done` (1204, base/order/diagnostic).
+- ID: `G5-SHELLS.5.size-set` `done` (1203).
+- ID: `G5-SHELLS.5.size-set.web` `done` (1204).
 - ID: `G5-SHELLS.5.size-set.native` `done` (1205, base/order/diagnostic).
 - ID: `G5-SHELLS.5.regenerate.web` `done` (1206, seam findings).
 - ID: `G5-SHELLS.5.regenerate.native` `done` (1207, recipe on open drawing).
@@ -202,7 +202,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.native-viewport` `done` (1327, WebView).
 - ID: `G5-SHELLS.12.catalog.viewport-checks` `done` (1328).
 - ID: `G5-SHELLS.12.catalog.gtk-viewport` `done` (1329).
-- ID: `G5-SHELLS.12.catalog.web-project` `pending`.
+- ID: `G5-SHELLS.12.catalog.web-project` `done` (1330).
+- ID: `G5-SHELLS.12.catalog.native-project` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -226,13 +227,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-project` | `pending` | Browser project copy. |
+| 1 | `G5-SHELLS.12.catalog.native-project` | `pending` | Desktop project copy. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.gtk-viewport
-- [x] Root cause — Git showed two literal GTK labels (rc=0).
-- [x] Addressed — launcher builds both modes, Linux ARM64 embeds labels (rc=0).
-- [x] No regression — X11 expanded panel and 66.0000 cm fold, saved hashes and book (rc=0).
+### G5-SHELLS.12.catalog.web-project
+- [x] Root cause — empty browser copy message skipped expansion (rc=1).
+- [x] Addressed — replay open, cancel and browser copy states (rc=0).
+- [x] No regression — saved Wasm image bytes, 95 messages and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1329.
+Seed `0e468ab0`. STITCHCAD-G1-1330.

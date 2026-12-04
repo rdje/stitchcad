@@ -97,3 +97,27 @@ viewport-no-cut-vertex = No cut vertex here.
 viewport-no-cut-edge = No cut edge here.
 viewport-action-failed = The viewport action failed.
 viewport-movement-failed = The viewport movement failed.
+
+### Browser project controls and storage.
+
+project-open-folder = Open project folder
+project-open-image = Open project image
+project-save-image = Save project image
+project-open-copy = Open browser copy
+project-save-copy = Save browser copy
+project-cancel-opening = Cancel opening
+project-download-image = Download project image
+project-name = Project
+project-revision = Saved revision
+project-pieces = Pieces
+project-opening = Opening project…
+project-opening-canceled = Project opening canceled.
+project-preparing-image = Preparing project image…
+project-image-ready = Project image ready to download.
+project-opening-copy = Opening browser copy…
+project-copy-empty = This browser profile has no saved project.
+project-saving-copy = Saving browser copy…
+project-copy-saved = Browser copy saved.
+project-storage-unavailable = Browser storage is unavailable. Use a project image file.
+project-storage-blocked = Close the other tabs using this browser copy and try again.
+project-storage-aborted = Browser storage did not finish.

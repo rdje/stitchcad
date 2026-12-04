@@ -652,6 +652,19 @@ function clearQuoteDownloads() {
   quotePackDownloads.hidden = true;
 }
 
+function configureProjectControls(message) {
+  document.getElementById("open-project-folder-label").textContent = message("project-open-folder");
+  document.getElementById("open-project-image-label").textContent = message("project-open-image");
+  saveProject.textContent = message("project-save-image");
+  openBrowserCopy.textContent = message("project-open-copy");
+  saveBrowserCopy.textContent = message("project-save-copy");
+  cancelOpening.textContent = message("project-cancel-opening");
+  projectDownload.textContent = message("project-download-image");
+  document.getElementById("project-name-label").textContent = message("project-name");
+  document.getElementById("project-revision-label").textContent = message("project-revision");
+  document.getElementById("piece-count-label").textContent = message("project-pieces");
+}
+
 function configureViewportControls(message) {
   viewportControls.setAttribute("aria-label", message("viewport-controls"));
   document.getElementById("zoom-out").setAttribute("aria-label", message("viewport-zoom-out"));
@@ -809,7 +822,7 @@ async function browserStorageAllowed(token) {
   }
 }
 
-function openBrowserStorage() {
+function openBrowserStorage(message) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("stitchcad-projects", 1);
     let blocked = false;
@@ -817,7 +830,7 @@ function openBrowserStorage() {
     request.onerror = () => reject(request.error);
     request.onblocked = () => {
       blocked = true;
-      reject(new Error("Close the other tabs using this browser copy and try again."));
+      reject(new Error(message("project-storage-blocked")));
     };
     request.onsuccess = () => {
       if (blocked) request.result.close();
@@ -826,14 +839,14 @@ function openBrowserStorage() {
   });
 }
 
-async function browserImage(mode, command) {
-  const database = await openBrowserStorage();
+async function browserImage(mode, command, message) {
+  const database = await openBrowserStorage(message);
   try {
     return await new Promise((resolve, reject) => {
       const transaction = database.transaction("images", mode, {durability: "strict"});
       const request = command(transaction.objectStore("images"));
       transaction.oncomplete = () => resolve(request.result);
-      transaction.onabort = () => reject(transaction.error ?? new Error("Browser storage did not finish."));
+      transaction.onabort = () => reject(transaction.error ?? new Error(message("project-storage-aborted")));
     });
   } finally {
     database.close();
@@ -846,6 +859,7 @@ async function start() {
   if (!catalogue.ok) throw new Error("The English interface messages could not be loaded.");
   const pseudoPreview = document.documentElement.hasAttribute("data-pseudo-preview");
   const shellMessage = createShellMessage("en", globalThis.FluentBundle, await catalogue.text(), pseudoPreview);
+  configureProjectControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
   const program = await WebAssembly.compileStreaming(response);
@@ -2058,7 +2072,7 @@ async function start() {
       const files = Array.from(picker.files);
       if (files.length === 0) return;
       picker.value = "";
-      await openProject("Opening project…", () => read(files));
+      await openProject(shellMessage("project-opening"), () => read(files));
     });
   }
 
@@ -2070,7 +2084,7 @@ async function start() {
     opening.close();
     opening = null;
     setBusy(false);
-    showStatus("Project opening canceled.");
+    showStatus(shellMessage("project-opening-canceled"));
   });
 
   async function runGrading(button, method, running, complete) {
@@ -2591,27 +2605,27 @@ async function start() {
     });
   });
 
-  saveProject.addEventListener("click", () => projectOperation("Preparing project image…", async () => {
+  saveProject.addEventListener("click", () => projectOperation(shellMessage("project-preparing-image"), async () => {
     clearDownload(projectDownload);
     const name = projectName.textContent;
     const filename = name.endsWith(imageSuffix) ? name : name + imageSuffix;
     const image = await active.request("save");
     offerDownload(projectDownload, filename, image, "application/json");
-    showStatus("Project image ready to download.");
+    showStatus(shellMessage("project-image-ready"));
   }));
 
   if (browserStorage) {
     openBrowserCopy.hidden = false;
     saveBrowserCopy.hidden = false;
-    openBrowserCopy.addEventListener("click", () => openProject("Opening browser copy…", async () => {
-      const saved = await browserImage("readonly", (images) => images.get("project"));
-      if (saved === undefined) throw new Error("This browser profile has no saved project.");
+    openBrowserCopy.addEventListener("click", () => openProject(shellMessage("project-opening-copy"), async () => {
+      const saved = await browserImage("readonly", (images) => images.get("project"), shellMessage);
+      if (saved === undefined) throw new Error(shellMessage("project-copy-empty"));
       return saved;
     }));
-    saveBrowserCopy.addEventListener("click", () => projectOperation("Saving browser copy…", async () => {
+    saveBrowserCopy.addEventListener("click", () => projectOperation(shellMessage("project-saving-copy"), async () => {
       const copy = {name: projectName.textContent, image: await active.request("save")};
-      await browserImage("readwrite", (images) => images.put(copy, "project"));
-      showStatus("Browser copy saved.");
+      await browserImage("readwrite", (images) => images.put(copy, "project"), shellMessage);
+      showStatus(shellMessage("project-copy-saved"));
     }));
   }
 
@@ -2925,7 +2939,7 @@ async function start() {
 
   setBusy(false);
   const storageRefused = Boolean(storageToken) && !browserStorage;
-  showStatus(storageRefused ? "Browser storage is unavailable. Use a project image file." : "", storageRefused);
+  showStatus(storageRefused ? shellMessage("project-storage-unavailable") : "", storageRefused);
 }
 
 start().catch((error) => showStatus(error.message, true));

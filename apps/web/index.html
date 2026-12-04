@@ -17,13 +17,13 @@
     <header>
       <h1>StitchCAD</h1>
       <div class="project-controls">
-        <label class="file-button" for="project-folder">Open project folder</label>
+        <label id="open-project-folder-label" class="file-button" for="project-folder"></label>
         <input id="project-folder" type="file" webkitdirectory disabled>
-        <label class="file-button" for="project-image">Open project image</label>
+        <label id="open-project-image-label" class="file-button" for="project-image"></label>
         <input id="project-image" type="file" accept=".json,application/json" disabled>
-        <button id="save-project" type="button" disabled>Save project image</button>
-        <button id="open-browser-copy" type="button" hidden disabled>Open browser copy</button>
-        <button id="save-browser-copy" type="button" hidden disabled>Save browser copy</button>
+        <button id="save-project" type="button" disabled></button>
+        <button id="open-browser-copy" type="button" hidden disabled></button>
+        <button id="save-browser-copy" type="button" hidden disabled></button>
         <button id="show-piece-list" type="button" aria-controls="piece-panel" aria-expanded="false" hidden>Piece list</button>
         <button id="show-grading" type="button" aria-controls="grading-panel" aria-expanded="false" hidden>Grading</button>
         <button id="show-profile-editor" type="button" aria-controls="profile-editor" aria-expanded="false" hidden>Factory Profile</button>
@@ -90,9 +90,9 @@
         <button id="cancel-export-production" type="button" hidden>Cancel production check</button>
       </form>
       <dl id="project" hidden>
-        <div><dt>Project</dt><dd id="project-name"></dd></div>
-        <div><dt>Saved revision</dt><dd id="project-revision"></dd></div>
-        <div><dt>Pieces</dt><dd id="piece-count"></dd></div>
+        <div><dt id="project-name-label"></dt><dd id="project-name"></dd></div>
+        <div><dt id="project-revision-label"></dt><dd id="project-revision"></dd></div>
+        <div><dt id="piece-count-label"></dt><dd id="piece-count"></dd></div>
       </dl>
     </header>
     <div class="workspace">
@@ -424,9 +424,9 @@
         <a id="quote-pack-html" hidden download></a>
       </div>
       <div id="release-candidate-downloads" class="downloads" role="group" aria-label="Release candidate downloads" hidden></div>
-      <button id="cancel-opening" type="button" hidden>Cancel opening</button>
+      <button id="cancel-opening" type="button" hidden></button>
       <div class="downloads">
-        <a id="project-download" hidden download>Download project image</a>
+        <a id="project-download" hidden download></a>
         <a id="export-file" hidden download></a>
         <a id="export-record" hidden download>Download record</a>
       </div>

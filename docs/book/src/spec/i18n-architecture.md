@@ -188,11 +188,17 @@ missing-length notice also expand. The desktop launcher renders the same
 measurement labels into the Linux GTK application at build time. For example,
 **Measure in** expands beside the **mm**, **cm** and **in** controls on Linux.
 
-The desktop CI build renders quote and viewport messages in normal and expanded
-mode and checks named arguments visible at each call. It rejects missing IDs
-and arguments. For example, the check catches a missing length in the browser's
-cut-edge readout and checks that a quote retains all digits above the JavaScript
-safe-integer limit. Live layout and the remaining copy stay in the G5 review.
+The [browser project controls](browser-capabilities.md#open-a-project-in-the-browser-app)
+also use Fluent, including the messages for opening, canceling, downloading an
+image and saving a browser copy. The chosen file name and saved revision come
+from the project.
+
+The desktop CI build renders quote, viewport and browser project messages in
+normal and expanded mode. It checks named arguments visible at each call and
+rejects missing IDs and arguments. For example, the check catches a missing
+length in the browser's cut-edge readout and checks that a quote retains all
+digits above the JavaScript safe-integer limit. Live layout and the remaining
+copy stay in the G5 review.
 
 ## 8. RTL: mirrored layout, never mirrored geometry
 

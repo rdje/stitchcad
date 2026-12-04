@@ -173,7 +173,8 @@ const browser = parse("apps/web/app.js", ts.ScriptKind.JS);
 for (const file of [quote, desktop, desktopViewport, browser]) checkMessages(file);
 checkInlineCopy(quote);
 checkInlineCopy(functionScope(desktop, "QuotePackControls"));
-for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows", "configureViewportControls", "viewportSelection"]) {
+for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows",
+  "configureProjectControls", "configureViewportControls", "viewportSelection"]) {
   checkInlineCopy(functionScope(browser, name));
 }
 const handlers = new Map([["previewQuotePack", 0], ["saveQuotePack", 0]]);

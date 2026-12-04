@@ -49,6 +49,11 @@ Chrome 158.0.8127.91 canceled a pending folder open with an 8 MiB attachment.
 The original skirt kept its five pieces and revision `1`, and the browser saved
 it again before opening another project.
 
+Use [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization) to expand
+the browser's open, save and cancel controls and project headings. For
+example, cancel a pending open to see the expanded cancellation message while
+the saved revision and file name still describe the previously opened project.
+
 ## Inspect the draft pieces
 
 Open the reference skirt and choose **Piece list**. The panel shows the
