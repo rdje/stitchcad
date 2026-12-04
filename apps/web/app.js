@@ -757,6 +757,12 @@ function configureProfileParameterControls(message) {
   document.getElementById("profile-parameter-assumed").textContent = message("profile-review-assumed");
   document.getElementById("profile-parameter-preference").textContent = message("profile-review-preference");
   profileParameterSolverChoice.textContent = message("profile-review-choice");
+  document.getElementById("profile-parameter-domain-label").textContent = message("profile-uncertainty-allowed");
+  document.getElementById("profile-parameter-domain-limit-label").textContent = message("profile-domain-limit");
+  profileParameterDomainList.setAttribute("aria-label", message("profile-domain-order"));
+  profileParameterDomainChoice.setAttribute("aria-label", message("profile-domain-value"));
+  profileParameterDomainNumber.setAttribute("aria-label", message("profile-domain-number"));
+  profileParameterDomainAdd.textContent = message("profile-domain-add");
   document.getElementById("profile-parameter-effect-label").textContent = message("profile-uncertainty-effect");
   document.getElementById("profile-parameter-effect-project").textContent = message("profile-parameter-project-policy");
   document.getElementById("profile-parameter-effect-block-release").textContent = message("profile-parameter-block-release");
@@ -1619,12 +1625,16 @@ async function start() {
       row.textContent = label;
       row.tabIndex = -1;
       const actions = document.createElement("span");
-      for (const [caption, offset] of [["Earlier", -1], ["Later", 1], ["Remove", 0]]) {
+      for (const [caption, accessibleLabel, offset] of [
+        [shellMessage("profile-domain-earlier"), shellMessage("profile-domain-move-earlier", {value: label}), -1],
+        [shellMessage("profile-domain-later"), shellMessage("profile-domain-move-later", {value: label}), 1],
+        [shellMessage("profile-domain-remove"), shellMessage("profile-domain-remove-value", {value: label}), 0],
+      ]) {
         const destination = index + offset;
         const button = document.createElement("button");
         button.textContent = caption;
         button.type = "button";
-        button.setAttribute("aria-label", offset === 0 ? caption + " " + label : "Move " + label + " " + caption.toLowerCase());
+        button.setAttribute("aria-label", accessibleLabel);
         button.disabled = offset === 0 ? !numeric && parameterAllowedValues.length === 1
           : destination < 0 || destination >= parameterAllowedValues.length;
         button.addEventListener("click", () => {

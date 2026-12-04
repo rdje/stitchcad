@@ -309,6 +309,11 @@ the change to see the new order. The current DXF answer keeps its
 value while it remains allowed. If you remove the current answer,
 choose another before previewing a **Known** field.
 
+The expanded-text preview expands the ordered list controls and their
+accessible names, for example **Move Release 2000 earlier**. Moving
+a value places focus on the moved row. The registered value and its
+position in solver order are carried into the reviewed edition.
+
 For a Boolean such as **Line on the cut layer**, select **Restrict
 allowed values** to narrow or order the choices. Clear the checkbox
 to allow either value. For example, you can allow **The cut boundary**

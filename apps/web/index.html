@@ -232,17 +232,16 @@
                   </select>
                 </label>
                 <fieldset id="profile-parameter-domain" hidden disabled>
-                  <legend>Allowed values</legend>
+                  <legend id="profile-parameter-domain-label"></legend>
                   <label id="profile-parameter-domain-limit-row" hidden>
                     <input id="profile-parameter-domain-limit" type="checkbox">
-                    Restrict allowed values
+                    <span id="profile-parameter-domain-limit-label"></span>
                   </label>
-                  <ol id="profile-parameter-domain-list" aria-label="Allowed values in solver order" hidden></ol>
+                  <ol id="profile-parameter-domain-list" hidden></ol>
                   <div id="profile-parameter-domain-add-row" hidden>
-                    <select id="profile-parameter-domain-choice" aria-label="Value to allow"></select>
-                    <input id="profile-parameter-domain-number" inputmode="decimal" autocomplete="off"
-                      aria-label="Number to allow" hidden disabled>
-                    <button id="profile-parameter-domain-add" type="button">Add</button>
+                    <select id="profile-parameter-domain-choice"></select>
+                    <input id="profile-parameter-domain-number" inputmode="decimal" autocomplete="off" hidden disabled>
+                    <button id="profile-parameter-domain-add" type="button"></button>
                   </div>
                 </fieldset>
                 <label id="profile-parameter-option-row" hidden>

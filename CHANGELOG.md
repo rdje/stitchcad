@@ -6,9 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
-## STITCHCAD-G1-1358 — share desktop values and provenance labels
-Four browser matches and exact reopen.
+## STITCHCAD-G1-1359 — localize browser allowed-value controls
+Keep solver order, exact numbers and focus.
 
+## STITCHCAD-G1-1358 — share desktop value labels, four browser matches and reopen
 ## STITCHCAD-G1-1357 — expand browser parameter labels, four previews and exact save
 ## STITCHCAD-G1-1356 — share desktop parameter review and save controls
 ## STITCHCAD-G1-1355 — expand browser parameter groups, states and actions
@@ -27,25 +28,15 @@ Four browser matches and exact reopen.
 
 Retrieve 25 closed leaves from their Git revision.
 
-## STITCHCAD-G1-1345 — localize desktop Factory Profile setup
-
-Share setup actions and statuses.
-
-## STITCHCAD-G1-1344 — localize browser Factory Profile setup
-
-Expand setup, preview and save controls.
+## STITCHCAD-G1-1345 — share desktop profile setup actions and statuses
+## STITCHCAD-G1-1344 — expand browser profile setup, preview and save controls
 
 ## STITCHCAD-G1-1343 — localize desktop release candidates
 
 Show exact HPGL target widths (D521).
 
-## STITCHCAD-G1-1342 — localize browser release candidates
-
-Expand target controls, results and downloads.
-
-## STITCHCAD-G1-1341 — localize desktop production review
-
-Share review controls and evidence labels.
+## STITCHCAD-G1-1342 — expand browser release controls, results and downloads
+## STITCHCAD-G1-1341 — share desktop production review and evidence labels
 
 ## STITCHCAD-G1-1340 — localize browser production review
 
