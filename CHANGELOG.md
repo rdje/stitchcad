@@ -6,6 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1347 — localize browser saved editions
+
+Expand edition controls and read messages.
+
 ## STITCHCAD-G1-1346 — retain closed G5 catalogue leaves
 
 Retrieve 25 closed leaves from their Git revision.
@@ -264,18 +268,14 @@ Save reviewed records in the project image.
 ## STITCHCAD-G1-1267 — preview observations in the browser
 Review scoped observations and exact values.
 ## STITCHCAD-G1-1266 — save evidence observations
-
-Append a checked record and protect earlier events.
-
+Append evidence and protect earlier events.
 ## STITCHCAD-G1-1265 — preview evidence observations
 Check scope and ledger links.
 
 ## STITCHCAD-G1-1264 — edit citations on desktop
 Save reviewed citations in the project folder.
-
 ## STITCHCAD-G1-1263 — edit citations in the browser
 Select evidence and save the exact edition.
-
 ## STITCHCAD-G1-1262 — preview citation changes
 Review citation IDs while preserving the exact field.
 ## STITCHCAD-G1-1261 — list eligible profile evidence
@@ -378,9 +378,9 @@ Both grading commands stage complete file sets. MCP refusals leave no partial ex
 ## STITCHCAD-G1-1213 — check the extreme sizes in the desktop app
 Native Grading shows end sizes, verdicts and the local reader. macOS checks pass. D509 tracks partial files after a graded export refusal.
 ## STITCHCAD-G1-1212 — check the extreme sizes in the browser
-Browser Grading shows the end-size verdicts and identifies StitchCAD's read-back of its own rule data. The reference skirt reports both end-size seam failures and distinguishes undeclared limits.
+Browser Grading names its rule reader and shows both end-size seam failures, with undeclared limits distinct.
 ## STITCHCAD-G1-1211 — compare rule and recipe grading in the desktop app
-Native Grading uses the current drawing's session and shows the same signed findings, tolerance classes and fixed-contour conflicts as the browser.
+Native Grading uses the active drawing, with browser parity for signed findings, bounds and fixed-contour conflicts.
 ## STITCHCAD-G1-1210 — compare rule and recipe grading in the browser
 Browser Grading rebuilds every declared size with rules, then shows size digests, tolerance bounds, signed differences and fixed-contour conflicts. The release worker matched the CLI and preserved the sample image.
 ## STITCHCAD-G1-1209 — document the reference skirt's grading differences

@@ -723,6 +723,12 @@ function configureProfileSetupControls(message) {
   document.getElementById("profile-setup-intro").textContent = message("profile-setup-intro");
   document.getElementById("preview-profile-setup").textContent = message("profile-setup-preview");
   saveProfileEdition.textContent = message("profile-setup-save");
+  profileEditionsButton.textContent = message("profile-editions");
+  document.getElementById("profile-edition-label").textContent = message("profile-editions-edition");
+  document.getElementById("view-profile-edition").textContent = message("profile-editions-view");
+  profileEditionEmpty.textContent = message("profile-editions-empty");
+  profileEditionDiagnostics.setAttribute("aria-label", message("profile-editions-diagnostics"));
+  savedProfilePreview.setAttribute("aria-label", message("profile-editions-saved"));
 }
 
 function configureDraftExportControls(message) {
@@ -1767,12 +1773,12 @@ async function start() {
       const choose = document.createElement("option");
       choose.value = "";
       choose.disabled = true;
-      choose.textContent = "Choose an edition";
+      choose.textContent = shellMessage("draft-choose-edition");
       profileEditionChoice.append(choose);
       for (const [index, edition] of editions.entries()) {
         const option = document.createElement("option");
         option.value = String(index);
-        option.textContent = edition.profile_id + " · " + edition.content_version;
+        option.textContent = shellMessage("draft-edition-choice", {profile: edition.profile_id, version: edition.content_version});
         profileEditionChoice.append(option);
       }
       profileEditionChoice.value = "";
@@ -2230,7 +2236,7 @@ async function start() {
     profileEditions.hidden = !profileEditions.hidden;
     profileEditionsButton.setAttribute("aria-expanded", String(!profileEditions.hidden));
     if (profileEditions.hidden) return;
-    await projectOperation("Loading saved Factory Profile editions…", async () => {
+    await projectOperation(shellMessage("draft-load-editions"), async () => {
       await loadProfileEditions();
       showStatus("");
     });
@@ -2243,7 +2249,7 @@ async function start() {
     if (profileEditionControls.disabled || !edition) return;
     clearSavedProfilePreview();
     const {profile_id, content_version} = edition;
-    await projectOperation("Reading Factory Profile edition…", async () => {
+    await projectOperation(shellMessage("profile-editions-reading"), async () => {
       const saved = await active.request("read_profile_edition", {profile_id, content_version});
       savedProfile = saved;
       showProfilePreview(profileSetup, saved, savedProfilePreview, parameterCatalog?.artifact_targets);
@@ -2256,7 +2262,7 @@ async function start() {
       profileEvidenceButton.hidden = saved.parameters.length === 0;
       profileObservationButton.hidden = saved.parameters.length === 0 || saved.accepts.length === 0;
       profileWithdrawalButton.hidden = false;
-      showStatus("Saved Factory Profile edition ready.");
+      showStatus(shellMessage("profile-editions-ready"));
     });
   });
 

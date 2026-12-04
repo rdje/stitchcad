@@ -235,6 +235,10 @@ actions and save messages use the shell catalogue. The engine’s profile
 catalogue supplies the questions, choices and field diagnostics.
 The same typed answers produce the same edition in expanded-text mode.
 
+The [browser saved editions](browser-capabilities.md#view-a-saved-edition)
+panel expands its list and read controls. Exact edition pins, stored
+values and the diagnostic path of an unreadable edition remain visible.
+
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
 rejects missing IDs and arguments. For example, the check catches a missing

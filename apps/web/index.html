@@ -181,17 +181,17 @@
       </aside>
       <aside class="workspace-panel" id="profile-editor" aria-labelledby="profile-editor-title" hidden>
         <h2 id="profile-editor-title"></h2>
-        <button id="show-profile-editions" type="button" aria-controls="profile-editions" aria-expanded="false">Saved editions</button>
-        <section id="profile-editions" aria-label="Saved editions" hidden>
+        <button id="show-profile-editions" type="button" aria-controls="profile-editions" aria-expanded="false"></button>
+        <section id="profile-editions" aria-labelledby="show-profile-editions" hidden>
           <form id="profile-edition-form">
             <fieldset id="profile-edition-controls" class="profile-fields" disabled>
-              <label>Edition <select id="profile-edition-choice" required></select></label>
-              <button type="submit">View edition</button>
+              <label><span id="profile-edition-label"></span> <select id="profile-edition-choice" required></select></label>
+              <button id="view-profile-edition" type="submit"></button>
             </fieldset>
           </form>
-          <p id="profile-edition-empty" role="status" hidden>No saved Factory Profile editions.</p>
-          <ul id="profile-edition-diagnostics" aria-label="Edition diagnostics" hidden></ul>
-          <section id="profile-saved-preview" class="profile-review" aria-label="Saved edition" hidden></section>
+          <p id="profile-edition-empty" role="status" hidden></p>
+          <ul id="profile-edition-diagnostics" hidden></ul>
+          <section id="profile-saved-preview" class="profile-review" hidden></section>
           <button id="show-profile-uncertainty" type="button" aria-controls="profile-uncertainty" aria-expanded="false" hidden>Uncertainty and evidence</button>
           <button id="edit-profile-parameter" type="button" aria-controls="profile-parameter-edit" aria-expanded="false" hidden>Edit parameters</button>
           <button id="edit-profile-targets" type="button" aria-controls="profile-target-edit" aria-expanded="false" hidden>Edit accepted targets</button>

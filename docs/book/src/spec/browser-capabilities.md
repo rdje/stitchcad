@@ -238,7 +238,10 @@ keeps your answers in the setup form and leaves the project image intact.
 The list refreshes when you open it or save another edition while it is
 expanded. Selecting another edition clears the previous view. If the
 project contains an unreadable edition, its path and reason appear beside
-the other choices. [How editions are checked](factory-profiles.md#find-a-private-edition)
+the other choices. The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
+expands the controls and reading status. For example, the list still places
+edition 1.10.0 after 1.2.0 and shows each version in full.
+[How editions are checked](factory-profiles.md#find-a-private-edition)
 
 Choose **Uncertainty and evidence** to inspect saved values and the
 observations behind each badge. Open **Format inputs** to check the

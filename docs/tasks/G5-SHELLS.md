@@ -180,6 +180,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2).
 - 25 closed catalogue leaves (1319–1345, D520/D521): `git show b5f37922945a2faa45081a3c4c66fcb4216a6238:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.12.catalog.retention` `done` (1346).
+- ID: `G5-SHELLS.12.catalog.web-editions` `done` (1347).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -201,13 +202,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-editions` | `pending` | Saved editions. |
+| 1 | `G5-SHELLS.12.catalog.native-editions` | `pending` | Saved editions. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.retention
-- [x] Root cause — next leaf grows past the 1500000-byte cap.
-- [x] Addressed — 25 Git rows and matching commit subjects recovered (rc=0).
-- [x] No regression — capacity and book green (rc=0).
+### G5-SHELLS.12.catalog.web-editions
+- [x] Root cause — edition replay missed expanded inventory label (rc=1).
+- [x] Addressed — 298 IDs and edition replay (rc=0).
+- [x] No regression — exact values, diagnostics, image and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1346.
+Seed `0e468ab0`. STITCHCAD-G1-1347.

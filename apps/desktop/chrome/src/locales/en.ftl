@@ -359,3 +359,12 @@ profile-setup-saved-folder = Saved
 profile-setup-load-failed = The Factory Profile questions could not be loaded.
 profile-setup-preview-failed = The Factory Profile could not be previewed.
 profile-setup-save-failed = The Factory Profile edition could not be saved.
+
+profile-editions = Saved editions
+profile-editions-edition = Edition
+profile-editions-view = View edition
+profile-editions-empty = No saved Factory Profile editions.
+profile-editions-diagnostics = Edition diagnostics
+profile-editions-saved = Saved edition
+profile-editions-reading = Reading Factory Profile edition…
+profile-editions-ready = Saved Factory Profile edition ready.
