@@ -153,8 +153,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.labels.export-parity`
   Status: `done` (1202, A0 PDF has six skirt labels once each).
 - ID: `G5-SHELLS.5`
-  Status: `done` (focused checks. Parity and live proof in `.9` and `.10`).
-  Goal: both paths, size set, end checks, interchange modes and equivalence with bounds.
+  Status: `done` (size set, end checks, interchange, both grading paths and bounds. Broader proof `.9` and `.10`).
 - ID: `G5-SHELLS.5.size-set`
   Status: `done` (1203, MCP size set matches release preview).
 - ID: `G5-SHELLS.5.size-set.web`
@@ -207,7 +206,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.parameters`
   Status: `done` (1226, all 13 registry fields through MCP).
 - ID: `G5-SHELLS.6.parameter-preview`
-  Status: `pending` (preview one typed edit on an exact edition).
+  Status: `done` (1227, typed edit and constraint outcomes).
+- ID: `G5-SHELLS.6.parameter-preview.web`
+  Status: `pending` (preview a change in the browser).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence and export dashboard with badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -226,24 +227,23 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.13`
   Status: `pending` (quote pack: quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date, style ID. Trace, block omissions, counts in Order).
 - ID: `G5-SHELLS.14`
-  Status: `pending`
-  Goal: runnable clause checks, named blockers and handoff to `G6-CONFORMANCE`.
+  Status: `pending` (runnable clause checks, blockers and G6 handoff).
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-preview` | `pending` | Review a typed edit. |
+| 1 | `G5-SHELLS.6.parameter-preview.web` | `pending` | Review browser edits. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.parameters
+### G5-SHELLS.6.parameter-preview
 
-- [x] Root cause — `python3 -I -B target/tmp/check-profile-parameter-catalog.py target/tmp/profile-parameter-tools-before.json` found no catalog tool (rc=1).
-- [x] Addressed — exact MCP test `profile_parameter_catalog_describes_registered_editor_fields_without_a_project` checks all 13 fields and no writes (rc=0).
-- [x] No regression — exact MCP test `profile_setup_questions_keep_their_types_without_opening_a_project` keeps the four setup questions intact (rc=0).
+- [x] Root cause — `python3 -I -B target/tmp/check-profile-parameter-preview.py target/tmp/profile-parameter-preview-before.json` found no preview tool (rc=1).
+- [x] Addressed — exact MCP test `profile_parameter_preview_revises_exact_editions_without_staging_them` preserves authored rules and original bytes (rc=0).
+- [x] No regression — `python3 -I -B target/tmp/check-profile-preview-parity.py` matches the original CLI edition (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: exact MCP catalog, setup, tool inventory and book pass.
+2026-12-04 UTC: MCP preview, authority, setup, edition and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1226.
+Seed `0e468ab0`. STITCHCAD-G1-1227.

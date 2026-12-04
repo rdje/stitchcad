@@ -294,6 +294,14 @@ impl fmt::Display for ContentVersion {
     }
 }
 
+impl ContentVersion {
+    /// Reads the canonical spelling of three whole numbers separated by dots.
+    #[must_use]
+    pub fn from_token(text: &str) -> Option<Self> {
+        content_version(text).filter(|version| version.to_string() == text)
+    }
+}
+
 /// A Factory Profile that has been read and checked.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Profile {
@@ -1126,8 +1134,7 @@ impl Profile {
     /// The project path for a canonical private profile identity and exact content version.
     #[must_use]
     pub fn edition_path(profile_id: &str, edition: &str) -> Option<FilePath> {
-        let version = content_version(edition)?;
-        if !id_is_good(profile_id) || version.to_string() != edition {
+        if !id_is_good(profile_id) || ContentVersion::from_token(edition).is_none() {
             return None;
         }
         FilePath::new(&format!("profiles/{profile_id}/{edition}.json")).ok()

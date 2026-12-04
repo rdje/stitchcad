@@ -398,23 +398,7 @@ impl Setup {
         let mut rules = Vec::new();
         for (question, answer) in QUESTIONS.into_iter().zip(self.answers) {
             if let Some(answer) = answer {
-                let (label, _) = question
-                    .options
-                    .iter()
-                    .find(|(_, option)| *option == answer)?;
-                let mut labels = FluentArgs::new();
-                labels.set("field", render(messages, question.label, None)?);
-                labels.set("answer", render(messages, label, None)?);
-                let template = render(messages, "profile_rule", Some(&labels))?;
-                let mut rule = Rule::hard(
-                    question.rule,
-                    vec![TemplatePart::Text(template)],
-                    Expr::Is(question.field.to_owned(), answer.operand()),
-                );
-                rule.scope = Scope::Artifact(sc_artifacts::TARGET.to_owned());
-                rule.provenance
-                    .push(render(messages, "profile_rule_source", None)?);
-                rules.push(rule);
+                rules.push(guided_rule(&question, answer, messages)?);
             }
             parameters.push(Parameter {
                 name: question.field.to_owned(),
@@ -448,6 +432,70 @@ impl Setup {
             rules,
         })
     }
+}
+
+fn guided_rule(
+    question: &Question,
+    answer: Answer,
+    messages: &FluentBundle<FluentResource>,
+) -> Option<Rule> {
+    let (label, _) = question
+        .options
+        .iter()
+        .find(|(_, option)| *option == answer)?;
+    let mut labels = FluentArgs::new();
+    labels.set("field", render(messages, question.label, None)?);
+    labels.set("answer", render(messages, label, None)?);
+    let template = render(messages, "profile_rule", Some(&labels))?;
+    let mut rule = Rule::hard(
+        question.rule,
+        vec![TemplatePart::Text(template)],
+        Expr::Is(question.field.to_owned(), answer.operand()),
+    );
+    rule.scope = Scope::Artifact(sc_artifacts::TARGET.to_owned());
+    rule.provenance
+        .push(render(messages, "profile_rule_source", None)?);
+    Some(rule)
+}
+
+pub(crate) fn apply_parameter_edit(profile: &mut Profile, replacement: Parameter) -> Option<()> {
+    let Some(index) = profile
+        .parameters
+        .iter()
+        .position(|parameter| parameter.name == replacement.name)
+    else {
+        profile.parameters.push(replacement);
+        return Some(());
+    };
+    let previous = &profile.parameters[index];
+    if let Some(question) = QUESTIONS
+        .iter()
+        .find(|question| question.field == previous.name)
+    {
+        let answer_for = |parameter: &Parameter| {
+            question
+                .options
+                .iter()
+                .find(|(_, answer)| parameter.value.as_ref() == Some(&answer.parameter()))
+                .map(|(_, answer)| *answer)
+        };
+        if previous.state == State::Known {
+            if let Some(answer) = answer_for(previous) {
+                let messages = messages()?;
+                let generated = guided_rule(question, answer, &messages)?;
+                if let Some(at) = profile.rules.iter().position(|rule| *rule == generated) {
+                    if replacement.state == State::Known {
+                        profile.rules[at] =
+                            guided_rule(question, answer_for(&replacement)?, &messages)?;
+                    } else {
+                        profile.rules.remove(at);
+                    }
+                }
+            }
+        }
+    }
+    profile.parameters[index] = replacement;
+    Some(())
 }
 
 /// The setup field and diagnostic produced by a refused preview.

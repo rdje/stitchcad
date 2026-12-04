@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1227 — preview a typed change to an exact Factory Profile edition
+
+MCP previews a new edition with one changed field and reports discrete constraint results. Focused checks preserved authored rules, refused invalid versions and left the original project files intact.
+
 ## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
 
 MCP describes all 13 registered fields with readable labels, typed choices and domain rules. The focused checks verified the catalog before project open and kept the existing four-question setup intact.
@@ -315,19 +319,15 @@ Each open source identifies the exact design revision or saved profile edition a
 The preview validates body inputs, evaluated garment dimensions and declared
 compression. It records an explicit empty ease set and lists an omitted set
 among the production blockers (D452).
-
 ## STITCHCAD-G1-1130 — bind the hook and bar to the drawn waistband
 
 Review checks separate attachment points and directions, one hardware unit for a single-copy placement, and the skirt's working walk command (D451).
-
 ## STITCHCAD-G1-1129 — locate a centred zipper on both sides of its sewing span
 
 Release review checks zipper length against both straight sew lines and records one hardware unit for a single-copy placement.
-
 ## STITCHCAD-G1-1128 — validate release notion counts against placed buttons
 
 Native preview validates button placements, preserves explicit empty inventories and keeps ambiguous repeated-copy counts open.
-
 ## STITCHCAD-G1-1127 — account for release pieces through walked seams and fused attachments
 
 The preview records walked seams and fused attachments. Fixture and native checks refuse unregistered methods (D450).

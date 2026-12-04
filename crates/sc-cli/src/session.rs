@@ -36,8 +36,8 @@ use sc_core::{
 use sc_measure::DesignSources;
 use sc_profiles::{
     check_cutting_width, check_offset_knife_radius, check_succession, preview_profile_share,
-    CandidateOutcome, EvidenceLedger, GeometryRejection, Profile, ProfileSharePreview, Refusal,
-    SCHEMA_VERSION,
+    CandidateOutcome, ContentVersion, EvidenceLedger, GeometryRejection, Parameter, Profile,
+    ProfileSharePreview, Refusal, SCHEMA_VERSION,
 };
 use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
@@ -2403,19 +2403,41 @@ impl<R: Repository> Session<R> {
             .ok_or_else(|| fail("supply the Factory Profile to stage".to_owned()))?;
         let ledger = EvidenceLedger::load(&self.base).map_err(refused)?;
         let profile = Profile::read_with_ledger(contents, &ledger).map_err(refused)?;
+        let (path, text) = self
+            .profile_save_contents(&profile)
+            .map_err(|mut failure| {
+                failure.step = Some(step);
+                failure
+            })?;
+        let result = Value::Text(path.to_string());
+        if self.base.file(&path).is_none() {
+            self.base
+                .set_file(path, text)
+                .map_err(|error| fail(error.to_string()))?;
+        }
+        Ok(result)
+    }
+
+    fn profile_save_contents(&self, profile: &Profile) -> Result<(FilePath, String), Failure> {
+        let fail = |message: String| Failure::inspection("stage_profile", message);
+        let refused = |errors: Vec<Refusal>| {
+            errors.first().map_or_else(
+                || fail("the profile could not be read".to_owned()),
+                Failure::from,
+            )
+        };
         let prefix = format!("profiles/{}/", profile.profile_id);
         let path = FilePath::new(&format!("{prefix}{}.json", profile.content_version))
             .map_err(|error| fail(error.to_string()))?;
         let text = profile.to_value().to_text();
         if let Some(bytes) = self.base.file(&path) {
             if bytes != text.as_bytes() {
-                return Err(Failure::at(
-                    step,
+                return Err(Failure::inspection(
                     "profile_change_without_version",
                     "content_version: this version already holds different content",
                 ));
             }
-            return Ok(Value::Text(path.to_string()));
+            return Ok((path, text));
         }
 
         let mut latest: Option<Profile> = None;
@@ -2445,14 +2467,9 @@ impl<R: Repository> Session<R> {
             }
         }
         if let Some(previous) = latest {
-            check_succession(&previous, &profile)
-                .map_err(|error| Failure::profile(step, &error))?;
+            check_succession(&previous, profile).map_err(|error| Failure::from(&error))?;
         }
-        let result = Value::Text(path.to_string());
-        self.base
-            .set_file(path, text)
-            .map_err(|error| fail(error.to_string()))?;
-        Ok(result)
+        Ok((path, text))
     }
 
     fn read_profile_share(
@@ -2895,12 +2912,7 @@ fn solve(
     let problem = Problem::new(AST_VERSION, vec![variable], vec![rule])
         .map_err(|error| fail(error.to_string()))?;
     let outcome = problem.solve(Limits::default());
-    let verdict = match &outcome {
-        Outcome::Satisfied(_) => "satisfied",
-        Outcome::ProvenUnsatisfiable(_) => "proven_unsatisfiable",
-        Outcome::Unknown { .. } => "unknown",
-        Outcome::NumericallyFailed { .. } => "numerically_failed",
-    };
+    let verdict = solve_outcome_token(&outcome);
     let sentences = problem
         .explain(&outcome, &Catalog::english())
         .into_iter()
@@ -2910,6 +2922,49 @@ fn solve(
     record.insert("outcome".to_owned(), Value::Text(verdict.to_owned()));
     record.insert("explanation".to_owned(), Value::List(sentences));
     Ok(Value::Object(record))
+}
+
+fn solve_outcome_token(outcome: &Outcome) -> &'static str {
+    match outcome {
+        Outcome::Satisfied(_) => "satisfied",
+        Outcome::ProvenUnsatisfiable(_) => "proven_unsatisfiable",
+        Outcome::Unknown { .. } => "unknown",
+        Outcome::NumericallyFailed { .. } => "numerically_failed",
+    }
+}
+
+fn profile_constraint_checks(profile: &Profile) -> Value {
+    let targets: Vec<_> = if profile.accepts.is_empty() {
+        vec![None]
+    } else {
+        profile
+            .accepts
+            .iter()
+            .map(|target| Some(target.as_str()))
+            .collect()
+    };
+    let checks = targets
+        .into_iter()
+        .map(|target| {
+            let (outcome, explanations) = match profile.solve_constraints(target, Limits::default())
+            {
+                Ok(result) => (solve_outcome_token(&result.outcome), result.explanations),
+                Err(error) => ("unavailable", vec![error.to_string()]),
+            };
+            Value::Object(BTreeMap::from([
+                (
+                    "target".to_owned(),
+                    target.map_or(Value::Null, |target| Value::Text(target.to_owned())),
+                ),
+                ("outcome".to_owned(), Value::Text(outcome.to_owned())),
+                (
+                    "explanation".to_owned(),
+                    Value::List(explanations.into_iter().map(Value::Text).collect()),
+                ),
+            ]))
+        })
+        .collect();
+    Value::List(checks)
 }
 
 /// The steps a session can take. Anything else is refused by name.
@@ -3435,6 +3490,15 @@ impl<R: Repository> Running<R> {
         edition: &str,
     ) -> Result<Profile, Failure> {
         let ledger = self.profile_edition_ledger()?;
+        self.checked_profile_pin(profile_id, edition, &ledger)
+    }
+
+    fn checked_profile_pin(
+        &self,
+        profile_id: &str,
+        edition: &str,
+        ledger: &EvidenceLedger,
+    ) -> Result<Profile, Failure> {
         let path = Profile::edition_path(profile_id, edition).ok_or_else(|| {
             Failure::inspection(
                 "profile_edition_pin",
@@ -3447,7 +3511,68 @@ impl<R: Repository> Running<R> {
                 "The open project has no profile at that edition.",
             )
         })?;
-        Self::checked_profile_edition(&path, bytes, &ledger)
+        Self::checked_profile_edition(&path, bytes, ledger)
+    }
+
+    /// Previews one typed field change on an exact private edition.
+    ///
+    /// # Errors
+    /// Either required authority, the pinned edition, the proposed value or its content version refused.
+    pub fn preview_profile_parameter(
+        &self,
+        profile_id: &str,
+        edition: &str,
+        next_edition: &str,
+        parameter: &Value,
+    ) -> Result<Value, Failure> {
+        if !self.state.authorities.contains(&CommandAuthority::Propose) {
+            return Err(Failure::inspection(
+                "unauthorized",
+                "previewing a Factory Profile change needs the Propose authority",
+            ));
+        }
+        let ledger = self.profile_edition_ledger()?;
+        let previous = self.checked_profile_pin(profile_id, edition, &ledger)?;
+        let next = ContentVersion::from_token(next_edition).ok_or_else(|| {
+            Failure::inspection(
+                "profile_edition_pin",
+                "Give the next content version as three whole numbers.",
+            )
+        })?;
+        let refused = |errors: Vec<Refusal>| {
+            errors.first().map_or_else(
+                || {
+                    Failure::inspection(
+                        "profile_parameter",
+                        "The proposed parameter could not be read.",
+                    )
+                },
+                Failure::from,
+            )
+        };
+        let replacement = Parameter::from_value(parameter).map_err(refused)?;
+        let mut candidate = previous.clone();
+        candidate.content_version = next;
+        crate::profile_setup::apply_parameter_edit(&mut candidate, replacement).ok_or_else(
+            || {
+                Failure::inspection(
+                    "profile_parameter",
+                    "The guided requirement could not be prepared.",
+                )
+            },
+        )?;
+        let profile = candidate.to_value();
+        let checked = Profile::read_with_ledger(&profile, &ledger).map_err(refused)?;
+        check_succession(&previous, &checked).map_err(|error| Failure::from(&error))?;
+        let (path, _) = self.state.profile_save_contents(&checked)?;
+        Ok(Value::Object(BTreeMap::from([
+            ("path".to_owned(), Value::Text(path.to_string())),
+            ("profile".to_owned(), profile),
+            (
+                "constraint_checks".to_owned(),
+                profile_constraint_checks(&checked),
+            ),
+        ])))
     }
 
     /// The drafted pattern, or `None` when nothing has been drafted since the Design last changed.

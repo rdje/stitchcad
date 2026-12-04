@@ -6385,6 +6385,240 @@ fn private_profile_editions_are_checked_in_the_active_project() {
 }
 
 #[test]
+fn profile_parameter_preview_revises_exact_editions_without_staging_them() {
+    let directory = project("profile-parameter-preview");
+    let mut server = Server::start(&directory, &[]);
+    let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
+    server
+        .call("start_design", &opening())
+        .expect("open a project");
+    let base = server
+        .call("preview_profile_setup", setup)
+        .expect("guided base edition");
+    let original = base.as_object().expect("profile reply")["profile"].clone();
+    server
+        .call("stage_profile", &compact(&base))
+        .expect("stage the base");
+    let mut other = server
+        .call(
+            "preview_profile_setup",
+            &setup.replace("cutting-room", "other-room"),
+        )
+        .expect("second base edition");
+    let Value::Object(reply) = &mut other else {
+        panic!("preview reply")
+    };
+    let Some(Value::Object(profile)) = reply.get_mut("profile") else {
+        panic!("profile fields")
+    };
+    let Some(Value::List(rules)) = profile.get_mut("constraints_ast") else {
+        panic!("profile rules")
+    };
+    let Value::Object(rule) = &mut rules[0] else {
+        panic!("first rule")
+    };
+    rule.insert(
+        "provenance".to_owned(),
+        parse(r#"["Factory receiver notes"]"#).expect("authored rule provenance"),
+    );
+    let authored = rule.clone();
+    server
+        .call("stage_profile", &compact(&other))
+        .expect("stage the authored edition");
+    server.call("save_project", "{}").expect("save the bases");
+    let before = server.call("trace", "{}").expect("before edits");
+    let parameter =
+        r#"{"name":"units","type":"enum","state":"known","domain":["mm","cm"],"value":"cm"}"#;
+    let change = |id: &str, version: &str, parameter: &str| {
+        format!(
+            r#"{{"profile_id":"{id}","content_version":"1.0.0","next_content_version":"{version}","parameter":{parameter}}}"#,
+        )
+    };
+    let preview = server
+        .call(
+            "preview_profile_parameter",
+            &change("cutting-room", "1.1.0", parameter),
+        )
+        .expect("preview an exact change");
+    let preview = preview.as_object().expect("preview fields");
+    assert_eq!(
+        preview["path"].as_text(),
+        Some("profiles/cutting-room/1.1.0.json")
+    );
+    let revised = preview["profile"].as_object().expect("candidate profile");
+    let original = original.as_object().expect("original profile");
+    let parameters = revised["parameters"].as_list().expect("parameters");
+    assert_eq!(parameters[0], parse(parameter).expect("proposed field"));
+    assert_eq!(
+        &parameters[1..],
+        &original["parameters"]
+            .as_list()
+            .expect("original parameters")[1..]
+    );
+    assert_eq!(revised["system"], original["system"]);
+    assert_eq!(revised["accepts"], original["accepts"]);
+    let updated_rule = revised["constraints_ast"].as_list().expect("rules")[0]
+        .as_object()
+        .expect("guided rule");
+    assert_eq!(
+        updated_rule["condition"],
+        parse(r#"{"op":"is","parameter":"units","value":"cm"}"#).expect("updated guided rule")
+    );
+    let outcome = |preview: &BTreeMap<String, Value>| {
+        preview["constraint_checks"].as_list().expect("checks")[0]
+            .as_object()
+            .expect("target check")["outcome"]
+            .as_text()
+            .expect("outcome")
+            .to_owned()
+    };
+    assert_eq!(outcome(preview), "satisfied");
+
+    let other = server
+        .call(
+            "preview_profile_parameter",
+            &change("other-room", "1.1.0", parameter),
+        )
+        .expect("preview alongside authored rules");
+    let other = other.as_object().expect("preview");
+    assert_eq!(outcome(other), "proven_unsatisfiable");
+    assert_eq!(
+        other["profile"].as_object().expect("profile")["constraints_ast"]
+            .as_list()
+            .expect("rules")[0],
+        Value::Object(authored)
+    );
+    let open = r#"{"name":"units","type":"enum","state":"unknown","domain":["mm","cm"],"resolve":"ask_human","artifact_effect":"blocks_release"}"#;
+    let open = server
+        .call(
+            "preview_profile_parameter",
+            &change("cutting-room", "1.1.0", open),
+        )
+        .expect("reopen the guided answer");
+    let open = open.as_object().expect("preview")["profile"]
+        .as_object()
+        .expect("profile");
+    let rules = open["constraints_ast"].as_list().expect("remaining rules");
+    assert!(rules.iter().all(|rule| {
+        rule.as_object().expect("rule")["id"].as_text() != Some("factory-drawing-units")
+    }));
+    let unknown = open["parameters"].as_list().expect("answer fields")[0]
+        .as_object()
+        .expect("units");
+    assert_eq!(unknown["artifact_effect"].as_text(), Some("blocks_release"));
+    assert!(!unknown.contains_key("value"));
+
+    for (version, parameter, code) in [
+        (
+            "1.0.0",
+            parameter.to_owned(),
+            "profile_change_without_version",
+        ),
+        (
+            "1.1.0",
+            parameter.replace(r#""value":"cm""#, r#""value":"mm""#),
+            "profile_version_without_change",
+        ),
+        (
+            "1.1.0",
+            parameter.replace(r#""value":"cm""#, r#""value":false"#),
+            "profile_field_malformed",
+        ),
+        ("1.01.0", parameter.to_owned(), "profile_edition_pin"),
+    ] {
+        let error = server
+            .call(
+                "preview_profile_parameter",
+                &change("cutting-room", version, &parameter),
+            )
+            .expect_err("invalid typed edit");
+        assert_eq!(error.0, code);
+    }
+    assert_eq!(server.call("trace", "{}").expect("after previews"), before);
+    let received = r#"{"profile_id":"cutting-room","content_version":"1.1.0"}"#;
+    assert_eq!(
+        server
+            .call("read_profile_edition", received)
+            .expect_err("never staged")
+            .0,
+        "profile_edition_missing"
+    );
+    let previous_path = directory.join("profiles/cutting-room/1.0.0.json");
+    let previous_bytes = std::fs::read(&previous_path).expect("base bytes");
+    let stage = Value::Object(BTreeMap::from([(
+        "profile".to_owned(),
+        preview["profile"].clone(),
+    )]));
+    server
+        .call("stage_profile", &compact(&stage))
+        .expect("stage exactly what was reviewed");
+    let narrowed = parameter.replace(r#"["mm","cm"]"#, r#"["cm"]"#);
+    for (proposed, code) in [
+        (parameter, "profile_version_without_change"),
+        (narrowed.as_str(), "profile_change_without_version"),
+    ] {
+        assert_eq!(
+            server
+                .call(
+                    "preview_profile_parameter",
+                    &change("cutting-room", "1.0.5", proposed)
+                )
+                .expect_err("newer staged edition already exists")
+                .0,
+            code
+        );
+    }
+    server
+        .call("save_project", "{}")
+        .expect("save reviewed bytes");
+    server.close();
+    assert_eq!(
+        std::fs::read(&previous_path).expect("unchanged original"),
+        previous_bytes
+    );
+    assert_eq!(
+        std::fs::read_to_string(directory.join("profiles/cutting-room/1.1.0.json"))
+            .expect("saved preview"),
+        preview["profile"].to_text()
+    );
+
+    let mut inspect = Server::start(&directory, &["--authority", "inspect"]);
+    inspect
+        .call("open_project", "{}")
+        .expect("open for inspection");
+    assert_eq!(
+        inspect
+            .call(
+                "preview_profile_parameter",
+                &change("cutting-room", "1.2.0", parameter)
+            )
+            .expect_err("editing requires Propose")
+            .0,
+        "unauthorized"
+    );
+    inspect.close();
+    let second_project = project("profile-parameter-preview-no-inspect");
+    let mut no_inspect = Server::start(&second_project, &["--authority", "commit,propose"]);
+    no_inspect
+        .call("start_design", &opening())
+        .expect("open without Inspect");
+    no_inspect
+        .call("stage_profile", &compact(&base))
+        .expect("stage a base without Inspect");
+    assert_eq!(
+        no_inspect
+            .call(
+                "preview_profile_parameter",
+                &change("cutting-room", "1.1.0", parameter)
+            )
+            .expect_err("reading private editions requires Inspect")
+            .0,
+        "unauthorized"
+    );
+    no_inspect.close();
+}
+
+#[test]
 fn the_book_lists_every_tool_and_what_it_needs() {
     let chapter = include_str!("../../../docs/book/src/spec/api-and-mcp.md");
     for tool in TOOLS {
