@@ -300,6 +300,20 @@ map with only an offered default blocks the draft. Changing the width
 clears the previous result and the replacement choice.
 [Factory Profile HPGL rules](command-line.md#exporting-a-factory-profile-hpgl-draft)
 
+## Save a Factory Profile PDF preview
+
+In **Export draft**, choose **PDF preview** and a saved edition that
+accepts PDF. Choose **A0**, **A0 tiled**, **A3 tiled** or **A4 tiled**
+under **Paper layout**. For example, choose `paper-review · 1.1.0`,
+select **A4 tiled** and choose **Save draft**. The project saves
+`exports/factory/paper-review/1.1.0-a4-tiled.pdf` and its record together.
+
+The saved units determine whether the scale square reads 100 mm or
+10 cm. Print at actual size and measure the square before using the
+pattern. If the units field is open, a default in the saved edition
+still leaves both outputs blocked. The preview remains unapproved.
+[True-scale printing and Factory Profile previews](pdf-output.md#factory-profile-previews)
+
 ## Preview a Factory Profile
 
 Open a saved project folder and choose **Factory Profile**. Enter the

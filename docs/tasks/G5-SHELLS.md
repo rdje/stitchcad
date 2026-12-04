@@ -130,13 +130,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.rule-labels` `done` (1250, D515 notch rule labels).
 - ID: `G5-SHELLS.6.rule-order.web` `done` (1251).
 - ID: `G5-SHELLS.6.rule-order.native` `done` (1252).
-- ID: `G5-SHELLS.6.rule-requirement` `done` (1253, guided choice preview).
+- ID: `G5-SHELLS.6.rule-requirement` `done` (1253).
 - ID: `G5-SHELLS.6.rule-requirement.web` `done` (1254).
 - ID: `G5-SHELLS.6.rule-requirement.native` `done` (1255).
-- ID: `G5-SHELLS.6.rule-limit` `done` (1256, exact limit preview).
+- ID: `G5-SHELLS.6.rule-limit` `done` (1256).
 - ID: `G5-SHELLS.6.rule-limit.web` `done` (1257).
 - ID: `G5-SHELLS.6.rule-limit.native` `done` (1258).
-- ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2, Boolean evidence respects domains).
+- ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2, domain scope).
 - ID: `G5-SHELLS.6.compact-task-status` `done` (1260, status compaction under line cap).
 - ID: `G5-SHELLS.6.evidence-candidates` `done` (1261).
 - ID: `G5-SHELLS.6.evidence-citations` `done` (1262).
@@ -170,8 +170,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.web.pdf` `done` (1286, four PDF layouts).
 - ID: `G5-SHELLS.8.native.draft` `done` (1287, atomic save).
 - ID: `G5-SHELLS.8.native.hpgl` `done` (1288, exact roll width).
-- ID: `G5-SHELLS.8.native.pdf`
-  Status: `pending` (desktop PDF layouts).
+- ID: `G5-SHELLS.8.native.pdf` `done` (1289, four PDF layouts).
+- ID: `G5-SHELLS.8.web.preflight`
+  Status: `pending` (geometry-aware production checks).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity on all targets. D517 native recheck in 1287).
 - ID: `G5-SHELLS.10`
@@ -187,13 +188,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.native.pdf` | `pending` | Print preview. |
+| 1 | `G5-SHELLS.8.web.preflight` | `pending` | Production check. |
 ## Acceptance Checklist
-### G5-SHELLS.8.native.hpgl
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-plotter-export.cjs` on prior TSX found no HPGL control (rc=1).
-- [x] Addressed — macOS build and exact `profile_hpgl_draft_saves_the_exact_roll_and_pen_record` pass at 2000125 µm with zero-width refusal (rc=0).
-- [x] No regression — desktop HPGL/DXF replays, exact native DXF test and book pass (rc=0).
+### G5-SHELLS.8.native.pdf
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-pdf-export.cjs` on prior TSX found no PDF option (rc=1).
+- [x] Addressed — macOS build and exact `profile_pdf_preview_saves_exact_layouts_at_true_scale` pass with four layouts and open-unit refusal (rc=0).
+- [x] No regression — PDF/HPGL replays, exact native HPGL test and book pass (rc=0).
 ## Verification Log
-1287 records the native D517 recheck. Both drafts use one native save path.
+All three formats use one native save path. D517 in 1287.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1288.
+Seed `0e468ab0`. STITCHCAD-G1-1289.

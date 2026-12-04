@@ -755,6 +755,29 @@ enum DraftExportArtifact {
         #[serde(rename = "rollWidthUm")]
         roll_width_um: i64,
     },
+    Pdf {
+        layout: DraftPaperLayout,
+    },
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum DraftPaperLayout {
+    A0,
+    A0Tiled,
+    A3Tiled,
+    A4Tiled,
+}
+
+impl DraftPaperLayout {
+    fn token(&self) -> &'static str {
+        match self {
+            Self::A0 => "a0",
+            Self::A0Tiled => "a0_tiled",
+            Self::A3Tiled => "a3_tiled",
+            Self::A4Tiled => "a4_tiled",
+        }
+    }
 }
 
 #[tauri::command]

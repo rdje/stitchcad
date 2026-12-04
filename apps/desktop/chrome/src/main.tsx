@@ -77,6 +77,10 @@ type ExportState =
   | { kind: "running" }
   | { kind: "saved"; files: string[] }
   | { kind: "failed"; message: string; field?: "roll_width" };
+type DraftExportArtifact =
+  | { format: "dxf" }
+  | { format: "hpgl"; rollWidthUm: number }
+  | { format: "pdf"; layout: string };
 type ProfileChoice = { label: string; value: string | boolean | null };
 type ProfileSetup = {
   identity: { field: string; label: string; hint?: string }[];
@@ -1817,7 +1821,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
 }) {
   const [inventory, setInventory] = useState<EditionsLoad>({ kind: "loading" });
   const [settings, setSettings] = useState({
-    edition: "", format: "dxf", notchContext: "", rollWidth: "", replace: false,
+    edition: "", format: "dxf", notchContext: "", rollWidth: "", paperLayout: "a0", replace: false,
   });
   const [result, setResult] = useState<ExportState>({ kind: "idle" });
   const ready = inventory.kind === "ready" ? inventory.inventory : null;
@@ -1844,7 +1848,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     event.preventDefault();
     if (disabled || saving || !edition) return;
     const { profile_id: profileId, content_version: contentVersion } = edition;
-    let artifact: { format: "dxf" } | { format: "hpgl"; rollWidthUm: number } = { format: "dxf" };
+    let artifact: DraftExportArtifact = { format: "dxf" };
     if (settings.format === "hpgl") {
       const millimetres = /^(\d*)(?:\.(\d{1,3}))?$/.exec(settings.rollWidth.trim());
       const rollWidthUm = millimetres ? Number(millimetres[1] + (millimetres[2] ?? "").padEnd(3, "0")) : 0;
@@ -1855,6 +1859,8 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
         return;
       }
       artifact = { format: "hpgl", rollWidthUm };
+    } else if (settings.format === "pdf") {
+      artifact = { format: "pdf", layout: settings.paperLayout };
     }
     setSaving(true);
     setResult({ kind: "running" });
@@ -1881,6 +1887,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
           onChange={(event) => changeSettings({ format: event.currentTarget.value })}>
           <option value="dxf">Named-layer DXF</option>
           <option value="hpgl">HPGL</option>
+          <option value="pdf">PDF preview</option>
         </select></label>
         <label><span>Factory Profile edition</span><select name="edition" value={settings.edition} required
           onChange={(event) => changeSettings({ edition: event.currentTarget.value })}>
@@ -1899,6 +1906,15 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
           <input name="roll_width" type="text" inputMode="decimal" required placeholder="320" value={settings.rollWidth}
             aria-invalid={rollWidthInvalid || undefined} aria-errormessage={rollWidthInvalid ? "draft-export-error" : undefined}
             onChange={(event) => changeSettings({ rollWidth: event.currentTarget.value })} />
+        </label>}
+        {settings.format === "pdf" && <label><span>Paper layout</span>
+          <select name="paper_layout" value={settings.paperLayout} required
+            onChange={(event) => changeSettings({ paperLayout: event.currentTarget.value })}>
+            <option value="a0">A0</option>
+            <option value="a0_tiled">A0 tiled</option>
+            <option value="a3_tiled">A3 tiled</option>
+            <option value="a4_tiled">A4 tiled</option>
+          </select>
         </label>}
         <label className="draft-export-replace"><input type="checkbox" checked={settings.replace}
           onChange={(event) => setSettings({ ...settings, replace: event.currentTarget.checked })} />

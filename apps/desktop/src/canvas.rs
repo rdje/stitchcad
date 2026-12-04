@@ -191,6 +191,15 @@ impl OpenProject {
                 args.insert("roll_width_um".to_owned(), Value::Int(*roll_width_um));
                 ("profile_hpgl_draft", "plt", format!("-{roll_width_um}um"))
             }
+            DraftExportArtifact::Pdf { layout } => {
+                let layout = layout.token();
+                args.insert("layout".to_owned(), Value::Text(layout.to_owned()));
+                (
+                    "profile_pdf_preview",
+                    "pdf",
+                    format!("-{}", layout.replace('_', "-")),
+                )
+            }
         };
         let path = format!(
             "exports/factory/{profile_id}/{version}{notch_suffix}{size_suffix}.{extension}"
@@ -875,6 +884,93 @@ mod project_tests {
             assert!(!fixture
                 .path
                 .join("exports/factory/plotter")
+                .join(path)
+                .exists());
+        }
+    }
+
+    #[test]
+    fn profile_pdf_preview_saves_exact_layouts_at_true_scale() {
+        let (fixture, _) = project_fixture("profile-pdf-preview", true);
+        let (_, mut api) =
+            open_saved_project(&fixture.root, &fixture.relative).expect("open project");
+        api.call("draft_pattern", &Value::Object(BTreeMap::new()))
+            .expect("draw the saved pattern");
+        let mut project = OpenProject {
+            session: 8,
+            view: Some("1".to_owned()),
+            api,
+            reviewed_change: None,
+        };
+        let profile = r#"{"profile_id":"paper-review","schema_version":"2.0","content_version":"1.0.0",
+          "system":{"vendor":"Example","product":"CAD","version_range":["1.x"]},"accepts":["pdf-a0"],
+          "parameters":[{"name":"units","type":"enum","domain":["cm","mm"],"state":"known","value":"cm"}],
+          "constraints_ast":[],"composition":{"precedence":["hard_restriction","factory_override","preference","default"]}}"#;
+        let open = profile.replace("1.0.0", "1.1.0").replace(
+            r#""state":"known","value":"cm""#,
+            r#""state":"unknown","default":"cm","resolve":"ask_human""#,
+        );
+        for edition in [profile, &open] {
+            project
+                .save_profile_edition("8", parse(edition).expect("typed PDF profile"))
+                .expect("save the pinned edition");
+        }
+        let draft_path = fixture.path.join("draft.json");
+        let drawing = fs::read(&draft_path).expect("draft bytes");
+        let request = |edition, layout| -> DraftExportRequest {
+            serde_json::from_str(&format!(r#"{{"profileId":"paper-review","contentVersion":"{edition}","notchContext":null,"replace":false,
+              "artifact":{{"format":"pdf","layout":"{layout}"}}}}"#)).expect("the request from the desktop form")
+        };
+        for (layout, sheet) in [
+            ("a0", "a0"),
+            ("a0_tiled", "a0"),
+            ("a3_tiled", "a3"),
+            ("a4_tiled", "a4"),
+        ] {
+            let files = project
+                .export_profile_draft("8", "1", &request("1.0.0", layout))
+                .expect("save preview and companion");
+            let path = format!(
+                "exports/factory/paper-review/1.0.0-{}.pdf",
+                layout.replace('_', "-")
+            );
+            assert_eq!(files, [path.clone(), format!("{path}.record.json")]);
+            assert!(fs::read(fixture.path.join(&files[0]))
+                .expect("PDF bytes")
+                .starts_with(b"%PDF-"));
+            let record = fs::read_to_string(fixture.path.join(&files[1])).expect("record text");
+            let record = parse(&record).expect("typed record");
+            let record = record.as_object().expect("record fields");
+            assert_eq!(record["sheet"].as_text(), Some(sheet));
+            assert_eq!(record["scale"].as_text(), Some("true_scale_never_rescaled"));
+            assert_eq!(record["scale_square_um"].as_int(), Some(100_000));
+            assert_eq!(
+                record["scale_square_label"].as_text(),
+                Some("scale square: 10 cm on each side")
+            );
+            assert_eq!(record["approval"].as_text(), Some("unapproved"));
+        }
+        let trace = project
+            .api
+            .call("trace", &Value::Null)
+            .expect("current trace");
+        let refused = project
+            .export_profile_draft("8", "1", &request("1.1.0", "a4_tiled"))
+            .expect_err("offered units do not authorize a preview");
+        assert_eq!(refused.code, "release_unknown_blocking");
+        assert!(refused.message.contains("parameters[units].value"));
+        assert_eq!(
+            project
+                .api
+                .call("trace", &Value::Null)
+                .expect("trace after refusal"),
+            trace
+        );
+        assert_eq!(fs::read(draft_path).expect("retained drawing"), drawing);
+        for path in ["1.1.0-a4-tiled.pdf", "1.1.0-a4-tiled.pdf.record.json"] {
+            assert!(!fixture
+                .path
+                .join("exports/factory/paper-review")
                 .join(path)
                 .exists());
         }

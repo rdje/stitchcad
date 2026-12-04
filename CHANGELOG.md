@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1289 — save a pinned PDF preview on desktop
+
+Save true-scale A0 or tiled A0, A3 or A4 with the matching record.
+
 ## STITCHCAD-G1-1288 — save a pinned HPGL draft on desktop
 
 Save the plot and pen record from a saved edition and exact usable roll width.
@@ -363,16 +367,12 @@ Tauri and React chrome load a saved project through the shared Rust API. The win
 ## STITCHCAD-G1-1146 — review G4 and hand local implementation to G5
 G4 stands at five of eight clauses. The verified model supports the G5 shell. The hosted oracle, physical plotter reference and sewing-expert session keep their G4 owners. The task index reflects the handoff (D464).
 ## STITCHCAD-G1-1145 — verify the native artifact policy and repair MCP discovery
-
-All 24 matrix cells and scoped release paths passed. MCP lists both object request forms and the current construction scope (D462/D463). Two reference A0 replays matched exactly.
+All 24 policy cells passed. MCP lists both request forms and construction scope (D462/D463). Two A0 replays matched.
 ## STITCHCAD-G1-1144 — print the checked button and buttonhole on prepared PDFs
-
 Each inventoried pair binds the printed button centre and compensated hole span. Drafting rejects a buttonhole crossing a concave sew boundary (D461).
 ## STITCHCAD-G1-1143 — bind named DXF and HPGL labels to the checked cut plan
-
 Both machine formats and their companions use the checked material, colorway, side and pairing. Plot placement reserves the fixed-size header. D457 is closed on all three targets.
 ## STITCHCAD-G1-1142 — derive printed PDF labels from the checked cut plan
-
 The prepared PDF prints the declared fabric, colorway, side and pairing. It binds those lines in the companion and resolves the PDF branch of D457.
 ## STITCHCAD-G1-1141 — seal the reference skirt PDF candidate
 
