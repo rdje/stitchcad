@@ -684,12 +684,19 @@ exact proposed edition to the open folder. Both editions are available
 when you reopen the project.
 [Guided rule preview contract](factory-profiles.md#preview-a-guided-choice-requirement)
 
+In expanded text, the **Required value**, **Applies to** and **Source**
+labels expand. The registered value and target, and the source you enter,
+carry into the new rule.
+
 ### Add a length rule
 
 In **Add a rule**, choose a declared **Maximum cutting width** or
 **Minimum knife radius**. Set **Comparison** to **At most** or
 **At least**, then enter the limit in millimetres. For example, give
 the receiver's minimum knife radius as **At least** `1.25` mm.
+
+The expanded-text preview also expands the comparison labels, and the
+millimetre symbol and entered limit stay exact.
 
 Enter the next edition number, rule name and source. **Preview change**
 shows the exact limit and the constraint checks. **Save reviewed change**

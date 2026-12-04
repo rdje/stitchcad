@@ -954,7 +954,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     {profile.parameters.some(({ type }) => type === "enum" || type === "bool" || type === "f32") &&
       <button type="button" className="edit-profile-parameter" aria-controls="profile-requirement-edit"
         aria-expanded={editing === "requirement"} disabled={disabled}
-        onClick={() => toggleEditor("requirement")}>Add a rule</button>}
+        onClick={() => toggleEditor("requirement")}>{shellMessage("profile-requirement-add")}</button>}
     {profile.parameters.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-evidence-edit" aria-expanded={editing === "evidence"} disabled={disabled}
       onClick={() => toggleEditor("evidence")}>Edit evidence citations</button>}
@@ -998,7 +998,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
         targetChoices={catalog.artifact_targets} />}
     </section>
-    <section id="profile-requirement-edit" aria-label="New Factory Profile rule" hidden={editing !== "requirement"}>
+    <section id="profile-requirement-edit" aria-label={shellMessage("profile-requirement-region")} hidden={editing !== "requirement"}>
       {editing === "requirement" && !catalog && loading}
       {editing === "requirement" && catalog && <ProfileRequirementChange session={session} setup={setup} profile={profile}
         disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
@@ -1544,40 +1544,40 @@ function ProfileRequirementChange({
   return <>
     <form id="profile-requirement-form" onSubmit={previewChange} onInput={clear}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
-        <label><span>Next edition</span><input required value={nextEdition} autoComplete="off" autoFocus
+        <label><span>{shellMessage("profile-change-edition")}</span><input required value={nextEdition} autoComplete="off" autoFocus
           placeholder="1.1.0" onChange={(event) => setNextEdition(event.currentTarget.value)} /></label>
-        <label><span>Rule name</span><input name="id" required autoComplete="off" placeholder="keep-cut-line" /></label>
-        <label><span>Field</span>
+        <label><span>{shellMessage("profile-requirement-name")}</span><input name="id" required autoComplete="off" placeholder="keep-cut-line" /></label>
+        <label><span>{shellMessage("profile-requirement-field")}</span>
           <select name="field" value={parameterName} onChange={(event) => setField(event.currentTarget.value)}>
             {fields.map(({ field, label }) => <option key={field} value={field}>{label}</option>)}
           </select>
         </label>
         {length ? <>
-          <label key={parameterName + "-relation"}><span>Comparison</span>
+          <label key={parameterName + "-relation"}><span>{shellMessage("profile-requirement-comparison")}</span>
             <select name="relation" defaultValue="at_most">
-              <option value="at_most">At most</option>
-              <option value="at_least">At least</option>
+              <option value="at_most">{shellMessage("profile-requirement-at-most")}</option>
+              <option value="at_least">{shellMessage("profile-requirement-at-least")}</option>
             </select>
           </label>
-          <label key={parameterName + "-limit"}><span>Limit (mm)</span>
+          <label key={parameterName + "-limit"}><span>{shellMessage("profile-requirement-limit")}</span>
             <input name="limit" required inputMode="decimal" autoComplete="off" />
           </label>
-        </> : <label><span>Required value</span>
+        </> : <label><span>{shellMessage("profile-requirement-value")}</span>
           <select key={parameterName} name="value" required defaultValue="">
-            <option value="">Choose a value</option>
+            <option value="">{shellMessage("profile-parameter-choose-value")}</option>
             {choices.map(({ label }, index) => <option key={label} value={String(index)}>{label}</option>)}
           </select>
         </label>}
-        <label><span>Applies to</span>
+        <label><span>{shellMessage("profile-requirement-scope")}</span>
           <select name="artifact">
-            <option value="">Whole profile</option>
+            <option value="">{shellMessage("profile-requirement-whole")}</option>
             {profile.accepts.map((target) => <option key={target} value={target}>
               {catalog.artifact_targets.find(({ value }) => value === target)?.label ?? target}
             </option>)}
           </select>
         </label>
-        <label><span>Source</span><input name="source" required /></label>
-        <button type="submit">Preview change</button>
+        <label><span>{shellMessage("profile-requirement-source")}</span><input name="source" required /></label>
+        <button type="submit">{shellMessage("profile-change-preview")}</button>
       </fieldset>
     </form>
     {review.kind !== "idle" && <ProfileChangeResult setup={setup} targetChoices={catalog.artifact_targets}

@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1369 — share desktop rule creation controls
+
 ## STITCHCAD-G1-1368 — localize browser rule creation controls
 
 ## STITCHCAD-G1-1367 — share desktop saved-rule controls
@@ -80,13 +82,8 @@ Show exact HPGL target widths (D521).
 
 ## STITCHCAD-G1-1321 — share Fluent quote details, blockers and exact lengths
 
-## STITCHCAD-G1-1320 — share Fluent quote controls with the browser
-
-Serve the pinned runtime and shared catalogue. Correct stale app status (D520).
-
-## STITCHCAD-G1-1319 — render desktop quote controls with Fluent
-
-Bundle the English catalogue and verify the controls use its messages.
+## STITCHCAD-G1-1320 — serve pinned browser Fluent and fix stale app status (D520)
+## STITCHCAD-G1-1319 — bundle English Fluent and verify desktop quote labels
 
 ## STITCHCAD-G1-1318 — preview right-to-left shells
 

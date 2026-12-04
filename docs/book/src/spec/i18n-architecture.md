@@ -274,9 +274,9 @@ The [browser](browser-capabilities.md#reorder-or-remove-saved-rules) and
 [desktop](native-desktop.md#reorder-or-remove-saved-rules) saved-rule editors
 expand their move actions and accessible names while retaining exact rule
 order, scope and numeric terms in the proposal.
-The browser [choice](browser-capabilities.md#add-a-choice-rule) and
-[length](browser-capabilities.md#add-a-length-rule) rule form expands
-its labels and comparison choices while keeping exact values and scope.
+The [browser](browser-capabilities.md#add-a-choice-rule) and
+[desktop](native-desktop.md#add-a-choice-rule) rule forms expand their
+labels and length comparisons while keeping exact values and scope.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
