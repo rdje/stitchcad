@@ -54,8 +54,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.3.pick.mac` `done` (`0d460d43`).
 - ID: `G5-SHELLS.3.snap.mac` `done` (`64dce41a`).
 - ID: `G5-SHELLS.3.measure.mac` `done` (`1dbef01b`, 660.000 mm fold, D494 lock).
-- ID: `G5-SHELLS.3.measure.mac.units` `done` (`0c9e5188`, D495 Metal units/fit).
-- ID: `G5-SHELLS.3.labels.mac` `done` (`ba150439`, labels at both sizes).
+- ID: `G5-SHELLS.3.measure.mac.units` `done` (`0c9e5188`, D495).
+- ID: `G5-SHELLS.3.labels.mac` `done` (`ba150439`).
 - ID: `G5-SHELLS.3.pick.linux` `done` (1179, GTK Wayland cut-edge pick).
 - ID: `G5-SHELLS.3.snap.linux` `done` (1180, GTK Shift-click cut vertex).
 - ID: `G5-SHELLS.3.measure.linux` `done` (1181, GTK reuses exact formatter).
@@ -198,8 +198,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.quote` `done` (1321).
 - ID: `G5-SHELLS.12.catalog.lint` `done` (1322).
 - ID: `G5-SHELLS.12.catalog.html` `done` (1323).
+- ID: `G5-SHELLS.12.catalog.web-viewport` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
-- ID: `G5-SHELLS.12.pseudo-checks` `pending`.
+- ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
   Status: `in_review` (G5-06, .9/.10. Order counts open).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
@@ -221,13 +222,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.pseudo-checks` | `pending` | Quote render probes. |
+| 1 | `G5-SHELLS.12.catalog.web-viewport` | `pending` | Browser viewport messages. |
 ## Acceptance Checklist
-### G5-SHELLS.12.pseudo
-- [x] Root cause — prior launcher refused expanded preview (rc=2).
-- [x] Addressed — both launchers render expanded text and exact arguments (rc=0).
-- [x] No regression — geometry, saved bytes and book census (rc=0).
+### G5-SHELLS.12.pseudo-checks
+- [x] Root cause — prior lint passed five bad render cases (rc=0).
+- [x] Addressed — render 54 messages (rc=0), refuse five faults (rc=1).
+- [x] No regression — desktop build and book census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1324.
+Seed `0e468ab0`. STITCHCAD-G1-1325.

@@ -177,6 +177,12 @@ In the report, a target such as 90000 has argument markers around its value.
 The preview changes the interface text and leaves the drawing and saved quote
 files intact. `--rtl-preview` can be used with or without the expanded text.
 
+The desktop CI build renders each current quote message in normal and expanded
+mode and checks the named arguments visible in the calling code. For example,
+it catches a missing measurement argument, and checks that the preview retains
+all digits of a length above the JavaScript safe-integer limit. Live layout
+and coverage of the remaining interface stay in the G5 review.
+
 ## 8. RTL: mirrored layout, never mirrored geometry
 
 - **Layout mirrors.** Reading order, panel order, text alignment, icon asymmetry that implies direction,

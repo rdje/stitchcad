@@ -1,12 +1,15 @@
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { FluentBundle, FluentResource } = require("@fluent/bundle");
+const { runInNewContext } = require("node:vm");
+const fluent = require("@fluent/bundle");
+const { FluentBundle, FluentResource } = fluent;
 const ts = require("typescript");
 
 const root = process.argv[2] ?? ".";
 const cataloguePath = "apps/desktop/chrome/src/locales/en.ftl";
 const read = (file) => readFileSync(join(root, file), "utf8");
-const resource = new FluentResource(read(cataloguePath));
+const catalogue = read(cataloguePath);
+const resource = new FluentResource(catalogue);
 const messages = new Map(resource.body.map((entry) => [entry.id, entry]));
 const used = new Set();
 const failures = new FluentBundle("en").addResource(resource).map((error) => String(error));
@@ -78,13 +81,42 @@ function followReferences(value, origin) {
   for (const child of Object.values(value)) followReferences(child, origin);
 }
 
+function messageArguments(id) {
+  const names = new Set();
+  const visited = new Set();
+  function collect(value) {
+    if (value === null || typeof value !== "object" || visited.has(value)) return;
+    visited.add(value);
+    if (value.type === "var") names.add(value.name);
+    if (value.type === "mesg") collect(messages.get(value.name)?.value);
+    for (const child of Object.values(value)) collect(child);
+  }
+  collect(messages.get(id)?.value);
+  return names;
+}
+
+function checkArguments(id, call) {
+  const args = call.arguments[1];
+  if (args && !ts.isObjectLiteralExpression(args)) return;
+  const fields = args?.properties ?? [];
+  if (fields.some((field) => ts.isSpreadAssignment(field) || ts.isComputedPropertyName(field.name))) return;
+  const supplied = new Set(fields.map((field) => field.name.getText().replace(/^['"]|['"]$/g, "")));
+  for (const name of messageArguments(id)) {
+    if (!supplied.has(name)) problem(call, `Missing quote message argument ${name} for ${id}`);
+  }
+}
+
 function checkScope(scope) {
   if (!scope) return;
   walk(scope, (node) => {
     if (messageCall(node)) {
       const id = node.arguments[0];
-      if (id && ts.isStringLiteral(id)) useMessage(id.text, id);
-      else problem(node, "Quote messages require a literal catalogue ID");
+      if (id && ts.isStringLiteral(id)) {
+        useMessage(id.text, id);
+        checkArguments(id.text, node);
+      } else {
+        problem(node, "Quote messages require a literal catalogue ID");
+      }
     }
     if ((ts.isJsxText(node) && node.text.trim())
         || (ts.isStringLiteralLike(node) && node.text.trim() && !isStructuralLiteral(node))
@@ -93,6 +125,35 @@ function checkScope(scope) {
       problem(node, "Inline quote text belongs in the Fluent catalogue");
     }
   });
+}
+
+function checkRendering() {
+  const formatter = read("crates/sc-viewer/shell/i18n.js");
+  const createMessage = runInNewContext(`${formatter}\ncreateShellMessage`);
+  const ordinary = createMessage("en", fluent, catalogue);
+  const expanded = createMessage("en", fluent, catalogue, true);
+  const exact = "9007199254740993";
+  for (const id of used) {
+    if (id.startsWith("-")) continue;
+    const args = Object.fromEntries([...messageArguments(id)].map((name) => [name, exact]));
+    try {
+      const plain = ordinary(id, args);
+      const preview = expanded(id, args);
+      if (!plain.trim() || !preview.startsWith("⟦") || !preview.endsWith("⟧")) {
+        failures.push(`${cataloguePath} ${id} did not render in both preview modes`);
+      }
+    } catch (error) {
+      failures.push(`${cataloguePath} ${id} could not render: ${error.message}`);
+    }
+  }
+  if (failures.length) return;
+  if (expanded("quote-preview").length <= ordinary("quote-preview").length + 2) {
+    failures.push(`${cataloguePath} quote-preview did not expand its text`);
+  }
+  const target = { size: "M", name: "Waist", targetUm: exact };
+  if (!ordinary("quote-target", target).includes(exact) || !expanded("quote-target", target).includes(`‹${exact}›`)) {
+    failures.push(`${cataloguePath} quote-target lost the exact value or its preview markers`);
+  }
 }
 
 checkScope(parse("crates/sc-viewer/shell/quote.js", ts.ScriptKind.JS));
@@ -116,9 +177,10 @@ for (const [name, count] of handlers) {
 for (const id of messages.keys()) {
   if (id.startsWith("quote-") && !used.has(id)) console.warn(`Unused quote message ${id}`);
 }
+if (!failures.length) checkRendering();
 if (failures.length) {
   for (const failure of failures) console.error(failure);
   process.exitCode = 1;
 } else {
-  console.log(`Quote messages: ${used.size} catalogue IDs checked in both shells and the shared report.`);
+  console.log(`Quote messages: ${used.size} catalogue IDs checked and rendered in normal and expanded modes.`);
 }

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1325 — probe quote message rendering at build time
+
+Render the current quote catalogue and detect missing arguments and precision loss.
+
 ## STITCHCAD-G1-1324 — preview expanded interface text
 
 Both app launchers can expand Fluent messages and mark their arguments.
@@ -532,7 +536,6 @@ failing requests before staging.
 ## STITCHCAD-G1-1136 — seal full-contour HPGL package candidates
 Bind plot, companion, roll width and pens. Reject shared cut and mark pen
 channels in production (D455).
-
 ## STITCHCAD-G1-1135 — seal named R12 DXF package candidates
 Preparation saves a digest-bound named DXF and companion when the full cut
 contours, including allowances, are on the CUT layer. It refuses sew-on-CUT
@@ -542,13 +545,11 @@ Single-size and graded DXF writers preserve spellings and reject block names dif
 ## STITCHCAD-G1-1133 — seal the first complete PDF release candidate
 Bind manifest, flat PDF and companion after two matching renders. Save
 atomically. Refuse incomplete construction and file collisions.
-
 ## STITCHCAD-G1-1132 — identify the owners of open release dependencies
 Each open source identifies the exact design revision or saved profile edition and digest responsible for the field (D453).
 ## STITCHCAD-G1-1131 — carry revisioned ease into release review
 Check body inputs, evaluated garment dimensions and declared compression.
 Record an empty ease set and flag an omitted set for production (D452).
-
 ## STITCHCAD-G1-1130 — bind the hook and bar to the drawn waistband
 Review checks separate attachment points and directions, one hardware unit for a single-copy placement, and the skirt's working walk command (D451).
 ## STITCHCAD-G1-1129 — locate a centred zipper on both sides of its sewing span
@@ -809,7 +810,7 @@ The reference skirt drafts five pieces and produces byte-identical exports. `git
 ## STITCHCAD-G1-1001 — the PDF writer:true scale,with a scale square,never rescaled
 `write_pdf` keeps true scale on A0 or tiled A3/A4, with registration, order and overlap. Oversize jobs are refused. The PDF library comparison remained open.
 ## STITCHCAD-G1-1000 — the DXF writer,for the one named target
-`write_dxf` writes `dxf-aama-named`:R12,named layers,polylines only,one block per piece,with a complete record that states what the named layers lose. No file holds a date. Nothing but a reader in this repository has read one,and no CAD system has opened one.
+`write_dxf` writes named R12 polylines, one block per piece, with a loss record. STITCHCAD's reader provided the initial check.
 ## STITCHCAD-G1-0999 — the canonicalizer:one written form for a drawn pattern
 `sc-artifacts` holds a pattern in one byte form,with no clock in it,and compares two by meaning first,so a reformat reads as formatting and a moved notch names its piece and field. A frozen golden pins the bytes. DXF and PDF come next and read this form.
 ## STITCHCAD-G1-0998 — seam allowances:the offset engine passes its pathology corpus;G2-05 is met
@@ -831,7 +832,6 @@ Three runtime profiles built, sessions gained schematic drawing and export, and 
 ## STITCHCAD-G1-0990 — a headless command line drives the real command bus;G1-04 is met
 The headless replay drives the real command bus. `git show 22116031 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0989 — strict clippy passes on the store;a false record corrected (D393)
-
 0988's leaf recorded a clippy pass that was really a failure,hidden by reading it through tail. The lint is fixed and the record corrected. No behavior changes.
 ## STITCHCAD-G1-0988 — projects save,migrate and autosave;G1-05 is the first clause met
 Projects save, migrate and autosave with crash recovery. `git show e2909cb1 -- CHANGELOG.md`.
