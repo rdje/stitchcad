@@ -944,13 +944,22 @@ When an edit orphans a reference, the repair list names the affected source.
 
 After drawing, add `{"do":"export_quote_pack"}` followed by `{"do":"save"}`.
 Through the API or MCP, call `export_quote_pack` and then `save_project`.
-The export checks the current draft and stages the exact canonical JSON of
-its passed preview under `exports/quote-<sha256>.json`. Its receipt gives
-the project-relative path, SHA-256 and unapproved status.
+The export checks the current draft and stages two files. The exact
+canonical JSON goes to `exports/quote-<sha256>.json`. Open the matching
+`exports/quote-<sha256>.html` in a browser to read or print the quote. It
+shows the authored issue, piece quantities, fabrics, measurement targets
+and procedures, stitch settings, edge allowances and notions. Lengths
+display in millimetres. Both files describe one garment and carry the
+unapproved status. The receipt gives both paths and each file's SHA-256.
 
-Repeating the export with identical content reuses that path. A blocked
-quote reports the open fields. Different bytes at the digest path cause a
-refusal and stay in the project for inspection.
+Repeating the export with identical content reuses the saved files. A
+blocked quote reports the open fields. Conflicting bytes at either path
+refuse the whole export and stay in the project for inspection.
+
+| Field | What it holds |
+| --- | --- |
+| `document_path` | The project-relative path of the printable quote |
+| `document_sha256` | SHA-256 of the exact HTML bytes |
 
 ### Previewing the release manifest
 

@@ -11,6 +11,7 @@ git_message_brief.txt
 profile-review/
 release-candidates/
 **/exports/quote-*.json
+**/exports/quote-*.html
 **/exports/graded-*.dxf
 **/exports/graded-*.dxf.record.json
 **/exports/graded-*.rul

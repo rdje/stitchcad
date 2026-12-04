@@ -98,8 +98,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.questions` `done` (1217, CLI parity/D512).
 - ID: `G5-SHELLS.6.answers` `done` (1218).
 - ID: `G5-SHELLS.6.preview.web` `done` (1219, CLI parity, images).
-- ID: `G5-SHELLS.6.save.web` `done` (1220, exact bytes/version refusal).
-- ID: `G5-SHELLS.6.preview.native` `done` (1221, parity, optional drawing).
+- ID: `G5-SHELLS.6.save.web` `done` (1220).
+- ID: `G5-SHELLS.6.preview.native` `done` (1221).
 - ID: `G5-SHELLS.6.save.native` `done` (1222).
 - ID: `G5-SHELLS.6.editions` `done` (1223).
 - ID: `G5-SHELLS.6.editions.web` `done` (1224).
@@ -202,20 +202,21 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.13.identity` `done` (1310).
 - ID: `G5-SHELLS.13.readiness` `done` (1311).
 - ID: `G5-SHELLS.13.export` `done` (1312).
-- ID: `G5-SHELLS.13.format`
+- ID: `G5-SHELLS.13.format` `done` (1313).
+- ID: `G5-SHELLS.13.web.preview`
   Status: `pending`.
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.format` | `pending` | Readable quote file. |
+| 1 | `G5-SHELLS.13.web.preview` | `pending` | Browser quote preview. |
 ## Acceptance Checklist
-### G5-SHELLS.13.export
-- [x] Root cause — prior CLI did not expose quote export (rc=1).
-- [x] Addressed — `check_quote_export.py`: byte identity, retry and refusal paths (rc=0).
-- [x] No regression — MCP material test, command censuses and book (rc=0).
+### G5-SHELLS.13.format
+- [x] Root cause — prior CLI saved JSON only (rc=1).
+- [x] Addressed — `check_quote_document.py`: HTML content, escaping, upgrade and conflict (rc=0).
+- [x] No regression — MCP refusal and book census (rc=0).
 ## Verification Log
-Quote JSON. Rule POMs open.
+Quote JSON/HTML. Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1312.
+Seed `0e468ab0`. STITCHCAD-G1-1313.

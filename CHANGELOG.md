@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1313 — save a printable quote document
+
+Save a self-contained HTML quote alongside the exact checked JSON.
+
 ## STITCHCAD-G1-1312 — save a checked per-garment quote pack
 
 Stage canonical quotation JSON under its digest and protect conflicting bytes.
@@ -671,17 +675,13 @@ Record typed claims, scopes, digests, procedure and attribution (`7b627ba6`).
 ## STITCHCAD-G1-1050 — check cubic knife radius before flattening
 Check interior cubic radius before flattening and account for allowance (`8cf028b6`).
 ## STITCHCAD-G1-1049 — prepare checked Factory Profile drafts in a session
-
-The named profile width check rejects pieces outside the permitted cut width. `git show b7ecc9f9 -- CHANGELOG.md`.
+Refuse pieces exceeding cut width (`b7ecc9f9`).
 ## STITCHCAD-G1-1048 — retain circular knife radius through offsetting
-
-Offsetting retains circular knife radii apart from polygon corners. `git show a79638d2 -- CHANGELOG.md`.
+Preserve circular radii through offsets (`a79638d2`).
 ## STITCHCAD-G1-1047 — check the sampled knife radius of profile candidates
-
-Profile candidates and grading share the sampled radius check and name any field that refuses the bend. `git show 90099217 -- CHANGELOG.md`.
+Share radius checks across profile candidates and grading (`90099217`).
 ## STITCHCAD-G1-1046 — check candidate curve joins and cut intersections
-
-Candidate checks identify disconnected curves and cut intersections by implicated field. `git show 1082368c -- CHANGELOG.md`.
+Name fields implicated in disconnected curves and crossed cuts (`1082368c`).
 ## STITCHCAD-G1-1045 — check candidate cutting width across the grain
 
 Profile width checks apply to the cut boundary, including seam allowances. `git show 43e1fb31 -- CHANGELOG.md`.

@@ -13,6 +13,7 @@ mod material;
 mod notions;
 mod package;
 mod quote;
+mod quote_document;
 mod sewing;
 pub(super) use cut::declared_cut_scope;
 pub(super) use ease::declared_ease_scope;
@@ -24,6 +25,7 @@ pub(super) use package::{
     retain_verified_members, stage_candidate,
 };
 pub(super) use quote::{quote_inventory, quote_issue, quote_pom_chart, QuoteScope};
+pub(super) use quote_document::render_quote_document;
 pub(super) use sewing::{check_attachments, quote_stitch_scope, sewing_scope, stitch_settings};
 
 pub(crate) struct DeclarationScope {

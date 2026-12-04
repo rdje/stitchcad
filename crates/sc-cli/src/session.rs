@@ -9,8 +9,8 @@ use crate::release_manifest::{
     artifact_requests, candidate_path, check_attachments, check_candidate, declared_cut_scope,
     declared_ease_scope, declared_material_scope, declared_size_scope, manifest_preview,
     notion_scope, quote_inventory, quote_issue, quote_pom_chart, quote_stitch_scope,
-    read_candidate_files, retain_verified_members, sewing_scope, stage_candidate, ManifestScope,
-    ProductionCheck, QuoteScope,
+    read_candidate_files, render_quote_document, retain_verified_members, sewing_scope,
+    stage_candidate, ManifestScope, ProductionCheck, QuoteScope,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -2089,27 +2089,37 @@ impl<R: Repository> Session<R> {
         }
         let bytes = report.to_text().into_bytes();
         let digest = sc_store::sha256_hex(&bytes);
+        let document = render_quote_document(quote, &digest)
+            .map_err(|error| Failure::at(step, "quote_document", error))?
+            .into_bytes();
+        let document_digest = sc_store::sha256_hex(&document);
         let relative = format!("exports/quote-{digest}.json");
-        let path = FilePath::new(&relative)
-            .map_err(|error| Failure::at(step, "quote_pack_path", error.to_string()))?;
-        match self.base.file(&path) {
-            Some(existing) if existing != bytes.as_slice() => {
-                return Err(Failure::at(
-                    step,
-                    "quote_pack_conflict",
-                    "The quote path already holds different bytes.",
-                )
-                .with_field("path"));
+        let document_relative = format!("exports/quote-{digest}.html");
+        let mut pending = Vec::new();
+        for (relative, bytes) in [(&relative, bytes), (&document_relative, document)] {
+            let path = FilePath::new(relative)
+                .map_err(|error| Failure::at(step, "quote_pack_path", error.to_string()))?;
+            match self.base.file(&path) {
+                Some(existing) if existing != bytes.as_slice() => {
+                    return Err(Failure::at(
+                        step,
+                        "quote_pack_conflict",
+                        format!("{relative} already holds different quote bytes."),
+                    )
+                    .with_field("path"));
+                }
+                Some(_) => {}
+                None => pending.push((path, bytes)),
             }
-            Some(_) => {}
-            None => self
-                .base
-                .set_file(path, bytes)
-                .map_err(|error| Failure::at(step, "quote_pack_write", error.to_string()))?,
         }
+        self.base
+            .set_files(pending)
+            .map_err(|error| Failure::at(step, "quote_pack_write", error.to_string()))?;
         Ok(Value::Object(BTreeMap::from([
             ("path".to_owned(), Value::Text(relative)),
             ("sha256".to_owned(), Value::Text(digest)),
+            ("document_path".to_owned(), Value::Text(document_relative)),
+            ("document_sha256".to_owned(), Value::Text(document_digest)),
             ("approval".to_owned(), Value::Text("unapproved".to_owned())),
         ])))
     }
