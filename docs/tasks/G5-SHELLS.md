@@ -159,8 +159,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.7.profile` `done` (1277, field states and scoped badges).
 - ID: `G5-SHELLS.7.policy` `done` (1278, writer format policy).
 - ID: `G5-SHELLS.7.policy.geometry` `done` (1279, field-linked export refusals).
-- ID: `G5-SHELLS.7.web`
-  Status: `pending` (browser uncertainty and scoped evidence).
+- ID: `G5-SHELLS.7.web` `done` (1280, browser uncertainty).
+- ID: `G5-SHELLS.7.web.policy`
+  Status: `pending` (browser format policy).
 - ID: `G5-SHELLS.8`
   Status: `pending` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
 - ID: `G5-SHELLS.9`
@@ -178,13 +179,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.7.web` | `pending` | Show uncertainty and evidence in the browser. |
+| 1 | `G5-SHELLS.7.web.policy` | `pending` | Show browser format policy. |
 ## Acceptance Checklist
-### G5-SHELLS.7.policy.geometry
-- [x] Root cause — `python3 -I -B target/tmp/check-export-field-diagnostic.py target/tmp/before-export-field-diagnostic-mcp` found shrinkage in the message only (rc=1).
-- [x] Addressed — `python3 -I -B target/tmp/check-export-field-diagnostic.py` and exact named DXF preflight, HPGL open allowance and PDF selected contour tests verify additive field paths and preserved writes (rc=0).
-- [x] No regression — profile staging privacy, focused writer checks, mdBook and censuses pass (rc=0).
+### G5-SHELLS.7.web
+- [x] Root cause — `node target/tmp/check-browser-uncertainty.mjs target/tmp/before-browser-uncertainty.js target/tmp/before-browser-uncertainty.wasm` found no dashboard (rc=1).
+- [x] Addressed — `node target/tmp/check-browser-uncertainty.mjs` verifies exact values, scoped badges, observation provenance and correct editions with release Wasm (rc=0).
+- [x] No regression — browser withdrawal, observation and citation replays and book pass (rc=0). Live UI remains in `.10`.
 ## Verification Log
-2026-12-04 UTC. Scoped geometry refusals and book pass. Task cap receipt in 1277.
+2026-12-04 UTC. Browser dashboard with release Wasm and book pass. Task cap receipt in 1277.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1279.
+Seed `0e468ab0`. STITCHCAD-G1-1280.

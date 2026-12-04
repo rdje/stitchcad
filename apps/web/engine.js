@@ -119,6 +119,11 @@ self.onmessage = async ({data}) => {
         if (wasm.sc_profile_edition_read() !== 0) throw new Error(output());
         result = JSON.parse(output());
         break;
+      case "inspect_profile_uncertainty":
+        send(encoder.encode(JSON.stringify(input)));
+        if (wasm.sc_profile_uncertainty_inspect() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
       case "list_profile_evidence":
         send(encoder.encode(JSON.stringify(input)));
         if (wasm.sc_profile_evidence_list() !== 0) throw new Error(output());

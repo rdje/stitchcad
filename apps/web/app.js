@@ -70,6 +70,9 @@ const profileEditionChoice = document.getElementById("profile-edition-choice");
 const profileEditionEmpty = document.getElementById("profile-edition-empty");
 const profileEditionDiagnostics = document.getElementById("profile-edition-diagnostics");
 const savedProfilePreview = document.getElementById("profile-saved-preview");
+const profileUncertaintyButton = document.getElementById("show-profile-uncertainty");
+const profileUncertaintyPanel = document.getElementById("profile-uncertainty");
+const profileUncertaintyFields = document.getElementById("profile-uncertainty-fields");
 const profileParameterButton = document.getElementById("edit-profile-parameter");
 const profileParameterPanel = document.getElementById("profile-parameter-edit");
 const profileParameterEmpty = document.getElementById("profile-parameter-empty");
@@ -274,6 +277,10 @@ function profileValueLabel(value) {
   return String(value);
 }
 
+function artifactEffectLabel(effect, setup) {
+  return {blocks_release: setup?.blocks_release ?? "Blocks release", blocks_all: "Blocks all artifacts"}[effect];
+}
+
 function ruleExplanation(explanations, id) {
   return explanations && Object.hasOwn(explanations, id) ? explanations[id] : "";
 }
@@ -294,10 +301,7 @@ function showProfilePreview(setup, profile, preview = profilePreview, targetChoi
     field.textContent = question?.label ?? parameter.name.replaceAll("_", " ");
     const answer = document.createElement("dd");
     const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? []));
-    const effect = {
-      blocks_release: setup?.blocks_release ?? "Blocks release",
-      blocks_all: "Blocks all artifacts",
-    }[parameter.artifact_effect];
+    const effect = artifactEffectLabel(parameter.artifact_effect, setup);
     const state = {
       assumed: "Assumed", preference: "Preference", choice: "Solver choice",
     }[parameter.state];
@@ -729,6 +733,8 @@ async function start() {
   let profileEvidenceRows = [];
   const observationFields = new Map();
   const observationResults = {accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive"};
+  const observationStatuses = {active: "Active", superseded: "Superseded", revoked: "Withdrawn"};
+  const observationBadges = {...observationResults, conflicting: "Conflicting", revoked: "Withdrawn"};
   let reviewedProfileChange = null;
   let reviewedObservation = null;
   let reviewedWithdrawal = null;
@@ -752,6 +758,7 @@ async function start() {
     savedProfile = null;
     savedProfilePreview.hidden = true;
     savedProfilePreview.replaceChildren();
+    profileUncertaintyButton.hidden = true;
     profileParameterButton.hidden = true;
     profileTargetButton.hidden = true;
     profileRuleButton.hidden = true;
@@ -763,6 +770,7 @@ async function start() {
   }
 
   function closeProfileEditors() {
+    closeProfileUncertainty();
     closeParameterEditor();
     closeTargetEditor();
     closeRuleEditor();
@@ -770,6 +778,73 @@ async function start() {
     closeEvidenceEditor();
     closeObservationEditor();
     closeWithdrawalEditor();
+  }
+
+  function closeProfileUncertainty() {
+    profileUncertaintyButton.setAttribute("aria-expanded", "false");
+    profileUncertaintyPanel.hidden = true;
+    profileUncertaintyFields.replaceChildren();
+  }
+
+  function showProfileUncertainty({fields}) {
+    const states = {known: "Known", assumed: "Assumed", unknown: "Open", choice: "Solver choice", preference: "Preference"};
+    const labels = new Map(parameterCatalog.parameters.map(({field, label}) => [field, label]));
+    if (fields.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "There are no declared fields in this edition.";
+      profileUncertaintyFields.append(empty);
+    }
+    for (const {parameter, evidence_scopes: scopes} of fields) {
+      const details = document.createElement("details");
+      details.className = "profile-uncertainty-field";
+      details.dataset.field = parameter.name;
+      details.open = parameter.state === "unknown";
+      const summary = document.createElement("summary");
+      const label = labels.get(parameter.name) ?? parameter.name.replaceAll("_", " ");
+      summary.textContent = `${label} · ${states[parameter.state]}`;
+      details.append(summary);
+      const rows = [];
+      if (Object.hasOwn(parameter, "value")) rows.push(["Value", profileValueLabel(parameter.value)]);
+      if (Object.hasOwn(parameter, "default")) rows.push(["Offered default", profileValueLabel(parameter.default)]);
+      if (parameter.domain?.length) rows.push(["Allowed values", profileValueLabel(parameter.domain)]);
+      if (parameter.resolve === "ask_human") rows.push(["Resolution", "Ask a person"]);
+      const effect = artifactEffectLabel(parameter.artifact_effect, profileSetup);
+      if (effect) rows.push(["Artifact effect", effect]);
+      if (parameter.provenance) rows.push(["Provenance", parameter.provenance]);
+      if (parameter.evidence?.length) rows.push(["Citations", parameter.evidence.join(", ")]);
+      if (rows.length) details.append(evidenceDetails(rows));
+      if (scopes.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "No observations in this edition’s receiver and artifact scope.";
+        details.append(empty);
+      }
+      for (const scope of scopes) details.append(showObservedClaim(scope));
+      profileUncertaintyFields.append(details);
+    }
+  }
+
+  function showObservedClaim({scope, badge, matches_value: matchesValue, observations}) {
+    const {claim, system, target, import_settings: settings, artifact_hashes: hashes, procedure} = scope;
+    const label = observationBadges[badge];
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = `${label} · Observed ${profileValueLabel(claim.value)} · ${system.vendor} ${system.product} ${system.version}`;
+    const targetLabel = parameterCatalog.artifact_targets.find(({value}) => value === target)?.label ?? target;
+    const rows = [
+      ["Observed edition", claim.content_version], ["Matches saved value or choice", matchesValue ? "Yes" : "No"],
+      ["Artifact target", targetLabel], ["Import settings", JSON.stringify(settings)],
+      ["Artifact digests", Object.entries(hashes).map(([file, digest]) => file + " · " + digest).join("\n")],
+      ["Procedure", procedure],
+    ];
+    const records = document.createElement("ul");
+    records.setAttribute("aria-label", "Observations in this claim");
+    for (const {id, status, result, observer, date} of observations) {
+      const row = document.createElement("li");
+      row.textContent = [id, observationStatuses[status], observationResults[result], observer, date].join(" · ");
+      records.append(row);
+    }
+    details.append(summary, evidenceDetails(rows), records);
+    return details;
   }
 
   function clearProfileChange() {
@@ -845,7 +920,6 @@ async function start() {
   }
 
   function showEvidenceChoices(observations, citations) {
-    const statuses = {active: "Active", superseded: "Superseded", revoked: "Withdrawn"};
     const cited = new Set(citations);
     for (const [index, {observation, status}] of observations.entries()) {
       const {id, claim, system, target, observer, date, procedure, result} = observation;
@@ -856,7 +930,7 @@ async function start() {
       checkbox.checked = cited.has(id);
       const description = document.createElement("small");
       description.id = "profile-observation-" + index;
-      description.textContent = [statuses[status], observationResults[result], "Observed " + profileValueLabel(claim.value),
+      description.textContent = [observationStatuses[status], observationResults[result], "Observed " + profileValueLabel(claim.value),
         [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure].join(" · ");
       checkbox.setAttribute("aria-describedby", description.id);
       const name = document.createElement("span");
@@ -938,9 +1012,7 @@ async function start() {
     return rows;
   }
 
-  function showEvidenceReview(panel, heading, rows) {
-    const title = document.createElement("h3");
-    title.textContent = heading;
+  function evidenceDetails(rows) {
     const details = document.createElement("dl");
     for (const [name, value] of rows) {
       const label = document.createElement("dt");
@@ -950,7 +1022,13 @@ async function start() {
       if (name === "Artifact digests") answer.classList.add("profile-observation-digests");
       details.append(label, answer);
     }
-    panel.replaceChildren(title, details);
+    return details;
+  }
+
+  function showEvidenceReview(panel, heading, rows) {
+    const title = document.createElement("h3");
+    title.textContent = heading;
+    panel.replaceChildren(title, evidenceDetails(rows));
     panel.hidden = false;
   }
 
@@ -1483,6 +1561,7 @@ async function start() {
     saveProfileEdition.disabled = busy || reviewedProfile === null;
     profileEditionsButton.disabled = busy || active === null;
     profileEditionControls.disabled = busy || editionChoices.length === 0;
+    profileUncertaintyButton.disabled = busy || savedProfile === null;
     profileParameterButton.disabled = busy || savedProfile === null;
     profileParameterControls.disabled = busy || editableParameters.length === 0;
     profileTargetButton.disabled = busy || savedProfile === null;
@@ -1613,6 +1692,7 @@ async function start() {
       const saved = await active.request("read_profile_edition", {profile_id, content_version});
       savedProfile = saved;
       showProfilePreview(profileSetup, saved, savedProfilePreview, parameterCatalog?.artifact_targets);
+      profileUncertaintyButton.hidden = false;
       profileParameterButton.hidden = false;
       profileTargetButton.hidden = false;
       profileRuleButton.hidden = saved.constraints_ast.length === 0;
@@ -1622,6 +1702,25 @@ async function start() {
       profileObservationButton.hidden = saved.parameters.length === 0 || saved.accepts.length === 0;
       profileWithdrawalButton.hidden = false;
       showStatus("Saved Factory Profile edition ready.");
+    });
+  });
+
+  profileUncertaintyButton.addEventListener("click", async () => {
+    if (profileUncertaintyButton.disabled || profileUncertaintyButton.hidden) return;
+    if (!profileUncertaintyPanel.hidden) {
+      closeProfileUncertainty();
+      return;
+    }
+    closeProfileEditors();
+    const {profile_id, content_version} = savedProfile;
+    await projectOperation("Reading profile uncertainty…", async () => {
+      parameterCatalog ??= await active.request("describe_profile_parameters");
+      const report = await active.request("inspect_profile_uncertainty", {profile_id, content_version});
+      showProfileUncertainty(report);
+      profileUncertaintyButton.setAttribute("aria-expanded", "true");
+      profileUncertaintyPanel.hidden = false;
+      profileUncertaintyPanel.focus();
+      showStatus("");
     });
   });
 

@@ -409,6 +409,8 @@ impl EvidenceLedger {
                 text_entry("id", record.id()),
                 text_entry("result", result.token()),
                 text_entry("status", observation_status(ended)),
+                text_entry("observer", &record.observer),
+                text_entry("date", &record.date),
             ])));
         }
         scopes.into_values().map(ScopeSummary::into_value).collect()

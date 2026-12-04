@@ -98,6 +98,7 @@ fn run_inner(session: &str, image: &str) -> Result<Value, Value> {
 /// The WebAssembly exports. Bytes cross one at a time, so nothing here needs a raw pointer.
 #[allow(unsafe_code, missing_docs)]
 pub mod exports {
+    use super::shell::Shell;
     use sc_cli::profile_setup;
     use sc_store::{parse, Value};
     use std::cell::RefCell;
@@ -280,9 +281,7 @@ pub mod exports {
         }
     }
 
-    fn profile_edition_report(
-        run: impl FnOnce(&mut super::shell::Shell) -> Result<Value, String>,
-    ) -> u32 {
+    fn profile_edition_report(run: impl FnOnce(&mut Shell) -> Result<Value, String>) -> u32 {
         let result = SHELL.with(|cell| {
             let mut shell = cell.borrow_mut();
             run(shell
@@ -310,6 +309,16 @@ pub mod exports {
     /// Reads the private Factory Profile edition selected by the exact pin in input 1.
     #[no_mangle]
     pub extern "C" fn sc_profile_edition_read() -> u32 {
+        profile_pin_report(Shell::read_profile_edition)
+    }
+
+    /// Reads uncertainty and evidence for the exact Factory Profile pin in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_uncertainty_inspect() -> u32 {
+        profile_pin_report(Shell::inspect_profile_uncertainty)
+    }
+
+    fn profile_pin_report(read: impl FnOnce(&Shell, &str, &str) -> Result<Value, String>) -> u32 {
         profile_edition_report(|shell| {
             with_slot(1, |bytes| {
                 let invalid = || "Choose a profile name and exact content version.".to_owned();
@@ -325,7 +334,7 @@ pub mod exports {
                         .and_then(Value::as_text)
                         .ok_or_else(invalid)
                 };
-                shell.read_profile_edition(field("profile_id")?, field("content_version")?)
+                read(shell, field("profile_id")?, field("content_version")?)
             })
         })
     }

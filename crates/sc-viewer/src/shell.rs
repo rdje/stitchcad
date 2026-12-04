@@ -341,6 +341,20 @@ impl Shell {
             .map_err(|failure| said(&failure))
     }
 
+    /// Reads the scoped uncertainty report and preserves exact numbers for display.
+    /// # Errors
+    /// The ledger or pinned edition could not be verified.
+    pub fn inspect_profile_uncertainty(
+        &self,
+        profile_id: &str,
+        version: &str,
+    ) -> Result<Value, String> {
+        self.running
+            .inspect_profile_uncertainty(profile_id, version)
+            .map(edition_for_display)
+            .map_err(|failure| said(&failure))
+    }
+
     /// Lists the matching evidence for a saved field, preserving exact numbers for display.
     /// # Errors
     /// The ledger, edition or field could not be verified.

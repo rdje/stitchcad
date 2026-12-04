@@ -981,8 +981,8 @@ observations in that envelope for this field.
 Each claim has its own badge. For example, if two runs on the same
 DXF, receiver version, settings and procedure give opposing results,
 that claim is conflicting. A run with different settings or artifact
-bytes has its own badge. The observation IDs and statuses inside each
-claim follow ledger order.
+bytes has its own badge. The observation IDs, statuses, observers and
+dates inside each claim follow ledger order.
 
 An open units field can have an accepted observation of millimetres.
 Its declaration still has no value and the observed claim reports
@@ -990,6 +990,20 @@ Its declaration still has no value and the observed claim reports
 byte digests and procedure are all available to check before using
 that result. The report is read-only. The effect for a particular
 export is checked through [release policy](release-contract.md).
+
+### View uncertainty and evidence in the browser
+
+In **Factory Profile**, view a saved edition and select **Uncertainty
+and evidence**. Each field shows its saved state, with open fields
+expanded. Open an individual field to inspect its value or offered
+default, possible choices, declared artifact effect and citations.
+
+Expand a claim to read the observed edition, receiver and artifact
+settings, digests and procedure, and the observations behind the badge.
+For example, an open units field can show an accepted observation of
+millimetres while the offered default and the human resolution remain
+visible. Two different artifact digests lead to two claim entries.
+Choosing another edition closes the current report.
 
 ### Inspect format inputs for an artifact
 

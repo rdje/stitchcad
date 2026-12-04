@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1280 — show browser uncertainty and evidence
+
+Open saved fields and inspect the evidence behind each exact claim.
+
 ## STITCHCAD-G1-1279 — link export refusals to fields
 
 Include the writer's blocking field in CLI and MCP diagnostics.
@@ -255,17 +259,13 @@ V1 owns native and browser inspection and a 6DoF display trial. V2 owns interact
 ## STITCHCAD-G1-1182 — choose measurement units on Linux
 Wayland shows inline mm, cm and in controls (D500). The exact fold measurement updates and the unit survives project opens.
 ## STITCHCAD-G1-1181 — measure cut edges on Linux
-
-Wayland reads the skirt front fold at 660.000 mm through navigation. Blank canvas, vertex snap and project open clear the readout.
+Wayland retains the 660.000 mm fold readout through navigation. Blank canvas, snap and reopen clear it.
 ## STITCHCAD-G1-1180 — snap to cut vertices on Linux
-
-Wayland marks the exact fold corner with Shift active, preserves it through navigation and keeps plain edge clicks. All 19 fixture hashes match.
+Wayland Shift-click marks the exact fold corner through navigation. Plain edge clicks work. All 19 hashes match.
 ## STITCHCAD-G1-1179 — select cut edges in the Linux viewport
-
-Ubuntu Wayland shows the cut-edge highlight through pan, zoom and fit. Blank space and project opens clear it. All 19 fixture hashes match.
+Ubuntu Wayland keeps the cut edge through pan, zoom and fit. Blank space and reopen clear it. All 19 hashes match.
 ## STITCHCAD-G1-1178 — restore live ReasonBraid presence
-
-Reused the enrolled role, opened a live subscription, confirmed visibility with ANVIL and reported the cause to the coordinator and peers (D498).
+Reused enrollment, verified live visibility with ANVIL and reported the cause to the coordinator and peers (D498).
 ## STITCHCAD-G1-1177 — protect saved test projects during daily cleanup
 
 Cleanup preserved all 12 binary attachments and removed 570 reviewed paths (D497). Independent residue and tracked-content checks passed.

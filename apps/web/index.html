@@ -148,6 +148,7 @@
           <p id="profile-edition-empty" role="status" hidden>No saved Factory Profile editions.</p>
           <ul id="profile-edition-diagnostics" aria-label="Edition diagnostics" hidden></ul>
           <section id="profile-saved-preview" class="profile-review" aria-label="Saved edition" hidden></section>
+          <button id="show-profile-uncertainty" type="button" aria-controls="profile-uncertainty" aria-expanded="false" hidden>Uncertainty and evidence</button>
           <button id="edit-profile-parameter" type="button" aria-controls="profile-parameter-edit" aria-expanded="false" hidden>Edit parameters</button>
           <button id="edit-profile-targets" type="button" aria-controls="profile-target-edit" aria-expanded="false" hidden>Edit accepted targets</button>
           <button id="edit-profile-rules" type="button" aria-controls="profile-rule-edit" aria-expanded="false" hidden>Edit saved rules</button>
@@ -155,6 +156,9 @@
           <button id="edit-profile-evidence" type="button" aria-controls="profile-evidence-edit" aria-expanded="false" hidden>Edit evidence citations</button>
           <button id="record-profile-observation" type="button" aria-controls="profile-observation-edit" aria-expanded="false" hidden>Record an observation</button>
           <button id="withdraw-profile-observation" type="button" aria-controls="profile-withdrawal-edit" aria-expanded="false" hidden>Withdraw an observation</button>
+          <section id="profile-uncertainty" class="profile-review" aria-label="Profile uncertainty and evidence" tabindex="-1" hidden>
+            <div id="profile-uncertainty-fields"></div>
+          </section>
           <section id="profile-parameter-edit" aria-label="Parameter change" hidden>
             <p id="profile-parameter-empty" role="status" hidden>No editable fields are available.</p>
             <form id="profile-parameter-form" hidden>
