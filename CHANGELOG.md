@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1341 — localize desktop production review
+
+Share review controls and evidence labels.
+
 ## STITCHCAD-G1-1340 — localize browser production review
 
 Expand check and manifest controls and results.
@@ -128,28 +132,24 @@ Keep the style ID, version and validated calendar date with the quote pack.
 Show the checked hardware inventory and unresolved physical copy allocation.
 
 ## STITCHCAD-G1-1308 — preview current edge allowances in the quote pack
-
-Report exact widths and corner settings from each piece's edited boundary.
-
+Report exact allowance widths and corners from edited edges.
 ## STITCHCAD-G1-1307 — include seam stitch settings in the quote pack
-
-Report stitched piece pairs, stitch type, density and unresolved seam instructions.
-
+Report seam pairs, stitch settings and open instructions.
 ## STITCHCAD-G1-1306 — preview authored POM measurement instructions
 
-Preserve landmarks, measurement procedures and exact tolerances beside the size chart.
+Show landmarks, procedures and exact tolerances beside the size chart.
 
 ## STITCHCAD-G1-1305 — preview recipe POM targets by size
 
-Evaluate declared garment measurements in size order and retain ease provenance.
+Show declared measurements in size order with ease provenance.
 
 ## STITCHCAD-G1-1304 — preview a quote pack piece inventory
 
-CLI and MCP report ordered cut quantities, fabric sources and open assignments.
+CLI and MCP show cut quantities in order, fabric sources and open assignments.
 
 ## STITCHCAD-G1-1303 — prepare a combined desktop release candidate
 
-Save the selected targets in order and expose one candidate identity.
+Save ordered targets with one candidate identity.
 
 ## STITCHCAD-G1-1302 — prepare a combined browser release candidate
 

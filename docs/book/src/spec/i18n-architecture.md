@@ -216,8 +216,9 @@ version intact and sends exactly 2,000,125 micrometres for a usable HPGL roll
 width of 2000.125 mm. The option values and saved file paths retain their
 original identifiers.
 
-[Browser production reviews](browser-capabilities.md#check-a-drafts-production-inputs)
-use Fluent for actions, cancellation, verdicts and evidence labels. For
+The [browser](browser-capabilities.md#check-a-drafts-production-inputs) and
+[desktop](native-desktop.md#check-a-drafts-production-inputs) production
+reviews use Fluent for actions, cancellation, verdicts and evidence labels. For
 example, the manifest preview expands the message that a dependency blocks
 release while keeping its field path and design revision exact. Artifact
 digests and the manifest fields remain available for comparison.

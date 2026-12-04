@@ -5,14 +5,12 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 ## Acceptance Criteria
 §11 clause table in `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
 ## Task Tree
-- ID: `G5-SHELLS.1`
-  Status: `in_progress` (Tauri/wgpu, `sc-api` boundaries, ADR-0002, OS CI, §10 budgets).
+- ID: `G5-SHELLS.1` `in_progress` (Tauri/wgpu, `sc-api`, ADR-0002, OS CI, §10 budgets).
 - ID: `G5-SHELLS.1.host` `done` (`489f8a59`, D465–D466).
 - ID: `G5-SHELLS.1.canvas` `done`
 - ID: `G5-SHELLS.1.canvas.scene` `done` (`0e6c84cd`, D467–D468).
 - ID: `G5-SHELLS.1.canvas.surface` `done` (`67a512e1`, D469–D471).
-- ID: `G5-SHELLS.1.targets`
-  Status: `in_progress`
+- ID: `G5-SHELLS.1.targets` `in_progress`
 - ID: `G5-SHELLS.1.targets.build` `done` (`e15383ac`, D472).
 - ID: `G5-SHELLS.1.targets.surface` `done`
 - ID: `G5-SHELLS.1.targets.surface.windows` `done` (`779b502f`, D473–D475).
@@ -34,11 +32,9 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.2.verify` `done` (`b91325ca`, Chrome).
 - ID: `G5-SHELLS.3`
   Status: `in_progress` (viewport, µm, ADR-0002).
-- ID: `G5-SHELLS.3.nav`
-  Status: `in_progress`
+- ID: `G5-SHELLS.3.nav` `in_progress`
 - ID: `G5-SHELLS.3.nav.web` `done` (`e16f6cca`, D485–D486).
-- ID: `G5-SHELLS.3.nav.native`
-  Status: `in_progress`
+- ID: `G5-SHELLS.3.nav.native` `in_progress`
 - ID: `G5-SHELLS.3.nav.native.controls` `done` (`83157996`, D487).
 - ID: `G5-SHELLS.3.nav.native.pointer` `done` (`3fbe76a2`).
 - ID: `G5-SHELLS.3.nav.native.platforms` `done` (`2526d85b`, D488 GTK Wayland).
@@ -154,8 +150,7 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.6.evidence-withdrawal.web.save` `done` (1274).
 - ID: `G5-SHELLS.6.evidence-withdrawal.native` `done` (1275).
 - ID: `G5-SHELLS.6.evidence-withdrawal.native.save` `done` (1276).
-- ID: `G5-SHELLS.7`
-  Status: `in_review` (.9/.10).
+- ID: `G5-SHELLS.7` `in_review` (.9/.10).
 - ID: `G5-SHELLS.7.profile` `done` (1277).
 - ID: `G5-SHELLS.7.policy` `done` (1278).
 - ID: `G5-SHELLS.7.policy.geometry` `done` (1279).
@@ -163,8 +158,7 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.7.web.policy` `done` (1281).
 - ID: `G5-SHELLS.7.native` `done` (1282).
 - ID: `G5-SHELLS.7.native.policy` `done` (1283).
-- ID: `G5-SHELLS.8`
-  Status: `in_review` (.9/.10).
+- ID: `G5-SHELLS.8` `in_review` (.9/.10).
 - ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2).
 - ID: `G5-SHELLS.8.web.hpgl` `done` (1285).
 - ID: `G5-SHELLS.8.web.pdf` `done` (1286).
@@ -183,14 +177,12 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.8.web.package` `done` (1301).
 - ID: `G5-SHELLS.8.web.multi` `done` (1302).
 - ID: `G5-SHELLS.8.native.multi` `done` (1303).
-- ID: `G5-SHELLS.9`
-  Status: `pending` (parity. D517 native recheck 1287).
+- ID: `G5-SHELLS.9` `pending` (parity, D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
   Status: `pending` (pointer, keys, focus, access). D496 P2 macOS first fold two clicks. D499 P3 QEMU drags, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s; D504 P2 macOS lookup 631 vs 15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.11`
   Status: `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon. D502 P2 Chrome updater.
-- ID: `G5-SHELLS.12`
-  Status: `in_progress` (units, construction, alerts, review, RTL).
+- ID: `G5-SHELLS.12` `in_progress` (units, construction, alerts, review, RTL).
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
 - ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2).
 - ID: `G5-SHELLS.12.catalog.native` `done` (1319).
@@ -213,6 +205,7 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.12.catalog.web-export` `done` (1338).
 - ID: `G5-SHELLS.12.catalog.native-export` `done` (1339).
 - ID: `G5-SHELLS.12.catalog.web-production` `done` (1340).
+- ID: `G5-SHELLS.12.catalog.native-production` `done` (1341).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -236,13 +229,13 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-production` | `pending` | Production review. |
+| 1 | `G5-SHELLS.12.catalog.web-candidate` | `pending` | Candidate controls. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-production
-- [x] Root cause — expanded buttons failed (rc=1).
-- [x] Addressed — 253 IDs and cancel replay (rc=0).
-- [x] No regression — exact reports, project and book (rc=0).
+### G5-SHELLS.12.catalog.native-production
+- [x] Root cause — React replay refused inline check label (rc=1).
+- [x] Addressed — 259 IDs and IPC replay (rc=0).
+- [x] No regression — worker reports match browser; book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1340.
+Seed `0e468ab0`. STITCHCAD-G1-1341.

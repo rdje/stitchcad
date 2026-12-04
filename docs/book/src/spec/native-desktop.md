@@ -379,6 +379,12 @@ Open **All manifest fields** to review the nine fields, including materials,
 sizes and the approval binding. Package completeness stays pending. The
 preview writes no files. **Cancel manifest preview** stops the worker and
 returns focus to the preview button with the same settings selected.
+
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+check and manifest messages expand alongside their evidence labels. For
+example, a pending release dependency keeps its field path and the
+responsible profile edition visible. **All manifest fields** keeps the
+exact report available for review.
 [Manifest fields and release scope](release-contract.md#2-the-manifest-field-by-field)
 
 ## Prepare a release candidate

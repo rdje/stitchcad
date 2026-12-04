@@ -2097,8 +2097,8 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
       const field = typeof failure === "object" && failure !== null && "field" in failure && typeof failure.field === "string"
         ? failure.field : undefined;
       const fallback = {
-        manifest: "The production manifest could not be previewed.",
-        check: "The production inputs could not be checked.",
+        manifest: shellMessage("production-preview-failed"),
+        check: shellMessage("production-check-failed"),
         prepare: "The release candidate could not be prepared.",
         save: shellMessage("draft-save-failed"),
       }[action];
@@ -2116,8 +2116,8 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
     try {
       await invoke("cancel_profile_production", { job });
     } catch (failure) {
-      const fallback = review === "manifest" ? "The manifest preview could not be canceled."
-        : "The production check could not be canceled.";
+      const fallback = review === "manifest" ? shellMessage("production-cancel-preview-failed")
+        : shellMessage("production-cancel-check-failed");
       const cancelError = errorMessage(failure, fallback);
       setResult((current) => current.kind === "checking" && current.job === job
         ? { kind: "checking", job, review, cancelError } : current);
@@ -2171,9 +2171,9 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
         </label>
         <button type="submit" disabled={!edition}>{shellMessage("draft-save")}</button>
         <button ref={checkButton} type="button" disabled={!edition}
-          onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "check")}>Check production inputs</button>
+          onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "check")}>{shellMessage("production-check")}</button>
         <button ref={manifestButton} type="button" disabled={!edition}
-          onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "manifest")}>Preview production manifest</button>
+          onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "manifest")}>{shellMessage("production-preview")}</button>
         <button type="button" disabled={!edition}
           onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "prepare")}>Prepare release candidate</button>
         <button ref={addTargetButton} type="button" disabled={!edition} onClick={(event) => addTarget(event.currentTarget.form)}>
@@ -2195,24 +2195,24 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
           onClick={() => runDraftAction({ artifacts: targets }, "prepare")}>Prepare selected targets</button>
       </fieldset>}
       {checking && <button ref={cancelButton} type="button" disabled={!checkingJob || canceling}
-        onClick={cancelProductionCheck}>{previewing ? "Cancel manifest preview" : "Cancel production check"}</button>}
+        onClick={cancelProductionCheck}>{previewing ? shellMessage("production-cancel-preview") : shellMessage("production-cancel-check")}</button>}
     </form> : <p role="status">{shellMessage("draft-export-profile-empty")}</p>)}
     {ready && ready.diagnostics.length > 0 && <ul aria-label="Edition diagnostics">
       {ready.diagnostics.map(({ path, message }) => <li key={path}>{path} · {message}</li>)}
     </ul>}
     {result.kind === "failed" && <div id="draft-export-error" role="alert">
       <p className="error">{result.message}</p>
-      {result.field && !rollWidthInvalid && <EvidenceDetails rows={[["Field", result.field]]} />}
+      {result.field && !rollWidthInvalid && <EvidenceDetails rows={[[shellMessage("production-field"), result.field]]} />}
     </div>}
     <div role="status">
       {saving && <p>{shellMessage("draft-saving")}</p>}
       {preparing && <p>Preparing the release candidate…</p>}
       {checking && (previewing
-        ? <p>{canceling ? "Canceling manifest preview…" : "Previewing the production manifest…"}</p>
-        : <p>{canceling ? "Canceling production check…" : "Checking production inputs and geometry…"}</p>)}
-      {canceledReview && <p>{canceledReview === "manifest" ? "Manifest preview canceled." : "Production check canceled."}</p>}
-      {result.kind === "checked" && <p>Production inputs checked · Unapproved</p>}
-      {result.kind === "manifest" && <p>Production manifest preview · Unapproved</p>}
+        ? <p>{canceling ? shellMessage("production-canceling-preview") : shellMessage("production-previewing")}</p>
+        : <p>{canceling ? shellMessage("production-canceling-check") : shellMessage("production-checking")}</p>)}
+      {canceledReview && <p>{canceledReview === "manifest" ? shellMessage("production-preview-canceled") : shellMessage("production-check-canceled")}</p>}
+      {result.kind === "checked" && <p>{shellMessage("production-checked")}</p>}
+      {result.kind === "manifest" && <p>{shellMessage("production-previewed")}</p>}
       {result.kind === "candidate" && <p>Release candidate prepared · Unapproved</p>}
       {result.kind === "saved" && <>
         <p>{shellMessage("draft-saved")}</p>
@@ -2222,7 +2222,9 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
     {checking && result.cancelError && <p className="error" role="alert">{result.cancelError}</p>}
     {result.kind === "checked" && <ProfileProductionDetails report={result.report} />}
     {result.kind === "manifest" && edition && <ProductionManifestDetails
-      manifest={result.manifest} edition={edition.profile_id + " · " + edition.content_version} />}
+      manifest={result.manifest} edition={shellMessage("draft-edition-choice", {
+        profile: edition.profile_id, version: edition.content_version,
+      })} />}
     {result.kind === "candidate" && <section className="profile-review" aria-label="Release candidate">
       <EvidenceDetails rows={[
         ["Candidate SHA-256", result.receipt.package_identity.digest],
@@ -2237,7 +2239,7 @@ function ProfileProductionDetails({ report }: { report: ProductionReport }) {
   for (const [name, parameter] of Object.entries(report.factory_candidate_fields ?? {})) {
     if (parameter.value !== undefined) choices.push([name.replaceAll("_", " "), profileValueLabel(parameter.value)]);
   }
-  return <section className="profile-review" aria-label="Production check">
+  return <section className="profile-review" aria-label={shellMessage("production-check-region")}>
     {choices.length > 0 && <EvidenceDetails rows={choices} />}
     <ProductionArtifactDigests hashes={report.artifact_hashes} profileDigest={report.profile_content_sha256} />
   </section>;
@@ -2248,37 +2250,38 @@ function ProductionArtifactDigests({ hashes, profileDigest }: {
   profileDigest: string;
 }) {
   const files: [string, string][] = Object.entries(hashes).map(([path, file]) =>
-    [path, file.byte_length + " bytes · " + file.sha256]);
+    [path, shellMessage("production-artifact-digest", {bytes: file.byte_length, digest: file.sha256})]);
   return <details>
-    <summary>Artifact digests</summary>
-    <EvidenceDetails rows={[["Profile digest", profileDigest], ...files]} />
+    <summary>{shellMessage("production-artifact-digests")}</summary>
+    <EvidenceDetails rows={[[shellMessage("production-profile-digest"), profileDigest], ...files]} />
   </details>;
 }
 
 function ProductionManifestDetails({ manifest, edition }: { manifest: ProductionManifest; edition: string }) {
   const completeness = manifest.validation_results.package_completeness;
-  const outcomes: Record<string, string> = { block: "Blocks release", badge: "Carries a notice" };
-  return <section className="profile-review" aria-label="Production manifest preview">
+  return <section className="profile-review" aria-label={shellMessage("production-preview-region")}>
     <EvidenceDetails rows={[
-      ["Factory Profile", edition],
-      ["Design revision", manifest.design_revision.revision],
-      ["Package completeness", completeness === "pending" ? "Pending" : completeness],
+      [shellMessage("production-profile"), edition],
+      [shellMessage("production-design-revision"), manifest.design_revision.revision],
+      [shellMessage("production-package-completeness"),
+        completeness === "pending" ? shellMessage("production-package-pending") : completeness],
     ]} />
     {manifest.unresolved_assumptions.length > 0 && <>
-      <h3>Open production dependencies</h3>
+      <h3>{shellMessage("production-dependencies")}</h3>
       <ul>{manifest.unresolved_assumptions.map((dependency) => {
         const { field, owner } = dependency;
         const { state, disposition } = "decision" in dependency ? dependency.decision : dependency;
         const source = owner.kind === "design"
-          ? `Design ${owner.id} · revision ${owner.revision}`
-          : `Factory Profile ${owner.profile_id} · ${owner.content_version}`;
-        return <li key={field}>{[field, state, outcomes[disposition] ?? disposition, source].join(" · ")}</li>;
+          ? shellMessage("production-design-source", {id: owner.id, revision: owner.revision})
+          : shellMessage("production-profile-source", {profile: owner.profile_id, version: owner.content_version});
+        const outcome = shellMessage("production-disposition", {disposition});
+        return <li key={field}>{[field, state, outcome, source].join(" · ")}</li>;
       })}</ul>
     </>}
     <ProductionArtifactDigests hashes={manifest.artifact_hashes}
       profileDigest={manifest.resolved_profile_versions[0].profile_content_sha256} />
     <details>
-      <summary>All manifest fields</summary>
+      <summary>{shellMessage("production-all-manifest-fields")}</summary>
       <pre className="production-manifest-fields" tabIndex={0}>{JSON.stringify(manifest, null, 2)}</pre>
     </details>
   </section>;

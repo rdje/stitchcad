@@ -320,3 +320,9 @@ production-disposition =
        *[other] { $disposition }
     }
 production-all-manifest-fields = All manifest fields
+production-check-failed = The production inputs could not be checked.
+production-preview-failed = The production manifest could not be previewed.
+production-canceling-check = Canceling production check…
+production-canceling-preview = Canceling manifest preview…
+production-cancel-check-failed = The production check could not be canceled.
+production-cancel-preview-failed = The manifest preview could not be canceled.
