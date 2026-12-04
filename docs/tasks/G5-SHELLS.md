@@ -1,7 +1,7 @@
 # G5-SHELLS: application shells & validated 2D UX (roadmap gate G5)
 - `G5-SHELLS` · `active` · Owner: repo-local workflow · Created: `2026-09-29` · `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002
 ## Goal
-UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. Entry `G4-PROFILES.14`, then G6 lab/pilots and G7 release.
+Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13`. After `G4-PROFILES.14`, before G6 and G7.
 ## Acceptance Criteria
 §11 clause table in `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
 ## Task Tree
@@ -61,7 +61,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.3.measure.linux` `done` (1181).
 - ID: `G5-SHELLS.3.measure.linux.units` `done` (1182, D500).
 - ID: `G5-SHELLS.3.labels.linux` `done` (1184, Wayland).
-- ID: `G5-SHELLS.4` `done` (Piece fields with read-only explanation. Live `.10`).
+- ID: `G5-SHELLS.4` `done` (Read-only piece fields, live `.10`).
 - ID: `G5-SHELLS.4.list.web` `done` (1185).
 - ID: `G5-SHELLS.4.list.native` `done` (`de50b2c7`, D503 macOS 27.2.1, 5 M × 1, refused/undrafted, 7 hashes).
 - ID: `G5-SHELLS.4.select.web` `done` (1189).
@@ -78,7 +78,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.4.layer-index.web` `done` (1200).
 - ID: `G5-SHELLS.4.layer-index.native` `done` (1201).
 - ID: `G5-SHELLS.4.labels.export-parity` `done` (1202, six skirt labels once in A0 PDF).
-- ID: `G5-SHELLS.5` `done` (Grading paths and interchange. Proof `.9`/`.10`).
+- ID: `G5-SHELLS.5` `done` (Grading/interchange, proof `.9`/`.10`).
 - ID: `G5-SHELLS.5.size-set` `done` (1203).
 - ID: `G5-SHELLS.5.size-set.web` `done` (1204).
 - ID: `G5-SHELLS.5.size-set.native` `done` (1205).
@@ -212,6 +212,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.native-grading-results` `done` (1337).
 - ID: `G5-SHELLS.12.catalog.web-export` `done` (1338).
 - ID: `G5-SHELLS.12.catalog.native-export` `done` (1339).
+- ID: `G5-SHELLS.12.catalog.web-production` `done` (1340).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -235,13 +236,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-production` | `pending` | Review controls. |
+| 1 | `G5-SHELLS.12.catalog.native-production` | `pending` | Production review. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-export
-- [x] Root cause — expanded draft form failed (rc=1).
-- [x] Addressed — frontend build and 226 IDs (rc=0).
-- [x] No regression — exact HPGL/PDF requests, paths and book (rc=0).
+### G5-SHELLS.12.catalog.web-production
+- [x] Root cause — expanded buttons failed (rc=1).
+- [x] Addressed — 253 IDs and cancel replay (rc=0).
+- [x] No regression — exact reports, project and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1339.
+Seed `0e468ab0`. STITCHCAD-G1-1340.

@@ -742,6 +742,8 @@ function configureDraftExportControls(message) {
   exportProfileEmpty.textContent = message("draft-export-profile-empty");
   prepareExport.textContent = message("draft-prepare-export");
   exportRecord.textContent = message("draft-download-record");
+  checkExportProduction.textContent = message("production-check");
+  previewExportManifest.textContent = message("production-preview");
 }
 
 function configureViewportControls(message) {
@@ -1864,8 +1866,8 @@ async function start() {
   function showProductionReview({report, diagnostic}, edition, preview) {
     const title = document.createElement("strong");
     title.textContent = preview
-      ? (diagnostic ? "Manifest preview blocked" : "Production manifest preview · Unapproved")
-      : (diagnostic ? "Production check blocked" : "Production inputs checked · Unapproved");
+      ? (diagnostic ? shellMessage("production-preview-blocked") : shellMessage("production-previewed"))
+      : (diagnostic ? shellMessage("production-check-blocked") : shellMessage("production-checked"));
     exportProductionResult.append(title);
     if (diagnostic) {
       showProductionDiagnostic(diagnostic);
@@ -1876,18 +1878,21 @@ async function start() {
         .filter(([, parameter]) => Object.hasOwn(parameter, "value"))
         .map(([name, parameter]) => [name.replaceAll("_", " "), profileValueLabel(parameter.value)]);
       exportProductionResult.append(evidenceDetails([
-        ["Factory Profile", edition.profile_id + " · " + edition.content_version], ...choices,
+        [shellMessage("production-profile"), shellMessage("draft-edition-choice", {
+          profile: edition.profile_id, version: edition.content_version,
+        })],
+        ...choices,
       ]));
       showArtifactDigests(report.artifact_hashes, report.profile_content_sha256);
     }
-    revealProductionResult(preview ? "Production manifest preview" : "Production check");
+    revealProductionResult(preview ? shellMessage("production-preview-region") : shellMessage("production-check-region"));
   }
 
   function showProductionDiagnostic(diagnostic) {
     const message = document.createElement("p");
     message.textContent = diagnostic.message;
     exportProductionResult.append(message);
-    if (diagnostic.field) exportProductionResult.append(evidenceDetails([["Field", diagnostic.field]]));
+    if (diagnostic.field) exportProductionResult.append(evidenceDetails([[shellMessage("production-field"), diagnostic.field]]));
   }
 
   function revealProductionResult(label) {
@@ -1899,10 +1904,10 @@ async function start() {
   function showArtifactDigests(hashes, profileDigest) {
     const files = document.createElement("details");
     const summary = document.createElement("summary");
-    summary.textContent = "Artifact digests";
+    summary.textContent = shellMessage("production-artifact-digests");
     const artifacts = Object.entries(hashes).map(([path, file]) =>
-      [path, file.byte_length + " bytes · " + file.sha256]);
-    files.append(summary, evidenceDetails([["Profile digest", profileDigest], ...artifacts]));
+      [path, shellMessage("production-artifact-digest", {bytes: file.byte_length, digest: file.sha256})]);
+    files.append(summary, evidenceDetails([[shellMessage("production-profile-digest"), profileDigest], ...artifacts]));
     exportProductionResult.append(files);
   }
 
@@ -1910,22 +1915,25 @@ async function start() {
     const design = manifest.design_revision;
     const completeness = manifest.validation_results.package_completeness;
     exportProductionResult.append(evidenceDetails([
-      ["Factory Profile", edition.profile_id + " · " + edition.content_version],
-      ["Design revision", design.revision],
-      ["Package completeness", completeness === "pending" ? "Pending" : completeness],
+      [shellMessage("production-profile"), shellMessage("draft-edition-choice", {
+        profile: edition.profile_id, version: edition.content_version,
+      })],
+      [shellMessage("production-design-revision"), design.revision],
+      [shellMessage("production-package-completeness"),
+        completeness === "pending" ? shellMessage("production-package-pending") : completeness],
     ]));
     if (manifest.unresolved_assumptions.length > 0) {
       const heading = document.createElement("h3");
-      heading.textContent = "Open production dependencies";
+      heading.textContent = shellMessage("production-dependencies");
       const dependencies = document.createElement("ul");
       for (const assumption of manifest.unresolved_assumptions) {
         const {field, owner} = assumption;
         const {state, disposition} = assumption.decision ?? assumption;
         const item = document.createElement("li");
         const source = owner.kind === "design"
-          ? `Design ${owner.id} · revision ${owner.revision}`
-          : `Factory Profile ${owner.profile_id} · ${owner.content_version}`;
-        const outcome = {block: "Blocks release", badge: "Carries a notice"}[disposition] ?? disposition;
+          ? shellMessage("production-design-source", {id: owner.id, revision: owner.revision})
+          : shellMessage("production-profile-source", {profile: owner.profile_id, version: owner.content_version});
+        const outcome = shellMessage("production-disposition", {disposition});
         item.textContent = [field, state, outcome, source].join(" · ");
         dependencies.append(item);
       }
@@ -1934,7 +1942,7 @@ async function start() {
     showArtifactDigests(manifest.artifact_hashes, manifest.resolved_profile_versions[0].profile_content_sha256);
     const allFields = document.createElement("details");
     const label = document.createElement("summary");
-    label.textContent = "All manifest fields";
+    label.textContent = shellMessage("production-all-manifest-fields");
     const fields = document.createElement("pre");
     fields.tabIndex = 0;
     fields.textContent = JSON.stringify(manifest, null, 2);
@@ -2793,7 +2801,7 @@ async function start() {
     const job = checkingProduction;
     finishProductionCheck(job);
     job.button.focus();
-    showStatus(job.preview ? "Manifest preview canceled." : "Production check canceled.");
+    showStatus(job.preview ? shellMessage("production-preview-canceled") : shellMessage("production-check-canceled"));
   });
 
   async function runProductionReview(preview) {
@@ -2814,9 +2822,9 @@ async function start() {
     const job = {worker, button, preview};
     checkingProduction = job;
     setBusy(true);
-    cancelExportProduction.textContent = preview ? "Cancel manifest preview" : "Cancel production check";
+    cancelExportProduction.textContent = preview ? shellMessage("production-cancel-preview") : shellMessage("production-cancel-check");
     cancelExportProduction.focus();
-    showStatus(preview ? "Previewing the production manifest…" : "Checking production inputs and geometry…");
+    showStatus(preview ? shellMessage("production-previewing") : shellMessage("production-checking"));
     try {
       const image = await active.request("snapshot");
       if (checkingProduction !== job) return;

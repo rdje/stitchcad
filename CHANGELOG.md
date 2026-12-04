@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1340 — localize browser production review
+
+Expand check and manifest controls and results.
+
 ## STITCHCAD-G1-1339 — localize desktop draft export controls
 
 Share draft export labels.
@@ -108,16 +112,12 @@ Save the exact JSON and printable HTML together and offer verified downloads.
 Check quote readiness and details against the CLI.
 
 ## STITCHCAD-G1-1313 — save a printable quote document
-
-Save a self-contained HTML quote alongside the exact checked JSON.
-
+Save HTML with the exact JSON.
 ## STITCHCAD-G1-1312 — save a checked per-garment quote pack
-
-Stage canonical quotation JSON under its digest and protect conflicting bytes.
-
+Save quote JSON by digest and protect conflicting bytes.
 ## STITCHCAD-G1-1311 — report per-garment quote readiness
 
-Check quote fields, walked seams and references, and keep the preview unapproved.
+Check quote fields, seam walks and references. Preview unapproved.
 
 ## STITCHCAD-G1-1310 — preview authored quote issue data
 

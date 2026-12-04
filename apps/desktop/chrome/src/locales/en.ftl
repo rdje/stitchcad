@@ -287,3 +287,36 @@ draft-save = Save draft
 draft-saving = Saving draft…
 draft-saved = Saved the draft and its record in the project.
 draft-open-export = Export draft
+
+production-check = Check production inputs
+production-preview = Preview production manifest
+production-cancel-check = Cancel production check
+production-cancel-preview = Cancel manifest preview
+production-checking = Checking production inputs and geometry…
+production-previewing = Previewing the production manifest…
+production-check-canceled = Production check canceled.
+production-preview-canceled = Manifest preview canceled.
+production-check-region = Production check
+production-preview-region = Production manifest preview
+production-check-blocked = Production check blocked
+production-preview-blocked = Manifest preview blocked
+production-checked = Production inputs checked · Unapproved
+production-previewed = Production manifest preview · Unapproved
+production-profile = Factory Profile
+production-field = Field
+production-artifact-digests = Artifact digests
+production-profile-digest = Profile digest
+production-artifact-digest = { INTEGER($bytes) } bytes · { $digest }
+production-design-revision = Design revision
+production-package-completeness = Package completeness
+production-package-pending = Pending
+production-dependencies = Open production dependencies
+production-design-source = Design { $id } · revision { $revision }
+production-profile-source = Factory Profile { $profile } · { $version }
+production-disposition =
+    { $disposition ->
+        [block] Blocks release
+        [badge] Carries a notice
+       *[other] { $disposition }
+    }
+production-all-manifest-fields = All manifest fields

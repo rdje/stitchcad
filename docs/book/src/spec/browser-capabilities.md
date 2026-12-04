@@ -547,7 +547,8 @@ production dimensions, including when the draft form has **Sample** selected.
 While the check is running, choose **Cancel production check** to stop
 its worker. The open drawing, selected edition and writer settings stay
 available. For example, cancel an HPGL check and start it again with a
-different roll width. A canceled run leaves no report to review.
+different roll width. A canceled run returns focus to the button that
+started it and leaves no report to review.
 
 For example, the named DXF check can select 111 mm after rejecting a
 100 mm cutting-width choice. A used shrinkage field without a value
@@ -571,6 +572,11 @@ fields** to inspect the nine fields, including the cutting plan, sizes and
 approval binding. Package completeness stays pending, and the preview writes
 no files. **Cancel manifest preview** stops the worker and keeps the open
 project available.
+
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+both production review actions expand their progress, cancellation and
+result messages. For example, the manifest labels expand while the
+proposed file sizes, digests and raw manifest fields retain their values.
 [Manifest fields and release scope](release-contract.md#2-the-manifest-field-by-field)
 
 ### Prepare a release candidate

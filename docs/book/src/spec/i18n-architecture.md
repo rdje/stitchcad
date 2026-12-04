@@ -216,6 +216,12 @@ version intact and sends exactly 2,000,125 micrometres for a usable HPGL roll
 width of 2000.125 mm. The option values and saved file paths retain their
 original identifiers.
 
+[Browser production reviews](browser-capabilities.md#check-a-drafts-production-inputs)
+use Fluent for actions, cancellation, verdicts and evidence labels. For
+example, the manifest preview expands the message that a dependency blocks
+release while keeping its field path and design revision exact. Artifact
+digests and the manifest fields remain available for comparison.
+
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
 rejects missing IDs and arguments. For example, the check catches a missing
