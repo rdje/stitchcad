@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1279 — link export refusals to fields
+
+Include the writer's blocking field in CLI and MCP diagnostics.
+
 ## STITCHCAD-G1-1278 — inspect required format fields
 
 Read policy and resolution for named DXF, HPGL and PDF format inputs.
@@ -243,17 +247,13 @@ Xorg passed wheel zoom, drag, fit, resize, six labels and three measurement unit
 ## STITCHCAD-G1-1186 — supervise the StitchCAD ReasonBraid listener
 The managed CLI took over the existing enrollment. Listener status reported an owned, ready stream after the direct subscription stopped.
 ## STITCHCAD-G1-1185 — list draft pieces in the browser
-
-The piece list shows names, sizes and cut quantities. Focused Rust and release WebAssembly worker checks passed. The live browser check is tracked with D501.
+Browser lists piece names, sizes and cut quantities. Rust and Wasm checks pass. D501 tracks live browser proof.
 ## STITCHCAD-G1-1184 — display draft annotations on Linux
-
-Wayland shows all six skirt labels at fit beside the measurement panel. Labels follow drag and wheel zoom. The two example projects matched all 19 saved-file checksums.
+Wayland shows six skirt labels at fit beside measurements. Labels follow drag and zoom. Both projects passed all 19 checksum checks.
 ## STITCHCAD-G1-1183 — track spatial garment inspection and cloth handling
-
 V1 owns native and browser inspection and a 6DoF display trial. V2 owns interactive cloth response and comparison with physical samples.
 ## STITCHCAD-G1-1182 — choose measurement units on Linux
-
-Inline mm, cm and in controls stay visible on Wayland (D500). The exact fold measurement updates immediately and the window keeps the unit through project opens.
+Wayland shows inline mm, cm and in controls (D500). The exact fold measurement updates and the unit survives project opens.
 ## STITCHCAD-G1-1181 — measure cut edges on Linux
 
 Wayland reads the skirt front fold at 660.000 mm through navigation. Blank canvas, vertex snap and project open clear the readout.

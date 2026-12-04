@@ -85,6 +85,15 @@ the private file. Preparing the packet puts it in the local project. Invalid pro
 staging points to the object or field and explains how to fix it. It keeps unrecognized
 names, values and evidence references out of the reply.
 
+A refusal that identifies a profile field reports `field` alongside
+`failed` and `message` in the tool's text result. For example, a named
+DXF production check blocked by open material shrinkage returns this
+diagnostic.
+
+```json
+{"failed":"release_unknown_blocking","field":"parameters[shrinkage_xy_pct].value","message":"parameters[shrinkage_xy_pct].value: ask a person to record the material shrinkage"}
+```
+
 ```rust
 use sc_api::Api;
 use sc_cli::{Caller, CommandAuthority};

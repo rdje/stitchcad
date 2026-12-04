@@ -158,8 +158,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
   Status: `in_progress` (evidence and artifact policy dashboard).
 - ID: `G5-SHELLS.7.profile` `done` (1277, field states and scoped badges).
 - ID: `G5-SHELLS.7.policy` `done` (1278, writer format policy).
-- ID: `G5-SHELLS.7.policy.geometry`
-  Status: `pending` (field links for geometry-dependent refusals).
+- ID: `G5-SHELLS.7.policy.geometry` `done` (1279, field-linked export refusals).
+- ID: `G5-SHELLS.7.web`
+  Status: `pending` (browser uncertainty and scoped evidence).
 - ID: `G5-SHELLS.8`
   Status: `pending` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
 - ID: `G5-SHELLS.9`
@@ -177,13 +178,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.7.policy.geometry` | `pending` | Trace geometry refusals. |
+| 1 | `G5-SHELLS.7.web` | `pending` | Show uncertainty and evidence in the browser. |
 ## Acceptance Checklist
-### G5-SHELLS.7.policy
-- [x] Root cause — `python3 -I -B target/tmp/check-profile-format-policy-tool.py target/tmp/before-profile-format-policy-mcp` found no policy inspection (rc=1).
-- [x] Addressed — exact MCP `profile_format_policy_reports_only_the_requested_writers_required_fields` checks all three bindings, resolution and preserved trace/file (rc=0).
-- [x] No regression — named DXF preflight, HPGL open pens, PDF units, tool table and book censuses pass (rc=0).
+### G5-SHELLS.7.policy.geometry
+- [x] Root cause — `python3 -I -B target/tmp/check-export-field-diagnostic.py target/tmp/before-export-field-diagnostic-mcp` found shrinkage in the message only (rc=1).
+- [x] Addressed — `python3 -I -B target/tmp/check-export-field-diagnostic.py` and exact named DXF preflight, HPGL open allowance and PDF selected contour tests verify additive field paths and preserved writes (rc=0).
+- [x] No regression — profile staging privacy, focused writer checks, mdBook and censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Format policy, writer and book checks pass. Task cap receipt in 1277.
+2026-12-04 UTC. Scoped geometry refusals and book pass. Task cap receipt in 1277.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1278.
+Seed `0e468ab0`. STITCHCAD-G1-1279.

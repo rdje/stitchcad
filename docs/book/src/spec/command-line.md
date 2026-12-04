@@ -357,8 +357,8 @@ assert_eq!(String::from_utf8_lossy(&saved),
 
 ## When something goes wrong
 
-The program prints one canonical text object and exits nonzero. `failed` is a stable code, `message` is the reason,
-and `step` is the step's position, absent when the session never reached one.
+The program prints one canonical text object and exits nonzero. `failed` is a stable code and `message` is the
+reason. When available, `step` gives the step's position and `field` identifies the declaration that caused the refusal.
 
 | Code | Meaning |
 | --- | --- |
@@ -1165,6 +1165,7 @@ one request gives the same candidate as that request on its own.
 | `expect_revision` | The revision a `change` was made against, for the bus to check |
 | `failed` | A diagnostic's stable code |
 | `message` | A diagnostic's reason, in a sentence |
+| `field` | The declaration identified by a diagnostic, when available |
 | `step` | A step's position in the session, starting at 0 |
 | `kind` | A binding's kind |
 | `name` | A binding's name |

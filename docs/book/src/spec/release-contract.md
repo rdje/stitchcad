@@ -359,6 +359,13 @@ contour. The sew drawing and independent drill marks remain available for review
 The companion records the open observation and omitted cut marks. A profile that
 requires the observation for all artifacts blocks the preview.
 
+When a named DXF, HPGL or PDF refusal identifies a profile field, the
+[API diagnostic](api-and-mcp.md#the-tools-and-what-each-needs) includes its field path.
+For example, an open allowance that blocks all artifacts points to
+`parameters[seam_allowance_policy].value` in both the PDF preview and
+the HPGL draft. The field path and the human-readable reason describe
+the same decision.
+
 For open notch geometry that permits preview, the page notice marks omitted notch
 strokes. The cut contour and drills remain visible. A known slit or V uses its
 recorded dimensions. A preview of the downstream net contour has no cut notches,

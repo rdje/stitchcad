@@ -55,17 +55,14 @@ pub struct Failure {
     step: Option<usize>,
     code: &'static str,
     message: String,
+    field: Option<String>,
 }
 
 impl Failure {
     /// The command line itself was wrong.
     #[must_use]
     pub fn usage(message: &str) -> Self {
-        Self {
-            step: None,
-            code: "usage",
-            message: message.to_owned(),
-        }
+        Self::inspection("usage", message)
     }
 
     /// The stable diagnostic token used by front ends.
@@ -75,19 +72,13 @@ impl Failure {
     }
 
     fn session(message: impl Into<String>) -> Self {
-        Self {
-            step: None,
-            code: "session",
-            message: message.into(),
-        }
+        Self::inspection("session", message)
     }
 
     fn at(step: usize, code: &'static str, message: impl Into<String>) -> Self {
-        Self {
-            step: Some(step),
-            code,
-            message: message.into(),
-        }
+        let mut failure = Self::inspection(code, message);
+        failure.step = Some(step);
+        failure
     }
 
     fn inspection(code: &'static str, message: impl Into<String>) -> Self {
@@ -95,7 +86,13 @@ impl Failure {
             step: None,
             code,
             message: message.into(),
+            field: None,
         }
+    }
+
+    fn with_field(mut self, field: &str) -> Self {
+        self.field = (!field.is_empty()).then(|| field.to_owned());
+        self
     }
 
     fn profile(step: usize, refusal: &Refusal) -> Self {
@@ -110,6 +107,9 @@ impl Failure {
         let mut fields = BTreeMap::new();
         fields.insert("failed".to_owned(), Value::Text(self.code.to_owned()));
         fields.insert("message".to_owned(), Value::Text(self.message.clone()));
+        if let Some(field) = &self.field {
+            fields.insert("field".to_owned(), Value::Text(field.clone()));
+        }
         if let Some(step) = self.step {
             fields.insert(
                 "step".to_owned(),
@@ -122,11 +122,11 @@ impl Failure {
 
 impl From<&Refusal> for Failure {
     fn from(refusal: &Refusal) -> Self {
-        Self {
-            step: None,
-            code: refusal.code,
-            message: format!("{}: {}", refusal.field, refusal.message),
-        }
+        Self::inspection(
+            refusal.code,
+            format!("{}: {}", refusal.field, refusal.message),
+        )
+        .with_field(&refusal.field)
     }
 }
 
@@ -2240,19 +2240,18 @@ impl<R: Repository> Session<R> {
             }
             CandidateOutcome::Discrete(resolution) => {
                 if let Outcome::Satisfied(solution) = &resolution.outcome {
-                    if let Some(open) = solution.open_facts.first() {
-                        return Err(Failure::at(
-                            step,
-                            "release_unknown_blocking",
-                            format!("{} needs a recorded human observation", open.field),
-                        ));
-                    }
-                    if let Some(open) = resolution.unresolved_unbounded_fields.first() {
+                    let open = solution
+                        .open_facts
+                        .first()
+                        .map(|fact| &fact.field)
+                        .or_else(|| resolution.unresolved_unbounded_fields.first());
+                    if let Some(open) = open {
                         return Err(Failure::at(
                             step,
                             "release_unknown_blocking",
                             format!("{open} needs a recorded human observation"),
-                        ));
+                        )
+                        .with_field(open));
                     }
                 }
                 Err(fail(resolution.explanations.join("\n")))
@@ -4255,11 +4254,7 @@ pub fn saved_session_opening<R: Repository>(
     repository: R,
 ) -> Result<BTreeMap<String, Value>, Failure> {
     let failure = |error: ProjectError| match error {
-        ProjectError::NoProject => Failure {
-            step: None,
-            code: "no_project",
-            message: error.to_string(),
-        },
+        ProjectError::NoProject => Failure::inspection("no_project", error.to_string()),
         _ => Failure::session(error.to_string()),
     };
     let (mut store, _) = ProjectStore::open(repository).map_err(failure)?;

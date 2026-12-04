@@ -74,27 +74,31 @@ impl Server {
 
     // A tool's answer: Ok when it succeeded, and Err with the refusal when it did not.
     fn call(&mut self, tool: &str, arguments: &str) -> Result<Value, (String, String)> {
+        self.call_value(tool, arguments).map_err(|refusal| {
+            let fields = refusal.as_object().expect("a refusal");
+            (
+                fields["failed"].as_text().expect("text").to_owned(),
+                fields["message"].as_text().expect("text").to_owned(),
+            )
+        })
+    }
+
+    fn call_value(&mut self, tool: &str, arguments: &str) -> Result<Value, Value> {
         let answer = self.request(
             "tools/call",
             &format!(r#"{{"name":"{tool}","arguments":{arguments}}}"#),
         );
         let result = answer.as_object().expect("an object")["result"]
             .as_object()
-            .expect("a result")
-            .clone();
+            .expect("a result");
         let text = result["content"].as_list().expect("content")[0]
             .as_object()
             .expect("a part")["text"]
             .as_text()
-            .expect("text")
-            .to_owned();
-        let value = parse(&text).expect("a value");
+            .expect("text");
+        let value = parse(text).expect("a value");
         if result.get("isError") == Some(&Value::Bool(true)) {
-            let fields = value.as_object().expect("a refusal");
-            return Err((
-                fields["failed"].as_text().expect("text").to_owned(),
-                fields["message"].as_text().expect("text").to_owned(),
-            ));
+            return Err(value);
         }
         Ok(value)
     }
@@ -104,6 +108,14 @@ impl Server {
         let status = self.child.wait().expect("the server ends");
         assert!(status.success(), "{status}");
     }
+}
+
+fn assert_blocking_field(refusal: Value, field: &str) {
+    let fields = refusal.as_object().expect("structured refusal");
+    assert_eq!(fields["failed"].as_text(), Some("release_unknown_blocking"));
+    assert_eq!(fields["field"].as_text(), Some(field));
+    let message = fields["message"].as_text().expect("human-readable message");
+    assert!(message.starts_with(field), "{message}");
 }
 
 fn project(name: &str) -> PathBuf {
@@ -1248,11 +1260,10 @@ fn profile_pdf_preview_uses_the_selected_allowance_contour() {
             .call("export_pattern", &request(edition, file, layout))
             .expect("writes preview");
     }
-    let (code, message) = server
-        .call("export_pattern", &request("1.3.0", "blocked", "a0"))
+    let refusal = server
+        .call_value("export_pattern", &request("1.3.0", "blocked", "a0"))
         .expect_err("blocks_all refuses a preview");
-    assert_eq!(code, "release_unknown_blocking");
-    assert!(message.contains("parameters[seam_allowance_policy].value"));
+    assert_blocking_field(refusal, "parameters[seam_allowance_policy].value");
     server.call("save_project", "{}").expect("saves previews");
     server.close();
 
@@ -1958,14 +1969,10 @@ fn named_dxf_release_preflight_uses_saved_profile_and_checks_current_geometry() 
         .expect("used notch roles");
     assert_eq!(logical["context"].as_text(), Some("production"));
 
-    let (code, message) = server
-        .call("check_profile_release", &request("1.1.0"))
+    let refusal = server
+        .call_value("check_profile_release", &request("1.1.0"))
         .expect_err("open material blocks production");
-    assert_eq!(code, "release_unknown_blocking");
-    assert!(
-        message.contains("parameters[shrinkage_xy_pct]"),
-        "{message}"
-    );
+    assert_blocking_field(refusal, "parameters[shrinkage_xy_pct].value");
     assert_eq!(
         server.call("trace", "{}").expect("audit after checking"),
         trace
@@ -5211,14 +5218,13 @@ fn profile_hpgl_export_keeps_review_paths_when_allowance_is_open() {
     server
         .call("export_pattern", &plotter_request(path, "1.0.0", false))
         .expect("plots the open-allowance review");
-    let (code, message) = server
-        .call(
+    let refusal = server
+        .call_value(
             "export_pattern",
             &plotter_request("exports/blocked.plt", "1.0.1", false),
         )
         .expect_err("blocks_all refuses the review");
-    assert_eq!(code, "release_unknown_blocking");
-    assert!(message.contains("parameters[seam_allowance_policy].value"));
+    assert_blocking_field(refusal, "parameters[seam_allowance_policy].value");
     server.call("save_project", "{}").expect("saves the plot");
     server.close();
     assert!(!directory.join("exports/blocked.plt").exists());

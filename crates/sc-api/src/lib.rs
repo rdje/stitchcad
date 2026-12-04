@@ -150,6 +150,8 @@ pub struct ApiError {
     pub code: String,
     /// What was wrong, in a sentence.
     pub message: String,
+    /// The field the refusal identifies, when available.
+    pub field: Option<String>,
 }
 
 impl ApiError {
@@ -157,6 +159,7 @@ impl ApiError {
         Self {
             code: code.to_owned(),
             message: message.into(),
+            field: None,
         }
     }
 
@@ -166,6 +169,9 @@ impl ApiError {
         let mut fields = BTreeMap::new();
         fields.insert("failed".to_owned(), Value::Text(self.code.clone()));
         fields.insert("message".to_owned(), Value::Text(self.message.clone()));
+        if let Some(field) = &self.field {
+            fields.insert("field".to_owned(), Value::Text(field.clone()));
+        }
         Value::Object(fields)
     }
 }
@@ -178,12 +184,11 @@ impl From<Failure> for ApiError {
                 .as_object()
                 .and_then(|fields| fields.get(name))
                 .and_then(Value::as_text)
-                .unwrap_or("")
-                .to_owned()
         };
         Self {
-            code: text("failed"),
-            message: text("message"),
+            code: text("failed").unwrap_or_default().to_owned(),
+            message: text("message").unwrap_or_default().to_owned(),
+            field: text("field").map(str::to_owned),
         }
     }
 }
