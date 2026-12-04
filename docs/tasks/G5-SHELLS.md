@@ -169,8 +169,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.web.hpgl` `done` (1285, exact roll width).
 - ID: `G5-SHELLS.8.web.pdf` `done` (1286, four PDF layouts).
 - ID: `G5-SHELLS.8.native.draft` `done` (1287, atomic save).
-- ID: `G5-SHELLS.8.native.hpgl`
-  Status: `pending` (desktop HPGL).
+- ID: `G5-SHELLS.8.native.hpgl` `done` (1288, exact roll width).
+- ID: `G5-SHELLS.8.native.pdf`
+  Status: `pending` (desktop PDF layouts).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity on all targets. D517 native recheck in 1287).
 - ID: `G5-SHELLS.10`
@@ -186,13 +187,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.native.hpgl` | `pending` | Plotter draft. |
+| 1 | `G5-SHELLS.8.native.pdf` | `pending` | Print preview. |
 ## Acceptance Checklist
-### G5-SHELLS.8.native.draft
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-draft-export.cjs` on prior TSX found no export button (rc=1).
-- [x] Addressed — macOS build and exact `profile_dxf_draft_exports_the_current_drawing_and_rolls_back_a_refused_save` pass with overwrite and disk refusal (rc=0).
-- [x] No regression — desktop replay, exact `grading_uses_only_the_open_drafting_session` and book pass (rc=0).
+### G5-SHELLS.8.native.hpgl
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-plotter-export.cjs` on prior TSX found no HPGL control (rc=1).
+- [x] Addressed — macOS build and exact `profile_hpgl_draft_saves_the_exact_roll_and_pen_record` pass at 2000125 µm with zero-width refusal (rc=0).
+- [x] No regression — desktop HPGL/DXF replays, exact native DXF test and book pass (rc=0).
 ## Verification Log
-D517: native MCP `profile_hpgl_export_uses_the_saved_pens_and_protects_the_companion` passed (rc=0).
+1287 records the native D517 recheck. Both drafts use one native save path.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1287.
+Seed `0e468ab0`. STITCHCAD-G1-1288.

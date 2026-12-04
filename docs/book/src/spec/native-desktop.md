@@ -270,9 +270,9 @@ exports in place and the panel shows its reason.
 
 ## Save a Factory Profile DXF draft
 
-Open a drafted project and choose **Export draft**. Select a saved
-edition that accepts named-layer DXF. For example, choose
-`cutting-room · 1.0.0` and select **Save DXF draft**. StitchCAD saves
+Open a drafted project and choose **Export draft**. Choose **Named-layer
+DXF** under **Draft format** and select a saved edition that accepts it.
+For example, choose `cutting-room · 1.0.0` and select **Save draft**. StitchCAD saves
 `exports/factory/cutting-room/1.0.0.dxf` and its companion record and
 shows both paths. Keep the files together to retain the selected edition,
 export settings and profile qualifications.
@@ -284,6 +284,21 @@ exists, select **Replace the existing draft** before saving that pair.
 An invalid profile, refused contour check or newer disk drawing leaves
 the previous files in place. Reopen a changed project before saving again.
 [Factory Profile DXF rules](dxf-output.md)
+
+## Save a Factory Profile HPGL draft
+
+In **Export draft**, choose **HPGL** and a saved edition that accepts
+it. Enter the plotter’s **Usable roll width (mm)** with up to three
+decimal places. For example, `2000.125` supplies 2,000,125 micrometres
+to the writer. Choose notch dimensions when the cut contour has bound
+notches, then select **Save draft**.
+
+With `plotter · 1.0.0`, that width saves
+`exports/factory/plotter/1.0.0-2000125um.plt` and its companion record.
+The saved pen assignment and the usable width govern the plot. A pen
+map with only an offered default blocks the draft. Changing the width
+clears the previous result and the replacement choice.
+[Factory Profile HPGL rules](command-line.md#exporting-a-factory-profile-hpgl-draft)
 
 ## Preview a Factory Profile
 

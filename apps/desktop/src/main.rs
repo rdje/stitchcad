@@ -717,44 +717,44 @@ async fn export_graded(
 }
 
 #[tauri::command]
-async fn export_profile_dxf_draft(
+async fn export_profile_draft(
     session: String,
     view: String,
-    profile_id: String,
-    content_version: String,
-    notch_context: Option<String>,
-    replace: bool,
+    request: DraftExportRequest,
     app: AppHandle,
 ) -> Result<Vec<String>, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
-        canvas::export_profile_dxf_draft(
-            app,
-            session,
-            view,
-            profile_id,
-            content_version,
-            notch_context,
-            replace,
-        )
-        .await
+        canvas::export_profile_draft(app, session, view, request).await
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
     {
-        let _ = (
-            session,
-            view,
-            profile_id,
-            content_version,
-            notch_context,
-            replace,
-            app,
-        );
+        let _ = (session, view, request, app);
         Err(ProjectError::new(
             "viewport",
             "Draft export is unavailable on this target.",
         ))
     }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct DraftExportRequest {
+    profile_id: String,
+    content_version: String,
+    notch_context: Option<String>,
+    replace: bool,
+    artifact: DraftExportArtifact,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(tag = "format", rename_all = "snake_case", deny_unknown_fields)]
+enum DraftExportArtifact {
+    Dxf,
+    Hpgl {
+        #[serde(rename = "rollWidthUm")]
+        roll_width_um: i64,
+    },
 }
 
 #[tauri::command]
@@ -839,7 +839,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         grade_by_rules,
         check_extreme_sizes,
         export_graded,
-        export_profile_dxf_draft,
+        export_profile_draft,
         navigate_viewport,
         select_viewport_piece,
         navigate_pointer
@@ -869,7 +869,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         grade_by_rules,
         check_extreme_sizes,
         export_graded,
-        export_profile_dxf_draft,
+        export_profile_draft,
         navigate_viewport,
         select_viewport_piece
     ]);

@@ -5,8 +5,8 @@ mod gtk_viewport;
 mod renderer;
 
 use super::{
-    open_saved_project, DraftDetails, DraftPiece, DraftSizeSet, DrawingStatus, Navigation,
-    ProjectError, ProjectSummary,
+    open_saved_project, DraftDetails, DraftExportArtifact, DraftExportRequest, DraftPiece,
+    DraftSizeSet, DrawingStatus, Navigation, ProjectError, ProjectSummary,
 };
 #[cfg(target_os = "macos")]
 use super::{EdgeMeasurement, PointerNavigation};
@@ -133,17 +133,16 @@ impl OpenProject {
         }
     }
 
-    fn export_profile_dxf_draft(
+    fn export_profile_draft(
         &mut self,
         session: &str,
         view: &str,
-        profile_id: &str,
-        version: &str,
-        notch_context: Option<&str>,
-        replace: bool,
+        request: &DraftExportRequest,
     ) -> Result<Vec<String>, ProjectError> {
         self.check_profile_session(session)?;
         self.check_view(view)?;
+        let profile_id = &request.profile_id;
+        let version = &request.content_version;
         let edition = self
             .api
             .read_profile_edition_for_display(profile_id, version)?;
@@ -169,7 +168,7 @@ impl OpenProject {
                 Value::Text(schema_version.to_owned()),
             ),
         ]);
-        let notch_suffix = match notch_context {
+        let notch_suffix = match request.notch_context.as_deref() {
             None => String::new(),
             Some(context @ ("sample" | "production")) => {
                 pin.insert("notch_context".to_owned(), Value::Text(context.to_owned()));
@@ -182,17 +181,23 @@ impl OpenProject {
                 ))
             }
         };
-        let path = format!("exports/factory/{profile_id}/{version}{notch_suffix}.dxf");
-        self.api
-            .save_pattern_export(&Value::Object(BTreeMap::from([
-                (
-                    "format".to_owned(),
-                    Value::Text("profile_dxf_draft".to_owned()),
-                ),
-                ("path".to_owned(), Value::Text(path.clone())),
-                ("factory_profile".to_owned(), Value::Object(pin)),
-                ("replace".to_owned(), Value::Bool(replace)),
-            ])))?;
+        let mut args = BTreeMap::from([
+            ("factory_profile".to_owned(), Value::Object(pin)),
+            ("replace".to_owned(), Value::Bool(request.replace)),
+        ]);
+        let (format, extension, size_suffix) = match &request.artifact {
+            DraftExportArtifact::Dxf => ("profile_dxf_draft", "dxf", String::new()),
+            DraftExportArtifact::Hpgl { roll_width_um } => {
+                args.insert("roll_width_um".to_owned(), Value::Int(*roll_width_um));
+                ("profile_hpgl_draft", "plt", format!("-{roll_width_um}um"))
+            }
+        };
+        let path = format!(
+            "exports/factory/{profile_id}/{version}{notch_suffix}{size_suffix}.{extension}"
+        );
+        args.insert("format".to_owned(), Value::Text(format.to_owned()));
+        args.insert("path".to_owned(), Value::Text(path.clone()));
+        self.api.save_pattern_export(&Value::Object(args))?;
         Ok(vec![path.clone(), format!("{path}.record.json")])
     }
 
@@ -484,7 +489,9 @@ impl OpenProject {
 
 #[cfg(test)]
 mod project_tests {
-    use super::{open_saved_project, GradingPath, OpenProject};
+    use super::{
+        open_saved_project, DraftExportArtifact, DraftExportRequest, GradingPath, OpenProject,
+    };
     use sc_store::{parse, DirectoryRepository, FilePath, MemoryRepository, Repository, Value};
     use std::{collections::BTreeMap, fs, path::PathBuf, time::SystemTime};
 
@@ -698,16 +705,20 @@ mod project_tests {
         let edition_bytes = fs::read(&edition_path).expect("edition bytes");
         let draft_path = fixture.path.join("draft.json");
         let drawing = fs::read(&draft_path).expect("current drawing");
-        let export = |project: &mut OpenProject, session, view, notch_context, replace| {
-            project.export_profile_dxf_draft(
-                session,
-                view,
-                "cutting-room",
-                "1.0.0",
-                notch_context,
-                replace,
-            )
-        };
+        let export =
+            |project: &mut OpenProject, session, view, notch_context: Option<&str>, replace| {
+                project.export_profile_draft(
+                    session,
+                    view,
+                    &DraftExportRequest {
+                        profile_id: "cutting-room".to_owned(),
+                        content_version: "1.0.0".to_owned(),
+                        notch_context: notch_context.map(str::to_owned),
+                        replace,
+                        artifact: DraftExportArtifact::Dxf,
+                    },
+                )
+            };
         assert_eq!(
             export(&mut project, "7", "1", None, false)
                 .expect_err("older project")
@@ -785,6 +796,85 @@ mod project_tests {
             assert!(!fixture
                 .path
                 .join("exports/factory/cutting-room")
+                .join(path)
+                .exists());
+        }
+    }
+
+    #[test]
+    fn profile_hpgl_draft_saves_the_exact_roll_and_pen_record() {
+        let (fixture, _) = project_fixture("profile-hpgl-draft", true);
+        let (_, mut api) =
+            open_saved_project(&fixture.root, &fixture.relative).expect("open project");
+        api.call("draft_pattern", &Value::Object(BTreeMap::new()))
+            .expect("draw the saved pattern");
+        let mut project = OpenProject {
+            session: 8,
+            view: Some("1".to_owned()),
+            api,
+            reviewed_change: None,
+        };
+        let profile = r#"{"profile_id":"plotter","schema_version":"2.0","content_version":"1.0.0",
+          "system":{"vendor":"Example","product":"CAD","version_range":["1.x"]},"accepts":["plt"],
+          "parameters":[
+            {"name":"hpgl_pens","type":"pen_map","state":"assumed","value":{"draw":9,"cut":7,"notch":3,"drill":4}},
+            {"name":"seam_allowance_policy","type":"enum","state":"known","domain":["included","excluded"],"value":"included"}],
+          "constraints_ast":[],"composition":{"precedence":["hard_restriction","factory_override","preference","default"]}}"#;
+        let edition = project
+            .save_profile_edition("8", parse(profile).expect("typed plotter profile"))
+            .expect("save the pinned edition");
+        let edition_path = fixture.path.join(edition);
+        let original = fs::read(&edition_path).expect("edition bytes");
+        let draft_path = fixture.path.join("draft.json");
+        let drawing = fs::read(&draft_path).expect("drawing bytes");
+        let mut request: DraftExportRequest = serde_json::from_str(
+            r#"{
+            "profileId":"plotter","contentVersion":"1.0.0","notchContext":null,"replace":false,
+            "artifact":{"format":"hpgl","rollWidthUm":2000125}
+        }"#,
+        )
+        .expect("the request from the desktop form");
+        let files = project
+            .export_profile_draft("8", "1", &request)
+            .expect("save plot and companion");
+        assert_eq!(
+            files,
+            [
+                "exports/factory/plotter/1.0.0-2000125um.plt",
+                "exports/factory/plotter/1.0.0-2000125um.plt.record.json"
+            ]
+        );
+        let plot = fs::read_to_string(fixture.path.join(&files[0])).expect("plot text");
+        assert!(plot.contains("SP9;"));
+        assert!(plot.contains("SP7;"));
+        let record = fs::read_to_string(fixture.path.join(&files[1])).expect("plot record");
+        let parsed = parse(&record).expect("typed record");
+        let fields = parsed.as_object().expect("record fields");
+        assert_eq!(fields["roll_width_um"].as_int(), Some(2_000_125));
+        assert_eq!(fields["approval"].as_text(), Some("unapproved"));
+        let pin = fields["factory_format"].as_object().expect("profile pin");
+        assert_eq!(pin["profile_id"].as_text(), Some("plotter"));
+        assert_eq!(pin["content_version"].as_text(), Some("1.0.0"));
+
+        let trace = project
+            .api
+            .call("trace", &Value::Null)
+            .expect("current trace");
+        request.artifact = DraftExportArtifact::Hpgl { roll_width_um: 0 };
+        assert!(project.export_profile_draft("8", "1", &request).is_err());
+        assert_eq!(
+            project
+                .api
+                .call("trace", &Value::Null)
+                .expect("trace after refusal"),
+            trace
+        );
+        assert_eq!(fs::read(edition_path).expect("original edition"), original);
+        assert_eq!(fs::read(draft_path).expect("retained drawing"), drawing);
+        for path in ["1.0.0-0um.plt", "1.0.0-0um.plt.record.json"] {
+            assert!(!fixture
+                .path
+                .join("exports/factory/plotter")
                 .join(path)
                 .exists());
         }
@@ -2160,14 +2250,11 @@ pub(super) async fn export_graded(
     .await
 }
 
-pub(super) async fn export_profile_dxf_draft(
+pub(super) async fn export_profile_draft(
     app: AppHandle,
     session: String,
     view: String,
-    profile_id: String,
-    version: String,
-    notch_context: Option<String>,
-    replace: bool,
+    request: DraftExportRequest,
 ) -> Result<Vec<String>, ProjectError> {
     with_open_project(app, move |opened| {
         opened
@@ -2177,14 +2264,7 @@ pub(super) async fn export_profile_dxf_draft(
                     "Open a drafted project before exporting.",
                 )
             })?
-            .export_profile_dxf_draft(
-                &session,
-                &view,
-                &profile_id,
-                &version,
-                notch_context.as_deref(),
-                replace,
-            )
+            .export_profile_draft(&session, &view, &request)
     })
     .await
 }

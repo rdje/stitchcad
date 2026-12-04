@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1288 — save a pinned HPGL draft on desktop
+
+Save the plot and pen record from a saved edition and exact usable roll width.
+
 ## STITCHCAD-G1-1287 — save a pinned DXF draft on desktop
 
 Save the named DXF and record together. A stale drawing or refused save keeps both prior files.
@@ -351,16 +355,12 @@ Windows selects Direct3D 12 and refuses redirected paths (D473). Storage and jun
 ## STITCHCAD-G1-1150 — configure the desktop build matrix
 GitHub Actions uses the checkout launcher on macOS, Windows and Linux. Windows uses local temporary stores and rejects directory junctions there (D472). The local macOS build and storage checks passed. Hosted runs follow platform integration.
 ## STITCHCAD-G1-1149 — draw a saved pattern in the macOS window
-
-Tauri controls sit above the native wgpu canvas. The reference skirt's five pieces refit when the window changes size. The native graph excludes the unreviewed parser (D469), and the profiles chapter describes the actual build paths (D470).
+Tauri controls sit above wgpu and all five skirt pieces refit on resize. The build excludes the parser (D469) and the profiles chapter documents its paths (D470).
 ## STITCHCAD-G1-1148 — share the exact drawing data for the native viewport
-
-Rust clients can borrow the current draft through the API. The development viewer uses the shared pattern arrangement, checks row offsets for overflow (D467) and lists six previously omitted G4 commands (D468).
+Rust clients borrow the draft through the API. The viewer shares arrangement, checks row offsets (D467) and lists six additional G4 commands (D468).
 ## STITCHCAD-G1-1147 — open a saved project in the macOS desktop shell
-
 Tauri and React chrome load a saved project through the shared Rust API. The window reported the skirt's revision and rejected an escaping path. A local compatibility implementation resolves the native runtime license conflict (D465).
 ## STITCHCAD-G1-1146 — review G4 and hand local implementation to G5
-
 G4 stands at five of eight clauses. The verified model supports the G5 shell. The hosted oracle, physical plotter reference and sewing-expert session keep their G4 owners. The task index reflects the handoff (D464).
 ## STITCHCAD-G1-1145 — verify the native artifact policy and repair MCP discovery
 

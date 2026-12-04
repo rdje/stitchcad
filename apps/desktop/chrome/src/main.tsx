@@ -76,7 +76,7 @@ type ExportState =
   | { kind: "idle" }
   | { kind: "running" }
   | { kind: "saved"; files: string[] }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; message: string; field?: "roll_width" };
 type ProfileChoice = { label: string; value: string | boolean | null };
 type ProfileSetup = {
   identity: { field: string; label: string; hint?: string }[];
@@ -1816,11 +1816,14 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
   setSaving: (saving: boolean) => void;
 }) {
   const [inventory, setInventory] = useState<EditionsLoad>({ kind: "loading" });
-  const [settings, setSettings] = useState({ edition: "", notchContext: "", replace: false });
+  const [settings, setSettings] = useState({
+    edition: "", format: "dxf", notchContext: "", rollWidth: "", replace: false,
+  });
   const [result, setResult] = useState<ExportState>({ kind: "idle" });
   const ready = inventory.kind === "ready" ? inventory.inventory : null;
   const edition = ready?.editions.find(({ path }) => path === settings.edition);
   const saving = result.kind === "running";
+  const rollWidthInvalid = result.kind === "failed" && result.field === "roll_width";
 
   useEffect(() => {
     let active = true;
@@ -1832,60 +1835,84 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     return () => { active = false; };
   }, [session]);
 
+  function changeSettings(changes: Partial<typeof settings>) {
+    setSettings({ ...settings, ...changes, replace: false });
+    setResult({ kind: "idle" });
+  }
+
   async function saveDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (disabled || saving || !edition) return;
     const { profile_id: profileId, content_version: contentVersion } = edition;
+    let artifact: { format: "dxf" } | { format: "hpgl"; rollWidthUm: number } = { format: "dxf" };
+    if (settings.format === "hpgl") {
+      const millimetres = /^(\d*)(?:\.(\d{1,3}))?$/.exec(settings.rollWidth.trim());
+      const rollWidthUm = millimetres ? Number(millimetres[1] + (millimetres[2] ?? "").padEnd(3, "0")) : 0;
+      if (!Number.isSafeInteger(rollWidthUm) || rollWidthUm <= 0) {
+        setResult({ kind: "failed", field: "roll_width", message: "Enter a positive roll width in millimetres with up to three decimal places." });
+        const input = event.currentTarget.elements.namedItem("roll_width");
+        if (input instanceof HTMLElement) input.focus();
+        return;
+      }
+      artifact = { format: "hpgl", rollWidthUm };
+    }
     setSaving(true);
     setResult({ kind: "running" });
     try {
-      const files = await invoke<string[]>("export_profile_dxf_draft", {
-        session, view, profileId, contentVersion, notchContext: settings.notchContext || null, replace: settings.replace,
+      const files = await invoke<string[]>("export_profile_draft", {
+        session, view, request: { profileId, contentVersion, artifact,
+          notchContext: settings.notchContext || null, replace: settings.replace },
       });
       setResult({ kind: "saved", files });
     } catch (failure) {
-      setResult({ kind: "failed", message: errorMessage(failure, "The DXF draft could not be saved.") });
+      setResult({ kind: "failed", message: errorMessage(failure, "The draft could not be saved.") });
     } finally {
       setSaving(false);
     }
   }
 
   return <section className="project-details profile-editor" id="draft-export-panel" aria-labelledby="draft-export-title">
-    <h2 id="draft-export-title">Factory Profile DXF draft</h2>
+    <h2 id="draft-export-title">Factory Profile draft export</h2>
     {inventory.kind === "loading" && <p role="status">Loading saved Factory Profile editions…</p>}
     {inventory.kind === "failed" && <p className="error" role="alert">{inventory.error}</p>}
     {ready && (ready.editions.length > 0 ? <form id="draft-export-form" onSubmit={saveDraft}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || saving} aria-busy={saving}>
-        <label><span>Factory Profile edition</span><select name="edition" value={settings.edition} required onChange={(event) => {
-          setSettings({ ...settings, edition: event.currentTarget.value, replace: false });
-          setResult({ kind: "idle" });
-        }}>
+        <label><span>Draft format</span><select name="format" value={settings.format}
+          onChange={(event) => changeSettings({ format: event.currentTarget.value })}>
+          <option value="dxf">Named-layer DXF</option>
+          <option value="hpgl">HPGL</option>
+        </select></label>
+        <label><span>Factory Profile edition</span><select name="edition" value={settings.edition} required
+          onChange={(event) => changeSettings({ edition: event.currentTarget.value })}>
           <option value="" disabled>Choose an edition</option>
           {ready.editions.map(({ path, profile_id, content_version }) => <option key={path} value={path}>
             {profile_id} · {content_version}
           </option>)}
         </select></label>
-        <label><span>Notch dimensions</span><select name="notch_context" value={settings.notchContext} onChange={(event) => {
-          setSettings({ ...settings, notchContext: event.currentTarget.value, replace: false });
-          setResult({ kind: "idle" });
-        }}>
+        <label><span>Notch dimensions</span><select name="notch_context" value={settings.notchContext}
+          onChange={(event) => changeSettings({ notchContext: event.currentTarget.value })}>
           <option value="">No bound notches</option>
           <option value="sample">Sample</option>
           <option value="production">Production</option>
         </select></label>
+        {settings.format === "hpgl" && <label><span>Usable roll width (mm)</span>
+          <input name="roll_width" type="text" inputMode="decimal" required placeholder="320" value={settings.rollWidth}
+            aria-invalid={rollWidthInvalid || undefined} aria-errormessage={rollWidthInvalid ? "draft-export-error" : undefined}
+            onChange={(event) => changeSettings({ rollWidth: event.currentTarget.value })} />
+        </label>}
         <label className="draft-export-replace"><input type="checkbox" checked={settings.replace}
           onChange={(event) => setSettings({ ...settings, replace: event.currentTarget.checked })} />
           Replace the existing draft
         </label>
-        <button type="submit" disabled={!edition}>Save DXF draft</button>
+        <button type="submit" disabled={!edition}>Save draft</button>
       </fieldset>
     </form> : <p role="status">Save a Factory Profile edition to use this format.</p>)}
     {ready && ready.diagnostics.length > 0 && <ul aria-label="Edition diagnostics">
       {ready.diagnostics.map(({ path, message }) => <li key={path}>{path} · {message}</li>)}
     </ul>}
-    {result.kind === "failed" && <p className="error" role="alert">{result.message}</p>}
+    {result.kind === "failed" && <p className="error" id="draft-export-error" role="alert">{result.message}</p>}
     <div role="status">
-      {saving && <p>Saving DXF draft…</p>}
+      {saving && <p>Saving draft…</p>}
       {result.kind === "saved" && <>
         <p>Saved the draft and its record in the project.</p>
         <ul>{result.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
