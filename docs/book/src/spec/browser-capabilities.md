@@ -220,6 +220,12 @@ For example, after `1.0.0`, change the answers and preview `1.1.0`. Saving
 preserves the prior edition. A version conflict preserves the current
 project and reports how to correct the edition.
 
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+the setup actions and progress messages expand. The questions, choices
+and diagnostic text come from the engine’s Factory Profile catalogue.
+For example, saving the reviewed cutting-room edition still shows its
+exact path in the project image.
+
 ### View a saved edition
 
 In the **Factory Profile** panel, choose **Saved editions**. Select

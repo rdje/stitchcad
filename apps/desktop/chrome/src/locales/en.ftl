@@ -345,3 +345,13 @@ candidate-format-named-dxf = Named DXF
 candidate-format-pdf = PDF
 candidate-usable-width = { $width } mm usable
 candidate-prepare-failed = The release candidate could not be prepared.
+
+profile-heading = Factory Profile
+profile-setup-intro = Set up a single-size named-layer DXF draft.
+profile-setup-preview = Preview profile
+profile-setup-save = Save reviewed edition
+profile-setup-loading = Loading Factory Profile questions…
+profile-setup-previewing = Preparing Factory Profile preview…
+profile-setup-preview-ready = Factory Profile preview ready.
+profile-setup-saving = Saving Factory Profile edition…
+profile-setup-saved-image = Saved in this project image · { $path }

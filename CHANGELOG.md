@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1344 — localize browser Factory Profile setup
+
+Expand setup, preview and save controls.
+
 ## STITCHCAD-G1-1343 — localize desktop release candidates
 
 Show exact HPGL target widths (D521).
@@ -216,20 +220,16 @@ Protect the pinned draft and record together on export (D517).
 Check writer inputs by stage and open the saved field.
 
 ## STITCHCAD-G1-1282 — show desktop uncertainty and evidence
-
-Inspect saved fields and each exact evidence claim in the desktop app.
-
+Inspect saved fields and exact evidence claims.
 ## STITCHCAD-G1-1281 — show browser format policy
-
-Check writer inputs by stage and open the saved field from its result.
-
+Check each writer stage and open the saved field.
 ## STITCHCAD-G1-1280 — show browser uncertainty and evidence
 
-Open saved fields and inspect the evidence behind each exact claim.
+Inspect saved fields and exact evidence.
 
 ## STITCHCAD-G1-1279 — link export refusals to fields
 
-Include the writer's blocking field in CLI and MCP diagnostics.
+Name the blocking field in CLI and MCP diagnostics.
 
 ## STITCHCAD-G1-1278 — inspect required format fields
 Read policy and resolution for named DXF, HPGL and PDF format inputs.

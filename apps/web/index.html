@@ -26,7 +26,7 @@
         <button id="save-browser-copy" type="button" hidden disabled></button>
         <button id="show-piece-list" type="button" aria-controls="piece-panel" aria-expanded="false" hidden></button>
         <button id="show-grading" type="button" aria-controls="grading-panel" aria-expanded="false" hidden></button>
-        <button id="show-profile-editor" type="button" aria-controls="profile-editor" aria-expanded="false" hidden>Factory Profile</button>
+        <button id="show-profile-editor" type="button" aria-controls="profile-editor" aria-expanded="false" hidden></button>
       </div>
       <fieldset id="viewport-controls" disabled>
         <button id="zoom-out" type="button">−</button>
@@ -180,7 +180,7 @@
         <p id="grading-notice" hidden></p>
       </aside>
       <aside class="workspace-panel" id="profile-editor" aria-labelledby="profile-editor-title" hidden>
-        <h2 id="profile-editor-title">Factory Profile</h2>
+        <h2 id="profile-editor-title"></h2>
         <button id="show-profile-editions" type="button" aria-controls="profile-editions" aria-expanded="false">Saved editions</button>
         <section id="profile-editions" aria-label="Saved editions" hidden>
           <form id="profile-edition-form">
@@ -398,17 +398,17 @@
           <ul id="profile-parameter-checks" aria-label="Constraint checks" hidden></ul>
           <button id="save-profile-parameter" type="button" hidden disabled>Save reviewed change</button>
         </section>
-        <p>Set up a single-size named-layer DXF draft.</p>
+        <p id="profile-setup-intro"></p>
         <form id="profile-form">
           <fieldset id="profile-controls" disabled>
             <div class="profile-fields" id="profile-identity"></div>
             <div class="profile-fields" id="profile-questions"></div>
-            <button type="submit">Preview profile</button>
+            <button id="preview-profile-setup" type="submit"></button>
           </fieldset>
           <p id="profile-diagnostic" role="alert" hidden></p>
         </form>
         <section id="profile-preview" class="profile-review" hidden></section>
-        <button id="save-profile-edition" type="button" disabled hidden>Save reviewed edition</button>
+        <button id="save-profile-edition" type="button" disabled hidden></button>
         <p id="saved-profile-edition" role="status" hidden></p>
       </aside>
       <main id="stage" aria-keyshortcuts="Enter Shift+Enter" tabindex="-1">

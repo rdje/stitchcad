@@ -717,6 +717,14 @@ function configureGradingControls(message) {
   document.getElementById("grade-findings-title").textContent = message("grade-findings-heading");
 }
 
+function configureProfileSetupControls(message) {
+  profileButton.textContent = message("profile-heading");
+  document.getElementById("profile-editor-title").textContent = message("profile-heading");
+  document.getElementById("profile-setup-intro").textContent = message("profile-setup-intro");
+  document.getElementById("preview-profile-setup").textContent = message("profile-setup-preview");
+  saveProfileEdition.textContent = message("profile-setup-save");
+}
+
 function configureDraftExportControls(message) {
   document.getElementById("export-format-label").textContent = message("draft-export-format");
   document.getElementById("export-format-canonical").textContent = message("draft-pattern-json");
@@ -947,6 +955,7 @@ async function start() {
   configureProjectControls(shellMessage);
   configurePieceControls(shellMessage);
   configureGradingControls(shellMessage);
+  configureProfileSetupControls(shellMessage);
   configureDraftExportControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
@@ -2207,7 +2216,7 @@ async function start() {
     if (profileButton.disabled) return;
     showProjectPanel(profilePanel.hidden ? profilePanel : null);
     if (profilePanel.hidden || profileSetup !== null) return;
-    await projectOperation("Loading Factory Profile questions…", async () => {
+    await projectOperation(shellMessage("profile-setup-loading"), async () => {
       const setup = await active.request("describe_profile_setup");
       profileInputs = showProfileFields(setup);
       profileSetup = setup;
@@ -2636,7 +2645,7 @@ async function start() {
     const answers = Object.fromEntries(profileSetup.questions.map(({field, choices}) => [
       field, choices[profileInputs.get(field).value]?.value,
     ]));
-    await projectOperation("Preparing Factory Profile preview…", async () => {
+    await projectOperation(shellMessage("profile-setup-previewing"), async () => {
       const {profile, diagnostic} = await active.request("preview_profile_setup", {...identity, answers});
       if (diagnostic) {
         profileDiagnostic.textContent = diagnostic.message;
@@ -2650,18 +2659,18 @@ async function start() {
       showProfilePreview(profileSetup, profile);
       reviewedProfile = profile;
       saveProfileEdition.hidden = false;
-      showStatus("Factory Profile preview ready.");
+      showStatus(shellMessage("profile-setup-preview-ready"));
     });
     if (!profilePanel.hidden) invalidProfileInput?.focus();
   });
 
   saveProfileEdition.addEventListener("click", async () => {
     if (saveProfileEdition.disabled || reviewedProfile === null) return;
-    await projectOperation("Saving Factory Profile edition…", async () => {
+    await projectOperation(shellMessage("profile-setup-saving"), async () => {
       const path = await active.request("save_profile_setup", reviewedProfile);
       clearDownload(projectDownload);
       reviewedProfile = null;
-      savedProfileEdition.textContent = "Saved in this project image · " + path;
+      savedProfileEdition.textContent = shellMessage("profile-setup-saved-image", {path});
       savedProfileEdition.hidden = false;
       if (!profileEditions.hidden) await loadProfileEditions();
       else if (!exportProfileSettings.hidden) {

@@ -3,9 +3,9 @@
 ## Goal
 Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G4-PROFILES.14`, then G6/G7.
 ## Acceptance Criteria
-§11 clause table in `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
+§11 clauses: `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
 ## Task Tree
-- ID: `G5-SHELLS.1` `in_progress` (Tauri/wgpu, `sc-api`, ADR-0002, OS CI, §10 budgets).
+- ID: `G5-SHELLS.1` `in_progress` (Tauri/wgpu, `sc-api`, ADR-0002, OS CI, §10).
 - ID: `G5-SHELLS.1.host` `done` (`489f8a59`, D465–D466).
 - ID: `G5-SHELLS.1.canvas` `done`
 - ID: `G5-SHELLS.1.canvas.scene` `done` (`0e6c84cd`, D467–D468).
@@ -35,7 +35,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.3.nav.native.controls` `done` (`83157996`, D487).
 - ID: `G5-SHELLS.3.nav.native.pointer` `done` (`3fbe76a2`).
 - ID: `G5-SHELLS.3.nav.native.platforms` `done` (`2526d85b`, D488 GTK Wayland).
-- ID: `G5-SHELLS.3.nav.native.verify` `blocked` (Windows pointer after `.1.targets.verify.hosted`).
+- ID: `G5-SHELLS.3.nav.native.verify` `blocked` (Windows pointer: `.1.targets.verify.hosted`).
 - ID: `G5-SHELLS.3.nav.x11` `done` (1187, Xorg viewport).
 - ID: `G5-SHELLS.3.pick.range` `done` (1166, D489, exact search).
 - ID: `G5-SHELLS.3.pick.web` `done` (`2373c618`).
@@ -63,7 +63,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.4.cut-plan` `done` (1193, MCP).
 - ID: `G5-SHELLS.4.cut-plan.web` `done` (1194).
 - ID: `G5-SHELLS.4.cut-plan.native` `done` (1195).
-- ID: `G5-SHELLS.4.materials` `done` (1196, D506, book/G3 claims, `8620b30b`).
+- ID: `G5-SHELLS.4.materials` `done` (1196, D506, G3/book, `8620b30b`).
 - ID: `G5-SHELLS.4.materials.web` `done` (1197).
 - ID: `G5-SHELLS.4.materials.native` `done` (1198).
 - ID: `G5-SHELLS.4.layer-index` `done` (1199).
@@ -76,14 +76,14 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.5.size-set.native` `done` (1205).
 - ID: `G5-SHELLS.5.regenerate.web` `done` (1206).
 - ID: `G5-SHELLS.5.regenerate.native` `done` (1207).
-- ID: `G5-SHELLS.5.rule-intake` `done` (1208, D507). Hip 1000, dart XS 40/M 45 mm. XS refused M declaration.
-- ID: `G5-SHELLS.5.rule-evidence` `done` (1209, D508, 16 waist findings to 780 µm, chapter scope).
+- ID: `G5-SHELLS.5.rule-intake` `done` (1208, D507). Hip 1000, dart XS 40/M 45 mm. XS refused M.
+- ID: `G5-SHELLS.5.rule-evidence` `done` (1209, D508, 16 waist findings ≤780 µm).
 - ID: `G5-SHELLS.5.grade.web` `done` (1210).
 - ID: `G5-SHELLS.5.grade.native` `done` (1211).
 - ID: `G5-SHELLS.5.extremes.web` `done` (1212).
 - ID: `G5-SHELLS.5.extremes.native` `done` (1213).
 - ID: `G5-SHELLS.5.output-atomicity` `done` (1214, D509, `XS Petite` refusal preserves family/digests).
-- ID: `G5-SHELLS.5.export.web` `done` (1215, ten files match MCP, D510–D511 claims).
+- ID: `G5-SHELLS.5.export.web` `done` (1215, 10 files match MCP, D510–D511).
 - ID: `G5-SHELLS.5.export.native` `done` (1216).
 - ID: `G5-SHELLS.6` `in_review` (Parameters, constraints, evidence, effects. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.6.questions` `done` (1217, D512).
@@ -201,6 +201,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.native-production` `done` (1341).
 - ID: `G5-SHELLS.12.catalog.web-candidate` `done` (1342).
 - ID: `G5-SHELLS.12.catalog.native-candidate` `done` (1343, D521 P3).
+- ID: `G5-SHELLS.12.catalog.web-profile-setup` `done` (1344).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -222,13 +223,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-profile-setup` | `pending` | Guided setup. |
+| 1 | `G5-SHELLS.12.catalog.native-profile-setup` | `pending` | Guided setup. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-candidate
-- [x] Root cause — React width 9007199254740.991 lost a digit (rc=1).
-- [x] Addressed — 277 IDs, exact widths and IPC replay (rc=0).
-- [x] No regression — seven CLI files, refusal and book (rc=0).
+### G5-SHELLS.12.catalog.web-profile-setup
+- [x] Root cause — Wasm replay missed expanded setup button (rc=1).
+- [x] Addressed — 286 IDs and setup replay (rc=0).
+- [x] No regression — four typed answers, save/reopen and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1343.
+Seed `0e468ab0`. STITCHCAD-G1-1344.

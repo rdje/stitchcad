@@ -229,6 +229,11 @@ use Fluent for target actions and results. The browser also expands the
 download labels. Updating an HPGL target keeps its place in the list and
 shows the exact usable width alongside the edition.
 
+[Browser Factory Profile setup](browser-capabilities.md#preview-a-factory-profile)
+uses the shell catalogue for its actions and save messages. The engine’s
+profile catalogue supplies the questions, choices and field diagnostics.
+The same typed answers produce the same edition in expanded-text mode.
+
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
 rejects missing IDs and arguments. For example, the check catches a missing
