@@ -643,6 +643,10 @@ For example, keep **Named-layer DXF**, add **HPGL plotter draft**, and
 choose **Preview change**. The review shows the proposed target list and
 the constraint checks for those targets.
 
+The expanded-text preview expands the editor labels and review actions.
+The target choices retain their registered names and IDs, and a saved
+edition reopens with the same choices checked.
+
 If a rule names a target you remove, the preview identifies its scope.
 Retain the target or revise the rule before removing it. **Save reviewed
 change** writes the exact proposed edition to the open project folder.

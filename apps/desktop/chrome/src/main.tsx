@@ -947,7 +947,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
       onClick={() => toggleEditor("parameters")}>{shellMessage("profile-parameter-edit")}</button>
     <button type="button" className="edit-profile-parameter" aria-controls="profile-target-edit"
       aria-expanded={editing === "targets"} disabled={disabled}
-      onClick={() => toggleEditor("targets")}>Edit accepted targets</button>
+      onClick={() => toggleEditor("targets")}>{shellMessage("profile-target-edit")}</button>
     {profile.constraints_ast?.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-rule-edit" aria-expanded={editing === "rules"} disabled={disabled}
       onClick={() => toggleEditor("rules")}>Edit saved rules</button>}
@@ -986,7 +986,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
           targetChoices={catalog.artifact_targets} />
       </>}
     </section>
-    <section id="profile-target-edit" aria-label="Accepted target change" hidden={editing !== "targets"}>
+    <section id="profile-target-edit" aria-label={shellMessage("profile-target-region")} hidden={editing !== "targets"}>
       {editing === "targets" && !catalog && loading}
       {editing === "targets" && catalog && <ProfileTargetsChange session={session} setup={setup} profile={profile}
         disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
@@ -1418,16 +1418,16 @@ function ProfileTargetsChange({
   return <>
     <form id="profile-target-form" onSubmit={previewChange} onInput={clear}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
-        <label><span>Next edition</span><input required value={nextEdition} autoComplete="off"
+        <label><span>{shellMessage("profile-change-edition")}</span><input required value={nextEdition} autoComplete="off"
           placeholder="1.1.0" onChange={(event) => setNextEdition(event.currentTarget.value)} /></label>
         <fieldset className="profile-target-choices">
-          <legend>Accepted targets</legend>
+          <legend>{shellMessage("profile-target-choices")}</legend>
           {choices.map((target) => <label key={target}>
             <input type="checkbox" name="accepts" value={target} defaultChecked={accepted.has(target)} />
             <span>{labels.get(target) ?? target}</span>
           </label>)}
         </fieldset>
-        <button type="submit">Preview change</button>
+        <button type="submit">{shellMessage("profile-change-preview")}</button>
       </fieldset>
     </form>
     {review.kind !== "idle" &&

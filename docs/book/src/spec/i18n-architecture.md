@@ -267,8 +267,9 @@ The [browser](browser-capabilities.md#edit-notch-geometry) and
 [desktop](native-desktop.md#edit-notch-geometry) notch and shrinkage
 controls expand their captions while preserving millimetres, axis names
 and exact entered values.
-The [browser target editor](browser-capabilities.md#edit-accepted-targets)
-expands its labels and actions. Target IDs and rule scopes remain exact.
+The [browser](browser-capabilities.md#edit-accepted-targets) and
+[desktop](native-desktop.md#edit-accepted-targets) target editors expand
+their labels and actions. Target IDs and rule scopes remain exact.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
