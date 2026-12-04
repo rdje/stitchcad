@@ -11,7 +11,7 @@ Labels wrap around authored anchors and reserve the measurement area (D481, D493
 Browser piece buttons send a view-only action. The shell projects a closed cut outline with the same transform as the canvas. The current row follows both outline and boundary picks (1189).
 Both shells share the arranged cut line. Native rows carry a scene number to reject stale input. The renderer test checks the added segments and their buffer bound. D504 leaves native window proof to G5-SHELLS.10 (1190).
 Browser preview sends label text with the opening rows. The saved draft and rebuilt worker agree on `shell` and `place on fold at CF`. D505 tracks build provenance on live reload. The earlier Wasm was overwritten (1191).
-
+Native preview uses the same draft's label lines and admits selection from the current drawing only. macOS build and chrome checks passed (1192).
 ## Native canvas pointer input
 
 Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both treat motion under three pixels as a click and use Shift on release. Xorg and Weston passed drag and wheel (1187). D499 owns QEMU modifiers. Inline GTK units avoid clipped popups (1182, D500).

@@ -116,6 +116,11 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .piece-choice:hover:enabled { background: #e6efe9; }
 .piece-choice[aria-current="true"] { background: #f9edcf; border-color: #9c671b; }
 .piece-list tr > :last-child { text-align: end; font-variant-numeric: tabular-nums; }
+.piece-label-preview { margin-top: .65rem; overflow-wrap: anywhere; }
+.piece-label-preview h2 { margin: 0 0 .3rem; font-size: .9rem; }
+.piece-label-preview p, .piece-label-preview ul { margin: 0; }
+.piece-label-preview ul { padding-inline-start: 1.2rem; }
+.piece-label-preview li { white-space: pre-wrap; }
 .error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }
 .status .error { margin-top: 8px; }
 

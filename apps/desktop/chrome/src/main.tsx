@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { mountGtkAnnotations, mountViewport } from "./viewport";
 import "./style.css";
 
-type DraftPiece = { name: string; size: string; quantity: number };
+type DraftPiece = { name: string; size: string; quantity: number; labels: string[] };
 type Drawing =
   | { status: "ready"; piece_count: number; piece_list: DraftPiece[]; view: string }
   | { status: "unavailable"; message: string };
@@ -38,7 +38,7 @@ function App() {
   const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
   const showingPieces = pieceListOpen && pieces.length > 0;
   const currentPiece = drawing?.status === "ready" && selection?.view === drawing.view
-    ? selection.piece : null;
+    ? pieces.find(({ name }) => name === selection.piece) : undefined;
 
   useEffect(() => {
     function selectionChanged(event: Event) {
@@ -137,7 +137,8 @@ function App() {
                     <tr key={piece.name}>
                       <th scope="row">
                         <button type="button" className="piece-choice" disabled={opening}
-                          aria-current={currentPiece === piece.name ? "true" : undefined}
+                          aria-current={currentPiece?.name === piece.name ? "true" : undefined}
+                          aria-controls="piece-label-preview"
                           onClick={() => selectPiece(piece.name)}>{piece.name}</button>
                       </th>
                       <td>{piece.size}</td>
@@ -146,6 +147,13 @@ function App() {
                   ))}
                 </tbody>
               </table>
+              <section className="piece-label-preview" id="piece-label-preview"
+                aria-labelledby="piece-label-title" hidden={!currentPiece}>
+                <h2 id="piece-label-title">Draft label text</h2>
+                {currentPiece && (currentPiece.labels.length > 0 ? (
+                  <ul>{currentPiece.labels.map((text, index) => <li key={index}>{text}</li>)}</ul>
+                ) : <p>This piece has no labels in the draft.</p>)}
+              </section>
             </section>
           )}
           <div className="status" role="status">

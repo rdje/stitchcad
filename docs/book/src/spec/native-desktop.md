@@ -176,6 +176,12 @@ it. The list shows the same draft as the canvas and leaves the saved project
 intact. The [browser piece list](browser-capabilities.md#inspect-the-draft-pieces)
 uses the same ordering.
 
+After selecting a piece, scroll below the rows to **Draft label text**. For
+`skirt_front`, the draft shows **shell** and a separate **place on fold at CF**
+line. This text comes from the same draft as the canvas annotations. Edit the
+source project and reopen it to change the labels. Export policies may add or
+substitute text in their own artifacts.
+
 The macOS 27.2.1 window showed all five revision `1` rows through the
 scrollable panel and kept **Fit pattern** available. A refused path retained
 the list, and opening an undrafted project cleared it. All seven saved

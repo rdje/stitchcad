@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1192 — preview draft labels in the native piece list
+
+Native selection shows the piece’s draft label text. The macOS build and chrome checks passed, including retention after a refused open and hiding stale selections.
+
 ## STITCHCAD-G1-1191 — preview the selected piece’s draft label text
 
 The browser shows the selected piece’s authored labels below its list. The Rust and release worker checks confirmed the exact text and an unchanged saved image. Live reload stays in G5.
@@ -867,16 +871,12 @@ Guarded cleanup removed 182 regenerable paths with zero residue. `git show 7fbfe
 The host monitor flags a sustained rise above 90%. `git show d688014b -- CHANGELOG.md`.
 ## STITCHCAD-G1-0967 — own the due pre-push gate
 Pre-push gate ownership and hosted checks. `git show 87db5807 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0966 — reconcile producer inventory before push (D381)
 Producer inventory and its local environment reconciled for 370 sources. `git show 41f2a095 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0965 — save requested handoff-ready pause
 Verified clean pause with the placement reference pointer. `git show 6d1d4fdc -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0964 — correct cache-inclusive RAM refusal (D380)
 Verified cache-adjusted historical RAM diagnostic. `git show a47d761f -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0963 — record authorized run and tighter RAM ceiling
 RAM decision and temporary compiler deferral. `git show a8b1fd0e -- CHANGELOG.md`.
 

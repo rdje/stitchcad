@@ -63,6 +63,7 @@ struct DraftPiece {
     name: String,
     size: String,
     quantity: u32,
+    labels: Vec<String>,
 }
 
 #[derive(Deserialize)]

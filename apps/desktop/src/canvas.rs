@@ -269,6 +269,11 @@ pub(super) async fn open(
                         name: piece.name.clone(),
                         size: piece.size.clone(),
                         quantity: piece.quantity,
+                        labels: piece
+                            .labels
+                            .iter()
+                            .map(|label| label.text.clone())
+                            .collect(),
                     })
                     .collect();
                 Ok((scene, piece_list))

@@ -11,7 +11,6 @@
 ## Goal
 
 Build native and web UX over the Rust bus with UI↔API↔MCP parity. Reuse `G1-SLICE.13` and replace the dev viewer at parity. `G4-PROFILES.14` admits G5. G6 owns conformance and pilots, G7 release.
-
 ## Acceptance Criteria
 
 See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-to-leaf table.
@@ -64,7 +63,6 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: hosted builds and junction test after SPINE.24 and push. Display the skirt on Windows.
 - ID: `G5-SHELLS.2`
   Status: `done`
-  Result: browser opens, draws, exports, saves and reopens. Chrome evidence in `.2.verify`.
 - ID: `G5-SHELLS.2.open`
   Status: `done`
   Evidence: `git show 0d6bbefb -- docs/tasks/G5-SHELLS.md`. Saved revision, diagnostic and refused-image controls passed.
@@ -90,11 +88,10 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `b91325ca`. Chrome profile measured.
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
-  Goal: pattern-scale navigation, snapping, picking, annotations and measurements in the user's units.
+  Goal: zoom, pan and fit through shared Rust. Snap, pick, show labels and measure in the user's units.
   Acceptance: implement the book's UX, route each interaction through the bus, and demonstrate micron-scale precision (ADR-0002).
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
-  Goal: zoom, pan and fit in the viewport and controls through shared Rust.
 - ID: `G5-SHELLS.3.nav.web`
   Status: `done`
   Evidence: `e16f6cca`, D485–D486.
@@ -182,6 +179,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.labels.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1191. Browser previews authored label text. Live reload in `.10`.
+- ID: `G5-SHELLS.4.labels.native`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1192. Native preview reads draft labels. Live checks in `.10`.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel with size sets, base size, both paths, equivalence report and per-mode interchange options.
@@ -232,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Native draft label preview. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Structured piece fields. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — previous Wasm sends no piece label text (`rc=1` in preview check).
-- [x] Addressed — Rust and rebuilt worker match the saved text for the front (`rc=0`).
-- [x] No regression — second piece, edge, clear, refused open, undrafted and identical save (`rc=0`).
+- [x] Root cause — the prior native chrome had no label preview (`rc=1`).
+- [x] Addressed — macOS build and native chrome presentation check passed (`rc=0`).
+- [x] No regression — switch, clear, refusal, stale view and seven hashes passed (`rc=0`).
 
 ## Verification Log
 
-2026-12-04 UTC: Rust, release Wasm, DOM/Canvas 2D and book checks pass.
+2026-12-04 UTC: macOS build, chrome presentation and book checks pass.
 
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1191.
+Seed `0e468ab0`. STITCHCAD-G1-1192.
