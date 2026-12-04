@@ -81,6 +81,14 @@ type DraftExportArtifact =
   | { format: "dxf" }
   | { format: "hpgl"; rollWidthUm: number }
   | { format: "pdf"; layout: string };
+type DraftExportRequest = {
+  profileId: string;
+  contentVersion: string;
+  artifact: DraftExportArtifact;
+  notchContext: string | null;
+  replace: boolean;
+};
+const draftFormatLabels = { dxf: "Named-layer DXF", hpgl: "HPGL", pdf: "PDF preview" };
 type ProductionReport = {
   profile_content_sha256: string;
   factory_candidate_fields?: Record<string, { value?: ProfileValue }>;
@@ -1856,9 +1864,12 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     edition: "", format: "dxf", notchContext: "", rollWidth: "", paperLayout: "a0", replace: false,
   });
   const [result, setResult] = useState<DraftExportResult>({ kind: "idle" });
+  const [targets, setTargets] = useState<DraftExportRequest[]>([]);
   const checkButton = useRef<HTMLButtonElement>(null);
   const manifestButton = useRef<HTMLButtonElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
+  const addTargetButton = useRef<HTMLButtonElement>(null);
+  const prepareTargetsButton = useRef<HTMLButtonElement>(null);
   const ready = inventory.kind === "ready" ? inventory.inventory : null;
   const edition = ready?.editions.find(({ path }) => path === settings.edition);
   const saving = result.kind === "running";
@@ -1891,7 +1902,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     setResult({ kind: "idle" });
   }
 
-  async function runDraftAction(form: HTMLFormElement, action: "save" | "prepare" | ProductionReview) {
+  function readDraftRequest(form: HTMLFormElement): DraftExportRequest | undefined {
     if (disabled || busy || !edition) return;
     const { profile_id: profileId, content_version: contentVersion } = edition;
     let artifact: DraftExportArtifact = { format: "dxf" };
@@ -1908,13 +1919,44 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     } else if (settings.format === "pdf") {
       artifact = { format: "pdf", layout: settings.paperLayout };
     }
+    return { profileId, contentVersion, artifact, notchContext: settings.notchContext || null, replace: settings.replace };
+  }
+
+  function runCurrentDraftAction(form: HTMLFormElement | null, action: "save" | "prepare" | ProductionReview) {
+    const request = form && readDraftRequest(form);
+    if (request) return runDraftAction(request, action);
+  }
+
+  function addTarget(form: HTMLFormElement | null) {
+    const request = form && readDraftRequest(form);
+    if (!request) return;
+    const target = { ...request, notchContext: null, replace: false };
+    const alreadySelected = targets.some(({ artifact }) => artifact.format === target.artifact.format);
+    setTargets(alreadySelected
+      ? targets.map((current) => current.artifact.format === target.artifact.format ? target : current)
+      : [...targets, target]);
+    setResult({ kind: "idle" });
+  }
+
+  function removeTarget(format: DraftExportArtifact["format"]) {
+    if (disabled || busy) return;
+    const remaining = targets.filter(({ artifact }) => artifact.format !== format);
+    setTargets(remaining);
+    setResult({ kind: "idle" });
+    (remaining.length ? prepareTargetsButton : addTargetButton).current?.focus();
+  }
+
+  async function runDraftAction(
+    request: DraftExportRequest | { artifacts: DraftExportRequest[] },
+    action: "save" | "prepare" | ProductionReview,
+  ) {
+    if (disabled || busy) return;
     setSaving(true);
     const production = action === "check" || action === "manifest";
     setResult(production
       ? { kind: "checking", review: action }
       : { kind: action === "prepare" ? "preparing" : "running" });
-    const args = { session, view, request: { profileId, contentVersion, artifact,
-      notchContext: settings.notchContext || null, replace: settings.replace } };
+    const args = { session, view, request };
     let finished = false;
     try {
       if (production) {
@@ -1975,14 +2017,12 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     {inventory.kind === "failed" && <p className="error" role="alert">{inventory.error}</p>}
     {ready && (ready.editions.length > 0 ? <form id="draft-export-form" onSubmit={(event) => {
       event.preventDefault();
-      return runDraftAction(event.currentTarget, "save");
+      return runCurrentDraftAction(event.currentTarget, "save");
     }}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
         <label><span>Draft format</span><select name="format" value={settings.format}
           onChange={(event) => changeSettings({ format: event.currentTarget.value })}>
-          <option value="dxf">Named-layer DXF</option>
-          <option value="hpgl">HPGL</option>
-          <option value="pdf">PDF preview</option>
+          {Object.entries(draftFormatLabels).map(([format, label]) => <option key={format} value={format}>{label}</option>)}
         </select></label>
         <label><span>Factory Profile edition</span><select name="edition" value={settings.edition} required
           onChange={(event) => changeSettings({ edition: event.currentTarget.value })}>
@@ -2016,19 +2056,30 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
           Replace the existing draft
         </label>
         <button type="submit" disabled={!edition}>Save draft</button>
-        <button ref={checkButton} type="button" disabled={!edition} onClick={(event) => {
-          const form = event.currentTarget.form;
-          if (form) return runDraftAction(form, "check");
-        }}>Check production inputs</button>
-        <button ref={manifestButton} type="button" disabled={!edition} onClick={(event) => {
-          const form = event.currentTarget.form;
-          if (form) return runDraftAction(form, "manifest");
-        }}>Preview production manifest</button>
-        <button type="button" disabled={!edition} onClick={(event) => {
-          const form = event.currentTarget.form;
-          if (form) return runDraftAction(form, "prepare");
-        }}>Prepare release candidate</button>
+        <button ref={checkButton} type="button" disabled={!edition}
+          onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "check")}>Check production inputs</button>
+        <button ref={manifestButton} type="button" disabled={!edition}
+          onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "manifest")}>Preview production manifest</button>
+        <button type="button" disabled={!edition}
+          onClick={(event) => runCurrentDraftAction(event.currentTarget.form, "prepare")}>Prepare release candidate</button>
+        <button ref={addTargetButton} type="button" disabled={!edition} onClick={(event) => addTarget(event.currentTarget.form)}>
+          {targets.some(({ artifact }) => artifact.format === settings.format) ? "Update candidate target" : "Add to release candidate"}
+        </button>
       </fieldset>
+      {targets.length > 0 && <fieldset className="profile-controls release-targets" aria-label="Selected release targets" disabled={disabled || busy}>
+        <ol>{targets.map(({ profileId, contentVersion, artifact }) => {
+          const label = draftFormatLabels[artifact.format];
+          const details = [label, profileId, contentVersion];
+          if (artifact.format === "hpgl") details.push(artifact.rollWidthUm / 1000 + " mm usable");
+          if (artifact.format === "pdf") details.push(artifact.layout.toUpperCase().replace("_TILED", " tiled"));
+          return <li key={artifact.format}>{details.join(" · ")}
+            <button type="button" aria-label={`Remove ${label} from the candidate`}
+              onClick={() => removeTarget(artifact.format)}>Remove</button>
+          </li>;
+        })}</ol>
+        <button ref={prepareTargetsButton} type="button"
+          onClick={() => runDraftAction({ artifacts: targets }, "prepare")}>Prepare selected targets</button>
+      </fieldset>}
       {checking && <button ref={cancelButton} type="button" disabled={!checkingJob || canceling}
         onClick={cancelProductionCheck}>{previewing ? "Cancel manifest preview" : "Cancel production check"}</button>}
     </form> : <p role="status">Save a Factory Profile edition to use this format.</p>)}

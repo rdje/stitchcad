@@ -7,6 +7,7 @@ mod renderer;
 use super::{
     open_saved_project, production_check, DraftDetails, DraftExportArtifact, DraftExportRequest,
     DraftPiece, DraftSizeSet, DrawingStatus, Navigation, ProjectError, ProjectSummary,
+    ReleaseCandidateRequest,
 };
 #[cfg(target_os = "macos")]
 use super::{EdgeMeasurement, PointerNavigation};
@@ -169,7 +170,9 @@ impl OpenProject {
         request: &DraftExportRequest,
         preview_manifest: bool,
     ) -> Result<String, ProjectError> {
-        let request = self.production_artifact_request(session, view, request)?;
+        self.check_profile_session(session)?;
+        self.check_view(view)?;
+        let request = self.production_artifact_request(request)?;
         let project = self.api.local_project_snapshot()?;
         let image = sc_viewer::project_to_image(&project)
             .map_err(|message| ProjectError::new("project_snapshot", message))?;
@@ -185,9 +188,25 @@ impl OpenProject {
         &mut self,
         session: &str,
         view: &str,
-        request: &DraftExportRequest,
+        request: &ReleaseCandidateRequest,
     ) -> Result<Value, ProjectError> {
-        let request = self.production_artifact_request(session, view, request)?;
+        self.check_profile_session(session)?;
+        self.check_view(view)?;
+        let request = match request {
+            ReleaseCandidateRequest::Single(request) => {
+                self.production_artifact_request(request)?
+            }
+            ReleaseCandidateRequest::Combined { artifacts } => {
+                let artifacts = artifacts
+                    .iter()
+                    .map(|request| self.production_artifact_request(request))
+                    .collect::<Result<Vec<_>, _>>()?;
+                Value::Object(BTreeMap::from([(
+                    "artifacts".to_owned(),
+                    Value::List(artifacts),
+                )]))
+            }
+        };
         let receipt = self.api.save_release_candidate(&request)?;
         receipt
             .as_object()
@@ -203,12 +222,8 @@ impl OpenProject {
 
     fn production_artifact_request(
         &self,
-        session: &str,
-        view: &str,
         request: &DraftExportRequest,
     ) -> Result<Value, ProjectError> {
-        self.check_profile_session(session)?;
-        self.check_view(view)?;
         let ProfileArtifactOptions {
             target, mut fields, ..
         } = self.profile_artifact_options(request, None)?;
@@ -587,6 +602,7 @@ impl OpenProject {
 mod project_tests {
     use super::{
         open_saved_project, DraftExportArtifact, DraftExportRequest, GradingPath, OpenProject,
+        ReleaseCandidateRequest,
     };
     use crate::production_check;
     use sc_store::{parse, DirectoryRepository, FilePath, MemoryRepository, Repository, Value};
@@ -1169,10 +1185,31 @@ mod project_tests {
             .expect_err("offered units do not authorize production");
         assert_eq!(refusal.field.as_deref(), Some("parameters[units]"));
         let blocked = project
-            .prepare_release_candidate("8", "1", &request("1.0.0", dxf))
+            .prepare_release_candidate(
+                "8",
+                "1",
+                &ReleaseCandidateRequest::Single(request("1.0.0", dxf)),
+            )
             .expect_err("production inputs do not supply a complete construction");
         assert_eq!(blocked.code, "release_incomplete");
         assert_eq!(blocked.field.as_deref(), Some("unresolved_assumptions"));
+        let selection = serde_json::from_str::<ReleaseCandidateRequest>(
+            r#"{"artifacts":[
+              {"profileId":"cutting-room","contentVersion":"1.0.0","notchContext":"sample",
+               "replace":true,"artifact":{"format":"dxf"}},
+              {"profileId":"cutting-room","contentVersion":"1.0.0","notchContext":null,
+               "replace":false,"artifact":{"format":"dxf"}}]}"#,
+        )
+        .expect("decode selected desktop targets");
+        let refused = project
+            .prepare_release_candidate("8", "1", &selection)
+            .expect_err("two requests cannot write the same candidate members");
+        assert_eq!(refused.code, "release_member_collision");
+        assert_eq!(refused.field.as_deref(), Some("artifacts[1]"));
+        assert!(serde_json::from_str::<ReleaseCandidateRequest>(
+            r#"{"artifacts":[],"artifact":{"format":"dxf"}}"#,
+        )
+        .is_err());
         assert_eq!(
             project
                 .api
@@ -2612,7 +2649,7 @@ pub(super) async fn prepare_release_candidate(
     app: AppHandle,
     session: String,
     view: String,
-    request: DraftExportRequest,
+    request: ReleaseCandidateRequest,
 ) -> Result<String, ProjectError> {
     with_open_project(app, move |opened| {
         opened

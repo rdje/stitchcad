@@ -756,6 +756,13 @@ struct DraftExportRequest {
     artifact: DraftExportArtifact,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum ReleaseCandidateRequest {
+    Single(DraftExportRequest),
+    Combined { artifacts: Vec<DraftExportRequest> },
+}
+
 #[tauri::command]
 async fn check_profile_production(
     session: String,
@@ -808,7 +815,7 @@ async fn cancel_profile_production(job: String, app: AppHandle) -> Result<(), Pr
 async fn prepare_release_candidate(
     session: String,
     view: String,
-    request: DraftExportRequest,
+    request: ReleaseCandidateRequest,
     app: AppHandle,
 ) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]

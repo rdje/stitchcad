@@ -164,7 +164,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.7.native` `done` (1282).
 - ID: `G5-SHELLS.7.native.policy` `done` (1283).
 - ID: `G5-SHELLS.8`
-  Status: `in_progress` (wizard: formats, grading, cut/sew, blocks, settings, preview, progress/cancel).
+  Status: `in_review` (wizard UI proof in .9/.10).
 - ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2).
 - ID: `G5-SHELLS.8.web.hpgl` `done` (1285).
 - ID: `G5-SHELLS.8.web.pdf` `done` (1286).
@@ -182,8 +182,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.native.prepare` `done` (1300).
 - ID: `G5-SHELLS.8.web.package` `done` (1301).
 - ID: `G5-SHELLS.8.web.multi` `done` (1302).
-- ID: `G5-SHELLS.8.native.multi`
-  Status: `pending` (combine desktop targets).
+- ID: `G5-SHELLS.8.native.multi` `done` (1303).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity. D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
@@ -194,18 +193,20 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
   Status: `pending` (localize units, construction and alerts. Check safety, coverage and RTL grain/winding/orientation).
 - ID: `G5-SHELLS.13`
   Status: `pending` (quote pack: quantities, fabric, graded POM, stitch/SPI, allowances, notions, version/date/style. Trace and block gaps. Order counts).
+- ID: `G5-SHELLS.13.inventory`
+  Status: `pending` (piece quantities and fabrics).
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.native.multi` | `pending` | Bundle desktop targets. |
+| 1 | `G5-SHELLS.13.inventory` | `pending` | Quote pack pieces. |
 ## Acceptance Checklist
-### G5-SHELLS.8.web.multi
-- [x] Root cause — `check-browser-release-multi.mjs` on prior JS/Wasm found no combined prepare control (rc=1).
-- [x] Addressed — same replay matched seven ordered CLI files and refused partial saves (rc=0).
-- [x] No regression — single prepare and download replays, book census (rc=0).
+### G5-SHELLS.8.native.multi
+- [x] Root cause — `check-release-multi.cjs` on prior TSX found no combined prepare (rc=1).
+- [x] Addressed — same replay matched seven CLI files; exact native production test rejected duplicate targets (rc=0).
+- [x] No regression — macOS build, single prepare and manifest replays, book census (rc=0).
 ## Verification Log
-Browser combines ordered targets. Live proof .10.
+Both shells combine targets. Live proof .10.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1302.
+Seed `0e468ab0`. STITCHCAD-G1-1303.

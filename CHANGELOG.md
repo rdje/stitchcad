@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1303 — prepare a combined desktop release candidate
+
+Save the selected targets in order and expose one candidate identity.
+
 ## STITCHCAD-G1-1302 — prepare a combined browser release candidate
 
 Save and download selected targets in order as one candidate.
@@ -551,17 +555,13 @@ Show pen and scalar qualifications and preserve settings on retries (`8b1af7e8`)
 ## STITCHCAD-G1-1090 — plot physical slit and V dimensions from the saved profile
 Plot compensated slits and Vs and refuse collapsed V mouths (`0a7538b0`).
 ## STITCHCAD-G1-1089 — qualify omitted notch strokes on HPGL drafts
-
-Plots qualify omitted notch strokes and keep the cut contour, independent drills and observation record (`f50a1e3e`).
+Qualify omitted notches; retain contours, drills and evidence (`f50a1e3e`).
 ## STITCHCAD-G1-1088 — select the plotted contour from the saved allowance policy
-
-HPGL selects and checks the profile's cut or net contour and qualifies downstream mode (`316339cb`).
+Check profile contours and qualify downstream mode (`316339cb`).
 ## STITCHCAD-G1-1087 — plot review paths while seam allowance is open
-
-HPGL review drafts keep sew lines, labels and drills, and qualify omitted cut contours and notches (`57f18f00`).
+Keep sew lines, labels and drills; mark absent cut paths and notches (`57f18f00`).
 ## STITCHCAD-G1-1086 — apply saved material compensation to HPGL drafts
-
-HPGL checks compensated geometry and qualifies uncompensated review plots when policy permits (`d518ff2d`).
+Check compensated geometry and qualify uncompensated review plots (`d518ff2d`).
 ## STITCHCAD-G1-1085 — check material width and knife bends before plotting
 
 HPGL checks cross-grain width and knife bends and records the scalar settings that passed (`c6215eb8`).

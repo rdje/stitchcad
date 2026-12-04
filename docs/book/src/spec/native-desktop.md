@@ -365,6 +365,21 @@ same request verifies and reuses the saved candidate. A changed project
 or conflicting candidate bytes blocks the save.
 [Candidate identity and approval](release-contract.md#3-identity-approval-and-stale-ification)
 
+### Combine release targets
+
+Choose a format, saved edition and writer settings, then select **Add to
+release candidate**. For example, add **HPGL** at 320 mm usable width,
+then **PDF preview** with **A4 tiled**. The list preserves each target's
+settings and order. **Update candidate target** replaces a target's
+settings in place. Remove a target and add it again to move it to the end.
+
+Select **Prepare selected targets** to save one unapproved candidate
+with one manifest and an artifact and companion for each target. If any
+target is blocked, the entire save is refused. The candidate uses the
+open drawing and production policy, including production notch dimensions
+where bound by the profile.
+[Combined candidate requirements](release-contract.md#3-identity-approval-and-stale-ification)
+
 ## Preview a Factory Profile
 
 Open a saved project folder and choose **Factory Profile**. Enter the
