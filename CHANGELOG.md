@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1316 — preview a quote pack on desktop
+
+Share quote details with the browser and verify the desktop session and drawing.
+
 ## STITCHCAD-G1-1315 — save and download a checked browser quote
 
 Save the exact JSON and printable HTML together and offer verified downloads.
@@ -701,23 +705,19 @@ Factory Profile solving uses recorded domains and provenance, and preserves all 
 ## STITCHCAD-G1-1041 — render Factory Profile rule explanations
 Rule explanations keep unknowns visible (`810aa940`).
 ## STITCHCAD-G1-1040 — persist typed Factory Profile rules
-Factory Profiles persist versioned rules and validate fields, scope, units and templates (`4e3992e6`).
+Persist versioned rules and validate scope, units and templates (`4e3992e6`).
 ## STITCHCAD-G1-1039 — assign deterministic handles to numbered DXF records
 Numbered grading modes emit R13 handles. The post-fix ezdxf audit remains open.
 `git show e25c28e4 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1038 — enforce the generated-artifact policy in the Git index
-Hooks and CI refuse forced artifact additions. Existing outputs are frozen until migration. `git show aab368f4 -- CHANGELOG.md`.
+Hooks and CI refuse forced artifact additions and freeze legacy outputs (`aab368f4`).
 ## STITCHCAD-G1-1037 — complete guarded daily artifact cleanup
-
-The guarded cleanup removed three output trees and misplaced logs. The residue check passed. `git show 37748599 -- CHANGELOG.md`.
+Removed three output trees and stray logs. Residue check passed (`37748599`).
 ## STITCHCAD-G1-1032 — the dev shell's check fails on the hosted Linux runner,and the gauge now shows why a check failed
-
 G2-02 had passed on this Mac only. On Linux two of its checks fail. A failing check's last lines now reach the gauge's output,so the next run says which. The book says the check has passed on macOS only.
 ## STITCHCAD-G1-1031 — the first hosted run:Z3 agrees with the kernel,ezdxf finds a real defect,and Windows needed long paths
-
 Z3 agreed on every seed. ezdxf read every entity where our files say,and repaired the numbered files' missing handles:D416,open. Windows could not check out paths of 241 characters,and now enables long paths.
 ## STITCHCAD-G1-1030 — the publication contract pins 1029's changes,and the CI-environment suite is green
-
 That contract accepts a change only against an immutable commit,so it now names c12defe5. Two frozen cargo commands name each run's own build directory. Part1096 retains 11 older closed leaves of the runtime-proof file.
 ## STITCHCAD-G1-1029 — the full pre-push gate is green again,after nine defects 47 commits left unseen
 

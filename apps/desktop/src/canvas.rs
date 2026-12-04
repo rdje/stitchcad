@@ -130,15 +130,29 @@ impl OpenProject {
             })
     }
 
-    fn check_profile_session(&self, session: &str) -> Result<(), ProjectError> {
+    fn check_project_session(&self, session: &str) -> Result<(), ProjectError> {
         if self.session.to_string() == session {
             Ok(())
         } else {
             Err(ProjectError::new(
                 "project_changed",
-                "This Factory Profile request belongs to an earlier open project.",
+                "This request belongs to an earlier open project.",
             ))
         }
+    }
+
+    fn preview_quote_pack(&mut self, session: &str, view: &str) -> Result<Value, ProjectError> {
+        self.check_project_session(session)?;
+        self.check_view(view)?;
+        let receipt = self.api.call("preview_quote_pack", &Value::Null)?;
+        receipt
+            .as_object()
+            .and_then(|fields| fields.get("result"))
+            .cloned()
+            .map(sc_cli::profile_setup::edition_for_display)
+            .ok_or_else(|| {
+                ProjectError::new("quote_report", "The quote preview returned no report.")
+            })
     }
 
     fn export_profile_draft(
@@ -147,7 +161,7 @@ impl OpenProject {
         view: &str,
         request: &DraftExportRequest,
     ) -> Result<Vec<String>, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         self.check_view(view)?;
         let ProfileArtifactOptions {
             format,
@@ -170,7 +184,7 @@ impl OpenProject {
         request: &DraftExportRequest,
         preview_manifest: bool,
     ) -> Result<String, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         self.check_view(view)?;
         let request = self.production_artifact_request(request)?;
         let project = self.api.local_project_snapshot()?;
@@ -190,7 +204,7 @@ impl OpenProject {
         view: &str,
         request: &ReleaseCandidateRequest,
     ) -> Result<Value, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         self.check_view(view)?;
         let request = match request {
             ReleaseCandidateRequest::Single(request) => {
@@ -313,7 +327,7 @@ impl OpenProject {
     }
 
     fn list_profile_editions(&mut self, session: &str) -> Result<Value, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         Ok(self
             .api
             .call("list_profile_editions", &Value::Object(BTreeMap::new()))?)
@@ -325,7 +339,7 @@ impl OpenProject {
         profile_id: String,
         version: String,
     ) -> Result<Value, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         Ok(self
             .api
             .read_profile_edition_for_display(&profile_id, &version)?)
@@ -337,7 +351,7 @@ impl OpenProject {
         profile_id: String,
         version: String,
     ) -> Result<Value, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         let pin = Value::Object(BTreeMap::from([
             ("profile_id".to_owned(), Value::Text(profile_id)),
             ("content_version".to_owned(), Value::Text(version)),
@@ -355,7 +369,7 @@ impl OpenProject {
         target: String,
         stage: String,
     ) -> Result<Value, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         let args = Value::Object(BTreeMap::from([
             ("profile_id".to_owned(), Value::Text(profile_id)),
             ("content_version".to_owned(), Value::Text(version)),
@@ -374,7 +388,7 @@ impl OpenProject {
         version: String,
         parameter: String,
     ) -> Result<Value, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         let pin = Value::Object(BTreeMap::from([
             ("profile_id".to_owned(), Value::Text(profile_id)),
             ("content_version".to_owned(), Value::Text(version)),
@@ -398,7 +412,7 @@ impl OpenProject {
         session: &str,
         draft: &str,
     ) -> Result<Value, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         self.reviewed_change = None;
         let args = sc_cli::profile_setup::parse_observation_editor_input(draft)
             .map_err(|message| ProjectError::new("profile_observation", message))?;
@@ -419,7 +433,7 @@ impl OpenProject {
         session: &str,
         draft: &str,
     ) -> Result<Value, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         self.reviewed_change = None;
         let args = sc_store::parse(draft)
             .map_err(|error| ProjectError::new("profile_withdrawal", error.to_string()))?;
@@ -439,7 +453,7 @@ impl OpenProject {
         session: &str,
         token: &str,
     ) -> Result<String, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         let revocation = self
             .reviewed_change
             .as_ref()
@@ -473,7 +487,7 @@ impl OpenProject {
         session: &str,
         token: &str,
     ) -> Result<String, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         let observation = self
             .reviewed_change
             .as_ref()
@@ -532,7 +546,7 @@ impl OpenProject {
         change: &str,
         tool: &str,
     ) -> Result<Value, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         self.reviewed_change = None;
         let change = parse_parameter_editor_input(change)
             .map_err(|error| ProjectError::new("profile_parameter", error.to_string()))?;
@@ -552,7 +566,7 @@ impl OpenProject {
         session: &str,
         token: &str,
     ) -> Result<String, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         let profile = self
             .reviewed_change
             .as_ref()
@@ -577,7 +591,7 @@ impl OpenProject {
         session: &str,
         profile: Value,
     ) -> Result<String, ProjectError> {
-        self.check_profile_session(session)?;
+        self.check_project_session(session)?;
         let receipt = self.api.save_profile_edition(profile).map_err(|error| {
             let message = sc_cli::profile_setup::save_error_key(&error.code)
                 .and_then(|key| {
@@ -1078,6 +1092,60 @@ mod project_tests {
                 .join(path)
                 .exists());
         }
+    }
+
+    #[test]
+    fn quote_preview_checks_the_open_session_and_drawing_without_writing() {
+        let (fixture, _) = project_fixture("quote-preview", true);
+        let (_, mut api) =
+            open_saved_project(&fixture.root, &fixture.relative).expect("open project");
+        api.call("draft_pattern", &Value::Null)
+            .expect("draw the saved pattern");
+        let before = sc_viewer::project_to_image(&api.local_project_snapshot().expect("snapshot"))
+            .expect("project image");
+        let expected = api
+            .call("preview_quote_pack", &Value::Null)
+            .expect("API quote preview");
+        let expected = expected.as_object().expect("quote receipt")["result"].clone();
+        let mut project = OpenProject {
+            session: 8,
+            view: Some("1".to_owned()),
+            api,
+            reviewed_change: None,
+        };
+
+        assert_eq!(
+            project
+                .preview_quote_pack("7", "1")
+                .expect_err("older project")
+                .code,
+            "project_changed"
+        );
+        assert_eq!(
+            project
+                .preview_quote_pack("8", "0")
+                .expect_err("older drawing")
+                .code,
+            "drawing_changed"
+        );
+        let preview = project.preview_quote_pack("8", "1").expect("current quote");
+        assert_eq!(
+            preview,
+            sc_cli::profile_setup::edition_for_display(expected)
+        );
+        assert_eq!(
+            preview.as_object().expect("quote report")["package_completeness"].as_text(),
+            Some("blocked")
+        );
+        let after = project
+            .api
+            .local_project_snapshot()
+            .expect("preview snapshot");
+        assert_eq!(
+            sc_viewer::project_to_image(&after).expect("project image"),
+            before
+        );
+        assert!(!fixture.path.join("exports").exists());
     }
 
     #[test]
@@ -2660,6 +2728,25 @@ pub(super) async fn prepare_release_candidate(
                 )
             })?
             .prepare_release_candidate(&session, &view, &request)
+            .map(|report| report.to_text())
+    })
+    .await
+}
+
+pub(super) async fn preview_quote_pack(
+    app: AppHandle,
+    session: String,
+    view: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "project_unavailable",
+                    "Open a drafted project before previewing a quote pack.",
+                )
+            })?
+            .preview_quote_pack(&session, &view)
             .map(|report| report.to_text())
     })
     .await

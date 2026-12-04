@@ -200,6 +200,10 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .profile-review { margin-block-start: .65rem; overflow-wrap: anywhere; }
 .profile-review dl { margin: .45rem 0 0; }
 .profile-review dd { margin: 0 0 .35rem; }
+.quote-pack-preview { margin-block: .55rem; }
+.quote-pack-preview summary { cursor: pointer; }
+.quote-pack-preview details + details { margin-block-start: .25rem; }
+.quote-pack-preview ul { margin-block: .4rem; padding-inline-start: 1.5rem; }
 .production-manifest-fields { max-block-size: 15rem; overflow: auto; white-space: pre-wrap; }
 .profile-uncertainty-field { border-block-start: 1px solid #dfe6dc; padding-block: .4rem; }
 .profile-uncertainty-field summary, #profile-format-policy summary { cursor: pointer; }

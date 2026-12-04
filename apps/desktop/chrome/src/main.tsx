@@ -114,6 +114,18 @@ type ReleaseCandidate = {
   manifest_path: string;
   package_identity: { digest: string };
 };
+type QuotePackDisplay = {
+  title: string;
+  context: string;
+  blockers: string[];
+  sections: [label: string, rows: string[]][];
+};
+declare function quotePackDisplay(report: unknown): QuotePackDisplay;
+type QuotePreview =
+  | { kind: "idle" }
+  | { kind: "running" }
+  | { kind: "ready"; display: QuotePackDisplay }
+  | { kind: "failed"; message: string };
 type DraftExportResult = ExportState
   | { kind: "checking"; review: ProductionReview; job?: string; canceling?: boolean; cancelError?: string }
   | { kind: "canceled"; review: ProductionReview }
@@ -1853,12 +1865,59 @@ function ProfileEditionReview({
   );
 }
 
-function ProfileDraftExport({ session, view, disabled, setSaving }: {
+type DraftExportContext = {
   session: string;
   view: string;
   disabled: boolean;
   setSaving: (saving: boolean) => void;
-}) {
+};
+
+function QuotePackControls({ session, view, disabled, setSaving }: DraftExportContext) {
+  const [preview, setPreview] = useState<QuotePreview>({ kind: "idle" });
+  const content = useRef<HTMLElement>(null);
+  const running = preview.kind === "running";
+
+  useEffect(() => {
+    if (preview.kind === "ready") content.current?.focus();
+  }, [preview]);
+
+  async function previewQuote() {
+    if (disabled || running) return;
+    setSaving(true);
+    setPreview({ kind: "running" });
+    try {
+      const report = await invoke<string>("preview_quote_pack", { session, view });
+      setPreview({ kind: "ready", display: quotePackDisplay(JSON.parse(report)) });
+    } catch (error) {
+      setPreview({ kind: "failed", message: errorMessage(error, "The quote pack could not be previewed.") });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return <div className="profile-review">
+    <button type="button" disabled={disabled || running} aria-controls="quote-pack-preview"
+      onClick={previewQuote}>Preview quote pack</button>
+    {running && <p role="status">Checking quote pack…</p>}
+    {preview.kind === "failed" && <p className="error" role="alert">{preview.message}</p>}
+    <section id="quote-pack-preview" className="quote-pack-preview" aria-labelledby="quote-pack-title"
+      tabIndex={-1} ref={content} hidden={preview.kind !== "ready"}>
+      {preview.kind === "ready" && <>
+        <h3 id="quote-pack-title">{preview.display.title}</h3>
+        <p>{preview.display.context}</p>
+        {preview.display.blockers.length > 0 && <ul>
+          {preview.display.blockers.map((blocker, index) => <li key={index}>{blocker}</li>)}
+        </ul>}
+        {preview.display.sections.map(([label, rows]) => <details key={label}>
+          <summary>{label}</summary>
+          <ul>{rows.map((row, index) => <li key={index}>{row}</li>)}</ul>
+        </details>)}
+      </>}
+    </section>
+  </div>;
+}
+
+function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportContext) {
   const [inventory, setInventory] = useState<EditionsLoad>({ kind: "loading" });
   const [settings, setSettings] = useState({
     edition: "", format: "dxf", notchContext: "", rollWidth: "", paperLayout: "a0", replace: false,
@@ -2013,6 +2072,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
 
   return <section className="project-details profile-editor" id="draft-export-panel" aria-labelledby="draft-export-title">
     <h2 id="draft-export-title">Factory Profile draft export</h2>
+    <QuotePackControls session={session} view={view} disabled={disabled || busy} setSaving={setSaving} />
     {inventory.kind === "loading" && <p role="status">Loading saved Factory Profile editions…</p>}
     {inventory.kind === "failed" && <p className="error" role="alert">{inventory.error}</p>}
     {ready && (ready.editions.length > 0 ? <form id="draft-export-form" onSubmit={(event) => {

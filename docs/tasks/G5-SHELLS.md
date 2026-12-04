@@ -205,19 +205,20 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.13.format` `done` (1313).
 - ID: `G5-SHELLS.13.web.preview` `done` (1314).
 - ID: `G5-SHELLS.13.web.save` `done` (1315).
-- ID: `G5-SHELLS.13.native.preview` `pending`.
+- ID: `G5-SHELLS.13.native.preview` `done` (1316).
+- ID: `G5-SHELLS.13.native.save` `pending`.
 - ID: `G5-SHELLS.14`
-  Status: `pending` (clause checks, blockers, G6 handoff).
+  Status: `pending` (exit checks and G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.native.preview` | `pending` | Desktop quote preview. |
+| 1 | `G5-SHELLS.13.native.save` | `pending` | Save the desktop quote. |
 ## Acceptance Checklist
-### G5-SHELLS.13.web.save
-- [x] Root cause — prior browser lacked quote save (rc=1).
-- [x] Addressed — `check-browser-quote-save.mjs`: exact downloads, retry, conflicts (rc=0).
-- [x] No regression — browser preview and censuses (rc=0).
+### G5-SHELLS.13.native.preview
+- [x] Root cause — prior desktop lacked quote preview (rc=1).
+- [x] Addressed — native session/view and desktop report checks (rc=0).
+- [x] No regression — browser quote checks and book census (rc=0).
 ## Verification Log
-Quote JSON/HTML. Rule POMs open.
+Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1315.
+Seed `0e468ab0`. STITCHCAD-G1-1316.

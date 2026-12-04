@@ -15,7 +15,7 @@ import zlib
 ROOT = Path(__file__).resolve().parent.parent
 CHROME = Path('apps/desktop/chrome')
 DESKTOP = Path('target/desktop')
-ANNOTATIONS = Path('crates/sc-viewer/shell/annotations.js')
+SHARED_CHROME = tuple(Path('crates/sc-viewer/shell') / name for name in ('annotations.js', 'quote.js'))
 CHROME_FILES = (
     'package.json',
     'package-lock.json',
@@ -25,7 +25,7 @@ CHROME_FILES = (
     'src/style.css',
     'src/viewport.ts',
 )
-WEB_FILES = ('index.html', 'main.js', 'main.css', 'annotations.js')
+WEB_FILES = ('index.html', 'main.js', 'main.css', *(source.name for source in SHARED_CHROME))
 
 
 def icon_png():
@@ -68,7 +68,8 @@ def build_chrome(environment, offline):
         subprocess.run([npm, '--no-update-notifier', 'run', 'build'],
                        cwd=stage, env=npm_environment, check=True)
         shutil.copyfile(stage / 'public/index.html', stage / 'web/index.html')
-        shutil.copyfile(ROOT / ANNOTATIONS, stage / 'web/annotations.js')
+        for source in SHARED_CHROME:
+            shutil.copyfile(ROOT / source, stage / 'web' / source.name)
         png = icon_png()
         (stage / 'icon.png').write_bytes(png)
         ico_header = struct.pack('<HHHBBBBHHII', 0, 1, 1, 32, 32, 0, 0, 1, 32, len(png), 22)
@@ -110,7 +111,7 @@ def main():
         directories=(DESKTOP, DESKTOP / 'web', DESKTOP / 'npm-cache', runtime, *linux_stores.values()),
         output_files=tuple(DESKTOP / 'web' / name for name in WEB_FILES)
         + (DESKTOP / 'icon.png', DESKTOP / 'icon.ico'),
-        sources=tuple(CHROME / name for name in CHROME_FILES) + (ANNOTATIONS,),
+        sources=tuple(CHROME / name for name in CHROME_FILES) + SHARED_CHROME,
     )
     environment.update((name, str(ROOT / path)) for name, path in linux_stores.items())
     if os.name == 'nt':

@@ -380,6 +380,21 @@ open drawing and production policy, including production notch dimensions
 where bound by the profile.
 [Combined candidate requirements](release-contract.md#3-identity-approval-and-stale-ification)
 
+## Preview a quote pack
+
+Open a drafted project, choose **Export draft**, then choose **Preview quote
+pack**. The report uses the open design revision. For example, expand
+**Garment targets by size** to review the waist target in S, M and L, and
+**Measurement instructions** to see where to measure and the allowed
+tolerance. The other sections show cut quantities and fabrics, stitch
+settings, per-edge allowances and placed notions.
+
+**Quote pack needs input** names each draft field that still needs attention.
+For example, a missing stitch declaration names its seam. A complete quote
+shows **Quote ready for review** and remains unapproved. The preview writes
+no project files. It is available before a Factory Profile edition is selected.
+[Quote declarations and example](command-line.md#preview-the-quote-pack-inventory)
+
 ## Preview a Factory Profile
 
 Open a saved project folder and choose **Factory Profile**. Enter the
