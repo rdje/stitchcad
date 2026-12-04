@@ -214,6 +214,8 @@ const prepareExport = document.getElementById("prepare-export");
 const previewQuotePack = document.getElementById("preview-quote-pack");
 const quotePackResult = document.getElementById("quote-pack-result");
 const saveQuotePack = document.getElementById("save-quote-pack");
+const quotePackOrder = document.getElementById("quote-pack-order");
+const quoteOrderFields = document.getElementById("quote-order-fields");
 const quotePackDownloads = document.getElementById("quote-pack-downloads");
 const quotePackJson = document.getElementById("quote-pack-json");
 const quotePackHtml = document.getElementById("quote-pack-html");
@@ -907,6 +909,8 @@ function viewportSelection(selected, message) {
 function configureQuoteControls(message) {
   previewQuotePack.textContent = message("quote-preview");
   saveQuotePack.textContent = message("quote-save");
+  document.getElementById("quote-order-heading").textContent = message("quote-order-heading");
+  document.getElementById("quote-order-hint").textContent = message("quote-order-hint");
   quotePackResult.setAttribute("aria-label", message("quote-preview-region"));
   quotePackDownloads.setAttribute("aria-label", message("quote-download-region"));
   quotePackJson.textContent = message("quote-download-json");
@@ -1101,6 +1105,7 @@ async function start() {
   let checkingProduction = null;
   let drag = null;
   let pieceChoices = new Map();
+  const quoteOrderInputs = new Map();
   let currentPieceChoice;
   let cutPlanDiagnostic;
   let materialsDiagnostic;
@@ -2162,6 +2167,52 @@ async function start() {
     if (omitted) viewport.paintAnnotations(state, [...reserved, viewportBounds(annotationStatus)]);
   }
 
+  function showQuoteOrder({sizeSet, sizeSetDiagnostic, pieces}) {
+    quoteOrderInputs.clear();
+    quoteOrderFields.replaceChildren();
+    quotePackOrder.open = false;
+    const sizes = sizeSet?.declared_sizes.map(({name}) => name) ?? [];
+    const sample = pieces[0]?.size;
+    if (!sizeSet && !sizeSetDiagnostic && sample) sizes.push(sample);
+    for (const name of sizes) {
+      if (!name.trim()) continue;
+      const label = document.createElement("label");
+      const nameLabel = document.createElement("span");
+      nameLabel.textContent = shellMessage("quote-order-field", {size: name});
+      const count = document.createElement("input");
+      count.type = "text";
+      count.inputMode = "numeric";
+      count.autocomplete = "off";
+      count.addEventListener("input", () => {
+        count.removeAttribute("aria-invalid");
+        clearQuotePack();
+        clearQuoteDownloads();
+      });
+      label.append(nameLabel, count);
+      quoteOrderFields.append(label);
+      quoteOrderInputs.set(name, count);
+    }
+    quotePackOrder.hidden = quoteOrderInputs.size === 0;
+  }
+
+  function quoteOrderRequest() {
+    const counts = [];
+    for (const [size, input] of quoteOrderInputs) {
+      const value = input.value.trim();
+      if (!value) continue;
+      const quantity = value.replace(/^0+/, "");
+      if (!/^[0-9]+$/.test(quantity)) {
+        input.setAttribute("aria-invalid", "true");
+        input.focus();
+        showStatus(shellMessage("quote-order-invalid", {size}), true);
+        return null;
+      }
+      counts.push(JSON.stringify(size) + ":" + quantity);
+    }
+    // Keep integer digits as text until Rust parses the request.
+    return counts.length ? '{"order_quantities":{' + counts.join(",") + "}}" : undefined;
+  }
+
   async function openProject(message, read) {
     let next;
     try {
@@ -2188,6 +2239,7 @@ async function start() {
       clearExports();
       clearQuotePack();
       clearQuoteDownloads();
+      showQuoteOrder(opened);
       releaseTargets.clear();
       showReleaseTargets();
       if (formats.get(exportFormat.value)?.target) exportFormat.value = "canonical";
@@ -2258,6 +2310,7 @@ async function start() {
     exportControls.disabled = busy || !state?.piece_count;
     previewQuotePack.disabled = exportControls.disabled;
     saveQuotePack.disabled = exportControls.disabled;
+    quoteOrderFields.disabled = exportControls.disabled;
     prepareExport.disabled = exportControls.disabled ||
       (!exportProfileSettings.hidden && !exportProfileEdition.value);
     setProductionButtons(prepareExport.disabled);
@@ -2287,8 +2340,10 @@ async function start() {
   previewQuotePack.addEventListener("click", async () => {
     if (previewQuotePack.disabled) return;
     clearQuotePack();
+    const order = quoteOrderRequest();
+    if (order === null) return;
     await projectOperation(shellMessage("quote-checking"), async () => {
-      const {report, diagnostic} = await active.request("preview_quote_pack");
+      const {report, diagnostic} = await active.request("preview_quote_pack", order);
       if (diagnostic) throw new Error(diagnostic.message);
       showQuotePack(report, shellMessage);
       showStatus("");
@@ -2298,8 +2353,10 @@ async function start() {
   saveQuotePack.addEventListener("click", async () => {
     if (saveQuotePack.disabled) return;
     clearQuoteDownloads();
+    const order = quoteOrderRequest();
+    if (order === null) return;
     await projectOperation(shellMessage("quote-saving"), async () => {
-      const {files, diagnostic} = await active.request("export_quote_pack");
+      const {files, diagnostic} = await active.request("export_quote_pack", order);
       if (diagnostic) {
         const message = diagnostic.failed === "quote_pack_blocked"
           ? shellMessage("quote-save-blocked") : diagnostic.message;

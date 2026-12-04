@@ -66,6 +66,19 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #quote-pack-result { max-block-size: min(45vh, 24rem); overflow: auto; }
 #quote-pack-result summary { cursor: pointer; }
 #quote-pack-result details + details { margin-block-start: .25rem; }
+.quote-controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .45rem; }
+#quote-pack-order { max-inline-size: min(100%, 28rem); }
+#quote-pack-order summary { cursor: pointer; padding-block: .55rem; }
+#quote-order-hint { margin: 0 0 .45rem; font-size: .85rem; }
+#quote-order-fields label { display: grid; gap: .25rem; }
+#quote-order-fields input {
+  inline-size: 20ch;
+  padding: .3rem .45rem;
+  border: 1px solid #c3d6c9;
+  border-radius: .35rem;
+  font: inherit;
+}
+#quote-order-fields [aria-invalid="true"] { border-color: #b74646; }
 #export-production-result pre { max-block-size: 15rem; overflow: auto; white-space: pre-wrap; }
 #release-target-controls { margin-block-start: .45rem; }
 #release-target-list { margin: 0; padding-inline-start: 1.4rem; overflow-wrap: anywhere; }

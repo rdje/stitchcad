@@ -30,9 +30,13 @@ function quotePackDisplay(report, message) {
     ? message("quote-ready") : message("quote-needs-input");
   const {style_id, version, issue_date} = report.quote_issue;
   const {revision} = report.design_revision;
-  const context = style_id
-    ? message("quote-context-issued", {style: style_id, version, date: issue_date, revision})
-    : message("quote-context", {revision});
+  const identity = {style: style_id, version, date: issue_date, revision};
+  let context;
+  if (report.order_quantities) {
+    context = style_id ? message("quote-context-order-issued", identity) : message("quote-context-order", {revision});
+  } else {
+    context = style_id ? message("quote-context-issued", identity) : message("quote-context", {revision});
+  }
   const chart = report.points_of_measure;
   const sections = [
     [message("quote-pieces"), report.pieces.map(({name, size, cut_quantity, fabric}) => {
@@ -63,6 +67,13 @@ function quotePackDisplay(report, message) {
       return message("quote-notion", {name, kind, count});
     })],
   ];
+  if (report.order_quantities) {
+    const {by_size, total_quantity} = report.order_quantities;
+    sections.unshift([message("quote-order-heading"), [
+      ...by_size.map(({size, quantity}) => message("quote-order-row", {size, quantity})),
+      message("quote-order-total", {quantity: total_quantity}),
+    ]]);
+  }
   return {title, context, blockers: report.blocking_fields.map((field) => quoteBlocker(field, message)),
     sections: sections.filter(([, rows]) => rows.length)};
 }

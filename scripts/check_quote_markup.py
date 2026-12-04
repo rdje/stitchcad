@@ -8,6 +8,10 @@ import sys
 
 
 QUOTE_ELEMENTS = {
+    'quote-pack-order': 'details',
+    'quote-order-heading': 'summary',
+    'quote-order-hint': 'p',
+    'quote-order-fields': 'fieldset',
     'preview-quote-pack': 'button',
     'save-quote-pack': 'button',
     'quote-pack-result': 'section',

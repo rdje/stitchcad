@@ -13,6 +13,10 @@ quote-preview-region = Quote pack preview
 quote-download-region = Quote pack downloads
 quote-download-json = Download quote JSON
 quote-download-html = Download printable quote
+quote-order-heading = Order quantities
+quote-order-hint = Enter garment counts by size. Leave a size blank to omit it.
+quote-order-field = { $size } garments
+quote-order-invalid = Enter a positive whole number for { $size }, or leave it blank.
 
 ### Quote review. INTEGER formats exact whole-number strings from the engine.
 
@@ -20,6 +24,10 @@ quote-ready = Quote ready for review
 quote-needs-input = Quote pack needs input
 quote-context = Design revision { $revision } · Per garment · Unapproved
 quote-context-issued = { $style } · { $version } · { $date } · { quote-context }
+quote-context-order = Design revision { $revision } · Includes order quantities · Unapproved
+quote-context-order-issued = { $style } · { $version } · { $date } · { quote-context-order }
+quote-order-row = { $size } · { INTEGER($quantity) } garments
+quote-order-total = Total garments · { INTEGER($quantity) }
 quote-pieces = Piece inventory
 quote-piece = { $name } · { $size } · Cut { INTEGER($quantity) } · { $material }
 quote-size-open = Size open

@@ -76,8 +76,6 @@
             <p id="export-profile-empty" role="status" hidden></p>
           </fieldset>
           <button id="prepare-export" type="submit"></button>
-          <button id="preview-quote-pack" type="button" aria-controls="quote-pack-result" hidden disabled></button>
-          <button id="save-quote-pack" type="button" aria-controls="quote-pack-downloads" hidden disabled></button>
           <button id="check-export-production" type="button" hidden disabled></button>
           <button id="preview-export-manifest" type="button" hidden disabled></button>
           <button id="prepare-release-candidate" type="button" hidden disabled></button>
@@ -89,6 +87,15 @@
         </fieldset>
         <button id="cancel-export-production" type="button" hidden></button>
       </form>
+      <div class="quote-controls">
+        <details id="quote-pack-order" hidden>
+          <summary id="quote-order-heading"></summary>
+          <p id="quote-order-hint"></p>
+          <fieldset id="quote-order-fields" aria-labelledby="quote-order-heading" aria-describedby="quote-order-hint" disabled></fieldset>
+        </details>
+        <button id="preview-quote-pack" type="button" aria-controls="quote-pack-result" hidden disabled></button>
+        <button id="save-quote-pack" type="button" aria-controls="quote-pack-downloads" hidden disabled></button>
+      </div>
       <dl id="project" hidden>
         <div><dt id="project-name-label"></dt><dd id="project-name"></dd></div>
         <div><dt id="project-revision-label"></dt><dd id="project-revision"></dd></div>

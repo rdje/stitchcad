@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1387 — enter and review browser quote order counts
+
 ## STITCHCAD-G1-1386 — carry exact quote counts through Wasm
 
 ## STITCHCAD-G1-1385 — add CLI and MCP quote order quantities
@@ -154,10 +156,8 @@ Preview unapproved.
 ## STITCHCAD-G1-1293 — protect listener state and attest the running pair during cleanup (D518)
 ## STITCHCAD-G1-1292 — cancel browser check worker, preserving project, edition and settings
 ## STITCHCAD-G1-1291 — check desktop drawing and pinned profile with diagnostics and digests
-## STITCHCAD-G1-1290 — check browser production inputs and geometry
-Check DXF, HPGL and PDF. Show blockers or unapproved digests.
-## STITCHCAD-G1-1289 — save a pinned PDF preview on desktop
-Save true-scale A0 or tiled A0/A3/A4 with the record.
+## STITCHCAD-G1-1290 — check browser DXF, HPGL and PDF with blockers or unapproved digests
+## STITCHCAD-G1-1289 — save pinned desktop true-scale A0 or tiled A0/A3/A4 PDF and record
 ## STITCHCAD-G1-1288 — save a pinned HPGL draft on desktop
 Save the plot and record with exact width and edition.
 ## STITCHCAD-G1-1287 — save a pinned DXF draft on desktop

@@ -690,6 +690,12 @@ Expand **Garment targets by size** to review each size's target, and
 **Measurement instructions** for landmarks, procedure and tolerance. The
 other sections list stitch settings, seam allowances and placed notions.
 
+Expand **Order quantities** beside the quote buttons to enter garment counts
+for the draft's sizes. For example, enter 24 in **S garments** and 36 in
+**L garments**, and leave **M garments** blank. In the preview, expand
+**Order quantities** to check S, L and the total of 60. The **Piece inventory**
+still gives the cut count per garment. The form clears when you open a project.
+
 **Quote pack needs input** lists open fields, such as a missing fabric
 assignment or a seam without a stitch type and density. A complete report
 shows **Quote ready for review** and remains unapproved. The preview writes
@@ -701,8 +707,11 @@ no project files. Opening a different project clears the report.
 Choose **Save quote pack** to check the current draft and save both files
 in the open project image. **Download quote JSON** gives the canonical
 data. Open **Download printable quote** in a browser to read or print the
-HTML. For example, a 3,125 µm measurement tolerance in the preview appears
-as 3.125 mm in the printable quote. Both downloads remain unapproved.
+HTML. With order quantities entered, both files include the checked counts.
+Editing a count clears the current preview and download links. For example,
+change 36 to 40 and choose **Save quote pack** again to save a quote for 64
+garments. Both downloads remain unapproved. A 3,125 µm measurement tolerance
+in the preview appears as 3.125 mm in the printable quote.
 
 Use **Save project image** and download the image to keep the files with
 the project, or choose **Save browser copy** when that control is available.

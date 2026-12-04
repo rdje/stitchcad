@@ -197,20 +197,21 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - 14 closed quote leaves (1304–1317): `git show e365efd630b5f499accd6f30ca60981cddb15a5c:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.13.order-counts.contract` `done` (1385).
 - ID: `G5-SHELLS.13.order-counts.wasm` `done` (1386).
-- ID: `G5-SHELLS.13.order-counts.web` `pending` (browser order controls).
-- ID: `G5-SHELLS.13.order-counts.native` `pending` (desktop transport and controls).
+- ID: `G5-SHELLS.13.order-counts.web` `done` (1387).
+- ID: `G5-SHELLS.13.order-counts.native-transport` `pending` (desktop revision guard and exact counts).
+- ID: `G5-SHELLS.13.order-counts.native` `pending` (desktop order controls).
 - ID: `G5-SHELLS.13.order-counts.verify` `pending` (after both shells).
 - ID: `G5-SHELLS.14` `pending` (G5 exit/G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.order-counts.web` | `pending` | Browser order controls and reviewed quantities. |
+| 1 | `G5-SHELLS.13.order-counts.native-transport` | `pending` | Exact order input through the desktop revision guard. |
 ## Acceptance Checklist
-### G5-SHELLS.13.order-counts.wasm
-- [x] Root cause — old Worker ignored quote settings (exact-count replay rc=1).
-- [x] Addressed — built Wasm previews exact counts and saves CLI-matched files (rc=0).
-- [x] No regression — browser downloads, refusals, reopen, exact project bytes and book (rc=0).
+### G5-SHELLS.13.order-counts.web
+- [x] Root cause — browser showed no order fields (replay rc=1).
+- [x] Addressed — exact browser preview/download, two display modes and 504 IDs (rc=0).
+- [x] No regression — blank order, stale links, refusals, reopen, markup and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1386.
+Seed `0e468ab0`. STITCHCAD-G1-1387.
