@@ -28,6 +28,12 @@ const pieceMaterialName = document.getElementById("piece-material-name");
 const pieceMaterialRevision = document.getElementById("piece-material-revision");
 const pieceMaterialSource = document.getElementById("piece-material-source");
 const pieceMaterialNotice = document.getElementById("piece-material-notice");
+const gradingButton = document.getElementById("show-grading");
+const gradingPanel = document.getElementById("grading-panel");
+const gradingDetails = document.getElementById("grading-details");
+const gradingSample = document.getElementById("grading-sample");
+const gradingSizes = document.getElementById("grading-sizes");
+const gradingNotice = document.getElementById("grading-notice");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
 const measurementUnits = document.getElementById("measurement-unit");
@@ -56,9 +62,11 @@ function showStatus(message, failed = false) {
   status.dataset.error = String(failed);
 }
 
-function showPiecePanel(open) {
-  piecePanel.hidden = !open;
-  pieceListButton.setAttribute("aria-expanded", String(open));
+function showProjectPanel(panel) {
+  piecePanel.hidden = panel !== piecePanel;
+  gradingPanel.hidden = panel !== gradingPanel;
+  pieceListButton.setAttribute("aria-expanded", String(!piecePanel.hidden));
+  gradingButton.setAttribute("aria-expanded", String(!gradingPanel.hidden));
 }
 
 function showPieces(pieces, selectPiece) {
@@ -91,7 +99,7 @@ function showPieces(pieces, selectPiece) {
   }
   pieceRows.replaceChildren(rows);
   pieceListButton.hidden = pieces.length === 0;
-  if (pieceListButton.hidden) showPiecePanel(false);
+  if (pieceListButton.hidden) showProjectPanel(null);
   return choices;
 }
 
@@ -153,7 +161,22 @@ function showPieceMaterial(choice, diagnostic) {
   pieceMaterialPreview.hidden = choice === undefined;
 }
 
-pieceListButton.addEventListener("click", () => showPiecePanel(piecePanel.hidden));
+function showGrading(sizeSet, diagnostic) {
+  const sizes = document.createDocumentFragment();
+  for (const {name} of sizeSet?.declared_sizes ?? []) {
+    const item = document.createElement("li");
+    item.textContent = name;
+    sizes.append(item);
+  }
+  gradingSample.textContent = sizeSet?.sample ?? "";
+  gradingSizes.replaceChildren(sizes);
+  gradingDetails.hidden = !sizeSet;
+  gradingNotice.textContent = sizeSet ? "" : diagnostic?.message ?? "This draft has no declared size set.";
+  gradingNotice.hidden = Boolean(sizeSet);
+}
+
+pieceListButton.addEventListener("click", () => showProjectPanel(piecePanel.hidden ? piecePanel : null));
+gradingButton.addEventListener("click", () => showProjectPanel(gradingPanel.hidden ? gradingPanel : null));
 
 function clearDownload(link) {
   if (link.hidden) return;
@@ -346,6 +369,8 @@ async function start() {
       cutPlanDiagnostic = opened.cutPlanDiagnostic;
       materialsDiagnostic = opened.materialsDiagnostic;
       pieceChoices = showPieces(opened.pieces, (piece) => moveView({do: "select_piece", piece}));
+      gradingButton.hidden = opened.pieces.length === 0;
+      showGrading(opened.sizeSet, opened.sizeSetDiagnostic);
       paint();
       showStatus(state.failed ? state.status : "", state.failed);
       if (stage.clientWidth !== width || stage.clientHeight !== height) refit();

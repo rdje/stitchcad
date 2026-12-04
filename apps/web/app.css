@@ -65,10 +65,10 @@ dd { margin: 0; overflow-wrap: anywhere; }
 [hidden] { display: none; }
 
 .workspace { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); }
-.workspace:has(#piece-panel:not([hidden])) {
+.workspace:has(.workspace-panel:not([hidden])) {
   grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
 }
-#piece-panel {
+.workspace-panel {
   contain: size;
   min-width: 0;
   min-height: 0;
@@ -77,7 +77,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
   background: #f3f5f1;
   border-inline-end: 1px solid #c3d6c9;
 }
-#piece-title { margin: 0 0 .45rem; font-size: 1rem; }
+#piece-title, #grading-title { margin: 0 0 .45rem; font-size: 1rem; }
 #piece-panel table { width: 100%; border-collapse: collapse; }
 #piece-panel th, #piece-panel td {
   padding: .4rem .3rem;
@@ -98,7 +98,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .piece-choice:focus-visible { outline: 2px solid #174e3e; outline-offset: 2px; }
 .piece-choice[aria-current="true"] { background: #f9edcf; border-color: #9c671b; }
 #piece-panel tr > :last-child { text-align: end; font-variant-numeric: tabular-nums; }
-#show-piece-list[aria-expanded="true"] { background: #dce8df; }
+#show-piece-list[aria-expanded="true"], #show-grading[aria-expanded="true"] { background: #dce8df; }
 #piece-label-preview, #piece-cut-preview, #piece-material-preview { margin-top: .9rem; }
 #piece-label-title, #piece-cut-title, #piece-material-title { margin: 0 0 .4rem; font-size: .9rem; }
 #piece-label-lines { padding-inline-start: 1.2rem; }
@@ -115,12 +115,18 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #piece-layer dt, #piece-cut-fields dt, #piece-material-fields dt { align-self: baseline; color: #53665b; }
 #piece-cut-notice, #piece-material-notice { margin: 0; overflow-wrap: anywhere; }
 
+#grading-base { display: flex; gap: .6rem; margin: 0; }
+#grading-base dt { color: #53665b; }
+#grading-sizes { display: flex; flex-wrap: wrap; gap: .4rem; margin: .7rem 0 0; padding: 0; list-style: none; }
+#grading-sizes li { padding: .2rem .55rem; border: 1px solid #c3d6c9; border-radius: .3rem; overflow-wrap: anywhere; }
+#grading-notice { margin: 0; overflow-wrap: anywhere; }
+
 @media (max-width: 48rem) {
-  .workspace:has(#piece-panel:not([hidden])) {
+  .workspace:has(.workspace-panel:not([hidden])) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 12rem minmax(18rem, 1fr);
   }
-  #piece-panel {
+  .workspace-panel {
     border-inline-end: 0;
     border-block-end: 1px solid #c3d6c9;
   }

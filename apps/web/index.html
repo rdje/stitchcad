@@ -22,6 +22,7 @@
         <button id="open-browser-copy" type="button" hidden disabled>Open browser copy</button>
         <button id="save-browser-copy" type="button" hidden disabled>Save browser copy</button>
         <button id="show-piece-list" type="button" aria-controls="piece-panel" aria-expanded="false" hidden>Piece list</button>
+        <button id="show-grading" type="button" aria-controls="grading-panel" aria-expanded="false" hidden>Grading</button>
       </div>
       <fieldset id="viewport-controls" aria-label="Viewport controls" disabled>
         <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
@@ -54,7 +55,7 @@
       </dl>
     </header>
     <div class="workspace">
-      <aside id="piece-panel" aria-labelledby="piece-title" hidden>
+      <aside class="workspace-panel" id="piece-panel" aria-labelledby="piece-title" hidden>
         <h2 id="piece-title">Draft pieces</h2>
         <table>
           <thead>
@@ -84,6 +85,14 @@
           </dl>
           <p id="piece-material-notice" hidden></p>
         </section>
+      </aside>
+      <aside class="workspace-panel" id="grading-panel" aria-labelledby="grading-title" hidden>
+        <h2 id="grading-title">Grading</h2>
+        <div id="grading-details" hidden>
+          <dl id="grading-base"><dt>Base size</dt><dd id="grading-sample"></dd></dl>
+          <ol id="grading-sizes" aria-label="Declared size order" role="list"></ol>
+        </div>
+        <p id="grading-notice" hidden></p>
       </aside>
       <main id="stage" aria-label="Pattern viewport" aria-keyshortcuts="Enter Shift+Enter" tabindex="-1">
         <canvas id="surface"></canvas>

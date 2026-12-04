@@ -648,6 +648,15 @@ impl Shell {
             fields.insert("failed".to_owned(), Value::Bool(true));
             fields.insert("status".to_owned(), text(&said(&error)));
         }
+        match pattern.map_or(Ok(None), |_| self.running.draft_size_set()) {
+            Ok(Some(sizes)) => {
+                fields.insert("size_set".to_owned(), sizes);
+            }
+            Err(error) => {
+                fields.insert("size_set_diagnostic".to_owned(), error.to_value());
+            }
+            Ok(None) => {}
+        }
         Value::Object(fields)
     }
 

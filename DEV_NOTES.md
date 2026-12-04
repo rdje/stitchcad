@@ -23,6 +23,7 @@ The browser displays the checked layer from the open draft. The worker and page 
 Native chrome shows the same assembly layer through pattern inspection. The focused chrome check preserves zero after a refused open and hides values from a stale selection (1201).
 The reference skirt's six authored labels match both piece previews, native MCP inspection and text extracted from the default generated PDF. Native and browser PDF bytes match (1202).
 Size-set inspection uses the same sample and override checks as release preview. An invalid override reports its input while the sample geometry remains inspectable (1203).
+The browser grading panel uses the checked size set from its opening worker. The release build replaces stale sizes on reopen and shows an invalid override beside the sample drawing (1204).
 ## Native canvas pointer input
 
 Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both treat motion under three pixels as a click and use Shift on release. Xorg and Weston passed drag and wheel (1187). D499 owns QEMU modifiers. Inline GTK units avoid clipped popups (1182, D500).
@@ -75,7 +76,6 @@ mapping refuses. An overridden preference keeps its original value beside the se
 The writer leaves the allowance axis unresolved, omits the cut boundary and its notch strokes,
 and writes the sew boundary on the selected layer. The sidecar names each affected piece.
 The existing resolved-policy mismatch is D428, owned by G4-PROFILES.13.allowance.
-
 ## Unresolved notch geometry in named DXF drafts
 
 Only drawings with notch strokes reach the profile notch field. The draft matrix omits those

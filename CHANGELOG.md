@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1204 — show the browser grading size set
+
+Browser grading shows the base size, saved order or a diagnostic. Focused tests passed for valid, open and invalid declarations, panel switching, and unchanged saved images.
+
 ## STITCHCAD-G1-1203 — inspect the draft's declared size set
 
 MCP reports the base sample, declared size order and overrides. The focused check matched release preview and confirmed the diagnostic for an invalid override while preserving the sample drawing.
@@ -658,19 +662,15 @@ Profile candidates and grading share the sampled radius check and name any field
 ## STITCHCAD-G1-1046 — check candidate curve joins and cut intersections
 
 Candidate checks identify disconnected curves and cut intersections by implicated field. `git show 1082368c -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1045 — check candidate cutting width across the grain
 
 Profile width checks apply to the cut boundary, including seam allowances. `git show 43e1fb31 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1044 — watch the constraint propagation failure control
 
 Independent enumeration detects a weakened propagation predicate in the hosted negative control. `git show 38c595be -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1043 — retry Factory Profile candidates within one work budget
 
 Candidate retries retain the first solver result, field-linked rejections and the budget verdict. `git show 3a90eed7 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1042 — solve applicable Factory Profile constraints
 
 Factory Profile solving uses recorded domains and provenance, and preserves all four solver outcomes. `git show f1816523 -- CHANGELOG.md`.

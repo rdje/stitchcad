@@ -93,6 +93,15 @@ An inner panel and its mirrored facing can both show −2, with an explicit 0
 on the lining. **Unspecified** means the piece has no declared or inherited
 layer. [Drafting a garment](command-line.md#drafting-a-garment)
 
+## Inspect the grading size set
+
+Open the reference skirt and choose **Grading**. The panel shows **Base
+size M** and the saved order **XS, S, M, L, XL**. This view reads the draft
+before either grading path runs. Choose **Piece list** to return to the piece
+details. A draft without a declared set shows that the sizes are open. If a
+declared size contains an invalid input override, the panel describes it and
+the sample drawing stays available. [Grading size sets](grading.md#a-size-set)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

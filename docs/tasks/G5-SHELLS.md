@@ -52,11 +52,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.open`
   Status: `done` (`0d6bbefb`, saved revision, diagnostic and refused-image checks).
 - ID: `G5-SHELLS.2.host`
-  Status: `done`
-  Evidence: `6e17538d`. Folder opening, both renderers and D480 passed.
+  Status: `done` (`6e17538d`, folder open, both renderers and D480).
 - ID: `G5-SHELLS.2.export`
-  Status: `done`
-  Evidence: `2ec5d029`. Nine browser downloads matched native CLI bytes.
+  Status: `done` (`2ec5d029`, nine browser downloads matched native CLI bytes).
 - ID: `G5-SHELLS.2.persist`
   Status: `done`
 - ID: `G5-SHELLS.2.persist.image`
@@ -201,6 +199,8 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.size-set`
   Status: `done`
   Evidence: STITCHCAD-G1-1203. MCP size set matches release preview.
+- ID: `G5-SHELLS.5.size-set.web`
+  Status: `done` (STITCHCAD-G1-1204, browser base, order and diagnostic).
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameters and diagnostic templates. Write through `sc-api`.
@@ -215,8 +215,8 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: prove UI↔API↔MCP parity. Each command's coverage row names all three paths. Agents complete native and web workflows on all targets. Own gaps.
 - ID: `G5-SHELLS.10`
   Status: `pending`
-  Goal: native pointer, key, focus and screen-reader tests in the shipped app in CI. D496 (P2): two first fold clicks after undrafted→drafted open focused the macOS WebView. Retry worked. Fix first-click delivery. D499 (P3): QEMU can reorder drag events. Xorg Shift-click kept the edge highlight. Verify native input.
-  D501 (P2): Chrome lookup took 3,889 s and returned the regular profile. D504 (P2): isolated macOS app lookup timed out in 631 s despite 15 s. Verify bounded live targeting and selection. D505 (P3): cached and rebuilt label words differed. Pin Wasm and image digests on live reload.
+  Goal: shipped-app pointer, key, focus and screen-reader CI. D496 (P2): two initial fold clicks after undrafted→drafted gave the macOS WebView focus. Retry worked. Fix delivery. D499 (P3): QEMU can reorder drag events. Xorg Shift-click kept the edge highlight. Verify native input.
+  D501 (P2): Chrome lookup returned the regular profile in 3,889 s. D504 (P2): isolated macOS app lookup timed out in 631 s despite 15 s. Verify bounded targeting and selection. D505 (P3): cached and rebuilt labels differed. Pin Wasm and image digests on live reload.
 - ID: `G5-SHELLS.11`
   Status: `pending`
   Goal: platform matrix, installation, upgrades, rollback and first run. Acceptance: record versions and limits, exercise installs and updates, diagnose unsupported targets.
@@ -234,16 +234,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5` | `in_progress` | Browser grading size list. |
+| 1 | `G5-SHELLS.5` | `in_progress` | Native grading size list. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior pattern inspection has no size-set diagnostic (`git show 93be0e28:crates/sc-api/src/lib.rs`, `rg` rc=1).
-- [x] Addressed — `release_manifest_preview_binds_declared_sizes_to_the_drawn_sample` passes (rc=0).
-- [x] No regression — audit stable; invalid overrides keep the sample geometry in the MCP check (rc=0).
+- [x] Root cause — prior Wasm leaves the checked sizes hidden (Node rc=1).
+- [x] Addressed — release Wasm shows base M, size order and invalid override (rc=0).
+- [x] No regression — refused open, piece views, five hashes and saved bytes pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: exact MCP size-set regression and book checks pass.
+2026-12-04 UTC: exact Rust, release Wasm, worker/page and book pass. Live proof in `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1203.
+Seed `0e468ab0`. STITCHCAD-G1-1204.

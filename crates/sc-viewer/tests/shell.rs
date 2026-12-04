@@ -102,6 +102,21 @@ fn a_saved_project_redraws_at_its_saved_revision() {
     assert_eq!(state["revision"], expected["revision"]);
     assert_eq!(input(state, "hip_girth"), 1_000_000);
     assert_eq!(state["piece_count"], Value::Int(5));
+    let size_set = state["size_set"].as_object().expect("declared size set");
+    assert_eq!(size_set["sample"].as_text(), Some("M"));
+    assert_eq!(size_set["design_revision"], state["revision"]);
+    let sizes: Vec<_> = size_set["declared_sizes"]
+        .as_list()
+        .expect("size order")
+        .iter()
+        .map(|size| {
+            size.as_object().expect("size")["name"]
+                .as_text()
+                .expect("name")
+        })
+        .collect();
+    assert_eq!(sizes, ["XS", "S", "M", "L", "XL"]);
+    assert!(!state.contains_key("size_set_diagnostic"));
     let rows = state["piece_list"].as_list().expect("piece list");
     let pieces: Vec<_> = rows
         .iter()
