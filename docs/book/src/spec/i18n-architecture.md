@@ -111,12 +111,12 @@ Three rules make the lint worth running: a string literal in a UI, CLI or MCP su
 id is a refusal; a message id used with no catalogue entry is a refusal; and a catalogue entry no code
 references is reported, because a dead message is a translation somebody will pay for.
 
-The desktop CI build checks the desktop quote panel, browser quote actions and
-shared report code. An inline label or missing message ID reports the source
-file and line. Both app launchers also check the browser's static quote
-controls, including accessibility labels and tooltips, before building.
-The script check reports unused quote messages. The inventory census continues
-to check the documented diagnostic families and exemptions.
+The desktop CI build checks message IDs throughout the two shells and checks
+inline labels in the migrated quote and browser rendering functions. It reports
+the source file and line for a missing ID or an inline label in those functions.
+Both launchers check the browser's static quote controls, including accessibility
+labels and tooltips. The script reports unused catalogue messages. The inventory
+census checks the documented diagnostic families and exemptions.
 `G5-SHELLS.12.catalog` tracks the remaining interface coverage (D519).
 
 ## 6. Locale-independent canonical files
@@ -199,9 +199,10 @@ The [browser](browser-capabilities.md#inspect-the-draft-pieces) and
 headings and cut vocabulary. For example, the message for a left piece paired
 with another keeps its companion's authored name.
 
-The [browser grading controls](browser-capabilities.md#inspect-the-grading-size-set)
-use Fluent for operations and export choices. The declared size names, mode
-keys and download file names retain their stored values.
+The [browser](browser-capabilities.md#inspect-the-grading-size-set) and
+[desktop](native-desktop.md#inspect-the-grading-size-set) grading controls use
+Fluent for operations and export choices. The declared size names, mode keys
+and export file names retain their stored values.
 
 Browser grading results also use Fluent for verdicts, headings and counts.
 Exact differences and contour measurements use decimal arguments. For

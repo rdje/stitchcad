@@ -2354,7 +2354,7 @@ function App() {
       const report = await invoke<string>(command, { view: drawing.view });
       setGrading({ kind: "ready", report: JSON.parse(report) as GradingReport });
     } catch (error) {
-      setGrading({ kind: "failed", message: errorMessage(error, "The sizes could not be graded.") });
+      setGrading({ kind: "failed", message: errorMessage(error, shellMessage("grade-failed")) });
     }
   }
 
@@ -2368,7 +2368,7 @@ function App() {
       const files = await invoke<string[]>("export_graded", { view: drawing.view, mode });
       setGradedExport({ kind: "saved", files });
     } catch (error) {
-      setGradedExport({ kind: "failed", message: errorMessage(error, "The graded export could not be saved.") });
+      setGradedExport({ kind: "failed", message: errorMessage(error, shellMessage("grade-export-save-failed")) });
     }
   }
 
@@ -2386,7 +2386,7 @@ function App() {
               <button type="button" aria-controls="draft-piece-list" aria-expanded={showingPieces}
                 onClick={() => setPanel(showingPieces ? null : "pieces")}>{shellMessage("piece-list")}</button>
               <button type="button" aria-controls="grading-panel" aria-expanded={showingGrading}
-                onClick={() => setPanel(showingGrading ? null : "grading")}>Grading</button>
+                onClick={() => setPanel(showingGrading ? null : "grading")}>{shellMessage("grade-heading")}</button>
               {draftExportView && <button type="button" aria-controls="draft-export-panel" aria-expanded={showingDraftExport}
                 onClick={() => setPanel(showingDraftExport ? null : "export")}>Export draft</button>}
             </>}
@@ -2423,7 +2423,7 @@ function App() {
               hidden={!showingPieces} tabIndex={0}>
               <table>
                 <caption id="piece-list-title">
-                  {shellMessage("piece-heading")} <span>{shellMessage("piece-project-revision", {
+                  {shellMessage("piece-heading")} <span>{shellMessage("project-revision-caption", {
                     path: project.path, revision: project.revision,
                   })}</span>
                 </caption>
@@ -2485,43 +2485,47 @@ function App() {
           {project && viewportReady && (
             <section className="project-details grading-panel" id="grading-panel" aria-labelledby="grading-title"
               hidden={!showingGrading} tabIndex={0}>
-              <h2 id="grading-title">Grading <span>{project.path} · revision {project.revision}</span></h2>
+              <h2 id="grading-title">
+                {shellMessage("grade-heading")} <span>{shellMessage("project-revision-caption", {
+                  path: project.path, revision: project.revision,
+                })}</span>
+              </h2>
               {sizeSet ? <>
-                <dl><dt>Base size</dt><dd>{sizeSet.sample}</dd></dl>
-                <ol aria-label="Declared size order" role="list">
+                <dl><dt>{shellMessage("grade-base-size")}</dt><dd>{sizeSet.sample}</dd></dl>
+                <ol aria-label={shellMessage("grade-size-order")} role="list">
                   {sizeSet.sizes.map((size) => <li key={size}>{size}</li>)}
                 </ol>
                 <div className="grading-actions">
                   <button className="regenerate-sizes" type="button" disabled={projectBusy || moving}
-                    onClick={() => gradeSizes("regenerate_sizes", "Regenerating each size from the recipe…")}>
-                    Regenerate from recipe
+                    onClick={() => gradeSizes("regenerate_sizes", shellMessage("grade-regenerating"))}>
+                    {shellMessage("grade-regenerate")}
                   </button>
                   <button className="grade-with-rules" type="button" disabled={projectBusy || moving}
-                    onClick={() => gradeSizes("grade_by_rules", "Rebuilding each size with grade rules…")}>
-                    Grade with rules
+                    onClick={() => gradeSizes("grade_by_rules", shellMessage("grade-rebuilding"))}>
+                    {shellMessage("grade-with-rules")}
                   </button>
                   <button className="check-extreme-sizes" type="button" disabled={projectBusy || moving}
-                    onClick={() => gradeSizes("check_extreme_sizes", "Checking the smallest and largest sizes…")}>
-                    Check extreme sizes
+                    onClick={() => gradeSizes("check_extreme_sizes", shellMessage("grade-checking-extremes"))}>
+                    {shellMessage("grade-check-extremes")}
                   </button>
                 </div>
                 <form id="graded-export-form" onSubmit={saveGradedExport}>
                   <fieldset className="graded-export-controls" disabled={projectBusy || moving}
                     aria-busy={gradedExport.kind === "running"}>
-                    <label htmlFor="graded-export-mode">Graded DXF mode</label>
+                    <label htmlFor="graded-export-mode">{shellMessage("grade-export-mode")}</label>
                     <select id="graded-export-mode" name="mode" onChange={() => setGradedExport({ kind: "idle" })}>
-                      <option value="base_plus_rules">Named layers + rule file (R12)</option>
-                      <option value="embedded_rules">Numbered layers + rule file (R13)</option>
-                      <option value="all_contours">All size contours (R13)</option>
+                      <option value="base_plus_rules">{shellMessage("grade-mode-named")}</option>
+                      <option value="embedded_rules">{shellMessage("grade-mode-numbered")}</option>
+                      <option value="all_contours">{shellMessage("grade-mode-all")}</option>
                     </select>
-                    <button type="submit">Save graded export</button>
+                    <button type="submit">{shellMessage("grade-export-save")}</button>
                   </fieldset>
                 </form>
                 <div role="status" className="graded-export-status">
-                  {gradedExport.kind === "running" && <p>Saving graded export…</p>}
+                  {gradedExport.kind === "running" && <p>{shellMessage("grade-export-saving")}</p>}
                   {gradedExport.kind === "failed" && <p className="error">{gradedExport.message}</p>}
                   {gradedExport.kind === "saved" && <>
-                    <p>Saved {gradedExport.files.length} files in the project.</p>
+                    <p>{shellMessage("grade-export-saved", {count: String(gradedExport.files.length)})}</p>
                     <ul>{gradedExport.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
                   </>}
                 </div>
@@ -2530,7 +2534,7 @@ function App() {
                   {grading.kind === "failed" && <p className="error">{grading.message}</p>}
                 </div>
                 {grading.kind === "ready" && <GradingResults report={grading.report} />}
-              </> : <p>{sizeSetNotice ?? "This draft has no declared size set."}</p>}
+              </> : <p>{sizeSetNotice ?? shellMessage("grade-no-size-set")}</p>}
             </section>
           )}
           <div className="status" role="status">

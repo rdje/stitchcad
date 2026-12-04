@@ -232,6 +232,11 @@ sample drawing stays available. A draft without a declared set shows that
 the sizes are open. Choose **Piece list** to return to the piece details.
 [Grading size sets](grading.md#a-size-set)
 
+With [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization), the
+desktop grading control names and export save notices expand. For example,
+**Save graded export** uses the expanded interface text and reports the saved
+file names under the selected mode.
+
 ## Regenerate sizes from the recipe
 
 With the reference skirt open, choose **Grading** and then **Regenerate

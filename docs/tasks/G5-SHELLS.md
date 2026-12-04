@@ -95,7 +95,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.5.export.native` `done` (1216).
 - ID: `G5-SHELLS.6`
   Status: `in_review` (Parameters, constraints, evidence and effects in both shells. Proof `.9`/`.10`).
-- ID: `G5-SHELLS.6.questions` `done` (1217, CLI parity/D512).
+- ID: `G5-SHELLS.6.questions` `done` (1217, D512).
 - ID: `G5-SHELLS.6.answers` `done` (1218).
 - ID: `G5-SHELLS.6.preview.web` `done` (1219, CLI parity, images).
 - ID: `G5-SHELLS.6.save.web` `done` (1220).
@@ -127,7 +127,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.targets.native` `done` (1247).
 - ID: `G5-SHELLS.6.rules` `done` (1248, ordered rule preview).
 - ID: `G5-SHELLS.6.rule-order` `done` (1249, exact rules by ID).
-- ID: `G5-SHELLS.6.rule-labels` `done` (1250, D515 notch rule labels).
+- ID: `G5-SHELLS.6.rule-labels` `done` (1250, D515).
 - ID: `G5-SHELLS.6.rule-order.web` `done` (1251).
 - ID: `G5-SHELLS.6.rule-order.native` `done` (1252).
 - ID: `G5-SHELLS.6.rule-requirement` `done` (1253).
@@ -136,7 +136,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.rule-limit` `done` (1256).
 - ID: `G5-SHELLS.6.rule-limit.web` `done` (1257).
 - ID: `G5-SHELLS.6.rule-limit.native` `done` (1258).
-- ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2, domain scope).
+- ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2).
 - ID: `G5-SHELLS.6.compact-task-status` `done` (1260).
 - ID: `G5-SHELLS.6.evidence-candidates` `done` (1261).
 - ID: `G5-SHELLS.6.evidence-citations` `done` (1262).
@@ -208,7 +208,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.native-pieces` `done` (1333).
 - ID: `G5-SHELLS.12.catalog.web-grading` `done` (1334).
 - ID: `G5-SHELLS.12.catalog.web-grading-results` `done` (1335).
-- ID: `G5-SHELLS.12.catalog.native-grading` `pending`.
+- ID: `G5-SHELLS.12.catalog.native-grading` `done` (1336).
+- ID: `G5-SHELLS.12.catalog.native-grading-results` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -232,13 +233,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-grading` | `pending` | Desktop grading controls. |
+| 1 | `G5-SHELLS.12.catalog.native-grading-results` | `pending` | Desktop grading results. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-grading-results
-- [x] Root cause — recipe title stayed English (rc=1).
-- [x] Addressed — replay conflicts and limits, render 181 IDs (rc=0).
-- [x] No regression — exact readings, saved bytes and book (rc=0).
+### G5-SHELLS.12.catalog.native-grading
+- [x] Root cause — grade label stayed English (rc=1).
+- [x] Addressed — replay grade/export IPC and 186 IDs (rc=0).
+- [x] No regression — names, chrome and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1335.
+Seed `0e468ab0`. STITCHCAD-G1-1336.

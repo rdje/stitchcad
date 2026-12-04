@@ -127,6 +127,7 @@ project-open-button = Open
 project-path-hint = Use a path relative to the StitchCAD checkout.
 project-open-failed = The saved project could not be opened.
 project-drawing-unavailable = Drawing unavailable. { $diagnostic }
+project-revision-caption = { $path } · revision { $revision }
 
 ### Draft piece inspection.
 
@@ -159,7 +160,6 @@ piece-material = Material
 piece-material-revision = Revision
 piece-material-source = Source
 piece-material-unassigned = No material is assigned to this piece.
-piece-project-revision = { $path } · revision { $revision }
 piece-select-failed = The piece could not be selected.
 
 ### Grading controls, operations and downloads.
@@ -185,6 +185,11 @@ grade-extremes-ready = Extreme-size report ready.
 grade-export-preparing = Preparing graded export…
 grade-export-empty = The graded export returned no files.
 grade-export-download = Download { $file }
+grade-failed = The sizes could not be graded.
+grade-export-save = Save graded export
+grade-export-saving = Saving graded export…
+grade-export-saved = Saved { INTEGER($count) } files in the project.
+grade-export-save-failed = The graded export could not be saved.
 
 ### Grading result summaries. Exact lengths use decimal strings from the engine.
 

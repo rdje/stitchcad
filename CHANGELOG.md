@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1336 — localize desktop grading controls
+
+Localize export labels.
+
 ## STITCHCAD-G1-1335 — localize browser grading results
 
 Expand verdicts with exact readings.
@@ -200,13 +204,9 @@ Save true-scale A0 or tiled A0, A3 or A4 with the matching record.
 Save the plot and pen record from a saved edition and exact usable roll width.
 
 ## STITCHCAD-G1-1287 — save a pinned DXF draft on desktop
-
-Save the named DXF and record together. A stale drawing or refused save keeps both prior files.
-
+Save named DXF and record atomically. Stale or refused saves keep prior files.
 ## STITCHCAD-G1-1286 — export a pinned PDF preview in the browser
-
-Choose A0 or tiled A0, A3 or A4 and download the true-scale preview and its record.
-
+Download the true-scale A0 or tiled A0, A3 or A4 preview and record.
 ## STITCHCAD-G1-1285 — export a pinned HPGL draft in the browser
 Enter an exact usable roll width and download the plot and its companion.
 ## STITCHCAD-G1-1284 — export a pinned DXF draft in the browser
@@ -842,11 +842,11 @@ The deterministic constraint kernel agreed with enumeration on 4,000 seeds. `git
 ## STITCHCAD-G1-0985 — six G0 clauses now check what they ask (D392)
 Six G0 clauses check their substantive requirements. `git show f72565ce -- CHANGELOG.md`.
 ## STITCHCAD-G1-0984 — commits must name the roadmap clause they advance
-Commit hooks and CI enforce roadmap clauses and dependencies. `git show 8cae48f5 -- CHANGELOG.md`.
+Hooks and CI enforce clauses and dependencies. `git show 8cae48f5 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0983 — the gauge counts exit clauses through G6
 The gauge counts proved exit clauses through G6. `git show 20fc16a3 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0982 — the 400-commit gate closes;the director's roadmap ruling is recorded
-Local and hosted gates passed at 224a9805. The director's roadmap ruling is recorded in `git show 9442ab6a -- CHANGELOG.md`.
+Local and hosted gates passed at 224a9805. Ruling in `git show 9442ab6a -- CHANGELOG.md`.
 ## STITCHCAD-G1-0981 — the handoff census waits for a passing reader (D391)
 Handoff blocks on a sustained reader. `git show 224a9805 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0980 — bring six stale checks back to what they watch (D390)
