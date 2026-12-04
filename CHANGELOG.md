@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1253 — preview guided choice rules
+
+MCP appends hard choice rules and checks conflicts.
+
 ## STITCHCAD-G1-1252 — reorder or remove saved profile rules on desktop
 
 Desktop saves exact retained rules and keeps earlier editions.
@@ -17,19 +21,19 @@ Review rule order, save exact rules and reopen earlier editions.
 
 ## STITCHCAD-G1-1250 — restore notch labels in Factory Profile rules
 
-MCP evaluates notch encoding and sample notch labels. A test covers every registered field and choice.
+MCP restores notch rule labels. A test covers all registered fields and choices.
 
 ## STITCHCAD-G1-1249 — preview retained Factory Profile rules by ID
 
-Preview reorders saved IDs while preserving their conditions, templates and provenance.
+Preview reorders saved IDs and retains exact rule content.
 
 ## STITCHCAD-G1-1248 — preview an ordered Factory Profile rule list
 
-MCP checks replacement rules for conflicts. An empty list clears rules in the proposed edition.
+MCP checks replacement rules for conflicts and accepts an empty list.
 
 ## STITCHCAD-G1-1247 — edit accepted profile targets in the desktop app
 
-Desktop saves exact reviewed targets in the open project and refuses invalid rule scopes.
+Desktop saves reviewed targets and refuses invalid rule scopes.
 
 ## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
 
@@ -130,15 +134,12 @@ MCP lists private editions in version order, checks staged and reopened files, a
 ## STITCHCAD-G1-1222 — save reviewed Factory Profile editions in the desktop app
 
 Desktop saves the reviewed edition. Checks cover both editions after reopen and rollback on a stale save.
-
 ## STITCHCAD-G1-1221 — preview a Factory Profile in the desktop app
 
 Desktop previews typed factory answers, matches the terminal edition and shows release blockers while preserving files.
-
 ## STITCHCAD-G1-1220 — save reviewed Factory Profile editions in the browser
 
 Browser save matched terminal bytes and reopened both private editions after refusing a same-version change.
-
 ## STITCHCAD-G1-1219 — preview a Factory Profile in the browser
 
 Browser preview shows factory questions, requirements and open answers. It matched the terminal edition and preserved project images.
@@ -832,7 +833,6 @@ The headless replay drives the real command bus. `git show 22116031 -- CHANGELOG
 ## STITCHCAD-G1-0989 — strict clippy passes on the store;a false record corrected (D393)
 
 0988's leaf recorded a clippy pass that was really a failure,hidden by reading it through tail. The lint is fixed and the record corrected. No behavior changes.
-
 ## STITCHCAD-G1-0988 — projects save,migrate and autosave;G1-05 is the first clause met
 Projects save, migrate and autosave with crash recovery. `git show e2909cb1 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0987 — the project store engine:a save is all or nothing

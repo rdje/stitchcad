@@ -54,7 +54,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `read_profile_edition` | `inspect` | Reads the checked private edition at an exact `profile_id` and `content_version` |
 | `preview_profile_parameter` | `propose` | [Previews one typed change](factory-profiles.md#preview-a-parameter-change) to an exact edition. Inspect authority is also required to read the base |
 | `preview_profile_targets` | `propose` | [Previews an accepted target list](factory-profiles.md#preview-accepted-artifact-targets) for an exact edition. Inspect authority is also required to read the base |
-| `preview_profile_rules` | `propose` | [Previews typed rules or retained rule IDs](factory-profiles.md#preview-a-rule-list) for an exact edition. Inspect authority is also required to read the base |
+| `preview_profile_rules` | `propose` | [Previews typed rules, retained rule IDs, or a new choice requirement](factory-profiles.md#preview-a-rule-list) for an exact edition. Inspect authority is also required to read the base |
 | `stage_profile` | `commit` | Validates and stages a Factory Profile edition. Returns its path for a later `save_project` |
 | `preview_profile_share` | `inspect` | Shows the public payload and its digest for the saved edition specified by `profile_id` and `content_version` |
 | `prepare_profile_share` | `commit` | Takes the same pin and the shown `sha256`. Stages only the matching public bytes for a later `save_project` |

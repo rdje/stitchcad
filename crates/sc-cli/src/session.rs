@@ -3576,15 +3576,51 @@ impl<R: Repository> Running<R> {
         )
     }
 
-    /// Previews an ordered AST or retained rule IDs on a new edition of an exact private profile.
+    /// Previews replacement rules, retained rule IDs or a new choice requirement.
     ///
     /// # Errors
     /// Either required authority, the pinned edition, the proposed rules or the content version refused.
     pub fn preview_profile_rules(&self, args: &Value) -> Result<Value, Failure> {
-        if args
-            .as_object()
-            .is_some_and(|fields| fields.contains_key("rule_ids"))
-        {
+        let fields = args.as_object();
+        if fields.is_some_and(|fields| fields.contains_key("requirement")) {
+            return self.preview_profile_edit(
+                args,
+                "requirement",
+                "Give the exact profile pin, the next content version and the new rule requirement.",
+                |mut candidate, value| {
+                    let invalid = || {
+                        Failure::inspection(
+                            "invalid_input",
+                            "Give a rule id, a declared enum or yes-or-no parameter and its required value, a source and optionally an artifact.",
+                        )
+                    };
+                    let fields = value
+                        .as_object()
+                        .filter(|fields| {
+                            fields.keys().all(|key| {
+                                matches!(key.as_str(), "id" | "parameter" | "value" | "source" | "artifact")
+                            })
+                        })
+                        .ok_or_else(invalid)?;
+                    let text = |key| fields.get(key).and_then(Value::as_text).ok_or_else(invalid);
+                    let artifact = fields
+                        .get("artifact")
+                        .map(|value| value.as_text().ok_or_else(invalid))
+                        .transpose()?;
+                    let rule = crate::profile_setup::choice_requirement(
+                        text("id")?,
+                        text("parameter")?,
+                        fields.get("value").ok_or_else(invalid)?,
+                        text("source")?,
+                        artifact,
+                    )
+                    .ok_or_else(invalid)?;
+                    candidate.rules.push(rule);
+                    Ok(candidate.to_value())
+                },
+            );
+        }
+        if fields.is_some_and(|fields| fields.contains_key("rule_ids")) {
             return self.preview_profile_edit(
                 args,
                 "rule_ids",
@@ -3623,7 +3659,7 @@ impl<R: Repository> Running<R> {
         self.preview_profile_edit(
             args,
             "constraints_ast",
-            "Give the exact profile pin, the next content version and the complete rule list or rule IDs.",
+            "Give the exact profile pin, the next content version and a rule list, retained rule IDs or a new requirement.",
             |candidate, rules| {
                 let Value::Object(mut fields) = candidate.to_value() else {
                     return Err(Failure::inspection(
@@ -3671,14 +3707,21 @@ impl<R: Repository> Running<R> {
         let checked = Profile::read_with_ledger(&profile, &ledger).map_err(profile_edit_refusal)?;
         check_succession(&previous, &checked).map_err(|error| Failure::from(&error))?;
         let (path, _) = self.state.profile_save_contents(&checked)?;
-        Ok(Value::Object(BTreeMap::from([
+        let mut report = BTreeMap::from([
             ("path".to_owned(), Value::Text(path.to_string())),
             ("profile".to_owned(), checked.to_value()),
             (
                 "constraint_checks".to_owned(),
                 profile_constraint_checks(&checked),
             ),
-        ])))
+        ]);
+        if matches!(edit_field, "constraints_ast" | "rule_ids" | "requirement") {
+            report.insert(
+                "rule_explanations".to_owned(),
+                crate::profile_setup::rule_explanations(&checked),
+            );
+        }
+        Ok(Value::Object(report))
     }
 
     /// The drafted pattern, or `None` when nothing has been drafted since the Design last changed.

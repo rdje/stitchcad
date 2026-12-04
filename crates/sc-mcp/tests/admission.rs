@@ -6982,6 +6982,127 @@ fn profile_rule_preview_by_id_preserves_exact_saved_rules() {
 }
 
 #[test]
+fn profile_choice_requirement_preview_appends_a_hard_rule() {
+    let directory = project("profile-choice-requirement");
+    let mut server = Server::start(&directory, &[]);
+    let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
+    server
+        .call("start_design", &opening())
+        .expect("open a project");
+    let base = server
+        .call("preview_profile_setup", setup)
+        .expect("guided base edition");
+    server
+        .call("stage_profile", &compact(&base))
+        .expect("stage base");
+    server.call("save_project", "{}").expect("save the base");
+    let base_path = directory.join("profiles/cutting-room/1.0.0.json");
+    let next_path = directory.join("profiles/cutting-room/1.1.0.json");
+    let base_bytes = std::fs::read_to_string(&base_path).expect("base bytes");
+    let trace = server.call("trace", "{}").expect("before previews");
+    let request = |requirement: &str| {
+        format!(
+            r#"{{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.1.0","requirement":{requirement}}}"#
+        )
+    };
+    let units = r#"{"id":"factory-metric","parameter":"units","value":"cm","source":"Factory acceptance notes","artifact":"dxf-aama-named"}"#;
+    let report = server
+        .call("preview_profile_rules", &request(units))
+        .expect("preview a scoped enum requirement");
+    let report = report.as_object().expect("preview");
+    assert_eq!(
+        report["constraint_checks"].as_list().expect("checks")[0]
+            .as_object()
+            .expect("scoped check")["outcome"]
+            .as_text(),
+        Some("proven_unsatisfiable")
+    );
+    assert_eq!(
+        report["rule_explanations"]
+            .as_object()
+            .expect("plain rule explanations")["factory-metric"]
+            .as_text(),
+        Some("The required choice for Drawing units is Centimetres.")
+    );
+    let lines = r#"{"id":"keep-cut-line","parameter":"cut_sew_swap","value":false,"source":"Confirmed construction notes"}"#;
+    let report = server
+        .call("preview_profile_rules", &request(lines))
+        .expect("preview a profile-wide false requirement");
+    let proposed = &report.as_object().expect("preview")["profile"];
+    let rules = proposed.as_object().expect("proposed profile")["constraints_ast"]
+        .as_list()
+        .expect("candidate rules");
+    let base = base.as_object().expect("base preview")["profile"]
+        .as_object()
+        .expect("base profile")["constraints_ast"]
+        .as_list()
+        .expect("original rules");
+    assert_eq!(rules.len(), base.len() + 1);
+    assert_eq!(&rules[..base.len()], base);
+    assert_eq!(
+        rules.last().expect("appended rule"),
+        &parse(r#"{"ast_version":1,"id":"keep-cut-line","scope":"profile","status":"hard","provenance":["Confirmed construction notes"],"template":[{"text":"The required choice for Line on the cut layer is The cut boundary."}],"condition":{"op":"is","parameter":"cut_sew_swap","value":false}}"#)
+            .expect("exact appended rule")
+    );
+    for (input, code) in [
+        (units.replace("\"cm\"", "\"ft\""), "invalid_input"),
+        (lines.replace("false", "\"false\""), "invalid_input"),
+        (
+            lines.replace("Confirmed construction notes", " "),
+            "invalid_input",
+        ),
+        (
+            units.replace("dxf-aama-named", "pdf-a0"),
+            "profile_constraint_scope",
+        ),
+        (
+            units.replace("factory-metric", "factory-drawing-units"),
+            "profile_constraint_duplicate",
+        ),
+        (
+            units
+                .replace("units", "notch_encoding")
+                .replace("\"cm\"", "\"coded_point\""),
+            "profile_constraint_parameter",
+        ),
+    ] {
+        assert_eq!(
+            server
+                .call("preview_profile_rules", &request(&input))
+                .expect_err("invalid requirement")
+                .0,
+            code
+        );
+    }
+    let request_with_rule = request(lines);
+    let without_closing_brace = request_with_rule.strip_suffix('}').expect("request object");
+    let mixed = format!(r#"{without_closing_brace},"rule_ids":[]}}"#);
+    assert_eq!(
+        server
+            .call("preview_profile_rules", &mixed)
+            .expect_err("give exactly one edit form")
+            .0,
+        "invalid_input"
+    );
+    assert_eq!(server.call("trace", "{}").expect("after previews"), trace);
+    assert!(!next_path.exists());
+    let stage = Value::Object(BTreeMap::from([("profile".to_owned(), proposed.clone())]));
+    server
+        .call("stage_profile", &compact(&stage))
+        .expect("stage the reviewed edition");
+    server.call("save_project", "{}").expect("save");
+    server.close();
+    assert_eq!(
+        std::fs::read_to_string(base_path).expect("prior base"),
+        base_bytes
+    );
+    assert_eq!(
+        std::fs::read_to_string(next_path).expect("exact new edition"),
+        proposed.to_text()
+    );
+}
+
+#[test]
 fn the_book_lists_every_tool_and_what_it_needs() {
     let chapter = include_str!("../../../docs/book/src/spec/api-and-mcp.md");
     for tool in TOOLS {

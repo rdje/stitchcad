@@ -488,6 +488,7 @@ Choose one field to describe the proposed rule list.
 | --- | --- |
 | `constraints_ast` | Complete typed rules in the intended order |
 | `rule_ids` | IDs to retain from the exact base edition, in the intended order |
+| `requirement` | One guided choice rule to append to the exact base edition |
 
 For example, retain these two guided DXF rules and put the version
 rule first.
@@ -506,6 +507,34 @@ from the proposed edition. StitchCAD copies each retained rule's
 exact condition, explanation template and provenance from the base
 edition. Review the new order and its constraint checks before
 staging and saving. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
+
+### Preview a guided choice requirement
+
+Give `requirement` to append one hard rule to the base edition. The rule
+can require a named choice or a Boolean value for a parameter already
+declared in that edition. Give a source for the requirement. With an
+`artifact`, the rule applies to that accepted target. Without one, the
+rule applies across the profile.
+
+```json
+{
+  "profile_id": "cutting-room",
+  "content_version": "1.0.0",
+  "next_content_version": "1.1.0",
+  "requirement": {
+    "id": "keep-cut-line",
+    "parameter": "cut_sew_swap",
+    "value": false,
+    "source": "Confirmed construction notes",
+    "artifact": "dxf-aama-named"
+  }
+}
+```
+
+For example, the new rule requires the cut boundary on the cut layer.
+The preview includes a plain-language explanation, the existing rules
+in their saved order, and the constraint checks. If an existing rule
+conflicts, inspect the reported conflict before staging the edition.
 
 ## Solving the scalar rules
 

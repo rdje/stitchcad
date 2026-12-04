@@ -469,6 +469,43 @@ fn guided_rule(
     Some(rule)
 }
 
+pub(crate) fn choice_requirement(
+    id: &str,
+    field: &str,
+    value: &Value,
+    source: &str,
+    target: Option<&str>,
+) -> Option<Rule> {
+    let spec = PARAMETERS.iter().find(|spec| spec.name == field)?;
+    let answer = match (spec.kind, value) {
+        (Kind::Bool, Value::Bool(value)) => Answer::Bool(*value),
+        (Kind::Enum, Value::Text(value)) => Answer::Symbol(
+            spec.tokens
+                .iter()
+                .copied()
+                .find(|token| *token == value.as_str())?,
+        ),
+        _ => return None,
+    };
+    let messages = messages()?;
+    let (label, _) = parameter_copy(field)?;
+    let choice = parameter_choice_key(field, answer)?;
+    let mut labels = FluentArgs::new();
+    labels.set("field", render(&messages, label, None)?);
+    labels.set("answer", render(&messages, choice, None)?);
+    let template = render(&messages, "profile_choice_requirement", Some(&labels))?;
+    let mut rule = Rule::hard(
+        id,
+        vec![TemplatePart::Text(template)],
+        Expr::Is(field.to_owned(), answer.operand()),
+    );
+    if let Some(target) = target {
+        rule.scope = Scope::Artifact(target.to_owned());
+    }
+    rule.provenance.push(printable(source.trim())?);
+    Some(rule)
+}
+
 pub(crate) fn apply_parameter_edit(profile: &mut Profile, replacement: Parameter) -> Option<()> {
     let Some(index) = profile
         .parameters
@@ -722,7 +759,14 @@ pub fn edition_for_display(edition: Value) -> Value {
 pub fn saved_edition_for_display(profile: &Profile) -> Value {
     let mut display = edition_for_display(profile.to_value());
     if let Value::Object(fields) = &mut display {
-        let explanations = profile
+        fields.insert("rule_explanations".to_owned(), rule_explanations(profile));
+    }
+    display
+}
+
+pub(crate) fn rule_explanations(profile: &Profile) -> Value {
+    Value::Object(
+        profile
             .rules
             .iter()
             .filter_map(|rule| {
@@ -730,8 +774,6 @@ pub fn saved_edition_for_display(profile: &Profile) -> Value {
                     .explain_rule(&rule.id)
                     .map(|text| (rule.id.clone(), Value::Text(text)))
             })
-            .collect();
-        fields.insert("rule_explanations".to_owned(), Value::Object(explanations));
-    }
-    display
+            .collect(),
+    )
 }

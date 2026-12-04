@@ -33,6 +33,7 @@ profile_allowance_at_factory = Let the receiving software add it
 profile_unknown = I don’t know yet
 profile_choose_answer = Choose an answer
 profile_required_value = Required
+profile_choice_requirement = The required choice for { $field } is { $answer }.
 profile_blocks_release = Blocks release
 profile_production_notch_label = Production notch
 profile_sample_notch_label = Sample notch

@@ -203,11 +203,11 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-preview.web`
   Status: `done` (1228, browser scalar preview).
 - ID: `G5-SHELLS.6.parameter-save.web`
-  Status: `done` (1229, exact browser save).
+  Status: `done` (1229, exact save).
 - ID: `G5-SHELLS.6.parameter-preview.native`
   Status: `done` (1231, desktop scalar preview).
 - ID: `G5-SHELLS.6.parameter-save.native`
-  Status: `done` (1232, exact desktop save).
+  Status: `done` (1232, exact save).
 - ID: `G5-SHELLS.6.parameter-add.web`
   Status: `done` (1233, web adds scalars).
 - ID: `G5-SHELLS.6.parameter-add.native`
@@ -235,9 +235,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.targets`
   Status: `done` (1245, typed target preview).
 - ID: `G5-SHELLS.6.targets.web`
-  Status: `done` (1246, browser review and save).
+  Status: `done` (1246, review and save).
 - ID: `G5-SHELLS.6.targets.native`
-  Status: `done` (1247, desktop review and save).
+  Status: `done` (1247, review and save).
 - ID: `G5-SHELLS.6.rules`
   Status: `done` (1248, ordered rule preview).
 - ID: `G5-SHELLS.6.rule-order`
@@ -249,7 +249,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.rule-order.native`
   Status: `done` (1252, desktop retained rules).
 - ID: `G5-SHELLS.6.rule-requirement`
-  Status: `pending` (preview enum/Boolean rules, retain saved rules).
+  Status: `done` (1253, guided choice rule preview).
+- ID: `G5-SHELLS.6.rule-requirement.web`
+  Status: `pending` (add choice rules in browser).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -270,14 +272,13 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.rule-requirement` | `pending` | Preview a plain-language requirement. |
+| 1 | `G5-SHELLS.6.rule-requirement.web` | `pending` | Review and save a new choice rule. |
 ## Acceptance Checklist
-### G5-SHELLS.6.rule-order.native
-
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-rule-order.cjs target/tmp/before-profile-rule-order-native.tsx` lacked a rule editor (rc=1).
-- [x] Addressed — same Node probe plus exact native `canvas::project_tests::profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` verify exact saved rules (rc=0).
-- [x] No regression — desktop build, Node targets and numeric domains, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.rule-requirement
+- [x] Root cause — `python3 -I -B target/tmp/check-profile-choice-requirement-tool.py target/tmp/before-profile-requirement-mcp` found no guided rule input (rc=1).
+- [x] Addressed — exact MCP `profile_choice_requirement_preview_appends_a_hard_rule` checks scopes, conflicts, refusals and exact save (rc=0).
+- [x] No regression — two MCP rule preview tests, tool schema, book listing and mdBook censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Desktop rule replay, native disk save and book pass.
+2026-12-04 UTC. Guided rule MCP and book checks pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1252.
+Seed `0e468ab0`. STITCHCAD-G1-1253.
