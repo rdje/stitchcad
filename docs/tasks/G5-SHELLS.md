@@ -190,6 +190,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.native-requirement` `done` (1369).
 - ID: `G5-SHELLS.12.catalog.web-constraint-results` `done` (1370).
 - ID: `G5-SHELLS.12.catalog.native-constraint-results` `done` (1371).
+- ID: `G5-SHELLS.12.catalog.web-citations` `done` (1372).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -211,13 +212,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-citations` | `pending` | Evidence citation controls. |
+| 1 | `G5-SHELLS.12.catalog.native-citations` | `pending` | Evidence citation controls. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-constraint-results
-- [x] Root cause — React verdict caption stayed inline (rc=1).
-- [x] Addressed — 431 IDs, TS build, verdicts and rendering cases (rc=0).
-- [x] No regression — browser-matched checks, explanation and bytes, book (rc=0).
+### G5-SHELLS.12.catalog.web-citations
+- [x] Root cause — citation lookup status stayed inline (rc=1).
+- [x] Addressed — 441 IDs and evidence citation replay (rc=0).
+- [x] No regression — ordered IDs, 19-digit value, ledger, focus and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1371.
+Seed `0e468ab0`. STITCHCAD-G1-1372.

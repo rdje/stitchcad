@@ -1314,6 +1314,11 @@ status, recorded result, observed value, receiver, target, observer,
 date and procedure. Existing citations are checked. A field without
 matching observations displays an empty list message.
 
+The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
+expands the status, result and citation controls while keeping observed
+values and IDs exact. **Withdraw** on an active observation opens the
+withdrawal form with that observation selected.
+
 For example, for a saved cut layer answer, select a new observation
 whose receiver and result match the evidence you want to cite. Leave
 any earlier observations checked to retain their citations. Uncheck a

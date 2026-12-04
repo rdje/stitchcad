@@ -548,3 +548,25 @@ profile-constraint-verdict =
         [numerically_failed] Numeric check failed
        *[unavailable] Check unavailable
     }
+
+profile-citation-edit = Edit evidence citations
+profile-citation-region = Evidence citations
+profile-citation-field = Field
+profile-citation-empty = No matching observations for this field.
+profile-citation-choices = Observations to cite
+profile-citation-choose-field = Choose a field
+profile-citation-reading = Loading matching observations…
+profile-citation-withdraw = Withdraw
+profile-citation-withdraw-observation = Withdraw observation { $id }
+profile-citation-observation =
+    { $status ->
+        [active] { profile-evidence-active }
+        [superseded] { profile-evidence-superseded }
+        [revoked] { profile-evidence-withdrawn }
+       *[other] { $status }
+    } · { $result ->
+        [accepted] { profile-evidence-accepted }
+        [rejected] { profile-evidence-rejected }
+        [inconclusive] { profile-evidence-inconclusive }
+       *[other] { $result }
+    } · Observed { $value } · { $receiver } · { $target } · { $observer } · { $date } · { $procedure }

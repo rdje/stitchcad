@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1372 — localize browser evidence citation controls
+
 ## STITCHCAD-G1-1371 — share desktop profile constraint verdicts
 
 ## STITCHCAD-G1-1370 — localize browser profile constraint verdicts
@@ -93,13 +95,9 @@ Show exact HPGL target widths (D521).
 
 ## STITCHCAD-G1-1317 — save exact quote JSON and printable HTML in the desktop project
 
-## STITCHCAD-G1-1316 — preview a quote pack on desktop
+## STITCHCAD-G1-1316 — preview quote details and verify the desktop session and drawing
 
-Share quote details and verify the desktop session and drawing.
-
-## STITCHCAD-G1-1315 — save and download a checked browser quote
-
-Save the exact JSON and printable HTML together and offer verified downloads.
+## STITCHCAD-G1-1315 — save exact browser quote JSON and printable HTML, verify downloads
 
 ## STITCHCAD-G1-1314 — preview a quote pack in the browser
 

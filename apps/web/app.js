@@ -801,6 +801,16 @@ function configureProfileRequirementControls(message) {
   document.getElementById("preview-profile-requirement").textContent = message("profile-change-preview");
 }
 
+function configureProfileCitationControls(message) {
+  profileEvidenceButton.textContent = message("profile-citation-edit");
+  profileEvidencePanel.setAttribute("aria-label", message("profile-citation-region"));
+  document.getElementById("profile-evidence-field-label").textContent = message("profile-citation-field");
+  profileEvidenceEmpty.textContent = message("profile-citation-empty");
+  document.getElementById("profile-evidence-choices-label").textContent = message("profile-citation-choices");
+  document.getElementById("profile-evidence-version-label").textContent = message("profile-change-edition");
+  document.getElementById("preview-profile-citations").textContent = message("profile-change-preview");
+}
+
 function configureDraftExportControls(message) {
   document.getElementById("export-format-label").textContent = message("draft-export-format");
   document.getElementById("export-format-canonical").textContent = message("draft-pattern-json");
@@ -1036,6 +1046,7 @@ async function start() {
   configureProfileTargetControls(shellMessage);
   configureProfileRuleControls(shellMessage);
   configureProfileRequirementControls(shellMessage);
+  configureProfileCitationControls(shellMessage);
   configureDraftExportControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
@@ -1356,8 +1367,10 @@ async function start() {
       checkbox.checked = cited.has(id);
       const description = document.createElement("small");
       description.id = "profile-observation-" + index;
-      description.textContent = [observationStatuses[status], observationResults[result], "Observed " + profileValueLabel(claim.value),
-        [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure].join(" · ");
+      description.textContent = shellMessage("profile-citation-observation", {
+        status, result, value: profileValueLabel(claim.value),
+        receiver: [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure,
+      });
       checkbox.setAttribute("aria-describedby", description.id);
       const name = document.createElement("span");
       name.textContent = id;
@@ -1366,8 +1379,8 @@ async function start() {
       if (status === "active") {
         const withdraw = document.createElement("button");
         withdraw.type = "button";
-        withdraw.textContent = "Withdraw";
-        withdraw.setAttribute("aria-label", "Withdraw observation " + id);
+        withdraw.textContent = shellMessage("profile-citation-withdraw");
+        withdraw.setAttribute("aria-label", shellMessage("profile-citation-withdraw-observation", {id}));
         withdraw.addEventListener("click", () => openWithdrawalEditor(id));
         row.append(withdraw);
       }
@@ -2515,10 +2528,10 @@ async function start() {
     closeProfileEditors();
     profileEvidencePanel.hidden = false;
     profileEvidenceButton.setAttribute("aria-expanded", "true");
-    await projectOperation("Loading Factory Profile fields…", async () => {
+    await projectOperation(shellMessage("profile-parameter-loading"), async () => {
       parameterCatalog ??= await active.request("describe_profile_parameters");
       const labels = new Map(parameterCatalog.parameters.map(({field, label}) => [field, label]));
-      addSelectOption(profileEvidenceField, "", "Choose a field").disabled = true;
+      addSelectOption(profileEvidenceField, "", shellMessage("profile-citation-choose-field")).disabled = true;
       for (const {name} of savedProfile.parameters) {
         addSelectOption(profileEvidenceField, name, labels.get(name) ?? name.replaceAll("_", " "));
       }
@@ -2533,7 +2546,7 @@ async function start() {
     const parameter = savedProfile?.parameters.find(({name}) => name === profileEvidenceField.value);
     if (!parameter || profileEvidenceControls.disabled) return;
     const {profile_id, content_version} = savedProfile;
-    await projectOperation("Loading matching observations…", async () => {
+    await projectOperation(shellMessage("profile-citation-reading"), async () => {
       const {observations} = await active.request("list_profile_evidence", {
         profile_id, content_version, parameter: parameter.name,
       });
