@@ -7103,6 +7103,131 @@ fn profile_choice_requirement_preview_appends_a_hard_rule() {
 }
 
 #[test]
+fn profile_numeric_requirement_preview_preserves_exact_millimetres() {
+    let directory = project("profile-numeric-requirement");
+    let mut server = Server::start(&directory, &[]);
+    let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
+    server
+        .call("start_design", &opening())
+        .expect("open a project");
+    let mut base = server
+        .call("preview_profile_setup", setup)
+        .expect("guided base edition");
+    let Value::Object(reply) = &mut base else {
+        panic!("guided preview");
+    };
+    let Some(Value::Object(profile)) = reply.get_mut("profile") else {
+        panic!("profile fields");
+    };
+    let Some(Value::List(parameters)) = profile.get_mut("parameters") else {
+        panic!("profile parameters");
+    };
+    parameters.push(
+        parse(r#"{"name":"max_cutting_width_mm","type":"f32","state":"known","value":"1500.25"}"#)
+            .expect("known width"),
+    );
+    server
+        .call("stage_profile", &compact(&base))
+        .expect("stage base");
+    server.call("save_project", "{}").expect("save the base");
+    let base_path = directory.join("profiles/cutting-room/1.0.0.json");
+    let next_path = directory.join("profiles/cutting-room/1.1.0.json");
+    let base_bytes = std::fs::read_to_string(&base_path).expect("base bytes");
+    let trace = server.call("trace", "{}").expect("before previews");
+    let limit = r#"{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.1.0","requirement":{"id":"receiver-width","parameter":"max_cutting_width_mm","value":"1500.25","relation":"at_most","source":"Receiver table","artifact":"dxf-aama-named"}}"#;
+    let outcome = |report: &Value| {
+        report.as_object().expect("preview")["constraint_checks"]
+            .as_list()
+            .expect("checks")[0]
+            .as_object()
+            .expect("check")["outcome"]
+            .clone()
+    };
+    let exact = server
+        .call("preview_profile_rules", limit)
+        .expect("preview the exact width limit");
+    assert_eq!(outcome(&exact).as_text(), Some("satisfied"));
+    let exact = exact.as_object().expect("exact preview");
+    let explanations = exact["rule_explanations"]
+        .as_object()
+        .expect("explanations");
+    assert_eq!(
+        explanations["receiver-width"].as_text(),
+        Some("Maximum cutting width must be at most 1500.25 mm.")
+    );
+    let constraints = |profile: &Value| {
+        profile.as_object().expect("profile")["constraints_ast"]
+            .as_list()
+            .expect("rules")
+            .to_vec()
+    };
+    let rules = constraints(&exact["profile"]);
+    let base_profile = parse(&base_bytes).expect("saved base profile");
+    assert_eq!(&rules[..rules.len() - 1], &constraints(&base_profile));
+    let last = rules.last().expect("appended width rule");
+    let last = last.as_object().expect("width rule");
+    assert_eq!(
+        last["condition"],
+        parse(r#"{"op":"compare","relation":"le","left":{"terms":[{"parameter":"max_cutting_width_mm","coefficient":1}],"constant":0},"right":{"terms":[],"constant":"6001/4","unit":"mm"}}"#)
+            .expect("exact decimal AST")
+    );
+    let lower = limit.replace("at_most", "at_least");
+    let larger = lower.replace("1500.25", "1500.25000000000001");
+    let conflict = server
+        .call("preview_profile_rules", &larger)
+        .expect("preview an exact conflicting minimum");
+    assert_eq!(outcome(&conflict).as_text(), Some("proven_unsatisfiable"));
+    let wide = limit.replace("1500.25", "9007199254740993");
+    let wide = server
+        .call("preview_profile_rules", &wide)
+        .expect("preview a wide exact integer as text");
+    let wide = &wide.as_object().expect("wide preview")["profile"];
+    assert!(wide.to_text().contains("\"constant\": 9007199254740993"));
+    for (input, code) in [
+        (limit.replace("\"1500.25\"", "1500"), "invalid_input"),
+        (limit.replace("1500.25", "1.5e3"), "invalid_input"),
+        (limit.replace("1500.25", "1.5mm"), "invalid_input"),
+        (limit.replace("at_most", "less"), "invalid_input"),
+        (
+            limit.replace("\"relation\":\"at_most\",", ""),
+            "invalid_input",
+        ),
+        (
+            limit.replace("max_cutting_width_mm", "units"),
+            "invalid_input",
+        ),
+        (
+            limit.replace("max_cutting_width_mm", "min_knife_radius_mm"),
+            "profile_constraint_parameter",
+        ),
+    ] {
+        assert_eq!(
+            server
+                .call("preview_profile_rules", &input)
+                .expect_err("invalid width limit")
+                .0,
+            code
+        );
+    }
+    assert_eq!(server.call("trace", "{}").expect("after previews"), trace);
+    assert!(!next_path.exists());
+    let stage = Value::Object(BTreeMap::from([("profile".to_owned(), wide.clone())]));
+    server
+        .call("stage_profile", &compact(&stage))
+        .expect("stage the reviewed limit");
+    server.call("save_project", "{}").expect("save");
+    server.close();
+    assert_eq!(
+        std::fs::read_to_string(base_path).expect("prior base"),
+        base_bytes
+    );
+    assert_eq!(
+        std::fs::read_to_string(next_path).expect("new edition"),
+        wide.to_text()
+    );
+}
+
+#[test]
 fn the_book_lists_every_tool_and_what_it_needs() {
     let chapter = include_str!("../../../docs/book/src/spec/api-and-mcp.md");
     for tool in TOOLS {

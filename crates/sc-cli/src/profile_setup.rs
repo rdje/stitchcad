@@ -1,10 +1,11 @@
 //! Shared questions for the guided Factory Profile setup.
 
 use fluent_bundle::{FluentArgs, FluentBundle, FluentResource};
-use sc_constraints::{Expr, Rule, Scope, TemplatePart, Value as Operand};
+use sc_constraints::{Comparison, Expr, Linear, Rule, Scope, TemplatePart, Value as Operand};
 use sc_profiles::{
-    ContentVersion, Effect, Kind, ParamValue, Parameter, Profile, Resolve, Stage, State,
-    TargetSystem, ACCEPTS, NOTCH_CODES, PARAMETERS, PEN_FUNCTIONS, SCHEMA_VERSION,
+    decimal_text, parse_decimal, ContentVersion, Effect, Kind, ParamValue, Parameter, Profile,
+    Resolve, Stage, State, TargetSystem, ACCEPTS, NOTCH_CODES, PARAMETERS, PEN_FUNCTIONS,
+    SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -469,36 +470,55 @@ fn guided_rule(
     Some(rule)
 }
 
-pub(crate) fn choice_requirement(
+pub(crate) fn requirement_rule(
     id: &str,
     field: &str,
     value: &Value,
+    relation: Option<&str>,
     source: &str,
     target: Option<&str>,
 ) -> Option<Rule> {
     let spec = PARAMETERS.iter().find(|spec| spec.name == field)?;
-    let answer = match (spec.kind, value) {
-        (Kind::Bool, Value::Bool(value)) => Answer::Bool(*value),
-        (Kind::Enum, Value::Text(value)) => Answer::Symbol(
-            spec.tokens
-                .iter()
-                .copied()
-                .find(|token| *token == value.as_str())?,
-        ),
-        _ => return None,
-    };
     let messages = messages()?;
     let (label, _) = parameter_copy(field)?;
-    let choice = parameter_choice_key(field, answer)?;
     let mut labels = FluentArgs::new();
     labels.set("field", render(&messages, label, None)?);
-    labels.set("answer", render(&messages, choice, None)?);
-    let template = render(&messages, "profile_choice_requirement", Some(&labels))?;
-    let mut rule = Rule::hard(
-        id,
-        vec![TemplatePart::Text(template)],
-        Expr::Is(field.to_owned(), answer.operand()),
-    );
+    let (condition, message) = if spec.kind == Kind::F32 {
+        let (comparison, message) = match relation? {
+            "at_most" => (Comparison::AtMost, "profile_limit_at_most"),
+            "at_least" => (Comparison::AtLeast, "profile_limit_at_least"),
+            _ => return None,
+        };
+        let limit = parse_decimal(value.as_text()?)?;
+        labels.set("limit", decimal_text(limit)?);
+        (
+            Expr::Compare(
+                comparison,
+                Linear::var(field),
+                Linear::constant(limit, Some("mm")),
+            ),
+            message,
+        )
+    } else {
+        let answer = match (spec.kind, value, relation) {
+            (Kind::Bool, Value::Bool(value), None) => Answer::Bool(*value),
+            (Kind::Enum, Value::Text(value), None) => Answer::Symbol(
+                spec.tokens
+                    .iter()
+                    .copied()
+                    .find(|token| *token == value.as_str())?,
+            ),
+            _ => return None,
+        };
+        let choice = parameter_choice_key(field, answer)?;
+        labels.set("answer", render(&messages, choice, None)?);
+        (
+            Expr::Is(field.to_owned(), answer.operand()),
+            "profile_choice_requirement",
+        )
+    };
+    let template = render(&messages, message, Some(&labels))?;
+    let mut rule = Rule::hard(id, vec![TemplatePart::Text(template)], condition);
     if let Some(target) = target {
         rule.scope = Scope::Artifact(target.to_owned());
     }

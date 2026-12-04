@@ -3576,7 +3576,7 @@ impl<R: Repository> Running<R> {
         )
     }
 
-    /// Previews replacement rules, retained rule IDs or a new choice requirement.
+    /// Previews replacement rules, retained rule IDs or a new choice or limit.
     ///
     /// # Errors
     /// Either required authority, the pinned edition, the proposed rules or the content version refused.
@@ -3591,28 +3591,26 @@ impl<R: Repository> Running<R> {
                     let invalid = || {
                         Failure::inspection(
                             "invalid_input",
-                            "Give a rule id, a declared enum or yes-or-no parameter and its required value, a source and optionally an artifact.",
+                            "Give a rule id, a declared field, its required value and a source. For a length give decimal millimetres and at_most or at_least. An accepted artifact is optional.",
                         )
                     };
                     let fields = value
                         .as_object()
                         .filter(|fields| {
                             fields.keys().all(|key| {
-                                matches!(key.as_str(), "id" | "parameter" | "value" | "source" | "artifact")
+                                matches!(key.as_str(), "id" | "parameter" | "value" | "relation" | "source" | "artifact")
                             })
                         })
                         .ok_or_else(invalid)?;
                     let text = |key| fields.get(key).and_then(Value::as_text).ok_or_else(invalid);
-                    let artifact = fields
-                        .get("artifact")
-                        .map(|value| value.as_text().ok_or_else(invalid))
-                        .transpose()?;
-                    let rule = crate::profile_setup::choice_requirement(
+                    let optional_text = |key| fields.get(key).map(|value| value.as_text().ok_or_else(invalid)).transpose();
+                    let rule = crate::profile_setup::requirement_rule(
                         text("id")?,
                         text("parameter")?,
                         fields.get("value").ok_or_else(invalid)?,
+                        optional_text("relation")?,
                         text("source")?,
-                        artifact,
+                        optional_text("artifact")?,
                     )
                     .ok_or_else(invalid)?;
                     candidate.rules.push(rule);

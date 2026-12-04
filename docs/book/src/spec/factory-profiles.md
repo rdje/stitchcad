@@ -488,7 +488,7 @@ Choose one field to describe the proposed rule list.
 | --- | --- |
 | `constraints_ast` | Complete typed rules in the intended order |
 | `rule_ids` | IDs to retain from the exact base edition, in the intended order |
-| `requirement` | One guided choice rule to append to the exact base edition |
+| `requirement` | One guided choice rule or length limit to append to the exact base edition |
 
 For example, retain these two guided DXF rules and put the version
 rule first.
@@ -535,6 +535,40 @@ For example, the new rule requires the cut boundary on the cut layer.
 The preview includes a plain-language explanation, the existing rules
 in their saved order, and the constraint checks. If an existing rule
 conflicts, inspect the reported conflict before staging the edition.
+
+### Preview a guided length limit
+
+For a declared **Maximum cutting width** or **Minimum knife radius**,
+send a `requirement` with one of these relations. Give `value` as decimal
+text in millimetres.
+
+| Relation | Requirement |
+| --- | --- |
+| `at_most` | The length is no greater than the limit |
+| `at_least` | The length is no less than the limit |
+
+This rule limits the cutting width to 1500.25 mm for named-layer DXF.
+
+```json
+{
+  "profile_id": "cutting-room",
+  "content_version": "1.0.0",
+  "next_content_version": "1.1.0",
+  "requirement": {
+    "id": "receiver-width",
+    "parameter": "max_cutting_width_mm",
+    "relation": "at_most",
+    "value": "1500.25",
+    "source": "Receiver table",
+    "artifact": "dxf-aama-named"
+  }
+}
+```
+
+The engine compares the length exactly. Equality satisfies either relation.
+If the saved width is 1500.25 mm, a minimum of 1500.25000000000001 mm
+conflicts. The preview retains existing rules and leaves the saved
+project untouched until you stage and save the proposed edition.
 
 ## Solving the scalar rules
 

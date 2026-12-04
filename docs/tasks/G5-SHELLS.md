@@ -3,14 +3,12 @@
 - Tree ID: `G5-SHELLS`
 - Status: `active`
 - Roadmap lane: `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002.
-- Created: `2026-09-29`
-- Owner: repo-local workflow
+- Created: `2026-09-29` · Owner: repo-local workflow
 ## Goal
 Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔MCP parity. `G4-PROFILES.14` admits G5. G6 lab/pilots, G7 release.
 ## Acceptance Criteria
 §11 clause table in `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
 ## Task Tree
-
 - ID: `G5-SHELLS`
   Status: `active`
 - ID: `G5-SHELLS.1`
@@ -252,7 +250,9 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.rule-requirement.native`
   Status: `done` (1255, desktop choice rules).
 - ID: `G5-SHELLS.6.rule-limit`
-  Status: `pending` (preview exact millimetre limits).
+  Status: `done` (1256, exact limit preview).
+- ID: `G5-SHELLS.6.rule-limit.web`
+  Status: `pending` (browser length limits).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -272,13 +272,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.rule-limit` | `pending` | Preview a guided numeric limit. |
+| 1 | `G5-SHELLS.6.rule-limit.web` | `pending` | Review and save a length limit. |
 ## Acceptance Checklist
-### G5-SHELLS.6.rule-requirement.native
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-choice-requirement.cjs target/tmp/before-profile-requirement-native.tsx` lacked a choice rule form (rc=1).
-- [x] Addressed — same Node probe and exact `canvas::project_tests::profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` verify scoped false, source and disk bytes (rc=0).
-- [x] No regression — desktop build, Node saved rules and targets, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.rule-limit
+- [x] Root cause — `python3 -I -B target/tmp/check-profile-rule-limit-tool.py target/tmp/before-profile-rule-limit-mcp` found no length relation (rc=1).
+- [x] Addressed — exact MCP `profile_numeric_requirement_preview_preserves_exact_millimetres` verifies bounds, conflict and exact save (rc=0).
+- [x] No regression — choice and ordered MCP rule checks, schema, book listing and mdBook censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Desktop choice rules and book pass.
+2026-12-04 UTC. Exact numeric MCP and book checks pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1255.
+Seed `0e468ab0`. STITCHCAD-G1-1256.

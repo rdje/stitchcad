@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1256 — preview exact millimetre limits
+
+MCP checks a scoped upper or lower bound and retains the saved rules.
+
 ## STITCHCAD-G1-1255 — create choice rules on desktop
 
 Save a checked choice rule in a new edition.
@@ -94,19 +98,15 @@ Browser previews exact notch geometry. D514 documents the required sample value 
 ## STITCHCAD-G1-1234 — add missing scalar fields to a Factory Profile in the desktop app
 
 Desktop adds numeric, Boolean and enum fields. A new field starts open and saves the exact reviewed answer when provided.
-
 ## STITCHCAD-G1-1233 — add missing scalar fields to a Factory Profile in the browser
 
 Browser Edit parameters groups saved and undeclared fields. It previews open answers and saves exact numeric, Boolean and enum declarations.
-
 ## STITCHCAD-G1-1232 — save exact reviewed Factory Profile changes in the desktop app
 
 Desktop saves the canonical reviewed edition and refreshes its list. Checks cover prior editions, stale reviews and rollback on save refusal.
-
 ## STITCHCAD-G1-1231 — preview scalar Factory Profile edits in the desktop app
 
 Desktop previews scalar changes and discrete constraints in saved projects, including undrafted projects. Checks cover earlier bytes and stale sessions.
-
 ## STITCHCAD-G1-1230 — attest a managed ReasonBraid listener during session handoff
 
 D513. The session handoff option checks the local supervisor, worker and ready listener status. A held project file still blocks the handoff. Cleanup uses the strict census.
