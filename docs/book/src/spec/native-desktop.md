@@ -315,9 +315,9 @@ editions. [How editions are checked](factory-profiles.md#find-a-private-edition)
 
 ### Preview a change to a saved parameter
 
-After **View edition**, choose **Edit a parameter**. Choose an existing
-enum, Boolean or numeric field and enter the next edition number. For
-example, view `cutting-room · 1.0.0`, select **Drawing units**, enter
+After **View edition**, choose **Edit parameters**. Choose an enum,
+Boolean or numeric field under **Saved fields** and enter the next edition
+number. For example, view `cutting-room · 1.0.0`, select **Drawing units**, enter
 `1.1.0`, then choose **Known** and **Centimetres**. **Preview change**
 shows the proposed edition and each target’s discrete constraint result.
 An authored rule that still requires millimetres appears as a conflict.
@@ -328,6 +328,15 @@ for the proposed field while retaining the original observation.
 Previewing works with an open saved project, including one without a
 drawing. It leaves the saved editions intact.
 [Typed preview contract](factory-profiles.md#preview-a-parameter-change)
+
+### Add a parameter
+
+In **Edit parameters**, choose a field under **Add a field**. It starts
+as **Unknown**. For example, choose **Maximum cutting width**, enter
+the next edition number, and choose **Known** with `1500.25` for a width
+of 1500.25 mm. **Preview change** includes the new field. If the answer
+is still open, leave it **Unknown** and set an artifact effect if needed.
+New enumerations use the registered choices for their field.
 
 ### Save the reviewed change
 

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1234 — add missing scalar fields to a Factory Profile in the desktop app
+
+Edit parameters can add an undeclared numeric, Boolean or enumeration field. A new field starts open. The user can set its value before previewing and save the exact reviewed edition.
+
 ## STITCHCAD-G1-1233 — add missing scalar fields to a Factory Profile in the browser
 
 Edit parameters offers undeclared fields separately from saved fields. The browser can preview an open answer or save an exact numeric, Boolean or enumeration declaration in a new edition.
@@ -434,19 +438,15 @@ Pinned previews draw selected slit and V dimensions at true scale. Open notch ge
 
 GitHub About describes parametric drafting, grading, export and versioned Factory Profiles.
 The book introduction identifies the runnable headless tools.
-
 ## STITCHCAD-G1-1102 — review selected allowance contours in PDF
 
 Pinned PDF previews show the profile's cut or net outline and qualify omitted cut contours (`ad5261f3`).
-
 ## STITCHCAD-G1-1101 — use pinned drawing units in PDF previews
 
 Profile previews show selected units and qualifiers, preserve a 100 mm scale square and refuse open drawing units (`37e4c48a`).
-
 ## STITCHCAD-G1-1100 — authorize exact public packets for reviewer handoff
 
 Verified contributor consent authorizes exact reviewer handoff. Publication requires independent signatures, and native tests check both stages and redaction (G4-07, `51cfb536`).
-
 ## STITCHCAD-G1-1099 — verify detached Factory Profile approval signatures
 
 The native reviewer emits the public packet after checking contributor consent and distinct trusted reviewer signatures (`6697b63c`).

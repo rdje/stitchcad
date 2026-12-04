@@ -1,5 +1,4 @@
 # G5-SHELLS: application shells & validated 2D UX (roadmap gate G5)
-
 ## Metadata
 
 - Tree ID: `G5-SHELLS`
@@ -116,7 +115,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4`
   Status: `done` (identify, count, mirror, fold, side, material, layer, export labels. Edit or explain read-only fields. Live checks `.10`).
 - ID: `G5-SHELLS.4.list.web`
-  Status: `done` (1185, Rust and worker checks).
+  Status: `done` (1185, Rust/worker checks).
 - ID: `G5-SHELLS.4.list.native`
   Status: `done` (`de50b2c7`, D503 macOS 27.2.1, five M × 1, refused/undrafted, seven hashes).
 - ID: `G5-SHELLS.4.select.web`
@@ -152,13 +151,13 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.size-set`
   Status: `done` (1203, MCP/release size-set parity).
 - ID: `G5-SHELLS.5.size-set.web`
-  Status: `done` (1204, browser base, order and diagnostic).
+  Status: `done` (1204, web base/order/diagnostic).
 - ID: `G5-SHELLS.5.size-set.native`
-  Status: `done` (1205, native base, size order and diagnostic).
+  Status: `done` (1205, native base/order/diagnostic).
 - ID: `G5-SHELLS.5.regenerate.web`
-  Status: `done` (1206, browser regeneration and per-size seam findings).
+  Status: `done` (1206, web regeneration/seam findings).
 - ID: `G5-SHELLS.5.regenerate.native`
-  Status: `done` (1207, native recipe report from the current drawing).
+  Status: `done` (1207, native recipe on open drawing).
 - ID: `G5-SHELLS.5.rule-intake`
   Status: `done` (1208, D507). Hip 1000: XS dart 40 mm, M 45 mm. XS previously refused M's declaration.
 - ID: `G5-SHELLS.5.rule-evidence`
@@ -180,7 +179,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6`
   Status: `in_progress` (edit parameters, constraints and evidence with artifact effects through `sc-api` templates).
 - ID: `G5-SHELLS.6.questions`
-  Status: `done` (1217, CLI parity, D512).
+  Status: `done` (1217, CLI parity/D512).
 - ID: `G5-SHELLS.6.answers`
   Status: `done` (1218, typed CLI parity).
 - ID: `G5-SHELLS.6.preview.web`
@@ -188,7 +187,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.save.web`
   Status: `done` (1220, exact bytes and version refusal).
 - ID: `G5-SHELLS.6.preview.native`
-  Status: `done` (1221, CLI parity, drawing optional).
+  Status: `done` (1221, CLI parity, optional drawing).
 - ID: `G5-SHELLS.6.save.native`
   Status: `done` (1222, exact save and rollback).
 - ID: `G5-SHELLS.6.editions`
@@ -198,7 +197,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.editions.native`
   Status: `done` (1225, exact read, stale refusal).
 - ID: `G5-SHELLS.6.parameters`
-  Status: `done` (1226, 13 typed MCP fields).
+  Status: `done` (1226, 13 MCP fields).
 - ID: `G5-SHELLS.6.parameter-preview`
   Status: `done` (1227, typed edit and verdicts).
 - ID: `G5-SHELLS.6.parameter-preview.web`
@@ -212,7 +211,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.parameter-add.web`
   Status: `done` (1233, add browser scalar fields).
 - ID: `G5-SHELLS.6.parameter-add.native`
-  Status: `pending` (add desktop scalar fields).
+  Status: `done` (1234, add desktop scalar fields).
+- ID: `G5-SHELLS.6.parameter-notch.web`
+  Status: `pending` (web notch dimensions and shapes).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -233,17 +234,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-add.native` | `pending` | Add desktop fields. |
+| 1 | `G5-SHELLS.6.parameter-notch.web` | `pending` | Edit notch fields. |
 ## Acceptance Checklist
+### G5-SHELLS.6.parameter-add.native
 
-### G5-SHELLS.6.parameter-add.web
-
-- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-add.mjs` with sibling `before-profile-parameter-add.js` omitted undeclared fields (rc=1).
-- [x] Addressed — Node on current app adds open, exact decimal, false and enum fields and reopens the saved image (rc=0).
-- [x] No regression — browser scalar preview, reviewed save and guided save replays pass (rc=0).
+- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-add.cjs` with sibling `before-profile-parameter-add.tsx` lacked undeclared fields (rc=1).
+- [x] Addressed — Node edits and reopens exact added values, including an empty edition (rc=0).
+- [x] No regression — normal chrome build and prior preview, save and edition replays (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: browser Wasm replay and book pass.
+2026-12-04 UTC: desktop chrome and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1233.
+Seed `0e468ab0`. STITCHCAD-G1-1234.

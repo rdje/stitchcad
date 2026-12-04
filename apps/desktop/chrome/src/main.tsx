@@ -110,6 +110,7 @@ type ScalarParameterSpec = {
   label: string;
   hint: string;
   kind: string;
+  requires_domain: boolean;
   choices: { label: string; value: string | boolean }[];
 };
 type ParameterCatalog = { parameters: ScalarParameterSpec[] };
@@ -500,11 +501,23 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState("");
   const [nextEdition, setNextEdition] = useState("");
-  const fields = catalog?.parameters.flatMap((spec) => {
-    const parameter = profile.parameters.find(({ name }) => name === spec.field);
-    return parameter && ["enum", "bool", "f32"].includes(spec.kind) ? [{ parameter, spec }] : [];
-  }) ?? [];
+  const saved = new Map(profile.parameters.map((parameter) => [parameter.name, parameter]));
+  const existing: { parameter: ProfileParameter; spec: ScalarParameterSpec }[] = [];
+  const additions: typeof existing = [];
+  for (const spec of catalog?.parameters ?? []) {
+    if (!["enum", "bool", "f32"].includes(spec.kind)) continue;
+    const parameter = saved.get(spec.field);
+    if (parameter) {
+      existing.push({ parameter, spec });
+    } else {
+      const draft: ProfileParameter = { name: spec.field, type: spec.kind, state: "unknown" };
+      if (spec.requires_domain) draft.domain = spec.choices.map(({ value }) => value);
+      additions.push({ parameter: draft, spec });
+    }
+  }
+  const fields = [...existing, ...additions];
   const entry = fields.find(({ parameter }) => parameter.name === selection) ?? fields[0];
+  const groups = [{ label: "Saved fields", entries: existing }, { label: "Add a field", entries: additions }];
 
   useEffect(() => {
     if (!expanded || catalog) return;
@@ -524,18 +537,22 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         setExpanded(!expanded);
         setNextEdition("");
         setSelection("");
-      }}>Edit a parameter</button>
+      }}>Edit parameters</button>
     <section id="profile-parameter-edit" aria-label="Parameter change" hidden={!expanded}>
       {expanded && !catalog && (error
         ? <p className="error" role="alert">{error}</p>
         : <p role="status">Loading Factory Profile fields…</p>)}
-      {expanded && catalog && !entry && <p role="status">This edition has no scalar parameters.</p>}
+      {expanded && catalog && !entry && <p role="status">No scalar fields are available.</p>}
       {expanded && entry && <>
         <div className="profile-fields">
           <label><span>Parameter</span>
             <select value={entry.parameter.name} disabled={disabled}
               onChange={(event) => setSelection(event.currentTarget.value)}>
-              {fields.map(({ parameter, spec }) => <option key={parameter.name} value={parameter.name}>{spec.label}</option>)}
+              {groups.filter(({ entries }) => entries.length > 0).map(({ label, entries }) => (
+                <optgroup key={label} label={label}>
+                  {entries.map(({ parameter, spec }) => <option key={parameter.name} value={parameter.name}>{spec.label}</option>)}
+                </optgroup>
+              ))}
             </select>
           </label>
         </div>
