@@ -86,6 +86,14 @@ const profileParameterOption = document.getElementById("profile-parameter-option
 const profileParameterNumberRow = document.getElementById("profile-parameter-number-row");
 const profileParameterNumberLabel = document.getElementById("profile-parameter-number-label");
 const profileParameterNumber = document.getElementById("profile-parameter-number");
+const profileParameterNotch = document.getElementById("profile-parameter-notch");
+const profileParameterNotchLabel = document.getElementById("profile-parameter-notch-label");
+const profileNotchControls = {
+  code: document.getElementById("profile-parameter-notch-shape"),
+  depth_mm: document.getElementById("profile-parameter-notch-depth"),
+  width_mm: document.getElementById("profile-parameter-notch-width"),
+  sample_mm: document.getElementById("profile-parameter-notch-sample"),
+};
 const profileParameterEffectRow = document.getElementById("profile-parameter-effect-row");
 const profileParameterEffect = document.getElementById("profile-parameter-effect");
 const profileParameterSourceRow = document.getElementById("profile-parameter-source-row");
@@ -672,7 +680,8 @@ async function start() {
       ? domain.map((value) => ({label: profileValueLabel(value), value}))
       : spec.choices.filter(({value}) => domain.length === 0 || domain.includes(value));
     const showNumber = canEnterValue && numeric && domain.length === 0;
-    const showOption = canEnterValue && !showNumber;
+    const showNotch = canEnterValue && spec.kind === "notch_spec";
+    const showOption = canEnterValue && !showNumber && !showNotch;
     profileParameterOptionRow.hidden = !showOption;
     profileParameterOption.required = showOption && !unknown;
     profileParameterNumberRow.hidden = !showNumber;
@@ -681,6 +690,20 @@ async function start() {
     profileParameterOptionLabel.textContent = label;
     profileParameterNumberLabel.textContent = label;
     const value = unknown ? parameter.default : parameter.value;
+    profileParameterNotch.hidden = !showNotch;
+    profileParameterNotch.disabled = !showNotch;
+    if (showNotch) {
+      profileParameterNotchLabel.textContent = label;
+      profileNotchControls.code.replaceChildren();
+      addSelectOption(profileNotchControls.code, "", unknown ? "Choose a shape for the default" : "Choose a shape").disabled = !unknown;
+      for (const shape of parameterCatalog.notch_shapes) {
+        addSelectOption(profileNotchControls.code, shape.value, shape.label);
+      }
+      for (const [field, control] of Object.entries(profileNotchControls)) {
+        control.value = value?.[field] ?? "";
+        control.required = !unknown && field !== "width_mm";
+      }
+    }
     profileParameterNumber.value = showNumber && value !== undefined ? profileValueLabel(value) : "";
     profileParameterOption.replaceChildren();
     addSelectOption(profileParameterOption, "", unknown ? "No default" : "Choose a value").disabled = !unknown;
@@ -714,7 +737,7 @@ async function start() {
     const existing = [];
     const additions = [];
     for (const spec of parameterCatalog.parameters) {
-      if (!["enum", "bool", "f32"].includes(spec.kind)) continue;
+      if (!["enum", "bool", "f32", "notch_spec"].includes(spec.kind)) continue;
       const parameter = saved.get(spec.field);
       if (parameter) {
         existing.push({parameter, spec});
@@ -742,6 +765,17 @@ async function start() {
       profileParameterChoice.value = "0";
       selectEditableParameter();
     }
+  }
+
+  function readProfileParameterValue() {
+    if (!profileParameterNotch.hidden) {
+      const entries = Object.entries(profileNotchControls)
+        .map(([field, control]) => [field, control.value.trim()])
+        .filter(([, value]) => value !== "");
+      return entries.length === 0 ? undefined : Object.fromEntries(entries);
+    }
+    if (!profileParameterNumberRow.hidden) return profileParameterNumber.value.trim() || undefined;
+    return parameterValueChoices[profileParameterOption.value]?.value;
   }
 
   function clearProfileEditions() {
@@ -1026,10 +1060,7 @@ async function start() {
     delete parameter.artifact_effect;
     delete parameter.provenance;
     if (profileParameterClearEvidence.checked) delete parameter.evidence;
-    const number = profileParameterNumber.value.trim();
-    const value = profileParameterNumberRow.hidden
-      ? parameterValueChoices[profileParameterOption.value]?.value
-      : number || undefined;
+    const value = readProfileParameterValue();
     if (parameter.state === "unknown") {
       parameter.resolve = "ask_human";
       if (value !== undefined) parameter.default = value;

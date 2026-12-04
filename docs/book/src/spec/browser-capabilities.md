@@ -242,6 +242,21 @@ leaves the selected edition intact. You can also keep the answer open
 and record an artifact effect. For a new enumeration, the editor uses
 the registered choices for that field.
 
+### Edit notch geometry
+
+In **Edit parameters**, choose **Production notch** or **Sample notch**.
+For example, set a production notch to **Known**, choose **V-shaped
+notch**, enter `3.125` for **Depth (mm)** and `1.25` for **Width (mm)**.
+Enter `2.125` for the required **Sample value (mm)**.
+StitchCAD stores that value with the notch. Sample-room exports use
+**Depth (mm)** from **Sample notch** when it supplies the geometry.
+
+You can leave width empty in a profile. A drawn V requires width when
+preparing a named DXF draft. For an **Unknown** notch, leave the shape
+and dimensions blank or fill in a complete offered default. The answer
+stays open with the artifact effect you choose.
+[Notch fields and writer behavior](factory-profiles.md#a-parameter)
+
 ### Save the reviewed change
 
 After reviewing the proposed values and constraint results, choose

@@ -173,6 +173,16 @@
                   <span id="profile-parameter-number-label">Value</span>
                   <input id="profile-parameter-number" inputmode="decimal" autocomplete="off">
                 </label>
+                <fieldset id="profile-parameter-notch" hidden disabled>
+                  <legend id="profile-parameter-notch-label">Value</legend>
+                  <label>Shape <select id="profile-parameter-notch-shape"></select></label>
+                  <label>Depth (mm) <input id="profile-parameter-notch-depth" inputmode="decimal" autocomplete="off"></label>
+                  <label>Width (mm, optional) <input id="profile-parameter-notch-width" inputmode="decimal" autocomplete="off"></label>
+                  <label>Sample value (mm)
+                    <input id="profile-parameter-notch-sample" inputmode="decimal" autocomplete="off" aria-describedby="profile-parameter-notch-sample-hint">
+                    <small id="profile-parameter-notch-sample-hint">Stored in the profile. Sample-room exports use the depth in Sample notch.</small>
+                  </label>
+                </fieldset>
                 <label id="profile-parameter-effect-row" hidden>Artifact effect
                   <select id="profile-parameter-effect">
                     <option value="">Use the project policy</option>

@@ -27,12 +27,12 @@ Desktop Save reviewed edition ties the preview to the active open, including und
 MCP lists editions by numeric version, reads saved/staged pins, reports corrupt paths and enforces Inspect without writes or trace changes (1223). Browser read uses decimal text for 9007199254740993 beyond JavaScript’s safe range. Exact checks preserve the guided form and image (1224).
 Desktop edition reads preserve exact numbers, guided form, bytes and trace. Stale sessions and late responses are discarded (1225). MCP describes all 13 fields, domains, choices, pen functions and notch shapes from the validator registry and Fluent labels without opening a project (1226).
 MCP preview checks authority and version, preserving trace and bytes. Generated rules follow known answers. Authored rules stay and conflicts appear (1227). Browser replay checks exact large values, false, stale citation refusal, reference removal and unchanged images (1228).
-The browser worker retains the canonical reviewed edition and saves it by digest through the atomic profile operation. Recording replay preserves exact numbers and both editions (1229).
-D513 pairs ReasonBraid process lineage and listener-only handles with owned, managed and ready status. The explicit session flag leaves cleanup strict. Live OS proof still blocked an additional held file. The focused contract passed 65 fixtures and 36 guard faults (1230).
+Browser reviewed save retains exact bytes and replays both editions (1229). D513 checks ReasonBraid lineage, listener handles and ready status. Live proof blocks an additional held file, cleanup stays strict, and 65 fixtures/36 guard faults pass (1230).
 Desktop scalar previews use the open session and shared constraint checks. The build, exact bridge test and chrome replay cover stale sessions, large numbers, Boolean false, evidence, authored conflicts and no staged revision (1231).
 Desktop saves the canonical reviewed edition by digest through the active session. Focused checks cover exact bytes, stale tokens, disk-edit rollback and browser parity. A shared review carries display data and keeps the canonical edition in Rust (1232).
 The browser groups saved scalar fields and additions. The replay starts a missing field open, refuses a negative width, then saves exact 1500.25 mm, false and a registered enum through successive editions while preserving the original edition bytes (1233).
 Desktop groups saved and undeclared scalar fields from the same registry. Focused chrome build and replay verify open answers, exact decimals, false, typed enums, unchanged prior editions and reopen (1234).
+Browser notch editing uses all registered shapes and distinct exact dimensions. D514 documents required `sample_mm` in both notch declarations. The Wasm replay refuses its absence, preserves optional width and saves independent production and sample entries (1235).
 
 ## Native canvas pointer input
 

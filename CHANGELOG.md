@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1235 — edit production and sample notch fields in the browser
+
+The browser previews and saves typed notch shapes and exact dimensions. D514 documents the required sample value and distinguishes it from the depth used for sample-room geometry.
+
 ## STITCHCAD-G1-1234 — add missing scalar fields to a Factory Profile in the desktop app
 
 Edit parameters can add an undeclared numeric, Boolean or enumeration field. A new field starts open. The user can set its value before previewing and save the exact reviewed edition.
@@ -450,19 +454,15 @@ Verified contributor consent authorizes exact reviewer handoff. Publication requ
 ## STITCHCAD-G1-1099 — verify detached Factory Profile approval signatures
 
 The native reviewer emits the public packet after checking contributor consent and distinct trusted reviewer signatures (`6697b63c`).
-
 ## STITCHCAD-G1-1098 — prepare native Factory Profile review statements
 
 The CLI prepares exact unsigned contributor, expert or maintainer statements for a verified digest (`796f1222`).
-
 ## STITCHCAD-G1-1097 — bind independent contribution decisions to the packet
 
 The public profile library binds authenticated consent and independent approvals to an exact packet digest (`d738d31c`).
-
 ## STITCHCAD-G1-1096 — verify detached public Factory Profile packets
 
 The standalone reviewer checks the public schema, canonical bytes and digest without opening the private project (`59428973`).
-
 ## STITCHCAD-G1-1095 — redact private profile admission diagnostics
 
 Profile and ledger refusals keep schema locations and correction guidance with private values redacted (D439, `c71653fd`).

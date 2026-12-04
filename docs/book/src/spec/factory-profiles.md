@@ -624,11 +624,13 @@ the source decision in `factory_composition`.
 | `cut_sew_swap` | `bool` | Yes or no |
 | `hpgl_pens` | `pen_map` | A pen number from 1 for each of `cut`, `draw`, `notch`, `drill`, and not all four are needed |
 | `min_knife_radius_mm` | `f32` | An optional positive length for bends a knife has to follow |
-| `sample_notch_geometry` | `notch_spec` | An independent shape declaration for references used in the sample room, with depth and optional width |
+| `sample_notch_geometry` | `notch_spec` | An independent sample-room shape with `depth_mm`, `sample_mm`, and optional positive `width_mm` |
 | `notch_encoding` | `enum` | `coded_point` or `drawn_geometry` |
 
 The first ten fields come from the roadmap's example. `r2000` is a profile token for a DXF version
-the current writers cannot produce. The profile preserves `sample_mm` for later interpretation.
+the current writers cannot produce. Both notch fields require `sample_mm` and preserve it in the
+edition. Sample-room exports take the depth from `sample_notch_geometry.value.depth_mm` when that
+field supplies the declared geometry. [Browser notch editor](browser-capabilities.md#edit-notch-geometry)
 The named draft applies `depth_mm` to a slit. A V also requires `width_mm` for its transverse
 opening. A legacy profile can omit width and remains readable. See [DXF output](dxf-output.md).
 
@@ -885,7 +887,7 @@ $ cargo test -p sc-profiles --test schema
 | `U` | A notch that is a U |
 | `code` | A notch's shape, in a `notch_spec` value |
 | `depth_mm` | A notch's depth |
-| `sample_mm` | In the roadmap's example, undefined there |
+| `sample_mm` | A required stored notch value. Sample-room geometry uses the independent sample declaration’s `depth_mm` |
 | `width_mm` | The explicit transverse width of a notch |
 | `cut` | A plotter's cutting function |
 | `draw` | A plotter's drawing function |

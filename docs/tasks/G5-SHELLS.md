@@ -8,10 +8,10 @@
 - Owner: repo-local workflow
 ## Goal
 
-Native and web shells over the Rust bus. Replace `G1-SLICE.13` at UI↔API↔MCP parity. `G4-PROFILES.14` admits G5. G6 owns lab/pilots, G7 release.
+Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP parity. `G4-PROFILES.14` admits G5. G6 lab/pilots, G7 release.
 ## Acceptance Criteria
 
-See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-to-leaf table.
+§11 clause table in `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
 ## Task Tree
 
 - ID: `G5-SHELLS`
@@ -159,7 +159,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.regenerate.native`
   Status: `done` (1207, native recipe on open drawing).
 - ID: `G5-SHELLS.5.rule-intake`
-  Status: `done` (1208, D507). Hip 1000: XS dart 40 mm, M 45 mm. XS previously refused M's declaration.
+  Status: `done` (1208, D507). Hip 1000, XS dart 40 mm, M 45 mm. XS refused M’s prior declaration.
 - ID: `G5-SHELLS.5.rule-evidence`
   Status: `done` (1209, D508, 16 waist findings through 780 µm, chapter scope).
 - ID: `G5-SHELLS.5.grade.web`
@@ -189,7 +189,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.preview.native`
   Status: `done` (1221, CLI parity, optional drawing).
 - ID: `G5-SHELLS.6.save.native`
-  Status: `done` (1222, exact save and rollback).
+  Status: `done` (1222, exact save/rollback).
 - ID: `G5-SHELLS.6.editions`
   Status: `done` (1223, checked MCP editions).
 - ID: `G5-SHELLS.6.editions.web`
@@ -213,15 +213,17 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.parameter-add.native`
   Status: `done` (1234, add desktop scalar fields).
 - ID: `G5-SHELLS.6.parameter-notch.web`
-  Status: `pending` (web notch dimensions and shapes).
+  Status: `done` (1235, web notches, D514).
+- ID: `G5-SHELLS.6.parameter-notch.native`
+  Status: `pending` (desktop notch fields).
 - ID: `G5-SHELLS.7`
-  Status: `pending` (evidence/export badges. Trace blocks to unknowns, fields and policy).
+  Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
   Status: `pending` (artifact/dialect/grading/cut-sew wizard with blocks, options record, preview, progress, cancel).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
-  Status: `pending` (pointer, keys, focus, screen-reader CI). D496 P2 macOS WebView took two fold clicks after first draft. D499 P3 QEMU reordered drags, Xorg Shift-click kept edge highlight. D501 P2 returned regular Chrome (3,889 s). D504 P2 isolated macOS lookup 631 s, timeout 15 s. Bound targeting/selection. D505 P3 pin reload Wasm/image digests for cached labels.
+  Status: `pending` (pointer, keys, focus, screen-reader CI). D496 P2 macOS first draft needed two fold clicks. D499 P3 QEMU reordered drags, Xorg Shift-click kept edge. D501 P2 regular Chrome 3,889 s. D504 P2 isolated macOS lookup 631 s vs 15 s. Bound targeting/selection. D505 P3 pin reload Wasm/image hashes for cached labels.
 - ID: `G5-SHELLS.11`
   Status: `pending` (target versions, first run, install, update, rollback, unsupported-target diagnostics). D491 P3 Chrome missing `/favicon.ico`. D502 P2 Chrome woke shared off-checkout updater. Verify local launch.
 - ID: `G5-SHELLS.12`
@@ -234,16 +236,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-notch.web` | `pending` | Edit notch fields. |
+| 1 | `G5-SHELLS.6.parameter-notch.native` | `pending` | Edit desktop notches. |
 ## Acceptance Checklist
-### G5-SHELLS.6.parameter-add.native
+### G5-SHELLS.6.parameter-notch.web
 
-- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-add.cjs` with sibling `before-profile-parameter-add.tsx` lacked undeclared fields (rc=1).
-- [x] Addressed — Node edits and reopens exact added values, including an empty edition (rc=0).
-- [x] No regression — normal chrome build and prior preview, save and edition replays (rc=0).
+- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-notch.mjs` with sibling `before-profile-parameter-notch.js` omitted notch fields (rc=1).
+- [x] Addressed — Node on current app saves exact notch values. Missing `sample_mm` refuses both fields (D514), and prior editions reopen (rc=0).
+- [x] No regression — browser scalar addition, preview and save replays pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: desktop chrome and book pass.
+2026-12-04 UTC: browser notch replay and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1234.
+Seed `0e468ab0`. STITCHCAD-G1-1235.
