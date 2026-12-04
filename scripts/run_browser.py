@@ -134,13 +134,14 @@ def main():
     parser.add_argument('--dev-session', type=Path, help='serve the development viewer with this session')
     parser.add_argument('--chrome', metavar='EXECUTABLE', help='launch Chrome with local browser storage')
     parser.add_argument('--rtl-preview', action='store_true', help='preview right-to-left layout in the browser app')
+    parser.add_argument('--pseudo-preview', action='store_true', help='expand and accent the browser app catalogue text')
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error('the port must be between 0 and 65535')
     if args.chrome and (args.port == 0 or args.dev_session is not None):
         parser.error('managed Chrome needs a fixed port and the browser app')
-    if args.rtl_preview and args.dev_session is not None:
-        parser.error('right-to-left layout preview uses the browser app')
+    if (args.rtl_preview or args.pseudo_preview) and args.dev_session is not None:
+        parser.error('layout and language previews use the browser app')
     chrome = shutil.which(args.chrome) if args.chrome else None
     if args.chrome and chrome is None:
         parser.error('select an installed Chrome or Chromium executable with --chrome')
@@ -204,10 +205,13 @@ def main():
                 shutil.copyfile(ROOT / source, site / name)
             if session is None:
                 stage_fluent(site, environment, args.offline)
-            if args.rtl_preview:
+            preview_attributes = (b' dir="rtl"' if args.rtl_preview else b'')
+            if args.pseudo_preview:
+                preview_attributes += b' data-pseudo-preview'
+            if preview_attributes:
                 page = site / 'index.html'
                 page.write_bytes(page.read_bytes().replace(
-                    b'<html lang="en">', b'<html lang="en" dir="rtl">', 1))
+                    b'<html lang="en">', b'<html lang="en"' + preview_attributes + b'>', 1))
             shutil.copyfile(wasm, site / wasm.name)
             if session is not None:
                 shutil.copyfile(session, site / 'session.json')

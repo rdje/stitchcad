@@ -165,6 +165,18 @@ The G5 requirement is to run it in CI on every surface and fail the build on a
 pseudolocalization failure. Running it early catches layout and copy defects
 before they reach a translated pack.
 
+Use the checkout launchers to preview the current Fluent messages.
+
+```sh
+python3 -I -B scripts/run_browser.py --offline --pseudo-preview
+python3 -I -B scripts/run_desktop.py --offline --pseudo-preview --rtl-preview
+```
+
+For example, **Preview quote pack** expands and gains accents and brackets.
+In the report, a target such as 90000 has argument markers around its value.
+The preview changes the interface text and leaves the drawing and saved quote
+files intact. `--rtl-preview` can be used with or without the expanded text.
+
 ## 8. RTL: mirrored layout, never mirrored geometry
 
 - **Layout mirrors.** Reading order, panel order, text alignment, icon asymmetry that implies direction,

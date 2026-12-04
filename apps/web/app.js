@@ -822,7 +822,8 @@ async function start() {
   const [response, catalogue] = await Promise.all([fetch("sc_viewer.wasm"), fetch("en.ftl")]);
   if (!response.ok) throw new Error("The StitchCAD module could not be loaded.");
   if (!catalogue.ok) throw new Error("The English interface messages could not be loaded.");
-  const shellMessage = createShellMessage("en", globalThis.FluentBundle, await catalogue.text());
+  const pseudoPreview = document.documentElement.hasAttribute("data-pseudo-preview");
+  const shellMessage = createShellMessage("en", globalThis.FluentBundle, await catalogue.text(), pseudoPreview);
   configureQuoteControls(shellMessage);
   const program = await WebAssembly.compileStreaming(response);
   const viewport = await createPatternViewport(stage, document.getElementById("surface"), annotationLayer,

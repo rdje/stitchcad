@@ -49,7 +49,7 @@ def icon_png():
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(pixels)) + chunk(b'IEND', b'')
 
 
-def build_chrome(environment, offline, rtl_preview):
+def build_chrome(environment, offline, rtl_preview, pseudo_preview=False):
     desktop = ROOT / DESKTOP
     npm = shutil.which('npm', path=environment.get('PATH'))
     if npm is None:
@@ -74,8 +74,11 @@ def build_chrome(environment, offline, rtl_preview):
         subprocess.run([npm, '--no-update-notifier', 'run', 'build'],
                        cwd=stage, env=npm_environment, check=True)
         page = (stage / 'public/index.html').read_bytes()
-        if rtl_preview:
-            page = page.replace(b'<html lang="en">', b'<html lang="en" dir="rtl">', 1)
+        preview_attributes = (b' dir="rtl"' if rtl_preview else b'')
+        if pseudo_preview:
+            preview_attributes += b' data-pseudo-preview'
+        if preview_attributes:
+            page = page.replace(b'<html lang="en">', b'<html lang="en"' + preview_attributes + b'>', 1)
         (stage / 'web/index.html').write_bytes(page)
         for source in SHARED_CHROME:
             shutil.copyfile(ROOT / source, stage / 'web' / source.name)
@@ -95,6 +98,7 @@ def main():
     parser.add_argument('--build-only', action='store_true', help='compile without opening a window')
     parser.add_argument('--offline', action='store_true', help='use the repository-local dependency caches')
     parser.add_argument('--rtl-preview', action='store_true', help='preview right-to-left layout in the desktop app')
+    parser.add_argument('--pseudo-preview', action='store_true', help='expand and accent the desktop app catalogue text')
     args = parser.parse_args()
     local = runpy.run_path(str(ROOT / 'scripts/local_environment.py'))
     # Tauri generates these schemas relative to its Cargo manifest.
@@ -129,7 +133,7 @@ def main():
         environment.update(TEMP=environment['TMPDIR'], TMP=environment['TMPDIR'])
     subprocess.run([sys.executable, '-I', '-B', 'scripts/check_quote_markup.py'],
                    cwd=ROOT, env=environment, check=True)
-    build_chrome(environment, args.offline, args.rtl_preview)
+    build_chrome(environment, args.offline, args.rtl_preview, args.pseudo_preview)
     os.chdir(ROOT)
     command = 'build' if args.build_only else 'run'
     cargo_executable = shutil.which('cargo', path=environment.get('PATH'))

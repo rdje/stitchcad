@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1324 — preview expanded interface text
+
+Both app launchers can expand Fluent messages and mark their arguments.
+
 ## STITCHCAD-G1-1323 — check static quote labels before launch
 
 Guard browser quote markup against inline text, accessibility labels and tooltips.
@@ -803,18 +807,14 @@ Xpdf and CoreGraphics measured 34 PDF distances within one pixel (`46341644`).
 ## STITCHCAD-G1-1002 — the reference skirt drafts through the command line
 The reference skirt drafts five pieces and produces byte-identical exports. `git show ce6da343 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1001 — the PDF writer:true scale,with a scale square,never rescaled
-`write_pdf` writes on A0 or tiled across A3 or A4 sheets,with registration marks,sheet order and overlap. A drawing that does not fit is refused rather than shrunk. It writes PDF directly with no dependency,because the library comparison the roadmap asks for could not be run here,and the chapter says so.
+`write_pdf` keeps true scale on A0 or tiled A3/A4, with registration, order and overlap. Oversize jobs are refused. The PDF library comparison remained open.
 ## STITCHCAD-G1-1000 — the DXF writer,for the one named target
-
 `write_dxf` writes `dxf-aama-named`:R12,named layers,polylines only,one block per piece,with a complete record that states what the named layers lose. No file holds a date. Nothing but a reader in this repository has read one,and no CAD system has opened one.
 ## STITCHCAD-G1-0999 — the canonicalizer:one written form for a drawn pattern
-
 `sc-artifacts` holds a pattern in one byte form,with no clock in it,and compares two by meaning first,so a reformat reads as formatting and a moved notch names its piece and field. A frozen golden pins the bytes. DXF and PDF come next and read this form.
 ## STITCHCAD-G1-0998 — seam allowances:the offset engine passes its pathology corpus;G2-05 is met
-
 Per-edge widths,folds and five corner treatments,with loops removed and the result checked before it is returned. 37 corpus cases cover acute tips,loops and seam-length error,judged by checks sharing no code with the engine. The corner shapes are an engineer's,unreviewed by a sewing expert. The gauge reads 26 of 66.
 ## STITCHCAD-G1-0997 — sc-geometry:the 2D kernel,with exact predicates
-
 Lines,arcs and cubic Béziers in whole micrometres. Orientation and crossings are exact,so a near tie cannot flip,and each is compared with arbitrary precision over hundreds of thousands of seeds. Boundaries close exactly,and report winding and self-crossings. NURBS is refused by name. Offsets come next.
 ## STITCHCAD-G1-0996 — the G1 exit review passes;the frontier moves to G2
 The review ran every clause's check and printed 7 met,0 not met. Each clause keeps its stated limits,and the director's closure stays open,because the review's author cannot approve it. Work now moves to the geometry kernel.
