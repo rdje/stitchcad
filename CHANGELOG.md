@@ -7,22 +7,22 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1205 — show the native grading size set
+
+Native grading shows the base size, saved order or a diagnostic. The macOS build, drawing-status serialization and focused chrome checks passed.
+
 ## STITCHCAD-G1-1204 — show the browser grading size set
 
 Browser grading shows the base size, saved order or a diagnostic. Focused tests passed for valid, open and invalid declarations, panel switching, and unchanged saved images.
-
 ## STITCHCAD-G1-1203 — inspect the draft's declared size set
 
 MCP reports the base sample, declared size order and overrides. The focused check matched release preview and confirmed the diagnostic for an invalid override while preserving the sample drawing.
-
 ## STITCHCAD-G1-1202 — verify the default printed labels match piece inspection
 
 Both piece previews and MCP show the same six authored skirt labels extracted from the default A0 PDF. Native and browser PDF bytes matched, and four source files matched their original bytes.
-
 ## STITCHCAD-G1-1201 — show native assembly layer indices
 
 Native piece inspection shows declared, inherited and unspecified assembly layers. The macOS build and focused chrome checks passed for negative layers, explicit zero and stale selection.
-
 ## STITCHCAD-G1-1200 — show browser assembly layer indices
 
 Browser piece inspection displays the declared or inherited assembly layer. Focused Rust and release worker checks distinguish zero from an unspecified layer and preserve saved bytes.

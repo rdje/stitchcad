@@ -24,6 +24,8 @@ Native chrome shows the same assembly layer through pattern inspection. The focu
 The reference skirt's six authored labels match both piece previews, native MCP inspection and text extracted from the default generated PDF. Native and browser PDF bytes match (1202).
 Size-set inspection uses the same sample and override checks as release preview. An invalid override reports its input while the sample geometry remains inspectable (1203).
 The browser grading panel uses the checked size set from its opening worker. The release build replaces stale sizes on reopen and shows an invalid override beside the sample drawing (1204).
+Native chrome reads the same checked size set. The macOS build, drawing-status serialization and chrome checks passed for panel switching, refused open and invalid overrides (1205).
+
 ## Native canvas pointer input
 
 Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both treat motion under three pixels as a click and use Shift on release. Xorg and Weston passed drag and wheel (1187). D499 owns QEMU modifiers. Inline GTK units avoid clipped popups (1182, D500).
@@ -32,8 +34,7 @@ Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d
 Pinned drafts use explicit notch contexts. Named DXF and HPGL check candidate geometry and keep settings provenance.
 ## Versioned profile staging
 
-The shared command validates claims and preserves prior editions (`6ee539e1`). Save checks the project digest
-against concurrent edits (D435). Replay checks the saved design identity (D436).
+The shared command validates claims and preserves prior editions (`6ee539e1`). Save checks the project digest against concurrent edits (D435). Replay checks the saved design identity (D436).
 ## Pinned HPGL export
 
 Plotter drafts guard both paths (D437, `36ddd3d3`) and check slit/V geometry. Physical proof needs a known-good plot with device and tool assignments. D438 covers the DXF bend check.
@@ -103,8 +104,7 @@ The same serializer still serves ordinary exports. The adapter takes already pre
 ## DXF format dispositions
 
 Each bound declaration produces a disposition and, if open, its observation or solver route.
-Units use the matrix. An open dialect or boundary mapping blocks because the writer needs a
-concrete selection. The result retains assumptions and preference provenance for the writer.
+Units use the matrix. An open dialect or boundary mapping blocks because the writer needs a concrete selection. The result retains assumptions and preference provenance for the writer.
 
 ## DXF profile declarations
 

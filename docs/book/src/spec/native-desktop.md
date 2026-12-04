@@ -207,6 +207,15 @@ fixture files matched their original checksums after the app closed.
 The focused renderer test verified the highlight for each segment of a closed
 outline. Live selection checks are tracked in G5.
 
+## Inspect the grading size set
+
+Open the reference skirt and choose **Grading** in the top bar. The panel
+shows base size **M** and the saved order **XS, S, M, L, XL** alongside the
+project and its revision. An invalid override shows its reason while the
+sample drawing stays available. A draft without a declared set shows that
+the sizes are open. Choose **Piece list** to return to the piece details.
+[Grading size sets](grading.md#a-size-set)
+
 ## Names used in this chapter
 
 | Name | Meaning |

@@ -50,13 +50,64 @@ enum DrawingStatus {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     Ready {
         piece_count: usize,
-        piece_list: Vec<DraftPiece>,
         view: String,
-        cut_plan_notice: Option<String>,
-        material_notice: Option<String>,
+        #[serde(flatten)]
+        details: DraftDetails,
     },
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     Unavailable { message: String },
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+#[derive(Debug, Serialize)]
+struct DraftDetails {
+    piece_list: Vec<DraftPiece>,
+    cut_plan_notice: Option<String>,
+    material_notice: Option<String>,
+    size_set: Option<DraftSizeSet>,
+    size_set_notice: Option<String>,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+#[derive(Debug, Serialize)]
+struct DraftSizeSet {
+    sample: String,
+    sizes: Vec<String>,
+}
+
+#[cfg(all(
+    test,
+    any(target_os = "linux", target_os = "macos", target_os = "windows")
+))]
+mod tests {
+    use super::{DraftDetails, DraftSizeSet, DrawingStatus};
+    use serde_json::json;
+
+    #[test]
+    fn ready_drawing_serializes_grading_beside_piece_details() {
+        let drawing = DrawingStatus::Ready {
+            piece_count: 0,
+            view: "3".to_owned(),
+            details: DraftDetails {
+                piece_list: Vec::new(),
+                cut_plan_notice: None,
+                material_notice: None,
+                size_set: Some(DraftSizeSet {
+                    sample: "M".to_owned(),
+                    sizes: vec!["S".to_owned(), "M".to_owned(), "L".to_owned()],
+                }),
+                size_set_notice: None,
+            },
+        };
+        assert_eq!(
+            serde_json::to_value(drawing).ok(),
+            Some(json!({
+                "status": "ready", "piece_count": 0, "view": "3", "piece_list": [],
+                "cut_plan_notice": null, "material_notice": null, "size_set_notice": null,
+                "size_set": {"sample": "M", "sizes": ["S", "M", "L"]},
+            }))
+        );
+    }
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]

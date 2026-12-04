@@ -32,6 +32,8 @@ type Drawing =
       view: string;
       cut_plan_notice: string | null;
       material_notice: string | null;
+      size_set: { sample: string; sizes: string[] } | null;
+      size_set_notice: string | null;
     }
   | { status: "unavailable"; message: string };
 type Project = { path: string; revision: string; drawing: Drawing | null };
@@ -71,19 +73,23 @@ function App() {
   const [state, setState] = useState<OpenState>({ kind: "idle" });
   const [moving, setMoving] = useState(false);
   const [viewError, setViewError] = useState<string | null>(null);
-  const [pieceListOpen, setPieceListOpen] = useState(false);
+  const [panel, setPanel] = useState<"pieces" | "grading" | null>(null);
   const [selection, setSelection] = useState<PieceSelection | null>(null);
   const opening = state.kind === "opening";
   const drawing = project?.drawing;
   const viewportReady = drawing?.status === "ready" && drawing.piece_count > 0;
   const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
-  const showingPieces = pieceListOpen && pieces.length > 0;
+  const showingPieces = panel === "pieces" && viewportReady;
+  const showingGrading = panel === "grading" && viewportReady;
+  const showingPanel = showingPieces || showingGrading;
   const currentPiece = drawing?.status === "ready" && selection?.view === drawing.view
     ? pieces.find(({ name }) => name === selection.piece) : undefined;
   const cut = currentPiece?.cut_instructions;
   const cutNotice = drawing?.status === "ready" ? drawing.cut_plan_notice : null;
   const material = currentPiece?.material_assignment;
   const materialNotice = drawing?.status === "ready" ? drawing.material_notice : null;
+  const sizeSet = drawing?.status === "ready" ? drawing.size_set : null;
+  const sizeSetNotice = drawing?.status === "ready" ? drawing.size_set_notice : null;
 
   useEffect(() => {
     function selectionChanged(event: Event) {
@@ -102,7 +108,7 @@ function App() {
       const next = await invoke<Project>("inspect_project", { path });
       setProject(next);
       if (next.drawing?.status !== "ready" || next.drawing.piece_list.length === 0) {
-        setPieceListOpen(false);
+        setPanel(null);
       }
       setState({ kind: "idle" });
     } catch (error) {
@@ -143,10 +149,12 @@ function App() {
             <button type="button" aria-label="Zoom out" onClick={() => navigate("zoom_out")}>−</button>
             <button type="button" aria-label="Zoom in" onClick={() => navigate("zoom_in")}>+</button>
             <button type="button" onClick={() => navigate("fit")}>Fit pattern</button>
-            {pieces.length > 0 && (
+            {viewportReady && <>
               <button type="button" aria-controls="draft-piece-list" aria-expanded={showingPieces}
-                onClick={() => setPieceListOpen((open) => !open)}>Piece list</button>
-            )}
+                onClick={() => setPanel(showingPieces ? null : "pieces")}>Piece list</button>
+              <button type="button" aria-controls="grading-panel" aria-expanded={showingGrading}
+                onClick={() => setPanel(showingGrading ? null : "grading")}>Grading</button>
+            </>}
           </fieldset>
         )}
       </header>
@@ -168,7 +176,7 @@ function App() {
         </section>
         <div className="project-panel">
           {project && pieces.length > 0 && (
-            <section className="piece-list" id="draft-piece-list" aria-labelledby="piece-list-title"
+            <section className="project-details piece-list" id="draft-piece-list" aria-labelledby="piece-list-title"
               hidden={!showingPieces} tabIndex={0}>
               <table>
                 <caption id="piece-list-title">
@@ -224,9 +232,21 @@ function App() {
               </section>
             </section>
           )}
+          {project && viewportReady && (
+            <section className="project-details grading-panel" id="grading-panel" aria-labelledby="grading-title"
+              hidden={!showingGrading} tabIndex={0}>
+              <h2 id="grading-title">Grading <span>{project.path} · revision {project.revision}</span></h2>
+              {sizeSet ? <>
+                <dl><dt>Base size</dt><dd>{sizeSet.sample}</dd></dl>
+                <ol aria-label="Declared size order" role="list">
+                  {sizeSet.sizes.map((size) => <li key={size}>{size}</li>)}
+                </ol>
+              </> : <p>{sizeSetNotice ?? "This draft has no declared size set."}</p>}
+            </section>
+          )}
           <div className="status" role="status">
             {opening && <p>Opening project…</p>}
-            {project && !showingPieces && (
+            {project && !showingPanel && (
               <dl className="project">
                 <dt>Project</dt><dd>{project.path}</dd>
                 <dt>Saved revision</dt><dd>{project.revision}</dd>
@@ -235,7 +255,7 @@ function App() {
                 </>}
               </dl>
             )}
-            {drawing?.status === "ready" && !showingPieces && (
+            {drawing?.status === "ready" && !showingPanel && (
               <ul className="legend" aria-label="Pattern lines">
                 <li>Cut</li><li>Sew</li><li>Notch</li>
               </ul>

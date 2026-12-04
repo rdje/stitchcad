@@ -58,14 +58,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.persist`
   Status: `done`
 - ID: `G5-SHELLS.2.persist.image`
-  Status: `done`
-  Evidence: `75d927e8`. Portable images and D483.
+  Status: `done` (`75d927e8`, portable images and D483).
 - ID: `G5-SHELLS.2.persist.indexeddb`
-  Status: `done`
-  Evidence: `c7c16b16`. Restart, D482 and D484 passed.
+  Status: `done` (`c7c16b16`, restart, D482 and D484 passed).
 - ID: `G5-SHELLS.2.cancel`
-  Status: `done`
-  Evidence: `68d9b8d9`. Canceled open kept the active project.
+  Status: `done` (`68d9b8d9`, canceled open kept the active project).
 - ID: `G5-SHELLS.2.verify`
   Status: `done`
   Evidence: `b91325ca`. Chrome profile measured.
@@ -195,12 +192,14 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1202. Default A0 PDF contains the six authored skirt labels once.
 - ID: `G5-SHELLS.5`
   Status: `in_progress`
-  Goal: grading panel for size sets, base size, both paths, equivalence and interchange modes. Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
+  Goal: show sizes, base, both paths, interchange modes, tolerance and bounded divergence. Check extremes.
 - ID: `G5-SHELLS.5.size-set`
   Status: `done`
   Evidence: STITCHCAD-G1-1203. MCP size set matches release preview.
 - ID: `G5-SHELLS.5.size-set.web`
   Status: `done` (STITCHCAD-G1-1204, browser base, order and diagnostic).
+- ID: `G5-SHELLS.5.size-set.native`
+  Status: `done` (STITCHCAD-G1-1205, native base, size order and diagnostic).
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameters and diagnostic templates. Write through `sc-api`.
@@ -234,16 +233,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5` | `in_progress` | Native grading size list. |
+| 1 | `G5-SHELLS.5` | `in_progress` | Browser recipe regeneration. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior Wasm leaves the checked sizes hidden (Node rc=1).
-- [x] Addressed — release Wasm shows base M, size order and invalid override (rc=0).
-- [x] No regression — refused open, piece views, five hashes and saved bytes pass (rc=0).
+- [x] Root cause — prior chrome lacks a grading panel (rg rc=1).
+- [x] Addressed — macOS build and exact serde test pass (rc=0).
+- [x] No regression — panel switch, refused open, open/invalid declarations and five hashes pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: exact Rust, release Wasm, worker/page and book pass. Live proof in `.10`.
+2026-12-04 UTC: macOS build, exact Rust, chrome and book pass. Live proof in `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1204.
+Seed `0e468ab0`. STITCHCAD-G1-1205.

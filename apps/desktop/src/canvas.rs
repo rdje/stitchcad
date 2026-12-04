@@ -5,7 +5,8 @@ mod gtk_viewport;
 mod renderer;
 
 use super::{
-    open_saved_project, DraftPiece, DrawingStatus, Navigation, ProjectError, ProjectSummary,
+    open_saved_project, DraftDetails, DraftPiece, DraftSizeSet, DrawingStatus, Navigation,
+    ProjectError, ProjectSummary,
 };
 #[cfg(target_os = "macos")]
 use super::{EdgeMeasurement, PointerNavigation};
@@ -282,6 +283,20 @@ pub(super) async fn open(
                 };
                 let cut_plan_notice = notice("cut_plan_diagnostic");
                 let material_notice = notice("materials_diagnostic");
+                let size_set_notice = notice("size_set_diagnostic");
+                let size_set = details
+                    .get("size_set")
+                    .and_then(Value::as_object)
+                    .and_then(|set| {
+                        let sample = set.get("sample")?.as_text()?.to_owned();
+                        let sizes = set
+                            .get("declared_sizes")?
+                            .as_list()?
+                            .iter()
+                            .map(|size| Some(size.as_object()?.get("name")?.as_text()?.to_owned()))
+                            .collect::<Option<Vec<_>>>()?;
+                        Some(DraftSizeSet { sample, sizes })
+                    });
                 let materials = details.get("materials");
                 let layers: BTreeMap<_, _> = details
                     .get("pieces")
@@ -319,7 +334,16 @@ pub(super) async fn open(
                         material_assignment,
                     });
                 }
-                Ok((scene, piece_list, cut_plan_notice, material_notice))
+                Ok((
+                    scene,
+                    DraftDetails {
+                        piece_list,
+                        cut_plan_notice,
+                        material_notice,
+                        size_set,
+                        size_set_notice,
+                    },
+                ))
             });
         Ok::<_, ProjectError>((summary, Some(drawing)))
     })
@@ -329,11 +353,8 @@ pub(super) async fn open(
     let Some(drawing) = drawing else {
         return Ok(summary);
     };
-    let (scene, pieces) = match drawing {
-        Ok((scene, piece_list, cut_plan_notice, material_notice)) => (
-            Some(scene),
-            Ok((piece_list, cut_plan_notice, material_notice)),
-        ),
+    let (scene, details) = match drawing {
+        Ok((scene, details)) => (Some(scene), Ok(details)),
         Err(message) => (None, Err(message)),
     };
     let piece_count = scene.as_ref().map_or(0, |scene| scene.pieces.len());
@@ -352,13 +373,11 @@ pub(super) async fn open(
             eprintln!("StitchCAD viewport input: {error}");
         }
     }
-    summary.drawing = Some(match pieces {
-        Ok((piece_list, cut_plan_notice, material_notice)) => DrawingStatus::Ready {
+    summary.drawing = Some(match details {
+        Ok(details) => DrawingStatus::Ready {
             piece_count,
-            piece_list,
             view,
-            cut_plan_notice,
-            material_notice,
+            details,
         },
         Err(message) => DrawingStatus::Unavailable { message },
     });

@@ -69,12 +69,12 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 
 .project dt { font-weight: 650; }
 .project dd { margin: 0; overflow-wrap: anywhere; }
-#root:has(.piece-list:not([hidden])) {
+#root:has(.project-details:not([hidden])) {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   height: 100vh;
 }
-#root:has(.piece-list:not([hidden])) main { grid-template-rows: minmax(0, 1fr); }
+#root:has(.project-details:not([hidden])) main { grid-template-rows: minmax(0, 1fr); }
 .project-panel {
   display: flex;
   flex-direction: column;
@@ -82,7 +82,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
   min-width: 0;
   min-height: 0;
 }
-.piece-list {
+.project-details {
   min-height: 0;
   overflow: auto;
   padding: 4px 8px;
@@ -92,10 +92,10 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
   font-size: 12px;
   line-height: 1.2;
 }
-.piece-list:focus-visible { outline: 2px solid #1b5b4b; outline-offset: -2px; }
+.project-details:focus-visible { outline: 2px solid #1b5b4b; outline-offset: -2px; }
 .piece-list table { width: 100%; border-collapse: collapse; }
 .piece-list caption { text-align: start; font-weight: 650; }
-.piece-list caption span { color: #53665b; font-weight: 400; overflow-wrap: anywhere; }
+.piece-list caption span, .grading-panel h2 span { color: #53665b; font-weight: 400; overflow-wrap: anywhere; }
 .piece-list th, .piece-list td {
   padding: 1px 6px;
   border-bottom: 1px solid #d6e0d9;
@@ -129,6 +129,12 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .piece-cut-preview dl > div, .piece-material-preview dl > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .3rem; }
 .piece-cut-preview dt, .piece-material-preview dt { color: #53665b; }
 .piece-cut-preview dd, .piece-material-preview dd { margin: 0; }
+.grading-panel h2 { margin: 0 0 .4rem; font-size: .9rem; }
+.grading-panel dl { display: flex; gap: .6rem; margin: 0; }
+.grading-panel dt { color: #53665b; }
+.grading-panel dd, .grading-panel p { margin: 0; overflow-wrap: anywhere; }
+.grading-panel ol { display: flex; flex-wrap: wrap; gap: .35rem; margin: .55rem 0 0; padding: 0; list-style: none; }
+.grading-panel li { padding: .2rem .45rem; border: 1px solid #c3d6c9; border-radius: .3rem; overflow-wrap: anywhere; }
 .error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }
 .status .error { margin-top: 8px; }
 
