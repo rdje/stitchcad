@@ -159,3 +159,5 @@ piece-material = Material
 piece-material-revision = Revision
 piece-material-source = Source
 piece-material-unassigned = No material is assigned to this piece.
+piece-project-revision = { $path } · revision { $revision }
+piece-select-failed = The piece could not be selected.

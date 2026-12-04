@@ -8,11 +8,9 @@ import "./style.css";
 type CheckedCut = {
   state: "known";
   cutting_side: "face" | "wrong_side";
-  cut_on_fold: boolean;
-  fold_edge: string | null;
   mirroring: "single" | "mirrored_pairs" | { handedness: "left" | "right"; companion: string };
   label: { fabric: string; colorway: string };
-};
+} & ({ cut_on_fold: true; fold_edge: string } | { cut_on_fold: false; fold_edge: null });
 type MaterialAssignment =
   | { state: "known"; name: string; revision: string; source: string }
   | { state: "unknown"; reason?: string };
@@ -315,16 +313,21 @@ function errorMessage(error: unknown, fallback: string) {
 
 function cutInstructionFields(cut: CheckedCut) {
   const pair = cut.mirroring;
-  let mirroring = "Single";
-  if (pair === "mirrored_pairs") mirroring = "Mirrored pairs";
+  let mirroring = shellMessage("piece-single");
+  if (pair === "mirrored_pairs") mirroring = shellMessage("piece-mirrored-pairs");
   else if (typeof pair === "object") {
-    const hand = pair.handedness === "left" ? "Left" : "Right";
-    mirroring = `${hand} · paired with ${pair.companion}`;
+    const { companion } = pair;
+    mirroring = pair.handedness === "left"
+      ? shellMessage("piece-left-with", { companion }) : shellMessage("piece-right-with", { companion });
   }
   return [
-    ["Cutting side", cut.cutting_side === "face" ? "Face up" : "Wrong side up"],
-    ["Fabric fold", cut.cut_on_fold ? `On ${cut.fold_edge}` : "Cut flat"],
-    ["Mirroring", mirroring], ["Label fabric", cut.label.fabric], ["Colorway", cut.label.colorway],
+    [shellMessage("piece-cutting-side"),
+      cut.cutting_side === "face" ? shellMessage("piece-face-up") : shellMessage("piece-wrong-side-up")],
+    [shellMessage("piece-fabric-fold"),
+      cut.cut_on_fold ? shellMessage("piece-on-fold", { edge: cut.fold_edge }) : shellMessage("piece-cut-flat")],
+    [shellMessage("piece-mirroring"), mirroring],
+    [shellMessage("piece-label-fabric"), cut.label.fabric],
+    [shellMessage("piece-colorway"), cut.label.colorway],
   ];
 }
 
@@ -2341,7 +2344,7 @@ function App() {
   function selectPiece(piece: string) {
     if (drawing?.status !== "ready") return;
     const { view } = drawing;
-    return changeView(() => invoke("select_viewport_piece", { view, piece }), "The piece could not be selected.");
+    return changeView(() => invoke("select_viewport_piece", { view, piece }), shellMessage("piece-select-failed"));
   }
 
   async function gradeSizes(command: "regenerate_sizes" | "grade_by_rules" | "check_extreme_sizes", message: string) {
@@ -2381,7 +2384,7 @@ function App() {
             <button type="button" onClick={() => navigate("fit")}>{shellMessage("viewport-fit")}</button>
             {viewportReady && <>
               <button type="button" aria-controls="draft-piece-list" aria-expanded={showingPieces}
-                onClick={() => setPanel(showingPieces ? null : "pieces")}>Piece list</button>
+                onClick={() => setPanel(showingPieces ? null : "pieces")}>{shellMessage("piece-list")}</button>
               <button type="button" aria-controls="grading-panel" aria-expanded={showingGrading}
                 onClick={() => setPanel(showingGrading ? null : "grading")}>Grading</button>
               {draftExportView && <button type="button" aria-controls="draft-export-panel" aria-expanded={showingDraftExport}
@@ -2420,10 +2423,16 @@ function App() {
               hidden={!showingPieces} tabIndex={0}>
               <table>
                 <caption id="piece-list-title">
-                  Draft pieces <span>{project.path} · revision {project.revision}</span>
+                  {shellMessage("piece-heading")} <span>{shellMessage("piece-project-revision", {
+                    path: project.path, revision: project.revision,
+                  })}</span>
                 </caption>
                 <thead>
-                  <tr><th scope="col">Piece</th><th scope="col">Size</th><th scope="col">Cut</th></tr>
+                  <tr>
+                    <th scope="col">{shellMessage("piece-name")}</th>
+                    <th scope="col">{shellMessage("piece-size")}</th>
+                    <th scope="col">{shellMessage("piece-cut-quantity")}</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {pieces.map((piece) => (
@@ -2441,34 +2450,35 @@ function App() {
                 </tbody>
               </table>
               <dl className="piece-layer" id="piece-layer" hidden={!currentPiece}>
-                <dt>Assembly layer</dt><dd>{currentPiece?.layer_index ?? "Unspecified"}</dd>
+                <dt>{shellMessage("piece-layer")}</dt>
+                <dd>{currentPiece?.layer_index ?? shellMessage("piece-layer-open")}</dd>
               </dl>
               <section className="piece-label-preview" id="piece-label-preview"
                 aria-labelledby="piece-label-title" hidden={!currentPiece}>
-                <h2 id="piece-label-title">Draft label text</h2>
+                <h2 id="piece-label-title">{shellMessage("piece-draft-labels")}</h2>
                 {currentPiece && (currentPiece.labels.length > 0 ? (
                   <ul>{currentPiece.labels.map((text, index) => <li key={index}>{text}</li>)}</ul>
-                ) : <p>This piece has no labels in the draft.</p>)}
+                ) : <p>{shellMessage("piece-labels-empty")}</p>)}
               </section>
               <section className="piece-cut-preview" id="piece-cut-preview"
                 aria-labelledby="piece-cut-title" hidden={!currentPiece}>
-                <h2 id="piece-cut-title">Cut instructions</h2>
+                <h2 id="piece-cut-title">{shellMessage("piece-cut-instructions")}</h2>
                 {cut?.state === "known" ? (
                   <dl>{cutInstructionFields(cut).map(([label, value]) => (
                     <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
                   ))}</dl>
-                ) : <p>{cutNotice ?? "This piece has no declared cut instructions."}</p>}
+                ) : <p>{cutNotice ?? shellMessage("piece-cut-undeclared")}</p>}
               </section>
               <section className="piece-material-preview" id="piece-material-preview"
                 aria-labelledby="piece-material-title" hidden={!currentPiece}>
-                <h2 id="piece-material-title">Material assignment</h2>
+                <h2 id="piece-material-title">{shellMessage("piece-material-assignment")}</h2>
                 {material?.state === "known" ? (
                   <dl>
-                    <div><dt>Material</dt><dd>{material.name}</dd></div>
-                    <div><dt>Revision</dt><dd>{material.revision}</dd></div>
-                    <div><dt>Source</dt><dd>{material.source}</dd></div>
+                    <div><dt>{shellMessage("piece-material")}</dt><dd>{material.name}</dd></div>
+                    <div><dt>{shellMessage("piece-material-revision")}</dt><dd>{material.revision}</dd></div>
+                    <div><dt>{shellMessage("piece-material-source")}</dt><dd>{material.source}</dd></div>
                   </dl>
-                ) : <p>{materialNotice ?? material?.reason ?? "No material is assigned to this piece."}</p>}
+                ) : <p>{materialNotice ?? material?.reason ?? shellMessage("piece-material-unassigned")}</p>}
               </section>
             </section>
           )}

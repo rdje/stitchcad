@@ -210,6 +210,11 @@ A panel and its mirrored facing can both show −2, with a lining at an
 explicit 0. **Unspecified** means the piece has no declared or inherited
 layer. [Drafting a garment](command-line.md#drafting-a-garment)
 
+With [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization), the
+desktop piece list expands its headings and checked cut instructions. The
+part names, material revisions and drafted label lines stay readable as
+saved, including **place on fold at CF** on the reference skirt.
+
 The macOS 27.2.1 window showed all five revision `1` rows through the
 scrollable panel and kept **Fit pattern** available. A refused path retained
 the list, and opening an undrafted project cleared it. All seven saved

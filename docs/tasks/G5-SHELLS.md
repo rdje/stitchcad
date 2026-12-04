@@ -87,8 +87,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.5.rule-intake` `done` (1208, D507). Hip 1000, dart XS 40/M 45 mm. XS refused M declaration.
 - ID: `G5-SHELLS.5.rule-evidence` `done` (1209, D508, 16 waist findings to 780 µm, chapter scope).
 - ID: `G5-SHELLS.5.grade.web` `done` (1210).
-- ID: `G5-SHELLS.5.grade.native` `done` (1211, rules on open draft).
-- ID: `G5-SHELLS.5.extremes.web` `done` (1212, end verdicts/reader).
+- ID: `G5-SHELLS.5.grade.native` `done` (1211).
+- ID: `G5-SHELLS.5.extremes.web` `done` (1212).
 - ID: `G5-SHELLS.5.extremes.native` `done` (1213, end verdicts/reader).
 - ID: `G5-SHELLS.5.output-atomicity` `done` (1214, D509, `XS Petite` refusal preserves family/digests).
 - ID: `G5-SHELLS.5.export.web` `done` (1215, ten files match MCP, D510–D511 claims).
@@ -205,7 +205,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.web-project` `done` (1330).
 - ID: `G5-SHELLS.12.catalog.native-project` `done` (1331).
 - ID: `G5-SHELLS.12.catalog.web-pieces` `done` (1332).
-- ID: `G5-SHELLS.12.catalog.native-pieces` `pending`.
+- ID: `G5-SHELLS.12.catalog.native-pieces` `done` (1333).
+- ID: `G5-SHELLS.12.catalog.web-grading` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -229,13 +230,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-pieces` | `pending` | Desktop piece copy. |
+| 1 | `G5-SHELLS.12.catalog.web-grading` | `pending` | Browser grading copy. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-pieces
-- [x] Root cause — cutting-side label skipped expansion (rc=1).
-- [x] Addressed — replay cut and material copy, 130 IDs (rc=0).
-- [x] No regression — same Wasm geometry, names, exact revision, bytes and book (rc=0).
+### G5-SHELLS.12.catalog.native-pieces
+- [x] Root cause — desktop cut heading skipped expansion (rc=1).
+- [x] Addressed — replay localized piece data and notices (rc=0).
+- [x] No regression — same selection IPC, exact data, desktop build and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1332.
+Seed `0e468ab0`. STITCHCAD-G1-1333.

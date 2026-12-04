@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1333 — localize desktop piece inspection
+
+Share cut and material labels.
+
 ## STITCHCAD-G1-1332 — localize browser piece inspection
 
 Expand cut instructions.
@@ -232,13 +236,9 @@ Read policy and resolution for named DXF, HPGL and PDF format inputs.
 Read saved field states and badges for each exact observed claim.
 
 ## STITCHCAD-G1-1276 — save desktop withdrawals
-
 Save the reviewed event in the open project and preserve newer disk edits.
-
 ## STITCHCAD-G1-1275 — preview desktop withdrawals
-
 Open withdrawal review from an active row or a known observation ID.
-
 ## STITCHCAD-G1-1274 — save browser withdrawals
 Save the reviewed event and reopen its original evidence as withdrawn.
 ## STITCHCAD-G1-1273 — preview browser withdrawals
@@ -818,11 +818,11 @@ Checked per-edge widths, folds and five corner treatments with loop removal. Ind
 ## STITCHCAD-G1-0997 — sc-geometry:the 2D kernel,with exact predicates
 Lines, arcs and cubics use whole micrometres. Exact orientation and crossing checks match arbitrary precision over hundreds of thousands of seeds. Boundaries check closure, winding and crossings. NURBS receives a named refusal.
 ## STITCHCAD-G1-0996 — the G1 exit review passes;the frontier moves to G2
-The checks reported 7 met, 0 not met. Clause limits and director approval remain. The next work is the geometry kernel.
+Checks 7 met, 0 unmet. Director approval stays open.
 ## STITCHCAD-G1-0995 — the canvas spike's verdict:WebGPU in the browser,native wgpu on the desktop;G1 reaches 7 of 7
 The protocol read pixel positions for all five topology/profile pairs on its corpus. The result covered macOS. Gauge 25 of 66.
 ## STITCHCAD-G1-0994 — sc-viewport:exact coordinates,picking and snapping
-Exact fractional views survive 1,000 zoom round trips. Picks and snaps use exact distances. G1-03 awaits renderer measurements.
+Exact views survive 1,000 zoom round trips. Exact picks and snaps. G1-03 awaits renderer measurements.
 ## STITCHCAD-G1-0993 — the browser run:six steps in real Chrome,equal to native;G1-02 and G1-07 are met
 Six browser operations matched the native results. `git show 2c98f38f -- CHANGELOG.md`.
 ## STITCHCAD-G1-0992 — the license census finds no copyleft;G1-06 is met
