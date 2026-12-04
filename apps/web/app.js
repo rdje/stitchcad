@@ -165,6 +165,7 @@ const profileObservationValueHint = document.getElementById("profile-observation
 const profileObservationReceiver = document.getElementById("profile-observation-receiver");
 const profileObservationTarget = document.getElementById("profile-observation-target");
 const profileObservationPreview = document.getElementById("profile-observation-preview");
+const saveProfileObservation = document.getElementById("save-profile-observation");
 const profileTargetFields = document.getElementById("profile-target-fields");
 const profileChangePreview = document.getElementById("profile-parameter-preview");
 const profileChangeChecks = document.getElementById("profile-parameter-checks");
@@ -722,6 +723,7 @@ async function start() {
   const observationFields = new Map();
   const observationResults = {accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive"};
   let reviewedProfileChange = null;
+  let reviewedObservation = null;
 
   function clearProfilePreview() {
     reviewedProfile = null;
@@ -861,8 +863,11 @@ async function start() {
   }
 
   function clearObservationPreview() {
+    reviewedObservation = null;
     profileObservationPreview.hidden = true;
     profileObservationPreview.replaceChildren();
+    saveProfileObservation.hidden = true;
+    saveProfileObservation.disabled = true;
   }
 
   function showObservationValue() {
@@ -1443,6 +1448,7 @@ async function start() {
     profileEvidenceControls.disabled = busy || profileEvidencePanel.hidden;
     profileObservationButton.disabled = busy || savedProfile === null;
     profileObservationControls.disabled = busy || observationFields.size === 0;
+    saveProfileObservation.disabled = busy || reviewedObservation === null;
     saveProfileChange.disabled = busy || reviewedProfileChange === null;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
@@ -1783,8 +1789,22 @@ async function start() {
     if (supersedes) observation.supersedes = supersedes;
     await projectOperation("Checking the proposed observation…", async () => {
       const proposal = await active.request("preview_profile_observation", {observation});
+      if (typeof proposal.review !== "string") throw new Error("The observation preview returned no review token.");
       showObservationPreview(proposal, field);
+      reviewedObservation = proposal.review;
+      saveProfileObservation.hidden = false;
       showStatus("Proposed observation ready.");
+    });
+  });
+
+  saveProfileObservation.addEventListener("click", async () => {
+    if (saveProfileObservation.disabled || reviewedObservation === null) return;
+    await projectOperation("Saving the reviewed observation…", async () => {
+      const path = await active.request("save_profile_observation", reviewedObservation);
+      clearDownload(projectDownload);
+      await loadProfileEditions();
+      profileEditionChoice.focus();
+      showStatus("Observation saved in this project image · " + path);
     });
   });
 

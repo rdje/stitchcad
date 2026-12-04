@@ -992,10 +992,10 @@ event and appends the correction. If the project was saved elsewhere
 after it was opened, reopen it and review the change against the
 updated ledger before trying again.
 
-### Preview an observation in the browser
+### Record an observation in the browser
 
 In **Factory Profile**, open **Saved editions**, choose an edition and
-select **View edition**. Open **Preview an observation**, choose a
+select **View edition**. Open **Record an observation**, choose a
 declared field and enter the observed value. The editor uses the
 saved profile name and receiver. Give the exact receiver version and
 choose one of the edition's accepted artifact targets.
@@ -1011,9 +1011,13 @@ observation ID** and use a new ID for the proposed record.
 The form offers named choices for enum and Boolean fields. Enter
 lengths as numbers and compound fields as JSON, such as a pen map
 with a `draw` assignment. In a JSON field, write decimals as text.
-For example, enter `{"scale":"0.99"}` for an import scale. To append a
-reviewed observation, use the
-[MCP save workflow](#save-an-observation).
+For example, enter `{"scale":"0.99"}` for an import scale.
+
+Select **Save reviewed observation** to append the observation to the
+private ledger. If you edit any field after previewing, preview it
+again before saving. Use **Save project image** to download the
+project with the new observation. To cite it, reopen the saved edition
+and use **Edit evidence citations** on a field matching its scope.
 
 ### Evidence for restricted Booleans
 

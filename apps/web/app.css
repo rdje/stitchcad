@@ -194,7 +194,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .profile-review dl { display: grid; gap: .3rem; margin-block-start: .6rem; }
 .profile-review dt { color: #53665b; }
 .profile-observation-digests { white-space: pre-line; }
-#save-profile-edition { margin-block-start: .55rem; }
+#save-profile-edition, #save-profile-observation { margin-block-start: .55rem; }
 
 @media (max-width: 48rem) {
   .workspace:has(.workspace-panel:not([hidden])) {

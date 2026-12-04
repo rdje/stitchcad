@@ -388,6 +388,20 @@ pub mod exports {
         })
     }
 
+    /// Saves the canonical observation selected by the review token in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_observation_save() -> u32 {
+        profile_edition_report(|shell| {
+            with_slot(1, |bytes| {
+                let review = std::str::from_utf8(bytes)
+                    .map_err(|_| "The observation review could not be read.".to_owned())?;
+                shell
+                    .save_reviewed_profile_observation(review)
+                    .map(Value::Text)
+            })
+        })
+    }
+
     /// Previews the private accepted target change in input 1.
     #[no_mangle]
     pub extern "C" fn sc_profile_targets_preview() -> u32 {

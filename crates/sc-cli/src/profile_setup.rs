@@ -774,31 +774,64 @@ pub fn parse_observation_editor_input(input: &str) -> Result<Value, String> {
 
 /// Keeps the canonical edition associated with an interactive parameter preview.
 #[derive(Debug)]
-pub struct ParameterReview {
-    token: String,
-    profile: Value,
-}
+pub struct ParameterReview(ReviewedValue);
 
 impl ParameterReview {
     /// Returns the canonical edition and its display report with the token needed for saving.
     #[must_use]
     pub fn from_preview(preview: Value) -> Option<(Self, Value)> {
-        let Value::Object(mut fields) = preview else {
-            return None;
-        };
-        let profile = fields.get("profile")?.clone();
-        let token = sc_store::sha256_hex(profile.to_text().as_bytes());
-        fields.insert("review".to_owned(), Value::Text(token.clone()));
-        Some((
-            Self { token, profile },
-            edition_for_display(Value::Object(fields)),
-        ))
+        let (review, display) = ReviewedValue::from_preview(preview, "profile")?;
+        Some((Self(review), display))
     }
 
     /// Resolves the token against this review's canonical edition.
     #[must_use]
     pub fn profile_for(&self, token: &str) -> Option<&Value> {
-        (self.token == token).then_some(&self.profile)
+        self.0.value_for(token)
+    }
+}
+
+/// Keeps the canonical record associated with an interactive observation preview.
+#[derive(Debug)]
+pub struct ObservationReview(ReviewedValue);
+
+impl ObservationReview {
+    /// Returns the canonical observation and its display report with the token needed for saving.
+    #[must_use]
+    pub fn from_preview(preview: Value) -> Option<(Self, Value)> {
+        let (review, display) = ReviewedValue::from_preview(preview, "observation")?;
+        Some((Self(review), display))
+    }
+
+    /// Resolves the token against this review's canonical observation.
+    #[must_use]
+    pub fn observation_for(&self, token: &str) -> Option<&Value> {
+        self.0.value_for(token)
+    }
+}
+
+#[derive(Debug)]
+struct ReviewedValue {
+    token: String,
+    value: Value,
+}
+
+impl ReviewedValue {
+    fn from_preview(preview: Value, field: &str) -> Option<(Self, Value)> {
+        let Value::Object(mut fields) = preview else {
+            return None;
+        };
+        let value = fields.get(field)?.clone();
+        let token = sc_store::sha256_hex(value.to_text().as_bytes());
+        fields.insert("review".to_owned(), Value::Text(token.clone()));
+        Some((
+            Self { token, value },
+            edition_for_display(Value::Object(fields)),
+        ))
+    }
+
+    fn value_for(&self, token: &str) -> Option<&Value> {
+        (self.token == token).then_some(&self.value)
     }
 }
 

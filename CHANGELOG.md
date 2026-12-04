@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1268 — save observations in the browser
+
+Save exact reviewed records in the project image.
+
 ## STITCHCAD-G1-1267 — preview observations in the browser
 
 Review a scoped observation and exact recorded values.
@@ -111,20 +115,16 @@ Desktop reviews undrafted scalar edits, prior bytes and stale sessions.
 
 D513. Handoff attests the supervisor, worker and ready listener. Held project files still block. Cleanup uses the strict census.
 ## STITCHCAD-G1-1229 — save exact reviewed Factory Profile changes in the browser
-
 Browser saves the reviewed edition and refreshes the list. Editing clears review.
 ## STITCHCAD-G1-1228 — preview scalar Factory Profile edits in the browser
-
 Browser reviews scalar edits and target checks, preserves bytes and requires removal of stale citations.
 ## STITCHCAD-G1-1227 — preview a typed change to an exact Factory Profile edition
-
 MCP checks a field and its constraints. Saved rules and bytes are preserved.
 ## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
-
 MCP lists 13 fields and domains before open. Setup question types are preserved.
 ## STITCHCAD-G1-1225 — inspect saved Factory Profile editions in the desktop app
 
-Desktop lists checked editions and exact values, with stale-request and unreadable-file checks.
+Desktop lists exact editions and diagnoses stale requests and unreadable files.
 ## STITCHCAD-G1-1224 — inspect saved Factory Profile editions in the browser
 
 Browser shows exact editions and diagnostics. Saving refreshes its list.
@@ -133,13 +133,13 @@ Browser shows exact editions and diagnostics. Saving refreshes its list.
 MCP lists private editions and unreadable files without writes.
 ## STITCHCAD-G1-1222 — save reviewed Factory Profile editions in the desktop app
 
-Desktop saves the reviewed edition. Checks cover both editions after reopen and rollback on a stale save.
+Desktop saves the review, reopens both editions and rolls back a stale save.
 ## STITCHCAD-G1-1221 — preview a Factory Profile in the desktop app
 
-Desktop previews typed factory answers, matches the terminal edition and shows release blockers while preserving files.
+Desktop matches terminal previews, shows release blockers and preserves files.
 ## STITCHCAD-G1-1220 — save reviewed Factory Profile editions in the browser
 
-Browser save matched terminal bytes and reopened both private editions after refusing a same-version change.
+Browser saves terminal-equivalent bytes, reopens both editions and refuses same-version edits.
 ## STITCHCAD-G1-1219 — preview a Factory Profile in the browser
 
 Browser preview shows factory questions, requirements and open answers. It matched the terminal edition and preserved project images.

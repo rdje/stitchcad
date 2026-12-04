@@ -3485,6 +3485,22 @@ impl<R: Repository> Running<R> {
         self.step_and_save(stage)
     }
 
+    /// Stages and saves one evidence observation through the same command bus as MCP.
+    /// # Errors
+    /// Either step can refuse. A refused save discards the staged ledger and trace entry.
+    pub fn save_profile_observation(&mut self, stage: &Value) -> Result<Value, Failure> {
+        let verb = stage
+            .as_object()
+            .and_then(|fields| fields.get("do"))
+            .and_then(Value::as_text);
+        if verb != Some("stage_profile_observation") {
+            return Err(Failure::usage(
+                "an observation save needs a stage_profile_observation step",
+            ));
+        }
+        self.step_and_save(stage)
+    }
+
     fn step_and_save(&mut self, step: &Value) -> Result<Value, Failure> {
         let previous = self.state.base.clone();
         let before = self.next;

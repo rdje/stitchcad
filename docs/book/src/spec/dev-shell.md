@@ -75,10 +75,10 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `prepare_release` | Available through the API and MCP |
 | `export` | Not offered: it writes the schematic that predates drafting |
 | `stage_profile` | Save reviewed edition in the browser's Factory Profile panel |
-| `stage_profile_observation` | Available through the API and MCP |
+| `stage_profile_observation` | Save reviewed observation in the browser's Factory Profile panel |
 | `preview_profile_share` | Available through the API and MCP |
 | `prepare_profile_share` | Available through the API and MCP |
-| `save` | Save project image, exports and reviewed editions |
+| `save` | Save project image, exports, reviewed editions and observations |
 | `reopen` | The Reopen button |
 
 ## A value that cannot be drawn

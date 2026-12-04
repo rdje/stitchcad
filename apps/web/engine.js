@@ -143,6 +143,11 @@ self.onmessage = async ({data}) => {
         if (wasm.sc_profile_observation_preview() !== 0) throw new Error(output());
         result = JSON.parse(output());
         break;
+      case "save_profile_observation":
+        send(encoder.encode(input));
+        if (wasm.sc_profile_observation_save() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
       case "preview_profile_targets":
         send(encoder.encode(JSON.stringify(input)));
         if (wasm.sc_profile_targets_preview() !== 0) throw new Error(output());

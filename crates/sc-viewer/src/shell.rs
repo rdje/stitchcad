@@ -5,7 +5,7 @@
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
 use sc_cli::profile_setup::{
     edition_for_display, parse_observation_editor_input, parse_parameter_editor_input,
-    ParameterReview,
+    ObservationReview, ParameterReview,
 };
 use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
@@ -90,11 +90,14 @@ pub const COVERAGE: [(&str, &str); 30] = [
     ),
     (
         "stage_profile_observation",
-        "Available through the API and MCP",
+        "Save reviewed observation in the browser's Factory Profile panel",
     ),
     ("preview_profile_share", "Available through the API and MCP"),
     ("prepare_profile_share", "Available through the API and MCP"),
-    ("save", "Save project image, exports and reviewed editions"),
+    (
+        "save",
+        "Save project image, exports, reviewed editions and observations",
+    ),
     ("reopen", "The Reopen button"),
 ];
 
@@ -217,6 +220,7 @@ pub struct Shell {
     failed: bool,
     exported: Option<Exported>,
     reviewed_parameter: Option<ParameterReview>,
+    reviewed_observation: Option<ObservationReview>,
 }
 
 impl Shell {
@@ -350,13 +354,45 @@ impl Shell {
     /// Validates a proposed observation from the browser form against the saved edition.
     /// # Errors
     /// The form, observation scope or ledger could not be verified.
-    pub fn preview_profile_observation(&self, input: &[u8]) -> Result<Value, String> {
+    pub fn preview_profile_observation(&mut self, input: &[u8]) -> Result<Value, String> {
+        self.reviewed_observation = None;
         let text = std::str::from_utf8(input).map_err(|error| error.to_string())?;
         let args = parse_observation_editor_input(text)?;
-        self.running
+        let proposal = self
+            .running
             .preview_profile_observation(&args)
-            .map(edition_for_display)
-            .map_err(|failure| said(&failure))
+            .map_err(|failure| said(&failure))?;
+        let (review, display) = ObservationReview::from_preview(proposal)
+            .ok_or("The observation preview is incomplete.")?;
+        self.reviewed_observation = Some(review);
+        Ok(display)
+    }
+
+    /// Saves the canonical observation from the current browser review.
+    /// # Errors
+    /// The review is missing or stale, or the project refuses to save the observation.
+    pub fn save_reviewed_profile_observation(&mut self, token: &str) -> Result<String, String> {
+        let observation = self
+            .reviewed_observation
+            .as_ref()
+            .and_then(|review| review.observation_for(token))
+            .ok_or("Preview the observation again before saving it.")?;
+        let stage = Value::Object(BTreeMap::from([
+            ("do".to_owned(), text("stage_profile_observation")),
+            ("observation".to_owned(), observation.clone()),
+        ]));
+        let receipt = self
+            .running
+            .save_profile_observation(&stage)
+            .map_err(|failure| said(&failure))?;
+        self.recorded.extend([stage, step_named("save")]);
+        self.reviewed_observation = None;
+        receipt
+            .as_object()
+            .and_then(|record| record.get("result"))
+            .and_then(Value::as_text)
+            .map(str::to_owned)
+            .ok_or_else(|| "The observation save returned no path.".to_owned())
     }
 
     /// Previews evidence citations and retains the exact reviewed edition for explicit save.
@@ -484,6 +520,7 @@ impl Shell {
             failed: false,
             exported: None,
             reviewed_parameter: None,
+            reviewed_observation: None,
         })
     }
 
