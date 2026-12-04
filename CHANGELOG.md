@@ -7,13 +7,17 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1327 — localize desktop WebView viewport copy
+
+Share navigation, measurement and annotation messages.
+
 ## STITCHCAD-G1-1326 — localize browser viewport copy
 
-Expand navigation, accessible labels and selection text in preview.
+Preview expanded navigation, names and selections.
 
 ## STITCHCAD-G1-1325 — probe quote message rendering at build time
 
-Render the current quote catalogue and detect missing arguments and precision loss.
+Check quote arguments, rendering and integer precision.
 
 ## STITCHCAD-G1-1324 — preview expanded interface text
 
@@ -294,16 +298,12 @@ Review field, scope, source and checks before saving.
 
 MCP appends hard choice rules and checks conflicts.
 ## STITCHCAD-G1-1252 — reorder or remove saved profile rules on desktop
-
 Desktop saves exact rules in a new edition.
 ## STITCHCAD-G1-1251 — reorder or remove saved profile rules in the browser
-
 Review order and save exact retained rules.
 ## STITCHCAD-G1-1250 — restore notch labels in Factory Profile rules
-
 Restore notch labels and test registry coverage.
 ## STITCHCAD-G1-1249 — preview retained Factory Profile rules by ID
-
 Reorder IDs and retain exact rules.
 ## STITCHCAD-G1-1248 — preview an ordered Factory Profile rule list
 MCP checks rule conflicts and accepts an empty list.
@@ -826,7 +826,7 @@ The viewport math every renderer will share. Views are exact fractions,so 1,000 
 ## STITCHCAD-G1-0993 — the browser run:six steps in real Chrome,equal to native;G1-02 and G1-07 are met
 Six browser operations matched the native results. `git show 2c98f38f -- CHANGELOG.md`.
 ## STITCHCAD-G1-0992 — the license census finds no copyleft;G1-06 is met
-`bash scripts/check_licenses.sh` reads every package's license from `cargo metadata`,refuses copyleft and anything unreviewed,and proves the solver builds alone for both targets. The gauge reads 22 of 66.
+`bash scripts/check_licenses.sh` rejects copyleft and unreviewed licenses from Cargo metadata and checks isolated solver builds for both targets. Gauge 22 of 66.
 ## STITCHCAD-G1-0991 — three runtime profiles build;a session can draw and export;G1-01 is met
 Three runtime profiles built, sessions gained schematic drawing and export, and saves preserved unknown content. `git show c196bb39 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0990 — a headless command line drives the real command bus;G1-04 is met

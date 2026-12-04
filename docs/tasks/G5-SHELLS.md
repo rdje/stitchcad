@@ -7,7 +7,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Task Tree
 - ID: `G5-SHELLS.1`
   Status: `in_progress` (Tauri/wgpu, `sc-api` boundaries, ADR-0002, OS CI, §10 budgets).
-- ID: `G5-SHELLS.1.host` `done` (`489f8a59`, macOS, D465–D466).
+- ID: `G5-SHELLS.1.host` `done` (`489f8a59`, D465–D466).
 - ID: `G5-SHELLS.1.canvas` `done`
 - ID: `G5-SHELLS.1.canvas.scene` `done` (`0e6c84cd`, D467–D468).
 - ID: `G5-SHELLS.1.canvas.surface` `done` (`67a512e1`, D469–D471).
@@ -19,7 +19,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.1.targets.surface.linux` `done` (`1d53e7d6`, D476–D477).
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
-- ID: `G5-SHELLS.1.targets.verify.wayland` `done` (`692c4991`, revision 0).
+- ID: `G5-SHELLS.1.targets.verify.wayland` `done` (`692c4991`, rev 0).
 - ID: `G5-SHELLS.1.targets.verify.windows` `done` (`dcf0e2ba`, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked` (Windows after SPINE.24/push).
@@ -56,18 +56,18 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.3.measure.mac` `done` (`1dbef01b`, 660.000 mm, D494).
 - ID: `G5-SHELLS.3.measure.mac.units` `done` (`0c9e5188`, D495).
 - ID: `G5-SHELLS.3.labels.mac` `done` (`ba150439`).
-- ID: `G5-SHELLS.3.pick.linux` `done` (1179, GTK Wayland cut-edge pick).
-- ID: `G5-SHELLS.3.snap.linux` `done` (1180, GTK Shift-click cut vertex).
-- ID: `G5-SHELLS.3.measure.linux` `done` (1181, GTK reuses exact formatter).
-- ID: `G5-SHELLS.3.measure.linux.units` `done` (1182, D500, Wayland inline units).
-- ID: `G5-SHELLS.3.labels.linux` `done` (1184, Wayland labels/nav/measurement).
+- ID: `G5-SHELLS.3.pick.linux` `done` (1179, Wayland).
+- ID: `G5-SHELLS.3.snap.linux` `done` (1180).
+- ID: `G5-SHELLS.3.measure.linux` `done` (1181).
+- ID: `G5-SHELLS.3.measure.linux.units` `done` (1182, D500).
+- ID: `G5-SHELLS.3.labels.linux` `done` (1184, Wayland).
 - ID: `G5-SHELLS.4` `done` (Identity, cut plan, materials, layers, labels. Edit or explain read-only. Live `.10`).
-- ID: `G5-SHELLS.4.list.web` `done` (1185, Rust/worker).
+- ID: `G5-SHELLS.4.list.web` `done` (1185).
 - ID: `G5-SHELLS.4.list.native` `done` (`de50b2c7`, D503 macOS 27.2.1, 5 M × 1, refused/undrafted, 7 hashes).
 - ID: `G5-SHELLS.4.select.web` `done` (1189, outline).
 - ID: `G5-SHELLS.4.select.native` `done` (1190, outline/row, D504 `.10`).
-- ID: `G5-SHELLS.4.labels.web` `done` (1191, draft labels).
-- ID: `G5-SHELLS.4.labels.native` `done` (1192, draft labels).
+- ID: `G5-SHELLS.4.labels.web` `done` (1191).
+- ID: `G5-SHELLS.4.labels.native` `done` (1192).
 - ID: `G5-SHELLS.4.cut-plan` `done` (1193, MCP).
 - ID: `G5-SHELLS.4.cut-plan.web` `done` (1194, fields/fold diagnostic).
 - ID: `G5-SHELLS.4.cut-plan.native` `done` (1195, fields/fold notice).
@@ -199,7 +199,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.lint` `done` (1322).
 - ID: `G5-SHELLS.12.catalog.html` `done` (1323).
 - ID: `G5-SHELLS.12.catalog.web-viewport` `done` (1326).
-- ID: `G5-SHELLS.12.catalog.native-viewport` `pending`.
+- ID: `G5-SHELLS.12.catalog.native-viewport` `done` (1327, WebView).
+- ID: `G5-SHELLS.12.catalog.viewport-checks` `pending`.
+- ID: `G5-SHELLS.12.catalog.gtk-viewport` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -223,13 +225,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-viewport` | `pending` | Native viewport messages. |
+| 1 | `G5-SHELLS.12.catalog.viewport-checks` | `pending` | Viewport lint. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-viewport
-- [x] Root cause — expanded fit label absent (rc=1).
-- [x] Addressed — Wasm viewport replay in both modes (rc=0).
-- [x] No regression — geometry and saved bytes match, book census (rc=0).
+### G5-SHELLS.12.catalog.native-viewport
+- [x] Root cause — desktop toolbar kept English in expanded mode (rc=1).
+- [x] Addressed — WebView controls and announcements expand (rc=0).
+- [x] No regression — matched IPC, draw and unit replay, desktop build and book census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1326.
+Seed `0e468ab0`. STITCHCAD-G1-1327.

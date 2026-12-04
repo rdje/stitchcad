@@ -75,7 +75,7 @@ quote-block-seam = Resolve the draft seam { $name }.
 quote-block-notion = Check the notion and quantity for { $name }.
 quote-block-draft = Review the draft declaration for { $field }.
 
-### Browser viewport. Draft names and formatted lengths come from the engine.
+### Viewport. Draft names and formatted lengths come from the engine.
 
 viewport-controls = Viewport controls
 viewport-zoom-out = Zoom out
@@ -84,12 +84,16 @@ viewport-fit = Fit pattern
 viewport-measure-in = Measure in
 viewport-region = Pattern viewport
 viewport-annotations = Draft annotations
+viewport-annotations-with-labels = Draft annotations. { $labels }
 viewport-backend = Drawing backend
 viewport-empty = Choose a saved StitchCAD project folder or image.
 viewport-cut-outline = { $piece } · Cut outline
 viewport-cut-vertex = { $piece } · Cut vertex
 viewport-cut-edge = { $piece } · Cut edge · { $length }
-viewport-cut-edge-unmeasured = { $piece } · Cut edge · Length unavailable
+viewport-cut-edge-unmeasured = { $piece } · Cut edge · { viewport-length-unavailable }
+viewport-length-unavailable = Length unavailable
 viewport-labels-omitted = Zoom in or enlarge the viewport to see the remaining labels.
 viewport-no-cut-vertex = No cut vertex here.
 viewport-no-cut-edge = No cut edge here.
+viewport-action-failed = The viewport action failed.
+viewport-movement-failed = The viewport movement failed.

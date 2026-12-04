@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { shellMessage } from "./i18n";
 
 type Point = { x: number; y: number };
 type ViewportAction = (Point & (
@@ -49,7 +50,7 @@ function mountAnnotations(
   const notice = document.createElement("p");
   notice.className = "annotation-notice";
   notice.setAttribute("role", "status");
-  notice.textContent = "Zoom or enlarge the window to show more labels.";
+  notice.textContent = shellMessage("viewport-labels-omitted");
   notice.hidden = true;
   viewport.prepend(annotations, notice);
 
@@ -65,7 +66,9 @@ function mountAnnotations(
     if (annotations.height !== height) annotations.height = height;
     annotations.hidden = labels.length === 0;
     context.clearRect(0, 0, width, height);
-    const title = ["Draft annotations", ...labels.map(({text}) => text)].join(". ");
+    const title = labels.length
+      ? shellMessage("viewport-annotations-with-labels", { labels: labels.map(({text}) => text).join(". ") })
+      : shellMessage("viewport-annotations");
     if (annotations.getAttribute("aria-label") !== title) annotations.setAttribute("aria-label", title);
     const occupied = reserved();
     if (!notice.hidden) {
@@ -111,14 +114,14 @@ export function mountViewport(root: HTMLElement) {
   const viewport = document.createElement("div");
   viewport.id = "viewport-input";
   viewport.setAttribute("role", "region");
-  viewport.setAttribute("aria-label", "Pattern viewport");
+  viewport.setAttribute("aria-label", shellMessage("viewport-region"));
   const error = document.createElement("p");
   error.className = "error";
   error.setAttribute("role", "status");
   const readout = document.createElement("div");
   readout.className = "viewport-readout";
   const label = document.createElement("label");
-  label.append("Measure in");
+  label.append(shellMessage("viewport-measure-in"));
   const unitInput = document.createElement("select");
   for (const symbol of ["mm", "cm", "in"]) unitInput.add(new Option(symbol, symbol));
   label.append(unitInput);
@@ -142,7 +145,7 @@ export function mountViewport(root: HTMLElement) {
 
   function showMeasurement(edge: EdgeMeasurement | null) {
     pieceName.textContent = edge?.piece ?? "";
-    edgeLength.textContent = edge ? ` · ${edge.length ?? "Length unavailable"}` : "";
+    edgeLength.textContent = edge ? ` · ${edge.length ?? shellMessage("viewport-length-unavailable")}` : "";
     measurement.hidden = edge === null;
   }
 
@@ -179,7 +182,7 @@ export function mountViewport(root: HTMLElement) {
       } catch (reason) {
         if (project === request.project) {
           error.textContent = typeof reason === "object" && reason !== null && "message" in reason
-            && typeof reason.message === "string" ? reason.message : "The viewport action failed.";
+            && typeof reason.message === "string" ? reason.message : shellMessage("viewport-action-failed");
         }
       }
     }

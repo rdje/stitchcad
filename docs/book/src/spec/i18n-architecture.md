@@ -182,6 +182,11 @@ empty state, selection readout and annotation notice. For an edge selection,
 the exact length as shown in the chosen unit and the draft's piece name are
 arguments in the message.
 
+The [desktop WebView](native-desktop.md#open-a-saved-project) shares Fluent's
+navigation and annotation messages. The WebView's unit chooser and its
+missing-length notice also expand. The Linux GTK unit controls are outside the
+WebView and use English copy.
+
 The desktop CI build renders each current quote message in normal and expanded
 mode and checks the named arguments visible in the calling code. For example,
 it catches a missing measurement argument, and checks that the preview retains

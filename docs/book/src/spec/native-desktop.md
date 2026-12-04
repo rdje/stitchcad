@@ -72,6 +72,12 @@ drag the piece into view and choose **Fit pattern** to see all five pieces again
 These actions leave the saved revision and project files intact. Windows uses
 the toolbar for viewport navigation.
 
+Launch with [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization) to
+expand **Fit pattern**, the names of the zoom controls and annotation messages.
+For example, the macOS **Measure in** label expands while the selected edge
+still reads **660.000 mm**. The Linux GTK measurement panel displays its usual
+English labels.
+
 On macOS and Linux, click within 8 screen pixels of a solid cut line to
 select its edge. An amber line follows the selected edge as you pan, zoom or
 choose **Fit pattern**. The readout at the bottom shows the piece name and the

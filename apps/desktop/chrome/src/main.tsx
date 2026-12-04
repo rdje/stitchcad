@@ -2335,7 +2335,7 @@ function App() {
   }
 
   function navigate(action: Navigation) {
-    return changeView(() => invoke("navigate_viewport", { action }), "The viewport movement failed.");
+    return changeView(() => invoke("navigate_viewport", { action }), shellMessage("viewport-movement-failed"));
   }
 
   function selectPiece(piece: string) {
@@ -2374,11 +2374,11 @@ function App() {
       <header className="bar">
         <span>StitchCAD</span>
         {drawing?.status === "ready" && (
-          <fieldset className="view-controls" aria-label="Viewport controls" aria-busy={moving}
+          <fieldset className="view-controls" aria-label={shellMessage("viewport-controls")} aria-busy={moving}
             disabled={!viewportReady || projectBusy}>
-            <button type="button" aria-label="Zoom out" onClick={() => navigate("zoom_out")}>−</button>
-            <button type="button" aria-label="Zoom in" onClick={() => navigate("zoom_in")}>+</button>
-            <button type="button" onClick={() => navigate("fit")}>Fit pattern</button>
+            <button type="button" aria-label={shellMessage("viewport-zoom-out")} onClick={() => navigate("zoom_out")}>−</button>
+            <button type="button" aria-label={shellMessage("viewport-zoom-in")} onClick={() => navigate("zoom_in")}>+</button>
+            <button type="button" onClick={() => navigate("fit")}>{shellMessage("viewport-fit")}</button>
             {viewportReady && <>
               <button type="button" aria-controls="draft-piece-list" aria-expanded={showingPieces}
                 onClick={() => setPanel(showingPieces ? null : "pieces")}>Piece list</button>
