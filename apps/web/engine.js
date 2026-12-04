@@ -119,6 +119,11 @@ self.onmessage = async ({data}) => {
         if (wasm.sc_profile_edition_read() !== 0) throw new Error(output());
         result = JSON.parse(output());
         break;
+      case "list_profile_evidence":
+        send(encoder.encode(JSON.stringify(input)));
+        if (wasm.sc_profile_evidence_list() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
       case "describe_profile_parameters":
         if (wasm.sc_profile_parameters_describe() !== 0) throw new Error(output());
         result = JSON.parse(output());
@@ -126,6 +131,11 @@ self.onmessage = async ({data}) => {
       case "preview_profile_parameter":
         send(encoder.encode(JSON.stringify(input)));
         if (wasm.sc_profile_parameter_preview() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
+      case "preview_profile_citations":
+        send(encoder.encode(JSON.stringify(input)));
+        if (wasm.sc_profile_citations_preview() !== 0) throw new Error(output());
         result = JSON.parse(output());
         break;
       case "preview_profile_targets":

@@ -3,7 +3,7 @@
 //! Every edit is a step of the same grammar a session file uses, handed to the same command bus, and recorded. The recording
 //! replays through the command-line program to the same result, which is the proof that this has no other way to change a Design.
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
-use sc_cli::profile_setup::{parse_parameter_editor_input, ParameterReview};
+use sc_cli::profile_setup::{edition_for_display, parse_parameter_editor_input, ParameterReview};
 use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
     saved_session_opening, Failure, Running,
@@ -323,6 +323,28 @@ impl Shell {
             .read_profile_edition(profile_id, version)
             .map(|profile| sc_cli::profile_setup::saved_edition_for_display(&profile))
             .map_err(|failure| said(&failure))
+    }
+
+    /// Lists the matching evidence for a saved field, preserving exact numbers for display.
+    /// # Errors
+    /// The ledger, edition or field could not be verified.
+    pub fn list_profile_evidence(
+        &self,
+        profile_id: &str,
+        version: &str,
+        field: &str,
+    ) -> Result<Value, String> {
+        self.running
+            .list_profile_evidence(profile_id, version, field)
+            .map(edition_for_display)
+            .map_err(|failure| said(&failure))
+    }
+
+    /// Previews evidence citations and retains the exact reviewed edition for explicit save.
+    /// # Errors
+    /// The profile pin, field, citations or next edition refused.
+    pub fn preview_profile_citations(&mut self, input: &[u8]) -> Result<Value, String> {
+        self.preview_profile_change(input, Running::preview_profile_citations)
     }
 
     /// Previews a typed parameter change and retains its exact edition for an explicit save.

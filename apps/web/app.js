@@ -143,6 +143,15 @@ const profileRequirementLimitRow = document.getElementById("profile-requirement-
 const profileRequirementLimit = document.getElementById("profile-requirement-limit");
 const profileRequirementTarget = document.getElementById("profile-requirement-target");
 const profileRequirementSource = document.getElementById("profile-requirement-source");
+const profileEvidenceButton = document.getElementById("edit-profile-evidence");
+const profileEvidencePanel = document.getElementById("profile-evidence-edit");
+const profileEvidenceForm = document.getElementById("profile-evidence-form");
+const profileEvidenceControls = document.getElementById("profile-evidence-controls");
+const profileEvidenceField = document.getElementById("profile-evidence-field");
+const profileEvidenceEmpty = document.getElementById("profile-evidence-empty");
+const profileEvidenceChange = document.getElementById("profile-evidence-change");
+const profileEvidenceList = document.getElementById("profile-evidence-list");
+const profileEvidenceVersion = document.getElementById("profile-evidence-version");
 const profileTargetFields = document.getElementById("profile-target-fields");
 const profileChangePreview = document.getElementById("profile-parameter-preview");
 const profileChangeChecks = document.getElementById("profile-parameter-checks");
@@ -696,6 +705,7 @@ async function start() {
   let profileTargetInputs = [];
   let profileRuleRows = [];
   const requirementFields = new Map();
+  let profileEvidenceRows = [];
   let reviewedProfileChange = null;
 
   function clearProfilePreview() {
@@ -721,6 +731,7 @@ async function start() {
     profileTargetButton.hidden = true;
     profileRuleButton.hidden = true;
     profileRequirementButton.hidden = true;
+    profileEvidenceButton.hidden = true;
     closeProfileEditors();
   }
 
@@ -729,6 +740,7 @@ async function start() {
     closeTargetEditor();
     closeRuleEditor();
     closeRequirementEditor();
+    closeEvidenceEditor();
   }
 
   function clearProfileChange() {
@@ -783,6 +795,53 @@ async function start() {
     profileRequirementId.value = "";
     profileRequirementSource.value = "";
     clearProfileChange();
+  }
+
+  function clearEvidenceChoices() {
+    profileEvidenceRows = [];
+    profileEvidenceList.replaceChildren();
+    profileEvidenceEmpty.hidden = true;
+    profileEvidenceChange.hidden = true;
+    profileEvidenceChange.disabled = true;
+    clearProfileChange();
+  }
+
+  function closeEvidenceEditor() {
+    profileEvidenceControls.disabled = true;
+    profileEvidencePanel.hidden = true;
+    profileEvidenceButton.setAttribute("aria-expanded", "false");
+    profileEvidenceField.replaceChildren();
+    profileEvidenceVersion.value = "";
+    clearEvidenceChoices();
+  }
+
+  function showEvidenceChoices(observations, citations) {
+    const statuses = {active: "Active", superseded: "Superseded", revoked: "Withdrawn"};
+    const results = {accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive"};
+    const cited = new Set(citations);
+    for (const [index, {observation, status}] of observations.entries()) {
+      const {id, claim, system, target, observer, date, procedure, result} = observation;
+      const row = document.createElement("li");
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = cited.has(id);
+      const description = document.createElement("small");
+      description.id = "profile-observation-" + index;
+      description.textContent = [statuses[status], results[result], "Observed " + profileValueLabel(claim.value),
+        [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure].join(" · ");
+      checkbox.setAttribute("aria-describedby", description.id);
+      const name = document.createElement("span");
+      name.textContent = id;
+      label.append(checkbox, name);
+      row.append(label, description);
+      profileEvidenceList.append(row);
+      profileEvidenceRows.push({id, checkbox});
+    }
+    const empty = observations.length === 0;
+    profileEvidenceEmpty.hidden = !empty;
+    profileEvidenceChange.hidden = empty;
+    profileEvidenceChange.disabled = empty;
   }
 
   function showRequirementValue() {
@@ -1296,6 +1355,8 @@ async function start() {
     profileRuleControls.disabled = busy || profileRuleRows.length === 0;
     profileRequirementButton.disabled = busy || savedProfile === null;
     profileRequirementControls.disabled = busy || requirementFields.size === 0;
+    profileEvidenceButton.disabled = busy || savedProfile === null;
+    profileEvidenceControls.disabled = busy || profileEvidencePanel.hidden;
     saveProfileChange.disabled = busy || reviewedProfileChange === null;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
@@ -1415,6 +1476,7 @@ async function start() {
       profileRuleButton.hidden = saved.constraints_ast.length === 0;
       profileRequirementButton.hidden = !saved.parameters.some(({type}) =>
         type === "enum" || type === "bool" || type === "f32");
+      profileEvidenceButton.hidden = saved.parameters.length === 0;
       showStatus("Saved Factory Profile edition ready.");
     });
   });
@@ -1521,6 +1583,57 @@ async function start() {
     }
     if (profileRequirementTarget.value) requirement.artifact = profileRequirementTarget.value;
     await previewProfileChange("preview_profile_rules", profileRequirementVersion.value, {requirement});
+  });
+
+  profileEvidenceButton.addEventListener("click", async () => {
+    if (profileEvidenceButton.disabled || profileEvidenceButton.hidden) return;
+    if (!profileEvidencePanel.hidden) {
+      closeEvidenceEditor();
+      return;
+    }
+    closeProfileEditors();
+    profileEvidencePanel.hidden = false;
+    profileEvidenceButton.setAttribute("aria-expanded", "true");
+    await projectOperation("Loading Factory Profile fields…", async () => {
+      parameterCatalog ??= await active.request("describe_profile_parameters");
+      const labels = new Map(parameterCatalog.parameters.map(({field, label}) => [field, label]));
+      addSelectOption(profileEvidenceField, "", "Choose a field").disabled = true;
+      for (const {name} of savedProfile.parameters) {
+        addSelectOption(profileEvidenceField, name, labels.get(name) ?? name.replaceAll("_", " "));
+      }
+      profileEvidenceField.value = "";
+      showStatus("");
+    });
+    profileEvidenceField.focus();
+  });
+
+  profileEvidenceField.addEventListener("change", async () => {
+    clearEvidenceChoices();
+    const parameter = savedProfile?.parameters.find(({name}) => name === profileEvidenceField.value);
+    if (!parameter || profileEvidenceControls.disabled) return;
+    const {profile_id, content_version} = savedProfile;
+    await projectOperation("Loading matching observations…", async () => {
+      const {observations} = await active.request("list_profile_evidence", {
+        profile_id, content_version, parameter: parameter.name,
+      });
+      showEvidenceChoices(observations, parameter.evidence);
+      showStatus("");
+    });
+  });
+
+  profileEvidenceForm.addEventListener("input", clearProfileChange);
+  profileEvidenceForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const parameter = savedProfile?.parameters.find(({name}) => name === profileEvidenceField.value);
+    if (!parameter || profileEvidenceControls.disabled || profileEvidenceChange.disabled) return;
+    const selected = new Set(profileEvidenceRows.filter(({checkbox}) => checkbox.checked).map(({id}) => id));
+    const prior = parameter.evidence ?? [];
+    const priorIds = new Set(prior);
+    const evidence = prior.filter((id) => selected.has(id));
+    evidence.push(...[...selected].filter((id) => !priorIds.has(id)));
+    await previewProfileChange("preview_profile_citations", profileEvidenceVersion.value, {
+      citations: {parameter: parameter.name, evidence},
+    });
   });
 
   profileParameterChoice.addEventListener("change", selectEditableParameter);

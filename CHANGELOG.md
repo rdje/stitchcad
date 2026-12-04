@@ -7,31 +7,31 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1263 — edit citations in the browser
+
+Select evidence and save the exact edition.
+
 ## STITCHCAD-G1-1262 — preview citation changes
 
 Review citation IDs while preserving the exact field.
-
 ## STITCHCAD-G1-1261 — list eligible profile evidence
 
 MCP lists scoped observations and their current status.
-
 ## STITCHCAD-G1-1260 — compact completed task statuses
 
 The task reader preserves both formats and the line cap.
-
 ## STITCHCAD-G1-1259 — check evidence against Boolean domains
 
 D516. Refuse citations outside an explicit domain. Append a corrected edition.
-
 ## STITCHCAD-G1-1258 — create length rules on desktop
 
 Save a reviewed millimetre limit in a new edition.
 ## STITCHCAD-G1-1257 — create length rules in the browser
 
-Review exact millimetre limits and save the checked edition.
+Review and save exact millimetre limits.
 ## STITCHCAD-G1-1256 — preview exact millimetre limits
 
-MCP checks a scoped upper or lower bound and retains the saved rules.
+MCP checks scoped bounds and retains rules.
 ## STITCHCAD-G1-1255 — create choice rules on desktop
 
 Save a checked choice rule in a new edition.
@@ -49,13 +49,13 @@ Desktop saves exact rules in a new edition.
 Review order and save exact retained rules.
 ## STITCHCAD-G1-1250 — restore notch labels in Factory Profile rules
 
-MCP restores notch labels. A test checks registry coverage.
+Restore notch labels and test registry coverage.
 ## STITCHCAD-G1-1249 — preview retained Factory Profile rules by ID
 
-Preview reorders saved IDs and retains exact rule content.
+Reorder IDs and retain exact rules.
 ## STITCHCAD-G1-1248 — preview an ordered Factory Profile rule list
 
-MCP checks replacement rules for conflicts and accepts an empty list.
+MCP checks rule conflicts and accepts an empty list.
 ## STITCHCAD-G1-1247 — edit accepted profile targets in the desktop app
 
 Desktop saves targets and refuses invalid rule scopes.

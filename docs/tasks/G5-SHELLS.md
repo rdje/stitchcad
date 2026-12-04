@@ -140,8 +140,9 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.compact-task-status` `done` (1260, preserved completed statuses under the line cap).
 - ID: `G5-SHELLS.6.evidence-candidates` `done` (1261, exact field observations and statuses).
 - ID: `G5-SHELLS.6.evidence-citations` `done` (1262, exact citation preview).
-- ID: `G5-SHELLS.6.evidence-citations.web`
-  Status: `pending` (select eligible observations and save reviewed citations in the browser).
+- ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263, exact browser citations).
+- ID: `G5-SHELLS.6.evidence-citations.native`
+  Status: `pending` (select eligible observations and save reviewed citations on desktop).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -161,13 +162,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-citations.web` | `pending` | Review and save citation changes in the browser. |
+| 1 | `G5-SHELLS.6.evidence-citations.native` | `pending` | Review and save citation changes on desktop. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-citations
-- [x] Root cause — `python3 -I -B target/tmp/check-preview-profile-citations-tool.py target/tmp/before-preview-profile-citations-mcp` found no citation-only preview (rc=1).
-- [x] Addressed — `cargo test --locked --offline -j 1 -p sc-mcp --test admission profile_citation_preview_preserves_the_exact_saved_field -- --exact` verifies scope, exact 19-digit value, rule preservation, preview and save (rc=0).
-- [x] No regression — exact MCP evidence listing, D516 recovery, tool schema, book listing, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.evidence-citations.web
+- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-citations.mjs target/tmp/before-browser-profile-citations.js target/tmp/before-browser-profile-citations.wasm` found no evidence editor (rc=1).
+- [x] Addressed — `node target/browser_app/piece-list.C78LVUCE/check-profile-citations.mjs` uses real Wasm with a simulated page to verify scope, statuses, invalidation, order, exact values and save/reopen (rc=0).
+- [x] No regression — browser target, length rule and edition replays, mdBook and censuses pass (rc=0). Live UI remains in `.10`.
 ## Verification Log
-2026-12-04 UTC. Citation review and save, evidence listing and book pass.
+2026-12-04 UTC. Browser citation replay, adjacent editing and book pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1262.
+Seed `0e468ab0`. STITCHCAD-G1-1263.

@@ -1031,6 +1031,28 @@ keeps the saved value, domain and rules exact. To save, pass the
 reviewed profile to `stage_profile`, then call `save_project`.
 Earlier editions and the ledger keep their original bytes.
 
+### Edit evidence citations in the browser
+
+In **Factory Profile**, open **Saved editions**, choose an edition and
+select **View edition**. Open **Edit evidence citations** and choose a
+declared field. The list shows matching observations with their current
+status, recorded result, observed value, receiver, target, observer,
+date and procedure. Existing citations are checked. A field without
+matching observations displays an empty list message.
+
+For example, for a saved cut layer answer, select a new observation
+whose receiver and result match the evidence you want to cite. Leave
+any earlier observations checked to retain their citations. Uncheck a
+citation to remove it from the proposed edition. The remaining
+citations keep their saved order, and newly selected ones follow in
+ledger order.
+
+Enter the next edition and select **Preview change**. Review the
+proposed field and its citations, then select **Save reviewed change**.
+Changing the field, checkboxes or version requires a fresh preview.
+The saved value, domain, rules and earlier editions remain exact. Use
+**Save project image** to download the project with the new edition.
+
 ## A profile on the shelf
 
 The test reads the roadmap example and checks the canonical output against the recorded digest.

@@ -330,6 +330,33 @@ pub mod exports {
         })
     }
 
+    /// Lists matching evidence for the private profile field selected in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_evidence_list() -> u32 {
+        profile_edition_report(|shell| {
+            with_slot(1, |bytes| {
+                let invalid = || "Choose a saved profile edition and field.".to_owned();
+                let text = std::str::from_utf8(bytes).map_err(|_| invalid())?;
+                let pin = parse(text).map_err(|_| invalid())?;
+                let fields = pin
+                    .as_object()
+                    .filter(|fields| fields.len() == 3)
+                    .ok_or_else(invalid)?;
+                let field = |name| {
+                    fields
+                        .get(name)
+                        .and_then(Value::as_text)
+                        .ok_or_else(invalid)
+                };
+                shell.list_profile_evidence(
+                    field("profile_id")?,
+                    field("content_version")?,
+                    field("parameter")?,
+                )
+            })
+        })
+    }
+
     /// Returns the registered profile parameter catalog for the editor.
     #[no_mangle]
     pub extern "C" fn sc_profile_parameters_describe() -> u32 {
@@ -345,6 +372,12 @@ pub mod exports {
     #[no_mangle]
     pub extern "C" fn sc_profile_parameter_preview() -> u32 {
         profile_edition_report(|shell| with_slot(1, |bytes| shell.preview_profile_parameter(bytes)))
+    }
+
+    /// Previews the private citation change in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_citations_preview() -> u32 {
+        profile_edition_report(|shell| with_slot(1, |bytes| shell.preview_profile_citations(bytes)))
     }
 
     /// Previews the private accepted target change in input 1.
