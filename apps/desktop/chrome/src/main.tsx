@@ -86,9 +86,26 @@ type ProductionReport = {
   factory_candidate_fields?: Record<string, { value?: ProfileValue }>;
   artifact_hashes: Record<string, { byte_length: string; sha256: string }>;
 };
+type ProductionDependency = {
+  field: string;
+  owner: { kind: "design"; id: string; revision: string }
+    | { kind: "factory_profile"; profile_id: string; content_version: string };
+} & (
+  { state: string; disposition: string }
+  | { decision: { state: string; disposition: string } }
+);
+type ProductionManifest = {
+  design_revision: { revision: string };
+  validation_results: { package_completeness: string };
+  resolved_profile_versions: { profile_content_sha256: string }[];
+  artifact_hashes: ProductionReport["artifact_hashes"];
+  unresolved_assumptions: ProductionDependency[];
+};
+type ProductionReview = "check" | "manifest";
 type DraftExportResult = ExportState
-  | { kind: "checking"; job?: string; canceling?: boolean; cancelError?: string }
-  | { kind: "canceled" }
+  | { kind: "checking"; review: ProductionReview; job?: string; canceling?: boolean; cancelError?: string }
+  | { kind: "canceled"; review: ProductionReview }
+  | { kind: "manifest"; manifest: ProductionManifest }
   | { kind: "checked"; report: ProductionReport };
 type ProfileChoice = { label: string; value: string | boolean | null };
 type ProfileSetup = {
@@ -1834,6 +1851,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
   });
   const [result, setResult] = useState<DraftExportResult>({ kind: "idle" });
   const checkButton = useRef<HTMLButtonElement>(null);
+  const manifestButton = useRef<HTMLButtonElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
   const ready = inventory.kind === "ready" ? inventory.inventory : null;
   const edition = ready?.editions.find(({ path }) => path === settings.edition);
@@ -1843,6 +1861,8 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
   const rollWidthInvalid = result.kind === "failed" && result.field === "roll_width";
   const checkingJob = checking ? result.job : undefined;
   const canceling = checking && result.canceling;
+  const previewing = checking && result.review === "manifest";
+  const canceledReview = result.kind === "canceled" ? result.review : undefined;
 
   useEffect(() => {
     let active = true;
@@ -1856,15 +1876,15 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
 
   useEffect(() => {
     if (checkingJob && !canceling) cancelButton.current?.focus();
-    if (result.kind === "canceled") checkButton.current?.focus();
-  }, [checkingJob, canceling, result.kind]);
+    if (canceledReview) (canceledReview === "manifest" ? manifestButton : checkButton).current?.focus();
+  }, [checkingJob, canceling, canceledReview]);
 
   function changeSettings(changes: Partial<typeof settings>) {
     setSettings({ ...settings, ...changes, replace: false });
     setResult({ kind: "idle" });
   }
 
-  async function runDraftAction(form: HTMLFormElement, production: boolean) {
+  async function runDraftAction(form: HTMLFormElement, action: "save" | ProductionReview) {
     if (disabled || busy || !edition) return;
     const { profile_id: profileId, content_version: contentVersion } = edition;
     let artifact: DraftExportArtifact = { format: "dxf" };
@@ -1882,17 +1902,21 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
       artifact = { format: "pdf", layout: settings.paperLayout };
     }
     setSaving(true);
-    setResult({ kind: production ? "checking" : "running" });
+    const production = action !== "save";
+    setResult(production ? { kind: "checking", review: action } : { kind: "running" });
     const args = { session, view, request: { profileId, contentVersion, artifact,
       notchContext: settings.notchContext || null, replace: settings.replace } };
     let finished = false;
     try {
       if (production) {
         const started = new Channel<string>((job) => {
-          if (!finished) setResult({ kind: "checking", job });
+          if (!finished) setResult({ kind: "checking", review: action, job });
         });
-        const response = await invoke<string>("check_profile_production", { ...args, started });
-        setResult({ kind: "checked", report: JSON.parse(response) as ProductionReport });
+        const previewManifest = action === "manifest";
+        const response = await invoke<string>("check_profile_production", { ...args, previewManifest, started });
+        setResult(previewManifest
+          ? { kind: "manifest", manifest: JSON.parse(response) as ProductionManifest }
+          : { kind: "checked", report: JSON.parse(response) as ProductionReport });
       } else {
         const files = await invoke<string[]>("export_profile_draft", args);
         setResult({ kind: "saved", files });
@@ -1900,12 +1924,13 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     } catch (failure) {
       if (production && typeof failure === "object" && failure !== null &&
           "code" in failure && failure.code === "production_check_canceled") {
-        setResult({ kind: "canceled" });
+        setResult({ kind: "canceled", review: action });
         return;
       }
       const field = typeof failure === "object" && failure !== null && "field" in failure && typeof failure.field === "string"
         ? failure.field : undefined;
-      const fallback = production ? "The production inputs could not be checked." : "The draft could not be saved.";
+      const fallback = action === "manifest" ? "The production manifest could not be previewed."
+        : production ? "The production inputs could not be checked." : "The draft could not be saved.";
       setResult({ kind: "failed", field, message: errorMessage(failure, fallback) });
     } finally {
       finished = true;
@@ -1915,14 +1940,16 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
 
   async function cancelProductionCheck() {
     if (result.kind !== "checking" || !result.job || result.canceling) return;
-    const job = result.job;
-    setResult({ kind: "checking", job, canceling: true });
+    const { job, review } = result;
+    setResult({ kind: "checking", job, review, canceling: true });
     try {
       await invoke("cancel_profile_production", { job });
     } catch (failure) {
-      const cancelError = errorMessage(failure, "The production check could not be canceled.");
+      const fallback = review === "manifest" ? "The manifest preview could not be canceled."
+        : "The production check could not be canceled.";
+      const cancelError = errorMessage(failure, fallback);
       setResult((current) => current.kind === "checking" && current.job === job
-        ? { kind: "checking", job, cancelError } : current);
+        ? { kind: "checking", job, review, cancelError } : current);
     }
   }
 
@@ -1932,7 +1959,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     {inventory.kind === "failed" && <p className="error" role="alert">{inventory.error}</p>}
     {ready && (ready.editions.length > 0 ? <form id="draft-export-form" onSubmit={(event) => {
       event.preventDefault();
-      return runDraftAction(event.currentTarget, false);
+      return runDraftAction(event.currentTarget, "save");
     }}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
         <label><span>Draft format</span><select name="format" value={settings.format}
@@ -1975,11 +2002,15 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
         <button type="submit" disabled={!edition}>Save draft</button>
         <button ref={checkButton} type="button" disabled={!edition} onClick={(event) => {
           const form = event.currentTarget.form;
-          if (form) return runDraftAction(form, true);
+          if (form) return runDraftAction(form, "check");
         }}>Check production inputs</button>
+        <button ref={manifestButton} type="button" disabled={!edition} onClick={(event) => {
+          const form = event.currentTarget.form;
+          if (form) return runDraftAction(form, "manifest");
+        }}>Preview production manifest</button>
       </fieldset>
       {checking && <button ref={cancelButton} type="button" disabled={!checkingJob || canceling}
-        onClick={cancelProductionCheck}>Cancel production check</button>}
+        onClick={cancelProductionCheck}>{previewing ? "Cancel manifest preview" : "Cancel production check"}</button>}
     </form> : <p role="status">Save a Factory Profile edition to use this format.</p>)}
     {ready && ready.diagnostics.length > 0 && <ul aria-label="Edition diagnostics">
       {ready.diagnostics.map(({ path, message }) => <li key={path}>{path} · {message}</li>)}
@@ -1990,9 +2021,12 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     </div>}
     <div role="status">
       {saving && <p>Saving draft…</p>}
-      {checking && <p>{canceling ? "Canceling production check…" : "Checking production inputs and geometry…"}</p>}
-      {result.kind === "canceled" && <p>Production check canceled.</p>}
+      {checking && (previewing
+        ? <p>{canceling ? "Canceling manifest preview…" : "Previewing the production manifest…"}</p>
+        : <p>{canceling ? "Canceling production check…" : "Checking production inputs and geometry…"}</p>)}
+      {canceledReview && <p>{canceledReview === "manifest" ? "Manifest preview canceled." : "Production check canceled."}</p>}
       {result.kind === "checked" && <p>Production inputs checked · Unapproved</p>}
+      {result.kind === "manifest" && <p>Production manifest preview · Unapproved</p>}
       {result.kind === "saved" && <>
         <p>Saved the draft and its record in the project.</p>
         <ul>{result.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
@@ -2000,6 +2034,8 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     </div>
     {checking && result.cancelError && <p className="error" role="alert">{result.cancelError}</p>}
     {result.kind === "checked" && <ProfileProductionDetails report={result.report} />}
+    {result.kind === "manifest" && edition && <ProductionManifestDetails
+      manifest={result.manifest} edition={edition.profile_id + " · " + edition.content_version} />}
   </section>;
 }
 
@@ -2008,13 +2044,49 @@ function ProfileProductionDetails({ report }: { report: ProductionReport }) {
   for (const [name, parameter] of Object.entries(report.factory_candidate_fields ?? {})) {
     if (parameter.value !== undefined) choices.push([name.replaceAll("_", " "), profileValueLabel(parameter.value)]);
   }
-  const files: [string, string][] = Object.entries(report.artifact_hashes).map(([path, file]) =>
-    [path, file.byte_length + " bytes · " + file.sha256]);
   return <section className="profile-review" aria-label="Production check">
     {choices.length > 0 && <EvidenceDetails rows={choices} />}
+    <ProductionArtifactDigests hashes={report.artifact_hashes} profileDigest={report.profile_content_sha256} />
+  </section>;
+}
+
+function ProductionArtifactDigests({ hashes, profileDigest }: {
+  hashes: ProductionReport["artifact_hashes"];
+  profileDigest: string;
+}) {
+  const files: [string, string][] = Object.entries(hashes).map(([path, file]) =>
+    [path, file.byte_length + " bytes · " + file.sha256]);
+  return <details>
+    <summary>Artifact digests</summary>
+    <EvidenceDetails rows={[["Profile digest", profileDigest], ...files]} />
+  </details>;
+}
+
+function ProductionManifestDetails({ manifest, edition }: { manifest: ProductionManifest; edition: string }) {
+  const completeness = manifest.validation_results.package_completeness;
+  const outcomes: Record<string, string> = { block: "Blocks release", badge: "Carries a notice" };
+  return <section className="profile-review" aria-label="Production manifest preview">
+    <EvidenceDetails rows={[
+      ["Factory Profile", edition],
+      ["Design revision", manifest.design_revision.revision],
+      ["Package completeness", completeness === "pending" ? "Pending" : completeness],
+    ]} />
+    {manifest.unresolved_assumptions.length > 0 && <>
+      <h3>Open production dependencies</h3>
+      <ul>{manifest.unresolved_assumptions.map((dependency) => {
+        const { field, owner } = dependency;
+        const { state, disposition } = "decision" in dependency ? dependency.decision : dependency;
+        const source = owner.kind === "design"
+          ? `Design ${owner.id} · revision ${owner.revision}`
+          : `Factory Profile ${owner.profile_id} · ${owner.content_version}`;
+        return <li key={field}>{[field, state, outcomes[disposition] ?? disposition, source].join(" · ")}</li>;
+      })}</ul>
+    </>}
+    <ProductionArtifactDigests hashes={manifest.artifact_hashes}
+      profileDigest={manifest.resolved_profile_versions[0].profile_content_sha256} />
     <details>
-      <summary>Artifact digests</summary>
-      <EvidenceDetails rows={[["Profile digest", report.profile_content_sha256], ...files]} />
+      <summary>All manifest fields</summary>
+      <pre className="production-manifest-fields" tabIndex={0}>{JSON.stringify(manifest, null, 2)}</pre>
     </details>
   </section>;
 }

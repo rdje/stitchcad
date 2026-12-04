@@ -761,16 +761,25 @@ async fn check_profile_production(
     session: String,
     view: String,
     request: DraftExportRequest,
+    preview_manifest: Option<bool>,
     started: tauri::ipc::Channel<String>,
     app: AppHandle,
 ) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
-        canvas::check_profile_production(app, session, view, request, started).await
+        canvas::check_profile_production(
+            app,
+            session,
+            view,
+            request,
+            preview_manifest.unwrap_or(false),
+            started,
+        )
+        .await
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
     {
-        let _ = (session, view, request, started, app);
+        let _ = (session, view, request, preview_manifest, started, app);
         Err(ProjectError::new(
             "viewport",
             "The production check is unavailable on this target.",

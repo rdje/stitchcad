@@ -336,6 +336,20 @@ size. The check leaves the result unapproved and writes no export files.
 Changing a setting clears the displayed result.
 [Production policy and approval](release-contract.md)
 
+## Preview a production manifest
+
+Select **Preview production manifest** with the same format, saved edition
+and writer settings. The desktop checks the copied drawing in its worker
+and shows the design revision, the proposed file digests and the open
+production dependencies. For example, an assumed shrinkage pair identifies
+the edition responsible for the value.
+
+Open **All manifest fields** to review the nine fields, including materials,
+sizes and the approval binding. Package completeness stays pending. The
+preview writes no files. **Cancel manifest preview** stops the worker and
+returns focus to the preview button with the same settings selected.
+[Manifest fields and release scope](release-contract.md#2-the-manifest-field-by-field)
+
 ## Preview a Factory Profile
 
 Open a saved project folder and choose **Factory Profile**. Enter the

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1298 — preview a production manifest on desktop
+
+Review the current drawing, open dependencies and exact file digests.
+
 ## STITCHCAD-G1-1297 — preview a production manifest in the browser
 
 Review the nine fields, open sources and digests before preparation.
@@ -490,16 +494,12 @@ Canonical drawings retain notch identities, anchors and directions. Writers requ
 ## STITCHCAD-G1-1110 — prepare physical notch settings from logical fields
 The checked scope prepares exact slit and V dimensions, retains provenance and reports omissions, blocking observations and unsupported encodings.
 ## STITCHCAD-G1-1109 — scope uncertainty to the active logical notch fields
-
-Artifact policy uses the requested sample or production dimensions, reads V width and qualifies open observations by stage.
+Use the selected dimensions and V width. Qualify open observations by stage.
 ## STITCHCAD-G1-1108 — check logical notch roles in the selected edition
-
-The profile verifies shared style and encoding declarations plus sample or production dimensions. Each declaration keeps its state and evidence.
+Check style, encoding and dimensions. Retain each declaration's state and evidence.
 ## STITCHCAD-G1-1107 — persist logical bindings in Factory Profile editions
-
-A profile edition maps a design's logical identity to a declared parameter. Its private map participates in versioning and stays out of public packets.
+Version the private map from logical identities to parameters. Omit it from public packets.
 ## STITCHCAD-G1-1106 — keep PDF piece captions clear of outlines
-
 The PDF checks caption clearance beside the grainline and reserves space above narrow pieces. The reference skirt still fits A0.
 ## STITCHCAD-G1-1105 — apply material compensation to PDF previews
 

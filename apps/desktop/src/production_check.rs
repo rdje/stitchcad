@@ -208,8 +208,17 @@ pub(super) fn check(input: &str) -> Result<Value, String> {
     let request = fields
         .remove("request")
         .ok_or("The production check needs writer settings.")?;
+    let preview_manifest = match fields.remove("preview_manifest") {
+        Some(Value::Bool(preview)) => preview,
+        None => false,
+        Some(_) => return Err("Choose whether to preview the production manifest.".to_owned()),
+    };
     let mut shell = Shell::open_project(&image, (640, 480))?;
-    shell.check_profile_production(request)
+    if preview_manifest {
+        shell.preview_production_manifest(request)
+    } else {
+        shell.check_profile_production(request)
+    }
 }
 
 pub(super) fn run_stdio() -> io::Result<()> {

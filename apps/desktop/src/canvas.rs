@@ -167,6 +167,7 @@ impl OpenProject {
         session: &str,
         view: &str,
         request: &DraftExportRequest,
+        preview_manifest: bool,
     ) -> Result<String, ProjectError> {
         self.check_profile_session(session)?;
         self.check_view(view)?;
@@ -180,6 +181,7 @@ impl OpenProject {
         Ok(Value::Object(BTreeMap::from([
             ("project".to_owned(), Value::Text(image)),
             ("request".to_owned(), Value::Object(fields)),
+            ("preview_manifest".to_owned(), Value::Bool(preview_manifest)),
         ]))
         .to_text())
     }
@@ -1074,19 +1076,19 @@ mod project_tests {
                 "replace":true,"artifact":{artifact}}}"#)).expect("the request from the desktop form")
         };
         let dxf = r#"{"format":"dxf"}"#;
-        let check = |session: &str, view: &str, request: &DraftExportRequest| {
-            let input = project.production_check_input(session, view, request)?;
+        let check = |session: &str, view: &str, request: &DraftExportRequest, preview_manifest| {
+            let input = project.production_check_input(session, view, request, preview_manifest)?;
             let output = production_check::check(&input).expect("run the isolated worker input");
             production_check::report(output)
         };
         assert_eq!(
-            check("7", "1", &request("1.0.0", dxf))
+            check("7", "1", &request("1.0.0", dxf), false)
                 .expect_err("older project")
                 .code,
             "project_changed"
         );
         assert_eq!(
-            check("8", "0", &request("1.0.0", dxf))
+            check("8", "0", &request("1.0.0", dxf), true)
                 .expect_err("older drawing")
                 .code,
             "drawing_changed"
@@ -1096,7 +1098,7 @@ mod project_tests {
             (r#"{"format":"hpgl","rollWidthUm":2000125}"#, "plt"),
             (r#"{"format":"pdf","layout":"a4_tiled"}"#, "pdf"),
         ] {
-            let report = check("8", "1", &request("1.0.0", artifact))
+            let report = check("8", "1", &request("1.0.0", artifact), false)
                 .expect("check current draft and profile");
             let fields = report.as_object().expect("production fields");
             assert_eq!(
@@ -1120,8 +1122,20 @@ mod project_tests {
                     .expect("fitting width");
                 assert_eq!(width["value"].as_text(), Some("5000"));
             }
+            let manifest = check("8", "1", &request("1.0.0", artifact), true)
+                .expect("preview the same current draft and profile");
+            let manifest = manifest.as_object().expect("manifest fields");
+            assert_eq!(manifest.len(), 9);
+            assert_eq!(manifest["artifact_hashes"], fields["artifact_hashes"]);
+            let validation = manifest["validation_results"]
+                .as_object()
+                .expect("validation");
+            assert_eq!(
+                validation["package_completeness"].as_text(),
+                Some("pending")
+            );
         }
-        let refusal = check("8", "1", &request("1.1.0", dxf))
+        let refusal = check("8", "1", &request("1.1.0", dxf), true)
             .expect_err("offered units do not authorize production");
         assert_eq!(refusal.field.as_deref(), Some("parameters[units]"));
         assert_eq!(
@@ -2533,6 +2547,7 @@ pub(super) async fn check_profile_production(
     session: String,
     view: String,
     request: DraftExportRequest,
+    preview_manifest: bool,
     started: tauri::ipc::Channel<String>,
 ) -> Result<String, ProjectError> {
     let checks = app.state::<production_check::Checks>();
@@ -2548,7 +2563,7 @@ pub(super) async fn check_profile_production(
                     "Open a drafted project before checking production inputs.",
                 )
             })?
-            .production_check_input(&session, &view, &request)
+            .production_check_input(&session, &view, &request, preview_manifest)
     })
     .await?;
     let worker = active.worker();
