@@ -391,24 +391,11 @@ function addSelectOption(parent, value, label) {
   return option;
 }
 
-function showProfileConstraintChecks(checks) {
-  const targets = {
-    "dxf-aama-named": "Named-layer DXF",
-    "dxf-astm-num-r13": "Numbered-layer DXF",
-    plt: "HPGL",
-    "pdf-a0": "PDF",
-  };
-  const outcomes = {
-    satisfied: "Constraints satisfied",
-    proven_unsatisfiable: "Constraint conflict",
-    unknown: "Result unknown",
-    numerically_failed: "Numeric check failed",
-    unavailable: "Check unavailable",
-  };
+function showProfileConstraintChecks(message, checks) {
   profileChangeChecks.replaceChildren();
   for (const {target, outcome, explanation} of checks) {
     const row = document.createElement("li");
-    row.textContent = (targets[target] ?? "Profile") + " · " + outcomes[outcome];
+    row.textContent = message("profile-constraint-verdict", {target: target ?? "profile", outcome});
     if (outcome !== "satisfied" && explanation.length > 0) {
       const details = document.createElement("ul");
       for (const line of explanation) {
@@ -2284,7 +2271,7 @@ async function start() {
       });
       showProfilePreview(shellMessage, profileSetup, proposal.profile, profileChangePreview,
         parameterCatalog?.artifact_targets, proposal.rule_explanations);
-      showProfileConstraintChecks(proposal.constraint_checks);
+      showProfileConstraintChecks(shellMessage, proposal.constraint_checks);
       reviewedProfileChange = proposal.review;
       saveProfileChange.hidden = false;
       showStatus(shellMessage("profile-change-ready"));

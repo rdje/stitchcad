@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1370 — localize browser profile constraint verdicts
+
 ## STITCHCAD-G1-1369 — share desktop rule creation controls
 
 ## STITCHCAD-G1-1368 — localize browser rule creation controls
@@ -85,9 +87,7 @@ Show exact HPGL target widths (D521).
 ## STITCHCAD-G1-1320 — serve pinned browser Fluent and fix stale app status (D520)
 ## STITCHCAD-G1-1319 — bundle English Fluent and verify desktop quote labels
 
-## STITCHCAD-G1-1318 — preview right-to-left shells
-
-Both launchers can mirror English chrome while retaining drawing and saved bytes.
+## STITCHCAD-G1-1318 — mirror both shells in English, preserve drawing and saved bytes
 
 ## STITCHCAD-G1-1317 — save the checked desktop quote
 

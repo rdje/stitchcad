@@ -533,3 +533,18 @@ profile-requirement-scope = Applies to
 profile-requirement-whole = Whole profile
 profile-requirement-source = Source
 profile-requirement-loading = Loading choices for the new rule…
+
+profile-constraint-verdict =
+    { $target ->
+        [dxf-aama-named] Named-layer { "DXF" }
+        [dxf-astm-num-r13] Numbered-layer { "DXF" }
+        [plt] { "HPGL" }
+        [pdf-a0] { "PDF" }
+       *[profile] Profile
+    } · { $outcome ->
+        [satisfied] Constraints satisfied
+        [proven_unsatisfiable] Constraint conflict
+        [unknown] Result unknown
+        [numerically_failed] Numeric check failed
+       *[unavailable] Check unavailable
+    }

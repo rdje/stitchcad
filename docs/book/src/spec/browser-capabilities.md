@@ -465,6 +465,11 @@ enter.
 the saved profile. **Save reviewed change** adds the rule to the new
 edition. [Length limit contract](factory-profiles.md#preview-a-guided-length-limit)
 
+The expanded-text preview also expands constraint verdicts. For example,
+a width above the saved value appears as **Constraint conflict** when
+you require **At least** that width. The explanation keeps the exact
+numbers and the verdict identifies the checked target or profile.
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project
