@@ -1762,13 +1762,13 @@ function ProfileAllowedValues({ spec, domain, initialNumber, onChange }: {
   const numericSeed = initialNumber ? [initialNumber] : [];
   const startingDomain = numeric ? numericSeed : spec.choices.map(({ value }) => value);
   return <fieldset className="profile-allowed-values">
-    <legend>Allowed values</legend>
+    <legend>{shellMessage("profile-uncertainty-allowed")}</legend>
     {!spec.requires_domain && <label className="profile-allowed-limit">
       <input type="checkbox" checked={domain !== undefined} onChange={(event) =>
         onChange(event.currentTarget.checked ? startingDomain : undefined)} />
-      Restrict allowed values
+      {shellMessage("profile-domain-limit")}
     </label>}
-    {domain && <ol aria-label="Allowed values in solver order">
+    {domain && <ol aria-label={shellMessage("profile-domain-order")}>
       {domain.map((value, index, values) => {
         const label = spec.choices.find((choice) => choice.value === value)?.label ?? profileValueLabel(value);
         function move(destination: number) {
@@ -1778,11 +1778,11 @@ function ProfileAllowedValues({ spec, domain, initialNumber, onChange }: {
           onChange(next);
         }
         return <li key={numeric ? index : String(value)} tabIndex={-1}>{label}<span className="profile-allowed-actions">
-          <button type="button" disabled={index === 0} aria-label={"Move " + label + " earlier"}
-            onClick={() => move(index - 1)}>Earlier</button>
-          <button type="button" disabled={index === values.length - 1} aria-label={"Move " + label + " later"}
-            onClick={() => move(index + 1)}>Later</button>
-          <button type="button" disabled={!numeric && values.length === 1} aria-label={"Remove " + label}
+          <button type="button" disabled={index === 0} aria-label={shellMessage("profile-domain-move-earlier", {value: label})}
+            onClick={() => move(index - 1)}>{shellMessage("profile-domain-earlier")}</button>
+          <button type="button" disabled={index === values.length - 1} aria-label={shellMessage("profile-domain-move-later", {value: label})}
+            onClick={() => move(index + 1)}>{shellMessage("profile-domain-later")}</button>
+          <button type="button" disabled={!numeric && values.length === 1} aria-label={shellMessage("profile-domain-remove-value", {value: label})}
             onClick={(event) => {
               const row = event.currentTarget.closest("li");
               const next = row?.nextElementSibling;
@@ -1790,15 +1790,15 @@ function ProfileAllowedValues({ spec, domain, initialNumber, onChange }: {
               if (neighbor instanceof HTMLElement) neighbor.focus();
               if (!neighbor && numeric) row?.closest("fieldset")?.querySelector<HTMLInputElement>("input[inputmode=decimal]")?.focus();
               onChange(values.filter((_, position) => position !== index));
-            }}>Remove</button>
+            }}>{shellMessage("profile-domain-remove")}</button>
         </span></li>;
       })}
     </ol>}
     {domain && (numeric || nextChoice) && <div className="profile-allowed-add">
       {numeric
-        ? <input aria-label="Number to allow" inputMode="decimal" autoComplete="off" value={adding}
+        ? <input aria-label={shellMessage("profile-domain-number")} inputMode="decimal" autoComplete="off" value={adding}
           onChange={(event) => setAdding(event.currentTarget.value)} />
-        : <select aria-label="Value to allow" value={valueToAdd} onChange={(event) => setAdding(event.currentTarget.value)}>
+        : <select aria-label={shellMessage("profile-domain-value")} value={valueToAdd} onChange={(event) => setAdding(event.currentTarget.value)}>
           {available.map(({ label, value }) => <option key={String(value)} value={String(value)}>{label}</option>)}
         </select>}
       <button type="button" disabled={addition === undefined} onClick={(event) => {
@@ -1811,7 +1811,7 @@ function ProfileAllowedValues({ spec, domain, initialNumber, onChange }: {
           fieldset?.querySelector<HTMLElement>("li:last-child")?.focus();
         }
         onChange([...domain, addition]);
-      }}>Add</button>
+      }}>{shellMessage("profile-domain-add")}</button>
     </div>}
   </fieldset>;
 }

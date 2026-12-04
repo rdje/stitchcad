@@ -6,9 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
-## STITCHCAD-G1-1359 — localize browser allowed-value controls
-Keep solver order, exact numbers and focus.
+## STITCHCAD-G1-1360 — share desktop allowed-value controls
+Match three browser reports and saved bytes.
 
+## STITCHCAD-G1-1359 — expand browser allowed values, preserve exact solver order and focus
 ## STITCHCAD-G1-1358 — share desktop value labels, four browser matches and reopen
 ## STITCHCAD-G1-1357 — expand browser parameter labels, four previews and exact save
 ## STITCHCAD-G1-1356 — share desktop parameter review and save controls
@@ -38,17 +39,9 @@ Show exact HPGL target widths (D521).
 ## STITCHCAD-G1-1342 — expand browser release controls, results and downloads
 ## STITCHCAD-G1-1341 — share desktop production review and evidence labels
 
-## STITCHCAD-G1-1340 — localize browser production review
-
-Expand check and manifest controls and results.
-
-## STITCHCAD-G1-1339 — localize desktop draft export controls
-
-Share draft export labels.
-
-## STITCHCAD-G1-1338 — localize browser draft export controls
-
-Expand export labels.
+## STITCHCAD-G1-1340 — expand browser production check and manifest controls and results
+## STITCHCAD-G1-1339 — share desktop draft export labels
+## STITCHCAD-G1-1338 — expand browser draft export labels
 
 ## STITCHCAD-G1-1337 — localize desktop grading results
 

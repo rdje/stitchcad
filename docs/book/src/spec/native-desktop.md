@@ -559,6 +559,10 @@ For example, move **Release 2000** before **Release 13**. Choose
 preserved while it is still allowed. If you remove a **Known**
 answer, choose another allowed value before previewing.
 
+The expanded-text preview expands the ordered list controls and their
+accessible names, for example **Move Release 2000 earlier**. The
+reviewed edition carries the registered value and edited solver order.
+
 For a Boolean, select **Restrict allowed values** to narrow or order
 the choices. For **Line on the cut layer**, you can allow **The cut
 boundary** while the answer remains **Unknown**. Clear the checkbox
