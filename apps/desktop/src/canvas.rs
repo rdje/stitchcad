@@ -198,6 +198,20 @@ impl OpenProject {
         Ok(display)
     }
 
+    fn preview_profile_withdrawal(
+        &mut self,
+        session: &str,
+        draft: &str,
+    ) -> Result<Value, ProjectError> {
+        self.check_profile_session(session)?;
+        self.reviewed_change = None;
+        let args = sc_store::parse(draft)
+            .map_err(|error| ProjectError::new("profile_withdrawal", error.to_string()))?;
+        Ok(sc_cli::profile_setup::edition_for_display(
+            self.api.call("preview_profile_withdrawal", &args)?,
+        ))
+    }
+
     fn save_reviewed_profile_observation(
         &mut self,
         session: &str,
@@ -565,6 +579,69 @@ mod project_tests {
         assert!(observations.contains("\"id\": \"ev:width\""));
         assert!(observations.contains("\"value\": \"9223372036854775807\""));
         assert!(!observations.contains("ev:other"));
+
+        let withdrawal = r#"{"revocation":{"id":"ev:withdrawal","revokes":"ev:width","observer":"Fixture","date":"2026-12-04","reason":"Receiver run withdrawn"}}"#;
+        let trace = project.api.call("trace", &Value::Null).expect("trace");
+        assert_eq!(
+            project
+                .preview_profile_withdrawal("7", withdrawal)
+                .expect_err("stale session")
+                .code,
+            "project_changed"
+        );
+        let proposal = project
+            .preview_profile_withdrawal("8", withdrawal)
+            .expect("preview the active withdrawal");
+        let fields = proposal.as_object().expect("withdrawal fields");
+        let request = parse(withdrawal).expect("withdrawal request");
+        assert_eq!(
+            fields["revocation"],
+            request.as_object().expect("request fields")["revocation"]
+        );
+        assert_eq!(fields["path"].as_text(), Some("profiles/evidence.json"));
+        assert_eq!(
+            fields["observation"],
+            sc_cli::profile_setup::edition_for_display(
+                parse(observation).expect("original evidence")
+            )
+        );
+        for (invalid, code) in [
+            (
+                withdrawal.replace("ev:width", "ev:absent"),
+                "evidence_link_missing",
+            ),
+            (
+                withdrawal.replace("ev:withdrawal", "ev:width"),
+                "evidence_id_used",
+            ),
+            (
+                withdrawal.replace("2026-12-04", "2026-02-31"),
+                "profile_field_malformed",
+            ),
+        ] {
+            assert_eq!(
+                project
+                    .preview_profile_withdrawal("8", &invalid)
+                    .expect_err("invalid withdrawal")
+                    .code,
+                code
+            );
+        }
+        assert_eq!(
+            project.api.call("trace", &Value::Null).expect("trace"),
+            trace
+        );
+        assert_eq!(
+            list(&mut project, "8")
+                .expect("list after review")
+                .to_text(),
+            observations
+        );
+        assert_eq!(
+            fs::read_to_string(&ledger_path).expect("ledger bytes"),
+            ledger
+        );
+        assert_eq!(fs::read(&prior_path).expect("edition bytes"), prior_bytes);
 
         let draft = observation.replace("ev:width", "ev:review").replace(
             "\"value\":9223372036854775807",
@@ -1708,6 +1785,20 @@ pub(super) async fn preview_profile_observation(
         opened
             .ok_or_else(profile_project_unavailable)?
             .preview_profile_observation(&session, &draft)
+            .map(|report| report.to_text())
+    })
+    .await
+}
+
+pub(super) async fn preview_profile_withdrawal(
+    app: AppHandle,
+    session: String,
+    draft: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .preview_profile_withdrawal(&session, &draft)
             .map(|report| report.to_text())
     })
     .await

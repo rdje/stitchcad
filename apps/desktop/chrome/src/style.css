@@ -172,7 +172,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 #saved-profile-editions ul { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
 .edit-profile-parameter, #profile-parameter-edit, #profile-target-edit, #profile-rule-edit,
 #profile-requirement-edit, #profile-evidence-edit, #profile-evidence-form,
-#profile-observation-edit { margin-block-start: .55rem; }
+#profile-observation-edit, #profile-withdrawal-edit { margin-block-start: .55rem; }
 .profile-target-choices, .profile-rule-choices, .profile-evidence-choices { min-width: 0; margin: 0; padding: .5rem; border: 1px solid #dfe6dc; }
 .profile-evidence-choices { grid-column: 1 / -1; }
 .profile-target-choices label, .profile-rule-list label, .profile-evidence-list label { display: flex; align-items: center; gap: .45rem; }

@@ -152,8 +152,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272, append-only withdrawal).
 - ID: `G5-SHELLS.6.evidence-withdrawal.web` `done` (1273, browser withdrawal review).
 - ID: `G5-SHELLS.6.evidence-withdrawal.web.save` `done` (1274, exact browser save).
-- ID: `G5-SHELLS.6.evidence-withdrawal.native`
-  Status: `pending` (desktop withdrawal review).
+- ID: `G5-SHELLS.6.evidence-withdrawal.native` `done` (1275, desktop preview).
+- ID: `G5-SHELLS.6.evidence-withdrawal.native.save`
+  Status: `pending` (save the exact desktop withdrawal).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -173,13 +174,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-withdrawal.native` | `pending` | Review a desktop withdrawal. |
+| 1 | `G5-SHELLS.6.evidence-withdrawal.native.save` | `pending` | Save the desktop withdrawal. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-withdrawal.web.save
-- [x] Root cause — `node target/tmp/check-browser-withdrawal-save.mjs target/tmp/before-browser-profile-withdrawal-save.js target/tmp/before-browser-profile-withdrawal-save.wasm` found no save (rc=1).
-- [x] Addressed — `node target/tmp/check-browser-withdrawal-save.mjs` verifies stale review refusal, exact append and withdrawn state on reopen with release Wasm (rc=0).
-- [x] No regression — observation and citation replays, shell census, mdBook and book censuses pass (rc=0). Live UI stays in `.10`.
+### G5-SHELLS.6.evidence-withdrawal.native
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-withdrawal.cjs target/tmp/before-desktop-profile-withdrawal.tsx` found no desktop review (rc=1).
+- [x] Addressed — exact native `profile_citation_review_saves_an_exact_edition_to_the_open_project` verifies session and preserved ledger/trace. `node target/tmp/native-piece-check.eaEVrbZO/check-profile-withdrawal.cjs` covers row, ID and exact values (rc=0 each).
+- [x] No regression — macOS build, edition rollback, observation and citation replays and book pass (rc=0). Live UI stays in `.10`.
 ## Verification Log
-2026-12-04 UTC. Browser save and reopen checks pass. Task compaction in 1269.
+2026-12-04 UTC. Native preview checks pass. Task compaction in 1269.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1274.
+Seed `0e468ab0`. STITCHCAD-G1-1275.

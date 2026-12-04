@@ -127,11 +127,20 @@ type ProfileEvidenceLookup =
   | { kind: "loading" }
   | { kind: "ready"; observations: ProfileEvidence[] }
   | { kind: "failed"; message: string };
-type ProfileEditorMode = "parameters" | "targets" | "rules" | "requirement" | "evidence" | "observation";
+type ProfileEditorMode = "parameters" | "targets" | "rules" | "requirement" | "evidence" | "observation" | "withdrawal";
 type ProfileObservationPreview = { observation: ProfileObservation; path: string; review: string };
 type ProfileObservationReview =
   | { kind: "idle" | "preparing" }
   | { kind: "ready"; proposal: ProfileObservationPreview; saveError?: string }
+  | { kind: "failed"; message: string };
+type ProfileWithdrawalPreview = {
+  revocation: { id: string; revokes: string; observer: string; date: string; reason: string };
+  observation: ProfileObservation;
+  path: string;
+};
+type ProfileWithdrawalReview =
+  | { kind: "idle" | "preparing" }
+  | { kind: "ready"; proposal: ProfileWithdrawalPreview }
   | { kind: "failed"; message: string };
 const observationResults = { accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive" };
 type ProfileParameterSpec = {
@@ -595,6 +604,12 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     setSelection("");
   }
 
+  function openWithdrawal(subject: string) {
+    setNextEdition("");
+    setSelection(subject);
+    setEditing("withdrawal");
+  }
+
   const loading = error
     ? <p className="error" role="alert">{error}</p>
     : <p role="status">Loading Factory Profile fields…</p>;
@@ -618,6 +633,9 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     {profile.parameters.length > 0 && profile.accepts.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-observation-edit" aria-expanded={editing === "observation"} disabled={disabled}
       onClick={() => toggleEditor("observation")}>Record an observation</button>}
+    <button type="button" className="edit-profile-parameter" aria-controls="profile-withdrawal-edit"
+      aria-expanded={editing === "withdrawal"} disabled={disabled}
+      onClick={() => toggleEditor("withdrawal")}>Withdraw an observation</button>
     <section id="profile-parameter-edit" aria-label="Parameter change" hidden={editing !== "parameters"}>
       {editing === "parameters" && !catalog && loading}
       {editing === "parameters" && catalog && !entry && <p role="status">No editable fields are available.</p>}
@@ -671,7 +689,8 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         </div>
         {evidenceParameter && <ProfileEvidenceChange key={evidenceParameter.name} parameter={evidenceParameter}
           session={session} setup={setup} profile={profile} disabled={disabled} nextEdition={nextEdition}
-          setNextEdition={setNextEdition} saveParameter={saveParameter} targetChoices={catalog.artifact_targets} />}
+          setNextEdition={setNextEdition} saveParameter={saveParameter} targetChoices={catalog.artifact_targets}
+          openWithdrawal={openWithdrawal} />}
       </>}
     </section>
     <section id="profile-observation-edit" aria-label="New evidence observation" hidden={editing !== "observation"}>
@@ -679,6 +698,11 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
       {editing === "observation" && catalog && <ProfileObservationForm session={session} profile={profile}
         disabled={disabled} fields={existing.map(({ spec }) => spec)} targets={catalog.artifact_targets}
         saveObservation={saveObservation} />}
+    </section>
+    <section id="profile-withdrawal-edit" aria-label="Evidence withdrawal" hidden={editing !== "withdrawal"}>
+      {editing === "withdrawal" && !catalog && loading}
+      {editing === "withdrawal" && catalog && <ProfileWithdrawalForm session={session} subject={selection}
+        disabled={disabled} catalog={catalog} />}
     </section>
   </>;
 }
@@ -740,7 +764,7 @@ function ProfileChangeResult({ setup, targetChoices, review, disabled, save }: {
 }
 
 function ProfileEvidenceChange({
-  session, setup, profile, parameter, disabled, nextEdition, setNextEdition, saveParameter, targetChoices,
+  session, setup, profile, parameter, disabled, nextEdition, setNextEdition, saveParameter, targetChoices, openWithdrawal,
 }: {
   session: string;
   setup: ProfileSetup | null;
@@ -751,6 +775,7 @@ function ProfileEvidenceChange({
   setNextEdition: (version: string) => void;
   saveParameter: SaveProfileReview;
   targetChoices: ParameterCatalog["artifact_targets"];
+  openWithdrawal: (subject: string) => void;
 }) {
   const [lookup, setLookup] = useState<ProfileEvidenceLookup>({ kind: "loading" });
   const { review, busy, preview, save, clear } = useProfileChangeReview(session, profile, nextEdition, disabled, saveParameter);
@@ -795,6 +820,8 @@ function ProfileEvidenceChange({
                   aria-describedby={details} /><span>{id}</span></label>
                 <small id={details}>{[statuses[status], observationResults[result], "Observed " + profileValueLabel(claim.value),
                   [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure].join(" · ")}</small>
+                {status === "active" && <button type="button" aria-label={"Withdraw observation " + id}
+                  onClick={() => openWithdrawal(id)}>Withdraw</button>}
               </li>;
             })}
           </ul>
@@ -926,26 +953,88 @@ function ProfileObservationForm({ session, profile, disabled, fields, targets, s
   </>;
 }
 
+function ProfileWithdrawalForm({ session, subject, disabled, catalog }: {
+  session: string;
+  subject: string;
+  disabled: boolean;
+  catalog: ParameterCatalog;
+}) {
+  const [review, setReview] = useState<ProfileWithdrawalReview>({ kind: "idle" });
+  const busy = review.kind === "preparing";
+
+  async function preview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (disabled || busy) return;
+    const form = new FormData(event.currentTarget);
+    const revocation = Object.fromEntries(["id", "revokes", "observer", "date", "reason"]
+      .map((name) => [name, String(form.get(name) ?? "").trim()]));
+    setReview({ kind: "preparing" });
+    try {
+      const response = await invoke<string>("preview_profile_withdrawal", { session, draft: JSON.stringify({ revocation }) });
+      setReview({ kind: "ready", proposal: JSON.parse(response) as ProfileWithdrawalPreview });
+    } catch (failure) {
+      setReview({ kind: "failed", message: errorMessage(failure, "The withdrawal could not be previewed.") });
+    }
+  }
+
+  return <>
+    <form id="profile-withdrawal-form" onSubmit={preview} onInput={() => setReview({ kind: "idle" })}>
+      <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
+        <label><span>Observation ID</span><input name="revokes" required autoComplete="off" defaultValue={subject} autoFocus /></label>
+        <label><span>New withdrawal ID</span><input name="id" required autoComplete="off" /></label>
+        <label><span>Observer</span><input name="observer" required /></label>
+        <label><span>Date</span><input name="date" type="date" required /></label>
+        <label><span>Reason</span><textarea name="reason" rows={3} required /></label>
+        <button type="submit">Preview withdrawal</button>
+      </fieldset>
+    </form>
+    {review.kind === "preparing" && <p role="status">Checking the proposed withdrawal…</p>}
+    {review.kind === "failed" && <p className="error" role="alert">{review.message}</p>}
+    {review.kind === "ready" && <WithdrawalPreview proposal={review.proposal} catalog={catalog} />}
+  </>;
+}
+
+function WithdrawalPreview({ proposal: { revocation, observation, path }, catalog }: {
+  proposal: ProfileWithdrawalPreview;
+  catalog: ParameterCatalog;
+}) {
+  const field = catalog.parameters.find(({ field }) => field === observation.claim.parameter);
+  return <EvidenceReview titleId="proposed-withdrawal-title" title={"Proposed withdrawal · " + revocation.id} rows={[
+    ["Observation to withdraw", revocation.revokes], ["Requested by", revocation.observer],
+    ["Withdrawal date", revocation.date], ["Reason", revocation.reason],
+    ...observationDetails(observation, field, catalog.artifact_targets), ["Project ledger", path],
+  ]} />;
+}
+
 function ObservationPreview({ proposal: { observation, path }, field, targets }: {
   proposal: ProfileObservationPreview;
   field: ProfileParameterSpec;
   targets: ParameterCatalog["artifact_targets"];
 }) {
-  const { id, claim, system, target, observer, date, procedure, result, supersedes } = observation;
-  const observed = field.choices.find(({ value }) => value === claim.value)?.label ?? profileValueLabel(claim.value);
-  const rows = [
+  return <EvidenceReview titleId="proposed-observation-title" title={"Proposed observation · " + observation.id}
+    rows={[...observationDetails(observation, field, targets), ["Project ledger", path]]} />;
+}
+
+function observationDetails(observation: ProfileObservation, field: ProfileParameterSpec | undefined,
+  targets: ParameterCatalog["artifact_targets"]): [string, string][] {
+  const { claim, system, target, observer, date, procedure, result, supersedes } = observation;
+  const observed = field?.choices.find(({ value }) => value === claim.value)?.label ?? profileValueLabel(claim.value);
+  const rows: [string, string][] = [
     ["Edition", claim.profile_id + " · " + claim.content_version],
-    ["Field", field.label], ["Observed value", observed],
+    ["Field", field?.label ?? claim.parameter.replaceAll("_", " ")], ["Observed value", observed],
     ["Receiver", [system.vendor, system.product, system.version].join(" ")],
     ["Artifact target", targets.find(({ value }) => value === target)?.label ?? target],
     ["Import settings", JSON.stringify(observation.import_settings)],
     ["Artifact digests", Object.entries(observation.artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n")],
     ["Procedure", procedure], ["Observer", observer], ["Date", date], ["Recorded result", observationResults[result]],
-    ["Project ledger", path],
   ];
   if (supersedes) rows.push(["Supersedes", supersedes]);
-  return <section className="profile-review" aria-labelledby="proposed-observation-title">
-    <h3 id="proposed-observation-title">Proposed observation · {id}</h3>
+  return rows;
+}
+
+function EvidenceReview({ titleId, title, rows }: { titleId: string; title: string; rows: [string, string][] }) {
+  return <section className="profile-review" aria-labelledby={titleId}>
+    <h3 id={titleId}>{title}</h3>
     <dl>{rows.map(([name, value]) => <div key={name}><dt>{name}</dt>
       <dd className={name === "Artifact digests" ? "profile-observation-digests" : undefined}>{value}</dd></div>)}</dl>
   </section>;

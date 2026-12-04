@@ -1093,6 +1093,20 @@ project folder. Edits require a fresh preview. If the project changes
 on disk before the save, reopen it and review the new observation
 against the updated ledger.
 
+### Review a withdrawal on desktop
+
+Open the project folder and view a saved Factory Profile edition. Use
+**Edit evidence citations** to find the field and select **Withdraw**
+beside an active observation. For a known ID such as
+`ev:2026-07-14:units#acme`, select **Withdraw an observation** and enter
+the ID directly.
+
+Enter a new withdrawal ID, the observer, date and reason. Select
+**Preview withdrawal** to check the proposal against the open project's
+ledger. The preview shows the original observation with its exact
+value, receiver, procedure and artifact digests. Editing the form
+clears the preview. The review is read-only.
+
 ### Evidence for restricted Booleans
 
 A Boolean choice or preference can cite an observation for a selectable

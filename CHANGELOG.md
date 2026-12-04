@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1275 — preview desktop withdrawals
+
+Open withdrawal review from an active row or a known observation ID.
+
 ## STITCHCAD-G1-1274 — save browser withdrawals
 
 Save the reviewed event and reopen its original evidence as withdrawn.
@@ -195,16 +199,12 @@ MCP reports the sample, order and overrides. The check matches release preview a
 ## STITCHCAD-G1-1202 — verify the default printed labels match piece inspection
 Both piece previews and MCP show the same six authored skirt labels extracted from the default A0 PDF. Native and browser PDF bytes matched, and four source files matched their original bytes.
 ## STITCHCAD-G1-1201 — show native assembly layer indices
-
-Native piece inspection shows declared, inherited and unspecified assembly layers. The macOS build and focused chrome checks passed for negative layers, explicit zero and stale selection.
+Native shows declared, inherited and unspecified layers. macOS checks cover negative layers, explicit zero and stale selection.
 ## STITCHCAD-G1-1200 — show browser assembly layer indices
-
-Browser piece inspection displays the declared or inherited assembly layer. Focused Rust and release worker checks distinguish zero from an unspecified layer and preserve saved bytes.
+Browser displays declared or inherited layers. Rust and release worker checks distinguish zero from unspecified and preserve saved bytes.
 ## STITCHCAD-G1-1199 — save and inspect assembly layer indices
-
-Piece layer declarations survive save and reopen. A mirror can inherit its source layer or declare its own. The focused MCP checks verified omitted indices and rejected invalid values without changing the prior draft.
+Piece layers survive reopening. Mirrors inherit or override their source layer. MCP checks cover omitted indices and refuse invalid values while preserving the prior draft.
 ## STITCHCAD-G1-1198 — show native material assignments
-
 Native piece inspection shows the checked material reference or open reason. The macOS build and focused chrome checks passed, including large revisions and stale selection.
 ## STITCHCAD-G1-1197 — show browser material assignments
 
