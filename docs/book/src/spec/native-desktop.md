@@ -521,6 +521,11 @@ number. For example, view `cutting-room · 1.0.0`, select **Drawing units**, ent
 shows the proposed edition and each target’s discrete constraint result.
 An authored rule that still requires millimetres appears as a conflict.
 
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+the editor expands **Saved fields**, **Answer state** and the review
+actions. The centimetre value and the edition numbers stay exact. A
+refused save displays the failure beside the reviewed proposal.
+
 When a changed value no longer matches an observation, review the
 evidence reference in the saved edition. You can clear the reference
 for the proposed field while retaining the original observation.

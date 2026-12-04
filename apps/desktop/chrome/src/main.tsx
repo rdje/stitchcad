@@ -908,7 +908,10 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
   const fields = [...existing, ...additions];
   const entry = fields.find(({ parameter }) => parameter.name === selection) ?? fields[0];
   const evidenceParameter = existing.find(({ parameter }) => parameter.name === selection)?.parameter;
-  const groups = [{ label: "Saved fields", entries: existing }, { label: "Add a field", entries: additions }];
+  const groups = [
+    { label: shellMessage("profile-parameter-saved"), entries: existing },
+    { label: shellMessage("profile-parameter-add"), entries: additions },
+  ];
   const expanded = editing !== null;
 
   useEffect(() => {
@@ -918,7 +921,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     invoke<string>("describe_profile_parameters").then((response) => {
       if (active) setCatalog(JSON.parse(response) as ParameterCatalog);
     }).catch((failure: unknown) => {
-      if (active) setError(errorMessage(failure, "The Factory Profile fields could not be loaded."));
+      if (active) setError(errorMessage(failure, shellMessage("profile-parameter-load-failed")));
     });
     return () => { active = false; };
   }, [expanded, catalog]);
@@ -937,11 +940,11 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
 
   const loading = error
     ? <p className="error" role="alert">{error}</p>
-    : <p role="status">Loading Factory Profile fields…</p>;
+    : <p role="status">{shellMessage("profile-parameter-loading")}</p>;
   return <>
     <button type="button" className="edit-profile-parameter" aria-controls="profile-parameter-edit"
       aria-expanded={editing === "parameters"} disabled={disabled}
-      onClick={() => toggleEditor("parameters")}>Edit parameters</button>
+      onClick={() => toggleEditor("parameters")}>{shellMessage("profile-parameter-edit")}</button>
     <button type="button" className="edit-profile-parameter" aria-controls="profile-target-edit"
       aria-expanded={editing === "targets"} disabled={disabled}
       onClick={() => toggleEditor("targets")}>Edit accepted targets</button>
@@ -961,12 +964,12 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     <button type="button" className="edit-profile-parameter" aria-controls="profile-withdrawal-edit"
       aria-expanded={editing === "withdrawal"} disabled={disabled}
       onClick={() => toggleEditor("withdrawal")}>Withdraw an observation</button>
-    <section id="profile-parameter-edit" aria-label="Parameter change" hidden={editing !== "parameters"}>
+    <section id="profile-parameter-edit" aria-label={shellMessage("profile-parameter-region")} hidden={editing !== "parameters"}>
       {editing === "parameters" && !catalog && loading}
-      {editing === "parameters" && catalog && !entry && <p role="status">No editable fields are available.</p>}
+      {editing === "parameters" && catalog && !entry && <p role="status">{shellMessage("profile-parameter-empty")}</p>}
       {editing === "parameters" && catalog && entry && <>
         <div className="profile-fields">
-          <label><span>Parameter</span>
+          <label><span>{shellMessage("profile-parameter-field")}</span>
             <select value={entry.parameter.name} disabled={disabled}
               onChange={(event) => setSelection(event.currentTarget.value)}>
               {groups.filter(({ entries }) => entries.length > 0).map(({ label, entries }) => (
@@ -1050,7 +1053,7 @@ function useProfileChangeReview(session: string, profile: ProfileEdition, nextEd
       const response = await invoke<string>(command, { session, change });
       setReview({ kind: "ready", proposal: JSON.parse(response) as ProfileChangePreview });
     } catch (error) {
-      setReview({ kind: "failed", message: errorMessage(error, "The profile change could not be previewed.") });
+      setReview({ kind: "failed", message: errorMessage(error, shellMessage("profile-change-preview-failed")) });
     }
   }
 
@@ -1062,7 +1065,7 @@ function useProfileChangeReview(session: string, profile: ProfileEdition, nextEd
       await saveParameter(proposal.review);
     } catch (error) {
       setReview({ kind: "ready", proposal,
-        saveError: errorMessage(error, "The reviewed profile change could not be saved.") });
+        saveError: errorMessage(error, shellMessage("profile-change-save-failed")) });
     }
   }
 
@@ -1076,14 +1079,14 @@ function ProfileChangeResult({ setup, targetChoices, review, disabled, save }: {
   disabled: boolean;
   save: () => Promise<void>;
 }) {
-  if (review.kind === "preparing") return <p role="status">Checking the proposed Factory Profile edition…</p>;
+  if (review.kind === "preparing") return <p role="status">{shellMessage("profile-change-checking")}</p>;
   if (review.kind === "failed") return <p className="error" role="alert">{review.message}</p>;
   if (review.kind !== "ready") return null;
   return <>
     <ProfileEditionReview setup={setup} profile={review.proposal.profile} proposed targetChoices={targetChoices}
       ruleExplanations={review.proposal.rule_explanations} />
     <ProfileConstraintChecks checks={review.proposal.constraint_checks} />
-    <button type="button" disabled={disabled} onClick={save}>Save reviewed change</button>
+    <button type="button" disabled={disabled} onClick={save}>{shellMessage("profile-change-save")}</button>
     {review.saveError && <p className="error" role="alert">{review.saveError}</p>}
   </>;
 }
@@ -1677,16 +1680,18 @@ function ProfileParameterChange({
       <fieldset className="profile-controls" disabled={disabled || busy} aria-busy={busy}>
         <p className="hint">{spec.hint}</p>
         <div className="profile-fields">
-          <label><span>Next edition</span><input required value={nextEdition} autoComplete="off"
+          <label><span>{shellMessage("profile-change-edition")}</span><input required value={nextEdition} autoComplete="off"
             placeholder="1.1.0" onChange={(event) => setNextEdition(event.currentTarget.value)} /></label>
-          <label><span>Answer state</span><select value={state} onChange={(event) => {
+          <label><span>{shellMessage("profile-parameter-state")}</span><select value={state} onChange={(event) => {
             setState(event.currentTarget.value as ProfileParameterState);
             setSelectedValue(undefined);
             clear();
           }}>
-            <option value="known">Known</option><option value="unknown">Unknown</option>
-            <option value="assumed">Assumed</option><option value="preference">Preference</option>
-            <option value="choice" disabled={spec.kind !== "bool" && domain.length === 0}>Solver choice</option>
+            <option value="known">{shellMessage("profile-parameter-known")}</option>
+            <option value="unknown">{shellMessage("profile-review-unknown")}</option>
+            <option value="assumed">{shellMessage("profile-review-assumed")}</option>
+            <option value="preference">{shellMessage("profile-review-preference")}</option>
+            <option value="choice" disabled={spec.kind !== "bool" && domain.length === 0}>{shellMessage("profile-review-choice")}</option>
           </select></label>
           {state !== "choice" && !notch && !pair && !pens && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
             {numberInput ? <input name="value" inputMode="decimal" autoComplete="off" required={!unknown}
@@ -1728,7 +1733,7 @@ function ProfileParameterChange({
         {Boolean(parameter.evidence?.length) && <label className="clear-profile-evidence">
           <input name="clear_evidence" type="checkbox" />Clear this field’s evidence references for the proposed edition
         </label>}
-        <button type="submit">Preview change</button>
+        <button type="submit">{shellMessage("profile-change-preview")}</button>
       </fieldset>
     </form>
     {review.kind !== "idle" &&
@@ -1837,7 +1842,7 @@ function ProfileConstraintChecks({ checks }: { checks: ProfileConstraintCheck[] 
   const targets = { "dxf-aama-named": "Named-layer DXF", "dxf-astm-num-r13": "Numbered-layer DXF", plt: "HPGL", "pdf-a0": "PDF" };
   const outcomes = { satisfied: "Constraints satisfied", proven_unsatisfiable: "Constraint conflict",
     unknown: "Result unknown", numerically_failed: "Numeric check failed", unavailable: "Check unavailable" };
-  return checks.length > 0 && <ul aria-label="Constraint checks">
+  return checks.length > 0 && <ul aria-label={shellMessage("profile-change-checks")}>
     {checks.map(({ target, outcome, explanation }) => <li key={target ?? "profile"}>
       {target === null ? "Profile" : targets[target]} · {outcomes[outcome]}
       {outcome !== "satisfied" && explanation.length > 0 && <ul>{explanation.map((line, index) => <li key={index}>{line}</li>)}</ul>}

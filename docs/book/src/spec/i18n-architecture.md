@@ -253,9 +253,10 @@ The [browser](factory-profiles.md#check-format-inputs-in-the-browser) and
 expand stage labels, policy decisions and the action that opens a saved
 field. The selected writer and policy stage keep their stored keys.
 
-The [browser parameter editor](browser-capabilities.md#preview-a-change-to-a-saved-parameter)
-expands field groups, answer states and preview and save controls. The
-typed values and edition pins passed to the preview and save stay exact.
+The [browser](browser-capabilities.md#preview-a-change-to-a-saved-parameter) and
+[desktop](native-desktop.md#preview-a-change-to-a-saved-parameter) parameter
+editors expand field groups, answer states and preview and save controls.
+The typed values and edition pins passed to the preview and save stay exact.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
