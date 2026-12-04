@@ -28,6 +28,7 @@ Native chrome reads the same checked size set. The macOS build, drawing-status s
 Browser recipe regeneration uses the session command and returns exact digests and seam findings. The release worker matched the CLI report and preserved the sample drawing and saved bytes (1206).
 Native recipe regeneration uses the session that drew the current scene. The exact test rejects an older view and proves a later disk edit cannot change the run. D507 and D508 precede rule grading (1207).
 Rule reconstruction measures dart and fold intake on the rebuilt line. The edited reference skirt grades all five sizes, with its front dart at 45 mm in M and 40 mm in XS (D507, 1208).
+The skirt matches on sew outlines while its waist seams reach 780 µm of divergence. The book now scopes its agreement claim to the geometry it measures (D508, 1209).
 
 ## Native canvas pointer input
 
@@ -106,8 +107,7 @@ The same serializer still serves ordinary exports. The adapter takes already pre
 
 ## DXF format dispositions
 
-Each bound declaration produces a disposition and, if open, its observation or solver route.
-Units use the matrix. An open dialect or boundary mapping blocks because the writer needs a concrete selection. The result retains assumptions and preference provenance for the writer.
+Each bound declaration produces a disposition and, if open, its observation or solver route. Units use the matrix. An open dialect or boundary mapping blocks because the writer needs a concrete selection. The result retains assumptions and preference provenance for the writer.
 
 ## DXF profile declarations
 

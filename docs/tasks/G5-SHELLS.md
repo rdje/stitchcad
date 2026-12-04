@@ -183,7 +183,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.rule-intake`
   Status: `done` (1208, D507). With skirt hip at 1000 mm, `draft` then `grade` now measures XS intake at 40 mm and M at 45 mm. Previously XS carried M's declaration and refused.
 - ID: `G5-SHELLS.5.rule-evidence`
-  Status: `pending` (D508 P2, after D507). Authored skirt `draft` then `grade` compared 275 quantities with 16 seam findings. Correct the book's zero-divergence claim.
+  Status: `done` (1209, D508). Authored skirt `grade` finds 16 waist differences of up to 780 µm. Scoped the old outline-only claim in both chapters.
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameters and diagnostic templates. Write through `sc-api`.
@@ -217,16 +217,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5.rule-evidence` | `pending` | Correct the skirt comparison. |
+| 1 | `G5-SHELLS.5` | `in_progress` | Browser rule grading. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — 1000 mm hip baseline carries 45 mm into XS and refuses (CLI rc=1).
-- [x] Addressed — edited skirt compares 40 mm at XS and 45 mm at M (rc=0).
-- [x] No regression — exact authored intake refusal and extreme sizes pass (rc=0).
+- [x] Root cause — old chapter generalizes its outline result. CLI finds 16 seam differences (rc=0).
+- [x] Addressed — exact claim test matches count, sizes, distance and tolerance (rc=0).
+- [x] No regression — same test retains outline and other garment claims, and book builds (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: three exact Rust checks, edited CLI replay and book pass.
+2026-12-04 UTC: CLI compared 275 quantities; exact claim test and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1208.
+Seed `0e468ab0`. STITCHCAD-G1-1209.

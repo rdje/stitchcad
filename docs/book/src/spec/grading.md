@@ -118,7 +118,7 @@ For each size it reports:
 
 A draft with a true in it is refused, because a true is worked out from the drawing and a rule cannot follow it yet.
 
-**The two paths do not agree, and this is by how much.** Worked out from regenerations, every corner lands exactly where the recipe puts it, and on the reference skirt everything does. On the bodice and trousers, what is between the corners does not. These are the most any line differs, with rules on the corners alone, two sizes from the sample:
+Rules derived from regenerations put each corner where the recipe puts it. The reference skirt's sew outlines match, and its waist-seam spans differ. The bodice and trousers also show differences along curves between the corners. The table gives the largest differences measured two sizes from the sample with rules on the corners alone.
 
 | Garment | Most any sew line differs | What it does to a seam |
 | --- | --- | --- |

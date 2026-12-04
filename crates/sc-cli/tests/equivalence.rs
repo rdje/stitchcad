@@ -14,6 +14,7 @@ const SKIRT: &str = include_str!("../../../conformance/reference-skirt/session.j
 const BODICE: &str = include_str!("../../../conformance/reference-bodice/session.json");
 const TROUSERS: &str = include_str!("../../../conformance/reference-trousers/session.json");
 const BOOK: &str = include_str!("../../../docs/book/src/spec/grading.md");
+const INSTANTIATION: &str = include_str!("../../../docs/book/src/spec/instantiation-paths.md");
 
 fn fields_of(value: &Value) -> &BTreeMap<String, Value> {
     value.as_object().expect("an object")
@@ -223,7 +224,8 @@ fn row<'a>(garment: &str) -> &'a str {
 // What the book says, against what the report measures. A table of numbers in a chapter is a claim, and this is what stops it going stale.
 #[test]
 fn the_differences_the_book_states_are_the_ones_measured() {
-    let skirt = written(&graded(SKIRT));
+    let skirt_report = graded(SKIRT);
+    let skirt = written(&skirt_report);
     assert_eq!(
         most(&skirt, "sew line "),
         0,
@@ -231,7 +233,41 @@ fn the_differences_the_book_states_are_the_ones_measured() {
     );
     let line = row("skirt");
     assert!(line.contains("Not at all"), "{line}");
-    assert!(line.contains(&mm(most(&skirt, "seam waist_"))), "{line}");
+    let waist_delta = most(&skirt, "seam waist_");
+    assert!(line.contains(&mm(waist_delta)), "{line}");
+    let findings = skirt
+        .iter()
+        .filter(|item| item["verdict"].as_text() == Some("finding"));
+    let waist_findings: Vec<_> = findings
+        .map(|item| {
+            assert!(item["quantity"]
+                .as_text()
+                .expect("name")
+                .starts_with("seam waist_"));
+            assert_eq!(item["class"].as_text(), Some("seam"));
+            item["size"].as_text().expect("size")
+        })
+        .collect();
+    assert!(INSTANTIATION.contains(&format!("{} waist-seam findings", waist_findings.len())));
+    let seam_class = skirt_report.whole["classes"]
+        .as_list()
+        .expect("tolerance classes")
+        .iter()
+        .map(fields_of)
+        .find(|class| class["class"].as_text() == Some("seam"))
+        .expect("seam tolerance");
+    let seam_bound = seam_class["bound_um"]
+        .as_int()
+        .expect("bound in micrometres");
+    assert!(INSTANTIATION.contains(&format!(
+        "{waist_delta} µm against a {seam_bound} µm seam tolerance"
+    )));
+    assert_eq!(
+        waist_findings
+            .into_iter()
+            .collect::<std::collections::BTreeSet<_>>(),
+        ["XS", "S", "L", "XL"].into_iter().collect()
+    );
 
     let trousers = written(&graded(TROUSERS));
     let line = row("trousers");

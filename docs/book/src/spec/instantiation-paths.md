@@ -105,8 +105,9 @@ reconstruction. A reconstruction that only this product can read is not evidence
 ## 4. Worked example: grading the reference skirt
 
 The fixture is graded from its base to the next size with declared breaks of `+4.0 cm` waist girth,
-`+4.0 cm` hip girth and `+1.0 cm` skirt length. Every value below is re-derived, not recalled; the deltas
-are what a rule table derived from these two instances would carry.
+`+4.0 cm` hip girth and `+1.0 cm` skirt length. The table gives recipe values for
+the sample and L. The waist side point and dart legs show positions that the
+rules move.
 
 | Quantity | Base | Next size | Delta |
 | --- | --- | --- | --- |
@@ -126,20 +127,16 @@ are what a rule table derived from these two instances would carry.
 | `waistband_pattern_length` | 80.000 cm | 84.000 cm | +4.000 |
 | `waist_closure` (stitched quarter waist) | 18.500 cm | 19.500 cm | +1.000 |
 
-**Both paths agree exactly here, and that is a property of the fixture, not a general result.** Seventeen
-of the fixture's derived values are *affine* in the measurements (linear plus a constant), so a linear
-delta per point reproduces them without residue; the eighteenth, `side_seam_length` =
-`√(hip_to_hem_drop² + a_line_flare²)`, is nonlinear in the drop, yet it too reproduces exactly
-(`43.104524` cm by both routes, difference `0.00e+00`) because grading moves the *points* the length is
-computed from, and the length is a function of those points. The graded `waist_closure` still equals the
-graded `quarter_waist` (`19.500 = 19.500`), so the constructed oracle of the fixture chapter holds at the
-graded size and not only at the base.
+The reconstructed side seam below the hip measures 43.104524 cm at L because
+the rules move the two points that define it.
+At that size, the skirt front's waist after closing the dart also measures
+19.500 cm, equal to the intended quarter waist.
 
-The consequence for testing is concrete and slightly inconvenient: **the reference skirt cannot exercise
-the equivalence tolerance**, because there is nothing to tolerate. It is the right first test for path 2 —
-exact equality is assertable — and the tolerance itself is exercised at G3 by the bodice and set-in sleeve,
-whose cap ease and armscye curve are not affine in the measurements, and by any rule table that came from
-a factory rather than from two regenerations.
+The full comparison records 16 waist-seam findings across the four non-base
+sizes. The sew outlines match. The waistband seam endpoints keep their
+fractional positions along the graded band, which changes the seam spans.
+Their largest difference is 780 µm against a 20 µm seam tolerance. The
+[grading report](grading.md#comparing-the-two-paths) names each affected seam.
 
 ## 5. Where the paths diverge, and what is lost
 
