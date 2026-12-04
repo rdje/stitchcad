@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
+
+MCP describes all 13 registered fields with readable labels, typed choices and domain rules. The focused checks verified the catalog before project open and kept the existing four-question setup intact.
+
 ## STITCHCAD-G1-1225 — inspect saved Factory Profile editions in the desktop app
 
 The desktop lists checked editions and shows their exact values. Focused checks covered stale project requests, unreadable files, exact numeric display and unchanged saved files.
@@ -295,21 +299,17 @@ the same used pen channel (D455).
 Preparation saves a digest-bound named DXF and companion when the full cut
 contours, including allowances, are on the CUT layer. It refuses sew-on-CUT
 and downstream allowance plans for this package scope.
-
 ## STITCHCAD-G1-1134 — refuse case-colliding DXF block names
 
 Single-size and graded DXF writers preserve spellings and reject block names differing only by ASCII case (D454).
-
 ## STITCHCAD-G1-1133 — seal the first complete PDF release candidate
 
 `prepare_release` stages a digest-bound manifest, PDF and companion for a flat
 construction after matching two production renders. Save persists the candidate
 atomically. Incomplete construction and conflicting files are refused.
-
 ## STITCHCAD-G1-1132 — identify the owners of open release dependencies
 
 Each open source identifies the exact design revision or saved profile edition and digest responsible for the field (D453).
-
 ## STITCHCAD-G1-1131 — carry revisioned ease into release review
 
 The preview validates body inputs, evaluated garment dimensions and declared

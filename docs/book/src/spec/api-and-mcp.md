@@ -48,6 +48,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `preview_release_manifest` | `generate` | Shows the manifest fields and any missing release scope for the same checked request |
 | `prepare_release` | `generate` | Stages an unapproved package from one request or a list of distinct PDF, named R12 DXF and HPGL targets. A single manifest binds the members |
 | `describe_profile_setup` | `inspect` | The [guided setup questions](factory-profiles.md#guided-setup-questions) with readable labels and typed choices |
+| `describe_profile_parameters` | `inspect` | The [registered parameter catalog](factory-profiles.md#guided-parameter-catalog), with labels, typed choices and domain rules |
 | `preview_profile_setup` | `propose` | Builds a [private profile preview](factory-profiles.md#preview-guided-answers) from those choices without a project save |
 | `list_profile_editions` | `inspect` | Lists [private project editions](factory-profiles.md#find-a-private-edition) and names files that need attention |
 | `read_profile_edition` | `inspect` | Reads the checked private edition at an exact `profile_id` and `content_version` |

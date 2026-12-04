@@ -18,7 +18,9 @@ pub enum Kind {
 }
 
 impl Kind {
-    pub(crate) const fn permits_domain(self) -> bool {
+    /// Whether a profile may list the distinct values this parameter can take.
+    #[must_use]
+    pub const fn permits_domain(self) -> bool {
         matches!(self, Self::Bool | Self::Enum | Self::F32)
     }
 

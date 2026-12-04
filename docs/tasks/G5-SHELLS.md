@@ -116,42 +116,42 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.measure.linux.units`
   Status: `done` (1182, D500, inline units stay visible on Wayland).
 - ID: `G5-SHELLS.3.labels.linux`
-  Status: `done` (1184, Wayland labels, navigation and measurement).
+  Status: `done` (1184, Wayland labels, navigation, measurement).
 - ID: `G5-SHELLS.4`
   Status: `done` (focused verification, live checks in `.10`).
   Goal: piece selection with identity, quantity, mirror, fold, side, material, layer and export labels. Edit or explain read-only fields.
 - ID: `G5-SHELLS.4.list.web`
   Status: `done` (1185, Rust and worker checks).
 - ID: `G5-SHELLS.4.list.native`
-  Status: `done` (`de50b2c7`, D503, macOS 27.2.1 five M × 1 rows, refusal/undrafted transitions, seven hashes).
+  Status: `done` (`de50b2c7`, D503, macOS 27.2.1, five M × 1, refused/undrafted, seven hashes).
 - ID: `G5-SHELLS.4.select.web`
   Status: `done` (1189, browser closed outline).
 - ID: `G5-SHELLS.4.select.native`
-  Status: `done` (1190, native outline and active row, D504 in `.10`).
+  Status: `done` (1190, native outline and row, D504 in `.10`).
 - ID: `G5-SHELLS.4.labels.web`
   Status: `done` (1191, browser draft labels).
 - ID: `G5-SHELLS.4.labels.native`
   Status: `done` (1192, native draft labels).
 - ID: `G5-SHELLS.4.cut-plan`
-  Status: `done` (1193, MCP checks the draft cut plan).
+  Status: `done` (1193, MCP cut-plan checks).
 - ID: `G5-SHELLS.4.cut-plan.web`
   Status: `done` (1194, browser cut fields and fold diagnostic).
 - ID: `G5-SHELLS.4.cut-plan.native`
   Status: `done` (1195, native cut fields and fold notice).
 - ID: `G5-SHELLS.4.materials`
-  Status: `done` (1196, D506 fixed stale book claims from `8620b30b` and the G3 summary).
+  Status: `done` (1196, D506 book claim repair, `8620b30b` and G3 summary).
 - ID: `G5-SHELLS.4.materials.web`
   Status: `done` (1197, web material or open reason).
 - ID: `G5-SHELLS.4.materials.native`
-  Status: `done` (1198, native shows the same checked material as web).
+  Status: `done` (1198, native/web material parity).
 - ID: `G5-SHELLS.4.layer-index`
   Status: `done` (1199, layer inheritance and refusal via MCP).
 - ID: `G5-SHELLS.4.layer-index.web`
-  Status: `done` (1200, browser shows the checked assembly layer).
+  Status: `done` (1200, checked browser layer).
 - ID: `G5-SHELLS.4.layer-index.native`
-  Status: `done` (1201, native shows the checked assembly layer).
+  Status: `done` (1201, checked native layer).
 - ID: `G5-SHELLS.4.labels.export-parity`
-  Status: `done` (1202, A0 PDF holds each of six skirt labels once).
+  Status: `done` (1202, A0 PDF has six skirt labels once each).
 - ID: `G5-SHELLS.5`
   Status: `done` (focused checks. Parity and live proof in `.9` and `.10`).
   Goal: both paths, size set, end checks, interchange modes and equivalence with bounds.
@@ -205,7 +205,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.editions.native`
   Status: `done` (1225, exact read and stale refusal).
 - ID: `G5-SHELLS.6.parameters`
-  Status: `pending` (guided catalog of typed parameters).
+  Status: `done` (1226, all 13 registry fields through MCP).
+- ID: `G5-SHELLS.6.parameter-preview`
+  Status: `pending` (preview one typed edit on an exact edition).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence and export dashboard with badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -220,11 +222,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending` (target versions, first run, installs, updates, rollback and unsupported-target diagnostics).
   D491 (P3): add tab icon for Chrome's `/favicon.ico` 404. D502 (P2): managed Chrome woke shared off-checkout updater. Verify local launch.
 - ID: `G5-SHELLS.12`
-  Status: `pending`
-  Goal: localize units, construction and warnings. Review safety terms and coverage. Check readable tokens and RTL grain, winding and orientation.
+  Status: `pending` (localize units, construction and warnings. Review safety terms, coverage, RTL grain, winding and orientation).
 - ID: `G5-SHELLS.13`
-  Status: `pending`
-  Goal: quote pack with quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date and style ID. Trace to objects, block omissions and keep size-run counts in Order.
+  Status: `pending` (quote pack: quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date, style ID. Trace, block omissions, counts in Order).
 - ID: `G5-SHELLS.14`
   Status: `pending`
   Goal: runnable clause checks, named blockers and handoff to `G6-CONFORMANCE`.
@@ -232,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameters` | `pending` | Describe typed fields. |
+| 1 | `G5-SHELLS.6.parameter-preview` | `pending` | Review a typed edit. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.editions.native
+### G5-SHELLS.6.parameters
 
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-editions.cjs` on prior TSX found no edition control (rc=1).
-- [x] Addressed — same check lists editions, cancels stale replies and shows exact digits (rc=0).
-- [x] No regression — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-save.cjs` verifies exact saves and refused changes (rc=0).
+- [x] Root cause — `python3 -I -B target/tmp/check-profile-parameter-catalog.py target/tmp/profile-parameter-tools-before.json` found no catalog tool (rc=1).
+- [x] Addressed — exact MCP test `profile_parameter_catalog_describes_registered_editor_fields_without_a_project` checks all 13 fields and no writes (rc=0).
+- [x] No regression — exact MCP test `profile_setup_questions_keep_their_types_without_opening_a_project` keeps the four setup questions intact (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS, save/read, grading, Wasm, book pass. Live proof `.10`.
+2026-12-04 UTC: exact MCP catalog, setup, tool inventory and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1225.
+Seed `0e468ab0`. STITCHCAD-G1-1226.

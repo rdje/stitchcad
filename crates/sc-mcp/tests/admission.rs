@@ -6050,6 +6050,118 @@ fn profile_setup_questions_keep_their_types_without_opening_a_project() {
 }
 
 #[test]
+fn profile_parameter_catalog_describes_registered_editor_fields_without_a_project() {
+    let directory = project("profile-parameter-catalog");
+    let mut server = Server::start(&directory, &["--authority", "inspect"]);
+    assert_eq!(
+        server
+            .call("describe_profile_parameters", "[]")
+            .expect_err("requires an empty object")
+            .0,
+        "invalid_input"
+    );
+    let result = server
+        .call("describe_profile_parameters", "{}")
+        .expect("typed catalog");
+    let catalog = result.as_object().expect("catalog fields");
+    assert_eq!(catalog["schema_version"].as_text(), Some("2.0"));
+    let parameters = catalog["parameters"].as_list().expect("fields");
+    let fields = parameters
+        .iter()
+        .map(|parameter| {
+            let fields = parameter.as_object().expect("parameter fields");
+            let name = fields["field"].as_text().expect("field name");
+            assert!(!fields["label"]
+                .as_text()
+                .expect("localized label")
+                .is_empty());
+            assert!(!fields["hint"].as_text().expect("localized hint").is_empty());
+            (name, fields)
+        })
+        .collect::<BTreeMap<_, _>>();
+    for (name, kind) in [
+        ("seam_allowance_policy", "enum"),
+        ("notch_geometry", "notch_spec"),
+        ("units", "enum"),
+        ("dxf_version_target", "enum"),
+        ("spline_policy", "enum"),
+        ("shrinkage_xy_pct", "vec2f"),
+        ("max_cutting_width_mm", "f32"),
+        ("piece_block_required", "bool"),
+        ("cut_sew_swap", "bool"),
+        ("hpgl_pens", "pen_map"),
+        ("min_knife_radius_mm", "f32"),
+        ("sample_notch_geometry", "notch_spec"),
+        ("notch_encoding", "enum"),
+    ] {
+        assert_eq!(fields[name]["kind"].as_text(), Some(kind));
+        assert_eq!(fields[name]["requires_domain"], Value::Bool(kind == "enum"));
+        assert_eq!(
+            fields[name]["permits_domain"],
+            Value::Bool(matches!(kind, "enum" | "bool" | "f32"))
+        );
+    }
+    assert_eq!(fields.len(), 13);
+    assert_eq!(
+        fields["max_cutting_width_mm"]["positive"],
+        Value::Bool(true)
+    );
+    assert_eq!(fields["min_knife_radius_mm"]["positive"], Value::Bool(true));
+    assert_eq!(
+        fields["shrinkage_xy_pct"]["transformation_stage"].as_text(),
+        Some("post_grade_pre_export")
+    );
+    let choices = |list: &Value| {
+        list.as_list()
+            .expect("choice list")
+            .iter()
+            .map(|choice| {
+                let choice = choice.as_object().expect("choice fields");
+                assert!(!choice["label"].as_text().expect("label").is_empty());
+                choice["value"].clone()
+            })
+            .collect::<Vec<_>>()
+    };
+    for (list, expected) in [
+        (&fields["units"]["choices"], r#"["mm","cm"]"#),
+        (&fields["cut_sew_swap"]["choices"], "[false,true]"),
+        (
+            &fields["notch_encoding"]["choices"],
+            r#"["coded_point","drawn_geometry"]"#,
+        ),
+        (
+            &catalog["notch_shapes"],
+            r#"["slit","V","T","castle","check","U"]"#,
+        ),
+        (
+            &catalog["pen_functions"],
+            r#"["cut","draw","notch","drill"]"#,
+        ),
+    ] {
+        assert_eq!(
+            Value::List(choices(list)),
+            parse(expected).expect("typed values")
+        );
+    }
+    server.close();
+    assert_eq!(
+        std::fs::read_dir(&directory)
+            .expect("project files")
+            .count(),
+        0
+    );
+    let mut refused = Server::start(&directory, &["--authority", "propose"]);
+    assert_eq!(
+        refused
+            .call("describe_profile_parameters", "{}")
+            .expect_err("needs Inspect")
+            .0,
+        "unauthorized"
+    );
+    refused.close();
+}
+
+#[test]
 fn profile_setup_previews_typed_requirements_without_staging_an_edition() {
     let directory = project("profile-setup-preview");
     let request = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":false,"seam_allowance_policy":null}}"#;

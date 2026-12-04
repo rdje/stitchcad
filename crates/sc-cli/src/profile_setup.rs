@@ -3,7 +3,8 @@
 use fluent_bundle::{FluentArgs, FluentBundle, FluentResource};
 use sc_constraints::{Expr, Rule, Scope, TemplatePart, Value as Operand};
 use sc_profiles::{
-    ContentVersion, Effect, Kind, ParamValue, Parameter, Profile, Resolve, State, TargetSystem,
+    ContentVersion, Effect, Kind, ParamValue, Parameter, Profile, Resolve, Stage, State,
+    TargetSystem, NOTCH_CODES, PARAMETERS, PEN_FUNCTIONS, SCHEMA_VERSION,
 };
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -141,6 +142,130 @@ pub fn save_error_key(code: &str) -> Option<&'static str> {
     }
 }
 
+fn form_choice(label: Value, value: Value) -> Value {
+    Value::Object(BTreeMap::from([
+        ("label".to_owned(), label),
+        ("value".to_owned(), value),
+    ]))
+}
+
+fn parameter_copy(name: &str) -> Option<(&'static str, &'static str)> {
+    if let Some(question) = QUESTIONS.iter().find(|question| question.field == name) {
+        return Some((question.label, question.prompt));
+    }
+    Some(match name {
+        "notch_geometry" => ("profile_production_notch_label", "profile_notch_hint"),
+        "sample_notch_geometry" => ("profile_sample_notch_label", "profile_notch_hint"),
+        "spline_policy" => ("profile_spline_label", "profile_spline_hint"),
+        "shrinkage_xy_pct" => ("profile_shrinkage_label", "profile_shrinkage_hint"),
+        "max_cutting_width_mm" => ("profile_width_label", "profile_width_hint"),
+        "piece_block_required" => ("profile_piece_block_label", "profile_piece_block_hint"),
+        "hpgl_pens" => ("profile_pens_label", "profile_pens_hint"),
+        "min_knife_radius_mm" => ("profile_radius_label", "profile_radius_hint"),
+        "notch_encoding" => (
+            "profile_notch_encoding_label",
+            "profile_notch_encoding_hint",
+        ),
+        _ => return None,
+    })
+}
+
+fn parameter_choice_key(name: &str, answer: Answer) -> Option<&'static str> {
+    if let Some(question) = QUESTIONS.iter().find(|question| question.field == name) {
+        return question
+            .options
+            .iter()
+            .find(|(_, value)| *value == answer)
+            .map(|(key, _)| *key);
+    }
+    Some(match (name, answer) {
+        (_, Answer::Bool(false)) => "profile_answer_no",
+        (_, Answer::Bool(true)) => "profile_answer_yes",
+        ("spline_policy", Answer::Symbol("explode_bulge")) => "profile_spline_bulge",
+        ("spline_policy", Answer::Symbol("flatten_chord_0.1mm")) => "profile_spline_flatten",
+        ("notch_encoding", Answer::Symbol("coded_point")) => "profile_notch_coded",
+        ("notch_encoding", Answer::Symbol("drawn_geometry")) => "profile_notch_drawn",
+        _ => return None,
+    })
+}
+
+/// Describes the registered profile fields for a guided parameter editor.
+#[must_use]
+pub fn describe_parameters() -> Option<Value> {
+    let messages = messages()?;
+    let localized = |key: &str| render(&messages, key, None).map(Value::Text);
+    let parameters = PARAMETERS
+        .iter()
+        .map(|spec| {
+            let (label, hint) = parameter_copy(spec.name)?;
+            let answers = match spec.kind {
+                Kind::Enum => spec.tokens.iter().copied().map(Answer::Symbol).collect(),
+                Kind::Bool => vec![Answer::Bool(false), Answer::Bool(true)],
+                _ => Vec::new(),
+            };
+            let choices = answers
+                .into_iter()
+                .map(|answer| {
+                    let key = parameter_choice_key(spec.name, answer)?;
+                    Some(form_choice(localized(key)?, answer.wire_value()))
+                })
+                .collect::<Option<Vec<_>>>()?;
+            let mut fields = BTreeMap::from([
+                ("field".to_owned(), Value::Text(spec.name.to_owned())),
+                ("label".to_owned(), localized(label)?),
+                ("hint".to_owned(), localized(hint)?),
+                ("kind".to_owned(), Value::Text(spec.kind.token().to_owned())),
+                (
+                    "permits_domain".to_owned(),
+                    Value::Bool(spec.kind.permits_domain()),
+                ),
+                (
+                    "requires_domain".to_owned(),
+                    Value::Bool(spec.kind == Kind::Enum),
+                ),
+                ("positive".to_owned(), Value::Bool(spec.positive)),
+                ("choices".to_owned(), Value::List(choices)),
+            ]);
+            if spec.transformation {
+                fields.insert(
+                    "transformation_stage".to_owned(),
+                    Value::Text(Stage::PostGradePreExport.token().to_owned()),
+                );
+            }
+            Some(Value::Object(fields))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    let notch_shapes = NOTCH_CODES
+        .iter()
+        .map(|code| {
+            let key = format!("profile_notch_shape_{}", code.to_ascii_lowercase());
+            Some(form_choice(
+                localized(&key)?,
+                Value::Text((*code).to_owned()),
+            ))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    let pen_functions = PEN_FUNCTIONS
+        .iter()
+        .map(|function| {
+            let key = format!("profile_pen_{function}");
+            Some(form_choice(
+                localized(&key)?,
+                Value::Text((*function).to_owned()),
+            ))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    Some(Value::Object(BTreeMap::from([
+        (
+            "schema_version".to_owned(),
+            Value::Text(SCHEMA_VERSION.to_owned()),
+        ),
+        ("parameters".to_owned(), Value::List(parameters)),
+        ("notch_shapes".to_owned(), Value::List(notch_shapes)),
+        ("pen_functions".to_owned(), Value::List(pen_functions)),
+    ])))
+}
+
 /// Describes the four questions and choices without opening a project.
 #[must_use]
 pub fn describe() -> Option<Value> {
@@ -175,12 +300,7 @@ pub fn describe() -> Option<Value> {
     .collect::<Option<Vec<_>>>()?;
     let mut questions = Vec::new();
     for question in QUESTIONS {
-        let choice = |key, value| {
-            Some(Value::Object(BTreeMap::from([
-                ("label".to_owned(), localized(key)?),
-                ("value".to_owned(), value),
-            ])))
-        };
+        let choice = |key, value| Some(form_choice(localized(key)?, value));
         let mut choices = question
             .options
             .iter()

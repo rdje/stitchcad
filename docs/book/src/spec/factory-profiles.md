@@ -80,6 +80,29 @@ the field open when recorded in the interview.
 Reading the setup does not inspect any saved Factory Profile or write any
 project files. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
+## Guided parameter catalog
+
+Call `describe_profile_parameters` with `{}` to discover the fields
+available to a guided Factory Profile editor. Inspect authority suffices,
+even before opening a project. The tool reads the same registry as the
+profile validator and returns a label, a prompt and the stored value type
+for each registered parameter.
+
+For example, drawing units offer the text values `"mm"` and `"cm"`.
+The cut layer offers Boolean `false` for the cut boundary and `true`
+for the sew boundary. The cutting width takes an exact positive number
+in millimetres. An open answer uses the unknown state when editing a
+profile. The catalog choices represent concrete values.
+
+| Name | Meaning |
+| --- | --- |
+| `kind` | Stored value type, including a Boolean, enumeration, exact number, pair, notch or pen map |
+| `permits_domain` | A profile may restrict the parameter to a list of supported values |
+| `requires_domain` | The profile must declare its allowed values |
+| `positive` | When true, the numeric value must be above zero |
+| `notch_shapes` | Registered notch choices with display labels |
+| `pen_functions` | Registered plotter functions with display labels |
+
 ## Preview guided answers
 
 In the browser, choose **Factory Profile** in a saved project and use
