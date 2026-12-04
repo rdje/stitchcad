@@ -1211,6 +1211,10 @@ artifact target, settings and outcome from the procedure you ran.
 The form uses the same value controls and exact number format as the
 [browser editor](#record-an-observation-in-the-browser).
 
+The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
+expands the desktop form labels and typed value hints. Digests, JSON
+examples, receiver versions and entered values remain readable.
+
 For example, to review an observation while the cut layer answer is
 open, select the cut layer field and the observed boundary. Provide
 the tested DXF path and digest, operator, date and result. Select

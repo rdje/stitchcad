@@ -960,7 +960,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
       onClick={() => toggleEditor("evidence")}>{shellMessage("profile-citation-edit")}</button>}
     {profile.parameters.length > 0 && profile.accepts.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-observation-edit" aria-expanded={editing === "observation"} disabled={disabled}
-      onClick={() => toggleEditor("observation")}>Record an observation</button>}
+      onClick={() => toggleEditor("observation")}>{shellMessage("profile-observation-record")}</button>}
     <button type="button" className="edit-profile-parameter" aria-controls="profile-withdrawal-edit"
       aria-expanded={editing === "withdrawal"} disabled={disabled}
       onClick={() => toggleEditor("withdrawal")}>Withdraw an observation</button>
@@ -1021,7 +1021,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
           openWithdrawal={openWithdrawal} />}
       </>}
     </section>
-    <section id="profile-observation-edit" aria-label="New evidence observation" hidden={editing !== "observation"}>
+    <section id="profile-observation-edit" aria-label={shellMessage("profile-observation-region")} hidden={editing !== "observation"}>
       {editing === "observation" && !catalog && loading}
       {editing === "observation" && catalog && <ProfileObservationForm session={session} profile={profile}
         disabled={disabled} fields={existing.map(({ spec }) => spec)} targets={catalog.artifact_targets}
@@ -1178,10 +1178,10 @@ function ProfileObservationForm({ session, profile, disabled, fields, targets, s
   const busy = review.kind === "preparing";
   const clear = () => setReview({ kind: "idle" });
   const valueHints: Record<string, string> = {
-    f32: "Millimetres, for example 1500.25.",
-    vec2f: 'A JSON pair, for example ["-0.8", "1.25"].',
-    notch_spec: "A JSON record with the notch code and dimensions.",
-    pen_map: "A JSON object with registered pen functions and numbers.",
+    f32: shellMessage("profile-observation-hint-length"),
+    vec2f: shellMessage("profile-observation-hint-pair"),
+    notch_spec: shellMessage("profile-observation-hint-notch"),
+    pen_map: shellMessage("profile-observation-hint-pens"),
   };
 
   async function previewObservation(event: FormEvent<HTMLFormElement>) {
@@ -1235,40 +1235,40 @@ function ProfileObservationForm({ session, profile, disabled, fields, targets, s
   return <>
     <form id="profile-observation-form" onSubmit={previewObservation} onInput={clear}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
-        <label><span>Observation ID</span><input name="id" required autoComplete="off" placeholder="ev:cut-line" /></label>
-        <label><span>Field</span>
+        <label><span>{shellMessage("profile-observation-id")}</span><input name="id" required autoComplete="off" placeholder="ev:cut-line" /></label>
+        <label><span>{shellMessage("profile-citation-field")}</span>
           <select name="field" required value={selection} onChange={(event) => { setSelection(event.currentTarget.value); clear(); }}>
-            <option value="" disabled>Choose a field</option>
+            <option value="" disabled>{shellMessage("profile-citation-choose-field")}</option>
             {fields.map(({ field, label }) => <option key={field} value={field}>{label}</option>)}
           </select>
         </label>
-        {field && <label key={field.field}><span>Observed value</span>
+        {field && <label key={field.field}><span>{shellMessage("profile-observation-value")}</span>
           {field.choices.length > 0 ? <select name="observed_value" required defaultValue="">
-            <option value="" disabled>Choose a value</option>
+            <option value="" disabled>{shellMessage("profile-parameter-choose-value")}</option>
             {field.choices.map(({ label }, index) => <option key={label} value={String(index)}>{label}</option>)}
           </select> : <>
             <input name="observed_value" required autoComplete="off" aria-describedby="profile-observation-value-hint" />
             <small id="profile-observation-value-hint">{valueHints[field.kind]}</small>
           </>}
         </label>}
-        <label><span>Exact receiver version</span><input name="receiver" required placeholder="13.2" autoComplete="off"
+        <label><span>{shellMessage("profile-observation-receiver")}</span><input name="receiver" required placeholder="13.2" autoComplete="off"
           defaultValue={profile.system.version_range.find((version) => !version.endsWith(".x")) ?? ""} /></label>
-        <label><span>Artifact target</span><select name="target" required>
+        <label><span>{shellMessage("profile-evidence-target")}</span><select name="target" required>
           {profile.accepts.map((target) => <option key={target} value={target}>
             {targets.find(({ value }) => value === target)?.label ?? target}
           </option>)}
         </select></label>
-        <label><span>Import settings (JSON)</span><textarea name="settings" required rows={2} defaultValue="{}" /></label>
-        <label><span>Artifact paths and SHA-256 digests (JSON)</span><textarea name="artifacts" required rows={3} /></label>
-        <label><span>Procedure</span><textarea name="procedure" required rows={3} /></label>
-        <label><span>Observer</span><input name="observer" required /></label>
-        <label><span>Date</span><input name="date" type="date" required /></label>
-        <label><span>Recorded result</span><select name="result" required defaultValue="">
-          <option value="" disabled>Choose a result</option>
+        <label><span>{shellMessage("profile-observation-settings")}</span><textarea name="settings" required rows={2} defaultValue="{}" /></label>
+        <label><span>{shellMessage("profile-observation-artifacts")}</span><textarea name="artifacts" required rows={3} /></label>
+        <label><span>{shellMessage("profile-evidence-procedure")}</span><textarea name="procedure" required rows={3} /></label>
+        <label><span>{shellMessage("profile-observation-observer")}</span><input name="observer" required /></label>
+        <label><span>{shellMessage("profile-observation-date")}</span><input name="date" type="date" required /></label>
+        <label><span>{shellMessage("profile-observation-result")}</span><select name="result" required defaultValue="">
+          <option value="" disabled>{shellMessage("profile-observation-choose-result")}</option>
           {Object.entries(observationResults).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
-        <label><span>Supersedes observation ID (optional)</span><input name="supersedes" autoComplete="off" /></label>
-        <button type="submit">Preview observation</button>
+        <label><span>{shellMessage("profile-observation-supersedes-optional")}</span><input name="supersedes" autoComplete="off" /></label>
+        <button type="submit">{shellMessage("profile-observation-preview")}</button>
       </fieldset>
     </form>
     {review.kind === "preparing" && <p role="status">Checking the proposed observation…</p>}

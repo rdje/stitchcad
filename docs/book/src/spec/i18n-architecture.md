@@ -284,8 +284,9 @@ The [browser](factory-profiles.md#edit-evidence-citations-in-the-browser) and
 [desktop](factory-profiles.md#edit-evidence-citations-on-desktop) citation
 editors expand their controls, observation status and result text. They
 keep IDs, values, receiver settings and ledger order exact.
-The [browser observation form](factory-profiles.md#record-an-observation-in-the-browser)
-expands labels and typed hints while preserving JSON, digests and values.
+The [browser](factory-profiles.md#record-an-observation-in-the-browser) and
+[desktop](factory-profiles.md#record-an-observation-on-desktop) observation
+forms expand labels and typed hints while preserving JSON, digests and values.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
