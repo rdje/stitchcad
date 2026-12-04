@@ -185,3 +185,57 @@ grade-extremes-ready = Extreme-size report ready.
 grade-export-preparing = Preparing graded export…
 grade-export-empty = The graded export returned no files.
 grade-export-download = Download { $file }
+
+### Grading result summaries. Exact lengths use decimal strings from the engine.
+
+grade-extremes-heading = Checks by size
+grade-comparison-heading = Comparison with recipe
+grade-tolerances-heading = Tolerances
+grade-findings-heading = Findings beyond tolerance
+grade-derived-rules = Rules derived from this recipe.
+grade-comparison-summary = { INTEGER($compared) } compared · { INTEGER($findings) } beyond tolerance
+grade-not-compared = Sizes without a recipe comparison · { $sizes }
+grade-bound-open = Open
+grade-bound = { INTEGER($bound) } µm
+grade-finding-line = { $size } · { $quantity } · { INTEGER($difference) } µm · { $class } · { $owner }
+grade-extremes-summary = { $size } · { INTEGER($checks) } checks · { INTEGER($failed) } failed · { INTEGER($open) } without limits
+grade-check-line = { grade-check-name } · { grade-check-verdict }
+grade-check-name =
+    { $check ->
+        [declared_domain] declared domain
+        [offset_validity] offset validity
+        [minimum_curvature_radius] minimum curvature radius
+        [bounding_box_against_fabric] bounding box against fabric
+        [seam_differential_against_ease] seam differential against ease
+        [notch_spacing] notch spacing
+        [dart_intake_against_maximum] dart intake against maximum
+        [finished_dimension] finished dimension
+       *[other] { $check }
+    }
+grade-check-verdict =
+    { $verdict ->
+        [holds] Passed
+        [fails] Failed
+        [no_limit] No limit declared
+       *[other] { $verdict }
+    }
+grade-check-detail = { $class } · { $detail }
+grade-reader = Source · { $reader }
+grade-size-rebuilt = { $size } · Rebuilt
+grade-size-regenerated = { $size } · Regenerated
+grade-size-defects = { $size } · Seam defects { INTEGER($count) }
+grade-size-conflicts = { $size } · Fixed contour conflicts { INTEGER($count) }
+grade-size-digest = SHA-256 { $digest }
+grade-conflict-line = { $contour } is fixed at { INTEGER($sample) } µm. This size measures { INTEGER($measured) } µm.
+grade-seam-line = { $seam } · { grade-seam-finding }
+grade-seam-finding =
+    { $finding ->
+        [matches] Matches
+        [declared_ease] Declared ease
+        [defect] Defect
+       *[other] { $finding }
+    }
+grade-no-seams = No seams declared.
+grade-extremes-result = Extreme-size checks · revision { $revision }
+grade-rules-result = Rule results · revision { $revision }
+grade-recipe-result = Recipe results · revision { $revision }

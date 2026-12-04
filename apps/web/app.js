@@ -526,106 +526,120 @@ function showGrading(sizeSet, diagnostic, message) {
   gradingNotice.hidden = Boolean(sizeSet);
 }
 
-function showGradeComparison(comparison) {
+function showGradeComparison(comparison, message) {
   gradeComparison.hidden = !comparison;
   gradeFindings.open = false;
-  gradeTableSource.textContent = comparison?.provenance === "regenerations" ? "Rules derived from this recipe." : "";
-  gradeComparisonSummary.textContent = comparison ? `${comparison.compared} compared · ${comparison.findings.length} beyond tolerance` : "";
+  gradeTableSource.textContent = comparison?.provenance === "regenerations" ? message("grade-derived-rules") : "";
+  gradeComparisonSummary.textContent = comparison ? message("grade-comparison-summary", {
+    compared: String(comparison.compared), findings: String(comparison.findings.length),
+  }) : "";
   const missing = comparison?.not_compared ?? [];
   gradeNotCompared.hidden = missing.length === 0;
-  gradeNotCompared.textContent = missing.length ? `Sizes without a recipe comparison · ${missing.join(", ")}` : "";
+  gradeNotCompared.textContent = missing.length ? message("grade-not-compared", {sizes: missing.join(", ")}) : "";
   const tolerances = document.createDocumentFragment();
   for (const bound of comparison?.classes ?? []) {
     const name = document.createElement("dt");
     name.textContent = bound.class;
     const value = document.createElement("dd");
-    value.textContent = bound.bound_um === undefined ? "Open" : `${bound.bound_um} µm`;
+    value.textContent = bound.bound_um === undefined
+      ? message("grade-bound-open") : message("grade-bound", {bound: String(bound.bound_um)});
     tolerances.append(name, value);
   }
   gradeTolerances.replaceChildren(tolerances);
   const findings = document.createDocumentFragment();
   for (const finding of comparison?.findings ?? []) {
     const row = document.createElement("li");
-    row.textContent = `${finding.size} · ${finding.quantity} · ${finding.difference_um} µm · ${finding.class} · ${finding.owner}`;
+    row.textContent = message("grade-finding-line", {
+      size: finding.size, quantity: finding.quantity, difference: finding.difference_um,
+      class: finding.class, owner: finding.owner,
+    });
     findings.append(row);
   }
   gradeFindingRows.replaceChildren(findings);
   gradeFindings.hidden = !comparison?.findings.length;
 }
 
-function showExtremeChecks(report) {
+function showExtremeChecks(report, message) {
   const grouped = new Map();
   for (const check of report?.checks ?? []) {
     if (!grouped.has(check.size)) grouped.set(check.size, []);
     grouped.get(check.size).push(check);
   }
   const sizes = document.createDocumentFragment();
-  const verdicts = {holds: "Passed", fails: "Failed", no_limit: "No limit declared"};
   for (const [size, checks] of grouped) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     const failed = checks.filter(({verdict}) => verdict === "fails").length;
     const open = checks.filter(({verdict}) => verdict === "no_limit").length;
-    summary.textContent = `${size} · ${checks.length} checks · ${failed} failed · ${open} without limits`;
+    summary.textContent = message("grade-extremes-summary", {
+      size, checks: String(checks.length), failed: String(failed), open: String(open),
+    });
     const rows = document.createElement("dl");
     for (const check of checks) {
       const row = document.createElement("div");
       const name = document.createElement("dt");
-      name.textContent = `${check.check.replaceAll("_", " ")} · ${verdicts[check.verdict] ?? check.verdict}`;
+      name.textContent = message("grade-check-line", {check: check.check, verdict: check.verdict});
       const detail = document.createElement("dd");
-      detail.textContent = `${check.class} · ${check.detail}`;
+      detail.textContent = message("grade-check-detail", {class: check.class, detail: check.detail});
       row.append(name, detail);
       rows.append(row);
     }
     details.append(summary, rows);
     sizes.append(details);
   }
-  extremeCheckReader.textContent = report?.through ? `Source · ${report.through}` : "";
+  extremeCheckReader.textContent = report?.through ? message("grade-reader", {reader: report.through}) : "";
   extremeSizeResults.replaceChildren(sizes);
   extremeChecks.hidden = !report?.through;
 }
 
-function showGradingResult(report) {
+function showGradingResult(report, message) {
   const sizes = document.createDocumentFragment();
   for (const size of report?.sizes ?? []) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     const defects = size.seams.filter(({finding}) => finding === "defect").length;
-    let finding = report.equivalence ? "Rebuilt" : "Regenerated";
-    if (defects) finding = `Seam defects ${defects}`;
-    if (size.conflicts?.length) finding = `Fixed contour conflicts ${size.conflicts.length}`;
-    summary.textContent = `${size.size} · ${finding}`;
+    const name = size.size;
+    summary.textContent = report.equivalence
+      ? message("grade-size-rebuilt", {size: name}) : message("grade-size-regenerated", {size: name});
+    if (defects) summary.textContent = message("grade-size-defects", {size: name, count: String(defects)});
+    if (size.conflicts?.length) summary.textContent = message("grade-size-conflicts", {
+      size: name, count: String(size.conflicts.length),
+    });
     const digest = document.createElement("p");
-    digest.textContent = `SHA-256 ${size.canonical_sha256}`;
+    digest.textContent = message("grade-size-digest", {digest: size.canonical_sha256});
     details.append(summary, digest);
     for (const conflict of size.conflicts ?? []) {
       const notice = document.createElement("p");
-      notice.textContent = `${conflict.contour} is fixed at ${conflict.at_sample} µm. This size measures ${conflict.here} µm.`;
+      notice.textContent = message("grade-conflict-line", {
+        contour: conflict.contour, sample: conflict.at_sample, measured: conflict.here,
+      });
       details.append(notice);
     }
     if (size.seams.length) {
       const findings = document.createElement("ul");
-      const labels = {matches: "Matches", declared_ease: "Declared ease", defect: "Defect"};
       for (const {seam, finding} of size.seams) {
         const row = document.createElement("li");
-        row.textContent = `${seam} · ${labels[finding] ?? finding}`;
+        row.textContent = message("grade-seam-line", {seam, finding});
         findings.append(row);
       }
       details.append(findings);
     } else {
       const noSeams = document.createElement("p");
-      noSeams.textContent = "No seams declared.";
+      noSeams.textContent = message("grade-no-seams");
       details.append(noSeams);
     }
     sizes.append(details);
   }
-  let title = report?.equivalence ? "Rule results" : "Recipe results";
-  if (report?.through) title = "Extreme-size checks";
-  regenerationTitle.textContent = report ? `${title} · revision ${report.revision}` : "";
+  const revision = report?.revision;
+  let title = "";
+  if (report?.through) title = message("grade-extremes-result", {revision});
+  else if (report?.equivalence) title = message("grade-rules-result", {revision});
+  else if (report) title = message("grade-recipe-result", {revision});
+  regenerationTitle.textContent = title;
   regenerationSizes.replaceChildren(sizes);
   regenerationResult.hidden = !report;
-  showExtremeChecks(report);
-  showGradeComparison(report?.equivalence);
+  showExtremeChecks(report, message);
+  showGradeComparison(report?.equivalence, message);
 }
 
 pieceListButton.addEventListener("click", () => showProjectPanel(piecePanel.hidden ? piecePanel : null));
@@ -697,6 +711,10 @@ function configureGradingControls(message) {
   document.getElementById("graded-mode-embedded-rules").textContent = message("grade-mode-numbered");
   document.getElementById("graded-mode-all-contours").textContent = message("grade-mode-all");
   document.getElementById("prepare-graded-export").textContent = message("grade-prepare-export");
+  document.getElementById("extreme-checks-title").textContent = message("grade-extremes-heading");
+  document.getElementById("grade-comparison-title").textContent = message("grade-comparison-heading");
+  document.getElementById("grade-tolerances-title").textContent = message("grade-tolerances-heading");
+  document.getElementById("grade-findings-title").textContent = message("grade-findings-heading");
 }
 
 function configureViewportControls(message) {
@@ -1974,7 +1992,7 @@ async function start() {
       profileEditionsButton.setAttribute("aria-expanded", "false");
       clearProfileEditions();
       showGrading(opened.sizeSet, opened.sizeSetDiagnostic, shellMessage);
-      showGradingResult(null);
+      showGradingResult(null, shellMessage);
       paint();
       showStatus(state.failed ? state.status : "", state.failed);
       if (stage.clientWidth !== width || stage.clientHeight !== height) refit();
@@ -2126,9 +2144,9 @@ async function start() {
   async function runGrading(button, method, running, complete) {
     if (button.disabled) return;
     await projectOperation(running, async () => {
-      showGradingResult(null);
+      showGradingResult(null, shellMessage);
       const report = await active.request(method);
-      showGradingResult(report);
+      showGradingResult(report, shellMessage);
       showStatus(complete);
     });
   }

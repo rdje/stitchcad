@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1335 — localize browser grading results
+
+Expand verdicts with exact readings.
+
 ## STITCHCAD-G1-1334 — localize browser grading controls
 
 Expand grading and export labels.
@@ -204,13 +208,9 @@ Save the named DXF and record together. A stale drawing or refused save keeps bo
 Choose A0 or tiled A0, A3 or A4 and download the true-scale preview and its record.
 
 ## STITCHCAD-G1-1285 — export a pinned HPGL draft in the browser
-
 Enter an exact usable roll width and download the plot and its companion.
-
 ## STITCHCAD-G1-1284 — export a pinned DXF draft in the browser
-
 Write and download the draft and record from a saved edition. Both outputs are protected (D517).
-
 ## STITCHCAD-G1-1283 — show desktop format policy
 
 Check required writer inputs by stage and open the saved field from its result.
@@ -832,7 +832,7 @@ Three profiles build, draw, export and preserve unknown saved data. `git show c1
 ## STITCHCAD-G1-0990 — a headless command line drives the real command bus;G1-04 is met
 Command bus replay. `git show 22116031 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0989 — strict clippy passes on the store;a false record corrected (D393)
-0988's leaf recorded a clippy pass that was really a failure,hidden by reading it through tail. The lint is fixed and the record corrected. No behavior changes.
+Tail hid the lint failure in 0988. Fixed the lint and its record.
 ## STITCHCAD-G1-0988 — projects save,migrate and autosave;G1-05 is the first clause met
 Projects save, migrate and autosave with crash recovery. `git show e2909cb1 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0987 — the project store engine:a save is all or nothing

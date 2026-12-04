@@ -151,6 +151,11 @@ sizes**. The report lists XS and XL. Expand either one to see each check's
 verdict, class and detail. For this skirt, both end sizes fail the seam
 ease check. A missing limit appears as **No limit declared**.
 
+With [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization), the
+grading results expand their headings, summaries and verdicts. For example,
+the comparison shows the XS waist difference as **-779 µm**, and
+the smallest-size report names the reader supplied by the engine.
+
 The report names StitchCAD as the reader of the `.rul` data it generated.
 The comparison also shows differences against recipe regeneration. The
 canvas keeps the sample and the check writes no project files.

@@ -60,7 +60,8 @@ function isStructuralLiteral(node) {
     return (callee.text === "invoke" && argument === 0) || (callee.text === "offerExport" && argument === 2);
   }
   return ts.isPropertyAccessExpression(callee) && argument === 0
-    && ["request", "addEventListener", "setAttribute", "createElement", "getElementById"].includes(callee.name.text);
+    && (["request", "addEventListener", "setAttribute", "createElement", "getElementById"].includes(callee.name.text)
+      || (callee.name.text === "join" && node.text === ", "));
 }
 
 function useMessage(id, origin) {
@@ -177,7 +178,7 @@ checkInlineCopy(functionScope(desktop, "cutInstructionFields"));
 for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows",
   "configureProjectControls", "configureViewportControls", "viewportSelection",
   "configurePieceControls", "showPieceCut", "showPieceMaterial",
-  "configureGradingControls", "showGrading"]) {
+  "configureGradingControls", "showGrading", "showGradeComparison", "showExtremeChecks", "showGradingResult"]) {
   checkInlineCopy(functionScope(browser, name));
 }
 const handlers = new Map([["previewQuotePack", 0], ["saveQuotePack", 0]]);

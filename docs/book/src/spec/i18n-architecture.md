@@ -203,6 +203,11 @@ The [browser grading controls](browser-capabilities.md#inspect-the-grading-size-
 use Fluent for operations and export choices. The declared size names, mode
 keys and download file names retain their stored values.
 
+Browser grading results also use Fluent for verdicts, headings and counts.
+Exact differences and contour measurements use decimal arguments. For
+example, the XS waist difference has all its digits and its sign in both
+modes.
+
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
 rejects missing IDs and arguments. For example, the check catches a missing

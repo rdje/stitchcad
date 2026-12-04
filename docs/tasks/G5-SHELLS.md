@@ -137,7 +137,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.rule-limit.web` `done` (1257).
 - ID: `G5-SHELLS.6.rule-limit.native` `done` (1258).
 - ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2, domain scope).
-- ID: `G5-SHELLS.6.compact-task-status` `done` (1260, status compaction under line cap).
+- ID: `G5-SHELLS.6.compact-task-status` `done` (1260).
 - ID: `G5-SHELLS.6.evidence-candidates` `done` (1261).
 - ID: `G5-SHELLS.6.evidence-citations` `done` (1262).
 - ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263).
@@ -207,7 +207,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.web-pieces` `done` (1332).
 - ID: `G5-SHELLS.12.catalog.native-pieces` `done` (1333).
 - ID: `G5-SHELLS.12.catalog.web-grading` `done` (1334).
-- ID: `G5-SHELLS.12.catalog.web-grading-results` `pending`.
+- ID: `G5-SHELLS.12.catalog.web-grading-results` `done` (1335).
+- ID: `G5-SHELLS.12.catalog.native-grading` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -231,13 +232,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-grading-results` | `pending` | Browser grading results. |
+| 1 | `G5-SHELLS.12.catalog.native-grading` | `pending` | Desktop grading controls. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-grading
-- [x] Root cause — recipe completion stayed English (rc=1).
-- [x] Addressed — replay grading and DXF controls, 153 IDs (rc=0).
-- [x] No regression — same Wasm results, DXF and saved bytes, book (rc=0).
+### G5-SHELLS.12.catalog.web-grading-results
+- [x] Root cause — recipe title stayed English (rc=1).
+- [x] Addressed — replay conflicts and limits, render 181 IDs (rc=0).
+- [x] No regression — exact readings, saved bytes and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1334.
+Seed `0e468ab0`. STITCHCAD-G1-1335.
