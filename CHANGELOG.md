@@ -6,6 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1346 — retain closed G5 catalogue leaves
+
+Retrieve 25 closed leaves from their Git revision.
+
 ## STITCHCAD-G1-1345 — localize desktop Factory Profile setup
 
 Share setup actions and statuses.
@@ -256,19 +260,15 @@ Save the reviewed record in the project folder.
 ## STITCHCAD-G1-1269 — preview observations on desktop
 Review scoped project observations.
 ## STITCHCAD-G1-1268 — save observations in the browser
-
 Save reviewed records in the project image.
-
 ## STITCHCAD-G1-1267 — preview observations in the browser
-
 Review scoped observations and exact values.
-
 ## STITCHCAD-G1-1266 — save evidence observations
 
 Append a checked record and protect earlier events.
 
 ## STITCHCAD-G1-1265 — preview evidence observations
-Check scope and ledger links before recording.
+Check scope and ledger links.
 
 ## STITCHCAD-G1-1264 — edit citations on desktop
 Save reviewed citations in the project folder.
@@ -280,9 +280,9 @@ Select evidence and save the exact edition.
 Review citation IDs while preserving the exact field.
 ## STITCHCAD-G1-1261 — list eligible profile evidence
 
-MCP lists scoped observations and their current status.
+MCP lists scoped observations and status.
 ## STITCHCAD-G1-1260 — compact completed task statuses
-The task reader preserves both formats and the line cap.
+The task reader preserves both formats and the cap.
 ## STITCHCAD-G1-1259 — check evidence against Boolean domains
 D516. Refuse citations outside an explicit domain. Append a corrected edition.
 ## STITCHCAD-G1-1258 — create length rules on desktop
@@ -372,7 +372,7 @@ API/MCP and terminal share four typed named-DXF questions with an unknown choice
 ## STITCHCAD-G1-1216 — save graded DXF sets in the desktop app
 Desktop saves all three modes and lists every file. macOS checks match CLI bytes and preserve newer disk edits after a refused save.
 ## STITCHCAD-G1-1215 — download graded DXF sets in the browser
-Browser Grading offers all three modes with one link per file and record. The release worker and page checks match ten files from MCP. The graded rule refusal keeps the sample and offers no files.
+Browser Grading offers all three modes. Ten downloads match MCP files. Rule refusal keeps the sample and offers no files.
 ## STITCHCAD-G1-1214 — stage complete grading output sets
 Both grading commands stage complete file sets. MCP refusals leave no partial export for a later save. The focused checks retained a previous family and matched the frozen bytes for every export mode.
 ## STITCHCAD-G1-1213 — check the extreme sizes in the desktop app

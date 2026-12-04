@@ -17,6 +17,18 @@ bash scripts/history_archive.sh materialize target/history-review
 # ARCHIVE-RETENTION: REFUSED — destination exists; overwrite refused
 ```
 
+## Read completed G5 catalogue work
+
+The active G5 task tree links to the Git revision that contains its 25
+completed catalogue leaves from 1319 through 1345. Use the repository
+history to retrieve their original task IDs and commit references.
+
+```bash
+git show b5f37922945a2faa45081a3c4c66fcb4216a6238:docs/tasks/G5-SHELLS.md
+```
+
+## Earlier task retention
+
 Completed task navigation may keep each original ID and status beside a pointer to its whole
 retained contract and proof. Part1077 retains the closed semantic-selection request subtree and
 the complete lesson journal and changelog from commit9567e5b0, including their earlier navigation.

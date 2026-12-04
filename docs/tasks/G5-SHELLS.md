@@ -178,31 +178,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12` `in_progress` (units, construction, alerts, review, RTL).
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
 - ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2).
-- ID: `G5-SHELLS.12.catalog.native` `done` (1319).
-- ID: `G5-SHELLS.12.catalog.web` `done` (1320, D520 README corrected).
-- ID: `G5-SHELLS.12.catalog.quote` `done` (1321).
-- ID: `G5-SHELLS.12.catalog.lint` `done` (1322).
-- ID: `G5-SHELLS.12.catalog.html` `done` (1323).
-- ID: `G5-SHELLS.12.catalog.web-viewport` `done` (1326).
-- ID: `G5-SHELLS.12.catalog.native-viewport` `done` (1327).
-- ID: `G5-SHELLS.12.catalog.viewport-checks` `done` (1328).
-- ID: `G5-SHELLS.12.catalog.gtk-viewport` `done` (1329).
-- ID: `G5-SHELLS.12.catalog.web-project` `done` (1330).
-- ID: `G5-SHELLS.12.catalog.native-project` `done` (1331).
-- ID: `G5-SHELLS.12.catalog.web-pieces` `done` (1332).
-- ID: `G5-SHELLS.12.catalog.native-pieces` `done` (1333).
-- ID: `G5-SHELLS.12.catalog.web-grading` `done` (1334).
-- ID: `G5-SHELLS.12.catalog.web-grading-results` `done` (1335).
-- ID: `G5-SHELLS.12.catalog.native-grading` `done` (1336).
-- ID: `G5-SHELLS.12.catalog.native-grading-results` `done` (1337).
-- ID: `G5-SHELLS.12.catalog.web-export` `done` (1338).
-- ID: `G5-SHELLS.12.catalog.native-export` `done` (1339).
-- ID: `G5-SHELLS.12.catalog.web-production` `done` (1340).
-- ID: `G5-SHELLS.12.catalog.native-production` `done` (1341).
-- ID: `G5-SHELLS.12.catalog.web-candidate` `done` (1342).
-- ID: `G5-SHELLS.12.catalog.native-candidate` `done` (1343, D521 P3).
-- ID: `G5-SHELLS.12.catalog.web-profile-setup` `done` (1344).
-- ID: `G5-SHELLS.12.catalog.native-profile-setup` `done` (1345).
+- 25 closed catalogue leaves (1319–1345, D520/D521): `git show b5f37922945a2faa45081a3c4c66fcb4216a6238:docs/tasks/G5-SHELLS.md`.
+- ID: `G5-SHELLS.12.catalog.retention` `done` (1346).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -226,11 +203,11 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 | --- | --- | --- | --- |
 | 1 | `G5-SHELLS.12.catalog.web-editions` | `pending` | Saved editions. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-profile-setup
-- [x] Root cause — React setup button stayed English (rc=1).
-- [x] Addressed — 290 IDs and IPC replay (rc=0).
-- [x] No regression — CLI edition, reopen and book (rc=0).
+### G5-SHELLS.12.catalog.retention
+- [x] Root cause — next leaf grows past the 1500000-byte cap.
+- [x] Addressed — 25 Git rows and matching commit subjects recovered (rc=0).
+- [x] No regression — capacity and book green (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1345.
+Seed `0e468ab0`. STITCHCAD-G1-1346.
