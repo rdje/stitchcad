@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1255 — create choice rules on desktop
+
+Save a checked choice rule in a new edition.
+
 ## STITCHCAD-G1-1254 — create choice rules in the browser
 
 Review field, scope, source and checks before saving.
@@ -49,19 +53,19 @@ MCP previews targets, flags invalid scopes and reports the edition to save.
 
 ## STITCHCAD-G1-1244 — edit exact numeric domains in the desktop app
 
-Desktop saves exact ordered widths and radii. The replay checks invalid lists, offered defaults and solver choice.
+Desktop saves exact width and radius domains and checks invalid lists, defaults and solver choice.
 
 ## STITCHCAD-G1-1243 — edit exact numeric domains in the browser
 
-The browser lists exact widths or radii in solver order. Preview checks distinct values, observed answers and offered defaults. Saving keeps the reviewed list.
+Browser saves exact ordered widths and radii. Review checks duplicates, answers and offered defaults.
 
 ## STITCHCAD-G1-1242 — edit allowed enum and Boolean values in the desktop app
 
-Desktop allowed-value reviews show the new order and clear excluded answers. The replay preserved false defaults and earlier editions through reopen.
+Desktop reorders choices, clears excluded answers and preserves false defaults and earlier editions.
 
 ## STITCHCAD-G1-1241 — edit allowed enum and Boolean values in the browser
 
-The browser editor narrows or reorders allowed values and includes the resulting order in the edition review. An unrestricted Boolean allows either value. Existing editions stay available after saving.
+Browser reviews ordered choices and unrestricted Booleans. Earlier editions stay available.
 
 ## STITCHCAD-G1-1240 — edit plotter pen assignments in the desktop app
 
@@ -106,19 +110,15 @@ Desktop previews scalar changes and discrete constraints in saved projects, incl
 ## STITCHCAD-G1-1230 — attest a managed ReasonBraid listener during session handoff
 
 D513. The session handoff option checks the local supervisor, worker and ready listener status. A held project file still blocks the handoff. Cleanup uses the strict census.
-
 ## STITCHCAD-G1-1229 — save exact reviewed Factory Profile changes in the browser
 
 Browser saves the exact reviewed edition to the image and refreshes the list. Editing again clears the review.
-
 ## STITCHCAD-G1-1228 — preview scalar Factory Profile edits in the browser
 
 Browser previews scalar fields and target constraints. Replay preserves exact values and images and requires explicit removal of stale citations.
-
 ## STITCHCAD-G1-1227 — preview a typed change to an exact Factory Profile edition
 
 MCP previews one typed field and its discrete constraints. Checks preserve authored rules and original files and refuse invalid editions.
-
 ## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
 
 MCP describes 13 registered fields, their labels, choices and domains, even before project open. The four setup questions keep their types.

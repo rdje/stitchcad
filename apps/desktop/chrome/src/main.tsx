@@ -130,7 +130,13 @@ type ProfileConstraintCheck = {
   outcome: "satisfied" | "proven_unsatisfiable" | "unknown" | "numerically_failed" | "unavailable";
   explanation: string[];
 };
-type ProfileChangePreview = { profile: ProfileEdition; constraint_checks: ProfileConstraintCheck[]; review: string };
+type ChoiceRequirement = { id: string; parameter: string; value: string | boolean; source: string; artifact?: string };
+type ProfileChangePreview = {
+  profile: ProfileEdition;
+  constraint_checks: ProfileConstraintCheck[];
+  rule_explanations?: ProfileEdition["rule_explanations"];
+  review: string;
+};
 type ProfileChangeReview =
   | { kind: "idle" | "preparing" }
   | { kind: "ready"; proposal: ProfileChangePreview; saveError?: string }
@@ -511,7 +517,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
   disabled: boolean;
   saveParameter: SaveParameterReview;
 }) {
-  const [editing, setEditing] = useState<"parameters" | "targets" | "rules" | null>(null);
+  const [editing, setEditing] = useState<"parameters" | "targets" | "rules" | "requirement" | null>(null);
   const [catalog, setCatalog] = useState<ParameterCatalog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState("");
@@ -547,7 +553,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     return () => { active = false; };
   }, [expanded, catalog]);
 
-  function toggleEditor(editor: "parameters" | "targets" | "rules") {
+  function toggleEditor(editor: "parameters" | "targets" | "rules" | "requirement") {
     setEditing(editing === editor ? null : editor);
     setNextEdition("");
     setSelection("");
@@ -566,6 +572,10 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     {profile.constraints_ast?.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-rule-edit" aria-expanded={editing === "rules"} disabled={disabled}
       onClick={() => toggleEditor("rules")}>Edit saved rules</button>}
+    {profile.parameters.some(({ type }) => type === "enum" || type === "bool") &&
+      <button type="button" className="edit-profile-parameter" aria-controls="profile-requirement-edit"
+        aria-expanded={editing === "requirement"} disabled={disabled}
+        onClick={() => toggleEditor("requirement")}>Add a rule</button>}
     <section id="profile-parameter-edit" aria-label="Parameter change" hidden={editing !== "parameters"}>
       {editing === "parameters" && !catalog && loading}
       {editing === "parameters" && catalog && !entry && <p role="status">No editable fields are available.</p>}
@@ -600,6 +610,12 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
         targetChoices={catalog.artifact_targets} />}
     </section>
+    <section id="profile-requirement-edit" aria-label="New choice rule" hidden={editing !== "requirement"}>
+      {editing === "requirement" && !catalog && loading}
+      {editing === "requirement" && catalog && <ProfileRequirementChange session={session} setup={setup} profile={profile}
+        disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
+        catalog={catalog} />}
+    </section>
   </>;
 }
 
@@ -608,11 +624,12 @@ function useProfileChangeReview(session: string, profile: ProfileEdition, nextEd
   const [review, setReview] = useState<ProfileChangeReview>({ kind: "idle" });
   const busy = review.kind === "preparing";
 
-  async function preview(fields: { parameter: ProfileParameter } | { accepts: string[] } | { rule_ids: string[] }) {
+  async function preview(fields: { parameter: ProfileParameter } | { accepts: string[] } |
+    { rule_ids: string[] } | { requirement: ChoiceRequirement }) {
     if (busy || disabled) return;
     const { profile_id, content_version } = profile;
     const change = JSON.stringify({ profile_id, content_version, next_content_version: nextEdition.trim(), ...fields });
-    const command = "rule_ids" in fields ? "preview_profile_rules" :
+    const command = "rule_ids" in fields || "requirement" in fields ? "preview_profile_rules" :
       "parameter" in fields ? "preview_profile_parameter" : "preview_profile_targets";
     setReview({ kind: "preparing" });
     try {
@@ -638,10 +655,9 @@ function useProfileChangeReview(session: string, profile: ProfileEdition, nextEd
   return { review, busy, preview, save, clear: () => setReview({ kind: "idle" }) };
 }
 
-function ProfileChangeResult({ setup, targetChoices, ruleExplanations, review, disabled, save }: {
+function ProfileChangeResult({ setup, targetChoices, review, disabled, save }: {
   setup: ProfileSetup | null;
   targetChoices: ParameterCatalog["artifact_targets"];
-  ruleExplanations?: ProfileEdition["rule_explanations"];
   review: ProfileChangeReview;
   disabled: boolean;
   save: () => Promise<void>;
@@ -651,7 +667,7 @@ function ProfileChangeResult({ setup, targetChoices, ruleExplanations, review, d
   if (review.kind !== "ready") return null;
   return <>
     <ProfileEditionReview setup={setup} profile={review.proposal.profile} proposed targetChoices={targetChoices}
-      ruleExplanations={ruleExplanations} />
+      ruleExplanations={review.proposal.rule_explanations} />
     <ProfileConstraintChecks checks={review.proposal.constraint_checks} />
     <button type="button" disabled={disabled} onClick={save}>Save reviewed change</button>
     {review.saveError && <p className="error" role="alert">{review.saveError}</p>}
@@ -756,8 +772,80 @@ function ProfileRulesChange({
       </fieldset>
     </form>
     {review.kind !== "idle" &&
-      <ProfileChangeResult setup={setup} targetChoices={targetChoices} ruleExplanations={ruleExplanations}
-        review={review} disabled={disabled} save={save} />}
+      <ProfileChangeResult setup={setup} targetChoices={targetChoices} review={review} disabled={disabled} save={save} />}
+  </>;
+}
+
+function ProfileRequirementChange({
+  session, setup, profile, disabled, nextEdition, setNextEdition, saveParameter, catalog,
+}: {
+  session: string;
+  setup: ProfileSetup | null;
+  profile: ProfileEdition;
+  disabled: boolean;
+  nextEdition: string;
+  setNextEdition: (version: string) => void;
+  saveParameter: SaveParameterReview;
+  catalog: ParameterCatalog;
+}) {
+  const [field, setField] = useState("");
+  const { review, busy, preview, save, clear } = useProfileChangeReview(session, profile, nextEdition, disabled, saveParameter);
+  const savedFields = new Map(profile.parameters.map((parameter) => [parameter.name, parameter]));
+  const fields = catalog.parameters.filter(({ field, choices }) => choices.length > 0 && savedFields.has(field));
+  const parameter = fields.find((spec) => spec.field === field) ?? fields[0];
+  if (!parameter) return null;
+  const parameterName = parameter.field;
+  const domain = savedFields.get(parameterName)?.domain ?? [];
+  const choices = domain.length ? domain.map((value) =>
+    parameter.choices.find((choice) => choice.value === value)).filter((choice) => choice !== undefined) : parameter.choices;
+
+  async function previewChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const choice = choices.find((_, index) => String(index) === data.get("value"));
+    if (!choice) return;
+    const requirement: ChoiceRequirement = {
+      id: String(data.get("id") ?? "").trim(),
+      parameter: parameterName,
+      value: choice.value,
+      source: String(data.get("source") ?? "").trim(),
+    };
+    const artifact = data.get("artifact");
+    if (typeof artifact === "string" && artifact) requirement.artifact = artifact;
+    await preview({ requirement });
+  }
+
+  return <>
+    <form id="profile-requirement-form" onSubmit={previewChange} onInput={clear}>
+      <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
+        <label><span>Next edition</span><input required value={nextEdition} autoComplete="off" autoFocus
+          placeholder="1.1.0" onChange={(event) => setNextEdition(event.currentTarget.value)} /></label>
+        <label><span>Rule name</span><input name="id" required autoComplete="off" placeholder="keep-cut-line" /></label>
+        <label><span>Field</span>
+          <select name="field" value={parameterName} onChange={(event) => setField(event.currentTarget.value)}>
+            {fields.map(({ field, label }) => <option key={field} value={field}>{label}</option>)}
+          </select>
+        </label>
+        <label><span>Required value</span>
+          <select key={parameterName} name="value" required defaultValue="">
+            <option value="">Choose a value</option>
+            {choices.map(({ label }, index) => <option key={label} value={String(index)}>{label}</option>)}
+          </select>
+        </label>
+        <label><span>Applies to</span>
+          <select name="artifact">
+            <option value="">Whole profile</option>
+            {profile.accepts.map((target) => <option key={target} value={target}>
+              {catalog.artifact_targets.find(({ value }) => value === target)?.label ?? target}
+            </option>)}
+          </select>
+        </label>
+        <label><span>Source</span><input name="source" required /></label>
+        <button type="submit">Preview change</button>
+      </fieldset>
+    </form>
+    {review.kind !== "idle" && <ProfileChangeResult setup={setup} targetChoices={catalog.artifact_targets}
+      review={review} disabled={disabled} save={save} />}
   </>;
 }
 

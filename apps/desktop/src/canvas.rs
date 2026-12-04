@@ -794,6 +794,40 @@ mod project_tests {
             fs::read_to_string(fixture.path.join(target_path)).expect("prior target edition"),
             stored_targets
         );
+        let requirement = r#"{"profile_id":"cutting-room","content_version":"1.5.0","next_content_version":"1.6.0","requirement":{"id":"keep-cut-line","parameter":"cut_sew_swap","value":false,"source":"Confirmed construction notes","artifact":"dxf-aama-named"}}"#;
+        let preview = reopened
+            .preview_profile_rules("9", requirement)
+            .expect("preview a new choice rule");
+        let preview = preview.as_object().expect("choice preview");
+        let choice_token = preview["review"].as_text().expect("choice token");
+        assert_eq!(
+            preview["rule_explanations"]
+                .as_object()
+                .expect("rule explanations")["keep-cut-line"]
+                .as_text(),
+            Some("The required choice for Line on the cut layer is The cut boundary.")
+        );
+        let choice_path = "profiles/cutting-room/1.6.0.json";
+        assert!(!fixture.path.join(choice_path).exists());
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", choice_token)
+                .expect("save choice rule"),
+            choice_path
+        );
+        let stored_choice =
+            fs::read_to_string(fixture.path.join(choice_path)).expect("choice edition");
+        assert_eq!(sc_store::sha256_hex(stored_choice.as_bytes()), choice_token);
+        let stored_choice = parse(&stored_choice).expect("canonical choice edition");
+        let changed_rules = stored_choice.as_object().expect("choice fields")["constraints_ast"]
+            .as_list()
+            .expect("new rule list");
+        assert_eq!(&changed_rules[..retained.len()], retained);
+        assert_eq!(
+            changed_rules.last().expect("appended rule"),
+            &parse(r#"{"ast_version":1,"id":"keep-cut-line","scope":{"artifact":"dxf-aama-named"},"status":"hard","provenance":["Confirmed construction notes"],"template":[{"text":"The required choice for Line on the cut layer is The cut boundary."}],"condition":{"op":"is","parameter":"cut_sew_swap","value":false}}"#)
+                .expect("exact scoped Boolean rule")
+        );
         for (profile, path) in [(first, first_path), (second, second_path)] {
             assert_eq!(
                 fs::read_to_string(fixture.path.join(path)).expect("canonical edition"),

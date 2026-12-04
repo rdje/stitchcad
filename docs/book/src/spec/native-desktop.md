@@ -444,6 +444,20 @@ choose **Save reviewed change**. The project saves the exact retained
 conditions and sources in the new edition. Reopen the project to see both
 editions. [Saved rule preview contract](factory-profiles.md#reorder-saved-rules-by-id)
 
+### Add a choice rule
+
+View a saved edition and choose **Add a rule**. Enter the next edition,
+give the rule a short name and record its source. For example, choose
+**Line on the cut layer** and **The cut boundary**, then select
+**Named-layer DXF** to scope the rule to that target. **Whole profile**
+applies the requirement to every accepted target.
+
+Choose **Preview change** to see the requirement and its constraint
+checks beside the earlier rules. **Save reviewed change** writes the
+exact proposed edition to the open folder. Both editions are available
+when you reopen the project.
+[Guided rule preview contract](factory-profiles.md#preview-a-guided-choice-requirement)
+
 ## Names used in this chapter
 
 | Name | Meaning |

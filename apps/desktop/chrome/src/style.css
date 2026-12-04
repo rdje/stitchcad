@@ -169,7 +169,8 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .profile-fields [aria-invalid="true"] { border-color: #8c2525; }
 #saved-profile-editions { margin-block: .45rem .7rem; padding-block-end: .55rem; border-block-end: 1px solid #dfe6dc; }
 #saved-profile-editions ul { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
-.edit-profile-parameter, #profile-parameter-edit, #profile-target-edit, #profile-rule-edit { margin-block-start: .55rem; }
+.edit-profile-parameter, #profile-parameter-edit, #profile-target-edit, #profile-rule-edit,
+#profile-requirement-edit { margin-block-start: .55rem; }
 .profile-target-choices, .profile-rule-choices { min-width: 0; margin: 0; padding: .5rem; border: 1px solid #dfe6dc; }
 .profile-target-choices label, .profile-rule-list label { display: flex; align-items: center; gap: .45rem; }
 .profile-target-choices input, .profile-rule-list input { width: auto; min-height: 0; }
