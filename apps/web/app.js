@@ -20,6 +20,12 @@ const pieceLabelEmpty = document.getElementById("piece-label-empty");
 const pieceCutPreview = document.getElementById("piece-cut-preview");
 const pieceCutFields = document.getElementById("piece-cut-fields");
 const pieceCutNotice = document.getElementById("piece-cut-notice");
+const pieceMaterialPreview = document.getElementById("piece-material-preview");
+const pieceMaterialFields = document.getElementById("piece-material-fields");
+const pieceMaterialName = document.getElementById("piece-material-name");
+const pieceMaterialRevision = document.getElementById("piece-material-revision");
+const pieceMaterialSource = document.getElementById("piece-material-source");
+const pieceMaterialNotice = document.getElementById("piece-material-notice");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
 const measurementUnits = document.getElementById("measurement-unit");
@@ -65,7 +71,7 @@ function showPieces(pieces, selectPiece) {
     choice.type = "button";
     choice.className = "piece-choice";
     choice.textContent = piece.name;
-    choice.setAttribute("aria-controls", "piece-label-preview piece-cut-preview");
+    choice.setAttribute("aria-controls", "piece-label-preview piece-cut-preview piece-material-preview");
     choice.addEventListener("click", () => selectPiece(piece.name));
     name.scope = "row";
     name.append(choice);
@@ -73,7 +79,12 @@ function showPieces(pieces, selectPiece) {
     quantity.textContent = piece.quantity;
     row.append(name, size, quantity);
     rows.append(row);
-    choices.set(piece.name, {button: choice, labels: piece.labels, cutInstructions: piece.cut_instructions});
+    choices.set(piece.name, {
+      button: choice,
+      labels: piece.labels,
+      cutInstructions: piece.cut_instructions,
+      material: piece.material_assignment,
+    });
   }
   pieceRows.replaceChildren(rows);
   pieceListButton.hidden = pieces.length === 0;
@@ -125,6 +136,18 @@ function showPieceCut(choice, diagnostic) {
   pieceCutNotice.textContent = checked ? "" : diagnostic?.message ?? "This piece has no declared cut instructions.";
   pieceCutNotice.hidden = checked;
   pieceCutPreview.hidden = choice === undefined;
+}
+
+function showPieceMaterial(choice, diagnostic) {
+  const material = choice?.material;
+  const assigned = material?.state === "known";
+  pieceMaterialName.textContent = material?.name ?? "";
+  pieceMaterialRevision.textContent = material?.revision ?? "";
+  pieceMaterialSource.textContent = material?.source ?? "";
+  pieceMaterialFields.hidden = !assigned;
+  pieceMaterialNotice.textContent = assigned ? "" : diagnostic?.message ?? material?.reason ?? "No material is assigned to this piece.";
+  pieceMaterialNotice.hidden = assigned;
+  pieceMaterialPreview.hidden = choice === undefined;
 }
 
 pieceListButton.addEventListener("click", () => showPiecePanel(piecePanel.hidden));
@@ -247,6 +270,7 @@ async function start() {
   let pieceChoices = new Map();
   let currentPieceChoice;
   let cutPlanDiagnostic;
+  let materialsDiagnostic;
 
   function viewportBounds(element) {
     const stageBounds = stage.getBoundingClientRect();
@@ -268,6 +292,7 @@ async function start() {
       choice?.button.setAttribute("aria-current", "true");
       showPieceLabels(choice);
       showPieceCut(choice, cutPlanDiagnostic);
+      showPieceMaterial(choice, materialsDiagnostic);
       currentPieceChoice = choice;
     }
     let description = "";
@@ -314,6 +339,7 @@ async function start() {
       projectName.textContent = opened.name;
       project.hidden = false;
       cutPlanDiagnostic = opened.cutPlanDiagnostic;
+      materialsDiagnostic = opened.materialsDiagnostic;
       pieceChoices = showPieces(opened.pieces, (piece) => moveView({do: "select_piece", piece}));
       paint();
       showStatus(state.failed ? state.status : "", state.failed);

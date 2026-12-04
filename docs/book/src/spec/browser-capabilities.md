@@ -77,6 +77,14 @@ undeclared. Edit the source project and reopen it to change these fields.
 If the named fold edge cannot be found, the browser keeps the drawing
 available and shows the cut-plan diagnostic.
 
+**Material assignment** shows the material name, exact revision and source
+for the selected piece. A panel assigned to **Main cloth** shows revision
+**7** and the source identifier. A facing with an open assignment can show
+**choose facing cloth**. Pieces without an assignment show that it is open.
+The section reads the saved material declarations. **Label fabric** under
+**Cut instructions** still describes the wording for the printed label.
+Change the source project and reopen it to update either field. [Material declarations](command-line.md#previewing-the-release-manifest)
+
 The release WebAssembly build returned all five rows through the product
 worker for the revision `1` skirt. The focused check exercised outline and
 edge selection through the page code and verified identical saved bytes. The

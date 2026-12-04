@@ -130,7 +130,9 @@ fn a_saved_project_redraws_at_its_saved_revision() {
         .expect("front row");
     let front = rows[front_index].as_object().expect("a piece");
     assert_eq!(front["cut_instructions"], Value::Null);
+    assert_eq!(front["material_assignment"], Value::Null);
     assert!(!state.contains_key("cut_plan_diagnostic"));
+    assert!(!state.contains_key("materials_diagnostic"));
     let front_labels: Vec<_> = front["labels"]
         .as_list()
         .expect("labels")
@@ -154,6 +156,67 @@ fn a_saved_project_redraws_at_its_saved_revision() {
 
     replay(&viewer.recording(), &mut repository).expect("replay the saved-project opening");
     assert_eq!(image_to_text(&repository), image);
+}
+
+#[test]
+fn saved_piece_material_inspection_keeps_full_revision_precision() {
+    let mut editor = open();
+    let image = editor.save_project_image().expect("save the skirt");
+    let mut repository = image_from_text(&image).expect("read image");
+    let draft = file_of(&repository, "draft.json");
+    let Value::Object(mut description) =
+        parse(std::str::from_utf8(&draft).expect("draft text")).expect("draft description")
+    else {
+        panic!("the draft must be an object");
+    };
+    let materials = parse(
+        r#"{"declarations":[{
+            "id":"0000000000000000000000000A",
+            "name":"Main cloth",
+            "revision":9223372036854775807,
+            "source":"0000000000000000000000000B"
+        }],"assignments":{
+            "skirt_front":{"material_id":"0000000000000000000000000A"},
+            "waistband":{"unresolved":"choose waistband cloth"}
+        }}"#,
+    )
+    .expect("material declarations");
+    description.insert("release_materials".to_owned(), materials);
+    repository
+        .write(
+            &FilePath::new("draft.json").expect("draft path"),
+            Value::Object(description).to_text().as_bytes(),
+        )
+        .expect("write the declared materials");
+
+    let image = image_to_text(&repository);
+    let mut viewer = Shell::open_project(&image, SIZE).expect("reopen the saved draft");
+    let opening = viewer.opening_state();
+    let fields = opening.as_object().expect("opening state");
+    assert!(!failed(fields), "{}", status(fields));
+    assert!(!fields.contains_key("materials_diagnostic"));
+    let rows = fields["piece_list"].as_list().expect("draft pieces");
+    let material = |piece: &str| {
+        &rows
+            .iter()
+            .filter_map(Value::as_object)
+            .find(|row| row["name"].as_text() == Some(piece))
+            .expect("the named piece")["material_assignment"]
+    };
+    assert_eq!(
+        material("skirt_front"),
+        &parse(r#"{"state":"known","name":"Main cloth","revision":"9223372036854775807","source":"0000000000000000000000000B"}"#)
+            .expect("exact material reference")
+    );
+    assert_eq!(
+        material("waistband"),
+        &parse(r#"{"state":"unknown","reason":"choose waistband cloth"}"#).expect("open reason")
+    );
+    assert_eq!(
+        material("waistband_interfacing"),
+        &parse(r#"{"state":"unknown"}"#).expect("open assignment")
+    );
+    assert_eq!(viewer.save_project_image().expect("save project"), image);
 }
 
 #[test]

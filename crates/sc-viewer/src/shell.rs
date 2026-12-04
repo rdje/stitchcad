@@ -3,7 +3,7 @@
 //! Every edit is a step of the same grammar a session file uses, handed to the same command bus, and recorded. The recording
 //! replays through the command-line program to the same result, which is the proof that this has no other way to change a Design.
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
-use sc_cli::{saved_session_opening, Failure, Running};
+use sc_cli::{piece_material_preview, saved_session_opening, Failure, Running};
 use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
 use sc_viewport::{
     pick, snap_within, DisplayUnit, PatternScene, Point, Selection, View, ViewError,
@@ -597,6 +597,8 @@ impl Shell {
             .as_ref()
             .ok()
             .and_then(|plan| plan.as_ref()?.as_object()?.get("pieces")?.as_object());
+        let materials = pattern.map_or(Ok(None), |_| self.running.draft_materials());
+        let material_scope = materials.as_ref().ok().and_then(Option::as_ref);
         let piece_list = pattern
             .into_iter()
             .flat_map(|pattern| pattern.pieces_in_name_order())
@@ -616,12 +618,21 @@ impl Shell {
                             .cloned()
                             .unwrap_or(Value::Null),
                     ),
+                    (
+                        "material_assignment".to_owned(),
+                        material_scope
+                            .and_then(|scope| piece_material_preview(scope, &piece.name))
+                            .unwrap_or(Value::Null),
+                    ),
                 ]))
             })
             .collect();
         fields.insert("piece_list".to_owned(), Value::List(piece_list));
         if let Err(error) = cut_plan {
             fields.insert("cut_plan_diagnostic".to_owned(), error.to_value());
+        }
+        if let Err(error) = materials {
+            fields.insert("materials_diagnostic".to_owned(), error.to_value());
         }
         Value::Object(fields)
     }

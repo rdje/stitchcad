@@ -160,34 +160,37 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: piece list, selection, names, multiplicity, mirroring, fold, face/wrong-side, material, layer and labels. Acceptance: editable Piece fields or reasons for read-only values, and preview labels match exports.
 - ID: `G5-SHELLS.4.list.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1185. Rust, WebAssembly worker and DOM checks passed. Live browser proof belongs to `.10`.
+  Evidence: STITCHCAD-G1-1185. Rust and worker checks. Live proof in `.10`.
 - ID: `G5-SHELLS.4.list.native`
   Status: `done`
-  Evidence: `de50b2c7`. On macOS 27.2.1 all five M × 1 rows are reachable after D503. Refusal retained them and undrafted cleared them. Seven saved hashes matched.
+  Evidence: `de50b2c7`, D503. macOS 27.2.1 displays five M × 1 rows, retains on refusal and clears undrafted. Seven hashes match.
 - ID: `G5-SHELLS.4.select.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1189. Browser piece choices highlight closed cut outlines. Live browser checks stay in `.10`.
+  Evidence: STITCHCAD-G1-1189. Closed browser cut outline. Live proof in `.10`.
 - ID: `G5-SHELLS.4.select.native`
   Status: `done`
-  Evidence: STITCHCAD-G1-1190. Native outline and active row. Live check remains in `.10` (D504).
+  Evidence: STITCHCAD-G1-1190. Native outline and active row. D504 in `.10`.
 - ID: `G5-SHELLS.4.labels.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1191. Browser previews authored label text. Live reload in `.10`.
+  Evidence: STITCHCAD-G1-1191. Browser draft labels. Live reload in `.10`.
 - ID: `G5-SHELLS.4.labels.native`
   Status: `done`
-  Evidence: STITCHCAD-G1-1192. Native preview reads draft labels. Live checks in `.10`.
+  Evidence: STITCHCAD-G1-1192. Native draft labels. Live proof in `.10`.
 - ID: `G5-SHELLS.4.cut-plan`
   Status: `done`
-  Evidence: STITCHCAD-G1-1193. Pattern inspection returns the checked draft cut plan.
+  Evidence: STITCHCAD-G1-1193. MCP checks the draft cut plan.
 - ID: `G5-SHELLS.4.cut-plan.web`
   Status: `done`
-  Evidence: STITCHCAD-G1-1194. Browser shows checked cut fields or the fold diagnostic.
+  Evidence: STITCHCAD-G1-1194. Browser cut fields and fold diagnostic.
 - ID: `G5-SHELLS.4.cut-plan.native`
   Status: `done`
-  Evidence: STITCHCAD-G1-1195. Native shows the checked cut fields or diagnostic.
+  Evidence: STITCHCAD-G1-1195. Native cut fields and fold diagnostic.
 - ID: `G5-SHELLS.4.materials`
   Status: `done`
-  Evidence: STITCHCAD-G1-1196. D506 corrected stale drafting and eased-seam claims in `availability.md`. Compare `8620b30b` and the G3 clause table.
+  Evidence: STITCHCAD-G1-1196. D506 fixed stale book claims from `8620b30b` and the G3 summary.
+- ID: `G5-SHELLS.4.materials.web`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1197. Browser shows checked material or open reason.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel for size sets, base size, both paths, equivalence and interchange modes. Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
@@ -231,16 +234,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Show checked material assignments in the browser. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Native material panel. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — `git show bc7fc5b6:crates/sc-api/src/lib.rs` has no material diagnostic (`rg` rc=1).
-- [x] Addressed — `release_manifest_preview_binds_piece_materials_and_keeps_open_assignments` passes (rc=0).
-- [x] No regression — refusal preserves inspection and audit. `release_manifest_preview_checks_cut_instructions_against_the_current_boundary` passes (rc=0).
+- [x] Root cause — prior browser has no material panel (`git show 9b821c6a:apps/web/index.html`, `rg` rc=1).
+- [x] Addressed — exact revision Rust test and release Wasm worker/page check pass (rc=0).
+- [x] No regression — undeclared assignments, labels, cut plan, refusal and five hashes pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: two exact `sc-mcp` tests, book and censuses pass. Live shell proof in `.10`. The 50-commit report records open G5 criteria.
+2026-12-04 UTC: `saved_piece_material_inspection_keeps_full_revision_precision`, old project test, release Wasm, page and book pass. Live proof in `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1196.
+Seed `0e468ab0`. STITCHCAD-G1-1197.

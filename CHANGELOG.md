@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1197 — show browser material assignments
+
+The selected piece shows its material, exact revision and source or its open reason. Rust, release WebAssembly and focused page checks passed, including unchanged saved bytes.
+
 ## STITCHCAD-G1-1196 — inspect checked piece material assignments
 
 MCP reports saved material references and open reasons. Two focused checks confirmed release preview parity, unchanged inspection after a refusal, and the existing cut-plan behavior.
@@ -817,17 +821,14 @@ All five declared topology and profile pairs were measured on the declared corpu
 
 ## STITCHCAD-G1-0994 — sc-viewport:exact coordinates,picking and snapping
 The viewport math every renderer will share. Views are exact fractions,so 1,000 zoom round trips return to exactly the same view,and picks and snaps compare exact distances. G1-03 stays not met until the renderers are measured.
-
 ## STITCHCAD-G1-0993 — the browser run:six steps in real Chrome,equal to native;G1-02 and G1-07 are met
 Six browser operations matched the native results. `git show 2c98f38f -- CHANGELOG.md`.
 ## STITCHCAD-G1-0992 — the license census finds no copyleft;G1-06 is met
 `bash scripts/check_licenses.sh` reads every package's license from `cargo metadata`,refuses copyleft and anything unreviewed,and proves the solver builds alone for both targets. The gauge reads 22 of 66.
-
 ## STITCHCAD-G1-0991 — three runtime profiles build;a session can draw and export;G1-01 is met
 Three runtime profiles built, sessions gained schematic drawing and export, and saves preserved unknown content. `git show c196bb39 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0990 — a headless command line drives the real command bus;G1-04 is met
 The headless replay drives the real command bus. `git show 22116031 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0989 — strict clippy passes on the store;a false record corrected (D393)
 
 0988's leaf recorded a clippy pass that was really a failure,hidden by reading it through tail. The lint is fixed and the record corrected. No behavior changes.
@@ -894,7 +895,6 @@ Stable source and finite-work joins. `git show d539e866 -- CHANGELOG.md`.
 Verified canonical notion and current-copy work. `git show 4eaf2638 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0958 — bind original Closure instance and canonical notion members
 Original instance and notion joins verified. `git show efbd6856 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0957 — retain complete closed protocols before physical relations
 Exact protocol and journal retention verified. `git show 79ecdbbb -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

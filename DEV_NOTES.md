@@ -16,6 +16,7 @@ Pattern inspection checks the same cut declarations as release preview. A retire
 The browser worker sends checked fields with the opening rows. The selected piece shows the declared fields or the specific diagnostic. Missing declarations stay open, and saving preserves the checked fixture bytes (1194).
 Native preview uses the same checked pattern description. The macOS build and chrome checks passed for the shared fixtures, including an absent fold (1195).
 Pattern inspection shares material validation with release preview. It preserves saved reference identity and open reasons through reopen. A refused assignment leaves the prior inspection intact (1196).
+The browser renders checked assignment metadata and keeps the revision as decimal text across the Wasm bridge. The exact test covers the largest supported revision and the worker check preserves saved bytes (1197).
 ## Native canvas pointer input
 
 Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both treat motion under three pixels as a click and use Shift on release. Xorg and Weston passed drag and wheel (1187). D499 owns QEMU modifiers. Inline GTK units avoid clipped popups (1182, D500).
@@ -32,7 +33,6 @@ Plotter drafts guard both paths (D437, `36ddd3d3`) and check slit/V geometry. Ph
 ## Scoped layers for named DXF
 
 DXF composition and solving use the same active rule scan. Narrower cutting limits reach candidate geometry (`4c8d7ec4`).
-
 ## Composed profile domains
 
 Saved profile composition records evidence sources and preserves Boolean and singleton domains (`27045491`, `16dd97fd`, `89d8759e`).

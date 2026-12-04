@@ -6,6 +6,34 @@ use sc_profiles::State;
 use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Presents a piece assignment from a checked material scope.
+/// Resolved assignments include the material name, source and exact decimal revision.
+/// Open assignments preserve any authored reason. An absent scope has no preview.
+#[must_use]
+pub fn piece_material_preview(scope: &Value, piece: &str) -> Option<Value> {
+    let fields = scope.as_object()?;
+    let assignment = fields.get("assignments")?.as_object()?.get(piece)?;
+    let Some(id) = assignment
+        .as_object()?
+        .get("material_id")
+        .and_then(Value::as_text)
+    else {
+        return Some(assignment.clone());
+    };
+    let material = fields
+        .get("declarations")?
+        .as_object()?
+        .get(id)?
+        .as_object()?;
+    let revision = material.get("revision")?.as_int()?.to_string();
+    Some(object([
+        ("state", text(State::Known.token())),
+        ("name", material.get("name")?.clone()),
+        ("source", material.get("source")?.clone()),
+        ("revision", Value::Text(revision)),
+    ]))
+}
+
 pub(crate) fn declared_material_scope(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
