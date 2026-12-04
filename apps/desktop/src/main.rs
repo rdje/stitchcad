@@ -343,8 +343,6 @@ async fn preview_profile_parameter(
 ) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
-        let change = sc_store::parse(&change)
-            .map_err(|error| ProjectError::new("profile_parameter", error.to_string()))?;
         canvas::preview_profile_parameter(app, session, change).await
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
@@ -353,6 +351,26 @@ async fn preview_profile_parameter(
         Err(ProjectError::new(
             "profile_setup_unavailable",
             "Previewing Factory Profile changes is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
+async fn save_profile_parameter(
+    session: String,
+    review: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::save_reviewed_profile_parameter(app, session, review).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, review, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Saving Factory Profile changes is unavailable on this target.",
         ))
     }
 }
@@ -551,6 +569,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         read_profile_edition,
         describe_profile_parameters,
         preview_profile_parameter,
+        save_profile_parameter,
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,
@@ -569,6 +588,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         read_profile_edition,
         describe_profile_parameters,
         preview_profile_parameter,
+        save_profile_parameter,
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,

@@ -329,6 +329,16 @@ Previewing works with an open saved project, including one without a
 drawing. It leaves the saved editions intact.
 [Typed preview contract](factory-profiles.md#preview-a-parameter-change)
 
+### Save the reviewed change
+
+After reviewing the proposed values and constraint results, choose
+**Save reviewed change**. StitchCAD saves the exact edition in the open
+project folder and refreshes **Saved editions**. For the drawing-units
+example, both `cutting-room · 1.0.0` and `cutting-room · 1.1.0` remain
+available after reopening. If you change an input, preview it again
+before saving. If another session changes the project first, reopen it
+before reviewing and saving a new change.
+
 ## Names used in this chapter
 
 | Name | Meaning |

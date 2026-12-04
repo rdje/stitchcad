@@ -206,7 +206,8 @@ authority to keep it. [API tool list](api-and-mcp.md#the-tools-and-what-each-nee
 The browser uses the same checks to
 [preview a change to a saved parameter](browser-capabilities.md#preview-a-change-to-a-saved-parameter)
 and [save the exact reviewed edition](browser-capabilities.md#save-the-reviewed-change).
-The desktop app also [previews changes to a saved field](native-desktop.md#preview-a-change-to-a-saved-parameter).
+The desktop app also [previews changes to a saved field](native-desktop.md#preview-a-change-to-a-saved-parameter)
+and [saves the reviewed edition](native-desktop.md#save-the-reviewed-change) to the project folder.
 
 ## Public share preview
 

@@ -624,6 +624,36 @@ pub fn editor_preview(args: &Value) -> Value {
     Value::Object(BTreeMap::from([(key.to_owned(), value)]))
 }
 
+/// Keeps the canonical edition associated with an interactive parameter preview.
+#[derive(Debug)]
+pub struct ParameterReview {
+    token: String,
+    profile: Value,
+}
+
+impl ParameterReview {
+    /// Returns the canonical edition and its display report with the token needed for saving.
+    #[must_use]
+    pub fn from_preview(preview: Value) -> Option<(Self, Value)> {
+        let Value::Object(mut fields) = preview else {
+            return None;
+        };
+        let profile = fields.get("profile")?.clone();
+        let token = sc_store::sha256_hex(profile.to_text().as_bytes());
+        fields.insert("review".to_owned(), Value::Text(token.clone()));
+        Some((
+            Self { token, profile },
+            edition_for_display(Value::Object(fields)),
+        ))
+    }
+
+    /// Resolves the token against this review's canonical edition.
+    #[must_use]
+    pub fn profile_for(&self, token: &str) -> Option<&Value> {
+        (self.token == token).then_some(&self.profile)
+    }
+}
+
 /// Presents a saved edition using decimal text for whole numbers so a browser can display them exactly.
 ///
 /// The result is a read-only presentation. The checked profile itself is the canonical edition.

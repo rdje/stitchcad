@@ -3,6 +3,7 @@
 //! Every edit is a step of the same grammar a session file uses, handed to the same command bus, and recorded. The recording
 //! replays through the command-line program to the same result, which is the proof that this has no other way to change a Design.
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
+use sc_cli::profile_setup::ParameterReview;
 use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
     saved_session_opening, Failure, Running,
@@ -208,7 +209,7 @@ pub struct Shell {
     status: String,
     failed: bool,
     exported: Option<Exported>,
-    reviewed_parameter: Option<(String, Value)>,
+    reviewed_parameter: Option<ParameterReview>,
 }
 
 impl Shell {
@@ -337,16 +338,9 @@ impl Shell {
             .running
             .preview_profile_parameter(&args)
             .map_err(|failure| said(&failure))?;
-        let Value::Object(mut fields) = proposal else {
-            return Err(invalid());
-        };
-        let profile = fields.get("profile").cloned().ok_or_else(invalid)?;
-        let review = sha256_hex(profile.to_text().as_bytes());
-        fields.insert("review".to_owned(), Value::Text(review.clone()));
-        self.reviewed_parameter = Some((review, profile));
-        Ok(sc_cli::profile_setup::edition_for_display(Value::Object(
-            fields,
-        )))
+        let (review, display) = ParameterReview::from_preview(proposal).ok_or_else(invalid)?;
+        self.reviewed_parameter = Some(review);
+        Ok(display)
     }
 
     /// Saves the canonical edition from the current parameter review.
@@ -354,10 +348,10 @@ impl Shell {
     /// # Errors
     /// The review is missing or stale, or the project refuses to save the edition.
     pub fn save_reviewed_profile_parameter(&mut self, token: &str) -> Result<String, String> {
-        let Some((_, profile)) = self
+        let Some(profile) = self
             .reviewed_parameter
             .as_ref()
-            .filter(|(review, _)| review == token)
+            .and_then(|review| review.profile_for(token))
         else {
             return Err("Preview the parameter change again before saving it.".to_owned());
         };

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1232 — save exact reviewed Factory Profile changes in the desktop app
+
+Save reviewed change saves the canonical edition in the open project folder and refreshes the edition list. Focused checks preserve earlier editions, reject stale reviews and leave the project intact after a refused save.
+
 ## STITCHCAD-G1-1231 — preview scalar Factory Profile edits in the desktop app
 
 The desktop editor previews changes to a saved enum, Boolean or numeric field and shows discrete constraint results. It works in saved projects with or without a drawing. Focused checks preserve the saved editions and reject earlier project sessions.
@@ -401,19 +405,15 @@ Named single and double marks store logical bindings and retain anchors and dire
 ## STITCHCAD-G1-1111 — retain logical notch bindings in canonical drawings
 
 Canonical drawings retain notch identities, anchors and directions. Writers require prepared marks. Existing physical records stay byte-stable.
-
 ## STITCHCAD-G1-1110 — prepare physical notch settings from logical fields
 
 The checked scope prepares exact slit and V dimensions, retains provenance and reports omissions, blocking observations and unsupported encodings.
-
 ## STITCHCAD-G1-1109 — scope uncertainty to the active logical notch fields
 
 Artifact policy uses the requested sample or production dimensions, reads V width and qualifies open observations by stage.
-
 ## STITCHCAD-G1-1108 — check logical notch roles in the selected edition
 
 The profile verifies shared style and encoding declarations plus sample or production dimensions. Each declaration keeps its state and evidence.
-
 ## STITCHCAD-G1-1107 — persist logical bindings in Factory Profile editions
 
 A profile edition maps a design's logical identity to a declared parameter. Its private map participates in versioning and stays out of public packets.

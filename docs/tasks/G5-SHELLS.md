@@ -118,7 +118,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.list.web`
   Status: `done` (1185, Rust and worker checks).
 - ID: `G5-SHELLS.4.list.native`
-  Status: `done` (`de50b2c7`, D503, macOS 27.2.1, five M × 1, refused/undrafted, seven hashes).
+  Status: `done` (`de50b2c7`, D503 macOS 27.2.1, five M × 1, refused/undrafted, seven hashes).
 - ID: `G5-SHELLS.4.select.web`
   Status: `done` (1189, browser closed outline).
 - ID: `G5-SHELLS.4.select.native`
@@ -150,7 +150,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5`
   Status: `done` (size set, end checks, interchange, two grading paths and bounds. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.5.size-set`
-  Status: `done` (1203, MCP size set matches release preview).
+  Status: `done` (1203, MCP/release size-set parity).
 - ID: `G5-SHELLS.5.size-set.web`
   Status: `done` (1204, browser base, order and diagnostic).
 - ID: `G5-SHELLS.5.size-set.native`
@@ -174,7 +174,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.output-atomicity`
   Status: `done` (1214, D509, `XS Petite` refusal keeps family/digests).
 - ID: `G5-SHELLS.5.export.web`
-  Status: `done` (1215, ten files match MCP, D510–D511 claim corrections).
+  Status: `done` (1215, ten files match MCP, D510–D511 claims).
 - ID: `G5-SHELLS.5.export.native`
   Status: `done` (1216, all modes, stale view and stale-save rollback).
 - ID: `G5-SHELLS.6`
@@ -208,7 +208,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.parameter-preview.native`
   Status: `done` (1231, desktop scalar preview).
 - ID: `G5-SHELLS.6.parameter-save.native`
-  Status: `pending` (save exact desktop review).
+  Status: `done` (1232, exact desktop save).
+- ID: `G5-SHELLS.6.parameter-add.web`
+  Status: `pending` (add undeclared scalar fields).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -216,34 +218,32 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
-  Status: `pending`
-  Goal: pointer, keys, focus, screen-reader CI. D496 P2 macOS WebView took two fold clicks after first draft. D499 P3 QEMU reordered drags, Xorg Shift-click kept edge highlight.
+  Status: `pending` (pointer, keys, focus, screen-reader CI). D496 P2 macOS WebView took two fold clicks after first draft. D499 P3 QEMU reordered drags, Xorg Shift-click kept edge highlight.
   D501 P2 returned regular Chrome (3,889 s). D504 P2 isolated macOS lookup 631 s, timeout 15 s. Bound targeting/selection. D505 P3 pin reload Wasm/image digests for cached labels.
 - ID: `G5-SHELLS.11`
-  Status: `pending` (target versions, first run, install, update, rollback, unsupported-target diagnostics).
-  D491 P3 tab icon for Chrome `/favicon.ico` 404. D502 P2 Chrome woke shared off-checkout updater. Verify local launch.
+  Status: `pending` (target versions, first run, install, update, rollback, unsupported-target diagnostics). D491 P3 Chrome missing `/favicon.ico`. D502 P2 Chrome woke shared off-checkout updater. Verify local launch.
 - ID: `G5-SHELLS.12`
   Status: `pending` (localize units, construction and warnings. Review safety, coverage, RTL grain, winding, orientation).
 - ID: `G5-SHELLS.13`
   Status: `pending` (quote pack quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version/date/style ID. Trace, block gaps, counts in Order).
 - ID: `G5-SHELLS.14`
-  Status: `pending` (runnable clause checks, blockers and G6 handoff).
+  Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-save.native` | `pending` | Save desktop review. |
+| 1 | `G5-SHELLS.6.parameter-add.web` | `pending` | Add missing scalar fields. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.parameter-preview.native
+### G5-SHELLS.6.parameter-save.native
 
-- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-edit.cjs` with sibling `before-profile-parameter-edit.tsx` found no native preview (rc=1).
-- [x] Addressed — Node on current chrome verifies exact values, evidence and conflicts (rc=0).
-- [x] No regression — exact `profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` and `grading_uses_only_the_open_drafting_session` pass (rc=0).
+- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-save.cjs` with sibling `before-profile-parameter-save.tsx` lacked a save control (rc=1).
+- [x] Addressed — Node save replay and exact `profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` cover digest, stale token and rollback (rc=0).
+- [x] No regression — browser save replay and exact native grading pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, exact bridge, chrome and book pass.
+2026-12-04 UTC: macOS build, exact save, browser replay and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1231.
+Seed `0e468ab0`. STITCHCAD-G1-1232.

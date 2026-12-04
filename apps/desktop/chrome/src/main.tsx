@@ -118,7 +118,8 @@ type ProfileConstraintCheck = {
   outcome: "satisfied" | "proven_unsatisfiable" | "unknown" | "numerically_failed" | "unavailable";
   explanation: string[];
 };
-type ParameterPreview = { profile: ProfileEdition; constraint_checks: ProfileConstraintCheck[] };
+type ParameterPreview = { profile: ProfileEdition; constraint_checks: ProfileConstraintCheck[]; review: string };
+type SaveParameterReview = (token: string) => Promise<void>;
 type ProfileDiagnostic = { field?: string; message: string };
 type ProfilePreviewReply = { profile: ProfileEdition } | { diagnostic: ProfileDiagnostic };
 type ProfileReview =
@@ -327,7 +328,9 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
     <section className="project-details profile-editor" id="profile-editor" aria-labelledby="profile-editor-title"
       hidden={!shown} tabIndex={0}>
       <h2 id="profile-editor-title">Factory Profile</h2>
-      {session && <SavedProfileEditions session={session} setup={setup} disabled={disabled} revision={editionsRevision} />}
+      {session && <SavedProfileEditions session={session} setup={setup} disabled={disabled} revision={editionsRevision}
+        setSaving={setSaving} refresh={() => setEditionsRevision((revision) => revision + 1)} />}
+      {saving && <p role="status">Saving Factory Profile edition…</p>}
       <p>Set up a single-size named-layer DXF draft.</p>
       {setup ? <>
         <form ref={form} id="profile-form" onSubmit={previewProfile} onInput={() => setReview({ kind: "idle" })}>
@@ -370,7 +373,6 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
             disabled={disabled || (review.save !== undefined && "path" in review.save)}>
             Save reviewed edition
           </button>}
-          {saving && <p role="status">Saving Factory Profile edition…</p>}
           {review.save && ("path" in review.save
             ? <p role="status">Saved <code>{review.save.path}</code></p>
             : <p className="error" role="alert">{review.save.error}</p>)}
@@ -382,16 +384,19 @@ function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileE
   );
 }
 
-function SavedProfileEditions({ session, setup, disabled, revision }: {
+function SavedProfileEditions({ session, setup, disabled, revision, setSaving, refresh }: {
   session: string;
   setup: ProfileSetup | null;
   disabled: boolean;
   revision: number;
+  setSaving: (saving: boolean) => void;
+  refresh: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [editions, setEditions] = useState<EditionsLoad>({ kind: "loading" });
   const [selection, setSelection] = useState("");
   const [view, setView] = useState<SavedEditionView>({ kind: "idle" });
+  const [savedParameter, setSavedParameter] = useState<string | null>(null);
   const request = useRef(0);
   const reading = view.kind === "reading";
   const ready = editions.kind === "ready" ? editions.inventory : null;
@@ -430,6 +435,18 @@ function SavedProfileEditions({ session, setup, disabled, revision }: {
     }
   }
 
+  async function saveParameter(review: string) {
+    setSaving(true);
+    setSavedParameter(null);
+    try {
+      const path = await invoke<string>("save_profile_parameter", { session, review });
+      setSavedParameter(path);
+      refresh();
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return <>
     <button type="button" aria-controls="saved-profile-editions" aria-expanded={expanded}
       disabled={disabled || reading} onClick={() => setExpanded(!expanded)}>Saved editions</button>
@@ -463,18 +480,20 @@ function SavedProfileEditions({ session, setup, disabled, revision }: {
         {view.kind === "ready" && <>
           <ProfileEditionReview setup={setup} profile={view.profile} saved />
           <ProfileParameterEditor key={JSON.stringify([session, view.profile.profile_id, view.profile.content_version])}
-            setup={setup} profile={view.profile} session={session} disabled={disabled} />
+            setup={setup} profile={view.profile} session={session} disabled={disabled} saveParameter={saveParameter} />
         </>}
       </>}
+      {savedParameter && <p role="status">Saved <code>{savedParameter}</code></p>}
     </section>
   </>;
 }
 
-function ProfileParameterEditor({ session, setup, profile, disabled }: {
+function ProfileParameterEditor({ session, setup, profile, disabled, saveParameter }: {
   session: string;
   setup: ProfileSetup | null;
   profile: ProfileEdition;
   disabled: boolean;
+  saveParameter: SaveParameterReview;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [catalog, setCatalog] = useState<ParameterCatalog | null>(null);
@@ -521,13 +540,14 @@ function ProfileParameterEditor({ session, setup, profile, disabled }: {
           </label>
         </div>
         <ProfileParameterChange key={entry.parameter.name} {...entry} session={session} setup={setup}
-          profile={profile} nextEdition={nextEdition} setNextEdition={setNextEdition} disabled={disabled} />
+          profile={profile} nextEdition={nextEdition} setNextEdition={setNextEdition} disabled={disabled}
+          saveParameter={saveParameter} />
       </>}
     </section>
   </>;
 }
 
-function ProfileParameterChange({ session, setup, profile, parameter, spec, disabled, nextEdition, setNextEdition }: {
+function ProfileParameterChange({ session, setup, profile, parameter, spec, disabled, nextEdition, setNextEdition, saveParameter }: {
   session: string;
   setup: ProfileSetup | null;
   profile: ProfileEdition;
@@ -536,10 +556,13 @@ function ProfileParameterChange({ session, setup, profile, parameter, spec, disa
   disabled: boolean;
   nextEdition: string;
   setNextEdition: (version: string) => void;
+  saveParameter: SaveParameterReview;
 }) {
   const [state, setState] = useState(parameter.state);
   const [review, setReview] = useState<
-    { kind: "idle" | "preparing" } | { kind: "ready"; proposal: ParameterPreview } | { kind: "failed"; message: string }
+    { kind: "idle" | "preparing" }
+    | { kind: "ready"; proposal: ParameterPreview; saveError?: string }
+    | { kind: "failed"; message: string }
   >({ kind: "idle" });
   const domain = parameter.domain ?? [];
   const numeric = spec.kind === "f32";
@@ -587,6 +610,18 @@ function ProfileParameterChange({ session, setup, profile, parameter, spec, disa
     }
   }
 
+  async function saveChange() {
+    if (disabled || review.kind !== "ready") return;
+    const { proposal } = review;
+    setReview({ kind: "ready", proposal });
+    try {
+      await saveParameter(proposal.review);
+    } catch (error) {
+      setReview({ kind: "ready", proposal,
+        saveError: errorMessage(error, "The reviewed parameter change could not be saved.") });
+    }
+  }
+
   return <>
     <form id="profile-parameter-form" onSubmit={previewChange} onInput={() => setReview({ kind: "idle" })}>
       <fieldset className="profile-controls" disabled={disabled || busy} aria-busy={busy}>
@@ -628,6 +663,8 @@ function ProfileParameterChange({ session, setup, profile, parameter, spec, disa
     {review.kind === "ready" && <>
       <ProfileEditionReview setup={setup} profile={review.proposal.profile} proposed />
       <ProfileConstraintChecks checks={review.proposal.constraint_checks} />
+      <button type="button" disabled={disabled} onClick={saveChange}>Save reviewed change</button>
+      {review.saveError && <p className="error" role="alert">{review.saveError}</p>}
     </>}
   </>;
 }

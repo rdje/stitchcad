@@ -12,6 +12,7 @@ use super::{
 use super::{EdgeMeasurement, PointerNavigation};
 use renderer::Renderer;
 use sc_api::Api;
+use sc_cli::profile_setup::ParameterReview;
 use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
 };
@@ -53,6 +54,7 @@ struct OpenProject {
     session: u64,
     view: Option<String>,
     api: Api,
+    reviewed_parameter: Option<ParameterReview>,
 }
 
 pub(super) enum GradingPath {
@@ -158,11 +160,43 @@ impl OpenProject {
     fn preview_profile_parameter(
         &mut self,
         session: &str,
-        change: &Value,
+        change: &str,
     ) -> Result<Value, ProjectError> {
         self.check_profile_session(session)?;
-        let preview = self.api.call("preview_profile_parameter", change)?;
-        Ok(sc_cli::profile_setup::edition_for_display(preview))
+        self.reviewed_parameter = None;
+        let change = sc_store::parse(change)
+            .map_err(|error| ProjectError::new("profile_parameter", error.to_string()))?;
+        let preview = self.api.call("preview_profile_parameter", &change)?;
+        let (review, display) = ParameterReview::from_preview(preview).ok_or_else(|| {
+            ProjectError::new(
+                "profile_parameter",
+                "The proposed Factory Profile edition could not be read.",
+            )
+        })?;
+        self.reviewed_parameter = Some(review);
+        Ok(display)
+    }
+
+    fn save_reviewed_profile_parameter(
+        &mut self,
+        session: &str,
+        token: &str,
+    ) -> Result<String, ProjectError> {
+        self.check_profile_session(session)?;
+        let profile = self
+            .reviewed_parameter
+            .as_ref()
+            .and_then(|review| review.profile_for(token))
+            .cloned()
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "profile_review_stale",
+                    "Preview the parameter change again before saving it.",
+                )
+            })?;
+        let path = self.save_profile_edition(session, profile)?;
+        self.reviewed_parameter = None;
+        Ok(path)
     }
 
     fn save_profile_edition(
@@ -258,6 +292,7 @@ mod project_tests {
             session: 1,
             view: Some("1".to_owned()),
             api,
+            reviewed_parameter: None,
         };
         assert_eq!(
             draft
@@ -388,6 +423,7 @@ mod project_tests {
             session: 8,
             view: None,
             api,
+            reviewed_parameter: None,
         };
         let args = Value::Object(BTreeMap::new());
         let answers = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r13","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
@@ -471,6 +507,7 @@ mod project_tests {
             session: 9,
             view: None,
             api,
+            reviewed_parameter: None,
         };
         let recorded = reopened.api.recording();
         let trace = reopened.api.call("trace", &args).expect("before reading");
@@ -514,19 +551,16 @@ mod project_tests {
                 .as_text(),
             Some("9007199254740993")
         );
-        let change = sc_store::parse(
-            r#"{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.2.0","parameter":{"name":"max_cutting_width_mm","type":"f32","state":"known","value":"9007199254740995"}}"#,
-        )
-        .expect("exact proposed width");
+        let change = r#"{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.2.0","parameter":{"name":"max_cutting_width_mm","type":"f32","state":"known","value":"9007199254740995"}}"#;
         assert_eq!(
             reopened
-                .preview_profile_parameter("8", &change)
+                .preview_profile_parameter("8", change)
                 .expect_err("stale parameter editor")
                 .code,
             "project_changed"
         );
         let proposal = reopened
-            .preview_profile_parameter("9", &change)
+            .preview_profile_parameter("9", change)
             .expect("preview without a drawing");
         let proposal = proposal.as_object().expect("preview fields");
         let width = proposal["profile"].as_object().expect("profile fields")["parameters"]
@@ -556,6 +590,78 @@ mod project_tests {
                 .call("trace", &args)
                 .expect("after reading and preview"),
             trace
+        );
+        let token = proposal["review"].as_text().expect("review token");
+        assert!(reopened
+            .preview_profile_parameter("9", "malformed change")
+            .is_err());
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", token)
+                .expect_err("failed preview clears the review")
+                .code,
+            "profile_review_stale"
+        );
+        let current = reopened
+            .preview_profile_parameter("9", change)
+            .expect("review exact width again");
+        let token = current.as_object().expect("preview")["review"]
+            .as_text()
+            .expect("review token");
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("8", token)
+                .expect_err("an earlier session cannot save this review")
+                .code,
+            "project_changed"
+        );
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", "wrong-token")
+                .expect_err("an unknown review cannot be saved")
+                .code,
+            "profile_review_stale"
+        );
+        let on_disk = fs::read(&inputs).expect("inputs before the reviewed save");
+        fs::write(&inputs, newer).expect("make the reviewed save stale");
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", token)
+                .expect_err("stale project refuses the reviewed save")
+                .code,
+            "stale_project"
+        );
+        assert_eq!(reopened.api.recording(), recorded);
+        assert_eq!(
+            reopened
+                .api
+                .call("trace", &args)
+                .expect("trace after refused save"),
+            trace
+        );
+        fs::write(&inputs, on_disk).expect("restore inputs");
+        reopened
+            .api
+            .call("save_project", &args)
+            .expect("save after rollback");
+        let third_path = "profiles/cutting-room/1.2.0.json";
+        assert!(!fixture.path.join(third_path).exists());
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", token)
+                .expect("retry reviewed save"),
+            third_path
+        );
+        let third =
+            fs::read_to_string(fixture.path.join(third_path)).expect("saved reviewed edition");
+        assert_eq!(sc_store::sha256_hex(third.as_bytes()), token);
+        assert!(third.contains("\"value\": 9007199254740995"));
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", token)
+                .expect_err("saved review is consumed")
+                .code,
+            "profile_review_stale"
         );
         for (profile, path) in [(first, first_path), (second, second_path)] {
             assert_eq!(
@@ -933,7 +1039,12 @@ pub(super) async fn open(
         .open_project
         .lock()
         .map_err(|error| ProjectError::new("project_load", error.to_string()))? =
-        Some(OpenProject { session, view, api });
+        Some(OpenProject {
+            session,
+            view,
+            api,
+            reviewed_parameter: None,
+        });
     summary.session = Some(session.to_string());
     Ok(summary)
 }
@@ -1028,13 +1139,26 @@ pub(super) async fn read_profile_edition(
 pub(super) async fn preview_profile_parameter(
     app: AppHandle,
     session: String,
-    change: Value,
+    change: String,
 ) -> Result<String, ProjectError> {
     with_open_project(app, move |opened| {
         opened
             .ok_or_else(profile_project_unavailable)?
             .preview_profile_parameter(&session, &change)
             .map(|preview| preview.to_text())
+    })
+    .await
+}
+
+pub(super) async fn save_reviewed_profile_parameter(
+    app: AppHandle,
+    session: String,
+    token: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .save_reviewed_profile_parameter(&session, &token)
     })
     .await
 }
