@@ -20,7 +20,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 /// How the shell reaches each step a session can take. The book prints this table, and a test holds the two together.
-pub const COVERAGE: [(&str, &str); 30] = [
+pub const COVERAGE: [(&str, &str); 31] = [
     (
         "evaluate",
         "On opening and after every edit, for the values panel",
@@ -91,6 +91,10 @@ pub const COVERAGE: [(&str, &str); 30] = [
     (
         "stage_profile_observation",
         "Save reviewed observation in the browser's Factory Profile panel",
+    ),
+    (
+        "stage_profile_withdrawal",
+        "Available through the API and MCP",
     ),
     ("preview_profile_share", "Available through the API and MCP"),
     ("prepare_profile_share", "Available through the API and MCP"),

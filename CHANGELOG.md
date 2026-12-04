@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1272 — save evidence withdrawals
+
+Append a withdrawal and keep the original observation.
+
 ## STITCHCAD-G1-1271 — preview evidence withdrawals
 
 Review the withdrawal and its active subject.
@@ -159,16 +163,12 @@ Browser Grading offers all three modes with one link per file and record. The re
 ## STITCHCAD-G1-1214 — stage complete grading output sets
 Both grading commands stage complete file sets. MCP refusals leave no partial export for a later save. The focused checks retained a previous family and matched the frozen bytes for every export mode.
 ## STITCHCAD-G1-1213 — check the extreme sizes in the desktop app
-
-Native Grading shows end sizes, verdicts and the local rule reader for the active drawing. The macOS build and focused checks passed. D509 schedules the repair for partial files after a graded export refusal.
+Native Grading shows end sizes, verdicts and the local reader. macOS checks pass. D509 tracks partial files after a graded export refusal.
 ## STITCHCAD-G1-1212 — check the extreme sizes in the browser
-
 Browser Grading shows the end-size verdicts and identifies StitchCAD's read-back of its own rule data. The reference skirt reports both end-size seam failures and distinguishes undeclared limits.
 ## STITCHCAD-G1-1211 — compare rule and recipe grading in the desktop app
-
 Native Grading uses the current drawing's session and shows the same signed findings, tolerance classes and fixed-contour conflicts as the browser.
 ## STITCHCAD-G1-1210 — compare rule and recipe grading in the browser
-
 Browser Grading rebuilds every declared size with rules, then shows size digests, tolerance bounds, signed differences and fixed-contour conflicts. The release worker matched the CLI and preserved the sample image.
 ## STITCHCAD-G1-1209 — document the reference skirt's grading differences
 

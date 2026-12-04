@@ -7228,7 +7228,7 @@ fn profile_numeric_requirement_preview_preserves_exact_millimetres() {
 }
 
 #[test]
-fn profile_evidence_listing_and_withdrawal_preview_preserve_history() {
+fn profile_evidence_listing_and_withdrawal_save_preserve_history() {
     let directory = project("profile-evidence-list");
     let mut server = Server::start(&directory, &[]);
     let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
@@ -7380,6 +7380,13 @@ fn profile_evidence_listing_and_withdrawal_preview_preserve_history() {
             .0,
         "unauthorized"
     );
+    assert_eq!(
+        reader
+            .call("stage_profile_withdrawal", withdrawal)
+            .expect_err("staging needs Commit authority")
+            .0,
+        "unauthorized"
+    );
     reader.close();
     let mut server = Server::start(&directory, &[]);
     server
@@ -7422,14 +7429,24 @@ fn profile_evidence_listing_and_withdrawal_preview_preserve_history() {
             "profile_field_malformed",
         ),
     ] {
-        assert_eq!(
-            server
-                .call("preview_profile_withdrawal", &withdrawal)
-                .expect_err("refused withdrawal")
-                .0,
-            code
-        );
+        for action in ["preview_profile_withdrawal", "stage_profile_withdrawal"] {
+            assert_eq!(
+                server
+                    .call(action, &withdrawal)
+                    .expect_err("refused withdrawal")
+                    .0,
+                code
+            );
+        }
     }
+    let extra = withdrawal.replacen('{', r#"{"do":"stage_profile_withdrawal","#, 1);
+    assert_eq!(
+        server
+            .call("stage_profile_withdrawal", &extra)
+            .expect_err("reject additional input fields")
+            .0,
+        "invalid_input"
+    );
     assert_eq!(
         server
             .call("list_profile_evidence", query)
@@ -7438,15 +7455,64 @@ fn profile_evidence_listing_and_withdrawal_preview_preserve_history() {
         Some(report)
     );
     assert_eq!(server.call("trace", "{}").expect("after previews"), trace);
-    server.close();
     assert_eq!(
-        std::fs::read_to_string(&ledger_path).expect("ledger bytes"),
+        std::fs::read_to_string(&ledger_path).expect("ledger after previews and refusals"),
         ledger
+    );
+    let staged = server
+        .call("stage_profile_withdrawal", &compact(&request))
+        .expect("stage the reviewed withdrawal");
+    let staged = staged.as_object().expect("stage receipt");
+    assert_eq!(staged["result"].as_text(), Some("profiles/evidence.json"));
+    assert_eq!(
+        std::fs::read_to_string(&ledger_path).expect("ledger after stage"),
+        ledger
+    );
+    assert_eq!(
+        server
+            .call("stage_profile_withdrawal", withdrawal)
+            .expect_err("reject a duplicate staged ID")
+            .0,
+        "evidence_id_used"
+    );
+    server
+        .call("save_project", "{}")
+        .expect("save the new ledger event");
+    server.close();
+
+    let mut expected = parse(&ledger).expect("original ledger");
+    let Value::Object(fields) = &mut expected else {
+        panic!("ledger object");
+    };
+    let Some(Value::List(events)) = fields.get_mut("events") else {
+        panic!("original events");
+    };
+    events.push(request);
+    assert_eq!(
+        std::fs::read_to_string(&ledger_path).expect("saved ledger"),
+        expected.to_text()
     );
     assert_eq!(
         std::fs::read(&base_path).expect("prior profile"),
         base_bytes
     );
+    let mut reader = Server::start(&directory, &["--authority", "inspect"]);
+    reader
+        .call("open_project", "{}")
+        .expect("reopen the saved project");
+    let reopened = reader
+        .call("list_profile_evidence", query)
+        .expect("read saved observations");
+    let mut expected = report.clone();
+    let Some(Value::List(rows)) = expected.get_mut("observations") else {
+        panic!("observation rows");
+    };
+    let Some(Value::Object(current)) = rows.last_mut() else {
+        panic!("current observation");
+    };
+    current.insert("status".to_owned(), Value::Text("revoked".to_owned()));
+    assert_eq!(reopened, Value::Object(expected));
+    reader.close();
 }
 
 #[test]

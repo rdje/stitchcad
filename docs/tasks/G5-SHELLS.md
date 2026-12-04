@@ -149,8 +149,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269, desktop observation preview).
 - ID: `G5-SHELLS.6.evidence-observation.native.save` `done` (1270, exact disk save).
 - ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271, withdrawal preview).
-- ID: `G5-SHELLS.6.evidence-withdrawal.save`
-  Status: `pending` (append a reviewed withdrawal and keep history).
+- ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272, append-only withdrawal).
+- ID: `G5-SHELLS.6.evidence-withdrawal.web`
+  Status: `pending` (review a withdrawal and its subject in the browser).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -170,13 +171,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-withdrawal.save` | `pending` | Save the withdrawal as a ledger event. |
+| 1 | `G5-SHELLS.6.evidence-withdrawal.web` | `pending` | Review a withdrawal in the browser. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-withdrawal
-- [x] Root cause — `python3 -I -B target/tmp/check-preview-profile-withdrawal-tool.py target/tmp/before-preview-profile-withdrawal-mcp` found no withdrawal preview (rc=1).
-- [x] Addressed — `cargo test --locked --offline -j 1 -p sc-mcp --test admission profile_evidence_listing_and_withdrawal_preview_preserve_history -- --exact` verifies active subject, scope, refusals and preservation of records, status and trace (rc=0).
-- [x] No regression — observation review and save, citation preview, tool schema, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.evidence-withdrawal.save
+- [x] Root cause — `python3 -I -B target/tmp/check-stage-profile-withdrawal-tool.py target/tmp/before-stage-profile-withdrawal-mcp` found no withdrawal stage (rc=1).
+- [x] Addressed — `cargo test --locked --offline -j 1 -p sc-mcp --test admission profile_evidence_listing_and_withdrawal_save_preserve_history -- --exact` verifies Commit authority, fresh ID, active subject, exact append and reopen (rc=0).
+- [x] No regression — observation save, tool schema, exact shell command census, mdBook and book censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Withdrawal preview, observation and citation checks, and book pass. Work 1269 records task compaction.
+2026-12-04 UTC. Withdrawal append and reopen, observation save, shell and book pass. Work 1269 records task compaction.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1271.
+Seed `0e468ab0`. STITCHCAD-G1-1272.

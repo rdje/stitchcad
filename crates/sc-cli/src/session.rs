@@ -2490,6 +2490,39 @@ impl<R: Repository> Session<R> {
         Ok(Value::Text(EVIDENCE_LEDGER_PATH.to_owned()))
     }
 
+    fn stage_profile_withdrawal(
+        &mut self,
+        step: usize,
+        item: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        let input = item
+            .get("revocation")
+            .filter(|_| item.len() == 2)
+            .ok_or_else(|| Failure::at(step, "invalid_input", "Give one evidence withdrawal."))?;
+        let refused = |errors: Vec<Refusal>| {
+            errors.first().map_or_else(
+                || {
+                    Failure::at(
+                        step,
+                        "stage_profile_withdrawal",
+                        "The ledger could not be staged.",
+                    )
+                },
+                |error| Failure::profile(step, error),
+            )
+        };
+        let record = read_profile_withdrawal(input).map_err(|mut failure| {
+            failure.step = Some(step);
+            failure
+        })?;
+        let mut ledger = EvidenceLedger::load(&self.base).map_err(refused)?;
+        ledger
+            .revoke(record)
+            .map_err(|error| Failure::profile(step, &error))?;
+        ledger.stage(&mut self.base).map_err(refused)?;
+        Ok(Value::Text(EVIDENCE_LEDGER_PATH.to_owned()))
+    }
+
     fn checked_profile_edition(
         path: &FilePath,
         bytes: &[u8],
@@ -3098,8 +3131,17 @@ fn profile_edit_refusal(errors: Vec<Refusal>) -> Failure {
     )
 }
 
+fn read_profile_withdrawal(input: &Value) -> Result<RevocationRecord, Failure> {
+    RevocationRecord::read(input).map_err(|refusals| {
+        refusals.first().map_or_else(
+            || Failure::inspection("invalid_input", "The withdrawal could not be read."),
+            Failure::from,
+        )
+    })
+}
+
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 30] = [
+pub const STEPS: [&str; 31] = [
     "evaluate",
     "preview",
     "closures",
@@ -3126,6 +3168,7 @@ pub const STEPS: [&str; 30] = [
     "export",
     "stage_profile",
     "stage_profile_observation",
+    "stage_profile_withdrawal",
     "preview_profile_share",
     "prepare_profile_share",
     "save",
@@ -3206,9 +3249,11 @@ fn required(step: &str) -> Option<CommandAuthority> {
         | "references"
         | "preview_profile_share" => Some(CommandAuthority::Inspect),
         "preview" => Some(CommandAuthority::Propose),
-        "save" | "stage_profile" | "stage_profile_observation" | "prepare_profile_share" => {
-            Some(CommandAuthority::Commit)
-        }
+        "save"
+        | "stage_profile"
+        | "stage_profile_observation"
+        | "stage_profile_withdrawal"
+        | "prepare_profile_share" => Some(CommandAuthority::Commit),
         "draft"
         | "export_pattern"
         | "render"
@@ -3417,6 +3462,7 @@ impl<R: Repository> Running<R> {
             "export" => state.export(step, item)?,
             "stage_profile" => state.stage_profile(step, item)?,
             "stage_profile_observation" => state.stage_profile_observation(step, item)?,
+            "stage_profile_withdrawal" => state.stage_profile_withdrawal(step, item)?,
             "preview_profile_share" => state.read_profile_share(step, item, &[])?.into_value(),
             "prepare_profile_share" => state.prepare_profile_share(step, item)?,
             "save" => state.save(step)?,
@@ -3449,6 +3495,7 @@ impl<R: Repository> Running<R> {
                 | "export_pattern"
                 | "stage_profile"
                 | "stage_profile_observation"
+                | "stage_profile_withdrawal"
         ) {
             self.state.record_trace(what, step);
         }
@@ -3702,12 +3749,7 @@ impl<R: Repository> Running<R> {
             .filter(|fields| fields.len() == 1)
             .and_then(|fields| fields.get("revocation"))
             .ok_or_else(|| Failure::inspection("invalid_input", "Give one evidence withdrawal."))?;
-        let record = RevocationRecord::read(input).map_err(|refusals| {
-            refusals.first().map_or_else(
-                || Failure::inspection("invalid_input", "The withdrawal could not be read."),
-                Failure::from,
-            )
-        })?;
+        let record = read_profile_withdrawal(input)?;
         let subject = record.revokes().to_owned();
         let revocation = record.to_value();
         ledger

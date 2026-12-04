@@ -1014,6 +1014,20 @@ Review the withdrawal, original observation and ledger path in the
 reply. The preview checks the date, fresh ID and active subject. An
 observation already replaced or withdrawn is ineligible.
 
+### Save a withdrawal
+
+With Commit authority, pass the reviewed `revocation` from the preview
+to `stage_profile_withdrawal` in the same one-field object. The command
+rechecks the ID and subject against the current session ledger. It
+appends the withdrawal and returns `profiles/evidence.json`. Call
+`save_project` to write the ledger. In a CLI session, use
+`stage_profile_withdrawal` with the same `revocation`, followed by `save`.
+
+After reopening, `list_profile_evidence` includes the original
+observation with status `revoked`. Earlier records and saved profile
+editions keep their contents. If another session saved the project
+first, reopen and review the withdrawal against the latest ledger.
+
 ### Record an observation in the browser
 
 In **Factory Profile**, open **Saved editions**, choose an edition and

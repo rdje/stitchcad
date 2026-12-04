@@ -74,6 +74,7 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `export` | Adds the last drawing to the project at `path`, and reports its digest. The next `save` writes it |
 | `stage_profile` | Validates and stages a complete Factory Profile, returns its project path, and leaves the design revision as it was |
 | `stage_profile_observation` | Takes one observation and appends it to the private ledger pending `save`. Returns the ledger path and preserves the design revision |
+| `stage_profile_withdrawal` | Takes one `revocation` of an active observation. Returns the ledger path and appends the withdrawal pending `save`, preserving the design revision |
 | `preview_profile_share` | Shows the exact public payload for a saved Factory Profile edition and its digest |
 | `prepare_profile_share` | Stages a local review packet for a confirmed public preview digest |
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |

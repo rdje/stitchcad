@@ -76,6 +76,7 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `export` | Not offered: it writes the schematic that predates drafting |
 | `stage_profile` | Save reviewed edition in the browser's Factory Profile panel |
 | `stage_profile_observation` | Save reviewed observation in the browser's Factory Profile panel |
+| `stage_profile_withdrawal` | Available through the API and MCP |
 | `preview_profile_share` | Available through the API and MCP |
 | `prepare_profile_share` | Available through the API and MCP |
 | `save` | Save project image, exports, reviewed editions and observations |
