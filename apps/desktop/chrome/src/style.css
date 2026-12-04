@@ -192,6 +192,8 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .profile-allowed-add { display: flex; align-items: center; gap: .4rem; }
 .clear-profile-evidence { display: flex; align-items: baseline; gap: .4rem; }
 .clear-profile-evidence input { width: auto; min-height: 0; }
+.profile-fields .draft-export-replace { display: flex; align-items: baseline; gap: .4rem; }
+.draft-export-replace input { width: auto; min-height: 0; }
 .profile-review { margin-block-start: .65rem; overflow-wrap: anywhere; }
 .profile-review dl { margin: .45rem 0 0; }
 .profile-review dd { margin: 0 0 .35rem; }

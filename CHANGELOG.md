@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1287 — save a pinned DXF draft on desktop
+
+Save the named DXF and record together. A stale drawing or refused save keeps both prior files.
+
 ## STITCHCAD-G1-1286 — export a pinned PDF preview in the browser
 
 Choose A0 or tiled A0, A3 or A4 and download the true-scale preview and its record.
@@ -339,16 +343,12 @@ Chrome restored the edited skirt at revision 1 with all five pieces, retained it
 ## STITCHCAD-G1-1154 — cross-check the Windows desktop target
 The desktop and junction-test sources passed the Windows x64 target check. The book records this scope and the tested Linux drawing path (D478). Native Windows execution remains owned by G5.
 ## STITCHCAD-G1-1153 — verify that the Linux viewport draws under Wayland
-
-Weston presented the five-piece reference skirt at revision 0 in a native Wayland session. The saved files matched their original checksums.
+Weston showed all five skirt pieces at revision 0. Saved file hashes matched.
 ## STITCHCAD-G1-1152 — keep Linux pattern drawing and project controls visible together
-
-GTK presents Vulkan images beneath the controls. Ubuntu X11 retained the skirt and its revision when resized, and opened it with a diagnostic when Vulkan was unavailable. The launcher keeps runtime caches local (D476, D477).
+GTK shows Vulkan below the controls. X11 retained drawing and revision through resize and reports unavailable Vulkan. Launcher caches stay local (D476, D477).
 ## STITCHCAD-G1-1151 — connect the Windows viewport to the native renderer
-
-Windows selects Direct3D 12 and refuses redirected project paths (D473). The storage code and junction test cross-check against the Windows Rust target. The build matrix owns native Windows execution.
+Windows selects Direct3D 12 and refuses redirected paths (D473). Storage and junction checks cross-compile. The matrix owns native proof.
 ## STITCHCAD-G1-1150 — configure the desktop build matrix
-
 GitHub Actions uses the checkout launcher on macOS, Windows and Linux. Windows uses local temporary stores and rejects directory junctions there (D472). The local macOS build and storage checks passed. Hosted runs follow platform integration.
 ## STITCHCAD-G1-1149 — draw a saved pattern in the macOS window
 

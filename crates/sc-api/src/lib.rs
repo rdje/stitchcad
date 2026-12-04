@@ -427,9 +427,14 @@ impl Api {
     }
 
     fn export_pattern(&mut self, args: &Value) -> Result<Value, ApiError> {
-        let path = text_of(args, "path")?.to_owned();
+        let step = self.pattern_export_step(args)?;
+        self.issue(&step)
+    }
+
+    fn pattern_export_step(&self, args: &Value) -> Result<Value, ApiError> {
+        let path = text_of(args, "path")?;
         // A path that is not plainly inside the project is refused here, by the same type the store uses.
-        FilePath::new(&path).map_err(|error| ApiError::new("scope", error.to_string()))?;
+        FilePath::new(path).map_err(|error| ApiError::new("scope", error.to_string()))?;
         let replace = matches!(
             args.as_object().and_then(|fields| fields.get("replace")),
             Some(Value::Bool(true))
@@ -437,7 +442,7 @@ impl Api {
         let mut fields = args.as_object().cloned().unwrap_or_default();
         if !replace {
             let format = fields.get("format").and_then(Value::as_text);
-            if let Some(occupied) = self.running()?.occupied_pattern_export_path(&path, format) {
+            if let Some(occupied) = self.running()?.occupied_pattern_export_path(path, format) {
                 return Err(ApiError::new(
                     "would_overwrite",
                     format!("{occupied} already exists: give replace true to write over it"),
@@ -445,7 +450,7 @@ impl Api {
             }
         }
         fields.remove("replace");
-        self.issue(&with_verb("export_pattern", &Value::Object(fields)))
+        Ok(with_verb("export_pattern", &Value::Object(fields)))
     }
 
     fn book_root(&self) -> Result<&Path, ApiError> {
@@ -524,6 +529,22 @@ impl Api {
             .as_mut()
             .ok_or_else(Self::no_design)?
             .save_graded_export(&export)?;
+        self.recorded
+            .extend([export, with_verb("save", &Value::Null)]);
+        Ok(report)
+    }
+
+    /// Saves the draft and its companion from the active session.
+    ///
+    /// # Errors
+    /// The caller lacks an authority, the export refused or the project could not save.
+    pub fn save_pattern_export(&mut self, args: &Value) -> Result<Value, ApiError> {
+        let export = self.pattern_export_step(args)?;
+        let report = self
+            .running
+            .as_mut()
+            .ok_or_else(Self::no_design)?
+            .save_pattern_export(&export)?;
         self.recorded
             .extend([export, with_verb("save", &Value::Null)]);
         Ok(report)

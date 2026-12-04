@@ -268,6 +268,23 @@ project again to export from the new drawing. A refusal leaves earlier
 exports in place and the panel shows its reason.
 [Grading modes and losses](grading.md#the-three-modes)
 
+## Save a Factory Profile DXF draft
+
+Open a drafted project and choose **Export draft**. Select a saved
+edition that accepts named-layer DXF. For example, choose
+`cutting-room · 1.0.0` and select **Save DXF draft**. StitchCAD saves
+`exports/factory/cutting-room/1.0.0.dxf` and its companion record and
+shows both paths. Keep the files together to retain the selected edition,
+export settings and profile qualifications.
+
+For a cut contour with bound notches, choose **Sample** or **Production**
+under **Notch dimensions**. The resulting file name includes the choice.
+The draft is unapproved in either case. If the DXF or companion already
+exists, select **Replace the existing draft** before saving that pair.
+An invalid profile, refused contour check or newer disk drawing leaves
+the previous files in place. Reopen a changed project before saving again.
+[Factory Profile DXF rules](dxf-output.md)
+
 ## Preview a Factory Profile
 
 Open a saved project folder and choose **Factory Profile**. Enter the

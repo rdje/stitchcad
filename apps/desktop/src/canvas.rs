@@ -133,6 +133,69 @@ impl OpenProject {
         }
     }
 
+    fn export_profile_dxf_draft(
+        &mut self,
+        session: &str,
+        view: &str,
+        profile_id: &str,
+        version: &str,
+        notch_context: Option<&str>,
+        replace: bool,
+    ) -> Result<Vec<String>, ProjectError> {
+        self.check_profile_session(session)?;
+        self.check_view(view)?;
+        let edition = self
+            .api
+            .read_profile_edition_for_display(profile_id, version)?;
+        let schema_version = edition
+            .as_object()
+            .and_then(|fields| fields.get("schema_version"))
+            .and_then(Value::as_text)
+            .ok_or_else(|| {
+                ProjectError::new("profile_schema", "The edition has no schema version.")
+            })?;
+        let mut pin = BTreeMap::from([
+            (
+                "path".to_owned(),
+                Value::Text(format!("profiles/{profile_id}/{version}.json")),
+            ),
+            ("profile_id".to_owned(), Value::Text(profile_id.to_owned())),
+            (
+                "content_version".to_owned(),
+                Value::Text(version.to_owned()),
+            ),
+            (
+                "schema_version".to_owned(),
+                Value::Text(schema_version.to_owned()),
+            ),
+        ]);
+        let notch_suffix = match notch_context {
+            None => String::new(),
+            Some(context @ ("sample" | "production")) => {
+                pin.insert("notch_context".to_owned(), Value::Text(context.to_owned()));
+                format!("-{context}")
+            }
+            Some(_) => {
+                return Err(ProjectError::new(
+                    "profile_notch_context",
+                    "Choose Sample or Production notch dimensions.",
+                ))
+            }
+        };
+        let path = format!("exports/factory/{profile_id}/{version}{notch_suffix}.dxf");
+        self.api
+            .save_pattern_export(&Value::Object(BTreeMap::from([
+                (
+                    "format".to_owned(),
+                    Value::Text("profile_dxf_draft".to_owned()),
+                ),
+                ("path".to_owned(), Value::Text(path.clone())),
+                ("factory_profile".to_owned(), Value::Object(pin)),
+                ("replace".to_owned(), Value::Bool(replace)),
+            ])))?;
+        Ok(vec![path.clone(), format!("{path}.record.json")])
+    }
+
     fn list_profile_editions(&mut self, session: &str) -> Result<Value, ProjectError> {
         self.check_profile_session(session)?;
         Ok(self
@@ -605,6 +668,126 @@ mod project_tests {
             .path
             .join("exports/graded-refused.dxf.record.json")
             .exists());
+    }
+
+    #[test]
+    fn profile_dxf_draft_exports_the_current_drawing_and_rolls_back_a_refused_save() {
+        let (fixture, _) = project_fixture("profile-dxf-draft", true);
+        let (_, mut api) =
+            open_saved_project(&fixture.root, &fixture.relative).expect("open project");
+        api.call("draft_pattern", &Value::Object(BTreeMap::new()))
+            .expect("draw the saved pattern as the native window does");
+        let mut project = OpenProject {
+            session: 8,
+            view: Some("1".to_owned()),
+            api,
+            reviewed_change: None,
+        };
+        let profile = r#"{"profile_id":"cutting-room","schema_version":"2.0","content_version":"1.0.0",
+          "system":{"vendor":"Example","product":"CAD","version_range":["12.x"]},"accepts":["dxf-aama-named"],
+          "parameters":[
+            {"name":"units","type":"enum","state":"known","domain":["mm"],"value":"mm"},
+            {"name":"dxf_version_target","type":"enum","state":"known","domain":["r12"],"value":"r12"},
+            {"name":"cut_sew_swap","type":"bool","state":"known","value":false},
+            {"name":"seam_allowance_policy","type":"enum","state":"known","domain":["included","excluded"],"value":"included"}],
+          "constraints_ast":[],"composition":{"precedence":["hard_restriction","factory_override","preference","default"]}}"#;
+        let edition = project
+            .save_profile_edition("8", parse(profile).expect("typed profile"))
+            .expect("save the pinned edition");
+        let edition_path = fixture.path.join(edition);
+        let edition_bytes = fs::read(&edition_path).expect("edition bytes");
+        let draft_path = fixture.path.join("draft.json");
+        let drawing = fs::read(&draft_path).expect("current drawing");
+        let export = |project: &mut OpenProject, session, view, notch_context, replace| {
+            project.export_profile_dxf_draft(
+                session,
+                view,
+                "cutting-room",
+                "1.0.0",
+                notch_context,
+                replace,
+            )
+        };
+        assert_eq!(
+            export(&mut project, "7", "1", None, false)
+                .expect_err("older project")
+                .code,
+            "project_changed"
+        );
+        assert_eq!(
+            export(&mut project, "8", "0", None, false)
+                .expect_err("older drawing")
+                .code,
+            "drawing_changed"
+        );
+        let files = export(&mut project, "8", "1", None, false).expect("save draft and record");
+        assert_eq!(
+            files,
+            [
+                "exports/factory/cutting-room/1.0.0.dxf",
+                "exports/factory/cutting-room/1.0.0.dxf.record.json"
+            ]
+        );
+        let stored_path = fixture.path.join(&files[0]);
+        let written = fs::read(&stored_path).expect("saved draft");
+        let record = fs::read_to_string(fixture.path.join(&files[1])).expect("saved record");
+        let parsed = parse(&record).expect("typed record");
+        let fields = parsed.as_object().expect("record fields");
+        assert_eq!(fields["approval"].as_text(), Some("unapproved"));
+        let pin = fields["factory_format"].as_object().expect("profile pin");
+        assert_eq!(pin["profile_id"].as_text(), Some("cutting-room"));
+        assert_eq!(pin["content_version"].as_text(), Some("1.0.0"));
+        assert_eq!(
+            export(&mut project, "8", "1", None, false)
+                .expect_err("protected output")
+                .code,
+            "would_overwrite"
+        );
+
+        let trace = project
+            .api
+            .call("trace", &Value::Null)
+            .expect("current trace");
+        fs::write(&draft_path, "{}").expect("simulate a newer drawing save");
+        assert_eq!(
+            export(&mut project, "8", "1", Some("sample"), false)
+                .expect_err("stale disk")
+                .code,
+            "stale_project"
+        );
+        assert_eq!(
+            project
+                .api
+                .call("trace", &Value::Null)
+                .expect("trace after refusal"),
+            trace
+        );
+        assert_eq!(
+            fs::read_to_string(&draft_path).expect("newer disk drawing"),
+            "{}"
+        );
+        fs::write(&draft_path, &drawing).expect("restore the checked drawing");
+        assert_eq!(
+            export(&mut project, "8", "1", None, true).expect("explicit replacement"),
+            files
+        );
+        assert_eq!(fs::read(stored_path).expect("replacement bytes"), written);
+        assert_eq!(
+            fs::read_to_string(fixture.path.join(&files[1])).expect("replacement record"),
+            record
+        );
+        assert_eq!(
+            fs::read(edition_path).expect("saved edition"),
+            edition_bytes
+        );
+        assert_eq!(fs::read(draft_path).expect("retained drawing"), drawing);
+        for path in ["1.0.0-sample.dxf", "1.0.0-sample.dxf.record.json"] {
+            assert!(!fixture
+                .path
+                .join("exports/factory/cutting-room")
+                .join(path)
+                .exists());
+        }
     }
 
     #[test]
@@ -1973,6 +2156,35 @@ pub(super) async fn export_graded(
         opened
             .ok_or_else(drawing_unavailable)?
             .export_graded(&view, &mode)
+    })
+    .await
+}
+
+pub(super) async fn export_profile_dxf_draft(
+    app: AppHandle,
+    session: String,
+    view: String,
+    profile_id: String,
+    version: String,
+    notch_context: Option<String>,
+    replace: bool,
+) -> Result<Vec<String>, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "project_unavailable",
+                    "Open a drafted project before exporting.",
+                )
+            })?
+            .export_profile_dxf_draft(
+                &session,
+                &view,
+                &profile_id,
+                &version,
+                notch_context.as_deref(),
+                replace,
+            )
     })
     .await
 }

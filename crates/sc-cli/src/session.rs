@@ -3516,6 +3516,21 @@ impl<R: Repository> Running<R> {
         self.step_and_save(export)
     }
 
+    /// Exports a single draft and saves its files together for interactive callers.
+    ///
+    /// # Errors
+    /// The caller lacks an authority, the export refused or the project could not save.
+    pub fn save_pattern_export(&mut self, export: &Value) -> Result<Value, Failure> {
+        let verb = export
+            .as_object()
+            .and_then(|fields| fields.get("do"))
+            .and_then(Value::as_text);
+        if verb != Some("export_pattern") {
+            return Err(Failure::usage("a draft save needs an export_pattern step"));
+        }
+        self.step_and_save(export)
+    }
+
     /// Stages a Factory Profile edition and saves it in one operation.
     ///
     /// # Errors
@@ -3567,18 +3582,19 @@ impl<R: Repository> Running<R> {
         let previous = self.state.base.clone();
         let before = self.next;
         let trace_len = self.state.trace.len();
-        let report = self.step(step)?;
         let save = Value::Object(BTreeMap::from([(
             "do".to_owned(),
             Value::Text("save".to_owned()),
         )]));
-        if let Err(failure) = self.step(&save) {
+        let outcome = self
+            .step(step)
+            .and_then(|report| self.step(&save).map(|_| report));
+        if outcome.is_err() {
             self.state.base = previous;
             self.next = before;
             self.state.trace.truncate(trace_len);
-            return Err(failure);
         }
-        Ok(report)
+        outcome
     }
 
     /// Every step that changed anything so far, and who took it.

@@ -72,7 +72,7 @@ type Grading =
   | { kind: "running"; message: string }
   | { kind: "ready"; report: GradingReport }
   | { kind: "failed"; message: string };
-type GradedExport =
+type ExportState =
   | { kind: "idle" }
   | { kind: "running" }
   | { kind: "saved"; files: string[] }
@@ -1809,26 +1809,114 @@ function ProfileEditionReview({
   );
 }
 
+function ProfileDraftExport({ session, view, disabled, setSaving }: {
+  session: string;
+  view: string;
+  disabled: boolean;
+  setSaving: (saving: boolean) => void;
+}) {
+  const [inventory, setInventory] = useState<EditionsLoad>({ kind: "loading" });
+  const [settings, setSettings] = useState({ edition: "", notchContext: "", replace: false });
+  const [result, setResult] = useState<ExportState>({ kind: "idle" });
+  const ready = inventory.kind === "ready" ? inventory.inventory : null;
+  const edition = ready?.editions.find(({ path }) => path === settings.edition);
+  const saving = result.kind === "running";
+
+  useEffect(() => {
+    let active = true;
+    invoke<string>("list_profile_editions", { session }).then((response) => {
+      if (active) setInventory({ kind: "ready", inventory: JSON.parse(response) as SavedEditions });
+    }).catch((failure: unknown) => {
+      if (active) setInventory({ kind: "failed", error: errorMessage(failure, "Saved editions could not be loaded.") });
+    });
+    return () => { active = false; };
+  }, [session]);
+
+  async function saveDraft(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (disabled || saving || !edition) return;
+    const { profile_id: profileId, content_version: contentVersion } = edition;
+    setSaving(true);
+    setResult({ kind: "running" });
+    try {
+      const files = await invoke<string[]>("export_profile_dxf_draft", {
+        session, view, profileId, contentVersion, notchContext: settings.notchContext || null, replace: settings.replace,
+      });
+      setResult({ kind: "saved", files });
+    } catch (failure) {
+      setResult({ kind: "failed", message: errorMessage(failure, "The DXF draft could not be saved.") });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return <section className="project-details profile-editor" id="draft-export-panel" aria-labelledby="draft-export-title">
+    <h2 id="draft-export-title">Factory Profile DXF draft</h2>
+    {inventory.kind === "loading" && <p role="status">Loading saved Factory Profile editions…</p>}
+    {inventory.kind === "failed" && <p className="error" role="alert">{inventory.error}</p>}
+    {ready && (ready.editions.length > 0 ? <form id="draft-export-form" onSubmit={saveDraft}>
+      <fieldset className="profile-controls profile-fields" disabled={disabled || saving} aria-busy={saving}>
+        <label><span>Factory Profile edition</span><select name="edition" value={settings.edition} required onChange={(event) => {
+          setSettings({ ...settings, edition: event.currentTarget.value, replace: false });
+          setResult({ kind: "idle" });
+        }}>
+          <option value="" disabled>Choose an edition</option>
+          {ready.editions.map(({ path, profile_id, content_version }) => <option key={path} value={path}>
+            {profile_id} · {content_version}
+          </option>)}
+        </select></label>
+        <label><span>Notch dimensions</span><select name="notch_context" value={settings.notchContext} onChange={(event) => {
+          setSettings({ ...settings, notchContext: event.currentTarget.value, replace: false });
+          setResult({ kind: "idle" });
+        }}>
+          <option value="">No bound notches</option>
+          <option value="sample">Sample</option>
+          <option value="production">Production</option>
+        </select></label>
+        <label className="draft-export-replace"><input type="checkbox" checked={settings.replace}
+          onChange={(event) => setSettings({ ...settings, replace: event.currentTarget.checked })} />
+          Replace the existing draft
+        </label>
+        <button type="submit" disabled={!edition}>Save DXF draft</button>
+      </fieldset>
+    </form> : <p role="status">Save a Factory Profile edition to use this format.</p>)}
+    {ready && ready.diagnostics.length > 0 && <ul aria-label="Edition diagnostics">
+      {ready.diagnostics.map(({ path, message }) => <li key={path}>{path} · {message}</li>)}
+    </ul>}
+    {result.kind === "failed" && <p className="error" role="alert">{result.message}</p>}
+    <div role="status">
+      {saving && <p>Saving DXF draft…</p>}
+      {result.kind === "saved" && <>
+        <p>Saved the draft and its record in the project.</p>
+        <ul>{result.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
+      </>}
+    </div>
+  </section>;
+}
+
 function App() {
   const [path, setPath] = useState("");
   const [project, setProject] = useState<Project | null>(null);
   const [state, setState] = useState<OpenState>({ kind: "idle" });
   const [moving, setMoving] = useState(false);
   const [viewError, setViewError] = useState<string | null>(null);
-  const [panel, setPanel] = useState<"pieces" | "grading" | "profile" | null>(null);
+  const [panel, setPanel] = useState<"pieces" | "grading" | "profile" | "export" | null>(null);
   const [selection, setSelection] = useState<PieceSelection | null>(null);
   const [grading, setGrading] = useState<Grading>({ kind: "idle" });
-  const [gradedExport, setGradedExport] = useState<GradedExport>({ kind: "idle" });
-  const [savingProfile, setSavingProfile] = useState(false);
+  const [gradedExport, setGradedExport] = useState<ExportState>({ kind: "idle" });
+  const [savingProject, setSavingProject] = useState(false);
   const opening = state.kind === "opening";
-  const projectBusy = opening || grading.kind === "running" || gradedExport.kind === "running" || savingProfile;
+  const projectBusy = opening || grading.kind === "running" || gradedExport.kind === "running" || savingProject;
   const drawing = project?.drawing;
   const viewportReady = drawing?.status === "ready" && drawing.piece_count > 0;
   const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
   const showingPieces = panel === "pieces" && viewportReady;
   const showingGrading = panel === "grading" && viewportReady;
   const showingProfile = panel === "profile" && project !== null;
-  const showingPanel = showingPieces || showingGrading || showingProfile;
+  const draftExportView = viewportReady && drawing?.status === "ready" && project?.session
+    ? { session: project.session, view: drawing.view } : null;
+  const showingDraftExport = panel === "export" && draftExportView !== null;
+  const showingPanel = showingPieces || showingGrading || showingProfile || showingDraftExport;
   const currentPiece = drawing?.status === "ready" && selection?.view === drawing.view
     ? pieces.find(({ name }) => name === selection.piece) : undefined;
   const cut = currentPiece?.cut_instructions;
@@ -1928,6 +2016,8 @@ function App() {
                 onClick={() => setPanel(showingPieces ? null : "pieces")}>Piece list</button>
               <button type="button" aria-controls="grading-panel" aria-expanded={showingGrading}
                 onClick={() => setPanel(showingGrading ? null : "grading")}>Grading</button>
+              {draftExportView && <button type="button" aria-controls="draft-export-panel" aria-expanded={showingDraftExport}
+                onClick={() => setPanel(showingDraftExport ? null : "export")}>Export draft</button>}
             </>}
           </fieldset>
         )}
@@ -1954,7 +2044,9 @@ function App() {
         </section>
         <div className="project-panel">
           {project && <ProfileEditor key={project.session ?? project.path} session={project.session}
-            shown={showingProfile} disabled={projectBusy || moving} saving={savingProfile} setSaving={setSavingProfile} />}
+            shown={showingProfile} disabled={projectBusy || moving} saving={savingProject && showingProfile} setSaving={setSavingProject} />}
+          {showingDraftExport && draftExportView && <ProfileDraftExport key={draftExportView.session}
+            {...draftExportView} disabled={projectBusy || moving} setSaving={setSavingProject} />}
           {project && pieces.length > 0 && (
             <section className="project-details piece-list" id="draft-piece-list" aria-labelledby="piece-list-title"
               hidden={!showingPieces} tabIndex={0}>

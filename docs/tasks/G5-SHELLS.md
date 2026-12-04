@@ -138,15 +138,15 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.rule-limit.native` `done` (1258).
 - ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2, Boolean evidence respects domains).
 - ID: `G5-SHELLS.6.compact-task-status` `done` (1260, status compaction under line cap).
-- ID: `G5-SHELLS.6.evidence-candidates` `done` (1261, scoped status).
-- ID: `G5-SHELLS.6.evidence-citations` `done` (1262, exact citation preview).
-- ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263, exact save).
-- ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264, save).
-- ID: `G5-SHELLS.6.evidence-observation` `done` (1265, private preview).
-- ID: `G5-SHELLS.6.evidence-observation.save` `done` (1266, atomic ledger append).
-- ID: `G5-SHELLS.6.evidence-observation.web` `done` (1267, preview).
-- ID: `G5-SHELLS.6.evidence-observation.web.save` `done` (1268, exact save).
-- ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269, preview).
+- ID: `G5-SHELLS.6.evidence-candidates` `done` (1261).
+- ID: `G5-SHELLS.6.evidence-citations` `done` (1262).
+- ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263).
+- ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264).
+- ID: `G5-SHELLS.6.evidence-observation` `done` (1265).
+- ID: `G5-SHELLS.6.evidence-observation.save` `done` (1266, append).
+- ID: `G5-SHELLS.6.evidence-observation.web` `done` (1267).
+- ID: `G5-SHELLS.6.evidence-observation.web.save` `done` (1268).
+- ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269).
 - ID: `G5-SHELLS.6.evidence-observation.native.save` `done` (1270).
 - ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271, preview).
 - ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272, append only).
@@ -168,10 +168,11 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2 output protection).
 - ID: `G5-SHELLS.8.web.hpgl` `done` (1285, exact roll width).
 - ID: `G5-SHELLS.8.web.pdf` `done` (1286, four PDF layouts).
-- ID: `G5-SHELLS.8.native.draft`
-  Status: `pending` (desktop named DXF with a saved pin).
+- ID: `G5-SHELLS.8.native.draft` `done` (1287, atomic save).
+- ID: `G5-SHELLS.8.native.hpgl`
+  Status: `pending` (desktop HPGL).
 - ID: `G5-SHELLS.9`
-  Status: `pending` (UI/API/MCP parity on all targets, including the native D517 collision recheck).
+  Status: `pending` (UI/API/MCP parity on all targets. D517 native recheck in 1287).
 - ID: `G5-SHELLS.10`
   Status: `pending` (pointer, keys, focus, access). D496 P2 macOS first fold two clicks. D499 P3 QEMU drags, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s; D504 P2 macOS lookup 631 vs 15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.11`
@@ -185,13 +186,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.native.draft` | `pending` | Desktop named DXF. |
+| 1 | `G5-SHELLS.8.native.hpgl` | `pending` | Plotter draft. |
 ## Acceptance Checklist
-### G5-SHELLS.8.web.pdf
-- [x] Root cause — `node target/tmp/check-browser-profile-pdf-export.mjs` on prior JS found no PDF control (rc=1).
-- [x] Addressed — four layouts retain the 100 mm square. A0 and tiled A4 match native pairs. Open units write neither file (rc=0).
-- [x] No regression — HPGL replay, JS syntax and book source checks pass (rc=0).
+### G5-SHELLS.8.native.draft
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-draft-export.cjs` on prior TSX found no export button (rc=1).
+- [x] Addressed — macOS build and exact `profile_dxf_draft_exports_the_current_drawing_and_rolls_back_a_refused_save` pass with overwrite and disk refusal (rc=0).
+- [x] No regression — desktop replay, exact `grading_uses_only_the_open_drafting_session` and book pass (rc=0).
 ## Verification Log
-1284 records D517. 1285 and 1286 reused release Wasm during the timing hold.
+D517: native MCP `profile_hpgl_export_uses_the_saved_pens_and_protects_the_companion` passed (rc=0).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1286.
+Seed `0e468ab0`. STITCHCAD-G1-1287.

@@ -717,6 +717,47 @@ async fn export_graded(
 }
 
 #[tauri::command]
+async fn export_profile_dxf_draft(
+    session: String,
+    view: String,
+    profile_id: String,
+    content_version: String,
+    notch_context: Option<String>,
+    replace: bool,
+    app: AppHandle,
+) -> Result<Vec<String>, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::export_profile_dxf_draft(
+            app,
+            session,
+            view,
+            profile_id,
+            content_version,
+            notch_context,
+            replace,
+        )
+        .await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (
+            session,
+            view,
+            profile_id,
+            content_version,
+            notch_context,
+            replace,
+            app,
+        );
+        Err(ProjectError::new(
+            "viewport",
+            "Draft export is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn navigate_viewport(action: Navigation, app: AppHandle) -> Result<(), ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
@@ -798,6 +839,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         grade_by_rules,
         check_extreme_sizes,
         export_graded,
+        export_profile_dxf_draft,
         navigate_viewport,
         select_viewport_piece,
         navigate_pointer
@@ -827,6 +869,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         grade_by_rules,
         check_extreme_sizes,
         export_graded,
+        export_profile_dxf_draft,
         navigate_viewport,
         select_viewport_piece
     ]);
