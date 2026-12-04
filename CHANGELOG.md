@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1212 — check the extreme sizes in the browser
+
+Browser Grading shows the end-size verdicts and identifies StitchCAD's read-back of its own rule data. The reference skirt reports both end-size seam failures and distinguishes undeclared limits.
+
 ## STITCHCAD-G1-1211 — compare rule and recipe grading in the desktop app
 
 Native Grading uses the current drawing's session and shows the same signed findings, tolerance classes and fixed-contour conflicts as the browser.
@@ -134,19 +138,15 @@ The skirt fold reads 660.000 mm through zoom, drag and fit. The browser shares t
 ## STITCHCAD-G1-1173 — snap to cut corners in the macOS viewport
 
 Shift-click marked the skirt fold's exact corner through drag, zoom and fit. Plain click still picked the edge. Both saved projects matched their original files.
-
 ## STITCHCAD-G1-1172 — select cut edges in the macOS viewport
 
 In the Metal window, the skirt fold highlight followed drag, zoom and fit. Blank canvas and project open cleared it. Saved files matched byte for byte.
-
 ## STITCHCAD-G1-1171 — show readable browser pattern labels
 
 Both Chrome renderers show six skirt labels without overlap at both tested fitted sizes, including beside the measurement readout (D481, D493). Saved project bytes match.
-
 ## STITCHCAD-G1-1170 — choose browser measurement units
 
 Both Chrome renderers showed the same cut edge in millimetres, centimetres and inches. The choice followed project opens in the tab and left the saved image identical.
-
 ## STITCHCAD-G1-1169 — read exact cut-edge measurements in the browser
 
 Both Chrome renderers showed the skirt front's fold edge as 660.000 mm through zoom, pan and fit. The shared geometry kernel fixes half-micrometre rounding errors in the readout (D492).

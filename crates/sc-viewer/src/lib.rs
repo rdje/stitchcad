@@ -220,6 +220,12 @@ pub mod exports {
         size_report(super::shell::Shell::grade_sizes)
     }
 
+    /// Checks the smallest and largest sizes. Returns 0 with the report or 1 with a diagnostic.
+    #[no_mangle]
+    pub extern "C" fn sc_shell_check_extreme_sizes() -> u32 {
+        size_report(super::shell::Shell::check_extreme_sizes)
+    }
+
     fn size_report(run: fn(&mut super::shell::Shell) -> Result<sc_store::Value, String>) -> u32 {
         let result = SHELL.with(|cell| match cell.borrow_mut().as_mut() {
             Some(shell) => run(shell),

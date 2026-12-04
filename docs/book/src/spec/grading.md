@@ -158,6 +158,10 @@ With `equivalence_path` it writes all of that with every quantity in `quantities
 
 A size five breaks from a valid sample can still be wrong, so `check_extremes` rebuilds the smallest and largest sizes from a `.rul` file it has written and read back, and runs every check on each. It reports `through`, which says what read that file: **this project's own engine, because no target system is available,** and that is not the same evidence. Each check fails with its own words, and none clamps anything.
 
+In the browser's Grading panel, **Check extreme sizes** shows the reader,
+the checks at each end of the declared set and the comparison with recipe
+regeneration. [Browser controls](browser-capabilities.md#check-the-smallest-and-largest-sizes)
+
 | Check | Class | What it refuses | Limit |
 | --- | --- | --- | --- |
 | `declared_domain` | numerical | A coordinate past 1 km or a piece past 10 m, which means a unit went wrong | The units chapter's |

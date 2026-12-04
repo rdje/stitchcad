@@ -127,7 +127,11 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #regeneration-result summary { cursor: pointer; }
 #regeneration-result p, #regeneration-result ul { margin-block: .4rem; overflow-wrap: anywhere; }
 #regeneration-result ul { padding-inline-start: 1.2rem; }
-#grade-comparison-title { margin: 0; font-size: .85rem; }
+#grade-comparison-title, #extreme-checks-title { margin: 0; font-size: .85rem; }
+#extreme-checks { margin-block-end: .75rem; }
+#extreme-size-results dl { display: grid; gap: .4rem; margin: .35rem 0 0; }
+#extreme-size-results dt { color: #23332d; font-weight: 650; }
+#extreme-size-results dd { font-size: .85rem; }
 #grade-tolerances { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .2rem .65rem; margin-block: .35rem; }
 #grade-tolerances dt { color: #53665b; }
 

@@ -31,6 +31,7 @@ Rule reconstruction measures dart and fold intake on the rebuilt line. The edite
 The skirt matches on sew outlines while its waist seams reach 780 µm of divergence. The book now scopes its agreement claim to the geometry it measures (D508, 1209).
 The browser shows rule and recipe results separately. The worker matches CLI digests, signed findings and bounds, distinguishes fixed contours, and preserves the sample (1210).
 Native grade-by-rules uses the same open drafting session as recipe regeneration. The chrome shows class bounds, signed findings and fixed-contour conflicts (1211).
+The browser shows end-size verdicts and names the local `.rul` reader. The skirt has one failed seam-ease check at each end. Undeclared limits have their own verdict (1212).
 
 ## Native canvas pointer input
 
@@ -121,8 +122,7 @@ An iterative walk evaluates each reached input once. Derived fields combine inpu
 
 ## Artifact uncertainty matrix
 
-The command layer evaluates the eight release rows. Known values permit, assumptions badge,
-and preferences permit with provenance. Derived inputs keep the strongest disposition and
+The command layer evaluates the eight release rows. Known values permit, assumptions badge, and preferences permit with provenance. Derived inputs keep the strongest disposition and
 any contributing preference badge. The decision carries no substitute value.
 
 ## Profile evidence citations

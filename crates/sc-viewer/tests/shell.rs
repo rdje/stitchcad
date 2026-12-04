@@ -459,6 +459,34 @@ fn grading_in_the_shell_preserves_the_sample_and_reports_the_path_differences() 
 }
 
 #[test]
+fn the_shell_checks_both_ends_and_names_its_own_rule_reader() {
+    let mut shell = open();
+    let image = shell.save_project_image().expect("save the sample");
+    let report = shell.check_extreme_sizes().expect("check both ends");
+    let report = report.as_object().expect("a report");
+    assert_eq!(
+        report["through"].as_text(),
+        Some("a .rul file, read back by this project's own engine")
+    );
+    let checks = report["checks"].as_list().expect("size checks");
+    assert_eq!(checks.len(), 18);
+    let failures: Vec<_> = checks
+        .iter()
+        .map(|check| check.as_object().expect("check fields"))
+        .filter(|check| check["verdict"].as_text() == Some("fails"))
+        .map(|check| (check["size"].as_text(), check["check"].as_text()))
+        .collect();
+    assert_eq!(
+        failures,
+        [
+            (Some("XS"), Some("seam_differential_against_ease")),
+            (Some("XL"), Some("seam_differential_against_ease")),
+        ]
+    );
+    assert_eq!(shell.save_project_image().expect("save again"), image);
+}
+
+#[test]
 fn the_book_and_the_shell_name_every_step_a_session_can_take() {
     let mut named: Vec<&str> = COVERAGE.iter().map(|(step, _)| *step).collect();
     let mut steps: Vec<&str> = STEPS.to_vec();

@@ -36,6 +36,7 @@ const gradingSizes = document.getElementById("grading-sizes");
 const gradingNotice = document.getElementById("grading-notice");
 const regenerateSizes = document.getElementById("regenerate-sizes");
 const gradeWithRules = document.getElementById("grade-with-rules");
+const checkExtremeSizes = document.getElementById("check-extreme-sizes");
 const regenerationResult = document.getElementById("regeneration-result");
 const regenerationTitle = document.getElementById("regeneration-title");
 const regenerationSizes = document.getElementById("regeneration-sizes");
@@ -46,6 +47,9 @@ const gradeNotCompared = document.getElementById("grade-not-compared");
 const gradeTolerances = document.getElementById("grade-tolerances");
 const gradeFindings = document.getElementById("grade-findings");
 const gradeFindingRows = document.getElementById("grade-finding-rows");
+const extremeChecks = document.getElementById("extreme-checks");
+const extremeCheckReader = document.getElementById("extreme-check-reader");
+const extremeSizeResults = document.getElementById("extreme-size-results");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
 const measurementUnits = document.getElementById("measurement-unit");
@@ -214,6 +218,38 @@ function showGradeComparison(comparison) {
   gradeFindings.hidden = !comparison?.findings.length;
 }
 
+function showExtremeChecks(report) {
+  const grouped = new Map();
+  for (const check of report?.checks ?? []) {
+    if (!grouped.has(check.size)) grouped.set(check.size, []);
+    grouped.get(check.size).push(check);
+  }
+  const sizes = document.createDocumentFragment();
+  const verdicts = {holds: "Passed", fails: "Failed", no_limit: "No limit declared"};
+  for (const [size, checks] of grouped) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    const failed = checks.filter(({verdict}) => verdict === "fails").length;
+    const open = checks.filter(({verdict}) => verdict === "no_limit").length;
+    summary.textContent = `${size} · ${checks.length} checks · ${failed} failed · ${open} without limits`;
+    const rows = document.createElement("dl");
+    for (const check of checks) {
+      const row = document.createElement("div");
+      const name = document.createElement("dt");
+      name.textContent = `${check.check.replaceAll("_", " ")} · ${verdicts[check.verdict] ?? check.verdict}`;
+      const detail = document.createElement("dd");
+      detail.textContent = `${check.class} · ${check.detail}`;
+      row.append(name, detail);
+      rows.append(row);
+    }
+    details.append(summary, rows);
+    sizes.append(details);
+  }
+  extremeCheckReader.textContent = report?.through ? `Source · ${report.through}` : "";
+  extremeSizeResults.replaceChildren(sizes);
+  extremeChecks.hidden = !report?.through;
+}
+
 function showGradingResult(report) {
   const sizes = document.createDocumentFragment();
   for (const size of report?.sizes ?? []) {
@@ -248,10 +284,12 @@ function showGradingResult(report) {
     }
     sizes.append(details);
   }
-  const title = report?.equivalence ? "Rule results" : "Recipe results";
+  let title = report?.equivalence ? "Rule results" : "Recipe results";
+  if (report?.through) title = "Extreme-size checks";
   regenerationTitle.textContent = report ? `${title} · revision ${report.revision}` : "";
   regenerationSizes.replaceChildren(sizes);
   regenerationResult.hidden = !report;
+  showExtremeChecks(report);
   showGradeComparison(report?.equivalence);
 }
 
@@ -473,6 +511,7 @@ async function start() {
     saveProject.disabled = busy || state === null;
     regenerateSizes.disabled = busy || gradingDetails.hidden;
     gradeWithRules.disabled = regenerateSizes.disabled;
+    checkExtremeSizes.disabled = regenerateSizes.disabled;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
@@ -530,6 +569,9 @@ async function start() {
   ));
   gradeWithRules.addEventListener("click", () => runGrading(
     gradeWithRules, "grade", "Rebuilding each size with grade rules…", "Rule grading complete.",
+  ));
+  checkExtremeSizes.addEventListener("click", () => runGrading(
+    checkExtremeSizes, "check_extremes", "Checking the smallest and largest sizes…", "Extreme-size report ready.",
   ));
 
   saveProject.addEventListener("click", () => projectOperation("Preparing project image…", async () => {

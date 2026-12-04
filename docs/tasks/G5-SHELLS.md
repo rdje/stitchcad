@@ -4,7 +4,7 @@
 
 - Tree ID: `G5-SHELLS`
 - Status: `active`
-- Roadmap lane: `ROADMAP.md` §11 G5. Requirements in §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002.
+- Roadmap lane: `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002.
 - Created: `2026-09-29`
 - Owner: repo-local workflow
 ## Goal
@@ -46,7 +46,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done` (`dcf0e2ba`, Windows x64 check, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked`
-  Goal: G5-01 needs hosted builds and a junction test after SPINE.24 and push. Display the skirt on Windows.
+  Goal: G5-01 hosted builds and junction test after SPINE.24 and push. Display the skirt on Windows.
 - ID: `G5-SHELLS.2`
   Status: `done`
 - ID: `G5-SHELLS.2.open`
@@ -187,6 +187,8 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done` (1210, browser rule run and equivalence findings).
 - ID: `G5-SHELLS.5.grade.native`
   Status: `done` (1211, native rule grading uses the active drafting session).
+- ID: `G5-SHELLS.5.extremes.web`
+  Status: `done` (1212, browser end-size verdicts and reader evidence).
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameter and diagnostic templates via `sc-api`.
@@ -212,24 +214,24 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: reviewed language pack for units, construction and warnings. Acceptance: review safety terms and coverage, use readable tokens and verify RTL preserves grain, winding and orientation.
 - ID: `G5-SHELLS.13`
   Status: `pending`
-  Goal: factory quote pack with quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date and style ID. Acceptance: trace each item to its object, diagnose missing items as blocks and keep size-run quantities in Order.
+  Goal: quote pack with quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date and style ID. Trace items to objects, block missing items and keep size-run quantities in Order.
 - ID: `G5-SHELLS.14`
   Status: `pending`
-  Goal: publish G5 parity and platform evidence and hand off to `G6-CONFORMANCE`. Give each met clause a runnable check and each open clause a named blocker.
+  Goal: publish parity and platform evidence, then hand off to `G6-CONFORMANCE`. Give met clauses runnable checks and open clauses named blockers.
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5` | `in_progress` | Browser extreme-size checks. |
+| 1 | `G5-SHELLS.5` | `in_progress` | Native extreme-size checks. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior native chrome lacks its rule action (Node rc=1).
-- [x] Addressed — macOS build and exact drawing-scoped rule test pass (rc=0).
-- [x] No regression — chrome shows 16 findings and conflicts, retaining recipe and refused opens (rc=0).
+- [x] Root cause — old Wasm lacks the extreme-size export (Node rc=1).
+- [x] Addressed — worker matches CLI reader, 18 verdicts and findings (rc=0).
+- [x] No regression — open bounds, refusal, grading and eight hashes pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, exact Rust, chrome and book pass. `.10` owns live proof.
+2026-12-04 UTC: exact Rust, release Wasm, worker/page and book pass. Live proof `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1211.
+Seed `0e468ab0`. STITCHCAD-G1-1212.

@@ -94,9 +94,15 @@
           <div class="grading-actions">
             <button id="regenerate-sizes" type="button" disabled>Regenerate from recipe</button>
             <button id="grade-with-rules" type="button" disabled>Grade with rules</button>
+            <button id="check-extreme-sizes" type="button" disabled>Check extreme sizes</button>
           </div>
           <section id="regeneration-result" aria-labelledby="regeneration-title" hidden>
             <h3 id="regeneration-title"></h3>
+            <section id="extreme-checks" aria-labelledby="extreme-checks-title" hidden>
+              <h4 id="extreme-checks-title">Checks by size</h4>
+              <p id="extreme-check-reader"></p>
+              <div id="extreme-size-results"></div>
+            </section>
             <section id="grade-comparison" aria-labelledby="grade-comparison-title" hidden>
               <h4 id="grade-comparison-title">Comparison with recipe</h4>
               <p id="grade-table-source"></p>

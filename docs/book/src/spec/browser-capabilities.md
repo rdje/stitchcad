@@ -128,6 +128,18 @@ conflicts. The canvas keeps the sample and the operation writes no files.
 Run **Regenerate from recipe** again to return to the recipe report.
 [Comparing the two paths](grading.md#comparing-the-two-paths)
 
+## Check the smallest and largest sizes
+
+Open the reference skirt and choose **Grading**, then **Check extreme
+sizes**. The report lists XS and XL. Expand either one to see each check's
+verdict, class and detail. For this skirt, both end sizes fail the seam
+ease check. A missing limit appears as **No limit declared**.
+
+The report names StitchCAD as the reader of the `.rul` data it generated.
+The comparison also shows differences against recipe regeneration. The
+canvas keeps the sample and the check writes no project files.
+[Extreme-size checks](grading.md#the-two-ends-of-the-set)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

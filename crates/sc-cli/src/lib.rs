@@ -29,7 +29,7 @@ mod release_manifest;
 mod session;
 
 pub use artifact_profile::{DxfFieldDecision, DxfFieldResolution, DxfProfileInputs};
-pub use family::{grade_rule_preview, regeneration_preview};
+pub use family::{extreme_size_preview, grade_rule_preview, regeneration_preview};
 pub use release_manifest::piece_material_preview;
 pub use sc_core::command::CommandAuthority;
 pub use session::{

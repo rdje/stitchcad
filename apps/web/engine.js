@@ -92,6 +92,10 @@ self.onmessage = async ({data}) => {
         if (wasm.sc_shell_grade_sizes() !== 0) throw new Error(output());
         result = JSON.parse(output());
         break;
+      case "check_extremes":
+        if (wasm.sc_shell_check_extreme_sizes() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
       case "save":
         if (wasm.sc_shell_save_project() !== 0) throw new Error(output());
         result = output();

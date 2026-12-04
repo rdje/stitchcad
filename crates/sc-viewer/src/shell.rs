@@ -4,8 +4,8 @@
 //! replays through the command-line program to the same result, which is the proof that this has no other way to change a Design.
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
 use sc_cli::{
-    grade_rule_preview, piece_material_preview, regeneration_preview, saved_session_opening,
-    Failure, Running,
+    extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
+    saved_session_opening, Failure, Running,
 };
 use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
 use sc_viewport::{
@@ -43,7 +43,7 @@ pub const COVERAGE: [(&str, &str); 29] = [
     ("grade", "Grade with rules in the browser Grading panel"),
     (
         "check_extremes",
-        "Not offered yet: the viewer draws one size",
+        "Check extreme sizes in the browser Grading panel",
     ),
     (
         "export_graded",
@@ -288,6 +288,18 @@ impl Shell {
             .map_err(|error| said(&error))?;
         grade_rule_preview(&record)
             .ok_or_else(|| "The rule grading report is incomplete.".to_owned())
+    }
+
+    /// Checks the smallest and largest sizes after the engine reads back the rule data.
+    ///
+    /// # Errors
+    /// The grading command could not check the size set or return its report.
+    pub fn check_extreme_sizes(&mut self) -> Result<Value, String> {
+        let record = self
+            .issue(&step_named("check_extremes"))
+            .map_err(|error| said(&error))?;
+        extreme_size_preview(&record)
+            .ok_or_else(|| "The extreme-size report is incomplete.".to_owned())
     }
 
     fn from_opening(

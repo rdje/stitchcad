@@ -21,11 +21,28 @@ pub fn grade_rule_preview(record: &Value) -> Option<Value> {
     let record = record.as_object()?;
     let report = record.get("result")?.as_object()?;
     let mut preview = size_run_preview(record, report)?;
+    preview.insert("equivalence".to_owned(), comparison_preview(report)?);
+    Some(Value::Object(preview))
+}
+
+/// Shows the extreme-size verdicts, the reader used, and the comparison with recipe regeneration.
+#[must_use]
+pub fn extreme_size_preview(record: &Value) -> Option<Value> {
+    let record = record.as_object()?;
+    let report = record.get("result")?.as_object()?;
+    Some(Value::Object(BTreeMap::from([
+        ("revision".to_owned(), record.get("revision")?.clone()),
+        ("through".to_owned(), report.get("through")?.clone()),
+        ("checks".to_owned(), report.get("checks")?.clone()),
+        ("equivalence".to_owned(), comparison_preview(report)?),
+    ])))
+}
+
+fn comparison_preview(report: &Fields) -> Option<Value> {
     let mut comparison = report.get("equivalence")?.as_object()?.clone();
     let findings = display_measurements(comparison.get("findings")?, &["difference_um"])?;
     comparison.insert("findings".to_owned(), findings);
-    preview.insert("equivalence".to_owned(), Value::Object(comparison));
-    Some(Value::Object(preview))
+    Some(Value::Object(comparison))
 }
 
 fn size_run_preview(record: &Fields, report: &Fields) -> Option<Fields> {
