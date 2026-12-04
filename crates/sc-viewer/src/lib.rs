@@ -353,6 +353,12 @@ pub mod exports {
         profile_edition_report(|shell| with_slot(1, |bytes| shell.preview_profile_targets(bytes)))
     }
 
+    /// Previews the private rule change in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_rules_preview() -> u32 {
+        profile_edition_report(|shell| with_slot(1, |bytes| shell.preview_profile_rules(bytes)))
+    }
+
     /// Saves the canonical Factory Profile edition identified by the review token in input 1.
     #[no_mangle]
     pub extern "C" fn sc_profile_parameter_save() -> u32 {

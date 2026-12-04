@@ -343,6 +343,20 @@ the exact reviewed edition and its earlier editions. Use **Download
 project image** after saving the project image to carry the changes
 to another session. [Accepted-target preview contract](factory-profiles.md#preview-accepted-artifact-targets)
 
+### Reorder or remove saved rules
+
+In **Saved editions**, view an edition with rules and choose **Edit saved
+rules**. The list shows each rule's name and explanation. Enter the next
+edition number. For example, use **Move earlier** to put the DXF version
+rule before the drawing units rule, or uncheck a rule the new edition
+should omit. You can uncheck every rule to make an edition with no rules.
+
+Choose **Preview change** and review the resulting order and constraint
+checks. **Save reviewed change** saves the exact retained rules, including
+their conditions and sources, in the new edition. The base edition stays
+available. Save and download the project image to reopen both editions.
+[Saved rule preview contract](factory-profiles.md#reorder-saved-rules-by-id)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

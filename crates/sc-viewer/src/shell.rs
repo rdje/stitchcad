@@ -321,7 +321,7 @@ impl Shell {
     pub fn read_profile_edition(&self, profile_id: &str, version: &str) -> Result<Value, String> {
         self.running
             .read_profile_edition(profile_id, version)
-            .map(|profile| sc_cli::profile_setup::edition_for_display(profile.to_value()))
+            .map(|profile| sc_cli::profile_setup::saved_edition_for_display(&profile))
             .map_err(|failure| said(&failure))
     }
 
@@ -339,6 +339,13 @@ impl Shell {
     /// The profile pin, proposed targets, rule scope or next edition refused.
     pub fn preview_profile_targets(&mut self, input: &[u8]) -> Result<Value, String> {
         self.preview_profile_change(input, Running::preview_profile_targets)
+    }
+
+    /// Previews retained rules and keeps the exact edition for an explicit save.
+    /// # Errors
+    /// The profile pin, rule list or next edition refused.
+    pub fn preview_profile_rules(&mut self, input: &[u8]) -> Result<Value, String> {
+        self.preview_profile_change(input, Running::preview_profile_rules)
     }
 
     fn preview_profile_change(

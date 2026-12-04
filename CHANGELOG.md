@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1251 — reorder or remove saved profile rules in the browser
+
+Review the new order and save exact retained rules. Earlier editions stay available.
+
 ## STITCHCAD-G1-1250 — restore notch labels in Factory Profile rules
 
 MCP evaluates notch encoding and sample notch explanations. A registry test covers all supported field and choice labels.
@@ -17,19 +21,19 @@ The rule preview accepts an ordered list of saved IDs and retains their exact co
 
 ## STITCHCAD-G1-1248 — preview an ordered Factory Profile rule list
 
-MCP validates replacement rules and reports constraint conflicts before save. Preview an empty list to clear the rules in a new edition.
+MCP checks replacement rules for conflicts. An empty list clears rules in the proposed edition.
 
 ## STITCHCAD-G1-1247 — edit accepted profile targets in the desktop app
 
-Desktop reviews the registered targets and saves the exact edition in the open project. Invalid rule scopes refuse the preview.
+Desktop saves exact reviewed targets in the open project and refuses invalid rule scopes.
 
 ## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
 
-The browser shows registered artifact targets, previews changes and saves the exact reviewed edition. A missing target in a rule scope blocks preview.
+The browser reviews and saves exact accepted targets. A missing target in a rule scope blocks preview.
 
 ## STITCHCAD-G1-1245 — preview changes to accepted profile targets
 
-MCP previews an accepted target list and reports invalid rule scopes. Stage and save to keep the reviewed edition.
+MCP previews accepted targets and reports invalid rule scopes. Stage and save the reviewed edition.
 
 ## STITCHCAD-G1-1244 — edit exact numeric domains in the desktop app
 
@@ -768,7 +772,6 @@ Darts, tucks, pleats and gathers carry measured intake. Drafting applies slash a
 ## STITCHCAD-G1-1011 — the G2 exit review,and what a person can measure
 
 G2's review reads 7 met,1 not met:a printed square on paper,which needs a person. Physical evaluation now says how,in five minutes,and how to make and measure a first toile,with each assumed constant's falsifying measurement and a record a test reads. Nothing has been performed. The frontier moves to G3.
-
 ## STITCHCAD-G1-1010 — the agent gate:two pinned-model sessions with only MCP and the book golden-match
 
 Two MCP sessions drafted the reference skirt within 10 µm of the golden. `git show a5538d8f -- CHANGELOG.md`.
@@ -784,15 +787,12 @@ Named checks caught all 31 injected reference-skirt faults. `git show ab080112 -
 ## STITCHCAD-G1-1005 — a project holds how to draw the garment,and reopens to the same bytes
 
 The saved definition reopens to byte-identical geometry and preserves design identity. `git show a427c79f -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1004 — a viewer and editor over the same commands
 
 WebGPU viewer gestures and edits replayed through the CLI to the exact export bytes. `git show 4e8f4180 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1003 — the PDF measured by renderers nobody here wrote
 
 Xpdf and CoreGraphics measured 34 PDF distances within a pixel. `git show 46341644 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1002 — the reference skirt drafts through the command line
 
 The reference skirt drafts five pieces and produces byte-identical exports. `git show ce6da343 -- CHANGELOG.md`.

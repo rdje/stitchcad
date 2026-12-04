@@ -150,6 +150,7 @@
           <section id="profile-saved-preview" class="profile-review" aria-label="Saved edition" hidden></section>
           <button id="edit-profile-parameter" type="button" aria-controls="profile-parameter-edit" aria-expanded="false" hidden>Edit parameters</button>
           <button id="edit-profile-targets" type="button" aria-controls="profile-target-edit" aria-expanded="false" hidden>Edit accepted targets</button>
+          <button id="edit-profile-rules" type="button" aria-controls="profile-rule-edit" aria-expanded="false" hidden>Edit saved rules</button>
           <section id="profile-parameter-edit" aria-label="Parameter change" hidden>
             <p id="profile-parameter-empty" role="status" hidden>No editable fields are available.</p>
             <form id="profile-parameter-form" hidden>
@@ -230,6 +231,18 @@
                 <fieldset id="profile-target-choices">
                   <legend>Accepted targets</legend>
                   <div id="profile-target-fields"></div>
+                </fieldset>
+                <button type="submit">Preview change</button>
+              </fieldset>
+            </form>
+          </section>
+          <section id="profile-rule-edit" aria-label="Saved rule change" hidden>
+            <form id="profile-rule-form">
+              <fieldset id="profile-rule-controls" class="profile-fields" disabled>
+                <label>Next edition <input id="profile-rule-version" required autocomplete="off" placeholder="1.1.0"></label>
+                <fieldset id="profile-rule-choices">
+                  <legend>Rules to keep</legend>
+                  <ol id="profile-rule-list"></ol>
                 </fieldset>
                 <button type="submit">Preview change</button>
               </fieldset>

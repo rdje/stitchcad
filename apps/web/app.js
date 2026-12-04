@@ -122,6 +122,12 @@ const profileTargetPanel = document.getElementById("profile-target-edit");
 const profileTargetForm = document.getElementById("profile-target-form");
 const profileTargetControls = document.getElementById("profile-target-controls");
 const profileTargetVersion = document.getElementById("profile-target-version");
+const profileRuleButton = document.getElementById("edit-profile-rules");
+const profileRulePanel = document.getElementById("profile-rule-edit");
+const profileRuleForm = document.getElementById("profile-rule-form");
+const profileRuleControls = document.getElementById("profile-rule-controls");
+const profileRuleList = document.getElementById("profile-rule-list");
+const profileRuleVersion = document.getElementById("profile-rule-version");
 const profileTargetFields = document.getElementById("profile-target-fields");
 const profileChangePreview = document.getElementById("profile-parameter-preview");
 const profileChangeChecks = document.getElementById("profile-parameter-checks");
@@ -223,7 +229,11 @@ function profileValueLabel(value) {
   return String(value);
 }
 
-function showProfilePreview(setup, profile, preview = profilePreview, targetChoices = []) {
+function ruleExplanation(explanations, id) {
+  return explanations && Object.hasOwn(explanations, id) ? explanations[id] : "";
+}
+
+function showProfilePreview(setup, profile, preview = profilePreview, targetChoices = [], explanations = profile.rule_explanations) {
   const title = document.createElement("h3");
   title.textContent = profile.profile_id + " · " + profile.content_version;
   const receiver = document.createElement("p");
@@ -260,6 +270,19 @@ function showProfilePreview(setup, profile, preview = profilePreview, targetChoi
   }
   preview.replaceChildren(title, receiver, review);
   if (!guided) {
+    if (explanations) {
+      const ruleList = document.createElement("ol");
+      ruleList.setAttribute("aria-label", "Rules in this edition");
+      const ruleHeading = document.createElement("p");
+      ruleHeading.textContent = profile.constraints_ast.length ? "Rules in order" : "No rules in this edition";
+      preview.append(ruleHeading);
+      for (const {id} of profile.constraints_ast) {
+        const row = document.createElement("li");
+        row.textContent = [id, ruleExplanation(explanations, id)].filter(Boolean).join(" · ");
+        ruleList.append(row);
+      }
+      if (profile.constraints_ast.length) preview.append(ruleList);
+    }
     const accepted = document.createElement("p");
     const targets = (profile.accepts ?? []).map((value) =>
       targetChoices.find((choice) => choice.value === value)?.label ?? value);
@@ -656,6 +679,7 @@ async function start() {
   let parameterAllowedValues;
   let profilePenControls = [];
   let profileTargetInputs = [];
+  let profileRuleRows = [];
   let reviewedProfileChange = null;
 
   function clearProfilePreview() {
@@ -679,8 +703,10 @@ async function start() {
     savedProfilePreview.replaceChildren();
     profileParameterButton.hidden = true;
     profileTargetButton.hidden = true;
+    profileRuleButton.hidden = true;
     closeParameterEditor();
     closeTargetEditor();
+    closeRuleEditor();
   }
 
   function clearProfileChange() {
@@ -714,6 +740,67 @@ async function start() {
     profileTargetButton.setAttribute("aria-expanded", "false");
     profileTargetVersion.value = "";
     clearProfileChange();
+  }
+
+  function closeRuleEditor() {
+    profileRuleRows = [];
+    profileRuleList.replaceChildren();
+    profileRuleControls.disabled = true;
+    profileRulePanel.hidden = true;
+    profileRuleButton.setAttribute("aria-expanded", "false");
+    profileRuleVersion.value = "";
+    clearProfileChange();
+  }
+
+  function showRuleRows() {
+    profileRuleRows.forEach(({earlier, later}, index) => {
+      earlier.disabled = index === 0;
+      later.disabled = index === profileRuleRows.length - 1;
+    });
+    profileRuleList.replaceChildren(...profileRuleRows.map(({row}) => row));
+  }
+
+  function loadRuleRows() {
+    profileRuleRows = savedProfile.constraints_ast.map(({id}) => {
+      const row = document.createElement("li");
+      const label = document.createElement("label");
+      const keep = document.createElement("input");
+      const caption = document.createElement("span");
+      keep.type = "checkbox";
+      keep.checked = true;
+      caption.textContent = id;
+      label.append(keep, caption);
+      row.append(label);
+      const explanation = ruleExplanation(savedProfile.rule_explanations, id);
+      if (explanation) {
+        const text = document.createElement("small");
+        text.textContent = explanation;
+        row.append(text);
+      }
+      const actions = document.createElement("div");
+      actions.className = "rule-actions";
+      const move = (offset, action) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = action;
+        button.setAttribute("aria-label", "Move " + id + (offset < 0 ? " earlier" : " later"));
+        button.addEventListener("click", () => {
+          if (profileRuleControls.disabled || button.disabled) return;
+          const index = profileRuleRows.indexOf(entry);
+          const next = index + offset;
+          [profileRuleRows[index], profileRuleRows[next]] = [profileRuleRows[next], entry];
+          clearProfileChange();
+          showRuleRows();
+          (button.disabled ? (offset < 0 ? entry.later : entry.earlier) : button).focus();
+        });
+        return button;
+      };
+      const entry = {id, row, keep, earlier: move(-1, "Move earlier"), later: move(1, "Move later")};
+      actions.append(entry.earlier, entry.later);
+      row.append(actions);
+      return entry;
+    });
+    showRuleRows();
   }
 
   function loadTargetFields() {
@@ -1129,6 +1216,8 @@ async function start() {
     profileParameterControls.disabled = busy || editableParameters.length === 0;
     profileTargetButton.disabled = busy || savedProfile === null;
     profileTargetControls.disabled = busy || profileTargetInputs.length === 0;
+    profileRuleButton.disabled = busy || savedProfile === null;
+    profileRuleControls.disabled = busy || profileRuleRows.length === 0;
     saveProfileChange.disabled = busy || reviewedProfileChange === null;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
@@ -1159,7 +1248,8 @@ async function start() {
       const proposal = await active.request(command, {
         profile_id, content_version, next_content_version: nextEdition.trim(), ...change,
       });
-      showProfilePreview(profileSetup, proposal.profile, profileChangePreview, parameterCatalog?.artifact_targets);
+      const explanations = command === "preview_profile_rules" ? savedProfile.rule_explanations : undefined;
+      showProfilePreview(profileSetup, proposal.profile, profileChangePreview, parameterCatalog?.artifact_targets, explanations);
       showProfileConstraintChecks(proposal.constraint_checks);
       reviewedProfileChange = proposal.review;
       saveProfileChange.hidden = false;
@@ -1244,6 +1334,7 @@ async function start() {
       showProfilePreview(profileSetup, saved, savedProfilePreview, parameterCatalog?.artifact_targets);
       profileParameterButton.hidden = false;
       profileTargetButton.hidden = false;
+      profileRuleButton.hidden = saved.constraints_ast.length === 0;
       showStatus("Saved Factory Profile edition ready.");
     });
   });
@@ -1255,6 +1346,7 @@ async function start() {
       return;
     }
     closeTargetEditor();
+    closeRuleEditor();
     profileParameterPanel.hidden = false;
     profileParameterButton.setAttribute("aria-expanded", "true");
     await projectOperation("Loading Factory Profile fields…", async () => {
@@ -1271,6 +1363,7 @@ async function start() {
       return;
     }
     closeParameterEditor();
+    closeRuleEditor();
     profileTargetPanel.hidden = false;
     profileTargetButton.setAttribute("aria-expanded", "true");
     await projectOperation("Loading accepted artifact targets…", async () => {
@@ -1288,6 +1381,29 @@ async function start() {
     if (profileTargetControls.disabled || savedProfile === null) return;
     const accepts = profileTargetInputs.filter(([, input]) => input.checked).map(([target]) => target);
     await previewProfileChange("preview_profile_targets", profileTargetVersion.value, {accepts});
+  });
+
+  profileRuleButton.addEventListener("click", () => {
+    if (profileRuleButton.disabled || profileRuleButton.hidden) return;
+    if (!profileRulePanel.hidden) {
+      closeRuleEditor();
+      return;
+    }
+    closeParameterEditor();
+    closeTargetEditor();
+    profileRulePanel.hidden = false;
+    profileRuleButton.setAttribute("aria-expanded", "true");
+    loadRuleRows();
+    profileRuleControls.disabled = false;
+    profileRuleVersion.focus();
+  });
+
+  profileRuleForm.addEventListener("input", clearProfileChange);
+  profileRuleForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (profileRuleControls.disabled || savedProfile === null) return;
+    const rule_ids = profileRuleRows.filter(({keep}) => keep.checked).map(({id}) => id);
+    await previewProfileChange("preview_profile_rules", profileRuleVersion.value, {rule_ids});
   });
 
   profileParameterChoice.addEventListener("change", selectEditableParameter);

@@ -245,7 +245,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.rule-labels`
   Status: `done` (1250, D515 notch rule labels).
 - ID: `G5-SHELLS.6.rule-order.web`
-  Status: `pending` (review and save exact ordered rule IDs in the browser).
+  Status: `done` (1251, browser rule order and removal).
+- ID: `G5-SHELLS.6.rule-order.native`
+  Status: `pending` (desktop retained rules).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -266,16 +268,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.rule-order.web` | `pending` | Review retained rules and save the exact new order. |
+| 1 | `G5-SHELLS.6.rule-order.native` | `pending` | Review and save retained rules on desktop. |
 ## Acceptance Checklist
-### G5-SHELLS.6.rule-labels
+### G5-SHELLS.6.rule-order.web
 
-- [x] Root cause — `python3 -I -B target/tmp/check-notch-rule-labels.py --fixed` found invalid notch encoding data (rc=1). Both notch fields reported unavailable against the old MCP binary.
-- [x] Addressed — same MCP probe checks both fields and the width control after rebuilding, all satisfied (rc=0).
-- [x] No regression — exact `schema::explanations::tests::registered_fields_and_choices_have_rule_labels`, mdBook and book censuses pass (rc=0).
+- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-rule-order.mjs target/tmp/before-profile-rule-order-web.js` found no rule editor (rc=1).
+- [x] Addressed — same Node probe with release Wasm checks order, removal, empty preview, invalidation, exact save and reopen (rc=0).
+- [x] No regression — Node edition, targets and parameter save probes, mdBook and censuses pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC. Registry, serial MCP notch previews and book pass.
+2026-12-04 UTC. Browser rule replay, release Wasm and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1250.
+Seed `0e468ab0`. STITCHCAD-G1-1251.

@@ -716,3 +716,22 @@ pub fn edition_for_display(edition: Value) -> Value {
 
     numbers_as_text(edition)
 }
+
+/// Presents a checked saved edition and the explanations for its current rules.
+#[must_use]
+pub fn saved_edition_for_display(profile: &Profile) -> Value {
+    let mut display = edition_for_display(profile.to_value());
+    if let Value::Object(fields) = &mut display {
+        let explanations = profile
+            .rules
+            .iter()
+            .filter_map(|rule| {
+                profile
+                    .explain_rule(&rule.id)
+                    .map(|text| (rule.id.clone(), Value::Text(text)))
+            })
+            .collect();
+        fields.insert("rule_explanations".to_owned(), Value::Object(explanations));
+    }
+    display
+}
