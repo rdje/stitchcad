@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1377 — retain 27 closed G5 rows in Git
+
 ## STITCHCAD-G1-1376 — localize browser observation review and save
 
 ## STITCHCAD-G1-1375 — share desktop observation form controls
@@ -116,10 +118,8 @@ Preview unapproved.
 ## STITCHCAD-G1-1310 — preview quote style ID, version and validated date
 ## STITCHCAD-G1-1309 — quote hardware counts and unresolved copy allocation
 ## STITCHCAD-G1-1308 — quote exact edited edge allowance widths and corners
-## STITCHCAD-G1-1307 — include seam stitch settings in the quote pack
-Report seam pairs, stitch settings and open instructions.
-## STITCHCAD-G1-1306 — preview authored POM measurement instructions
-Show landmarks, procedures and exact tolerances beside the size chart.
+## STITCHCAD-G1-1307 — quote seam pairs, stitch settings and open instructions
+## STITCHCAD-G1-1306 — preview POM landmarks, procedures and exact tolerances beside the size chart
 ## STITCHCAD-G1-1305 — preview recipe POM targets by size
 Show declared measurements in size order with ease provenance.
 ## STITCHCAD-G1-1304 — preview a quote pack piece inventory

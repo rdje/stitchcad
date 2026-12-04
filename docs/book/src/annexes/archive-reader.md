@@ -23,12 +23,18 @@ The active G5 task tree links to Git revisions with earlier completed
 catalogue leaves. The first retains the 25 leaves from 1319 through
 1345. The second retains 16 from 1347 through 1362, covering saved
 editions, review, uncertainty, format inputs and parameter editing.
+The third retains 13 from 1364 through 1376, covering accepted
+targets, rules, citations and observation forms and review. That
+revision also retains 14 completed quote leaves from 1304 through
+1317, including piece counts, measurements, notions and checked
+output in both shells.
 Use the repository history to retrieve the original task IDs and
 commit references.
 
 ```bash
 git show b5f37922945a2faa45081a3c4c66fcb4216a6238:docs/tasks/G5-SHELLS.md
 git show 41408c3860412a329931a5813672618263e17416:docs/tasks/G5-SHELLS.md
+git show e365efd630b5f499accd6f30ca60981cddb15a5c:docs/tasks/G5-SHELLS.md
 ```
 
 ## Earlier task retention

@@ -182,47 +182,23 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.retention` `done` (1346).
 - 16 closed catalogue leaves (1347–1362): `git show 41408c3860412a329931a5813672618263e17416:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.12.catalog.retention-2` `done` (1363).
-- ID: `G5-SHELLS.12.catalog.web-accepted-targets` `done` (1364).
-- ID: `G5-SHELLS.12.catalog.native-accepted-targets` `done` (1365).
-- ID: `G5-SHELLS.12.catalog.web-rule-order` `done` (1366).
-- ID: `G5-SHELLS.12.catalog.native-rule-order` `done` (1367).
-- ID: `G5-SHELLS.12.catalog.web-requirement` `done` (1368).
-- ID: `G5-SHELLS.12.catalog.native-requirement` `done` (1369).
-- ID: `G5-SHELLS.12.catalog.web-constraint-results` `done` (1370).
-- ID: `G5-SHELLS.12.catalog.native-constraint-results` `done` (1371).
-- ID: `G5-SHELLS.12.catalog.web-citations` `done` (1372).
-- ID: `G5-SHELLS.12.catalog.native-citations` `done` (1373).
-- ID: `G5-SHELLS.12.catalog.web-observation-inputs` `done` (1374).
-- ID: `G5-SHELLS.12.catalog.native-observation-inputs` `done` (1375).
-- ID: `G5-SHELLS.12.catalog.web-observation-review` `done` (1376).
+- 13 closed catalogue leaves (1364–1376): `git show e365efd630b5f499accd6f30ca60981cddb15a5c:docs/tasks/G5-SHELLS.md`.
+- ID: `G5-SHELLS.12.catalog.retention-3` `done` (1377).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
-- ID: `G5-SHELLS.13.inventory` `done` (1304).
-- ID: `G5-SHELLS.13.pom` `done` (1305).
-- ID: `G5-SHELLS.13.pom.metadata` `done` (1306).
-- ID: `G5-SHELLS.13.sewing` `done` (1307).
-- ID: `G5-SHELLS.13.allowances` `done` (1308).
-- ID: `G5-SHELLS.13.notions` `done` (1309).
-- ID: `G5-SHELLS.13.identity` `done` (1310).
-- ID: `G5-SHELLS.13.readiness` `done` (1311).
-- ID: `G5-SHELLS.13.export` `done` (1312).
-- ID: `G5-SHELLS.13.format` `done` (1313).
-- ID: `G5-SHELLS.13.web.preview` `done` (1314).
-- ID: `G5-SHELLS.13.web.save` `done` (1315).
-- ID: `G5-SHELLS.13.native.preview` `done` (1316).
-- ID: `G5-SHELLS.13.native.save` `done` (1317).
+- 14 closed quote leaves (1304–1317): `git show e365efd630b5f499accd6f30ca60981cddb15a5c:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.14` `pending` (G5 exit/G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.retention-3` | `pending` | Make room for review. |
+| 1 | `G5-SHELLS.12.catalog.native-observation-review` | `pending` | Desktop observation review and save. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-observation-review
-- [x] Root cause — browser review label stayed inline (rc=1).
-- [x] Addressed — 471 IDs, Wasm review and exact save (rc=0).
-- [x] No regression — token refusal, edit guard, reopen, input replay and book (rc=0).
+### G5-SHELLS.12.catalog.retention-3
+- [x] Root cause — task files used 1,499,915 of 1,500,000 bytes (census rc=0).
+- [x] Addressed — 27 original rows match their exact commit subjects (rc=0).
+- [x] No regression — pending work preserved, size check and book passed (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1376.
+Seed `0e468ab0`. STITCHCAD-G1-1377.
