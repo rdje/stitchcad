@@ -98,6 +98,7 @@ type ProfileParameter = {
   resolve?: "ask_human";
   evidence?: string[];
   provenance?: string;
+  transformation_stage?: "post_grade_pre_export";
 };
 type ProfileEdition = {
   profile_id: string;
@@ -112,6 +113,7 @@ type ProfileParameterSpec = {
   kind: string;
   requires_domain: boolean;
   choices: { label: string; value: string | boolean }[];
+  transformation_stage?: "post_grade_pre_export";
 };
 type ParameterCatalog = { parameters: ProfileParameterSpec[]; notch_shapes: { label: string; value: string }[] };
 type ProfileConstraintCheck = {
@@ -505,13 +507,14 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
   const existing: { parameter: ProfileParameter; spec: ProfileParameterSpec }[] = [];
   const additions: typeof existing = [];
   for (const spec of catalog?.parameters ?? []) {
-    if (!["enum", "bool", "f32", "notch_spec"].includes(spec.kind)) continue;
+    if (!["enum", "bool", "f32", "notch_spec", "vec2f"].includes(spec.kind)) continue;
     const parameter = saved.get(spec.field);
     if (parameter) {
       existing.push({ parameter, spec });
     } else {
       const draft: ProfileParameter = { name: spec.field, type: spec.kind, state: "unknown" };
       if (spec.requires_domain) draft.domain = spec.choices.map(({ value }) => value);
+      if (spec.transformation_stage) draft.transformation_stage = spec.transformation_stage;
       additions.push({ parameter: draft, spec });
     }
   }
@@ -587,12 +590,14 @@ function ProfileParameterChange({
   const domain = parameter.domain ?? [];
   const numeric = spec.kind === "f32";
   const notch = spec.kind === "notch_spec";
+  const pair = spec.kind === "vec2f";
   const numberInput = numeric && domain.length === 0;
   const options = numeric
     ? domain.map((value) => ({ label: profileValueLabel(value), value }))
     : spec.choices.filter(({ value }) => domain.length === 0 || domain.includes(value));
   const unknown = state === "unknown";
   const currentValue = unknown ? parameter.default : parameter.value;
+  const pairValues = Array.isArray(currentValue) ? currentValue : [];
   const currentChoice = options.findIndex(({ value }) => value === currentValue);
   const busy = review.kind === "preparing";
 
@@ -609,7 +614,10 @@ function ProfileParameterChange({
     delete replacement.provenance;
     if (fields.has("clear_evidence")) delete replacement.evidence;
     let value: ProfileValue | undefined;
-    if (notch) {
+    if (pair) {
+      const percentages = [read("shrinkage_x"), read("shrinkage_y")];
+      if (percentages.some((percentage) => percentage !== "")) value = percentages;
+    } else if (notch) {
       const entries = ["code", "depth_mm", "width_mm", "sample_mm"]
         .map((field) => [field, read(field)] as const)
         .filter(([, text]) => text !== "");
@@ -666,7 +674,7 @@ function ProfileParameterChange({
             <option value="assumed">Assumed</option><option value="preference">Preference</option>
             <option value="choice" disabled={spec.kind !== "bool" && domain.length === 0}>Solver choice</option>
           </select></label>
-          {state !== "choice" && !notch && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
+          {state !== "choice" && !notch && !pair && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
             {numberInput ? <input name="value" inputMode="decimal" autoComplete="off" required={!unknown}
               defaultValue={currentValue === undefined ? "" : profileValueLabel(currentValue)} />
               : <select name="value" required={!unknown} defaultValue={currentChoice < 0 ? "" : currentChoice}>
@@ -682,6 +690,13 @@ function ProfileParameterChange({
             <input name="provenance" required defaultValue={parameter.provenance ?? ""} /></label>}
         </div>
         {state !== "choice" && notch && <ProfileNotchInput key={state} value={currentValue} shapes={notchShapes} unknown={unknown} />}
+        {state !== "choice" && pair && <fieldset key={state} className="profile-fields profile-pair-fields">
+          <legend>{unknown ? "Offered default" : "Value"}</legend>
+          <label><span>X shrinkage (%)</span><input name="shrinkage_x" autoComplete="off" required={!unknown}
+            defaultValue={profileValueLabel(pairValues[0] ?? "")} /></label>
+          <label><span>Y shrinkage (%)</span><input name="shrinkage_y" autoComplete="off" required={!unknown}
+            defaultValue={profileValueLabel(pairValues[1] ?? "")} /></label>
+        </fieldset>}
         {Boolean(parameter.evidence?.length) && <label className="clear-profile-evidence">
           <input name="clear_evidence" type="checkbox" />Clear this field’s evidence references for the proposed edition
         </label>}

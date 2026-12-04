@@ -30,9 +30,9 @@ MCP preview checks authority and version, preserving trace and bytes. Generated 
 Browser reviewed save retains exact bytes and replays both editions (1229). D513 checks ReasonBraid lineage, listener handles and ready status. Live proof blocks an additional held file, cleanup stays strict, and 65 fixtures/36 guard faults pass (1230).
 Native preview checks exact numbers, false, evidence, authored conflicts and stale sessions without staging (1231). Native save keeps canonical bytes in Rust, reuses the browser review digest and rolls back a stale write (1232).
 Both shells group saved and undeclared scalar fields. Browser replay refuses a negative width and saves exact 1500.25 mm, false and an enum, keeping the prior edition (1233). The desktop build and replay verify the same typed additions and reopen (1234).
-Browser notch editing uses all registered shapes and distinct exact dimensions. D514 documents required `sample_mm` in both notch declarations. The Wasm replay refuses its absence, preserves optional width and saves independent production and sample entries (1235).
-Desktop uses the same notch shapes and required dimensions. Chrome build and focused replay verify open defaults, missing sample value refusals for both fields, exact saved dimensions, unchanged prior editions and reopen (1236).
+Both shells edit registered notch shapes and preserve independent production/sample values. D514 documents required `sample_mm` for both. Browser and desktop replays verify missing sample refusals, exact dimensions, optional width, open defaults and reopen (1235–1236).
 Browser shrinkage editing preserves signed X/Y values, explicit zero and the declared post-grade stage. The Wasm replay checks open defaults, missing-axis refusal, exact save and reopen against earlier editions (1237).
+Desktop shrinkage copies the registry stage for a new field. Chrome build and replay preserve signed percentages, zero, complete defaults, prior editions and exact canonical bytes through reopen (1238).
 
 ## Native canvas pointer input
 

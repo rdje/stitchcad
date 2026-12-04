@@ -8,11 +8,9 @@
 - Owner: repo-local workflow
 
 D497 fixed1177 (cleanup protects saved projects), D498 fixed1178 (live presence), D513 fixed1230 (handoff). [SPINE](SPINE.md). D514 fixed1235 (required sample notch value). [G5](G5-SHELLS.md).
-D297 fixed0476. [whole workflow/independent-permission closure](../history/window23.md#stitchcad-devnotes-part631md). D295/D296 fixed0475. [whole discarded-context/tool-scope closure](../history/window23.md#stitchcad-devnotes-part630md).
-D294 fixed0473. [model/source runtime boundary](../history/window23.md#stitchcad-devnotes-part628md). D293 P0 fixed0472. [diagnosis, ownership and API](../history/window23.md#stitchcad-devnotes-part627md).
-D292 fixed0445. [ontology clause](../history/window23.md#stitchcad-devnotes-part625md). D290/D291 fixed0442. [native reserve/setup ledger](../history/stitchcad-devnotes-part597.md).
-D289 fixed0441. [native source-copy privacy proof](../history/stitchcad-devnotes-part593.md). D287/D288 fixed0440. [native bypass and package metadata](../history/stitchcad-devnotes-part592.md).
-D285 runtime fixed0437; persistence/reopen issuance/order fixed0990 in G1-SLICE.10. [D285/D286 runtime and claim closure](../history/stitchcad-devnotes-part591.md). D283/D284 fixed. [correction and proofs](../history/stitchcad-devnotes-part581.md).
+D297 fixed0476. [workflow and independent permission](../history/window23.md#stitchcad-devnotes-part631md). D295/D296 fixed0475. [discarded context and tool scope](../history/window23.md#stitchcad-devnotes-part630md).
+D294 fixed0473. [runtime boundary](../history/window23.md#stitchcad-devnotes-part628md). D293 P0 fixed0472. [diagnosis and API](../history/window23.md#stitchcad-devnotes-part627md). D292 fixed0445. [ontology clause](../history/window23.md#stitchcad-devnotes-part625md). D290/D291 fixed0442. [reserve/setup ledger](../history/stitchcad-devnotes-part597.md).
+D289 fixed0441. [source-copy privacy](../history/stitchcad-devnotes-part593.md). D287/D288 fixed0440. [bypass/package metadata](../history/stitchcad-devnotes-part592.md). D285 runtime fixed0437; persistence/reopen issuance/order fixed0990 (G1-SLICE.10). [D285/D286 proofs](../history/stitchcad-devnotes-part591.md). D283/D284 fixed. [correction proofs](../history/stitchcad-devnotes-part581.md).
 ## Goal
 
 Every activity, phase, gate and parallel track in `ROADMAP.md` is owned by a

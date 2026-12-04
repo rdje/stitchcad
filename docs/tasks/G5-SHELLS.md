@@ -209,9 +209,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-save.native`
   Status: `done` (1232, exact desktop save).
 - ID: `G5-SHELLS.6.parameter-add.web`
-  Status: `done` (1233, add browser scalar fields).
+  Status: `done` (1233, web adds scalars).
 - ID: `G5-SHELLS.6.parameter-add.native`
-  Status: `done` (1234, add desktop scalar fields).
+  Status: `done` (1234, desktop adds scalars).
 - ID: `G5-SHELLS.6.parameter-notch.web`
   Status: `done` (1235, web notches, D514).
 - ID: `G5-SHELLS.6.parameter-notch.native`
@@ -219,7 +219,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-pair.web`
   Status: `done` (1237, web shrinkage).
 - ID: `G5-SHELLS.6.parameter-pair.native`
-  Status: `pending` (desktop shrinkage).
+  Status: `done` (1238, desktop shrinkage).
+- ID: `G5-SHELLS.6.parameter-pens.web`
+  Status: `pending` (exact browser pen assignments).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -240,16 +242,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-pair.native` | `pending` | Edit desktop shrinkage. |
+| 1 | `G5-SHELLS.6.parameter-pens.web` | `pending` | Edit plotter pens. |
 ## Acceptance Checklist
-### G5-SHELLS.6.parameter-pair.web
+### G5-SHELLS.6.parameter-pair.native
 
-- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-pair.mjs` with sibling `before-profile-parameter-pair.js` omitted shrinkage (rc=1).
-- [x] Addressed — Node verifies signed pairs, zero, open defaults, stage and reopen (rc=0).
-- [x] No regression — browser notch, scalar addition and exact save replays pass (rc=0).
+- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-pair.cjs` with sibling `before-profile-parameter-pair.tsx` lacked shrinkage (rc=1).
+- [x] Addressed — Node verifies signed pairs, zero, stage and reopen (rc=0).
+- [x] No regression — chrome build, notch, scalar and reviewed save replays pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: browser shrinkage replay and book pass.
+2026-12-04 UTC: desktop chrome, shrinkage replay and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1237.
+Seed `0e468ab0`. STITCHCAD-G1-1238.

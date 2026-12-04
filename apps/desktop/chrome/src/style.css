@@ -170,7 +170,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 #saved-profile-editions { margin-block: .45rem .7rem; padding-block-end: .55rem; border-block-end: 1px solid #dfe6dc; }
 #saved-profile-editions ul { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
 .edit-profile-parameter, #profile-parameter-edit { margin-block-start: .55rem; }
-.profile-notch-fields { min-width: 0; margin: 0; padding: .5rem; border: 1px solid #dfe6dc; }
+.profile-notch-fields, .profile-pair-fields { min-width: 0; margin: 0; padding: .5rem; border: 1px solid #dfe6dc; }
 .clear-profile-evidence { display: flex; align-items: baseline; gap: .4rem; }
 .clear-profile-evidence input { width: auto; min-height: 0; }
 .profile-review { margin-block-start: .65rem; overflow-wrap: anywhere; }

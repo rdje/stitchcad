@@ -640,7 +640,8 @@ badge uncompensated geometry and record the declared stage. With `blocks_all` th
 A recorded pair such as `[2, -1]` compensates for two percent X shrinkage and one percent Y
 expansion at that stage. The canonical profile retains the original pair and the draft
 record shows the applied field. [DXF output](dxf-output.md) · [HPGL output](interchange-dialects.md) ·
-[Browser material shrinkage editor](browser-capabilities.md#edit-material-shrinkage)
+[Browser material shrinkage editor](browser-capabilities.md#edit-material-shrinkage) ·
+[desktop material shrinkage editor](native-desktop.md#edit-material-shrinkage)
 
 An open `seam_allowance_policy` that permits drafting leaves the cut contour and
 its notches out of an HPGL review. The plot shows that the cut contour is open,

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1238 — edit signed material shrinkage in the desktop app
+
+The desktop editor saves exact X and Y percentages with the declared post-grade stage. The focused replay covered partial-pair refusal, open defaults, zero and reopening the saved editions.
+
 ## STITCHCAD-G1-1237 — edit signed material shrinkage in the browser
 
 Material shrinkage accepts both signed percentages in X, Y order. The editor keeps the declared post-grade stage and can preview an open answer or save exact percentages in a new edition.
@@ -498,19 +502,15 @@ HPGL selects and checks the profile's cut or net contour and qualifies downstrea
 ## STITCHCAD-G1-1087 — plot review paths while seam allowance is open
 
 HPGL review drafts keep sew lines, labels and drills, and qualify omitted cut contours and notches (`57f18f00`).
-
 ## STITCHCAD-G1-1086 — apply saved material compensation to HPGL drafts
 
 HPGL checks compensated geometry and qualifies uncompensated review plots when policy permits (`d518ff2d`).
-
 ## STITCHCAD-G1-1085 — check material width and knife bends before plotting
 
 HPGL checks cross-grain width and knife bends and records the scalar settings that passed (`c6215eb8`).
-
 ## STITCHCAD-G1-1084 — export HPGL drafts with saved Factory Profile pens
 
 HPGL uses the exact profile pin, shows assumed pens and protects both output paths (`36ddd3d3`).
-
 ## STITCHCAD-G1-1083 — print size, quantity and draft status on HPGL labels
 
 HPGL plots labels at authored anchors, checks characters, reserves space and shows assumed pen maps (`3002766e`).
