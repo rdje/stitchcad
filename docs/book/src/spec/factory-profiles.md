@@ -1341,6 +1341,11 @@ and the citations it already carries. The observation statuses and
 selection order follow the same rules as in the
 [browser editor](#edit-evidence-citations-in-the-browser).
 
+The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
+expands observation status, result and citation controls. Observed
+values and IDs stay exact. **Withdraw** opens the withdrawal form for
+the active observation named by that button.
+
 For example, to keep a current cutting-width observation and drop a
 withdrawn citation, leave the current one checked and clear the
 withdrawn one. Enter the next edition and select **Preview change**.

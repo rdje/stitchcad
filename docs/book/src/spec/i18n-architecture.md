@@ -280,9 +280,10 @@ labels and length comparisons while keeping exact values and scope.
 The [browser](browser-capabilities.md#add-a-length-rule) and
 [desktop](native-desktop.md#add-a-length-rule) constraint verdicts expand
 their labels and preserve the engine’s explanation text.
-The [browser citation editor](factory-profiles.md#edit-evidence-citations-in-the-browser)
-expands its controls, observation status and result text. It keeps IDs,
-values, receiver settings and ledger order exact.
+The [browser](factory-profiles.md#edit-evidence-citations-in-the-browser) and
+[desktop](factory-profiles.md#edit-evidence-citations-on-desktop) citation
+editors expand their controls, observation status and result text. They
+keep IDs, values, receiver settings and ledger order exact.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and

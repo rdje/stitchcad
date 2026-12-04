@@ -957,7 +957,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         onClick={() => toggleEditor("requirement")}>{shellMessage("profile-requirement-add")}</button>}
     {profile.parameters.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-evidence-edit" aria-expanded={editing === "evidence"} disabled={disabled}
-      onClick={() => toggleEditor("evidence")}>Edit evidence citations</button>}
+      onClick={() => toggleEditor("evidence")}>{shellMessage("profile-citation-edit")}</button>}
     {profile.parameters.length > 0 && profile.accepts.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-observation-edit" aria-expanded={editing === "observation"} disabled={disabled}
       onClick={() => toggleEditor("observation")}>Record an observation</button>}
@@ -1004,13 +1004,13 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
         catalog={catalog} />}
     </section>
-    <section id="profile-evidence-edit" aria-label="Evidence citations" hidden={editing !== "evidence"}>
+    <section id="profile-evidence-edit" aria-label={shellMessage("profile-citation-region")} hidden={editing !== "evidence"}>
       {editing === "evidence" && !catalog && loading}
       {editing === "evidence" && catalog && <>
         <div className="profile-fields">
-          <label><span>Field</span>
+          <label><span>{shellMessage("profile-citation-field")}</span>
             <select value={selection} disabled={disabled} autoFocus onChange={(event) => setSelection(event.currentTarget.value)}>
-              <option value="" disabled>Choose a field</option>
+              <option value="" disabled>{shellMessage("profile-citation-choose-field")}</option>
               {existing.map(({ parameter, spec }) => <option key={parameter.name} value={parameter.name}>{spec.label}</option>)}
             </select>
           </label>
@@ -1117,14 +1117,14 @@ function ProfileEvidenceChange({
       const { observations } = JSON.parse(response) as { observations: ProfileEvidence[] };
       if (active) setLookup({ kind: "ready", observations });
     }).catch((failure: unknown) => {
-      if (active) setLookup({ kind: "failed", message: errorMessage(failure, "The matching observations could not be loaded.") });
+      if (active) setLookup({ kind: "failed", message: errorMessage(failure, shellMessage("profile-citation-read-failed")) });
     });
     return () => { active = false; };
   }, [session, profileId, contentVersion, field]);
 
-  if (lookup.kind === "loading") return <p role="status">Loading matching observations…</p>;
+  if (lookup.kind === "loading") return <p role="status">{shellMessage("profile-citation-reading")}</p>;
   if (lookup.kind === "failed") return <p className="error" role="alert">{lookup.message}</p>;
-  if (!lookup.observations.length) return <p role="status">No matching observations for this field.</p>;
+  if (!lookup.observations.length) return <p role="status">{shellMessage("profile-citation-empty")}</p>;
   async function previewChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const selected = new Set(new FormData(event.currentTarget).getAll("citation").map(String));
@@ -1136,7 +1136,7 @@ function ProfileEvidenceChange({
     <form id="profile-evidence-form" onSubmit={previewChange} onInput={clear}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
         <fieldset className="profile-evidence-choices">
-          <legend>Observations to cite</legend>
+          <legend>{shellMessage("profile-citation-choices")}</legend>
           <ul className="profile-evidence-list">
             {lookup.observations.map(({ observation, status }, index) => {
               const { id, claim, system, target, observer, date, procedure, result } = observation;
@@ -1144,17 +1144,19 @@ function ProfileEvidenceChange({
               return <li key={id}>
                 <label><input type="checkbox" name="citation" value={id} defaultChecked={cited.has(id)}
                   aria-describedby={details} /><span>{id}</span></label>
-                <small id={details}>{[observationStatuses[status], observationResults[result], "Observed " + profileValueLabel(claim.value),
-                  [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure].join(" · ")}</small>
-                {status === "active" && <button type="button" aria-label={"Withdraw observation " + id}
-                  onClick={() => openWithdrawal(id)}>Withdraw</button>}
+                <small id={details}>{shellMessage("profile-citation-observation", {
+                  status, result, value: profileValueLabel(claim.value),
+                  receiver: [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure,
+                })}</small>
+                {status === "active" && <button type="button" aria-label={shellMessage("profile-citation-withdraw-observation", {id})}
+                  onClick={() => openWithdrawal(id)}>{shellMessage("profile-citation-withdraw")}</button>}
               </li>;
             })}
           </ul>
         </fieldset>
-        <label><span>Next edition</span><input required value={nextEdition} autoComplete="off"
+        <label><span>{shellMessage("profile-change-edition")}</span><input required value={nextEdition} autoComplete="off"
           placeholder="1.1.0" onChange={(event) => setNextEdition(event.currentTarget.value)} /></label>
-        <button type="submit">Preview change</button>
+        <button type="submit">{shellMessage("profile-change-preview")}</button>
       </fieldset>
     </form>
     {review.kind !== "idle" &&

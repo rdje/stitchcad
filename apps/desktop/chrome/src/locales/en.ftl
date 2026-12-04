@@ -556,6 +556,7 @@ profile-citation-empty = No matching observations for this field.
 profile-citation-choices = Observations to cite
 profile-citation-choose-field = Choose a field
 profile-citation-reading = Loading matching observations…
+profile-citation-read-failed = The matching observations could not be loaded.
 profile-citation-withdraw = Withdraw
 profile-citation-withdraw-observation = Withdraw observation { $id }
 profile-citation-observation =
