@@ -1187,6 +1187,10 @@ Choose **Preview observation** to review those details. For a known
 older observation you are correcting, provide its ID in **Supersedes
 observation ID** and use a new ID for the proposed record.
 
+The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
+expands the form labels, typed value hints and preview action. JSON
+examples, SHA-256, receiver versions and entered values stay readable.
+
 The form offers named choices for enum and Boolean fields. Enter
 lengths as numbers and compound fields as JSON, such as a pen map
 with a `draw` assignment. In a JSON field, write decimals as text.

@@ -6,7 +6,9 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
-## STITCHCAD-G1-1373 — share desktop evidence citation controls
+## STITCHCAD-G1-1374 — localize browser observation form controls
+
+## STITCHCAD-G1-1373 — share desktop citation controls
 
 ## STITCHCAD-G1-1372 — localize browser evidence citation controls
 
@@ -103,14 +105,12 @@ Show exact HPGL target widths (D521).
 
 ## STITCHCAD-G1-1314 — match browser quote readiness and details to the CLI
 
-## STITCHCAD-G1-1313 — save a printable quote document
-Save HTML with the exact JSON.
-## STITCHCAD-G1-1312 — save a checked per-garment quote pack
-Save quote JSON by digest and protect conflicting bytes.
+## STITCHCAD-G1-1313 — save printable quote HTML with the exact JSON
+## STITCHCAD-G1-1312 — save checked quote by digest, protect conflicting bytes
 ## STITCHCAD-G1-1311 — report per-garment quote readiness
-Check quote fields, seam walks and references. Preview unapproved.
+Check fields, seam walks and references. Preview unapproved.
 ## STITCHCAD-G1-1310 — preview authored quote issue data
-Keep the style ID, version and validated date with the quote pack.
+Keep style ID, version and validated date with the pack.
 ## STITCHCAD-G1-1309 — preview quote pack notions and counts
 Show hardware and unresolved copy allocation.
 ## STITCHCAD-G1-1308 — preview quote pack edge allowances

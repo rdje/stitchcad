@@ -198,7 +198,7 @@
           <button id="edit-profile-rules" type="button" aria-controls="profile-rule-edit" aria-expanded="false" hidden></button>
           <button id="add-profile-requirement" type="button" aria-controls="profile-requirement-edit" aria-expanded="false" hidden></button>
           <button id="edit-profile-evidence" type="button" aria-controls="profile-evidence-edit" aria-expanded="false" hidden></button>
-          <button id="record-profile-observation" type="button" aria-controls="profile-observation-edit" aria-expanded="false" hidden>Record an observation</button>
+          <button id="record-profile-observation" type="button" aria-controls="profile-observation-edit" aria-expanded="false" hidden></button>
           <button id="withdraw-profile-observation" type="button" aria-controls="profile-withdrawal-edit" aria-expanded="false" hidden>Withdraw an observation</button>
           <section id="profile-uncertainty" class="profile-review" tabindex="-1" hidden>
             <details id="profile-format-policy">
@@ -347,33 +347,33 @@
               </fieldset>
             </form>
           </section>
-          <section id="profile-observation-edit" aria-label="New evidence observation" hidden>
+          <section id="profile-observation-edit" hidden>
             <form id="profile-observation-form">
               <fieldset id="profile-observation-controls" class="profile-fields" disabled>
-                <label>Observation ID <input name="id" required autocomplete="off" placeholder="ev:cut-line"></label>
-                <label>Field <select id="profile-observation-field" required></select></label>
-                <label id="profile-observation-choice-row" hidden>Observed value <select id="profile-observation-choice" required disabled></select></label>
-                <label id="profile-observation-value-row" hidden>Observed value
+                <label><span id="profile-observation-id-label"></span> <input name="id" required autocomplete="off" placeholder="ev:cut-line"></label>
+                <label><span id="profile-observation-field-label"></span> <select id="profile-observation-field" required></select></label>
+                <label id="profile-observation-choice-row" hidden><span id="profile-observation-choice-label"></span> <select id="profile-observation-choice" required disabled></select></label>
+                <label id="profile-observation-value-row" hidden><span id="profile-observation-value-label"></span>
                   <input id="profile-observation-value" required disabled autocomplete="off" aria-describedby="profile-observation-value-hint">
                   <small id="profile-observation-value-hint"></small>
                 </label>
-                <label>Exact receiver version <input id="profile-observation-receiver" name="receiver" required autocomplete="off" placeholder="13.2"></label>
-                <label>Artifact target <select id="profile-observation-target" name="target" required></select></label>
-                <label>Import settings (JSON) <textarea name="settings" required rows="2">{}</textarea></label>
-                <label>Artifact paths and SHA-256 digests (JSON) <textarea name="artifacts" required rows="3"></textarea></label>
-                <label>Procedure <textarea name="procedure" required rows="3"></textarea></label>
-                <label>Observer <input name="observer" required></label>
-                <label>Date <input name="date" type="date" required></label>
-                <label>Recorded result
+                <label><span id="profile-observation-receiver-label"></span> <input id="profile-observation-receiver" name="receiver" required autocomplete="off" placeholder="13.2"></label>
+                <label><span id="profile-observation-target-label"></span> <select id="profile-observation-target" name="target" required></select></label>
+                <label><span id="profile-observation-settings-label"></span> <textarea name="settings" required rows="2">{}</textarea></label>
+                <label><span id="profile-observation-artifacts-label"></span> <textarea name="artifacts" required rows="3"></textarea></label>
+                <label><span id="profile-observation-procedure-label"></span> <textarea name="procedure" required rows="3"></textarea></label>
+                <label><span id="profile-observation-observer-label"></span> <input name="observer" required></label>
+                <label><span id="profile-observation-date-label"></span> <input name="date" type="date" required></label>
+                <label><span id="profile-observation-result-label"></span>
                   <select name="result" required>
-                    <option value="" disabled selected>Choose a result</option>
-                    <option value="accepted">Accepted</option>
-                    <option value="rejected">Rejected</option>
-                    <option value="inconclusive">Inconclusive</option>
+                    <option id="profile-observation-result-placeholder" value="" disabled selected></option>
+                    <option id="profile-observation-result-accepted" value="accepted"></option>
+                    <option id="profile-observation-result-rejected" value="rejected"></option>
+                    <option id="profile-observation-result-inconclusive" value="inconclusive"></option>
                   </select>
                 </label>
-                <label>Supersedes observation ID (optional) <input name="supersedes" autocomplete="off"></label>
-                <button type="submit">Preview observation</button>
+                <label><span id="profile-observation-supersedes-label"></span> <input name="supersedes" autocomplete="off"></label>
+                <button id="preview-profile-observation" type="submit"></button>
               </fieldset>
             </form>
             <section id="profile-observation-preview" class="profile-review" aria-label="Proposed observation" hidden></section>

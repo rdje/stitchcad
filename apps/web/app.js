@@ -811,6 +811,29 @@ function configureProfileCitationControls(message) {
   document.getElementById("preview-profile-citations").textContent = message("profile-change-preview");
 }
 
+function configureProfileObservationControls(message) {
+  profileObservationButton.textContent = message("profile-observation-record");
+  profileObservationPanel.setAttribute("aria-label", message("profile-observation-region"));
+  document.getElementById("profile-observation-id-label").textContent = message("profile-observation-id");
+  document.getElementById("profile-observation-field-label").textContent = message("profile-citation-field");
+  document.getElementById("profile-observation-choice-label").textContent = message("profile-observation-value");
+  document.getElementById("profile-observation-value-label").textContent = message("profile-observation-value");
+  document.getElementById("profile-observation-receiver-label").textContent = message("profile-observation-receiver");
+  document.getElementById("profile-observation-target-label").textContent = message("profile-evidence-target");
+  document.getElementById("profile-observation-settings-label").textContent = message("profile-observation-settings");
+  document.getElementById("profile-observation-artifacts-label").textContent = message("profile-observation-artifacts");
+  document.getElementById("profile-observation-procedure-label").textContent = message("profile-evidence-procedure");
+  document.getElementById("profile-observation-observer-label").textContent = message("profile-observation-observer");
+  document.getElementById("profile-observation-date-label").textContent = message("profile-observation-date");
+  document.getElementById("profile-observation-result-label").textContent = message("profile-observation-result");
+  document.getElementById("profile-observation-result-placeholder").textContent = message("profile-observation-choose-result");
+  document.getElementById("profile-observation-result-accepted").textContent = message("profile-evidence-accepted");
+  document.getElementById("profile-observation-result-rejected").textContent = message("profile-evidence-rejected");
+  document.getElementById("profile-observation-result-inconclusive").textContent = message("profile-evidence-inconclusive");
+  document.getElementById("profile-observation-supersedes-label").textContent = message("profile-observation-supersedes-optional");
+  document.getElementById("preview-profile-observation").textContent = message("profile-observation-preview");
+}
+
 function configureDraftExportControls(message) {
   document.getElementById("export-format-label").textContent = message("draft-export-format");
   document.getElementById("export-format-canonical").textContent = message("draft-pattern-json");
@@ -1047,6 +1070,7 @@ async function start() {
   configureProfileRuleControls(shellMessage);
   configureProfileRequirementControls(shellMessage);
   configureProfileCitationControls(shellMessage);
+  configureProfileObservationControls(shellMessage);
   configureDraftExportControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
@@ -1408,7 +1432,7 @@ async function start() {
     profileObservationChoiceRow.hidden = !useChoice;
     profileObservationChoice.disabled = !useChoice;
     profileObservationChoice.replaceChildren();
-    addSelectOption(profileObservationChoice, "", "Choose a value").disabled = true;
+    addSelectOption(profileObservationChoice, "", shellMessage("profile-parameter-choose-value")).disabled = true;
     for (const [index, {label}] of choices.entries()) addSelectOption(profileObservationChoice, String(index), label);
     profileObservationChoice.value = "";
     const useText = field !== undefined && !useChoice;
@@ -1416,10 +1440,10 @@ async function start() {
     profileObservationValue.disabled = !useText;
     profileObservationValue.value = "";
     profileObservationValueHint.textContent = {
-      f32: "Millimetres, for example 1500.25.",
-      vec2f: 'A JSON pair, for example ["-0.8", "1.25"].',
-      notch_spec: "A JSON record with the notch code and dimensions.",
-      pen_map: "A JSON object with registered pen functions and numbers.",
+      f32: shellMessage("profile-observation-hint-length"),
+      vec2f: shellMessage("profile-observation-hint-pair"),
+      notch_spec: shellMessage("profile-observation-hint-notch"),
+      pen_map: shellMessage("profile-observation-hint-pens"),
     }[field?.kind] ?? "";
     clearObservationPreview();
   }
@@ -2579,10 +2603,10 @@ async function start() {
     closeProfileEditors();
     profileObservationPanel.hidden = false;
     profileObservationButton.setAttribute("aria-expanded", "true");
-    await projectOperation("Loading fields for the observation…", async () => {
+    await projectOperation(shellMessage("profile-observation-loading"), async () => {
       parameterCatalog ??= await active.request("describe_profile_parameters");
       const catalog = new Map(parameterCatalog.parameters.map((spec) => [spec.field, spec]));
-      addSelectOption(profileObservationField, "", "Choose a field").disabled = true;
+      addSelectOption(profileObservationField, "", shellMessage("profile-citation-choose-field")).disabled = true;
       for (const {name} of savedProfile.parameters) {
         const field = catalog.get(name);
         if (!field) continue;

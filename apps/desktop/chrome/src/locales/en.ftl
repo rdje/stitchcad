@@ -571,3 +571,22 @@ profile-citation-observation =
         [inconclusive] { profile-evidence-inconclusive }
        *[other] { $result }
     } · Observed { $value } · { $receiver } · { $target } · { $observer } · { $date } · { $procedure }
+
+profile-observation-record = Record an observation
+profile-observation-region = New evidence observation
+profile-observation-id = Observation ID
+profile-observation-value = Observed value
+profile-observation-receiver = Exact receiver version
+profile-observation-settings = Import settings ({ "JSON" })
+profile-observation-artifacts = Artifact paths and { "SHA-256" } digests ({ "JSON" })
+profile-observation-observer = Observer
+profile-observation-date = Date
+profile-observation-result = Recorded result
+profile-observation-choose-result = Choose a result
+profile-observation-supersedes-optional = Supersedes observation ID (optional)
+profile-observation-preview = Preview observation
+profile-observation-loading = Loading fields for the observation…
+profile-observation-hint-length = Millimetres, for example 1500.25.
+profile-observation-hint-pair = A { "JSON" } pair, for example { "[\"-0.8\", \"1.25\"]" }.
+profile-observation-hint-notch = A { "JSON" } record with the notch code and dimensions.
+profile-observation-hint-pens = A { "JSON" } object with registered pen functions and numbers.
