@@ -41,19 +41,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
 - ID: `G5-SHELLS.1.targets.verify.wayland`
-  Status: `done`
-  Evidence: `692c4991`. Wayland drew five pieces at saved revision 0.
+  Status: `done` (`692c4991`, Wayland drew five pieces at saved revision 0).
 - ID: `G5-SHELLS.1.targets.verify.windows`
-  Status: `done`
-  Evidence: `dcf0e2ba` (Windows x64 check, D478).
+  Status: `done` (`dcf0e2ba`, Windows x64 check, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked`
   Goal: G5-01 needs hosted builds and a junction test after SPINE.24 and push. Display the skirt on Windows.
 - ID: `G5-SHELLS.2`
   Status: `done`
 - ID: `G5-SHELLS.2.open`
-  Status: `done`
-  Evidence: `0d6bbefb`. Saved revision, diagnostic and refused-image controls passed.
+  Status: `done` (`0d6bbefb`, saved revision, diagnostic and refused-image checks).
 - ID: `G5-SHELLS.2.host`
   Status: `done`
   Evidence: `6e17538d`. Folder opening, both renderers and D480 passed.
@@ -197,10 +194,13 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1201. Native shows the checked assembly layer.
 - ID: `G5-SHELLS.4.labels.export-parity`
   Status: `done`
-  Evidence: STITCHCAD-G1-1202. All six authored lines appear once in the default A0 PDF of the saved skirt.
+  Evidence: STITCHCAD-G1-1202. Default A0 PDF contains the six authored skirt labels once.
 - ID: `G5-SHELLS.5`
-  Status: `pending`
+  Status: `in_progress`
   Goal: grading panel for size sets, base size, both paths, equivalence and interchange modes. Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
+- ID: `G5-SHELLS.5.size-set`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1203. MCP size set matches release preview.
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameters and diagnostic templates. Write through `sc-api`.
@@ -234,16 +234,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5` | `pending` | Grading panel, starting with size sets. |
+| 1 | `G5-SHELLS.5` | `in_progress` | Browser grading size list. |
 
 ## Acceptance Checklist
 
-- [x] Browser and native previews show six authored lines on five pieces (rc=0).
-- [x] `pdftotext -raw pattern-a0.pdf -` finds each line once; browser and MCP PDF bytes match (rc=0).
-- [x] No regression — four saved source files and three image hashes match (rc=0).
+- [x] Root cause — prior pattern inspection has no size-set diagnostic (`git show 93be0e28:crates/sc-api/src/lib.rs`, `rg` rc=1).
+- [x] Addressed — `release_manifest_preview_binds_declared_sizes_to_the_drawn_sample` passes (rc=0).
+- [x] No regression — audit stable; invalid overrides keep the sample geometry in the MCP check (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: default A0 label parity. Open/draft/describe/export/save via MCP. Live proof in `.10`.
+2026-12-04 UTC: exact MCP size-set regression and book checks pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1202.
+Seed `0e468ab0`. STITCHCAD-G1-1203.

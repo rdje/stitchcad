@@ -3362,6 +3362,17 @@ impl<R: Repository> Running<R> {
             .map_err(|message| Failure::inspection("layer_index_invalid", message))
     }
 
+    /// Checks the current draft's declared size set against the drawn sample and its inputs.
+    /// Returns `None` when the drawing description has no size set.
+    ///
+    /// # Errors
+    /// The caller cannot inspect, no draft is available, or the size set is invalid.
+    pub fn draft_size_set(&self) -> Result<Option<Value>, Failure> {
+        let (drawing, description) = self.draft_for_inspection("release_size_scope_invalid")?;
+        declared_size_scope(drawing, &description, &self.state.inputs)
+            .map_err(|message| Failure::inspection("release_size_scope_invalid", message))
+    }
+
     /// Evaluates and checks the current design for each concrete Factory Profile candidate.
     ///
     /// The result carries the drawing for the first candidate that passes. The check creates

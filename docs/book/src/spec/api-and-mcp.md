@@ -26,7 +26,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `redo` | `commit` | Redoes the last change undone |
 | `check_constraint` | `inspect` | Checks an input against a limit |
 | `draft_pattern` | `generate` | Draws the pieces, as [the command line](command-line.md) describes them |
-| `describe_pattern` | `inspect` | Piece names, extents, notches, labels, cut plan, material assignments and assembly layer indices |
+| `describe_pattern` | `inspect` | Piece names, extents, notches, labels, cut plan, material assignments, assembly layers and size set |
 | `describe_closures` | `inspect` | Each dart, tuck, pleat and gather, and what closing it removes |
 | `walk_seams` | `inspect` | Each seam's sides, differential and what explains it |
 | `plant_balance_notch` | `commit` | A notch on both sides of a seam, as one edit |
@@ -96,6 +96,8 @@ An explicitly requested recording is private project input for replay and can co
 the original values. The native profile workflow sends its replies on stdout and emits
 no additional diagnostics on stdout or stderr during the tested refusal and save sequence.
 
+## Inspect the current drawing
+
 An in-process Rust viewer can borrow the exact draft through `Api::drawn_pattern`.
 Open the project with `open_project`, then call `draft_pattern` with an empty
 object to evaluate the saved draft description. The draft carries its revision
@@ -126,6 +128,13 @@ Each piece summary includes `layer_index`. A panel declared at layer −2 and
 a facing that inherits from it both report −2. A piece with no declared or
 inherited layer reports `null`. The index comes from the current revision's
 draft description. [Drafting a garment](command-line.md#drafting-a-garment)
+
+`size_set` describes the declared grading family. For the reference skirt it
+identifies M as the sample and preserves the order XS, S, M, L, XL. It carries
+the design revision and the declared input overrides. If an override names an
+unknown input, `size_set_diagnostic` explains the refusal while the sample
+drawing is still available. A draft with no size declaration reports `null`
+for the set and diagnostic. [Grading size sets](grading.md#a-size-set)
 
 ```rust
 use sc_api::{Api, ApiError};
@@ -209,6 +218,8 @@ Those three are every session run. **The first failed, and that was the book's f
 | `material_id` | The referenced declaration's material identifier |
 | `declarations` | Used material declarations keyed by identifier |
 | `layer_index` | Assembly layer of the piece, including inherited layers, or null |
+| `size_set` | Checked drawing sample, size order and input overrides, or null |
+| `size_set_diagnostic` | The size-set check's refusal, or null |
 | `face` | Present the face of the material when cutting |
 | `null` | JSON value for an absent plan, diagnostic or layer |
 | `no_drawing` | The design needs a new draft before its geometry is available |

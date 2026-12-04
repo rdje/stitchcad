@@ -54,6 +54,10 @@ A label is written with `{size}` where the size goes, so that each one says the 
 
 The reference skirt's set moves these, per step, from XS through S, M and L to XL. [The bodice's](reference-bodice.md) and [the trousers'](reference-trousers.md) tables are in their chapters. A test holds each table to its session.
 
+Pattern inspection shows the saved sample, declared size order and input
+overrides before you run either grading path. For example, M remains the
+sample while the reference skirt's family spans XS through XL. [Pattern inspection](api-and-mcp.md#inspect-the-current-drawing)
+
 | Measurement | One step |
 | --- | --- |
 | `waist_girth` | 40 mm change |

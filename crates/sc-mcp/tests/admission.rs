@@ -3566,6 +3566,10 @@ fn release_manifest_preview_binds_declared_sizes_to_the_drawn_sample() {
     let directory = project("release-manifest-size-scope");
     let mut server = Server::start(&directory, &[]);
     draft_bound_panel(&mut server);
+    let undeclared = server.call("describe_pattern", "{}").expect("describes");
+    let undeclared = undeclared.as_object().expect("piece summary");
+    assert_eq!(undeclared["size_set"], Value::Null);
+    assert_eq!(undeclared["size_set_diagnostic"], Value::Null);
     stage_bound_notch_profile(
         &mut server,
         "release-sizes",
@@ -3602,6 +3606,16 @@ fn release_manifest_preview_binds_declared_sizes_to_the_drawn_sample() {
     server
         .call("draft_pattern", "{}")
         .expect("redraws the sample");
+    let trace = server.call("trace", "{}").expect("audit before inspection");
+    let inspected = server
+        .call("describe_pattern", "{}")
+        .expect("inspects the saved size declaration");
+    let inspected = inspected.as_object().expect("piece summary");
+    assert_eq!(inspected["size_set_diagnostic"], Value::Null);
+    assert_eq!(
+        server.call("trace", "{}").expect("audit after inspection"),
+        trace
+    );
     let request = compact(
         &parse(
             r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
@@ -3621,6 +3635,7 @@ fn release_manifest_preview_binds_declared_sizes_to_the_drawn_sample() {
         .expect("piece scope")["size_set"]
         .as_object()
         .expect("size set");
+    assert_eq!(inspected["size_set"].as_object(), Some(size_set));
     assert_eq!(size_set["state"].as_text(), Some("known"));
     let declared: Vec<_> = size_set["declared_sizes"]
         .as_list()
@@ -3659,11 +3674,22 @@ fn release_manifest_preview_binds_declared_sizes_to_the_drawn_sample() {
     server
         .call("draft_pattern", &compact(&Value::Object(description)))
         .expect("the sample drawing uses none of the other size's inputs");
+    let invalid = server
+        .call("describe_pattern", "{}")
+        .expect("still describes the sample geometry");
+    let invalid = invalid.as_object().expect("piece summary");
+    assert_eq!(invalid["pieces"], inspected["pieces"]);
+    assert_eq!(invalid["size_set"], Value::Null);
     let (code, message) = server
         .call("preview_release_manifest", &request)
         .expect_err("the invalid declared override blocks manifest scope");
     assert_eq!(code, "release_size_scope_invalid");
     assert!(message.contains("no input has that name"), "{message}");
+    let diagnostic = invalid["size_set_diagnostic"]
+        .as_object()
+        .expect("diagnostic");
+    assert_eq!(diagnostic["failed"].as_text(), Some(code.as_str()));
+    assert_eq!(diagnostic["message"].as_text(), Some(message.as_str()));
     server.close();
 }
 
