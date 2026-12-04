@@ -290,3 +290,64 @@ fn profile_citations_refuse_wrong_claims_even_when_their_ids_exist() {
         .iter()
         .any(|refusal| refusal.code == "profile_evidence_dangling"));
 }
+
+#[test]
+fn profile_evidence_respects_explicit_boolean_domains() {
+    let mut ledger = EvidenceLedger::default();
+    for (id, value) in [("ev:swap-false", "false"), ("ev:swap-true", "true")] {
+        let observation = OBSERVATION
+            .replace("ev:2024-02-29:width#acme", id)
+            .replace("max_cutting_width_mm", "cut_sew_swap")
+            .replace("\"1520.50\"", value);
+        ledger
+            .append(read(&observation))
+            .expect("Boolean observation");
+    }
+    let mut input = parse(PROFILE).expect("profile document");
+    let Value::Object(fields) = &mut input else {
+        panic!("profile fields");
+    };
+    for (parameter, should_allow) in [
+        (
+            r#"{"name":"cut_sew_swap","type":"bool","state":"choice","domain":[false],"evidence":["ev:swap-true"]}"#,
+            false,
+        ),
+        (
+            r#"{"name":"cut_sew_swap","type":"bool","state":"preference","value":false,"provenance":"Factory notes","domain":[false],"evidence":["ev:swap-true"]}"#,
+            false,
+        ),
+        (
+            r#"{"name":"cut_sew_swap","type":"bool","state":"choice","domain":[false],"evidence":["ev:swap-false"]}"#,
+            true,
+        ),
+        (
+            r#"{"name":"cut_sew_swap","type":"bool","state":"choice","domain":[false,true],"evidence":["ev:swap-true"]}"#,
+            true,
+        ),
+        (
+            r#"{"name":"cut_sew_swap","type":"bool","state":"choice","evidence":["ev:swap-true"]}"#,
+            true,
+        ),
+        (
+            r#"{"name":"cut_sew_swap","type":"bool","state":"preference","value":false,"provenance":"Factory notes","evidence":["ev:swap-true"]}"#,
+            true,
+        ),
+    ] {
+        fields.insert(
+            "parameters".to_owned(),
+            Value::List(vec![parse(parameter).expect("Boolean declaration")]),
+        );
+        let candidate = Value::Object(fields.clone());
+        let result = Profile::read_with_ledger(&candidate, &ledger);
+        if should_allow {
+            result.expect("evidence for a selectable value");
+        } else {
+            let refusal = result.expect_err("an excluded value is not a selectable claim");
+            let [refusal] = refusal.as_slice() else {
+                panic!("{refusal:?}");
+            };
+            assert_eq!(refusal.code, "profile_evidence_scope");
+            assert_eq!(refusal.field, "parameters[cut_sew_swap].evidence[0]");
+        }
+    }
+}

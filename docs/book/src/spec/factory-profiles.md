@@ -965,11 +965,17 @@ readable by ID and changes the scoped badge to revoked when it removes the last 
 
 ### Evidence for restricted Booleans
 
-The current validator can accept a true observation for a Boolean choice
-or preference whose explicit domain contains only false. A synthetic
-Factory Profile reproduced the issue in MCP preview, save and reopen.
-The same observation was refused for a known false value. This validation
-issue is tracked as D516.
+A Boolean choice or preference can cite an observation for a selectable
+value. For example, a field limited to false can cite a false observation.
+An observation of true is outside that field's scope. An unrestricted
+Boolean can cite either value when the rest of the claim matches.
+
+An edition saved before the D516 repair may appear in **Saved editions**
+with an evidence scope diagnostic. Read its saved declaration from the
+project and prepare a corrected copy with a higher content version. Keep
+only citations matching the field's value, receiver and accepted target.
+Use `stage_profile` and `save_project` to append the corrected edition.
+The original edition and evidence ledger retain their saved bytes.
 
 ## A profile on the shelf
 

@@ -1,7 +1,5 @@
 # G5-SHELLS: application shells & validated 2D UX (roadmap gate G5)
-## Metadata
-- Tree ID: `G5-SHELLS` · Status: `active`
-- Roadmap: `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002 · Created: `2026-09-29` · Owner: repo-local workflow
+- `G5-SHELLS` · `active` · Owner: repo-local workflow · Created: `2026-09-29` · `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002
 ## Goal
 Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔MCP parity. `G4-PROFILES.14` admits G5. G6 lab/pilots, G7 release.
 ## Acceptance Criteria
@@ -252,7 +250,9 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.rule-limit.native`
   Status: `done` (1258, length limits).
 - ID: `G5-SHELLS.6.evidence-boolean-scope`
-  Status: `pending` (D516 P2). False-only domains accept true evidence. `target/tmp/check-boolean-evidence-domain.py --save-probe` rc0; `--fixed` rc1.
+  Status: `done` (1259, D516 P2, Boolean evidence respects domains).
+- ID: `G5-SHELLS.6.compact-task-status`
+  Status: `pending` (20,000 task lines. Keep IDs and statuses, then add evidence selection).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -272,13 +272,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-boolean-scope` | `pending` | Fix D516 before evidence selection. |
+| 1 | `G5-SHELLS.6.compact-task-status` | `pending` | Fit new evidence leaves at the cap. |
 ## Acceptance Checklist
-### G5-SHELLS.6.rule-limit.native
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-rule-limit.cjs target/tmp/before-profile-rule-limit-native.tsx` lacked length fields (rc=1).
-- [x] Addressed — same Node probe and exact `canvas::project_tests::profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` verify exact saved bounds (rc=0).
-- [x] No regression — desktop build, choice/saved rules, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.evidence-boolean-scope
+- [x] Root cause — `python3 -I -B target/tmp/check-boolean-evidence-domain.py --fixed` accepted true evidence for false-only domains (rc=1).
+- [x] Addressed — same MCP probe with `--fixed --recovery` refuses both invalid citations and appends the corrected edition (rc=0).
+- [x] No regression — nine evidence tests, valid Boolean controls, prior bytes and ledger, mdBook and censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Desktop length, disk and book pass.
+2026-12-04 UTC. D516 scope and recovery pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1258.
+Seed `0e468ab0`. STITCHCAD-G1-1259.

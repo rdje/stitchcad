@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1259 — check evidence against Boolean domains
+
+D516. Explicit domains refuse out-of-scope citations. A corrected edition can be appended.
+
 ## STITCHCAD-G1-1258 — create length rules on desktop
 
 Save a reviewed millimetre limit in a new edition.
@@ -58,19 +62,15 @@ Desktop saves targets and refuses invalid rule scopes.
 ## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
 
 Browser saves targets and refuses missing rule targets.
-
 ## STITCHCAD-G1-1245 — preview changes to accepted profile targets
 
 MCP previews targets, flags invalid scopes and reports the edition to save.
-
 ## STITCHCAD-G1-1244 — edit exact numeric domains in the desktop app
 
 Desktop saves exact width and radius domains and checks invalid lists, defaults and solver choice.
-
 ## STITCHCAD-G1-1243 — edit exact numeric domains in the browser
 
 Browser saves exact ordered widths and radii. Review checks duplicates, answers and offered defaults.
-
 ## STITCHCAD-G1-1242 — edit allowed enum and Boolean values in the desktop app
 
 Desktop reorders choices, clears excluded answers and preserves false defaults and earlier editions.
@@ -91,10 +91,10 @@ Desktop saves exact post-grade X/Y percentages. The replay covers partial-pair r
 Browser saves both signed X/Y percentages or an open answer and keeps the declared post-grade stage.
 ## STITCHCAD-G1-1236 — edit production and sample notch fields in the desktop app
 
-Desktop saves separate production/sample notches, exact dimensions and defaults. Missing sample values are refused.
+Desktop saves separate notch dimensions and defaults, and refuses missing sample values.
 ## STITCHCAD-G1-1235 — edit production and sample notch fields in the browser
 
-Browser previews exact notch geometry. D514 documents the required sample value and the depth used for sample-room geometry.
+Browser previews notches exactly. D514 documents the required sample value and sample-room depth.
 ## STITCHCAD-G1-1234 — add missing scalar fields to a Factory Profile in the desktop app
 
 Desktop adds open numeric, Boolean and enum fields and saves reviewed answers exactly.
@@ -124,13 +124,13 @@ MCP previews one typed field and its discrete constraints. Checks preserve autho
 MCP describes 13 registered fields, their labels, choices and domains, even before project open. The four setup questions keep their types.
 ## STITCHCAD-G1-1225 — inspect saved Factory Profile editions in the desktop app
 
-Desktop lists checked editions and exact values. Checks cover stale requests, unreadable files and untouched saved bytes.
+Desktop lists checked editions and exact values, with stale-request and unreadable-file checks.
 ## STITCHCAD-G1-1224 — inspect saved Factory Profile editions in the browser
 
-Browser shows exact edition values and unreadable files. Saving refreshes the list. Browsing preserves project bytes.
+Browser shows exact editions and unreadable files, refreshes on save and preserves browsing bytes.
 ## STITCHCAD-G1-1223 — find private Factory Profile editions in the open project
 
-MCP lists private editions in version order, checks staged and reopened files, and reports unreadable editions without writes.
+MCP lists private editions by version and reports unreadable files without writes.
 ## STITCHCAD-G1-1222 — save reviewed Factory Profile editions in the desktop app
 
 Desktop saves the reviewed edition. Checks cover both editions after reopen and rollback on a stale save.

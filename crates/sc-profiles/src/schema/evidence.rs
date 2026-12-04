@@ -87,10 +87,11 @@ impl ClaimScope {
             State::Choice | State::Preference => {
                 parameter.value.as_ref() == Some(&self.value)
                     || parameter.domain.contains(&self.value)
-                    || matches!(
-                        (&parameter.kind, &self.value),
-                        (crate::Kind::Bool, ParamValue::Bool(_))
-                    )
+                    || (parameter.domain.is_empty()
+                        && matches!(
+                            (&parameter.kind, &self.value),
+                            (crate::Kind::Bool, ParamValue::Bool(_))
+                        ))
             }
             State::Known | State::Assumed => parameter.value.as_ref() == Some(&self.value),
         };
