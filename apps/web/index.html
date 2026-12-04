@@ -44,6 +44,7 @@
             <option value="dxf">DXF cut contours</option>
             <option value="profile-dxf">Factory Profile DXF</option>
             <option value="profile-hpgl">Factory Profile HPGL</option>
+            <option value="profile-pdf">Factory Profile PDF</option>
             <option value="a0">PDF A0</option>
             <option value="a3">PDF A3 tiled</option>
             <option value="a4">PDF A4 tiled</option>
@@ -59,6 +60,14 @@
             </select>
             <label id="export-roll-settings" hidden>Usable roll width (mm)
               <input id="export-roll-width" type="text" inputmode="decimal" size="8" required disabled placeholder="320">
+            </label>
+            <label id="export-paper-settings" hidden>Paper layout
+              <select id="export-paper-layout" required disabled>
+                <option value="a0">A0</option>
+                <option value="a0_tiled">A0 tiled</option>
+                <option value="a3_tiled">A3 tiled</option>
+                <option value="a4_tiled">A4 tiled</option>
+              </select>
             </label>
             <label><input id="export-profile-replace" type="checkbox"> Replace the existing draft</label>
             <p id="export-profile-empty" role="status" hidden>Save a Factory Profile edition to use this format.</p>

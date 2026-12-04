@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1286 — export a pinned PDF preview in the browser
+
+Choose A0 or tiled A0, A3 or A4 and download the true-scale preview and its record.
+
 ## STITCHCAD-G1-1285 — export a pinned HPGL draft in the browser
 
 Enter an exact usable roll width and download the plot and its companion.
@@ -327,16 +331,12 @@ Managed Chrome reopened exact bytes after restart and kept the copy on abort. Cl
 ## STITCHCAD-G1-1158 — save and reopen portable project images in the browser
 Chrome reopened the downloaded skirt at revision 1. Its seven files matched native bytes. Undrafted projects reopen with their diagnostic, and invalid UTF-8 leaves the active project available.
 ## STITCHCAD-G1-1157 — download browser drafts with their companion records
-
-Chrome downloaded JSON, DXF and three PDF layouts from the open revision. All five drafts and four records matched native export bytes. Undrafted projects keep the export controls disabled.
+Chrome’s five drafts and four records matched native bytes. Undrafted projects disable export controls.
 ## STITCHCAD-G1-1156 — open saved folders in the browser app
-
-The checkout serves a local project picker and shares its renderer with the development viewer. Chrome opened and refit the skirt with WebGPU and Canvas 2D. Both launcher paths refuse linked output parents (D480).
+The local picker shares the development renderer. Chrome opened and refit via both renderers. Both launchers refuse linked output parents (D480).
 ## STITCHCAD-G1-1155 — reopen saved projects through WebAssembly
-
 Chrome restored the edited skirt at revision 1 with all five pieces, retained it after a bad image, and reported an undrafted project at its saved revision. The viewer command table reflects the sew lines already drawn (D479).
 ## STITCHCAD-G1-1154 — cross-check the Windows desktop target
-
 The desktop and junction-test sources passed the Windows x64 target check. The book records this scope and the tested Linux drawing path (D478). Native Windows execution remains owned by G5.
 ## STITCHCAD-G1-1153 — verify that the Linux viewport draws under Wayland
 

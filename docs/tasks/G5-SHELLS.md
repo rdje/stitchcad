@@ -167,8 +167,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
   Status: `in_progress` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
 - ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2 output protection).
 - ID: `G5-SHELLS.8.web.hpgl` `done` (1285, exact roll width).
-- ID: `G5-SHELLS.8.web.pdf`
-  Status: `pending` (pinned PDF and page layouts).
+- ID: `G5-SHELLS.8.web.pdf` `done` (1286, four PDF layouts).
+- ID: `G5-SHELLS.8.native.draft`
+  Status: `pending` (desktop named DXF with a saved pin).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity on all targets, including the native D517 collision recheck).
 - ID: `G5-SHELLS.10`
@@ -184,13 +185,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.web.pdf` | `pending` | Print preview. |
+| 1 | `G5-SHELLS.8.native.draft` | `pending` | Desktop named DXF. |
 ## Acceptance Checklist
-### G5-SHELLS.8.web.hpgl
-- [x] Root cause — `node target/tmp/check-browser-profile-plotter-export.mjs` on prior JS found no HPGL control (rc=1).
-- [x] Addressed — replay matches native bytes, stores 2000125 µm from 2000.125 mm and refuses invalid widths and open pens (rc=0).
-- [x] No regression — browser DXF replay, JS syntax and book source checks pass (rc=0).
+### G5-SHELLS.8.web.pdf
+- [x] Root cause — `node target/tmp/check-browser-profile-pdf-export.mjs` on prior JS found no PDF control (rc=1).
+- [x] Addressed — four layouts retain the 100 mm square. A0 and tiled A4 match native pairs. Open units write neither file (rc=0).
+- [x] No regression — HPGL replay, JS syntax and book source checks pass (rc=0).
 ## Verification Log
-1284 records D517. 1285 reused release Wasm during the timing hold.
+1284 records D517. 1285 and 1286 reused release Wasm during the timing hold.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1285.
+Seed `0e468ab0`. STITCHCAD-G1-1286.

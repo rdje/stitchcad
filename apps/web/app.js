@@ -206,6 +206,8 @@ const exportProfileEdition = document.getElementById("export-profile-edition");
 const exportNotchContext = document.getElementById("export-notch-context");
 const exportRollSettings = document.getElementById("export-roll-settings");
 const exportRollWidth = document.getElementById("export-roll-width");
+const exportPaperSettings = document.getElementById("export-paper-settings");
+const exportPaperLayout = document.getElementById("export-paper-layout");
 const exportProfileReplace = document.getElementById("export-profile-replace");
 const exportProfileEmpty = document.getElementById("export-profile-empty");
 const prepareExport = document.getElementById("prepare-export");
@@ -217,6 +219,7 @@ const formats = new Map([
   ["dxf", {format: "dxf", semantics: "cut_as_1", path: "exports/pattern.dxf", mime: "application/octet-stream"}],
   ["profile-dxf", {format: "profile_dxf_draft", extension: "dxf", mime: "application/octet-stream"}],
   ["profile-hpgl", {format: "profile_hpgl_draft", extension: "plt", mime: "application/octet-stream"}],
+  ["profile-pdf", {format: "profile_pdf_preview", extension: "pdf", mime: "application/pdf"}],
   ["a0", {format: "pdf", layout: "a0", path: "exports/pattern-a0.pdf", mime: "application/pdf"}],
   ["a3", {format: "pdf", layout: "a3_tiled", path: "exports/pattern-a3.pdf", mime: "application/pdf"}],
   ["a4", {format: "pdf", layout: "a4_tiled", path: "exports/pattern-a4.pdf", mime: "application/pdf"}],
@@ -1562,9 +1565,12 @@ async function start() {
     exportProfileSettings.disabled = exportProfileSettings.hidden;
     exportRollSettings.hidden = exportFormat.value !== "profile-hpgl";
     exportRollWidth.disabled = exportRollSettings.hidden;
+    exportPaperSettings.hidden = exportFormat.value !== "profile-pdf";
+    exportPaperLayout.disabled = exportPaperSettings.hidden;
     showExportEditions([]);
     exportProfileEmpty.hidden = true;
     exportNotchContext.value = "";
+    exportPaperLayout.value = "a0";
     exportRollWidth.value = "";
     exportRollWidth.removeAttribute("aria-invalid");
     exportProfileReplace.checked = false;
@@ -2320,10 +2326,12 @@ async function start() {
     exportProfileReplace.checked = false;
     prepareExport.disabled = exportControls.disabled || !exportProfileEdition.value;
   });
-  exportNotchContext.addEventListener("change", () => {
-    clearExports();
-    exportProfileReplace.checked = false;
-  });
+  for (const setting of [exportNotchContext, exportPaperLayout]) {
+    setting.addEventListener("change", () => {
+      clearExports();
+      exportProfileReplace.checked = false;
+    });
+  }
   exportRollWidth.addEventListener("input", () => {
     clearExports();
     exportRollWidth.removeAttribute("aria-invalid");
@@ -2352,6 +2360,12 @@ async function start() {
         }
         request.roll_width_um = micrometres;
         suffixes.push(micrometres + "um");
+      }
+      if (request.format === "profile_pdf_preview") {
+        const layout = exportPaperLayout.value;
+        if (!layout) return;
+        request.layout = layout;
+        suffixes.push(layout.replaceAll("_", "-"));
       }
       request.path = `exports/factory/${edition.profile_id}/${suffixes.join("-")}.${extension}`;
       request.factory_profile = notchContext ? {...edition, notch_context: notchContext} : edition;

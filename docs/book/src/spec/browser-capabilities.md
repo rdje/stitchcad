@@ -485,6 +485,26 @@ dimensions or roll width clears the previous downloads. Either occupied
 output requires you to select **Replace the existing draft**.
 [Factory Profile HPGL rules](command-line.md#exporting-a-factory-profile-hpgl-draft)
 
+### Export a Factory Profile PDF preview
+
+Choose **Factory Profile PDF**, select a saved edition that accepts PDF
+and choose **A0**, **A0 tiled**, **A3 tiled** or **A4 tiled** under **Paper
+layout**. For example, choose `paper-review · 1.1.0` and **A4 tiled**.
+Choose the notch dimensions if the cut contour has bound notches, then
+select **Prepare export**.
+
+The preview and its record are unapproved. The saved units determine
+whether the scale square reads 100 mm or 10 cm. Both represent the same
+physical size, and the pattern prints at true scale. Print at actual size
+and measure the square before using the pattern. An open units field
+blocks both outputs even when the edition offers a default.
+
+Choose **Download** and **Download record** to keep both files. The A4
+tiled example writes `exports/factory/paper-review/1.1.0-a4-tiled.pdf`
+and the adjacent record. Changing the edition, notch dimensions or paper
+layout clears the links to the previous files.
+[Factory Profile PDF and printing rules](pdf-output.md#factory-profile-previews)
+
 ## The product browser matrix
 
 These checks use the app at `68d9b8d9` and the edited skirt in headless Chrome
