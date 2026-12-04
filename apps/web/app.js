@@ -54,6 +54,14 @@ const gradeFindingRows = document.getElementById("grade-finding-rows");
 const extremeChecks = document.getElementById("extreme-checks");
 const extremeCheckReader = document.getElementById("extreme-check-reader");
 const extremeSizeResults = document.getElementById("extreme-size-results");
+const profileButton = document.getElementById("show-profile-editor");
+const profilePanel = document.getElementById("profile-editor");
+const profileForm = document.getElementById("profile-form");
+const profileControls = document.getElementById("profile-controls");
+const profileIdentity = document.getElementById("profile-identity");
+const profileQuestions = document.getElementById("profile-questions");
+const profileDiagnostic = document.getElementById("profile-diagnostic");
+const profilePreview = document.getElementById("profile-preview");
 const cancelOpening = document.getElementById("cancel-opening");
 const viewportControls = document.getElementById("viewport-controls");
 const measurementUnits = document.getElementById("measurement-unit");
@@ -85,8 +93,81 @@ function showStatus(message, failed = false) {
 function showProjectPanel(panel) {
   piecePanel.hidden = panel !== piecePanel;
   gradingPanel.hidden = panel !== gradingPanel;
+  profilePanel.hidden = panel !== profilePanel;
   pieceListButton.setAttribute("aria-expanded", String(!piecePanel.hidden));
   gradingButton.setAttribute("aria-expanded", String(!gradingPanel.hidden));
+  profileButton.setAttribute("aria-expanded", String(!profilePanel.hidden));
+}
+
+function showProfileFields(setup) {
+  const inputs = new Map();
+  for (const {field, label, hint} of setup.identity) {
+    const row = document.createElement("label");
+    const input = document.createElement("input");
+    input.name = field;
+    input.required = true;
+    input.autocomplete = "off";
+    if (field === "profile_id") {
+      input.autocapitalize = "none";
+      input.spellcheck = false;
+    }
+    row.textContent = label;
+    row.append(input);
+    if (hint) {
+      const help = document.createElement("small");
+      help.id = "profile-hint-" + field;
+      help.textContent = hint;
+      input.setAttribute("aria-describedby", help.id);
+      row.append(help);
+    }
+    inputs.set(field, input);
+    profileIdentity.append(row);
+  }
+  for (const {field, prompt, choices} of setup.questions) {
+    const row = document.createElement("label");
+    const select = document.createElement("select");
+    select.name = field;
+    select.required = true;
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = setup.choose_answer;
+    placeholder.disabled = true;
+    placeholder.defaultSelected = true;
+    select.append(placeholder);
+    for (const [index, choice] of choices.entries()) {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = choice.label;
+      select.append(option);
+    }
+    row.textContent = prompt;
+    row.append(select);
+    inputs.set(field, select);
+    profileQuestions.append(row);
+  }
+  return inputs;
+}
+
+function showProfilePreview(setup, profile) {
+  const title = document.createElement("h3");
+  title.textContent = profile.profile_id + " · " + profile.content_version;
+  const receiver = document.createElement("p");
+  const {vendor, product, version_range: versions} = profile.system;
+  receiver.textContent = vendor + " " + product + " · " + versions.join(", ");
+  const review = document.createElement("dl");
+  for (const question of setup.questions) {
+    const parameter = profile.parameters.find(({name}) => name === question.field);
+    const unknown = parameter.state === "unknown";
+    const choice = question.choices.find(({value}) => value === (unknown ? null : parameter.value));
+    const field = document.createElement("dt");
+    field.textContent = question.label;
+    const answer = document.createElement("dd");
+    const effect = unknown ? setup[parameter.artifact_effect] : setup.required_value;
+    answer.textContent = [choice.label, effect].filter(Boolean).join(" · ");
+    review.append(field, answer);
+  }
+  profilePreview.replaceChildren(title, receiver, review);
+  profilePreview.hidden = false;
 }
 
 function showPieces(pieces, selectPiece) {
@@ -424,6 +505,19 @@ async function start() {
   let currentPieceChoice;
   let cutPlanDiagnostic;
   let materialsDiagnostic;
+  let profileSetup = null;
+  let profileInputs = new Map();
+  let invalidProfileInput = null;
+
+  function clearProfilePreview() {
+    profilePreview.hidden = true;
+    profilePreview.replaceChildren();
+    profileDiagnostic.hidden = true;
+    profileDiagnostic.textContent = "";
+    invalidProfileInput?.removeAttribute("aria-invalid");
+    invalidProfileInput?.removeAttribute("aria-errormessage");
+    invalidProfileInput = null;
+  }
 
   function viewportBounds(element) {
     const stageBounds = stage.getBoundingClientRect();
@@ -498,6 +592,9 @@ async function start() {
       materialsDiagnostic = opened.materialsDiagnostic;
       pieceChoices = showPieces(opened.pieces, (piece) => moveView({do: "select_piece", piece}));
       gradingButton.hidden = opened.pieces.length === 0;
+      profileButton.hidden = false;
+      profileForm.reset();
+      clearProfilePreview();
       showGrading(opened.sizeSet, opened.sizeSetDiagnostic);
       showGradingResult(null);
       paint();
@@ -523,6 +620,8 @@ async function start() {
     gradeWithRules.disabled = regenerateSizes.disabled;
     checkExtremeSizes.disabled = regenerateSizes.disabled;
     gradedExportControls.disabled = regenerateSizes.disabled;
+    profileButton.disabled = busy || active === null;
+    profileControls.disabled = busy || profileSetup === null;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
@@ -584,6 +683,45 @@ async function start() {
   checkExtremeSizes.addEventListener("click", () => runGrading(
     checkExtremeSizes, "check_extremes", "Checking the smallest and largest sizes…", "Extreme-size report ready.",
   ));
+
+  profileButton.addEventListener("click", async () => {
+    if (profileButton.disabled) return;
+    showProjectPanel(profilePanel.hidden ? profilePanel : null);
+    if (profilePanel.hidden || profileSetup !== null) return;
+    await projectOperation("Loading Factory Profile questions…", async () => {
+      const setup = await active.request("describe_profile_setup");
+      profileInputs = showProfileFields(setup);
+      profileSetup = setup;
+      showStatus("");
+    });
+    if (!profilePanel.hidden) profileInputs.get("profile_id")?.focus();
+  });
+
+  profileForm.addEventListener("input", clearProfilePreview);
+  profileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (profileControls.disabled || profileSetup === null) return;
+    clearProfilePreview();
+    const identity = Object.fromEntries(profileSetup.identity.map(({field}) => [field, profileInputs.get(field).value]));
+    const answers = Object.fromEntries(profileSetup.questions.map(({field, choices}) => [
+      field, choices[profileInputs.get(field).value]?.value,
+    ]));
+    await projectOperation("Preparing Factory Profile preview…", async () => {
+      const {profile, diagnostic} = await active.request("preview_profile_setup", {...identity, answers});
+      if (diagnostic) {
+        profileDiagnostic.textContent = diagnostic.message;
+        profileDiagnostic.hidden = false;
+        invalidProfileInput = profileInputs.get(diagnostic.field);
+        invalidProfileInput?.setAttribute("aria-invalid", "true");
+        invalidProfileInput?.setAttribute("aria-errormessage", profileDiagnostic.id);
+        showStatus("");
+        return;
+      }
+      showProfilePreview(profileSetup, profile);
+      showStatus("Factory Profile preview ready.");
+    });
+    if (!profilePanel.hidden) invalidProfileInput?.focus();
+  });
 
   gradedExportMode.addEventListener("change", clearGradedExports);
   gradedExportForm.addEventListener("submit", async (event) => {

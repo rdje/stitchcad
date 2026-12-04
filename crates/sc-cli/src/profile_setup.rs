@@ -134,6 +134,33 @@ pub fn render(
 pub fn describe() -> Option<Value> {
     let messages = messages()?;
     let localized = |key| render(&messages, key, None).map(Value::Text);
+    let identity = [
+        ("profile_id", "profile_name_label", Some("profile_name")),
+        (
+            "content_version",
+            "profile_edition_label",
+            Some("profile_edition"),
+        ),
+        ("vendor", "profile_vendor_label", None),
+        ("product", "profile_product_label", None),
+        (
+            "receiver_version",
+            "profile_receiver_edition_label",
+            Some("profile_receiver_edition"),
+        ),
+    ]
+    .into_iter()
+    .map(|(field, label, hint)| {
+        let mut fields = BTreeMap::from([
+            ("field".to_owned(), Value::Text(field.to_owned())),
+            ("label".to_owned(), localized(label)?),
+        ]);
+        if let Some(hint) = hint {
+            fields.insert("hint".to_owned(), localized(hint)?);
+        }
+        Some(Value::Object(fields))
+    })
+    .collect::<Option<Vec<_>>>()?;
     let mut questions = Vec::new();
     for question in QUESTIONS {
         let choice = |key, value| {
@@ -160,7 +187,20 @@ pub fn describe() -> Option<Value> {
             "artifact".to_owned(),
             Value::Text(sc_artifacts::TARGET.to_owned()),
         ),
+        ("identity".to_owned(), Value::List(identity)),
         ("questions".to_owned(), Value::List(questions)),
+        (
+            "choose_answer".to_owned(),
+            localized("profile_choose_answer")?,
+        ),
+        (
+            "required_value".to_owned(),
+            localized("profile_required_value")?,
+        ),
+        (
+            "blocks_release".to_owned(),
+            localized("profile_blocks_release")?,
+        ),
     ])))
 }
 

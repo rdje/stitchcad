@@ -98,7 +98,10 @@ fn run_inner(session: &str, image: &str) -> Result<Value, Value> {
 /// The WebAssembly exports. Bytes cross one at a time, so nothing here needs a raw pointer.
 #[allow(unsafe_code, missing_docs)]
 pub mod exports {
+    use sc_cli::profile_setup;
+    use sc_store::{parse, Value};
     use std::cell::RefCell;
+    use std::collections::BTreeMap;
 
     thread_local! {
         static SESSION: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -224,6 +227,43 @@ pub mod exports {
     #[no_mangle]
     pub extern "C" fn sc_shell_check_extreme_sizes() -> u32 {
         size_report(super::shell::Shell::check_extreme_sizes)
+    }
+
+    /// Returns the guided Factory Profile fields and choices.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_setup_describe() -> u32 {
+        let Some(setup) = profile_setup::describe() else {
+            set_output("The Factory Profile questions could not be loaded.".to_owned());
+            return 1;
+        };
+        set_output(setup.to_text());
+        0
+    }
+
+    /// Reports a private edition or a field-linked diagnostic for the answers in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_setup_preview() -> u32 {
+        let args = with_slot(1, |bytes| {
+            std::str::from_utf8(bytes)
+                .ok()
+                .and_then(|text| parse(text).ok())
+        });
+        let Some(args) = args else {
+            set_output("The Factory Profile form could not be read.".to_owned());
+            return 1;
+        };
+        let (key, value) = match profile_setup::preview(&args) {
+            Ok(profile) => ("profile", profile.to_value()),
+            Err(error) => (
+                "diagnostic",
+                Value::Object(BTreeMap::from([
+                    ("field".to_owned(), Value::Text(error.field.to_owned())),
+                    ("message".to_owned(), Value::Text(error.explanation())),
+                ])),
+            ),
+        };
+        set_output(Value::Object(BTreeMap::from([(key.to_owned(), value)])).to_text());
+        0
     }
 
     fn size_report(run: fn(&mut super::shell::Shell) -> Result<sc_store::Value, String>) -> u32 {

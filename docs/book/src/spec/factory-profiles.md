@@ -69,7 +69,8 @@ factory questions as the terminal interview. A caller with Inspect
 authority can read the form before opening a saved project. The tool
 scopes the setup to a single-size named-layer DXF draft.
 
-Each question has a stable field name, a readable label and prompt,
+The result also gives labels and entry hints for the identity and receiver
+fields. Each question has a stable field name, a readable label and prompt,
 and choices with typed values. For example, the drawing units offer
 Millimetres (`"mm"`) and Centimetres (`"cm"`). The question about the cut
 layer returns `false` for the cut boundary and `true` for the sew boundary.
@@ -80,6 +81,10 @@ Reading the setup does not inspect any saved Factory Profile or write any
 project files. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
 ## Preview guided answers
+
+In the browser, choose **Factory Profile** in a saved project and use
+**Preview profile** to review named DXF requirements and open answers.
+[Browser example](browser-capabilities.md#preview-a-factory-profile)
 
 Give `preview_profile_setup` the proposed edition, receiving software
 and all four answers. For example, this describes a millimetre Release 12

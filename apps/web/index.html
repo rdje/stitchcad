@@ -23,6 +23,7 @@
         <button id="save-browser-copy" type="button" hidden disabled>Save browser copy</button>
         <button id="show-piece-list" type="button" aria-controls="piece-panel" aria-expanded="false" hidden>Piece list</button>
         <button id="show-grading" type="button" aria-controls="grading-panel" aria-expanded="false" hidden>Grading</button>
+        <button id="show-profile-editor" type="button" aria-controls="profile-editor" aria-expanded="false" hidden>Factory Profile</button>
       </div>
       <fieldset id="viewport-controls" aria-label="Viewport controls" disabled>
         <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
@@ -133,6 +134,19 @@
           </section>
         </div>
         <p id="grading-notice" hidden></p>
+      </aside>
+      <aside class="workspace-panel" id="profile-editor" aria-labelledby="profile-editor-title" hidden>
+        <h2 id="profile-editor-title">Factory Profile</h2>
+        <p>Set up a single-size named-layer DXF draft.</p>
+        <form id="profile-form">
+          <fieldset id="profile-controls" disabled>
+            <div class="profile-fields" id="profile-identity"></div>
+            <div class="profile-fields" id="profile-questions"></div>
+            <button type="submit">Preview profile</button>
+          </fieldset>
+          <p id="profile-diagnostic" role="alert" hidden></p>
+        </form>
+        <section id="profile-preview" hidden></section>
       </aside>
       <main id="stage" aria-label="Pattern viewport" aria-keyshortcuts="Enter Shift+Enter" tabindex="-1">
         <canvas id="surface"></canvas>

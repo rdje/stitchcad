@@ -7,10 +7,13 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1219 — preview a Factory Profile in the browser
+
+The browser form shows the factory questions, typed requirements and open answers in plain language. Its focused Wasm and page checks matched the terminal edition and preserved the project images.
+
 ## STITCHCAD-G1-1218 — preview typed Factory Profile answers
 
 The API and MCP preview a private edition from the named DXF setup. Known answers produce typed requirements and an explicit unknown stays open. The preview matched the original terminal edition and left the project empty.
-
 ## STITCHCAD-G1-1217 — share the guided Factory Profile questions
 
 The API and MCP read the same four named DXF questions as the terminal. Answers keep their types and every question offers an explicit unknown. Focused checks passed with the terminal transcript and saved edition unchanged.
@@ -182,15 +185,12 @@ Chrome centered wheel zoom on the pointer, panned outside the canvas and restore
 ## STITCHCAD-G1-1161 — verify the product browser profile
 
 Chrome drew and refit the skirt through WebGPU and Canvas 2D. Both isolation settings worked, the served WASM had zero imports, and nine draft downloads matched native bytes.
-
 ## STITCHCAD-G1-1160 — cancel a browser project opening and retain the current project
 
 Browser project commands run in a worker. Chrome canceled an opening with an 8 MiB attachment, saved the still-open skirt and opened a different project afterward.
-
 ## STITCHCAD-G1-1159 — reopen a project in checkout-local browser storage
 
 Managed Chrome reopened a byte-identical project after restart. An aborted save kept the earlier copy. Cleanup now preserves IndexedDB transaction logs and project attachments (D482, D484).
-
 ## STITCHCAD-G1-1158 — save and reopen portable project images in the browser
 
 Chrome reopened the downloaded skirt at revision 1. Its seven files matched native bytes. Undrafted projects reopen with their diagnostic, and invalid UTF-8 leaves the active project available.

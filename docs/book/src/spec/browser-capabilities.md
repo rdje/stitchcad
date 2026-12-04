@@ -164,6 +164,24 @@ The canvas keeps showing the base and the originally opened folder stays
 untouched. If a rule mode refuses a size label such as `XS Petite`, the
 panel offers no files for that attempt. [The three grading modes](grading.md#the-three-modes)
 
+## Preview a Factory Profile
+
+Open a saved project and choose **Factory Profile**. The form asks for
+a profile name, its edition and the receiving software, followed by the four named
+DXF questions. Choose an answer for each field or **I don’t know yet**
+when the factory has yet to confirm it.
+
+For example, enter `cutting-room`, edition `1.0.0`, maker **Example**,
+software **CAD** and receiver version `13.x`. Choose **Millimetres**,
+**Release 12**, **The cut boundary** and **I don’t know yet** for seam
+allowance. **Preview profile** shows the first three as requirements and
+the open allowance as **Blocks release**. A refused answer shows a
+diagnostic at its field. The preview leaves the open project image intact.
+
+Changing an answer clears the preview until you run it again. Opening
+another project clears the form, and a refused open keeps its current
+answers. [How the guided preview is built](factory-profiles.md#preview-guided-answers)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project
