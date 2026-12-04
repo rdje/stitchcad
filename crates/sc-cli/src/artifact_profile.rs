@@ -794,6 +794,44 @@ fn require_profile_target(profile: &Profile, target: &str) -> Result<(), Refusal
     Ok(())
 }
 
+fn format_policy_stages(target: &str) -> &'static [(&'static str, ArtifactStage)] {
+    match target {
+        sc_artifacts::TARGET | sc_artifacts::HPGL_TARGET => &[
+            ("draft", ArtifactStage::Draft),
+            ("production", ArtifactStage::Production),
+        ],
+        sc_artifacts::PDF_TARGET => &[
+            ("preview", ArtifactStage::Preview),
+            ("production", ArtifactStage::Production),
+        ],
+        _ => &[],
+    }
+}
+
+pub(crate) fn profile_format_options(profile: &Profile) -> Vec<Value> {
+    profile
+        .accepts
+        .iter()
+        .filter_map(|target| {
+            let stages = format_policy_stages(target);
+            (!stages.is_empty()).then(|| {
+                Value::Object(BTreeMap::from([
+                    ("target".to_owned(), Value::Text(target.clone())),
+                    (
+                        "stages".to_owned(),
+                        Value::List(
+                            stages
+                                .iter()
+                                .map(|(name, _)| Value::Text((*name).to_owned()))
+                                .collect(),
+                        ),
+                    ),
+                ]))
+            })
+        })
+        .collect()
+}
+
 /// Explains the required format fields shared with each registered writer, before solving or drawing.
 pub(crate) fn inspect_profile_format_policy(
     profile: &Profile,
@@ -806,15 +844,10 @@ pub(crate) fn inspect_profile_format_policy(
         message: "choose a named DXF or HPGL draft, a PDF preview, or a production target"
             .to_owned(),
     };
-    let artifact_stage = match (target, stage) {
-        (sc_artifacts::TARGET | sc_artifacts::HPGL_TARGET, "draft") => ArtifactStage::Draft,
-        (sc_artifacts::PDF_TARGET, "preview") => ArtifactStage::Preview,
-        (
-            sc_artifacts::TARGET | sc_artifacts::HPGL_TARGET | sc_artifacts::PDF_TARGET,
-            "production",
-        ) => ArtifactStage::Production,
-        _ => return Err(unsupported()),
-    };
+    let artifact_stage = format_policy_stages(target)
+        .iter()
+        .find_map(|&(name, kind)| (name == stage).then_some(kind))
+        .ok_or_else(unsupported)?;
     require_profile_target(profile, target)?;
     let decisions = match target {
         sc_artifacts::TARGET => {

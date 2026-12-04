@@ -198,6 +198,10 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .profile-uncertainty-field summary { cursor: pointer; }
 .profile-uncertainty-field details { margin-block: .55rem .25rem; margin-inline-start: .75rem; }
 .profile-uncertainty-field ul { padding-inline-start: 1.15rem; }
+#profile-format-policy { margin-block-end: .65rem; }
+#profile-format-policy-form { margin-block: .55rem; }
+#profile-format-policy-result ul { padding-inline-start: 1.15rem; }
+#profile-format-policy-result li { margin-block: .5rem; }
 #save-profile-edition, #save-profile-observation { margin-block-start: .55rem; }
 
 @media (max-width: 48rem) {

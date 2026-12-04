@@ -209,6 +209,11 @@ expanded. Selecting another edition clears the previous view. If the
 project contains an unreadable edition, its path and reason appear beside
 the other choices. [How editions are checked](factory-profiles.md#find-a-private-edition)
 
+Choose **Uncertainty and evidence** to inspect saved values and the
+observations behind each badge. Open **Format inputs** to check the
+required settings for an accepted target and stage before exporting.
+[Format check example](factory-profiles.md#check-format-inputs-in-the-browser)
+
 ### Preview a change to a saved parameter
 
 After you use **View edition**, choose **Edit parameters**. The form

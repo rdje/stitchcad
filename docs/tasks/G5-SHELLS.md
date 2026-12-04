@@ -160,8 +160,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.7.policy` `done` (1278, writer format policy).
 - ID: `G5-SHELLS.7.policy.geometry` `done` (1279, field-linked export refusals).
 - ID: `G5-SHELLS.7.web` `done` (1280, browser uncertainty).
-- ID: `G5-SHELLS.7.web.policy`
-  Status: `pending` (browser format policy).
+- ID: `G5-SHELLS.7.web.policy` `done` (1281, browser format inputs).
+- ID: `G5-SHELLS.7.native`
+  Status: `pending` (desktop saved fields and claims).
 - ID: `G5-SHELLS.8`
   Status: `pending` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
 - ID: `G5-SHELLS.9`
@@ -179,13 +180,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.7.web.policy` | `pending` | Show browser format policy. |
+| 1 | `G5-SHELLS.7.native` | `pending` | Desktop uncertainty. |
 ## Acceptance Checklist
-### G5-SHELLS.7.web
-- [x] Root cause — `node target/tmp/check-browser-uncertainty.mjs target/tmp/before-browser-uncertainty.js target/tmp/before-browser-uncertainty.wasm` found no dashboard (rc=1).
-- [x] Addressed — `node target/tmp/check-browser-uncertainty.mjs` verifies exact values, scoped badges, observation provenance and correct editions with release Wasm (rc=0).
-- [x] No regression — browser withdrawal, observation and citation replays and book pass (rc=0). Live UI remains in `.10`.
+### G5-SHELLS.7.web.policy
+- [x] Root cause — `node target/tmp/check-browser-format-policy.mjs target/tmp/before-browser-format-policy.js target/tmp/before-browser-format-policy.wasm` found no format checks (rc=1).
+- [x] Addressed — `node target/tmp/check-browser-format-policy.mjs` checks writer options, field focus, edition changes and preserved bytes (rc=0).
+- [x] No regression — `node target/tmp/check-browser-uncertainty.mjs` and book passed (rc=0). Live UI in `.10`.
 ## Verification Log
-2026-12-04 UTC. Browser dashboard with release Wasm and book pass. Task cap receipt in 1277.
+2026-12-04 UTC. Release Wasm and book pass. Task cap in 1277.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1280.
+Seed `0e468ab0`. STITCHCAD-G1-1281.

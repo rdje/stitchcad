@@ -3706,6 +3706,7 @@ impl<R: Repository> Running<R> {
                 ]))
             })
             .collect();
+        let format_options = crate::artifact_profile::profile_format_options(&profile);
         Ok(Value::Object(BTreeMap::from([
             ("profile_id".to_owned(), Value::Text(profile.profile_id)),
             (
@@ -3713,6 +3714,7 @@ impl<R: Repository> Running<R> {
                 Value::Text(profile.content_version.to_string()),
             ),
             ("fields".to_owned(), Value::List(fields)),
+            ("format_options".to_owned(), Value::List(format_options)),
         ])))
     }
 

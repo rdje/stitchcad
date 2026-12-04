@@ -355,6 +355,22 @@ impl Shell {
             .map_err(|failure| said(&failure))
     }
 
+    /// Reads the required format properties and policy for the requested artifact stage.
+    /// # Errors
+    /// The pin, target, stage or required format fields could not be verified.
+    pub fn inspect_profile_format_policy(
+        &self,
+        profile_id: &str,
+        version: &str,
+        target: &str,
+        stage: &str,
+    ) -> Result<Value, String> {
+        self.running
+            .inspect_profile_format_policy(profile_id, version, target, stage)
+            .map(edition_for_display)
+            .map_err(|failure| said(&failure))
+    }
+
     /// Lists the matching evidence for a saved field, preserving exact numbers for display.
     /// # Errors
     /// The ledger, edition or field could not be verified.

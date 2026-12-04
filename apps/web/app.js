@@ -73,6 +73,13 @@ const savedProfilePreview = document.getElementById("profile-saved-preview");
 const profileUncertaintyButton = document.getElementById("show-profile-uncertainty");
 const profileUncertaintyPanel = document.getElementById("profile-uncertainty");
 const profileUncertaintyFields = document.getElementById("profile-uncertainty-fields");
+const profileFormatPolicy = document.getElementById("profile-format-policy");
+const profileFormatPolicyEmpty = document.getElementById("profile-format-policy-empty");
+const profileFormatPolicyForm = document.getElementById("profile-format-policy-form");
+const profileFormatPolicyControls = document.getElementById("profile-format-policy-controls");
+const profileFormatPolicyTarget = document.getElementById("profile-format-policy-target");
+const profileFormatPolicyStage = document.getElementById("profile-format-policy-stage");
+const profileFormatPolicyResult = document.getElementById("profile-format-policy-result");
 const profileParameterButton = document.getElementById("edit-profile-parameter");
 const profileParameterPanel = document.getElementById("profile-parameter-edit");
 const profileParameterEmpty = document.getElementById("profile-parameter-empty");
@@ -723,6 +730,7 @@ async function start() {
   let editionChoices = [];
   let savedProfile = null;
   let parameterCatalog = null;
+  const profileFormatOptions = new Map();
   let editableParameters = [];
   let parameterValueChoices = [];
   let parameterAllowedValues;
@@ -784,6 +792,79 @@ async function start() {
     profileUncertaintyButton.setAttribute("aria-expanded", "false");
     profileUncertaintyPanel.hidden = true;
     profileUncertaintyFields.replaceChildren();
+    profileFormatOptions.clear();
+    profileFormatPolicy.open = false;
+    profileFormatPolicyForm.hidden = true;
+    profileFormatPolicyControls.disabled = true;
+    profileFormatPolicyEmpty.hidden = true;
+    profileFormatPolicyTarget.replaceChildren();
+    profileFormatPolicyStage.replaceChildren();
+    clearProfileFormatPolicy();
+  }
+
+  function clearProfileFormatPolicy() {
+    profileFormatPolicyResult.hidden = true;
+    profileFormatPolicyResult.replaceChildren();
+  }
+
+  function chooseProfileFormatStage() {
+    const available = profileFormatOptions.get(profileFormatPolicyTarget.value) ?? [];
+    const selected = profileFormatPolicyStage.value;
+    const labels = {preview: "Preview", draft: "Draft", production: "Production check"};
+    profileFormatPolicyStage.replaceChildren();
+    for (const stage of available) addSelectOption(profileFormatPolicyStage, stage, labels[stage]);
+    profileFormatPolicyStage.value = available.includes(selected) ? selected : available[0] ?? "";
+    clearProfileFormatPolicy();
+  }
+
+  function showProfileFormatOptions(options) {
+    for (const {target, stages} of options) {
+      profileFormatOptions.set(target, stages);
+      const label = parameterCatalog.artifact_targets.find(({value}) => value === target)?.label ?? target;
+      addSelectOption(profileFormatPolicyTarget, target, label);
+    }
+    profileFormatPolicyForm.hidden = options.length === 0;
+    profileFormatPolicyEmpty.hidden = options.length > 0;
+    profileFormatPolicyTarget.value = options[0]?.target ?? "";
+    chooseProfileFormatStage();
+  }
+
+  function showProfileFormatPolicy({format_fields: fields}) {
+    const dispositions = {permit: "Permitted", badge: "Badge required", sidecar: "Export notes required", block: "Blocked"};
+    const resolutions = {ask_human: "Ask a person", solve_choice: "Solver choice for the drawing"};
+    const labels = new Map(parameterCatalog.parameters.map(({field, label}) => [field, label]));
+    const list = document.createElement("ul");
+    for (const {parameter, disposition, preference_badge: preferenceBadge, resolution} of fields) {
+      const row = document.createElement("li");
+      const title = document.createElement("strong");
+      const label = labels.get(parameter.name) ?? parameter.name.replaceAll("_", " ");
+      title.textContent = `${label} · ${dispositions[disposition]}`;
+      const details = [];
+      if (Object.hasOwn(parameter, "value")) details.push(["Value", profileValueLabel(parameter.value)]);
+      if (Object.hasOwn(parameter, "default")) details.push(["Offered default", profileValueLabel(parameter.default)]);
+      if (resolution) details.push(["Resolution", resolutions[resolution]]);
+      const effect = artifactEffectLabel(parameter.artifact_effect, profileSetup);
+      if (effect) details.push(["Artifact effect", effect]);
+      if (preferenceBadge) details.push(["Preference", "Include its provenance"]);
+      row.append(title);
+      if (details.length) row.append(evidenceDetails(details));
+      const field = Array.from(profileUncertaintyFields.children).find(({dataset}) => dataset.field === parameter.name);
+      if (field) {
+        const inspect = document.createElement("button");
+        inspect.type = "button";
+        inspect.textContent = "Inspect field";
+        inspect.setAttribute("aria-label", "Inspect " + label);
+        inspect.addEventListener("click", () => {
+          field.open = true;
+          field.children[0].focus();
+        });
+        row.append(inspect);
+      }
+      list.append(row);
+    }
+    profileFormatPolicyResult.replaceChildren(list);
+    profileFormatPolicyResult.hidden = false;
+    profileFormatPolicyResult.focus();
   }
 
   function showProfileUncertainty({fields}) {
@@ -1562,6 +1643,7 @@ async function start() {
     profileEditionsButton.disabled = busy || active === null;
     profileEditionControls.disabled = busy || editionChoices.length === 0;
     profileUncertaintyButton.disabled = busy || savedProfile === null;
+    profileFormatPolicyControls.disabled = busy || profileUncertaintyPanel.hidden || profileFormatOptions.size === 0;
     profileParameterButton.disabled = busy || savedProfile === null;
     profileParameterControls.disabled = busy || editableParameters.length === 0;
     profileTargetButton.disabled = busy || savedProfile === null;
@@ -1717,9 +1799,26 @@ async function start() {
       parameterCatalog ??= await active.request("describe_profile_parameters");
       const report = await active.request("inspect_profile_uncertainty", {profile_id, content_version});
       showProfileUncertainty(report);
+      showProfileFormatOptions(report.format_options ?? []);
       profileUncertaintyButton.setAttribute("aria-expanded", "true");
       profileUncertaintyPanel.hidden = false;
       profileUncertaintyPanel.focus();
+      showStatus("");
+    });
+  });
+
+  profileFormatPolicyTarget.addEventListener("change", chooseProfileFormatStage);
+  profileFormatPolicyStage.addEventListener("change", clearProfileFormatPolicy);
+  profileFormatPolicyForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (profileFormatPolicyControls.disabled || savedProfile === null) return;
+    const {profile_id, content_version} = savedProfile;
+    const target = profileFormatPolicyTarget.value;
+    const stage = profileFormatPolicyStage.value;
+    if (!profileFormatOptions.get(target)?.includes(stage)) return;
+    clearProfileFormatPolicy();
+    await projectOperation("Checking format inputs…", async () => {
+      showProfileFormatPolicy(await active.request("inspect_profile_format_policy", {profile_id, content_version, target, stage}));
       showStatus("");
     });
   });

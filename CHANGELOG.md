@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1281 — show browser format policy
+
+Check writer inputs by stage and open the saved field from its result.
+
 ## STITCHCAD-G1-1280 — show browser uncertainty and evidence
 
 Open saved fields and inspect the evidence behind each exact claim.
@@ -267,17 +271,13 @@ Ubuntu Wayland keeps the cut edge through pan, zoom and fit. Blank space and reo
 ## STITCHCAD-G1-1178 — restore live ReasonBraid presence
 Reused enrollment, verified live visibility with ANVIL and reported the cause to the coordinator and peers (D498).
 ## STITCHCAD-G1-1177 — protect saved test projects during daily cleanup
-
-Cleanup preserved all 12 binary attachments and removed 570 reviewed paths (D497). Independent residue and tracked-content checks passed.
+Cleanup kept 12 attachments, removed 570 reviewed paths and passed residue and tracked-content checks (D497).
 ## STITCHCAD-G1-1176 — show draft annotations in the macOS viewport
-
-All six skirt labels follow navigation and stay clear of the measurement at two native sizes. Both Chrome renderers pass the shared label check.
+All six skirt labels follow navigation and clear measurements at two native sizes. Both Chrome renderers pass the shared check.
 ## STITCHCAD-G1-1175 — choose measurement units in the macOS viewport
-
-The skirt fold shows 660.000 mm, 66.0000 cm or 25.98425 in. The window retains the unit through project opens. Fit clears the measurement panel at both tested coordinate scales (D495).
+The skirt fold shows 660.000 mm, 66.0000 cm or 25.98425 in. The unit survives project opens. Fit clears the panel at both tested scales (D495).
 ## STITCHCAD-G1-1174 — measure cut edges in the macOS viewport
-
-The skirt fold reads 660.000 mm through zoom, drag and fit. The browser shares the exact formatter. D494 restores the canvas experiment's lockfile.
+The skirt fold reads 660.000 mm through navigation with the shared formatter. D494 restores the canvas experiment lockfile.
 ## STITCHCAD-G1-1173 — snap to cut corners in the macOS viewport
 
 Shift-click marked the skirt fold's exact corner through drag, zoom and fit. Plain click still picked the edge. Both saved projects matched their original files.

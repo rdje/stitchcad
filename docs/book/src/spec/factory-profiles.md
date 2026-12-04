@@ -988,8 +988,9 @@ An open units field can have an accepted observation of millimetres.
 Its declaration still has no value and the observed claim reports
 `matches_value` as false. The saved version, value, receiver, settings,
 byte digests and procedure are all available to check before using
-that result. The report is read-only. The effect for a particular
-export is checked through [release policy](release-contract.md).
+that result. The report is read-only. Its `format_options` list gives
+the supported policy stages for each accepted target with format checks.
+See [release policy](release-contract.md) for all production checks.
 
 ### View uncertainty and evidence in the browser
 
@@ -1026,6 +1027,21 @@ unknown unit with a millimetre default still blocks a named DXF.
 A cut-layer choice reports `solve_choice` until the solver can select
 a value for the actual drawing. These checks cover format inputs before
 geometry, constraint solving and the rest of the production checks.
+
+### Check format inputs in the browser
+
+Open **Format inputs** inside **Uncertainty and evidence**. Choose an
+accepted format and an available stage, then select **Check format
+inputs**. Named DXF and HPGL offer **Draft** and **Production check**.
+PDF offers **Preview** and **Production check**. Editions with no
+accepted format covered by these checks show an empty state.
+
+For example, the named DXF draft can show **Drawing units · Blocked**
+with an offered millimetre default. A cut-layer choice can show
+**Solver choice for the drawing**. Select **Inspect field** to open and
+focus its saved declaration and evidence. Changing the format, stage
+or edition clears the previous result. The check leaves the saved
+edition untouched and creates no export.
 
 ### Preview an observation
 
@@ -1331,6 +1347,7 @@ $ cargo test -p sc-profiles --test schema
 | `scope` | The observed field, value, receiver, target, settings, artifact digests and procedure |
 | `matches_value` | Whether the observed value is held or selectable in the queried edition |
 | `badge` | The current evidence result for one exact claim scope |
+| `format_options` | Accepted export targets with their supported format-policy stages |
 | `format_fields` | Required format declarations with the writer's uncertainty disposition |
 | `solve_choice` | A format value awaits a selection by the profile constraint solver |
 | `profiles/evidence.json` | Project-relative evidence ledger |

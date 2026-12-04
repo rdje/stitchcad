@@ -318,6 +318,34 @@ pub mod exports {
         profile_pin_report(Shell::inspect_profile_uncertainty)
     }
 
+    /// Reads required format policy for the exact Factory Profile pin, target and stage in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_format_policy_inspect() -> u32 {
+        profile_edition_report(|shell| {
+            with_slot(1, |bytes| {
+                let invalid = || "Choose a saved profile edition, target and stage.".to_owned();
+                let text = std::str::from_utf8(bytes).map_err(|_| invalid())?;
+                let request = parse(text).map_err(|_| invalid())?;
+                let fields = request
+                    .as_object()
+                    .filter(|fields| fields.len() == 4)
+                    .ok_or_else(invalid)?;
+                let field = |name| {
+                    fields
+                        .get(name)
+                        .and_then(Value::as_text)
+                        .ok_or_else(invalid)
+                };
+                shell.inspect_profile_format_policy(
+                    field("profile_id")?,
+                    field("content_version")?,
+                    field("target")?,
+                    field("stage")?,
+                )
+            })
+        })
+    }
+
     fn profile_pin_report(read: impl FnOnce(&Shell, &str, &str) -> Result<Value, String>) -> u32 {
         profile_edition_report(|shell| {
             with_slot(1, |bytes| {
