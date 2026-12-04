@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1211 — compare rule and recipe grading in the desktop app
+
+Native Grading uses the current drawing's session and shows the same signed findings, tolerance classes and fixed-contour conflicts as the browser.
+
 ## STITCHCAD-G1-1210 — compare rule and recipe grading in the browser
 
 Browser Grading rebuilds every declared size with rules, then shows size digests, tolerance bounds, signed differences and fixed-contour conflicts. The release worker matched the CLI and preserved the sample image.
@@ -118,19 +122,15 @@ Reused the enrolled role, opened a live subscription, confirmed visibility with 
 ## STITCHCAD-G1-1177 — protect saved test projects during daily cleanup
 
 Cleanup preserved all 12 binary attachments and removed 570 reviewed paths (D497). Independent residue and tracked-content checks passed.
-
 ## STITCHCAD-G1-1176 — show draft annotations in the macOS viewport
 
 All six skirt labels follow navigation and stay clear of the measurement at two native sizes. Both Chrome renderers pass the shared label check.
-
 ## STITCHCAD-G1-1175 — choose measurement units in the macOS viewport
 
 The skirt fold shows 660.000 mm, 66.0000 cm or 25.98425 in. The window retains the unit through project opens. Fit clears the measurement panel at both tested coordinate scales (D495).
-
 ## STITCHCAD-G1-1174 — measure cut edges in the macOS viewport
 
 The skirt fold reads 660.000 mm through zoom, drag and fit. The browser shares the exact formatter. D494 restores the canvas experiment's lockfile.
-
 ## STITCHCAD-G1-1173 — snap to cut corners in the macOS viewport
 
 Shift-click marked the skirt fold's exact corner through drag, zoom and fit. Plain click still picked the edge. Both saved projects matched their original files.

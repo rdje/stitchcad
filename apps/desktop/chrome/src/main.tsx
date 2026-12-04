@@ -43,18 +43,27 @@ type OpenState =
   | { kind: "idle" }
   | { kind: "opening" }
   | { kind: "failed"; message: string };
-type RegenerationReport = {
+type GradeComparison = {
+  provenance: "regenerations" | "received";
+  compared: number;
+  not_compared: string[];
+  classes: { class: string; bound_um?: number }[];
+  findings: { size: string; quantity: string; difference_um: string; class: string; owner: string }[];
+};
+type GradingReport = {
   revision: string;
   sizes: {
     size: string;
     canonical_sha256: string;
     seams: { seam: string; finding: "matches" | "declared_ease" | "defect" }[];
+    conflicts?: { contour: string; at_sample: string; here: string }[];
   }[];
+  equivalence?: GradeComparison;
 };
-type Regeneration =
+type Grading =
   | { kind: "idle" }
-  | { kind: "running" }
-  | { kind: "ready"; report: RegenerationReport }
+  | { kind: "running"; message: string }
+  | { kind: "ready"; report: GradingReport }
   | { kind: "failed"; message: string };
 
 const seamFindings = { matches: "Matches", declared_ease: "Declared ease", defect: "Defect" };
@@ -82,6 +91,51 @@ function cutInstructionFields(cut: CheckedCut) {
   ];
 }
 
+function GradingResults({ report }: { report: GradingReport }) {
+  const comparison = report.equivalence;
+  return (
+    <section className="regeneration-result" aria-labelledby="regeneration-title">
+      <h3 id="regeneration-title">{comparison ? "Rule results" : "Recipe results"} · revision {report.revision}</h3>
+      {comparison && <section className="grade-comparison" aria-labelledby="grade-comparison-title">
+        <h4 id="grade-comparison-title">Comparison with recipe</h4>
+        {comparison.provenance === "regenerations" && <p>Rules derived from this recipe.</p>}
+        <p>{comparison.compared} compared · {comparison.findings.length} beyond tolerance</p>
+        {comparison.not_compared.length > 0 && <p>Sizes without a recipe comparison · {comparison.not_compared.join(", ")}</p>}
+        <details>
+          <summary>Tolerances</summary>
+          <dl className="grade-tolerances">{comparison.classes.map(({ class: name, bound_um }) => (
+            <div key={name}><dt>{name}</dt><dd>{bound_um === undefined ? "Open" : `${bound_um} µm`}</dd></div>
+          ))}</dl>
+        </details>
+        {comparison.findings.length > 0 && <details>
+          <summary>Findings beyond tolerance</summary>
+          <ul>{comparison.findings.map((item) => (
+            <li key={JSON.stringify([item.size, item.quantity])}>
+              {item.size} · {item.quantity} · {item.difference_um} µm · {item.class} · {item.owner}
+            </li>
+          ))}</ul>
+        </details>}
+      </section>}
+      {report.sizes.map((size) => {
+        const defects = size.seams.filter(({ finding }) => finding === "defect").length;
+        let finding = comparison ? "Rebuilt" : "Regenerated";
+        if (defects) finding = `Seam defects ${defects}`;
+        if (size.conflicts?.length) finding = `Fixed contour conflicts ${size.conflicts.length}`;
+        return <details key={size.size}>
+          <summary>{size.size} · {finding}</summary>
+          <p>SHA-256 {size.canonical_sha256}</p>
+          {size.conflicts?.map((conflict) => (
+            <p key={conflict.contour}>{conflict.contour} is fixed at {conflict.at_sample} µm. This size measures {conflict.here} µm.</p>
+          ))}
+          {size.seams.length ? <ul>{size.seams.map(({ seam, finding }) => (
+            <li key={seam}>{seam} · {seamFindings[finding]}</li>
+          ))}</ul> : <p>No seams declared.</p>}
+        </details>;
+      })}
+    </section>
+  );
+}
+
 function App() {
   const [path, setPath] = useState("");
   const [project, setProject] = useState<Project | null>(null);
@@ -90,9 +144,9 @@ function App() {
   const [viewError, setViewError] = useState<string | null>(null);
   const [panel, setPanel] = useState<"pieces" | "grading" | null>(null);
   const [selection, setSelection] = useState<PieceSelection | null>(null);
-  const [regeneration, setRegeneration] = useState<Regeneration>({ kind: "idle" });
+  const [grading, setGrading] = useState<Grading>({ kind: "idle" });
   const opening = state.kind === "opening";
-  const projectBusy = opening || regeneration.kind === "running";
+  const projectBusy = opening || grading.kind === "running";
   const drawing = project?.drawing;
   const viewportReady = drawing?.status === "ready" && drawing.piece_count > 0;
   const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
@@ -124,7 +178,7 @@ function App() {
     try {
       const next = await invoke<Project>("inspect_project", { path });
       setProject(next);
-      setRegeneration({ kind: "idle" });
+      setGrading({ kind: "idle" });
       if (next.drawing?.status !== "ready" || next.drawing.piece_list.length === 0) {
         setPanel(null);
       }
@@ -157,14 +211,14 @@ function App() {
     return changeView(() => invoke("select_viewport_piece", { view, piece }), "The piece could not be selected.");
   }
 
-  async function regenerateSizes() {
+  async function gradeSizes(command: "regenerate_sizes" | "grade_by_rules", message: string) {
     if (projectBusy || moving || !sizeSet || drawing?.status !== "ready") return;
-    setRegeneration({ kind: "running" });
+    setGrading({ kind: "running", message });
     try {
-      const report = await invoke<string>("regenerate_sizes", { view: drawing.view });
-      setRegeneration({ kind: "ready", report: JSON.parse(report) as RegenerationReport });
+      const report = await invoke<string>(command, { view: drawing.view });
+      setGrading({ kind: "ready", report: JSON.parse(report) as GradingReport });
     } catch (error) {
-      setRegeneration({ kind: "failed", message: errorMessage(error, "The sizes could not be regenerated.") });
+      setGrading({ kind: "failed", message: errorMessage(error, "The sizes could not be graded.") });
     }
   }
 
@@ -270,25 +324,21 @@ function App() {
                 <ol aria-label="Declared size order" role="list">
                   {sizeSet.sizes.map((size) => <li key={size}>{size}</li>)}
                 </ol>
-                <button className="regenerate-sizes" type="button" disabled={projectBusy || moving}
-                  onClick={regenerateSizes}>Regenerate from recipe</button>
-                <div role="status" className="regeneration-status">
-                  {regeneration.kind === "running" && <p>Regenerating each size from the recipe…</p>}
-                  {regeneration.kind === "failed" && <p className="error">{regeneration.message}</p>}
+                <div className="grading-actions">
+                  <button className="regenerate-sizes" type="button" disabled={projectBusy || moving}
+                    onClick={() => gradeSizes("regenerate_sizes", "Regenerating each size from the recipe…")}>
+                    Regenerate from recipe
+                  </button>
+                  <button className="grade-with-rules" type="button" disabled={projectBusy || moving}
+                    onClick={() => gradeSizes("grade_by_rules", "Rebuilding each size with grade rules…")}>
+                    Grade with rules
+                  </button>
                 </div>
-                {regeneration.kind === "ready" && <section className="regeneration-result" aria-labelledby="regeneration-title">
-                  <h3 id="regeneration-title">Recipe results · revision {regeneration.report.revision}</h3>
-                  {regeneration.report.sizes.map((size) => {
-                    const defects = size.seams.filter(({ finding }) => finding === "defect").length;
-                    return <details key={size.size}>
-                      <summary>{size.size} · {defects ? `Seam defects ${defects}` : "Regenerated"}</summary>
-                      <p>SHA-256 {size.canonical_sha256}</p>
-                      {size.seams.length ? <ul>{size.seams.map(({ seam, finding }) => (
-                        <li key={seam}>{seam} · {seamFindings[finding]}</li>
-                      ))}</ul> : <p>No seams declared.</p>}
-                    </details>;
-                  })}
-                </section>}
+                <div role="status" className="regeneration-status">
+                  {grading.kind === "running" && <p>{grading.message}</p>}
+                  {grading.kind === "failed" && <p className="error">{grading.message}</p>}
+                </div>
+                {grading.kind === "ready" && <GradingResults report={grading.report} />}
               </> : <p>{sizeSetNotice ?? "This draft has no declared size set."}</p>}
             </section>
           )}

@@ -264,9 +264,23 @@ async fn inspect_project(
 async fn regenerate_sizes(view: String, app: AppHandle) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
-        canvas::regenerate(app, view)
-            .await
-            .map(|report| report.to_text())
+        canvas::grading_report(app, view, canvas::GradingPath::Recipe).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (view, app);
+        Err(ProjectError::new(
+            "viewport",
+            "The viewport is unavailable.",
+        ))
+    }
+}
+
+#[tauri::command]
+async fn grade_by_rules(view: String, app: AppHandle) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::grading_report(app, view, canvas::GradingPath::Rules).await
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
     {
@@ -339,6 +353,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let builder = builder.invoke_handler(tauri::generate_handler![
         inspect_project,
         regenerate_sizes,
+        grade_by_rules,
         navigate_viewport,
         select_viewport_piece,
         navigate_pointer
@@ -347,6 +362,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let builder = builder.invoke_handler(tauri::generate_handler![
         inspect_project,
         regenerate_sizes,
+        grade_by_rules,
         navigate_viewport,
         select_viewport_piece
     ]);

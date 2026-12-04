@@ -30,6 +30,7 @@ Native recipe regeneration uses the session that drew the current scene. The exa
 Rule reconstruction measures dart and fold intake on the rebuilt line. The edited reference skirt grades all five sizes, with its front dart at 45 mm in M and 40 mm in XS (D507, 1208).
 The skirt matches on sew outlines while its waist seams reach 780 µm of divergence. The book now scopes its agreement claim to the geometry it measures (D508, 1209).
 The browser shows rule and recipe results separately. The worker matches CLI digests, signed findings and bounds, distinguishes fixed contours, and preserves the sample (1210).
+Native grade-by-rules uses the same open drafting session as recipe regeneration. The chrome shows class bounds, signed findings and fixed-contour conflicts (1211).
 
 ## Native canvas pointer input
 
@@ -126,8 +127,7 @@ any contributing preference badge. The decision carries no substitute value.
 
 ## Profile evidence citations
 
-The ledger-aware reader resolves exact observations. A historical citation can survive a
-content version bump for an unchanged field and admitted receiver. Its badge remains scoped
+The ledger-aware reader resolves exact observations. A historical citation can survive a content version bump for an unchanged field and admitted receiver. Its badge remains scoped
 to the observed version. Future versions, mismatched fields and dangling observations refuse.
 
 ## Append-only evidence history

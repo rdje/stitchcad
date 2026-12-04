@@ -67,7 +67,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done` (`b91325ca`, Chrome profile measured).
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
-  Goal: shared Rust zoom, pan, fit, snap, pick, labels and measurement in user units. Acceptance: implement the book's UX through the bus at micron-scale precision (ADR-0002).
+  Goal: Rust zoom, pan, fit, snap, pick, labels and measurements in user units. Match the book via the bus at micron precision (ADR-0002).
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
 - ID: `G5-SHELLS.3.nav.web`
@@ -185,6 +185,8 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done` (1209, D508). Authored skirt `grade` finds 16 waist differences of up to 780 µm. Scoped the old outline-only claim in both chapters.
 - ID: `G5-SHELLS.5.grade.web`
   Status: `done` (1210, browser rule run and equivalence findings).
+- ID: `G5-SHELLS.5.grade.native`
+  Status: `done` (1211, native rule grading uses the active drafting session).
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameter and diagnostic templates via `sc-api`.
@@ -218,16 +220,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5` | `in_progress` | Native rule grading. |
+| 1 | `G5-SHELLS.5` | `in_progress` | Browser extreme-size checks. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — old Wasm lacks the rule grading export (Node rc=1).
-- [x] Addressed — release worker matches CLI digests, 16 findings and bounds (rc=0).
-- [x] No regression — fixed contours, refusal, recipe view and saved bytes match (rc=0).
+- [x] Root cause — prior native chrome lacks its rule action (Node rc=1).
+- [x] Addressed — macOS build and exact drawing-scoped rule test pass (rc=0).
+- [x] No regression — chrome shows 16 findings and conflicts, retaining recipe and refused opens (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: two exact Rust checks, release Wasm, worker/page, seven hashes and book pass. Live proof in `.10`.
+2026-12-04 UTC: macOS build, exact Rust, chrome and book pass. `.10` owns live proof.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1210.
+Seed `0e468ab0`. STITCHCAD-G1-1211.

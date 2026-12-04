@@ -226,6 +226,16 @@ visible and writes no project files. A failed size shows its reason. A new
 project clears the report, and a refused open retains it.
 [Recipe regeneration](grading.md#regenerating)
 
+## Grade with rules and compare the paths
+
+In **Grading**, select **Grade with rules**. The rule report uses the same
+open project and sample as recipe regeneration. For the reference skirt,
+it compares 275 quantities and shows 16 findings beyond tolerance. Expand
+the findings to inspect the size, difference, tolerance class and owner.
+Each size gives its digest, seam findings and any fixed-contour conflicts.
+**Regenerate from recipe** switches back to the recipe report.
+[Comparing the two paths](grading.md#comparing-the-two-paths)
+
 ## Names used in this chapter
 
 | Name | Meaning |

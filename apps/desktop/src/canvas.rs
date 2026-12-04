@@ -12,7 +12,7 @@ use super::{
 use super::{EdgeMeasurement, PointerNavigation};
 use renderer::Renderer;
 use sc_api::Api;
-use sc_cli::{piece_material_preview, regeneration_preview};
+use sc_cli::{grade_rule_preview, piece_material_preview, regeneration_preview};
 use sc_store::Value;
 #[cfg(target_os = "macos")]
 use sc_viewport::DisplayUnit;
@@ -52,34 +52,37 @@ struct OpenDraft {
     api: Api,
 }
 
+pub(super) enum GradingPath {
+    Recipe,
+    Rules,
+}
+
 impl OpenDraft {
-    fn regenerate(&mut self, view: &str) -> Result<Value, ProjectError> {
+    fn grade(&mut self, view: &str, path: GradingPath) -> Result<Value, ProjectError> {
         if self.view != view {
             return Err(ProjectError::new(
                 "drawing_changed",
                 "This grading request belongs to an earlier drawing.",
             ));
         }
-        let report = self
-            .api
-            .call("regenerate_sizes", &Value::Object(BTreeMap::new()))?;
-        regeneration_preview(&report).ok_or_else(|| {
-            ProjectError::new(
-                "regeneration_report",
-                "The regeneration report is incomplete.",
-            )
-        })
+        let args = Value::Object(BTreeMap::new());
+        let report = match path {
+            GradingPath::Recipe => regeneration_preview(&self.api.call("regenerate_sizes", &args)?),
+            GradingPath::Rules => grade_rule_preview(&self.api.call("grade_by_rules", &args)?),
+        };
+        report
+            .ok_or_else(|| ProjectError::new("grading_report", "The grading report is incomplete."))
     }
 }
 
 #[cfg(test)]
-mod regeneration_tests {
-    use super::{open_saved_project, OpenDraft};
+mod grading_tests {
+    use super::{open_saved_project, GradingPath, OpenDraft};
     use sc_store::{parse, DirectoryRepository, Value};
     use std::{collections::BTreeMap, fs, path::PathBuf, time::SystemTime};
 
     #[test]
-    fn regeneration_uses_only_the_open_drafting_session() {
+    fn grading_uses_only_the_open_drafting_session() {
         let current = std::env::current_dir().expect("working directory");
         let root = current
             .ancestors()
@@ -123,12 +126,17 @@ mod regeneration_tests {
             api,
         };
         assert_eq!(
-            draft.regenerate("0").expect_err("older view").code,
+            draft
+                .grade("0", GradingPath::Rules)
+                .expect_err("older view")
+                .code,
             "drawing_changed"
         );
         let saved_draft = fixture.0.join("draft.json");
         fs::write(&saved_draft, "{}").expect("simulate a later disk edit");
-        let report = draft.regenerate("1").expect("regenerate the open draft");
+        let report = draft
+            .grade("1", GradingPath::Recipe)
+            .expect("regenerate the open draft");
         let report = report.as_object().expect("report fields");
         assert_eq!(
             report["revision"].as_text(),
@@ -145,6 +153,17 @@ mod regeneration_tests {
             })
             .collect();
         assert_eq!(sizes, ["XS", "S", "M", "L", "XL"]);
+        let report = draft
+            .grade("1", GradingPath::Rules)
+            .expect("grade the open draft");
+        let report = report.as_object().expect("report fields");
+        let comparison = report["equivalence"].as_object().expect("comparison");
+        let findings = comparison["findings"].as_list().expect("seam findings");
+        assert_eq!(findings.len(), 16);
+        assert_eq!(
+            findings[0].as_object().expect("first finding")["difference_um"].as_text(),
+            Some("-779")
+        );
         assert_eq!(fs::read_to_string(saved_draft).expect("read disk"), "{}");
     }
 }
@@ -498,24 +517,28 @@ pub(super) async fn open(
     Ok(summary)
 }
 
-pub(super) async fn regenerate(app: AppHandle, view: String) -> Result<Value, ProjectError> {
+pub(super) async fn grading_report(
+    app: AppHandle,
+    view: String,
+    path: GradingPath,
+) -> Result<String, ProjectError> {
     let canvas = app.state::<Canvas>();
     let _opening = canvas.opening.lock().await;
     let open_draft = Arc::clone(&canvas.open_draft);
     async_runtime::spawn_blocking(move || {
         let mut opened = open_draft
             .lock()
-            .map_err(|error| ProjectError::new("regeneration", error.to_string()))?;
+            .map_err(|error| ProjectError::new("grading", error.to_string()))?;
         let draft = opened.as_mut().ok_or_else(|| {
             ProjectError::new(
                 "drawing_unavailable",
-                "Open a drafted project to regenerate its sizes.",
+                "Open a drafted project to grade its sizes.",
             )
         })?;
-        draft.regenerate(&view)
+        draft.grade(&view, path).map(|report| report.to_text())
     })
     .await
-    .map_err(|error| ProjectError::new("regeneration", error.to_string()))?
+    .map_err(|error| ProjectError::new("grading", error.to_string()))?
 }
 
 pub(super) async fn navigate(app: AppHandle, action: Navigation) -> Result<(), ProjectError> {

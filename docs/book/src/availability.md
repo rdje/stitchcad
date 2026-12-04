@@ -19,7 +19,7 @@ real product path passes its check. Commits and leaves do not move it.
 | G2 | 7 | 8 | A reference skirt is drafted and exported correctly |
 | G3 | 10 | 11 | Every garment the roadmap names drafts, grades and exports |
 | G4 | 5 | 8 | Factory profiles work, including what is still unknown |
-| G5 | 0 | 6 | The [native shell](spec/native-desktop.md) draws saved projects on macOS and Linux. The [browser app](spec/browser-capabilities.md) saves and reopens project images and local copies. Its [Grading panel](spec/browser-capabilities.md#grade-with-rules-and-compare-the-paths) runs both paths and reports their differences |
+| G5 | 0 | 6 | The [native shell](spec/native-desktop.md) draws saved projects on macOS and Linux. The [browser app](spec/browser-capabilities.md) saves and reopens project images and local copies. The [browser Grading panel](spec/browser-capabilities.md#grade-with-rules-and-compare-the-paths) and [desktop Grading panel](spec/native-desktop.md#grade-with-rules-and-compare-the-paths) compare both paths |
 | G6 | 0 | 7 | The conformance lab shows it holds up outside this repository |
 
 Run it yourself:
