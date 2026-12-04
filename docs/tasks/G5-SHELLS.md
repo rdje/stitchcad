@@ -7,8 +7,6 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Acceptance Criteria
 §11 clause table in `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
 ## Task Tree
-- ID: `G5-SHELLS`
-  Status: `active`
 - ID: `G5-SHELLS.1`
   Status: `in_progress` (Tauri/wgpu, `sc-api` boundaries, ADR-0002, OS CI, §10 budgets).
 - ID: `G5-SHELLS.1.host`
@@ -176,11 +174,11 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.answers`
   Status: `done` (1218, typed CLI parity).
 - ID: `G5-SHELLS.6.preview.web`
-  Status: `done` (1219, CLI parity, same images).
+  Status: `done` (1219, CLI parity, images).
 - ID: `G5-SHELLS.6.save.web`
-  Status: `done` (1220, exact bytes and version refusal).
+  Status: `done` (1220, exact bytes/version refusal).
 - ID: `G5-SHELLS.6.preview.native`
-  Status: `done` (1221, CLI parity, optional drawing).
+  Status: `done` (1221, parity, optional drawing).
 - ID: `G5-SHELLS.6.save.native`
   Status: `done` (1222, exact save/rollback).
 - ID: `G5-SHELLS.6.editions`
@@ -188,7 +186,7 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.editions.web`
   Status: `done` (1224, exact numbers, stable image).
 - ID: `G5-SHELLS.6.editions.native`
-  Status: `done` (1225, exact read, stale refusal).
+  Status: `done` (1225, exact read/stale refusal).
 - ID: `G5-SHELLS.6.parameters`
   Status: `done` (1226, 13 MCP fields).
 - ID: `G5-SHELLS.6.parameter-preview`
@@ -202,17 +200,17 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.parameter-save.native`
   Status: `done` (1232, exact save).
 - ID: `G5-SHELLS.6.parameter-add.web`
-  Status: `done` (1233, web adds scalars).
+  Status: `done` (1233, add scalars).
 - ID: `G5-SHELLS.6.parameter-add.native`
-  Status: `done` (1234, desktop adds scalars).
+  Status: `done` (1234, add scalars).
 - ID: `G5-SHELLS.6.parameter-notch.web`
-  Status: `done` (1235, web notches, D514).
+  Status: `done` (1235, notches/D514).
 - ID: `G5-SHELLS.6.parameter-notch.native`
-  Status: `done` (1236, desktop notches).
+  Status: `done` (1236, notches).
 - ID: `G5-SHELLS.6.parameter-pair.web`
-  Status: `done` (1237, web shrinkage).
+  Status: `done` (1237, shrinkage).
 - ID: `G5-SHELLS.6.parameter-pair.native`
-  Status: `done` (1238, desktop shrinkage).
+  Status: `done` (1238, shrinkage).
 - ID: `G5-SHELLS.6.parameter-pens.web`
   Status: `done` (1239, exact pens).
 - ID: `G5-SHELLS.6.parameter-pens.native`
@@ -222,9 +220,9 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.parameter-options.native`
   Status: `done` (1242, allowed values).
 - ID: `G5-SHELLS.6.parameter-numbers.web`
-  Status: `done` (1243, browser numeric domains).
+  Status: `done` (1243, numeric domains).
 - ID: `G5-SHELLS.6.parameter-numbers.native`
-  Status: `done` (1244, desktop numeric domains).
+  Status: `done` (1244, numeric domains).
 - ID: `G5-SHELLS.6.targets`
   Status: `done` (1245, typed target preview).
 - ID: `G5-SHELLS.6.targets.web`
@@ -244,41 +242,43 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.rule-requirement`
   Status: `done` (1253, guided choice rule preview).
 - ID: `G5-SHELLS.6.rule-requirement.web`
-  Status: `done` (1254, browser creates choice rules).
+  Status: `done` (1254, choice rules).
 - ID: `G5-SHELLS.6.rule-requirement.native`
-  Status: `done` (1255, desktop choice rules).
+  Status: `done` (1255, choice rules).
 - ID: `G5-SHELLS.6.rule-limit`
   Status: `done` (1256, exact limit preview).
 - ID: `G5-SHELLS.6.rule-limit.web`
-  Status: `done` (1257, browser length limits).
+  Status: `done` (1257, length limits).
 - ID: `G5-SHELLS.6.rule-limit.native`
-  Status: `pending` (desktop length limits).
+  Status: `done` (1258, length limits).
+- ID: `G5-SHELLS.6.evidence-boolean-scope`
+  Status: `pending` (D516 P2). False-only domains accept true evidence. `target/tmp/check-boolean-evidence-domain.py --save-probe` rc0; `--fixed` rc1.
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
-  Status: `pending` (artifact/dialect/grading/cut-sew wizard with blocks, saved settings, preview, progress/cancel).
+  Status: `pending` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
-  Status: `pending` (pointer, keys, focus, accessibility). D496 P2 macOS first fold needed two clicks. D499 P3 QEMU drag order, Xorg Shift-click kept edge. Targeting: D501 P2 Chrome 3,889 s, D504 P2 macOS 631 s vs 15 s. D505 P3 pin Wasm/image hashes for labels.
+  Status: `pending` (pointer, keys, focus, access). D496 P2 macOS first fold two clicks. D499 P3 QEMU drags, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s; D504 P2 macOS lookup 631 vs 15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.11`
-  Status: `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 missing `/favicon.ico`. D502 P2 shared off-checkout Chrome updater woke. Check local launch.
+  Status: `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon missing. D502 P2 off-checkout Chrome updater woke. Local launch.
 - ID: `G5-SHELLS.12`
-  Status: `pending` (localize units, construction and warnings. Review safety, coverage, RTL grain, winding, orientation).
+  Status: `pending` (localize units, construction and alerts. Check safety, coverage and RTL grain/winding/orientation).
 - ID: `G5-SHELLS.13`
-  Status: `pending` (quote pack: quantities, fabrics, graded POM, stitch, SPI, allowances, notions, edition/date/style. Trace, block gaps, Order counts).
+  Status: `pending` (quote pack: quantities, fabric, graded POM, stitch/SPI, allowances, notions, version/date/style. Trace and block gaps. Order counts).
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.rule-limit.native` | `pending` | Review and save a length limit. |
+| 1 | `G5-SHELLS.6.evidence-boolean-scope` | `pending` | Fix D516 before evidence selection. |
 ## Acceptance Checklist
-### G5-SHELLS.6.rule-limit.web
-- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-rule-limit.mjs target/tmp/before-profile-rule-limit-web.js` omitted lengths (rc=1).
-- [x] Addressed — same Node probe with release Wasm verifies exact thresholds, conflict, save and reopen (rc=0).
-- [x] No regression — Node choice and retained rules, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.rule-limit.native
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-rule-limit.cjs target/tmp/before-profile-rule-limit-native.tsx` lacked length fields (rc=1).
+- [x] Addressed — same Node probe and exact `canvas::project_tests::profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` verify exact saved bounds (rc=0).
+- [x] No regression — desktop build, choice/saved rules, mdBook and censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Browser length rule and book pass.
+2026-12-04 UTC. Desktop length, disk and book pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1257.
+Seed `0e468ab0`. STITCHCAD-G1-1258.

@@ -963,6 +963,14 @@ an older profile version. For example, version 1.3.1 can add a citation to an un
 observed under 1.3.0. That badge still applies to the exact 1.3.0 claim. A withdrawal remains
 readable by ID and changes the scoped badge to revoked when it removes the last active evidence.
 
+### Evidence for restricted Booleans
+
+The current validator can accept a true observation for a Boolean choice
+or preference whose explicit domain contains only false. A synthetic
+Factory Profile reproduced the issue in MCP preview, save and reopen.
+The same observation was refused for a known false value. This validation
+issue is tracked as D516.
+
 ## A profile on the shelf
 
 The test reads the roadmap example and checks the canonical output against the recorded digest.

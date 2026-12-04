@@ -458,6 +458,18 @@ exact proposed edition to the open folder. Both editions are available
 when you reopen the project.
 [Guided rule preview contract](factory-profiles.md#preview-a-guided-choice-requirement)
 
+### Add a length rule
+
+In **Add a rule**, choose a declared **Maximum cutting width** or
+**Minimum knife radius**. Set **Comparison** to **At most** or
+**At least**, then enter the limit in millimetres. For example, give
+the receiver's minimum knife radius as **At least** `1.25` mm.
+
+Enter the next edition number, rule name and source. **Preview change**
+shows the exact limit and the constraint checks. **Save reviewed change**
+writes the new edition to the open folder and keeps the earlier editions.
+[Length limit contract](factory-profiles.md#preview-a-guided-length-limit)
+
 ## Names used in this chapter
 
 | Name | Meaning |

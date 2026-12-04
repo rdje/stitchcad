@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1258 — create length rules on desktop
+
+Save a reviewed millimetre limit in a new edition.
+
 ## STITCHCAD-G1-1257 — create length rules in the browser
 
 Review exact millimetre limits and save the checked edition.
@@ -70,19 +74,15 @@ Browser saves exact ordered widths and radii. Review checks duplicates, answers 
 ## STITCHCAD-G1-1242 — edit allowed enum and Boolean values in the desktop app
 
 Desktop reorders choices, clears excluded answers and preserves false defaults and earlier editions.
-
 ## STITCHCAD-G1-1241 — edit allowed enum and Boolean values in the browser
 
 Browser reviews ordered choices and unrestricted Booleans. Earlier editions stay available.
-
 ## STITCHCAD-G1-1240 — edit plotter pen assignments in the desktop app
 
-Desktop previews partial pen maps and open defaults. Disk verification covers an integer above JavaScript's safe range.
-
+Desktop previews partial pens and defaults. Disk verification covers an integer above JavaScript's safe range.
 ## STITCHCAD-G1-1239 — edit plotter pen assignments in the browser
 
 Browser edits registered pen functions, partial maps and open defaults. Reviewed pen integers save exactly.
-
 ## STITCHCAD-G1-1238 — edit signed material shrinkage in the desktop app
 
 Desktop saves exact post-grade X/Y percentages. The replay covers partial-pair refusal, open defaults, zero and reopening.
@@ -91,13 +91,13 @@ Desktop saves exact post-grade X/Y percentages. The replay covers partial-pair r
 Browser saves both signed X/Y percentages or an open answer and keeps the declared post-grade stage.
 ## STITCHCAD-G1-1236 — edit production and sample notch fields in the desktop app
 
-Desktop saves separate production/sample notches. The replay covers defaults, required sample values, exact dimensions and prior editions.
+Desktop saves separate production/sample notches, exact dimensions and defaults. Missing sample values are refused.
 ## STITCHCAD-G1-1235 — edit production and sample notch fields in the browser
 
 Browser previews exact notch geometry. D514 documents the required sample value and the depth used for sample-room geometry.
 ## STITCHCAD-G1-1234 — add missing scalar fields to a Factory Profile in the desktop app
 
-Desktop adds numeric, Boolean and enum fields. A new field starts open and saves the exact reviewed answer when provided.
+Desktop adds open numeric, Boolean and enum fields and saves reviewed answers exactly.
 ## STITCHCAD-G1-1233 — add missing scalar fields to a Factory Profile in the browser
 
 Browser Edit parameters groups saved and undeclared fields. It previews open answers and saves exact numeric, Boolean and enum declarations.

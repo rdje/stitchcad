@@ -130,7 +130,14 @@ type ProfileConstraintCheck = {
   outcome: "satisfied" | "proven_unsatisfiable" | "unknown" | "numerically_failed" | "unavailable";
   explanation: string[];
 };
-type ChoiceRequirement = { id: string; parameter: string; value: string | boolean; source: string; artifact?: string };
+type RuleRequirement = {
+  id: string;
+  parameter: string;
+  value: string | boolean;
+  relation?: "at_most" | "at_least";
+  source: string;
+  artifact?: string;
+};
 type ProfileChangePreview = {
   profile: ProfileEdition;
   constraint_checks: ProfileConstraintCheck[];
@@ -572,7 +579,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
     {profile.constraints_ast?.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-rule-edit" aria-expanded={editing === "rules"} disabled={disabled}
       onClick={() => toggleEditor("rules")}>Edit saved rules</button>}
-    {profile.parameters.some(({ type }) => type === "enum" || type === "bool") &&
+    {profile.parameters.some(({ type }) => type === "enum" || type === "bool" || type === "f32") &&
       <button type="button" className="edit-profile-parameter" aria-controls="profile-requirement-edit"
         aria-expanded={editing === "requirement"} disabled={disabled}
         onClick={() => toggleEditor("requirement")}>Add a rule</button>}
@@ -610,7 +617,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
         targetChoices={catalog.artifact_targets} />}
     </section>
-    <section id="profile-requirement-edit" aria-label="New choice rule" hidden={editing !== "requirement"}>
+    <section id="profile-requirement-edit" aria-label="New Factory Profile rule" hidden={editing !== "requirement"}>
       {editing === "requirement" && !catalog && loading}
       {editing === "requirement" && catalog && <ProfileRequirementChange session={session} setup={setup} profile={profile}
         disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
@@ -625,7 +632,7 @@ function useProfileChangeReview(session: string, profile: ProfileEdition, nextEd
   const busy = review.kind === "preparing";
 
   async function preview(fields: { parameter: ProfileParameter } | { accepts: string[] } |
-    { rule_ids: string[] } | { requirement: ChoiceRequirement }) {
+    { rule_ids: string[] } | { requirement: RuleRequirement }) {
     if (busy || disabled) return;
     const { profile_id, content_version } = profile;
     const change = JSON.stringify({ profile_id, content_version, next_content_version: nextEdition.trim(), ...fields });
@@ -791,25 +798,33 @@ function ProfileRequirementChange({
   const [field, setField] = useState("");
   const { review, busy, preview, save, clear } = useProfileChangeReview(session, profile, nextEdition, disabled, saveParameter);
   const savedFields = new Map(profile.parameters.map((parameter) => [parameter.name, parameter]));
-  const fields = catalog.parameters.filter(({ field, choices }) => choices.length > 0 && savedFields.has(field));
+  const fields = catalog.parameters.filter(({ field, kind, choices }) =>
+    (kind === "f32" || choices.length > 0) && savedFields.has(field));
   const parameter = fields.find((spec) => spec.field === field) ?? fields[0];
   if (!parameter) return null;
   const parameterName = parameter.field;
+  const length = parameter.kind === "f32";
   const domain = savedFields.get(parameterName)?.domain ?? [];
-  const choices = domain.length ? domain.map((value) =>
+  const choices = !length && domain.length ? domain.map((value) =>
     parameter.choices.find((choice) => choice.value === value)).filter((choice) => choice !== undefined) : parameter.choices;
 
   async function previewChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const choice = choices.find((_, index) => String(index) === data.get("value"));
-    if (!choice) return;
-    const requirement: ChoiceRequirement = {
+    const value = length ? String(data.get("limit") ?? "").trim()
+      : choices.find((_, index) => String(index) === data.get("value"))?.value;
+    if (value === undefined) return;
+    const requirement: RuleRequirement = {
       id: String(data.get("id") ?? "").trim(),
       parameter: parameterName,
-      value: choice.value,
+      value,
       source: String(data.get("source") ?? "").trim(),
     };
+    if (length) {
+      const relation = data.get("relation");
+      if (relation !== "at_most" && relation !== "at_least") return;
+      requirement.relation = relation;
+    }
     const artifact = data.get("artifact");
     if (typeof artifact === "string" && artifact) requirement.artifact = artifact;
     await preview({ requirement });
@@ -826,12 +841,22 @@ function ProfileRequirementChange({
             {fields.map(({ field, label }) => <option key={field} value={field}>{label}</option>)}
           </select>
         </label>
-        <label><span>Required value</span>
+        {length ? <>
+          <label key={parameterName + "-relation"}><span>Comparison</span>
+            <select name="relation" defaultValue="at_most">
+              <option value="at_most">At most</option>
+              <option value="at_least">At least</option>
+            </select>
+          </label>
+          <label key={parameterName + "-limit"}><span>Limit (mm)</span>
+            <input name="limit" required inputMode="decimal" autoComplete="off" />
+          </label>
+        </> : <label><span>Required value</span>
           <select key={parameterName} name="value" required defaultValue="">
             <option value="">Choose a value</option>
             {choices.map(({ label }, index) => <option key={label} value={String(index)}>{label}</option>)}
           </select>
-        </label>
+        </label>}
         <label><span>Applies to</span>
           <select name="artifact">
             <option value="">Whole profile</option>

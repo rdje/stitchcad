@@ -828,6 +828,37 @@ mod project_tests {
             &parse(r#"{"ast_version":1,"id":"keep-cut-line","scope":{"artifact":"dxf-aama-named"},"status":"hard","provenance":["Confirmed construction notes"],"template":[{"text":"The required choice for Line on the cut layer is The cut boundary."}],"condition":{"op":"is","parameter":"cut_sew_swap","value":false}}"#)
                 .expect("exact scoped Boolean rule")
         );
+        let length = r#"{"profile_id":"cutting-room","content_version":"1.6.0","next_content_version":"1.7.0","requirement":{"id":"receiver-width","parameter":"max_cutting_width_mm","value":"9007199254740995","relation":"at_most","source":"Receiver table"}}"#;
+        let reviewed = reopened
+            .preview_profile_rules("9", length)
+            .expect("preview an exact width limit");
+        let reviewed = reviewed.as_object().expect("width review");
+        let width_token = reviewed["review"].as_text().expect("width token");
+        assert_eq!(
+            reviewed["constraint_checks"]
+                .as_list()
+                .expect("width checks")[0]
+                .as_object()
+                .expect("width check")["outcome"]
+                .as_text(),
+            Some("satisfied")
+        );
+        let bound_path = "profiles/cutting-room/1.7.0.json";
+        assert!(!fixture.path.join(bound_path).exists());
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", width_token)
+                .expect("save exact width limit"),
+            bound_path
+        );
+        let stored_limit = fs::read_to_string(fixture.path.join(bound_path)).expect("saved limit");
+        assert_eq!(sc_store::sha256_hex(stored_limit.as_bytes()), width_token);
+        assert!(stored_limit.contains("\"constant\": 9007199254740995"));
+        let limit_profile = parse(&stored_limit).expect("canonical length edition");
+        let limit_rules = limit_profile.as_object().expect("length fields")["constraints_ast"]
+            .as_list()
+            .expect("length rules");
+        assert_eq!(&limit_rules[..changed_rules.len()], changed_rules);
         for (profile, path) in [(first, first_path), (second, second_path)] {
             assert_eq!(
                 fs::read_to_string(fixture.path.join(path)).expect("canonical edition"),
