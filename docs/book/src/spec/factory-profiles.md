@@ -1081,6 +1081,11 @@ observations. Choose **Production check** to check the same input for
 the production stage. Changing the stage, target or edition clears the
 result. This works before drafting and leaves the project untouched.
 
+The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
+expands the desktop stage and decision labels. For example, an open PDF
+units field still shows its offered default, and **Inspect field** moves
+focus to that field’s observations.
+
 ### Preview an observation
 
 Open the project and call `preview_profile_observation` with Inspect

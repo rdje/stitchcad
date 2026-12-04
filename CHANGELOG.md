@@ -6,6 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1354 — localize desktop format inputs
+
+Share policy controls and decisions.
+
 ## STITCHCAD-G1-1353 — localize browser format inputs
 
 Expand policy controls and decisions.
@@ -171,17 +175,13 @@ Check quote fields, seam walks and references. Preview unapproved.
 ## STITCHCAD-G1-1310 — preview authored quote issue data
 Keep the style ID, version and validated date with the quote pack.
 ## STITCHCAD-G1-1309 — preview placed notions and counts in the quote pack
-
-Show the checked hardware inventory and unresolved physical copy allocation.
-
+Show hardware inventory and unresolved physical copy allocation.
 ## STITCHCAD-G1-1308 — preview current edge allowances in the quote pack
 Report exact allowance widths and corners from edited edges.
 ## STITCHCAD-G1-1307 — include seam stitch settings in the quote pack
 Report seam pairs, stitch settings and open instructions.
 ## STITCHCAD-G1-1306 — preview authored POM measurement instructions
-
 Show landmarks, procedures and exact tolerances beside the size chart.
-
 ## STITCHCAD-G1-1305 — preview recipe POM targets by size
 
 Show declared measurements in size order with ease provenance.
@@ -432,13 +432,13 @@ Xorg passed wheel zoom, drag, fit, resize, 6 labels and 3 units. Both projects m
 ## STITCHCAD-G1-1186 — supervise the StitchCAD ReasonBraid listener
 The managed CLI reused enrollment and showed an owned, ready stream after the direct listener stopped.
 ## STITCHCAD-G1-1185 — list draft pieces in the browser
-Browser lists piece names, sizes and cut quantities. Rust and Wasm checks pass. D501 tracks live browser proof.
+Rust and Wasm verify browser names, sizes and cut counts. D501 owns live proof.
 ## STITCHCAD-G1-1184 — display draft annotations on Linux
-Wayland shows six skirt labels at fit beside measurements. Labels follow drag and zoom. Both projects passed all 19 checksum checks.
+At fit Wayland shows 6 skirt labels by measurements. Labels follow drag and zoom. Both projects match 19 hashes.
 ## STITCHCAD-G1-1183 — track spatial garment inspection and cloth handling
 V1 owns native and browser inspection and a 6DoF display trial. V2 owns interactive cloth response and comparison with physical samples.
 ## STITCHCAD-G1-1182 — choose measurement units on Linux
-Wayland shows inline mm, cm and in controls (D500). The exact fold measurement updates and the unit survives project opens.
+Wayland inline mm/cm/in controls update the exact fold and persist across opens (D500).
 ## STITCHCAD-G1-1181 — measure cut edges on Linux
 Wayland retains the 660.000 mm fold readout through navigation. Blank canvas, snap and reopen clear it.
 ## STITCHCAD-G1-1180 — snap to cut vertices on Linux

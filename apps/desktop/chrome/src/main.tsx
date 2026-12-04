@@ -747,7 +747,6 @@ function ProfileFormatPolicy({ options, catalog, setup, session, profileId, cont
   });
   const [check, setCheck] = useState<ProfileFormatCheck>({ kind: "idle" });
   const available = options.find(({ target }) => target === selection.target)?.stages ?? [];
-  const stageLabels = { draft: "Draft", preview: "Preview", production: "Production check" };
   const busy = check.kind === "checking";
 
   async function checkInputs(event: FormEvent<HTMLFormElement>) {
@@ -759,15 +758,15 @@ function ProfileFormatPolicy({ options, catalog, setup, session, profileId, cont
       const response = await invoke<string>("inspect_profile_format_policy", { session, profileId, contentVersion, target, stage });
       setCheck({ kind: "ready", report: JSON.parse(response) as ProfileFormatReport });
     } catch (failure) {
-      setCheck({ kind: "failed", message: errorMessage(failure, "The format inputs could not be checked.") });
+      setCheck({ kind: "failed", message: errorMessage(failure, shellMessage("profile-format-check-failed")) });
     }
   }
 
   return <details id="profile-format-policy">
-    <summary>Format inputs</summary>
+    <summary>{shellMessage("profile-format-heading")}</summary>
     {options.length > 0 ? <form id="profile-format-policy-form" onSubmit={checkInputs}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
-        <label><span>Target</span><select id="profile-format-policy-target" required value={selection.target} onChange={(event) => {
+        <label><span>{shellMessage("profile-format-target")}</span><select id="profile-format-policy-target" required value={selection.target} onChange={(event) => {
           const option = options.find(({ target }) => target === event.currentTarget.value);
           if (!option) return;
           const stage = option.stages.find((stage) => stage === selection.stage) ?? option.stages[0];
@@ -778,16 +777,16 @@ function ProfileFormatPolicy({ options, catalog, setup, session, profileId, cont
             {catalog.artifact_targets.find(({ value }) => value === target)?.label ?? target}
           </option>)}
         </select></label>
-        <label><span>Stage</span><select id="profile-format-policy-stage" required value={selection.stage ?? ""} onChange={(event) => {
+        <label><span>{shellMessage("profile-format-stage")}</span><select id="profile-format-policy-stage" required value={selection.stage ?? ""} onChange={(event) => {
           setSelection({ ...selection, stage: available.find((stage) => stage === event.currentTarget.value) });
           setCheck({ kind: "idle" });
         }}>
-          {available.map((stage) => <option key={stage} value={stage}>{stageLabels[stage]}</option>)}
+          {available.map((stage) => <option key={stage} value={stage}>{shellMessage("profile-format-stage-option", {stage})}</option>)}
         </select></label>
-        <button type="submit">Check format inputs</button>
+        <button type="submit">{shellMessage("profile-format-check")}</button>
       </fieldset>
-    </form> : <p role="status">No format checks are available for this edition’s targets.</p>}
-    {busy && <p role="status">Checking format inputs…</p>}
+    </form> : <p role="status">{shellMessage("profile-format-empty")}</p>}
+    {busy && <p role="status">{shellMessage("profile-format-checking")}</p>}
     {check.kind === "failed" && <p className="error" role="alert">{check.message}</p>}
     {check.kind === "ready" && <ProfileFormatDecisions fields={check.report.format_fields} catalog={catalog} setup={setup} />}
   </details>;
@@ -798,29 +797,27 @@ function ProfileFormatDecisions({ fields, catalog, setup }: {
   catalog: ParameterCatalog;
   setup: ProfileSetup | null;
 }) {
-  const dispositions = { permit: "Permitted", badge: "Badge required", sidecar: "Export notes required", block: "Blocked" };
-  const resolutions = { ask_human: "Ask a person", solve_choice: "Solver choice for the drawing" };
-  return <section id="profile-format-policy-result" aria-label="Format input decisions" aria-live="polite">
+  return <section id="profile-format-policy-result" aria-label={shellMessage("profile-format-result")} aria-live="polite">
     <ul>{fields.map(({ parameter, disposition, preference_badge, resolution }) => {
       const label = catalog.parameters.find(({ field }) => field === parameter.name)?.label ?? parameter.name.replaceAll("_", " ");
       const fieldId = "profile-uncertainty-field-" + parameter.name;
       const rows: [string, string][] = [];
-      if (parameter.value !== undefined) rows.push(["Value", profileValueLabel(parameter.value)]);
-      if (parameter.default !== undefined) rows.push(["Offered default", profileValueLabel(parameter.default)]);
-      if (resolution) rows.push(["Resolution", resolutions[resolution]]);
+      if (parameter.value !== undefined) rows.push([shellMessage("profile-uncertainty-value"), profileValueLabel(parameter.value)]);
+      if (parameter.default !== undefined) rows.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default)]);
+      if (resolution) rows.push([shellMessage("profile-uncertainty-resolution"), shellMessage("profile-format-resolution", {resolution})]);
       const effect = profileArtifactEffect(parameter.artifact_effect, setup);
-      if (effect) rows.push(["Artifact effect", effect]);
-      if (preference_badge) rows.push(["Preference", "Include its provenance"]);
+      if (effect) rows.push([shellMessage("profile-uncertainty-effect"), effect]);
+      if (preference_badge) rows.push([shellMessage("profile-review-preference"), shellMessage("profile-format-preference")]);
       return <li key={parameter.name}>
-        <strong>{label} · {dispositions[disposition]}</strong>
+        <strong>{shellMessage("profile-format-field", {field: label, disposition})}</strong>
         {rows.length > 0 && <EvidenceDetails rows={rows} />}
-        <button type="button" aria-label={"Inspect " + label} aria-controls={fieldId} onClick={() => {
+        <button type="button" aria-label={shellMessage("profile-format-inspect-field", {field: label})} aria-controls={fieldId} onClick={() => {
           const field = document.getElementById(fieldId) as HTMLDetailsElement | null;
           if (field) {
             field.open = true;
             field.querySelector("summary")?.focus();
           }
-        }}>Inspect field</button>
+        }}>{shellMessage("profile-format-inspect")}</button>
       </li>;
     })}</ul>
   </section>;

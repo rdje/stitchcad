@@ -187,6 +187,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.web-uncertainty` `done` (1351).
 - ID: `G5-SHELLS.12.catalog.native-uncertainty` `done` (1352).
 - ID: `G5-SHELLS.12.catalog.web-format` `done` (1353).
+- ID: `G5-SHELLS.12.catalog.native-format` `done` (1354).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -208,13 +209,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-format` | `pending` | Format input checks. |
+| 1 | `G5-SHELLS.12.catalog.web-parameter-controls` | `pending` | Parameter editor. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-format
-- [x] Root cause — format control stayed inline (rc=1).
-- [x] Addressed — 358 IDs and policy replay (rc=0).
-- [x] No regression — five reports, focus, exact image and book (rc=0).
+### G5-SHELLS.12.catalog.native-format
+- [x] Root cause — React format heading stayed inline (rc=1).
+- [x] Addressed — 359 IDs and policy IPC replay (rc=0).
+- [x] No regression — five browser matches, focus, image and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1353.
+Seed `0e468ab0`. STITCHCAD-G1-1354.

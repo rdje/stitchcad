@@ -457,3 +457,4 @@ profile-format-resolution =
 profile-format-preference = Include its provenance
 profile-format-inspect = Inspect field
 profile-format-inspect-field = Inspect { $field }
+profile-format-check-failed = The format inputs could not be checked.
