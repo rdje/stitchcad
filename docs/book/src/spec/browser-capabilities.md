@@ -257,6 +257,18 @@ and dimensions blank or fill in a complete offered default. The answer
 stays open with the artifact effect you choose.
 [Notch fields and writer behavior](factory-profiles.md#a-parameter)
 
+### Edit material shrinkage
+
+In **Edit parameters**, choose **Material shrinkage**. For example,
+choose **Known**, enter `2.125` for **X shrinkage (%)** and `-1.375`
+for **Y shrinkage (%)**, then choose **Preview change**. The edition
+keeps the signed percentages in X, Y order. StitchCAD applies them
+after grading and before export.
+
+For **Unknown**, leave both default inputs empty or supply both X and Y.
+You can set an artifact effect while the measurement is open.
+[Material compensation in a Factory Profile](factory-profiles.md#a-parameter)
+
 ### Save the reviewed change
 
 After reviewing the proposed values and constraint results, choose

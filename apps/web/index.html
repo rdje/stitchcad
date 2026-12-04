@@ -150,7 +150,7 @@
           <section id="profile-saved-preview" class="profile-review" aria-label="Saved edition" hidden></section>
           <button id="edit-profile-parameter" type="button" aria-controls="profile-parameter-edit" aria-expanded="false" hidden>Edit parameters</button>
           <section id="profile-parameter-edit" aria-label="Parameter change" hidden>
-            <p id="profile-parameter-empty" role="status" hidden>No scalar fields are available.</p>
+            <p id="profile-parameter-empty" role="status" hidden>No editable fields are available.</p>
             <form id="profile-parameter-form" hidden>
               <fieldset id="profile-parameter-controls" class="profile-fields" disabled>
                 <label>Parameter <select id="profile-parameter-choice" required aria-describedby="profile-parameter-hint"></select></label>
@@ -182,6 +182,11 @@
                     <input id="profile-parameter-notch-sample" inputmode="decimal" autocomplete="off" aria-describedby="profile-parameter-notch-sample-hint">
                     <small id="profile-parameter-notch-sample-hint">Stored in the profile. Sample-room exports use the depth in Sample notch.</small>
                   </label>
+                </fieldset>
+                <fieldset id="profile-parameter-pair" hidden disabled>
+                  <legend id="profile-parameter-pair-label">Value</legend>
+                  <label>X shrinkage (%) <input id="profile-parameter-pair-x" autocomplete="off"></label>
+                  <label>Y shrinkage (%) <input id="profile-parameter-pair-y" autocomplete="off"></label>
                 </fieldset>
                 <label id="profile-parameter-effect-row" hidden>Artifact effect
                   <select id="profile-parameter-effect">

@@ -29,10 +29,10 @@ Desktop edition reads preserve exact numbers, guided form, bytes and trace. Stal
 MCP preview checks authority and version, preserving trace and bytes. Generated rules follow known answers. Authored rules stay and conflicts appear (1227). Browser replay checks exact large values, false, stale citation refusal, reference removal and unchanged images (1228).
 Browser reviewed save retains exact bytes and replays both editions (1229). D513 checks ReasonBraid lineage, listener handles and ready status. Live proof blocks an additional held file, cleanup stays strict, and 65 fixtures/36 guard faults pass (1230).
 Native preview checks exact numbers, false, evidence, authored conflicts and stale sessions without staging (1231). Native save keeps canonical bytes in Rust, reuses the browser review digest and rolls back a stale write (1232).
-The browser groups saved scalar fields and additions. The replay starts a missing field open, refuses a negative width, then saves exact 1500.25 mm, false and a registered enum through successive editions while preserving the original edition bytes (1233).
-Desktop groups saved and undeclared scalar fields from the same registry. Focused chrome build and replay verify open answers, exact decimals, false, typed enums, unchanged prior editions and reopen (1234).
+Both shells group saved and undeclared scalar fields. Browser replay refuses a negative width and saves exact 1500.25 mm, false and an enum, keeping the prior edition (1233). The desktop build and replay verify the same typed additions and reopen (1234).
 Browser notch editing uses all registered shapes and distinct exact dimensions. D514 documents required `sample_mm` in both notch declarations. The Wasm replay refuses its absence, preserves optional width and saves independent production and sample entries (1235).
 Desktop uses the same notch shapes and required dimensions. Chrome build and focused replay verify open defaults, missing sample value refusals for both fields, exact saved dimensions, unchanged prior editions and reopen (1236).
+Browser shrinkage editing preserves signed X/Y values, explicit zero and the declared post-grade stage. The Wasm replay checks open defaults, missing-axis refusal, exact save and reopen against earlier editions (1237).
 
 ## Native canvas pointer input
 

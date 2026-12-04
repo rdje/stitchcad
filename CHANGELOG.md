@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1237 — edit signed material shrinkage in the browser
+
+Material shrinkage accepts both signed percentages in X, Y order. The editor keeps the declared post-grade stage and can preview an open answer or save exact percentages in a new edition.
+
 ## STITCHCAD-G1-1236 — edit production and sample notch fields in the desktop app
 
 The desktop editor previews and saves independent production and sample notch declarations. The focused chrome replay checked offered defaults, required sample values, exact dimensions and earlier editions after reopen.
@@ -482,19 +486,15 @@ Named DXF checks its selected cut or net contour. Open-allowance review retains 
 ## STITCHCAD-G1-1091 — show used pen and scalar qualifications on HPGL drafts
 
 Plots show pen and scalar qualifications, and the companion preserves preferences after retries (`8b1af7e8`).
-
 ## STITCHCAD-G1-1090 — plot physical slit and V dimensions from the saved profile
 
 HPGL plots slit and V dimensions after compensation and refuses V mouths collapsed at plotter resolution (`0a7538b0`).
-
 ## STITCHCAD-G1-1089 — qualify omitted notch strokes on HPGL drafts
 
 Plots qualify omitted notch strokes and keep the cut contour, independent drills and observation record (`f50a1e3e`).
-
 ## STITCHCAD-G1-1088 — select the plotted contour from the saved allowance policy
 
 HPGL selects and checks the profile's cut or net contour and qualifies downstream mode (`316339cb`).
-
 ## STITCHCAD-G1-1087 — plot review paths while seam allowance is open
 
 HPGL review drafts keep sew lines, labels and drills, and qualify omitted cut contours and notches (`57f18f00`).

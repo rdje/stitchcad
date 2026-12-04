@@ -94,6 +94,12 @@ const profileNotchControls = {
   width_mm: document.getElementById("profile-parameter-notch-width"),
   sample_mm: document.getElementById("profile-parameter-notch-sample"),
 };
+const profileParameterPair = document.getElementById("profile-parameter-pair");
+const profileParameterPairLabel = document.getElementById("profile-parameter-pair-label");
+const profilePairInputs = [
+  document.getElementById("profile-parameter-pair-x"),
+  document.getElementById("profile-parameter-pair-y"),
+];
 const profileParameterEffectRow = document.getElementById("profile-parameter-effect-row");
 const profileParameterEffect = document.getElementById("profile-parameter-effect");
 const profileParameterSourceRow = document.getElementById("profile-parameter-source-row");
@@ -667,6 +673,19 @@ async function start() {
     clearParameterPreview();
   }
 
+  function showNotchParameter(value, label, unknown) {
+    profileParameterNotchLabel.textContent = label;
+    profileNotchControls.code.replaceChildren();
+    addSelectOption(profileNotchControls.code, "", unknown ? "Choose a shape for the default" : "Choose a shape").disabled = !unknown;
+    for (const shape of parameterCatalog.notch_shapes) {
+      addSelectOption(profileNotchControls.code, shape.value, shape.label);
+    }
+    for (const [field, control] of Object.entries(profileNotchControls)) {
+      control.value = value?.[field] ?? "";
+      control.required = !unknown && field !== "width_mm";
+    }
+  }
+
   function showParameterValue() {
     const entry = editableParameters[profileParameterChoice.value];
     if (!entry) return;
@@ -681,7 +700,8 @@ async function start() {
       : spec.choices.filter(({value}) => domain.length === 0 || domain.includes(value));
     const showNumber = canEnterValue && numeric && domain.length === 0;
     const showNotch = canEnterValue && spec.kind === "notch_spec";
-    const showOption = canEnterValue && !showNumber && !showNotch;
+    const showPair = canEnterValue && spec.kind === "vec2f";
+    const showOption = canEnterValue && !showNumber && !showNotch && !showPair;
     profileParameterOptionRow.hidden = !showOption;
     profileParameterOption.required = showOption && !unknown;
     profileParameterNumberRow.hidden = !showNumber;
@@ -692,16 +712,14 @@ async function start() {
     const value = unknown ? parameter.default : parameter.value;
     profileParameterNotch.hidden = !showNotch;
     profileParameterNotch.disabled = !showNotch;
-    if (showNotch) {
-      profileParameterNotchLabel.textContent = label;
-      profileNotchControls.code.replaceChildren();
-      addSelectOption(profileNotchControls.code, "", unknown ? "Choose a shape for the default" : "Choose a shape").disabled = !unknown;
-      for (const shape of parameterCatalog.notch_shapes) {
-        addSelectOption(profileNotchControls.code, shape.value, shape.label);
-      }
-      for (const [field, control] of Object.entries(profileNotchControls)) {
-        control.value = value?.[field] ?? "";
-        control.required = !unknown && field !== "width_mm";
+    if (showNotch) showNotchParameter(value, label, unknown);
+    profileParameterPair.hidden = !showPair;
+    profileParameterPair.disabled = !showPair;
+    if (showPair) {
+      profileParameterPairLabel.textContent = label;
+      for (const [index, input] of profilePairInputs.entries()) {
+        input.value = value?.[index] ?? "";
+        input.required = !unknown;
       }
     }
     profileParameterNumber.value = showNumber && value !== undefined ? profileValueLabel(value) : "";
@@ -737,13 +755,14 @@ async function start() {
     const existing = [];
     const additions = [];
     for (const spec of parameterCatalog.parameters) {
-      if (!["enum", "bool", "f32", "notch_spec"].includes(spec.kind)) continue;
+      if (!["enum", "bool", "f32", "notch_spec", "vec2f"].includes(spec.kind)) continue;
       const parameter = saved.get(spec.field);
       if (parameter) {
         existing.push({parameter, spec});
       } else {
         const draft = {name: spec.field, type: spec.kind, state: "unknown"};
         if (spec.requires_domain) draft.domain = spec.choices.map(({value}) => value);
+        if (spec.transformation_stage) draft.transformation_stage = spec.transformation_stage;
         additions.push({parameter: draft, spec});
       }
     }
@@ -768,6 +787,10 @@ async function start() {
   }
 
   function readProfileParameterValue() {
+    if (!profileParameterPair.hidden) {
+      const pair = profilePairInputs.map((input) => input.value.trim());
+      return pair.some((value) => value !== "") ? pair : undefined;
+    }
     if (!profileParameterNotch.hidden) {
       const entries = Object.entries(profileNotchControls)
         .map(([field, control]) => [field, control.value.trim()])

@@ -217,11 +217,13 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-notch.native`
   Status: `done` (1236, desktop notches).
 - ID: `G5-SHELLS.6.parameter-pair.web`
-  Status: `pending` (web signed shrinkage pair).
+  Status: `done` (1237, web shrinkage).
+- ID: `G5-SHELLS.6.parameter-pair.native`
+  Status: `pending` (desktop shrinkage).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
-  Status: `pending` (artifact/dialect/grading/cut-sew wizard with blocks, saved options, preview, progress/cancel).
+  Status: `pending` (artifact/dialect/grading/cut-sew wizard with blocks, saved settings, preview, progress/cancel).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
@@ -238,16 +240,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-pair.web` | `pending` | Edit shrinkage. |
+| 1 | `G5-SHELLS.6.parameter-pair.native` | `pending` | Edit desktop shrinkage. |
 ## Acceptance Checklist
-### G5-SHELLS.6.parameter-notch.native
+### G5-SHELLS.6.parameter-pair.web
 
-- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-notch.cjs` with sibling `before-profile-parameter-notch.tsx` lacked notch editing (rc=1).
-- [x] Addressed — Node verifies both required sample values, open defaults, exact save and reopen (rc=0).
-- [x] No regression — chrome build, scalar addition, preview and save replays pass (rc=0).
+- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-pair.mjs` with sibling `before-profile-parameter-pair.js` omitted shrinkage (rc=1).
+- [x] Addressed — Node verifies signed pairs, zero, open defaults, stage and reopen (rc=0).
+- [x] No regression — browser notch, scalar addition and exact save replays pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: desktop chrome, notch replay and book pass.
+2026-12-04 UTC: browser shrinkage replay and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1236.
+Seed `0e468ab0`. STITCHCAD-G1-1237.
