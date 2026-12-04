@@ -196,20 +196,21 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
 - ID: `G5-SHELLS.13.pom` `done` (1305).
 - ID: `G5-SHELLS.13.pom.metadata` `done` (1306).
-- ID: `G5-SHELLS.13.sewing`
+- ID: `G5-SHELLS.13.sewing` `done` (1307).
+- ID: `G5-SHELLS.13.allowances`
   Status: `pending`.
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.sewing` | `pending` | Stitch type and SPI. |
+| 1 | `G5-SHELLS.13.allowances` | `pending` | Edge allowances. |
 ## Acceptance Checklist
-### G5-SHELLS.13.pom.metadata
-- [x] Root cause — prior CLI refused measurement instructions (rc=1).
-- [x] Addressed — `check_quote_pom_metadata.py`: exact instructions and open or malformed cases (rc=0).
-- [x] No regression — MCP ease test through save/reopen, book census (rc=0).
+### G5-SHELLS.13.sewing
+- [x] Root cause — prior CLI omitted stitch specs (rc=1).
+- [x] Addressed — `check_quote_stitch.py`: exact SPI, missing/invalid settings and orphaned seam (rc=0).
+- [x] No regression — MCP sewing test and book census (rc=0).
 ## Verification Log
-Recipe POMs and instructions. Measured rule POMs open.
+Quote includes stitch settings. Measured rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1306.
+Seed `0e468ab0`. STITCHCAD-G1-1307.

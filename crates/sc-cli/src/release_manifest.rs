@@ -24,7 +24,7 @@ pub(super) use package::{
     retain_verified_members, stage_candidate,
 };
 pub(super) use quote::{quote_inventory, quote_pom_chart};
-pub(super) use sewing::{check_attachments, sewing_scope};
+pub(super) use sewing::{check_attachments, quote_stitch_scope, sewing_scope, stitch_settings};
 
 pub(crate) struct DeclarationScope {
     pub(super) record: Value,

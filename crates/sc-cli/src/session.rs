@@ -8,8 +8,8 @@ use crate::outline::svg;
 use crate::release_manifest::{
     artifact_requests, candidate_path, check_attachments, check_candidate, declared_cut_scope,
     declared_ease_scope, declared_material_scope, declared_size_scope, manifest_preview,
-    notion_scope, quote_inventory, quote_pom_chart, read_candidate_files, retain_verified_members,
-    sewing_scope, stage_candidate, ManifestScope, ProductionCheck,
+    notion_scope, quote_inventory, quote_pom_chart, quote_stitch_scope, read_candidate_files,
+    retain_verified_members, sewing_scope, stage_candidate, ManifestScope, ProductionCheck,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -2031,11 +2031,14 @@ impl<R: Repository> Session<R> {
             Ok((inputs, known_lengths(&solved, &evaluated)))
         })
         .map_err(|error| Failure::at(step, "quote_pom_scope_invalid", error))?;
+        let sewing = quote_stitch_scope(drawing, &description)
+            .map_err(|error| Failure::at(step, "quote_sewing_scope_invalid", error))?;
         Ok(quote_inventory(
             drawing,
             materials.as_ref().map(|scope| &scope.record),
             &self.bus.state().definition().drafting,
             measurements,
+            sewing,
         ))
     }
 

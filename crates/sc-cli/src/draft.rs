@@ -1368,6 +1368,10 @@ fn seams_of(
             .as_text()
             .ok_or("a seam's name is text")?
             .to_owned();
+        if let Some(stitch) = item.get("stitch") {
+            crate::release_manifest::stitch_settings(stitch)
+                .map_err(|error| format!("seams[{name}].{error}"))?;
+        }
         let a = seam_side(
             lengths,
             tables,

@@ -852,6 +852,20 @@ open and appear in `blocking_fields`. A malformed instruction is refused.
 | `measurement` | Optional authored landmarks, procedure and tolerance for one garment POM |
 | `tolerance_um` | Maximum permitted difference on either side of the target in whole micrometres |
 
+#### Stitch settings by seam
+
+Add `"stitch":{"type":"301 lockstitch","spi":"8.5"}` to a named seam
+to include it in the quote pack. An SPI value is a positive whole number
+or exact decimal text. For example, `"8.50"` is reported as `"8.5"`.
+The preview shows the names of the pieces the seam joins and its stitch
+settings. Missing settings remain open. A seam with an unresolved drawing
+reference stays open until the reference is repaired.
+
+| Field | What it holds |
+| --- | --- |
+| `stitch` | Authored stitch type and density for one seam |
+| `spi` | Stitches per inch, returned as exact decimal text |
+
 ### Previewing the release manifest
 
 Use the same arguments as a production check and set the replay step or MCP

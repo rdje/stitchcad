@@ -1,13 +1,97 @@
 //! A construction account built from walked spans and authored attachments.
-use super::{object, text, DeclarationScope};
+use super::{object, open, text, DeclarationScope};
 use sc_artifacts::{walk, AttachmentMethod, Pattern, WALK_TOLERANCE};
-use sc_profiles::State;
+use sc_constraints::Rational;
+use sc_profiles::{decimal_text, parse_decimal, State};
 use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 struct Attachment<'a> {
     method: AttachmentMethod,
     target: &'a str,
+}
+
+pub(crate) fn stitch_settings(value: &Value) -> Result<Value, &'static str> {
+    let fields = value.as_object().ok_or("stitch must be an object")?;
+    let stitch_type = fields
+        .get("type")
+        .and_then(Value::as_text)
+        .filter(|value| !value.trim().is_empty())
+        .ok_or("stitch.type must name a stitch type")?;
+    let density = match fields.get("spi") {
+        Some(Value::Int(value)) => Some(Rational::int(*value)),
+        Some(Value::Text(value)) => parse_decimal(value),
+        _ => None,
+    }
+    .filter(|value| value.numerator() > 0)
+    .and_then(decimal_text)
+    .ok_or("stitch.spi must be a positive whole number or exact decimal text")?;
+    if fields.len() != 2 {
+        return Err("stitch has type and spi");
+    }
+    Ok(object([
+        ("type", text(stitch_type)),
+        ("spi", Value::Text(density)),
+    ]))
+}
+
+pub(crate) fn quote_stitch_scope(
+    drawing: &Pattern,
+    description: &BTreeMap<String, Value>,
+) -> Result<DeclarationScope, String> {
+    let mut declared = BTreeMap::new();
+    for row in description
+        .get("seams")
+        .and_then(Value::as_list)
+        .unwrap_or_default()
+    {
+        let fields = row.as_object().ok_or("a seam must be an object")?;
+        let name = fields
+            .get("name")
+            .and_then(Value::as_text)
+            .ok_or("a seam needs a name")?;
+        if declared.insert(name, fields.get("stitch")).is_some() {
+            return Err(format!("more than one seam is named {name}"));
+        }
+    }
+    let mut unresolved = Vec::new();
+    let mut seams = BTreeMap::new();
+    for seam in &drawing.seams {
+        let stitch = declared
+            .remove(seam.name.as_str())
+            .flatten()
+            .map(stitch_settings)
+            .transpose()
+            .map_err(|error| format!("seams[{}].{error}", seam.name))?;
+        let stitch = stitch.unwrap_or_else(|| {
+            unresolved.push(format!("seams[{}].stitch", seam.name));
+            open()
+        });
+        seams.insert(
+            seam.name.clone(),
+            object([
+                ("side_a", text(&seam.a.piece)),
+                ("side_b", text(&seam.b.piece)),
+                ("stitch", stitch),
+            ]),
+        );
+    }
+    for name in declared.keys() {
+        unresolved.push(format!("seams[{name}]"));
+        seams.insert((*name).to_owned(), open());
+    }
+    let state = if unresolved.is_empty() {
+        State::Known
+    } else {
+        State::Unknown
+    };
+    Ok(DeclarationScope {
+        record: object([
+            ("state", text(state.token())),
+            ("seams", Value::Object(seams)),
+        ]),
+        unresolved,
+    })
 }
 
 pub(crate) fn check_attachments(

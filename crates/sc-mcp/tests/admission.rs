@@ -4238,6 +4238,20 @@ fn release_manifest_preview_uses_walked_seams_and_fused_attachments() {
     server
         .call("draft_pattern", &compact(&draft))
         .expect("draws the two seam sides");
+    let quote_sewing = |server: &mut Server| {
+        server
+            .call("preview_quote_pack", "{}")
+            .expect("quote preview")
+            .as_object()
+            .expect("transcript")["result"]
+            .as_object()
+            .expect("quote")["sewing"]
+            .clone()
+    };
+    assert_eq!(
+        quote_sewing(&mut server).as_object().expect("sewing")["state"].as_text(),
+        Some("unknown")
+    );
     let request = compact(
         &parse(
             r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
@@ -4284,6 +4298,16 @@ fn release_manifest_preview_uses_walked_seams_and_fused_attachments() {
         );
     };
     set_attachment(&mut draft, "fused");
+    let Value::Object(ref mut description) = draft else {
+        panic!("draft arguments");
+    };
+    description.insert(
+        "seams".to_owned(),
+        parse(&format!(
+            r#"[{{{seam},"stitch":{{"type":"301 lockstitch","spi":"8.50"}}}}]"#
+        ))
+        .expect("stitch instructions"),
+    );
     server
         .call("draft_pattern", &compact(&draft))
         .expect("accepts the declared attachment");
@@ -4296,6 +4320,11 @@ fn release_manifest_preview_uses_walked_seams_and_fused_attachments() {
     server
         .call("draft_pattern", "{}")
         .expect("redraws with the saved account");
+    assert_eq!(
+        quote_sewing(&mut server),
+        parse(r#"{"state":"known","seams":{"join":{"side_a":"panel","side_b":"back", "stitch":{"type":"301 lockstitch","spi":"8.5"}}}}"#)
+            .expect("exact quote seam settings after reopen")
+    );
     let ready = preview(&mut server);
     let accounts = ready.as_object().expect("accounts");
     assert_eq!(accounts["state"].as_text(), Some("known"));

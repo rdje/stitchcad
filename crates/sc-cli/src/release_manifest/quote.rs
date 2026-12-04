@@ -13,6 +13,7 @@ pub(crate) fn quote_inventory(
     materials: Option<&Value>,
     drafting: &str,
     measurements: Option<DeclarationScope>,
+    sewing: DeclarationScope,
 ) -> Value {
     let mut blocking_fields = Vec::new();
     let pieces: Vec<_> = drawing
@@ -62,6 +63,7 @@ pub(crate) fn quote_inventory(
             open()
         }
     };
+    blocking_fields.extend(sewing.unresolved.into_iter().map(Value::Text));
     object([
         (
             "design_revision",
@@ -79,6 +81,7 @@ pub(crate) fn quote_inventory(
         ("package_completeness", text("pending")),
         ("pieces", Value::List(pieces)),
         ("points_of_measure", measurements),
+        ("sewing", sewing.record),
         ("blocking_fields", Value::List(blocking_fields)),
     ])
 }

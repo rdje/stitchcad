@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1307 — include seam stitch settings in the quote pack
+
+Report stitched piece pairs, stitch type, density and unresolved seam instructions.
+
 ## STITCHCAD-G1-1306 — preview authored POM measurement instructions
 
 Preserve landmarks, measurement procedures and exact tolerances beside the size chart.
@@ -599,17 +603,13 @@ Apply sourced notch settings to candidates with cut marks (`bdee2097`).
 ## STITCHCAD-G1-1074 — apply composed material shrinkage in named DXF drafts
 Apply sourced X/Y shrinkage and retain open observations (`db9003f1`).
 ## STITCHCAD-G1-1073 — compose cut settings and rule inputs for the requested draft
-
-Named DXF limits layer composition to allowance, cutting limits and applicable rule inputs (`4c8d7ec4`).
+Compose allowance, cutting limits and applicable rule inputs (`4c8d7ec4`).
 ## STITCHCAD-G1-1072 — keep rule symbols valid when a profile layer excludes them
-
-Composed drafts evaluate the original rules against the narrowed domain with registered symbols intact (`89d8759e`).
+Evaluate original rules on narrowed domains with registered symbols (`89d8759e`).
 ## STITCHCAD-G1-1071 — enforce Boolean profile domains during export retries
-
-Export retries preserve Boolean domains, their order and the cut/sew restrictions (`16dd97fd`).
+Retain ordered Boolean domains and cut/sew restrictions on retry (`16dd97fd`).
 ## STITCHCAD-G1-1070 — apply pinned profile format layers in named DXF export
-
-Named DXF applies restrictions, preferences and defaults to format fields and records their sources (`27045491`).
+Apply format restrictions, preferences and defaults with sources (`27045491`).
 ## STITCHCAD-G1-1069 — compose profile field layers with source provenance
 
 Composition retains effective declarations, source order, hard limits and open observations (`17337647`).
