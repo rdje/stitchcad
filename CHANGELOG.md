@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1250 — restore notch labels in Factory Profile rules
+
+MCP evaluates notch encoding and sample notch explanations. A registry test covers all supported field and choice labels.
+
 ## STITCHCAD-G1-1249 — preview retained Factory Profile rules by ID
 
 The rule preview accepts an ordered list of saved IDs and retains their exact conditions, templates and provenance.
@@ -125,11 +129,11 @@ Desktop previews typed factory answers, matches the terminal edition and shows r
 
 ## STITCHCAD-G1-1220 — save reviewed Factory Profile editions in the browser
 
-The browser adds the reviewed private edition to its project image. The focused check matched the terminal bytes and reopened two editions after a same-version change was refused.
+Browser save matched terminal bytes and reopened both private editions after refusing a same-version change.
 
 ## STITCHCAD-G1-1219 — preview a Factory Profile in the browser
 
-The browser form shows the factory questions, typed requirements and open answers in plain language. Its focused Wasm and page checks matched the terminal edition and preserved the project images.
+Browser preview shows factory questions, requirements and open answers. It matched the terminal edition and preserved project images.
 ## STITCHCAD-G1-1218 — preview typed Factory Profile answers
 
 The API and MCP preview a private edition from the named DXF setup. Known answers produce typed requirements and an explicit unknown stays open. The preview matched the original terminal edition and left the project empty.
@@ -716,7 +720,6 @@ No book is bought:the reference blocks take FreeSewing,MIT. Nothing is fetched h
 ## STITCHCAD-G1-1027 — a factory profile file is read and checked,and every mistake in it names the field to fix
 
 The roadmap's example validates,and a test reads it out of the roadmap itself. An unknown holds no value and its default only ever gets offered. The content version moves when the content does,and only then. Nothing reads a profile yet.
-
 ## STITCHCAD-G1-1026 — the G3 exit review reads 10 met and 1 not met,and every garment the roadmap names is proved
 
 G3 met ten of eleven clauses. An independent drafting engine remains parked with commercial CAD. `git show 5cf60a19 -- CHANGELOG.md`.
@@ -753,15 +756,12 @@ Collar arcs preserve the declared roll and fit both necks at five sizes. `git sh
 ## STITCHCAD-G1-1015 — a bodice and set-in sleeve,with a cap fitted to its armhole by a declared ease
 
 The bodice and sleeve walk to the declared sleeve ease at five sizes. `git show 2b413c7a -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1014 — references that survive an edit,through the core's own journal
 
 Edge edits preserve or flag notch, grade and seam references. Unresolved references block DXF and PDF. `git show 5e7e9760 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1013 — walking and truing as commands,on a drafting document the Design owns
 
 The sewing graph is saved through the bus. The skirt's seven seams walk to a match. `git show 9e231ddd -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1012 — closures with their meaning,and slash and spread from the recipe
 
 Darts, tucks, pleats and gathers carry measured intake. Drafting applies slash and spread each time. `git show 4f4cd2b5 -- CHANGELOG.md`.

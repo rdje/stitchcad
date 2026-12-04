@@ -243,7 +243,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.rule-order`
   Status: `done` (1249, retain exact rules by ID).
 - ID: `G5-SHELLS.6.rule-labels`
-  Status: `pending` (D515 P2. Restore solver labels for both registered notch fields and choices).
+  Status: `done` (1250, D515 notch rule labels).
+- ID: `G5-SHELLS.6.rule-order.web`
+  Status: `pending` (review and save exact ordered rule IDs in the browser).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -264,16 +266,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.rule-labels` | `pending` | Fix notch labels before rule editing (D515). |
+| 1 | `G5-SHELLS.6.rule-order.web` | `pending` | Review retained rules and save the exact new order. |
 ## Acceptance Checklist
-### G5-SHELLS.6.rule-order
+### G5-SHELLS.6.rule-labels
 
-- [x] Root cause — `python3 -I -B target/tmp/check-profile-rule-order-tool.py target/tmp/before-profile-rule-order-tools.json` found no retained ID list (rc=1).
-- [x] Addressed — exact MCP `profile_rule_preview_by_id_preserves_exact_saved_rules` verifies retained order, unchanged trace, wide exact values and save (rc=0).
-- [x] No regression — exact full-rule, target and book tools, MCP schema probe and book censuses pass (rc=0).
+- [x] Root cause — `python3 -I -B target/tmp/check-notch-rule-labels.py --fixed` found invalid notch encoding data (rc=1). Both notch fields reported unavailable against the old MCP binary.
+- [x] Addressed — same MCP probe checks both fields and the width control after rebuilding, all satisfied (rc=0).
+- [x] No regression — exact `schema::explanations::tests::registered_fields_and_choices_have_rule_labels`, mdBook and book censuses pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: serial MCP, rule order and book pass.
+2026-12-04 UTC. Registry, serial MCP notch previews and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1249.
+Seed `0e468ab0`. STITCHCAD-G1-1250.

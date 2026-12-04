@@ -398,6 +398,12 @@ A `value_of` part instead reports the current field value, such as “centimetre
 An unknown field appears as “not known” and an unselected choice as “not selected”. An offered
 default leaves an unknown field unresolved.
 
+A rule can check a declared **Notch encoding** field with
+`{"op":"is","parameter":"notch_encoding","value":"coded_point"}`.
+The encoding labels are “coded point” and “drawn notch geometry”.
+For a rule whose explanation refers to a declared **Sample notch**,
+`{"label":"sample_notch_geometry"}` renders “sample notch”.
+
 | Operator | Other fields | Meaning |
 | --- | --- | --- |
 | `is` | `parameter`, `value` | The scalar parameter has the specified value |

@@ -27,6 +27,8 @@ pub(super) fn label(name: &str) -> Option<&'static str> {
     Some(match name {
         "seam_allowance_policy" => "seam allowance policy",
         "notch_geometry" => "notch geometry",
+        "sample_notch_geometry" => "sample notch",
+        "notch_encoding" => "notch encoding",
         "units" => "export units",
         "dxf_version_target" => "DXF version",
         "spline_policy" => "curve export policy",
@@ -70,6 +72,32 @@ pub(super) fn symbol_label(token: &str) -> Option<&'static str> {
         "r2000" => "R2000",
         "explode_bulge" => "explode into bulged polylines",
         "flatten_chord_0.1mm" => "flatten to a 0.1 mm chord tolerance",
+        "coded_point" => "coded point",
+        "drawn_geometry" => "drawn notch geometry",
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{label, symbol_label};
+    use crate::PARAMETERS;
+
+    #[test]
+    fn registered_fields_and_choices_have_rule_labels() {
+        for spec in PARAMETERS {
+            assert!(
+                label(spec.name).is_some(),
+                "missing label for {}",
+                spec.name
+            );
+            for token in spec.tokens {
+                assert!(
+                    symbol_label(token).is_some(),
+                    "missing label for {} choice {token}",
+                    spec.name
+                );
+            }
+        }
+    }
 }

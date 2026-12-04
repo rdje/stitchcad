@@ -8,8 +8,7 @@
 - Owner: repo-local workflow
 
 D497 fixed1177 (cleanup protects saved projects), D498 fixed1178 (live presence), D513 fixed1230 (handoff). [SPINE](SPINE.md). D514 fixed1235 (required sample notch value). [G5](G5-SHELLS.md).
-D515 P2, owner G5-SHELLS.6.rule-labels. Valid notch encoding and Sample notch rule templates produce unavailable checks. The solver omits both field labels and both encoding choice labels.
-Repro: MCP preview a known `notch_encoding` with `coded_point`, or preview a rule with `{"label":"sample_notch_geometry"}` in its template. Both return unavailable with the field path. The width control returns satisfied. Repair before the rule editor.
+D515 P2 fixed1250, owner G5-SHELLS.6.rule-labels. MCP previews of `notch_encoding` = `coded_point` or `{"label":"sample_notch_geometry"}` returned unavailable. Registered both fields and both encoding choice labels. Both previews and the width control now report satisfied. [G5](G5-SHELLS.md).
 D297 fixed0476. [workflow and independent permission](../history/window23.md#stitchcad-devnotes-part631md). D295/D296 fixed0475. [discarded context and tool scope](../history/window23.md#stitchcad-devnotes-part630md).
 D294 fixed0473. [runtime boundary](../history/window23.md#stitchcad-devnotes-part628md). D293 P0 fixed0472. [diagnosis and API](../history/window23.md#stitchcad-devnotes-part627md). D292 fixed0445. [ontology clause](../history/window23.md#stitchcad-devnotes-part625md). D290/D291 fixed0442. [reserve/setup ledger](../history/stitchcad-devnotes-part597.md).
 D289 fixed0441. [source-copy privacy](../history/stitchcad-devnotes-part593.md). D287/D288 fixed0440. [bypass/package metadata](../history/stitchcad-devnotes-part592.md). D285 runtime fixed0437; persistence/reopen issuance/order fixed0990 (G1-SLICE.10). [D285/D286 proofs](../history/stitchcad-devnotes-part591.md). D283/D284 fixed. [correction proofs](../history/stitchcad-devnotes-part581.md).
