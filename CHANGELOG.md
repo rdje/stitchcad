@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1309 — preview placed notions and counts in the quote pack
+
+Show the checked hardware inventory and unresolved physical copy allocation.
+
 ## STITCHCAD-G1-1308 — preview current edge allowances in the quote pack
 
 Report exact widths and corner settings from each piece's edited boundary.
@@ -623,17 +627,13 @@ Check scaled boundaries, flattening and width before staging (`8f1a34b9`).
 ## STITCHCAD-G1-1066 — enforce the material uncertainty policy in named DXF drafts
 Badge open shrinkage, record observations and enforce blocks (`d9d97998`).
 ## STITCHCAD-G1-1065 — render named V notches from an explicit profile width
-
-Named drafts use the recorded V-notch width and depth, with a prompt for the missing width in legacy profiles (`3dcbe63d`).
+Plot V width and depth and prompt for missing legacy width (`3dcbe63d`).
 ## STITCHCAD-G1-1064 — apply Factory Profile slit depth in named DXF drafts
-
-Each slit keeps its anchor and direction and uses the profile depth. Unavailable geometry names the field (D429, `25b8ce1f`).
+Apply slit depth at the saved anchor and report missing geometry (D429, `25b8ce1f`).
 ## STITCHCAD-G1-1063 — apply selected seam allowance ownership in named drafts
-
-A receiver generating allowances gets the sew boundary on its cut layer. The record keeps ownership and provenance (D428, `90b8fbf4`).
+Put the sew boundary on cut for downstream allowance and record its owner (D428, `90b8fbf4`).
 ## STITCHCAD-G1-1062 — apply unresolved allowance policy in named DXF drafts
-
-Open ownership preserves the sew boundary and records missing cut and notch strokes. Draft blocks refuse both files (`799d33bc`).
+Keep the sew boundary and record omitted cut and notches or enforce blocks (`799d33bc`).
 ## STITCHCAD-G1-1061 — apply unresolved notch policy in named DXF drafts
 
 Unresolved notch geometry omits its strokes and records affected pieces. An explicit block prevents both files (`c924ded6`).

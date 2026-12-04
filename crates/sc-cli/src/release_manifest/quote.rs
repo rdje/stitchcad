@@ -8,14 +8,23 @@ use sc_profiles::State;
 use sc_store::Value;
 use std::collections::BTreeMap;
 
-pub(crate) fn quote_inventory(
-    drawing: &Pattern,
-    materials: Option<&Value>,
-    drafting: &str,
-    measurements: Option<DeclarationScope>,
-    sewing: DeclarationScope,
-    seam_allowances: Value,
-) -> Value {
+pub(crate) struct QuoteScope {
+    pub(crate) materials: Option<DeclarationScope>,
+    pub(crate) measurements: Option<DeclarationScope>,
+    pub(crate) sewing: DeclarationScope,
+    pub(crate) seam_allowances: Value,
+    pub(crate) notions: Option<DeclarationScope>,
+}
+
+pub(crate) fn quote_inventory(drawing: &Pattern, drafting: &str, scope: QuoteScope) -> Value {
+    let QuoteScope {
+        materials,
+        measurements,
+        sewing,
+        seam_allowances,
+        notions,
+    } = scope;
+    let materials = materials.as_ref().map(|scope| &scope.record);
     let mut blocking_fields = Vec::new();
     let pieces: Vec<_> = drawing
         .pieces_in_name_order()
@@ -65,6 +74,21 @@ pub(crate) fn quote_inventory(
         }
     };
     blocking_fields.extend(sewing.unresolved.into_iter().map(Value::Text));
+    let notions = match notions {
+        Some(notions) => {
+            blocking_fields.extend(
+                notions
+                    .unresolved
+                    .into_iter()
+                    .map(|name| Value::Text(format!("release_notions[{name}]"))),
+            );
+            notions.record
+        }
+        None => {
+            blocking_fields.push(text("release_notions"));
+            open()
+        }
+    };
     object([
         (
             "design_revision",
@@ -84,6 +108,7 @@ pub(crate) fn quote_inventory(
         ("points_of_measure", measurements),
         ("sewing", sewing.record),
         ("seam_allowances", seam_allowances),
+        ("notions", notions),
         ("blocking_fields", Value::List(blocking_fields)),
     ])
 }

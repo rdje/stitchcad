@@ -105,7 +105,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.editions.web` `done` (1224, exact numbers, stable image).
 - ID: `G5-SHELLS.6.editions.native` `done` (1225, exact read/stale refusal).
 - ID: `G5-SHELLS.6.parameters` `done` (1226, 13 MCP fields).
-- ID: `G5-SHELLS.6.parameter-preview` `done` (1227, typed edit and verdicts).
+- ID: `G5-SHELLS.6.parameter-preview` `done` (1227).
 - ID: `G5-SHELLS.6.parameter-preview.web` `done` (1228).
 - ID: `G5-SHELLS.6.parameter-save.web` `done` (1229).
 - ID: `G5-SHELLS.6.parameter-preview.native` `done` (1231).
@@ -198,20 +198,21 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.13.pom.metadata` `done` (1306).
 - ID: `G5-SHELLS.13.sewing` `done` (1307).
 - ID: `G5-SHELLS.13.allowances` `done` (1308).
-- ID: `G5-SHELLS.13.notions`
+- ID: `G5-SHELLS.13.notions` `done` (1309).
+- ID: `G5-SHELLS.13.identity`
   Status: `pending`.
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.notions` | `pending` | Placed notions. |
+| 1 | `G5-SHELLS.13.identity` | `pending` | Quote issue data. |
 ## Acceptance Checklist
-### G5-SHELLS.13.allowances
-- [x] Root cause — prior CLI omitted edge allowances (rc=1).
-- [x] Addressed — `check_quote_allowances.py`: exact split/merged widths and mirrored inheritance (rc=0).
-- [x] No regression — MCP fold and cut plan test, book census (rc=0).
+### G5-SHELLS.13.notions
+- [x] Root cause — prior CLI omitted notions (rc=1).
+- [x] Addressed — `check_quote_notions.py`: placed counts, open copies, empty declaration (rc=0).
+- [x] No regression — MCP notion and material tests, book census (rc=0).
 ## Verification Log
-Quote includes edge allowances. Rule POMs open.
+Quote includes notions. Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1308.
+Seed `0e468ab0`. STITCHCAD-G1-1309.

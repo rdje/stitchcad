@@ -10,6 +10,7 @@ use crate::release_manifest::{
     declared_ease_scope, declared_material_scope, declared_size_scope, manifest_preview,
     notion_scope, quote_inventory, quote_pom_chart, quote_stitch_scope, read_candidate_files,
     retain_verified_members, sewing_scope, stage_candidate, ManifestScope, ProductionCheck,
+    QuoteScope,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -2036,13 +2037,19 @@ impl<R: Repository> Session<R> {
         let lengths = self.lengths_for(step, Some(&description))?;
         let allowances = crate::draft::seam_allowances(&lengths, &description, drawing)
             .map_err(|error| Failure::at(step, "quote_allowance_scope_invalid", error))?;
+        let notions = notion_scope(drawing, &description, || Ok(&lengths))
+            .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?
+            .map(|scope| scope.declaration);
         Ok(quote_inventory(
             drawing,
-            materials.as_ref().map(|scope| &scope.record),
             &self.bus.state().definition().drafting,
-            measurements,
-            sewing,
-            allowances,
+            QuoteScope {
+                materials,
+                measurements,
+                sewing,
+                seam_allowances: allowances,
+                notions,
+            },
         ))
     }
 

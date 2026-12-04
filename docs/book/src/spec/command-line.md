@@ -804,8 +804,8 @@ Order size-run quantities require a separate order source.
 | Field | What it holds |
 | --- | --- |
 | `inventory_state` | `known` when the piece list has positive cut quantities and every fabric is assigned. Otherwise `unknown` |
-| `blocking_fields` | Draft fields that need a positive quantity, a resolved fabric reference or declared POMs |
-| `package_completeness` | Pending while the preview covers pieces, fabrics and recipe POMs |
+| `blocking_fields` | The draft fields that need an authored value or a repaired reference |
+| `package_completeness` | The preview marks the overall quote pack as pending |
 
 #### Points of measure by size
 
@@ -884,6 +884,17 @@ allowances in source boundary order.
 | `seam_allowances` | The current allowance rows keyed by piece name |
 | `segment` | The position of the segment in the boundary, starting at one |
 | `width_um` | The offset allowance in whole micrometres |
+
+#### Placed notions and quantities
+
+Declare quantity in `release_notions` against each placed button, centred
+zipper or hook-and-bar closure. For example, a button named `waist` on a
+single-copy pair of pieces needs one button. The quote reports the
+placement and the stated quantity. If the count is missing, the row
+remains open and the expected count stays visible when it can be derived.
+Repeated physical copies remain open until the copy allocation is known.
+Use an explicit empty inventory for a draft with no hardware.
+[Hardware declarations](#previewing-the-release-manifest)
 
 ### Previewing the release manifest
 

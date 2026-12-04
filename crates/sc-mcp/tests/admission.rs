@@ -3871,8 +3871,10 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     assert_eq!(quote["package_completeness"].as_text(), Some("pending"));
     assert_eq!(
         quote["blocking_fields"],
-        parse(r#"["release_materials.assignments[facing]","release_ease.mappings"]"#)
-            .expect("open fabric and POM fields")
+        parse(
+            r#"["release_materials.assignments[facing]","release_ease.mappings","release_notions"]"#
+        )
+        .expect("open fabric, POM and notions fields")
     );
     assert_eq!(
         quote["pieces"],
@@ -4608,6 +4610,21 @@ fn release_manifest_preview_checks_notion_counts_against_placed_buttons() {
             .clone()
     };
     let pending = notions(&mut server);
+    let quote = |server: &mut Server| {
+        let response = server
+            .call("preview_quote_pack", "{}")
+            .expect("quote preview");
+        response.as_object().expect("transcript")["result"]
+            .as_object()
+            .expect("quote fields")
+            .clone()
+    };
+    let pending_quote = quote(&mut server);
+    assert_eq!(pending_quote["notions"], pending);
+    assert!(pending_quote["blocking_fields"]
+        .as_list()
+        .expect("quote blockers")
+        .contains(&Value::Text("release_notions[waist]".to_owned())));
     let pending = pending.as_object().expect("scope");
     assert_eq!(pending["state"].as_text(), Some("unknown"));
     let expected = pending["items"].as_object().expect("items")["waist"]
@@ -4634,6 +4651,12 @@ fn release_manifest_preview_checks_notion_counts_against_placed_buttons() {
         .call("draft_pattern", "{}")
         .expect("redraws with saved notions");
     let ready = notions(&mut server);
+    let ready_quote = quote(&mut server);
+    assert_eq!(ready_quote["notions"], ready);
+    assert!(!ready_quote["blocking_fields"]
+        .as_list()
+        .expect("quote blockers")
+        .contains(&Value::Text("release_notions[waist]".to_owned())));
     let complete = ready.as_object().expect("scope");
     assert_eq!(complete["state"].as_text(), Some("known"));
     let actual = complete["items"].as_object().expect("items")["waist"]
