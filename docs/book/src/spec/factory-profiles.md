@@ -239,7 +239,8 @@ The preview preserves the saved editions and trace. With Commit
 authority, call `stage_profile` with the reviewed profile and
 `save_project` to keep that exact edition.
 [API tool list](api-and-mcp.md#the-tools-and-what-each-needs) ·
-[Browser accepted-target editor](browser-capabilities.md#edit-accepted-targets)
+[browser accepted-target editor](browser-capabilities.md#edit-accepted-targets) ·
+[desktop accepted-target editor](native-desktop.md#edit-accepted-targets)
 
 ## Public share preview
 

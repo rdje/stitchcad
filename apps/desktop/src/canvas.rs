@@ -54,7 +54,7 @@ struct OpenProject {
     session: u64,
     view: Option<String>,
     api: Api,
-    reviewed_parameter: Option<ParameterReview>,
+    reviewed_change: Option<ParameterReview>,
 }
 
 pub(super) enum GradingPath {
@@ -162,18 +162,35 @@ impl OpenProject {
         session: &str,
         change: &str,
     ) -> Result<Value, ProjectError> {
+        self.preview_profile_change(session, change, "preview_profile_parameter")
+    }
+
+    fn preview_profile_targets(
+        &mut self,
+        session: &str,
+        change: &str,
+    ) -> Result<Value, ProjectError> {
+        self.preview_profile_change(session, change, "preview_profile_targets")
+    }
+
+    fn preview_profile_change(
+        &mut self,
+        session: &str,
+        change: &str,
+        tool: &str,
+    ) -> Result<Value, ProjectError> {
         self.check_profile_session(session)?;
-        self.reviewed_parameter = None;
+        self.reviewed_change = None;
         let change = parse_parameter_editor_input(change)
             .map_err(|error| ProjectError::new("profile_parameter", error.to_string()))?;
-        let preview = self.api.call("preview_profile_parameter", &change)?;
+        let preview = self.api.call(tool, &change)?;
         let (review, display) = ParameterReview::from_preview(preview).ok_or_else(|| {
             ProjectError::new(
                 "profile_parameter",
                 "The proposed Factory Profile edition could not be read.",
             )
         })?;
-        self.reviewed_parameter = Some(review);
+        self.reviewed_change = Some(review);
         Ok(display)
     }
 
@@ -184,18 +201,18 @@ impl OpenProject {
     ) -> Result<String, ProjectError> {
         self.check_profile_session(session)?;
         let profile = self
-            .reviewed_parameter
+            .reviewed_change
             .as_ref()
             .and_then(|review| review.profile_for(token))
             .cloned()
             .ok_or_else(|| {
                 ProjectError::new(
                     "profile_review_stale",
-                    "Preview the parameter change again before saving it.",
+                    "Preview the edition change again before saving it.",
                 )
             })?;
         let path = self.save_profile_edition(session, profile)?;
-        self.reviewed_parameter = None;
+        self.reviewed_change = None;
         Ok(path)
     }
 
@@ -292,7 +309,7 @@ mod project_tests {
             session: 1,
             view: Some("1".to_owned()),
             api,
-            reviewed_parameter: None,
+            reviewed_change: None,
         };
         assert_eq!(
             draft
@@ -423,7 +440,7 @@ mod project_tests {
             session: 8,
             view: None,
             api,
-            reviewed_parameter: None,
+            reviewed_change: None,
         };
         let args = Value::Object(BTreeMap::new());
         let answers = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r13","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
@@ -507,7 +524,7 @@ mod project_tests {
             session: 9,
             view: None,
             api,
-            reviewed_parameter: None,
+            reviewed_change: None,
         };
         let recorded = reopened.api.recording();
         let trace = reopened.api.call("trace", &args).expect("before reading");
@@ -685,6 +702,49 @@ mod project_tests {
         assert_eq!(sc_store::sha256_hex(stored_pens.as_bytes()), pen_token);
         assert!(stored_pens.contains("\"cut\": 9007199254740993"));
         assert!(stored_pens.contains("\"draw\": 4"));
+        let targets = r#"{"profile_id":"cutting-room","content_version":"1.3.0","next_content_version":"1.4.0","accepts":["dxf-aama-named","plt"]}"#;
+        let reviewed = reopened
+            .preview_profile_targets("9", targets)
+            .expect("review accepted targets");
+        let target_token = reviewed.as_object().expect("preview")["review"]
+            .as_text()
+            .expect("review token");
+        let invalid = targets.replace("\"dxf-aama-named\",", "");
+        assert_eq!(
+            reopened
+                .preview_profile_targets("9", &invalid)
+                .expect_err("the named DXF rule must retain a target")
+                .code,
+            "profile_constraint_scope"
+        );
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", target_token)
+                .expect_err("invalidated review must refuse")
+                .code,
+            "profile_review_stale"
+        );
+        let target_path = "profiles/cutting-room/1.4.0.json";
+        assert!(!fixture.path.join(target_path).exists());
+        reopened
+            .preview_profile_targets("9", targets)
+            .expect("refresh target review");
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", target_token)
+                .expect("save accepted targets"),
+            target_path
+        );
+        let stored_targets =
+            fs::read_to_string(fixture.path.join(target_path)).expect("saved target edition");
+        assert_eq!(
+            sc_store::sha256_hex(stored_targets.as_bytes()),
+            target_token
+        );
+        assert_eq!(
+            fs::read_to_string(fixture.path.join(pen_path)).expect("prior pen edition"),
+            stored_pens
+        );
         for (profile, path) in [(first, first_path), (second, second_path)] {
             assert_eq!(
                 fs::read_to_string(fixture.path.join(path)).expect("canonical edition"),
@@ -1065,7 +1125,7 @@ pub(super) async fn open(
             session,
             view,
             api,
-            reviewed_parameter: None,
+            reviewed_change: None,
         });
     summary.session = Some(session.to_string());
     Ok(summary)
@@ -1167,6 +1227,20 @@ pub(super) async fn preview_profile_parameter(
         opened
             .ok_or_else(profile_project_unavailable)?
             .preview_profile_parameter(&session, &change)
+            .map(|preview| preview.to_text())
+    })
+    .await
+}
+
+pub(super) async fn preview_profile_targets(
+    app: AppHandle,
+    session: String,
+    change: String,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .preview_profile_targets(&session, &change)
             .map(|preview| preview.to_text())
     })
     .await

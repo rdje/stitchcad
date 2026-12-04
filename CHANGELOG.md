@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1247 — edit accepted profile targets in the desktop app
+
+Desktop reviews the registered targets and saves the exact edition in the open project. Invalid rule scopes refuse the preview.
+
 ## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
 
 The browser shows registered artifact targets, previews changes and saves the exact reviewed edition. A missing target in a rule scope blocks preview.
@@ -77,15 +81,15 @@ D513. The session handoff option checks the local supervisor, worker and ready l
 
 ## STITCHCAD-G1-1229 — save exact reviewed Factory Profile changes in the browser
 
-Save reviewed change adds the exact preview to the project image. The edition list refreshes, the old edition remains available, and edits after a preview require a fresh review.
+Browser saves the exact reviewed edition to the image and refreshes the list. Editing again clears the review.
 
 ## STITCHCAD-G1-1228 — preview scalar Factory Profile edits in the browser
 
-The browser previews changes to saved enum, Boolean and numeric fields and shows each target’s constraint result. Focused replay kept exact values, required explicit removal of stale citations and preserved the original project image.
+Browser previews scalar fields and target constraints. Replay preserves exact values and images and requires explicit removal of stale citations.
 
 ## STITCHCAD-G1-1227 — preview a typed change to an exact Factory Profile edition
 
-MCP previews a new edition with one changed field and reports discrete constraint results. Focused checks preserved authored rules, refused invalid versions and left the original project files intact.
+MCP previews one typed field and its discrete constraints. Checks preserve authored rules and original files and refuse invalid editions.
 
 ## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
 
@@ -642,19 +646,15 @@ The ledger retains observations, supersession and withdrawals. Active records se
 ## STITCHCAD-G1-1051 — record exact Factory Profile observations
 
 Observations preserve typed claims, receiver scope, artifact digests, procedure and attribution (`7b627ba6`).
-
 ## STITCHCAD-G1-1050 — check cubic knife radius before flattening
 
 Factory Profiles check interior cubic radius before flattening and account for allowance at surviving bends (`8cf028b6`).
-
 ## STITCHCAD-G1-1049 — prepare checked Factory Profile drafts in a session
 
 The named profile width check rejects pieces outside the permitted cut width. `git show b7ecc9f9 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1048 — retain circular knife radius through offsetting
 
 Offsetting retains circular knife radii apart from polygon corners. `git show a79638d2 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1047 — check the sampled knife radius of profile candidates
 
 Profile candidates and grading share the sampled radius check and name any field that refuses the bend. `git show 90099217 -- CHANGELOG.md`.

@@ -723,11 +723,9 @@ The loader mutation fails its own assertion. Family guard mutations and restored
 D95 [sealed](../history/window2.md#stitchcad-defects-part27md). G1-SLICE.5a.3b.3b.3b verifies wide literals and i64 bindings with 146 canonical node/Decimal controls and twelve compiled guard reds. Unary identity is preserved.
 D83 boundary review remains .3c. Production normalization stays .5a.3c.
 
-D96 is sealed in [`stitchcad-defects-part28.md`](../history/window3.md#stitchcad-defects-part28md).
-G1-SLICE.5a.3b.3b.3c.1 resolves actual raw/catalog index destinations, independent of labels.
-Thirteen independent actual verdicts and four syntax-checked assertion reds/exact restoration verify
-coverage and false-green prevention. Existing nine ledger arms and D30 exemption still pass;
-full make probes reports25 suites green, rc=0. No retained record or reader change.
+D96 [sealed](../history/window3.md#stitchcad-defects-part28md). G1-SLICE.5a.3b.3b.3c.1 checks raw/catalog destinations. Thirteen verdicts and four assertion reds/restorations verify coverage.
+Nine ledger arms and D30 pass. Full probes report 25 green suites (rc=0).
+The reader and retained record bytes are preserved.
 
 D97 is sealed with D83 in [`stitchcad-defects-part29.md`](../history/window3.md#stitchcad-defects-part29md).
 Current scalar parent now explicitly distinguishes128-bit canonical literals and i64 numeric bindings;

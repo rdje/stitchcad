@@ -417,6 +417,20 @@ available after reopening. If you change an input, preview it again
 before saving. If another session changes the project first, reopen it
 before reviewing and saving a new change.
 
+### Edit accepted targets
+
+In **Saved editions**, view a profile and choose **Edit accepted targets**.
+Enter the next edition number and select the targets the receiver accepts.
+For example, keep **Named-layer DXF**, add **HPGL plotter draft**, and
+choose **Preview change**. The review shows the proposed target list and
+the constraint checks for those targets.
+
+If a rule names a target you remove, the preview identifies its scope.
+Retain the target or revise the rule before removing it. **Save reviewed
+change** writes the exact proposed edition to the open project folder.
+Earlier editions stay available in **Saved editions** after reopening.
+[Accepted-target preview contract](factory-profiles.md#preview-accepted-artifact-targets)
+
 ## Names used in this chapter
 
 | Name | Meaning |

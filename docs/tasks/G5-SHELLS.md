@@ -237,7 +237,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.targets.web`
   Status: `done` (1246, browser review and save).
 - ID: `G5-SHELLS.6.targets.native`
-  Status: `pending` (desktop accepted targets).
+  Status: `done` (1247, desktop review and save).
+- ID: `G5-SHELLS.6.rules`
+  Status: `pending` (preview ordered typed rules).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -258,16 +260,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.targets.native` | `pending` | Edit desktop targets. |
+| 1 | `G5-SHELLS.6.rules` | `pending` | Preview typed rule edits. |
 ## Acceptance Checklist
-### G5-SHELLS.6.targets.web
+### G5-SHELLS.6.targets.native
 
-- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-target-editor.mjs` with sibling `before-profile-target-editor.js` lacked a target editor (rc=1).
-- [x] Addressed — release Wasm and the replay verify scope refusal, review invalidation, exact save and reopen (rc=0).
-- [x] No regression — browser numeric domains, parameter save and edition replays, mdBook and censuses pass (rc=0).
+- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-target-editor.cjs` with sibling `before-profile-target-editor.tsx` lacked target editing (rc=1).
+- [x] Addressed — exact native `profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` and chrome replay verify invalid scopes, stale reviews, disk bytes and reopen (rc=0).
+- [x] No regression — serial macOS build, scalar and numeric editor and save replays, mdBook and censuses pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: release Wasm, replays and book pass. Gauge 47/66 through G6.
+2026-12-04 UTC: macOS build, exact save test, chrome and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1246.
+Seed `0e468ab0`. STITCHCAD-G1-1247.
