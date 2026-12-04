@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1243 — edit exact numeric domains in the browser
+
+The browser lists exact widths or radii in solver order. Preview checks distinct values, observed answers and offered defaults. Saving keeps the reviewed list.
+
 ## STITCHCAD-G1-1242 — edit allowed enum and Boolean values in the desktop app
 
 The desktop editor narrows or reorders allowed values, clears answers excluded by the new list, and shows the order before saving. The focused chrome replay preserved a Boolean false default and earlier editions through reopen.
@@ -578,19 +582,15 @@ The session checks compensated source bends and uses a lower bound for unequal a
 ## STITCHCAD-G1-1067 — compensate named DXF drafts for recorded material shrinkage
 
 Shrinkage compensation checks the scaled boundaries, flattening and cutting width before staging (`8f1a34b9`).
-
 ## STITCHCAD-G1-1066 — enforce the material uncertainty policy in named DXF drafts
 
 Open shrinkage marks the draft and records the needed observation. An explicit block prevents both files (`d9d97998`).
-
 ## STITCHCAD-G1-1065 — render named V notches from an explicit profile width
 
 Named drafts use the recorded V-notch width and depth, with a prompt for the missing width in legacy profiles (`3dcbe63d`).
-
 ## STITCHCAD-G1-1064 — apply Factory Profile slit depth in named DXF drafts
 
 Each slit keeps its anchor and direction and uses the profile depth. Unavailable geometry names the field (D429, `25b8ce1f`).
-
 ## STITCHCAD-G1-1063 — apply selected seam allowance ownership in named drafts
 
 A receiver generating allowances gets the sew boundary on its cut layer. The record keeps ownership and provenance (D428, `90b8fbf4`).

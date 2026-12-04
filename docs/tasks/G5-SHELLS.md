@@ -229,7 +229,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-options.native`
   Status: `done` (1242, desktop allowed values).
 - ID: `G5-SHELLS.6.parameter-numbers.web`
-  Status: `pending` (numeric domains).
+  Status: `done` (1243, browser numeric domains).
+- ID: `G5-SHELLS.6.parameter-numbers.native`
+  Status: `pending` (desktop numeric domains).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -250,16 +252,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-numbers.web` | `pending` | Edit numeric domains. |
+| 1 | `G5-SHELLS.6.parameter-numbers.native` | `pending` | Edit desktop numeric domains. |
 ## Acceptance Checklist
-### G5-SHELLS.6.parameter-options.native
+### G5-SHELLS.6.parameter-numbers.web
 
-- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-options.cjs` with sibling `before-profile-parameter-options.tsx` lacked allowed values (rc=1).
-- [x] Addressed — same chrome replay verifies order, removal, typed false, exact save and reopen (rc=0).
-- [x] No regression — chrome build, scalar, pen, save and guided replays, mdBook and censuses pass (rc=0).
+- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-numbers.mjs` with sibling `before-profile-parameter-numbers.js` lacked numeric domains (rc=1).
+- [x] Addressed — same replay verifies order, exact values, invalid lists, Solver choice and reopen (rc=0).
+- [x] No regression — enum/Boolean, scalar, add and reviewed-save replays and book census pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: chrome build, replay and book pass.
+2026-12-04 UTC: browser replays and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1242.
+Seed `0e468ab0`. STITCHCAD-G1-1243.

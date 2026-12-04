@@ -31,8 +31,8 @@ Native preview checks exact numbers, false, evidence, authored conflicts and sta
 Both shells group saved and undeclared scalar fields. Browser replay refuses a negative width and saves exact 1500.25 mm, false and an enum, keeping the prior edition (1233). The desktop build and replay verify the same typed additions and reopen (1234).
 Both shells edit registered notch shapes and preserve independent production/sample values. D514 documents required `sample_mm` for both. Browser and desktop replays verify missing sample refusals, exact dimensions, optional width, open defaults and reopen (1235–1236).
 Both editors copy the registered post-grade stage for a new shrinkage field. Browser Wasm and desktop chrome replays verify signed percentages, zero, complete defaults, partial-pair refusal, exact save, prior editions and reopen (1237–1238).
-Browser and desktop pen controls use registered functions and exact text. Both bridges convert exact integers for the shared profile check. Replays verify open defaults and partial maps. The native save test checks exact disk bytes (1239–1240).
-Both allowed-value editors preserve authored enum and Boolean order. Replays verify clearing removed answers, a singleton false domain, an offered false default, switching back to either Boolean value and preserving earlier editions (1241–1242).
+Both pen editors use registered functions and convert exact text to integers at the bridge. Replays verify partial maps and open defaults. Native save checks disk bytes (1239–1240).
+Both editors order enum/Boolean domains, clear excluded answers, keep false defaults, restore unrestricted Booleans and retain prior editions (1241–1242). Browser numeric lists reject invalid values and duplicates, support Solver choice and preserve exact order and bytes (1243).
 
 ## Native canvas pointer input
 
