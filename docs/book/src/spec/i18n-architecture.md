@@ -177,6 +177,11 @@ In the report, a target such as 90000 has argument markers around its value.
 The preview changes the interface text and leaves the drawing and saved quote
 files intact. `--rtl-preview` can be used with or without the expanded text.
 
+The [browser viewport](viewport.md) also uses Fluent for its control names,
+empty state, selection readout and annotation notice. For an edge selection,
+the exact length as shown in the chosen unit and the draft's piece name are
+arguments in the message.
+
 The desktop CI build renders each current quote message in normal and expanded
 mode and checks the named arguments visible in the calling code. For example,
 it catches a missing measurement argument, and checks that the preview retains

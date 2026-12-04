@@ -24,9 +24,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked` (Windows after SPINE.24/push).
 - ID: `G5-SHELLS.2` `done`
-- ID: `G5-SHELLS.2.open` `done` (`0d6bbefb`, revision/refused image).
-- ID: `G5-SHELLS.2.host` `done` (`6e17538d`, both renderers, D480).
-- ID: `G5-SHELLS.2.export` `done` (`2ec5d029`, CLI parity).
+- ID: `G5-SHELLS.2.open` `done` (`0d6bbefb`).
+- ID: `G5-SHELLS.2.host` `done` (`6e17538d`, D480).
+- ID: `G5-SHELLS.2.export` `done` (`2ec5d029`).
 - ID: `G5-SHELLS.2.persist` `done`
 - ID: `G5-SHELLS.2.persist.image` `done` (`75d927e8`, image D483).
 - ID: `G5-SHELLS.2.persist.indexeddb` `done` (`c7c16b16`, restart, D482/D484).
@@ -53,7 +53,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.3.labels.web` `done` (`4807ea1a`, D481/D493).
 - ID: `G5-SHELLS.3.pick.mac` `done` (`0d460d43`).
 - ID: `G5-SHELLS.3.snap.mac` `done` (`64dce41a`).
-- ID: `G5-SHELLS.3.measure.mac` `done` (`1dbef01b`, 660.000 mm fold, D494 lock).
+- ID: `G5-SHELLS.3.measure.mac` `done` (`1dbef01b`, 660.000 mm, D494).
 - ID: `G5-SHELLS.3.measure.mac.units` `done` (`0c9e5188`, D495).
 - ID: `G5-SHELLS.3.labels.mac` `done` (`ba150439`).
 - ID: `G5-SHELLS.3.pick.linux` `done` (1179, GTK Wayland cut-edge pick).
@@ -198,7 +198,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.quote` `done` (1321).
 - ID: `G5-SHELLS.12.catalog.lint` `done` (1322).
 - ID: `G5-SHELLS.12.catalog.html` `done` (1323).
-- ID: `G5-SHELLS.12.catalog.web-viewport` `pending`.
+- ID: `G5-SHELLS.12.catalog.web-viewport` `done` (1326).
+- ID: `G5-SHELLS.12.catalog.native-viewport` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -222,13 +223,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-viewport` | `pending` | Browser viewport messages. |
+| 1 | `G5-SHELLS.12.catalog.native-viewport` | `pending` | Native viewport messages. |
 ## Acceptance Checklist
-### G5-SHELLS.12.pseudo-checks
-- [x] Root cause — prior lint passed five bad render cases (rc=0).
-- [x] Addressed — render 54 messages (rc=0), refuse five faults (rc=1).
-- [x] No regression — desktop build and book census (rc=0).
+### G5-SHELLS.12.catalog.web-viewport
+- [x] Root cause — expanded fit label absent (rc=1).
+- [x] Addressed — Wasm viewport replay in both modes (rc=0).
+- [x] No regression — geometry and saved bytes match, book census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1325.
+Seed `0e468ab0`. STITCHCAD-G1-1326.

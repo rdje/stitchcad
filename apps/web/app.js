@@ -652,6 +652,28 @@ function clearQuoteDownloads() {
   quotePackDownloads.hidden = true;
 }
 
+function configureViewportControls(message) {
+  viewportControls.setAttribute("aria-label", message("viewport-controls"));
+  document.getElementById("zoom-out").setAttribute("aria-label", message("viewport-zoom-out"));
+  document.getElementById("zoom-in").setAttribute("aria-label", message("viewport-zoom-in"));
+  document.getElementById("fit-pattern").textContent = message("viewport-fit");
+  document.getElementById("measurement-unit-label").textContent = message("viewport-measure-in");
+  stage.setAttribute("aria-label", message("viewport-region"));
+  annotationLayer.setAttribute("aria-label", message("viewport-annotations"));
+  backend.setAttribute("aria-label", message("viewport-backend"));
+  empty.textContent = message("viewport-empty");
+}
+
+function viewportSelection(selected, message) {
+  if (!selected) return "";
+  const {piece} = selected;
+  if (selected.kind === "piece") return message("viewport-cut-outline", {piece});
+  if (selected.kind === "vertex") return message("viewport-cut-vertex", {piece});
+  const length = selected.length_display;
+  if (length == null) return message("viewport-cut-edge-unmeasured", {piece});
+  return message("viewport-cut-edge", {piece, length});
+}
+
 function configureQuoteControls(message) {
   previewQuotePack.textContent = message("quote-preview");
   saveQuotePack.textContent = message("quote-save");
@@ -824,6 +846,7 @@ async function start() {
   if (!catalogue.ok) throw new Error("The English interface messages could not be loaded.");
   const pseudoPreview = document.documentElement.hasAttribute("data-pseudo-preview");
   const shellMessage = createShellMessage("en", globalThis.FluentBundle, await catalogue.text(), pseudoPreview);
+  configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
   const program = await WebAssembly.compileStreaming(response);
   const viewport = await createPatternViewport(stage, document.getElementById("surface"), annotationLayer,
@@ -1846,17 +1869,11 @@ async function start() {
       showPieceMaterial(choice, materialsDiagnostic);
       currentPieceChoice = choice;
     }
-    let description = "";
-    if (selected?.kind === "piece") description = `${selected.piece} · Cut outline`;
-    else if (selected?.kind === "vertex") description = `${selected.piece} · Cut vertex`;
-    else if (selected) {
-      const measurement = selected.length_display ?? "Length unavailable";
-      description = `${selected.piece} · Cut edge · ${measurement}`;
-    }
+    const description = viewportSelection(selected, shellMessage);
     if (selectionDetails.textContent !== description) selectionDetails.textContent = description;
     const reserved = description ? [viewportBounds(selectionDetails)] : [];
     const omitted = viewport.paint(state, reserved);
-    const notice = omitted ? "Zoom in or enlarge the viewport to see the remaining labels." : "";
+    const notice = omitted ? shellMessage("viewport-labels-omitted") : "";
     if (annotationStatus.textContent !== notice) annotationStatus.textContent = notice;
     annotationStatus.hidden = !notice;
     if (omitted) viewport.paintAnnotations(state, [...reserved, viewportBounds(annotationStatus)]);
@@ -2792,7 +2809,8 @@ async function start() {
       state = moved;
       paint();
       if (action.do === "pick" || action.do === "snap") {
-        const missing = action.do === "snap" ? "No cut vertex here." : "No cut edge here.";
+        const missing = action.do === "snap"
+          ? shellMessage("viewport-no-cut-vertex") : shellMessage("viewport-no-cut-edge");
         const description = moved.selected ? "" : missing;
         showStatus(moved.failed ? moved.status : description, moved.failed);
       }

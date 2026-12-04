@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1326 — localize browser viewport copy
+
+Expand navigation, accessible labels and selection text in preview.
+
 ## STITCHCAD-G1-1325 — probe quote message rendering at build time
 
 Render the current quote catalogue and detect missing arguments and precision loss.
@@ -302,10 +306,8 @@ Restore notch labels and test registry coverage.
 
 Reorder IDs and retain exact rules.
 ## STITCHCAD-G1-1248 — preview an ordered Factory Profile rule list
-
 MCP checks rule conflicts and accepts an empty list.
 ## STITCHCAD-G1-1247 — edit accepted profile targets in the desktop app
-
 Desktop saves targets and refuses invalid rule scopes.
 ## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
 Browser saves targets and refuses missing rule targets.
@@ -340,7 +342,6 @@ Desktop saves exact reviews and refreshes editions. Checks cover stale reviews a
 ## STITCHCAD-G1-1231 — preview scalar Factory Profile edits in the desktop app
 Desktop reviews undrafted scalar edits, prior bytes and stale sessions.
 ## STITCHCAD-G1-1230 — attest a managed ReasonBraid listener during session handoff
-
 D513. Handoff attests the supervisor, worker and ready listener. Held project files still block. Cleanup uses the strict census.
 ## STITCHCAD-G1-1229 — save exact reviewed Factory Profile changes in the browser
 Browser saves the reviewed edition and refreshes the list. Editing clears review.
@@ -591,7 +592,6 @@ Named DXF draws bound sample or production geometry alongside authored notches, 
 ## STITCHCAD-G1-1113 — prepare bound cut notches in Factory Profile PDF previews
 Use the selected dimensions and record used roles. Omit permitted open marks
 and add a page notice. Bind only the declarations the geometry uses (D443).
-
 ## STITCHCAD-G1-1112 — draft named cut notches with logical profile bindings
 Require cut edges and profile-owned depth. Preserve bound mark anchors and directions through mirror, save and reopen.
 ## STITCHCAD-G1-1111 — retain logical notch bindings in canonical drawings
@@ -812,13 +812,13 @@ The reference skirt drafts five pieces and produces byte-identical exports. `git
 ## STITCHCAD-G1-1000 — the DXF writer,for the one named target
 `write_dxf` writes named R12 polylines, one block per piece, with a loss record. STITCHCAD's reader provided the initial check.
 ## STITCHCAD-G1-0999 — the canonicalizer:one written form for a drawn pattern
-`sc-artifacts` holds a pattern in one byte form,with no clock in it,and compares two by meaning first,so a reformat reads as formatting and a moved notch names its piece and field. A frozen golden pins the bytes. DXF and PDF come next and read this form.
+`sc-artifacts` canonicalizes pattern bytes without timestamps. The diff distinguishes formatting from geometry and names the moved notch's piece and field. A golden pins bytes for DXF and PDF.
 ## STITCHCAD-G1-0998 — seam allowances:the offset engine passes its pathology corpus;G2-05 is met
 Per-edge widths,folds and five corner treatments,with loops removed and the result checked before it is returned. 37 corpus cases cover acute tips,loops and seam-length error,judged by checks sharing no code with the engine. The corner shapes are an engineer's,unreviewed by a sewing expert. The gauge reads 26 of 66.
 ## STITCHCAD-G1-0997 — sc-geometry:the 2D kernel,with exact predicates
 Lines,arcs and cubic Béziers in whole micrometres. Orientation and crossings are exact,so a near tie cannot flip,and each is compared with arbitrary precision over hundreds of thousands of seeds. Boundaries close exactly,and report winding and self-crossings. NURBS is refused by name. Offsets come next.
 ## STITCHCAD-G1-0996 — the G1 exit review passes;the frontier moves to G2
-The review ran every clause's check and printed 7 met,0 not met. Each clause keeps its stated limits,and the director's closure stays open,because the review's author cannot approve it. Work now moves to the geometry kernel.
+The checks reported 7 met, 0 not met. Clause limits and director approval remain. The next work is the geometry kernel.
 ## STITCHCAD-G1-0995 — the canvas spike's verdict:WebGPU in the browser,native wgpu on the desktop;G1 reaches 7 of 7
 All five declared topology and profile pairs were measured on the declared corpus,with position read back from drawn pixels. The protocol's own instrument gave the verdict,for macOS only:no Windows or Linux machine with a display exists here. The gauge reads 25 of 66.
 ## STITCHCAD-G1-0994 — sc-viewport:exact coordinates,picking and snapping

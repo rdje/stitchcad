@@ -27,6 +27,11 @@ reverse wheel movement restored the same drawing. A drag continued outside the
 viewport and **Fit pattern** restored the original framing. The saved project
 images before and after navigation matched byte for byte with both renderers.
 
+Launch the browser with [expanded text](i18n-architecture.md#7-pseudolocalization)
+to preview the viewport copy. For example, **Fit pattern**, the names of the
+zoom controls, and the cut-edge readout expand. The readout retains the draft's
+piece name and its formatted measurement, such as **660.000 mm**.
+
 ## Select a cut edge
 
 In the browser app, click within 8 screen pixels of a solid cut line. StitchCAD

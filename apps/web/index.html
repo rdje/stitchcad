@@ -28,11 +28,11 @@
         <button id="show-grading" type="button" aria-controls="grading-panel" aria-expanded="false" hidden>Grading</button>
         <button id="show-profile-editor" type="button" aria-controls="profile-editor" aria-expanded="false" hidden>Factory Profile</button>
       </div>
-      <fieldset id="viewport-controls" aria-label="Viewport controls" disabled>
-        <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
-        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
-        <button id="fit-pattern" type="button">Fit pattern</button>
-        <label for="measurement-unit">Measure in</label>
+      <fieldset id="viewport-controls" disabled>
+        <button id="zoom-out" type="button">−</button>
+        <button id="zoom-in" type="button">+</button>
+        <button id="fit-pattern" type="button"></button>
+        <label id="measurement-unit-label" for="measurement-unit"></label>
         <select id="measurement-unit">
           <option value="mm">mm</option>
           <option value="cm">cm</option>
@@ -407,10 +407,10 @@
         <button id="save-profile-edition" type="button" disabled hidden>Save reviewed edition</button>
         <p id="saved-profile-edition" role="status" hidden></p>
       </aside>
-      <main id="stage" aria-label="Pattern viewport" aria-keyshortcuts="Enter Shift+Enter" tabindex="-1">
+      <main id="stage" aria-keyshortcuts="Enter Shift+Enter" tabindex="-1">
         <canvas id="surface" dir="ltr"></canvas>
-        <canvas id="draft-annotations" dir="ltr" role="img" aria-label="Draft annotations"></canvas>
-        <p id="empty">Choose a saved StitchCAD project folder or image.</p>
+        <canvas id="draft-annotations" dir="ltr" role="img"></canvas>
+        <p id="empty"></p>
         <output id="selection" aria-live="polite"></output>
         <p id="annotation-status" role="status" hidden></p>
       </main>
@@ -430,7 +430,7 @@
         <a id="export-file" hidden download></a>
         <a id="export-record" hidden download>Download record</a>
       </div>
-      <p id="backend" aria-label="Drawing backend"></p>
+      <p id="backend"></p>
     </footer>
   </body>
 </html>
