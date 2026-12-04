@@ -7,10 +7,13 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1217 — share the guided Factory Profile questions
+
+The API and MCP read the same four named DXF questions as the terminal. Answers keep their types and every question offers an explicit unknown. Focused checks passed with the terminal transcript and saved edition unchanged.
+
 ## STITCHCAD-G1-1216 — save graded DXF sets in the desktop app
 
 The desktop Grading panel saves all three modes and lists every file. The macOS build and focused checks match the CLI bytes and keep a later disk edit intact after a refused save.
-
 ## STITCHCAD-G1-1215 — download graded DXF sets in the browser
 
 Browser Grading offers all three modes with one link per file and record. The release worker and page checks match ten files from MCP. The graded rule refusal keeps the sample and offers no files.
@@ -107,11 +110,9 @@ The piece list shows names, sizes and cut quantities. Focused Rust and release W
 ## STITCHCAD-G1-1184 — display draft annotations on Linux
 
 Wayland shows all six skirt labels at fit beside the measurement panel. Labels follow drag and wheel zoom. The two example projects matched all 19 saved-file checksums.
-
 ## STITCHCAD-G1-1183 — track spatial garment inspection and cloth handling
 
 V1 owns native and browser inspection and a 6DoF display trial. V2 owns interactive cloth response and comparison with physical samples.
-
 ## STITCHCAD-G1-1182 — choose measurement units on Linux
 
 Inline mm, cm and in controls stay visible on Wayland (D500). The exact fold measurement updates immediately and the window keeps the unit through project opens.
@@ -166,7 +167,6 @@ Fixed overflows in the shared viewport (D489). Wide edges keep their inclusive r
 ## STITCHCAD-G1-1165 — zoom and drag on the Linux canvas
 
 GTK handles pointer input above the Vulkan drawing (D488). Weston verified anchored zoom, a drag across the controls, fit and all 13 saved file checksums.
-
 ## STITCHCAD-G1-1164 — zoom at the pointer and drag the macOS canvas
 
 The macOS wheel held a skirt seam under the pointer. A drag crossed the toolbar, and Fit pattern restored all five pieces. Both saved projects matched their original files.

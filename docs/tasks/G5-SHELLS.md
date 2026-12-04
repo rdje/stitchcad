@@ -19,7 +19,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `active`
 - ID: `G5-SHELLS.1`
   Status: `in_progress`
-  Goal: shared Tauri, wgpu and `sc-api` on macOS, Windows and Linux (ADR-0002). Verify CI per OS, domain boundaries and §10 budgets.
+  Goal: native Tauri, wgpu and `sc-api` (ADR-0002). Verify CI per OS, domain boundaries and §10 budgets.
 - ID: `G5-SHELLS.1.host`
   Status: `done` (`489f8a59`, macOS, D465–D466).
 - ID: `G5-SHELLS.1.canvas`
@@ -41,12 +41,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
 - ID: `G5-SHELLS.1.targets.verify.wayland`
-  Status: `done` (`692c4991`, Wayland drew five pieces at saved revision 0).
+  Status: `done` (`692c4991`, Wayland, five pieces at revision 0).
 - ID: `G5-SHELLS.1.targets.verify.windows`
   Status: `done` (`dcf0e2ba`, Windows x64 check, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked`
-  Goal: G5-01 hosted builds and junction test after SPINE.24 and push. Display the skirt on Windows.
+  Goal: Windows display, hosted builds and junction check after SPINE.24 and push.
 - ID: `G5-SHELLS.2`
   Status: `done`
 - ID: `G5-SHELLS.2.open`
@@ -82,7 +82,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done` (`2526d85b`, D488, GTK restores Wayland input).
 - ID: `G5-SHELLS.3.nav.native.verify`
   Status: `blocked`
-  Goal: Windows pointer implementation needs `.1.targets.verify.hosted`.
+  Goal: Windows pointer after `.1.targets.verify.hosted`.
 - ID: `G5-SHELLS.3.nav.x11`
   Status: `done` (1187, Xorg viewport proof).
 - ID: `G5-SHELLS.3.pick.range`
@@ -116,7 +116,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.measure.linux.units`
   Status: `done` (1182, D500, inline units stay visible on Wayland).
 - ID: `G5-SHELLS.3.labels.linux`
-  Status: `done` (1184, Wayland draws six labels with GTK navigation and measurement).
+  Status: `done` (1184, Wayland labels, navigation and measurement).
 - ID: `G5-SHELLS.4`
   Status: `done` (focused verification, live checks in `.10`).
   Goal: select pieces and show identity, quantity, mirror, fold, side, material, layer and export labels. Edit or explain read-only fields.
@@ -137,7 +137,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.cut-plan.web`
   Status: `done` (1194, browser cut fields and fold diagnostic).
 - ID: `G5-SHELLS.4.cut-plan.native`
-  Status: `done` (1195, native cut fields and fold diagnostic).
+  Status: `done` (1195, native cut fields and fold notice).
 - ID: `G5-SHELLS.4.materials`
   Status: `done` (1196, D506 fixed stale book claims from `8620b30b` and the G3 summary).
 - ID: `G5-SHELLS.4.materials.web`
@@ -164,15 +164,15 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.regenerate.web`
   Status: `done` (1206, browser regeneration and per-size seam findings).
 - ID: `G5-SHELLS.5.regenerate.native`
-  Status: `done` (1207, native recipe report from the current drawing's session).
+  Status: `done` (1207, native recipe report from the current drawing).
 - ID: `G5-SHELLS.5.rule-intake`
   Status: `done` (1208, D507). At 1000 mm hip, skirt `grade` measures 40 mm for XS and 45 mm for M. XS formerly refused M's declaration.
 - ID: `G5-SHELLS.5.rule-evidence`
-  Status: `done` (1209, D508, 16 waist findings through 780 µm. Both chapters scoped to outlines and seams).
+  Status: `done` (1209, D508, 16 waist findings through 780 µm. Book scopes outlines and seams).
 - ID: `G5-SHELLS.5.grade.web`
   Status: `done` (1210, browser rule run and equivalence findings).
 - ID: `G5-SHELLS.5.grade.native`
-  Status: `done` (1211, native rule grading uses the active drafting session).
+  Status: `done` (1211, native rule grading from the open draft).
 - ID: `G5-SHELLS.5.extremes.web`
   Status: `done` (1212, browser end-size verdicts and reader evidence).
 - ID: `G5-SHELLS.5.extremes.native`
@@ -184,8 +184,12 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.export.native`
   Status: `done` (1216, all modes, stale view and stale-save rollback).
 - ID: `G5-SHELLS.6`
-  Status: `pending`
-  Goal: edit parameters, constraints and evidence with artifact effects. Use `sc-api` parameter and diagnostic templates for questions.
+  Status: `in_progress`
+  Goal: edit parameters, constraints and evidence with artifact effects through `sc-api` templates.
+- ID: `G5-SHELLS.6.questions`
+  Status: `done` (1217, typed CLI questions in MCP, exact CLI parity). D512 scopes replay to session changes.
+- ID: `G5-SHELLS.6.answers`
+  Status: `pending` (preview a typed edition from choices).
 - ID: `G5-SHELLS.7`
   Status: `pending`
   Goal: dashboard for evidence scope and export dependencies. Trace blocks to unknowns, fields and policy. Use evidence badges.
@@ -194,14 +198,14 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: wizard for profile artifacts, dialect, grading and cut/sew. Honor policy blocks, record options, preview files, show progress and cancel.
 - ID: `G5-SHELLS.9`
   Status: `pending`
-  Goal: prove UI↔API↔MCP parity per command and through agent workflows on every native and web target. Own gaps.
+  Goal: prove command and agent workflow parity across UI, API and MCP on all targets.
 - ID: `G5-SHELLS.10`
   Status: `pending`
   Goal: shipped pointer, key, focus and screen-reader CI. D496 (P2): two fold clicks focused macOS WebView after undrafted→drafted, retry worked. D499 (P3): QEMU reorders drags, Xorg Shift-click kept an edge highlight. Verify delivery.
   D501 (P2): Chrome lookup returned regular profile (3,889 s). D504 (P2): isolated macOS lookup took 631 s with 15 s timeout. Bound targeting and selection. D505 (P3): cached labels differ. Pin Wasm and image digests on reload.
 - ID: `G5-SHELLS.11`
   Status: `pending`
-  Goal: matrix, installs, upgrades, rollback and first run. Record versions and limits, exercise installs and updates, diagnose unsupported targets.
+  Goal: target matrix with versions, first run, installs, updates, rollback and unsupported-target diagnostics.
   D491 (P3): Chrome's `/favicon.ico` 404 needs a tab icon. D502 (P2): managed Chrome woke the off-checkout shared updater. Verify a local launch without it.
 - ID: `G5-SHELLS.12`
   Status: `pending`
@@ -211,23 +215,23 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: quote pack with quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date and style ID. Trace items to objects, block missing items and keep size-run quantities in Order.
 - ID: `G5-SHELLS.14`
   Status: `pending`
-  Goal: publish parity and platform evidence, then hand off to `G6-CONFORMANCE`. Give met clauses runnable checks and open clauses named blockers.
+  Goal: publish runnable clause checks and named blockers, then hand off to `G6-CONFORMANCE`.
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6` | `pending` | Start the Profile Editor. |
+| 1 | `G5-SHELLS.6.answers` | `pending` | Preview a typed edition. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.5.export.native
+### G5-SHELLS.6.questions
 
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-graded-export.cjs` on prior chrome found no Grading export form (rc=1).
-- [x] Addressed — same command on current chrome shows all modes, saved paths and refusal (rc=0).
-- [x] No regression — `cargo test --manifest-path apps/desktop/Cargo.toml grading_uses_only_the_open_drafting_session` matches 10 replayed files, refuses stale view/save and keeps rejected files out of a later save (rc=0).
+- [x] Root cause — old MCP `tools/call describe_profile_setup` returned JSON-RPC −32602 (process rc=0). Question data lived in the CLI binary.
+- [x] Addressed — `cargo test -p sc-mcp --test admission profile_setup_questions_keep_their_types_without_opening_a_project -- --exact` returns four typed questions (rc=0).
+- [x] No regression — `python3 -I -B target/tmp/check-profile-question-parity.py` matches CLI transcript and edition bytes (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, exact Rust, chrome, forced-entry artifact check and book pass.
+2026-12-04 UTC: exact MCP, CLI, byte parity and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1216.
+Seed `0e468ab0`. STITCHCAD-G1-1217.

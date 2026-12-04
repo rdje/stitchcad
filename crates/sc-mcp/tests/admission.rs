@@ -5987,6 +5987,52 @@ fn one_message_to_a_line_whatever_the_text_holds() {
 }
 
 #[test]
+fn profile_setup_questions_keep_their_types_without_opening_a_project() {
+    let directory = project("profile-setup-questions");
+    let mut server = Server::start(&directory, &[]);
+    let response = server
+        .call("describe_profile_setup", "{}")
+        .expect("public setup questions");
+    let response = response.as_object().expect("setup fields");
+    assert_eq!(response["artifact"].as_text(), Some("dxf-aama-named"));
+    let questions = response["questions"].as_list().expect("questions");
+    let expected = [
+        ("units", r#"["mm","cm",null]"#),
+        ("dxf_version_target", r#"["r12","r13","r2000",null]"#),
+        ("cut_sew_swap", "[false,true,null]"),
+        ("seam_allowance_policy", r#"["included","excluded",null]"#),
+    ];
+    assert_eq!(questions.len(), expected.len());
+    for (question, (field, values)) in questions.iter().zip(expected) {
+        let question = question.as_object().expect("question fields");
+        assert_eq!(question["field"].as_text(), Some(field));
+        assert!(question["prompt"].as_text().expect("prompt").ends_with('?'));
+        let choices = question["choices"].as_list().expect("choices");
+        let typed = choices
+            .iter()
+            .map(|choice| choice.as_object().expect("choice fields")["value"].clone())
+            .collect();
+        assert_eq!(Value::List(typed), parse(values).expect("typed answers"));
+        assert_eq!(
+            choices
+                .last()
+                .expect("unknown choice")
+                .as_object()
+                .expect("choice fields")["label"]
+                .as_text(),
+            Some("I don’t know yet")
+        );
+    }
+    server.close();
+    assert_eq!(
+        std::fs::read_dir(&directory)
+            .expect("empty project")
+            .count(),
+        0
+    );
+}
+
+#[test]
 fn the_book_lists_every_tool_and_what_it_needs() {
     let chapter = include_str!("../../../docs/book/src/spec/api-and-mcp.md");
     for tool in TOOLS {

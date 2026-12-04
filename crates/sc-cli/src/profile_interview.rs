@@ -1,16 +1,12 @@
 //! The guided terminal entry point for a Factory Profile.
 use fluent_bundle::{FluentArgs, FluentBundle, FluentResource};
-use sc_cli::{saved_session_opening, Failure, Running};
-use sc_constraints::{Expr, Rule, Scope, TemplatePart, Value as Operand};
-use sc_profiles::{
-    ContentVersion, Effect, Kind, ParamValue, Parameter, Profile, Resolve, State, TargetSystem,
-};
+use sc_cli::{profile_setup, saved_session_opening, Failure, Running};
+use sc_constraints::{Expr, Rule, Scope, TemplatePart};
+use sc_profiles::{ContentVersion, Effect, Parameter, Profile, Resolve, State, TargetSystem};
 use sc_store::{DirectoryRepository, Value};
 use std::collections::BTreeMap;
 use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
-
-const MESSAGES: &str = include_str!("../locales/en/profile.ftl");
 
 enum End {
     Cancelled,
@@ -24,85 +20,6 @@ impl From<io::Error> for End {
     }
 }
 
-#[derive(Clone, Copy)]
-enum Answer {
-    Symbol(&'static str),
-    Bool(bool),
-}
-
-impl Answer {
-    fn parameter(self) -> ParamValue {
-        match self {
-            Self::Symbol(token) => ParamValue::Symbol(token.to_owned()),
-            Self::Bool(value) => ParamValue::Bool(value),
-        }
-    }
-
-    fn operand(self) -> Operand {
-        match self {
-            Self::Symbol(token) => Operand::Symbol(token.to_owned()),
-            Self::Bool(value) => Operand::Bool(value),
-        }
-    }
-}
-
-struct Question {
-    field: &'static str,
-    kind: Kind,
-    prompt: &'static str,
-    label: &'static str,
-    rule: &'static str,
-    options: &'static [(&'static str, Answer)],
-}
-
-const QUESTIONS: [Question; 4] = [
-    Question {
-        field: "units",
-        kind: Kind::Enum,
-        prompt: "profile_units_question",
-        label: "profile_units_label",
-        rule: "factory-drawing-units",
-        options: &[
-            ("profile_millimetres", Answer::Symbol("mm")),
-            ("profile_centimetres", Answer::Symbol("cm")),
-        ],
-    },
-    Question {
-        field: "dxf_version_target",
-        kind: Kind::Enum,
-        prompt: "profile_dxf_question",
-        label: "profile_dxf_label",
-        rule: "factory-dxf-version",
-        options: &[
-            ("profile_r12", Answer::Symbol("r12")),
-            ("profile_r13", Answer::Symbol("r13")),
-            ("profile_r2000", Answer::Symbol("r2000")),
-        ],
-    },
-    Question {
-        field: "cut_sew_swap",
-        kind: Kind::Bool,
-        prompt: "profile_lines_question",
-        label: "profile_lines_label",
-        rule: "factory-cut-layer",
-        options: &[
-            ("profile_cut_boundary", Answer::Bool(false)),
-            ("profile_sew_boundary", Answer::Bool(true)),
-        ],
-    },
-    Question {
-        field: "seam_allowance_policy",
-        kind: Kind::Enum,
-        prompt: "profile_allowance_question",
-        label: "profile_allowance_label",
-        rule: "factory-seam-allowance",
-        options: &[
-            ("profile_allowance_in_drawing", Answer::Symbol("included")),
-            ("profile_allowance_at_factory", Answer::Symbol("excluded")),
-        ],
-    },
-];
-
 struct Interview<I, O> {
     input: I,
     output: O,
@@ -111,31 +28,15 @@ struct Interview<I, O> {
 
 impl<I: BufRead, O: Write> Interview<I, O> {
     fn new(input: I, output: O) -> Option<Self> {
-        let resource = FluentResource::try_new(MESSAGES.to_owned()).ok()?;
-        let mut messages = FluentBundle::new(vec!["en".parse().ok()?]);
-        messages.add_resource(resource).ok()?;
-        messages.set_use_isolating(false);
         Some(Self {
             input,
             output,
-            messages,
+            messages: profile_setup::messages()?,
         })
     }
 
     fn render(&self, id: &str, arguments: Option<&FluentArgs<'_>>) -> Result<String, End> {
-        let pattern = self
-            .messages
-            .get_message(id)
-            .and_then(|message| message.value())
-            .ok_or(End::Io)?;
-        let mut problems = Vec::new();
-        let message = self
-            .messages
-            .format_pattern(pattern, arguments, &mut problems);
-        if !problems.is_empty() {
-            return Err(End::Io);
-        }
-        Ok(message.into_owned())
+        profile_setup::render(&self.messages, id, arguments).ok_or(End::Io)
     }
 
     fn say(&mut self, id: &str, arguments: Option<&FluentArgs<'_>>) -> Result<(), End> {
@@ -207,7 +108,7 @@ impl<I: BufRead, O: Write> Interview<I, O> {
         let mut parameters = Vec::new();
         let mut rules = Vec::new();
         let mut review = Vec::new();
-        for question in QUESTIONS {
+        for question in profile_setup::QUESTIONS {
             let options: Vec<_> = question
                 .options
                 .iter()
@@ -248,7 +149,7 @@ impl<I: BufRead, O: Write> Interview<I, O> {
                 } else {
                     State::Unknown
                 },
-                value: answer.map(Answer::parameter),
+                value: answer.map(profile_setup::Answer::parameter),
                 default: None,
                 evidence: Vec::new(),
                 resolve: answer.is_none().then_some(Resolve::AskHuman),

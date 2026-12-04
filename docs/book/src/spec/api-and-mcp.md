@@ -1,6 +1,11 @@
 # The API and MCP server
 
-An agent can now do what the command line and [the dev shell](dev-shell.md) do, through tools it can discover: read this book, start a design, evaluate it, preview a change, draw it, export it. `sc-api` holds those workflows with no transport in them, and `sc-mcp` offers them over MCP. Both go through the same session steps on the same command bus, so everything an agent does can be replayed by the command-line program.
+An agent can discover tools to read this book, inspect the Factory Profile setup,
+start a design, evaluate it, preview a change, draw it and export it. `sc-api`
+holds those workflows and `sc-mcp` offers them over MCP. Project changes use
+the same session steps as the command line and [the dev shell](dev-shell.md),
+so the command-line program can replay those changes. Queries such as the
+Factory Profile setup return their data directly.
 
 ```text
 $ stitchcad-mcp --project DIR --book docs/book/src
@@ -42,6 +47,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `check_profile_release` | `generate` | Checks one saved-profile DXF, HPGL or PDF request under production policy and reports its file hashes |
 | `preview_release_manifest` | `generate` | Shows the manifest fields and any missing release scope for the same checked request |
 | `prepare_release` | `generate` | Stages an unapproved package from one request or a list of distinct PDF, named R12 DXF and HPGL targets. A single manifest binds the members |
+| `describe_profile_setup` | `inspect` | The [guided setup questions](factory-profiles.md#guided-setup-questions) with readable labels and typed choices |
 | `stage_profile` | `commit` | Validates and stages a Factory Profile edition. Returns its path for a later `save_project` |
 | `preview_profile_share` | `inspect` | Shows the public payload and its digest for the saved edition specified by `profile_id` and `content_version` |
 | `prepare_profile_share` | `commit` | Takes the same pin and the shown `sha256`. Stages only the matching public bytes for a later `save_project` |

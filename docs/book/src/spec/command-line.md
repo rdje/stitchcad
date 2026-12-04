@@ -28,6 +28,8 @@ The interview asks what drawing units and DXF version the factory expects, which
 line belongs on the cut layer, and who adds seam allowance. Pick a numbered
 answer or **I don’t know yet**. Review the answers and select **Save the profile**.
 A blank answer or **Cancel** ends the interview without saving an edition.
+The [API setup tool](factory-profiles.md#guided-setup-questions) offers the
+same questions and typed choices.
 
 For example, if the factory expects millimetres and Release 12, wants the cut
 boundary on the cut layer, and needs the outline with allowance, choose the first

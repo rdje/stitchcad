@@ -62,6 +62,23 @@ assert_eq!(units.value, None);
 assert_eq!(profile.known_without_evidence(), ["max_cutting_width_mm"]);
 ```
 
+## Guided setup questions
+
+The `describe_profile_setup` API and MCP tool returns the same four
+factory questions as the terminal interview. A caller with Inspect
+authority can read the form before opening a saved project. The tool
+scopes the setup to a single-size named-layer DXF draft.
+
+Each question has a stable field name, a readable label and prompt,
+and choices with typed values. For example, the drawing units offer
+Millimetres (`"mm"`) and Centimetres (`"cm"`). The question about the cut
+layer returns `false` for the cut boundary and `true` for the sew boundary.
+**I don’t know yet** has the value `null` on all four questions. It leaves
+the field open when recorded in the interview.
+
+Reading the setup does not inspect any saved Factory Profile or write any
+project files. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
+
 ## Public share preview
 
 The [share preview](command-line.md#previewing-public-factory-profile-data) derives a
