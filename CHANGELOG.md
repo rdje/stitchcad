@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1233 — add missing scalar fields to a Factory Profile in the browser
+
+Edit parameters offers undeclared fields separately from saved fields. The browser can preview an open answer or save an exact numeric, Boolean or enumeration declaration in a new edition.
+
 ## STITCHCAD-G1-1232 — save exact reviewed Factory Profile changes in the desktop app
 
 Save reviewed change saves the canonical edition in the open project folder and refreshes the edition list. Focused checks preserve earlier editions, reject stale reviews and leave the project intact after a refused save.
@@ -417,19 +421,15 @@ The profile verifies shared style and encoding declarations plus sample or produ
 ## STITCHCAD-G1-1107 — persist logical bindings in Factory Profile editions
 
 A profile edition maps a design's logical identity to a declared parameter. Its private map participates in versioning and stays out of public packets.
-
 ## STITCHCAD-G1-1106 — keep PDF piece captions clear of outlines
 
 The PDF checks caption clearance beside the grainline and reserves space above narrow pieces. The reference skirt still fits A0.
-
 ## STITCHCAD-G1-1105 — apply material compensation to PDF previews
 
 Pinned previews apply signed X/Y shrinkage and retain the scale square. The footer and companion identify assumed or open material.
-
 ## STITCHCAD-G1-1104 — apply notch geometry to PDF previews
 
 Pinned previews draw selected slit and V dimensions at true scale. Open notch geometry preserves the outline and records omissions when policy allows the preview.
-
 ## STITCHCAD-G1-1103 — describe StitchCAD in GitHub About
 
 GitHub About describes parametric drafting, grading, export and versioned Factory Profiles.

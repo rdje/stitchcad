@@ -112,7 +112,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.measure.linux.units`
   Status: `done` (1182, D500, inline units stay visible on Wayland).
 - ID: `G5-SHELLS.3.labels.linux`
-  Status: `done` (1184, Wayland labels, navigation, measurement).
+  Status: `done` (1184, Wayland labels, nav, measurement).
 - ID: `G5-SHELLS.4`
   Status: `done` (identify, count, mirror, fold, side, material, layer, export labels. Edit or explain read-only fields. Live checks `.10`).
 - ID: `G5-SHELLS.4.list.web`
@@ -136,11 +136,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.materials`
   Status: `done` (1196, D506, book/G3 claims, `8620b30b`).
 - ID: `G5-SHELLS.4.materials.web`
-  Status: `done` (1197, web material or open reason).
+  Status: `done` (1197, web material state).
 - ID: `G5-SHELLS.4.materials.native`
-  Status: `done` (1198, native/web material parity).
+  Status: `done` (1198, material parity).
 - ID: `G5-SHELLS.4.layer-index`
-  Status: `done` (1199, layer inheritance and refusal via MCP).
+  Status: `done` (1199, MCP layer inheritance/refusal).
 - ID: `G5-SHELLS.4.layer-index.web`
   Status: `done` (1200, checked browser layer).
 - ID: `G5-SHELLS.4.layer-index.native`
@@ -210,7 +210,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.parameter-save.native`
   Status: `done` (1232, exact desktop save).
 - ID: `G5-SHELLS.6.parameter-add.web`
-  Status: `pending` (add undeclared scalar fields).
+  Status: `done` (1233, add browser scalar fields).
+- ID: `G5-SHELLS.6.parameter-add.native`
+  Status: `pending` (add desktop scalar fields).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -218,8 +220,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
-  Status: `pending` (pointer, keys, focus, screen-reader CI). D496 P2 macOS WebView took two fold clicks after first draft. D499 P3 QEMU reordered drags, Xorg Shift-click kept edge highlight.
-  D501 P2 returned regular Chrome (3,889 s). D504 P2 isolated macOS lookup 631 s, timeout 15 s. Bound targeting/selection. D505 P3 pin reload Wasm/image digests for cached labels.
+  Status: `pending` (pointer, keys, focus, screen-reader CI). D496 P2 macOS WebView took two fold clicks after first draft. D499 P3 QEMU reordered drags, Xorg Shift-click kept edge highlight. D501 P2 returned regular Chrome (3,889 s). D504 P2 isolated macOS lookup 631 s, timeout 15 s. Bound targeting/selection. D505 P3 pin reload Wasm/image digests for cached labels.
 - ID: `G5-SHELLS.11`
   Status: `pending` (target versions, first run, install, update, rollback, unsupported-target diagnostics). D491 P3 Chrome missing `/favicon.ico`. D502 P2 Chrome woke shared off-checkout updater. Verify local launch.
 - ID: `G5-SHELLS.12`
@@ -232,18 +233,17 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-add.web` | `pending` | Add missing scalar fields. |
-
+| 1 | `G5-SHELLS.6.parameter-add.native` | `pending` | Add desktop fields. |
 ## Acceptance Checklist
 
-### G5-SHELLS.6.parameter-save.native
+### G5-SHELLS.6.parameter-add.web
 
-- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-save.cjs` with sibling `before-profile-parameter-save.tsx` lacked a save control (rc=1).
-- [x] Addressed — Node save replay and exact `profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` cover digest, stale token and rollback (rc=0).
-- [x] No regression — browser save replay and exact native grading pass (rc=0).
+- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-add.mjs` with sibling `before-profile-parameter-add.js` omitted undeclared fields (rc=1).
+- [x] Addressed — Node on current app adds open, exact decimal, false and enum fields and reopens the saved image (rc=0).
+- [x] No regression — browser scalar preview, reviewed save and guided save replays pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, exact save, browser replay and book pass.
+2026-12-04 UTC: browser Wasm replay and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1232.
+Seed `0e468ab0`. STITCHCAD-G1-1233.

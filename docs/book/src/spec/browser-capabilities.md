@@ -211,9 +211,9 @@ the other choices. [How editions are checked](factory-profiles.md#find-a-private
 
 ### Preview a change to a saved parameter
 
-After you use **View edition**, choose **Edit a parameter**. The form
-handles enumerations, Boolean answers and exact numeric fields already
-declared in the selected edition. Choose the field and the next edition
+After you use **View edition**, choose **Edit parameters**. The form
+handles enumerations, Boolean answers and exact numeric fields. Choose
+a field under **Saved fields** and enter the next edition
 number, then choose its state and enter the value the form requests.
 
 For example, view `cutting-room · 1.0.0`, select **Drawing units**,
@@ -231,6 +231,16 @@ evidence references for the proposed edition** if the old evidence no
 longer applies. The original observation stays in the project.
 Previewing leaves the open project image and guided setup intact.
 [Typed preview contract](factory-profiles.md#preview-a-parameter-change)
+
+### Add a parameter
+
+In **Edit parameters**, choose a field under **Add a field**. It starts
+as **Unknown**. For example, choose **Maximum cutting width**, enter
+the next edition number and choose **Known**, then enter `1500.25` for
+a width of 1500.25 mm. **Preview change** includes the new field and
+leaves the selected edition intact. You can also keep the answer open
+and record an artifact effect. For a new enumeration, the editor uses
+the registered choices for that field.
 
 ### Save the reviewed change
 

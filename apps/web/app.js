@@ -229,11 +229,11 @@ function showProfilePreview(setup, profile, preview = profilePreview) {
   preview.hidden = false;
 }
 
-function addSelectOption(select, value, label) {
+function addSelectOption(parent, value, label) {
   const option = document.createElement("option");
   option.value = value;
   option.textContent = label;
-  select.append(option);
+  parent.append(option);
   return option;
 }
 
@@ -710,13 +710,31 @@ async function start() {
   }
 
   function loadEditableParameters() {
-    editableParameters = parameterCatalog.parameters.flatMap((spec) => {
-      const parameter = savedProfile.parameters.find(({name}) => name === spec.field);
-      return parameter && ["enum", "bool", "f32"].includes(spec.kind) ? [{parameter, spec}] : [];
-    });
+    const saved = new Map(savedProfile.parameters.map((parameter) => [parameter.name, parameter]));
+    const existing = [];
+    const additions = [];
+    for (const spec of parameterCatalog.parameters) {
+      if (!["enum", "bool", "f32"].includes(spec.kind)) continue;
+      const parameter = saved.get(spec.field);
+      if (parameter) {
+        existing.push({parameter, spec});
+      } else {
+        const draft = {name: spec.field, type: spec.kind, state: "unknown"};
+        if (spec.requires_domain) draft.domain = spec.choices.map(({value}) => value);
+        additions.push({parameter: draft, spec});
+      }
+    }
+    editableParameters = [];
     profileParameterChoice.replaceChildren();
-    for (const [index, {spec}] of editableParameters.entries()) {
-      addSelectOption(profileParameterChoice, String(index), spec.label);
+    for (const [label, entries] of [["Saved fields", existing], ["Add a field", additions]]) {
+      if (entries.length === 0) continue;
+      const group = document.createElement("optgroup");
+      group.label = label;
+      for (const entry of entries) {
+        addSelectOption(group, String(editableParameters.length), entry.spec.label);
+        editableParameters.push(entry);
+      }
+      profileParameterChoice.append(group);
     }
     profileParameterForm.hidden = editableParameters.length === 0;
     profileParameterEmpty.hidden = editableParameters.length > 0;
