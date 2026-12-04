@@ -1006,6 +1006,11 @@ millimetres while the offered default and the human resolution remain
 visible. Two different artifact digests lead to two claim entries.
 Choosing another edition closes the current report.
 
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+labels such as **Offered default** and the **Conflicting** badge expand.
+The claim’s recorded value, observation IDs and each digest remain
+visible with their original characters.
+
 ### View uncertainty and evidence on desktop
 
 In **Factory Profile**, view a saved edition and choose **Uncertainty

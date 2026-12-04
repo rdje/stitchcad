@@ -6,6 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1351 — localize browser uncertainty and evidence
+
+Expand field states and observed claim details.
+
 ## STITCHCAD-G1-1350 — localize desktop profile review
 
 Share edition details and rule headings.
@@ -207,13 +211,9 @@ Stop the check and keep the project and writer settings.
 ## STITCHCAD-G1-1295 — isolate desktop production checks
 Check the drawing and saved profile in a worker.
 ## STITCHCAD-G1-1294 — verify daily artifact cleanup
-
 Remove 38 reviewed paths, preserve 19 evidence logs and keep ReasonBraid ready.
-
 ## STITCHCAD-G1-1293 — protect the managed listener during cleanup
-
 Protect listener state and attest the running pair during cleanup (D518).
-
 ## STITCHCAD-G1-1292 — cancel a browser production check
 Stop the check worker and keep the open project, edition and settings.
 ## STITCHCAD-G1-1291 — check desktop production inputs and geometry
@@ -418,9 +418,9 @@ Browser inspection shows checked side, fold, mirroring and labels. Wasm covers d
 ## STITCHCAD-G1-1193 — inspect the draft cut plan through MCP
 MCP reports checked side, mirroring, fold and label fields. Release preview matches. Retiring a fold preserves geometry and gives a diagnostic.
 ## STITCHCAD-G1-1192 — preview draft labels in the native piece list
-Native selection shows the piece’s draft label text. The macOS build and chrome checks passed, including retention after a refused open and hiding stale selections.
+Native selection shows draft labels. macOS build and chrome checks cover refused opens and stale selection.
 ## STITCHCAD-G1-1191 — preview the selected piece’s draft label text
-The browser shows the selected piece’s authored labels below its list. The Rust and release worker checks confirmed the exact text and an unchanged saved image. Live reload stays in G5.
+Browser selection shows authored labels. Rust and Wasm verify exact text and saved bytes. Live reload stays in G5.
 ## STITCHCAD-G1-1190 — select native pieces from the list
 Native piece selection uses the same cut outline as the browser. The macOS build and renderer test passed. D504 tracks the remaining window check.
 ## STITCHCAD-G1-1189 — select the browser piece outline from the list

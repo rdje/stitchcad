@@ -735,6 +735,8 @@ function configureProfileSetupControls(message) {
   profileEditionEmpty.textContent = message("profile-editions-empty");
   profileEditionDiagnostics.setAttribute("aria-label", message("profile-editions-diagnostics"));
   savedProfilePreview.setAttribute("aria-label", message("profile-editions-saved"));
+  profileUncertaintyButton.textContent = message("profile-uncertainty");
+  profileUncertaintyPanel.setAttribute("aria-label", message("profile-uncertainty-region"));
 }
 
 function configureDraftExportControls(message) {
@@ -1004,9 +1006,19 @@ async function start() {
   const requirementFields = new Map();
   let profileEvidenceRows = [];
   const observationFields = new Map();
-  const observationResults = {accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive"};
-  const observationStatuses = {active: "Active", superseded: "Superseded", revoked: "Withdrawn"};
-  const observationBadges = {...observationResults, conflicting: "Conflicting", revoked: "Withdrawn"};
+  const observationResults = {
+    accepted: shellMessage("profile-evidence-accepted"),
+    rejected: shellMessage("profile-evidence-rejected"),
+    inconclusive: shellMessage("profile-evidence-inconclusive"),
+  };
+  const observationStatuses = {
+    active: shellMessage("profile-evidence-active"),
+    superseded: shellMessage("profile-evidence-superseded"),
+    revoked: shellMessage("profile-evidence-withdrawn"),
+  };
+  const observationBadges = {
+    ...observationResults, conflicting: shellMessage("profile-evidence-conflicting"), revoked: observationStatuses.revoked,
+  };
   let reviewedProfileChange = null;
   let reviewedObservation = null;
   let reviewedWithdrawal = null;
@@ -1132,11 +1144,10 @@ async function start() {
   }
 
   function showProfileUncertainty({fields}) {
-    const states = {known: "Known", assumed: "Assumed", unknown: "Open", choice: "Solver choice", preference: "Preference"};
     const labels = new Map(parameterCatalog.parameters.map(({field, label}) => [field, label]));
     if (fields.length === 0) {
       const empty = document.createElement("p");
-      empty.textContent = "There are no declared fields in this edition.";
+      empty.textContent = shellMessage("profile-uncertainty-empty");
       profileUncertaintyFields.append(empty);
     }
     for (const {parameter, evidence_scopes: scopes} of fields) {
@@ -1146,21 +1157,21 @@ async function start() {
       details.open = parameter.state === "unknown";
       const summary = document.createElement("summary");
       const label = labels.get(parameter.name) ?? parameter.name.replaceAll("_", " ");
-      summary.textContent = `${label} · ${states[parameter.state]}`;
+      summary.textContent = shellMessage("profile-uncertainty-field", {field: label, state: parameter.state});
       details.append(summary);
       const rows = [];
-      if (Object.hasOwn(parameter, "value")) rows.push(["Value", profileValueLabel(parameter.value)]);
-      if (Object.hasOwn(parameter, "default")) rows.push(["Offered default", profileValueLabel(parameter.default)]);
-      if (parameter.domain?.length) rows.push(["Allowed values", profileValueLabel(parameter.domain)]);
-      if (parameter.resolve === "ask_human") rows.push(["Resolution", "Ask a person"]);
+      if (Object.hasOwn(parameter, "value")) rows.push([shellMessage("profile-uncertainty-value"), profileValueLabel(parameter.value)]);
+      if (Object.hasOwn(parameter, "default")) rows.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default)]);
+      if (parameter.domain?.length) rows.push([shellMessage("profile-uncertainty-allowed"), profileValueLabel(parameter.domain)]);
+      if (parameter.resolve === "ask_human") rows.push([shellMessage("profile-uncertainty-resolution"), shellMessage("profile-uncertainty-ask")]);
       const effect = artifactEffectLabel(parameter.artifact_effect, profileSetup);
-      if (effect) rows.push(["Artifact effect", effect]);
-      if (parameter.provenance) rows.push(["Provenance", parameter.provenance]);
-      if (parameter.evidence?.length) rows.push(["Citations", parameter.evidence.join(", ")]);
+      if (effect) rows.push([shellMessage("profile-uncertainty-effect"), effect]);
+      if (parameter.provenance) rows.push([shellMessage("profile-uncertainty-provenance"), parameter.provenance]);
+      if (parameter.evidence?.length) rows.push([shellMessage("profile-uncertainty-citations"), parameter.evidence.join(", ")]);
       if (rows.length) details.append(evidenceDetails(rows));
       if (scopes.length === 0) {
         const empty = document.createElement("p");
-        empty.textContent = "No observations in this edition’s receiver and artifact scope.";
+        empty.textContent = shellMessage("profile-uncertainty-no-observations");
         details.append(empty);
       }
       for (const scope of scopes) details.append(showObservedClaim(scope));
@@ -1170,19 +1181,24 @@ async function start() {
 
   function showObservedClaim({scope, badge, matches_value: matchesValue, observations}) {
     const {claim, system, target, import_settings: settings, artifact_hashes: hashes, procedure} = scope;
-    const label = observationBadges[badge];
     const details = document.createElement("details");
     const summary = document.createElement("summary");
-    summary.textContent = `${label} · Observed ${profileValueLabel(claim.value)} · ${system.vendor} ${system.product} ${system.version}`;
+    summary.textContent = shellMessage("profile-evidence-claim", {
+      badge: observationBadges[badge], value: profileValueLabel(claim.value),
+      vendor: system.vendor, product: system.product, version: system.version,
+    });
     const targetLabel = parameterCatalog.artifact_targets.find(({value}) => value === target)?.label ?? target;
     const rows = [
-      ["Observed edition", claim.content_version], ["Matches saved value or choice", matchesValue ? "Yes" : "No"],
-      ["Artifact target", targetLabel], ["Import settings", JSON.stringify(settings)],
-      ["Artifact digests", Object.entries(hashes).map(([file, digest]) => file + " · " + digest).join("\n")],
-      ["Procedure", procedure],
+      [shellMessage("profile-evidence-edition"), claim.content_version],
+      [shellMessage("profile-evidence-matches"), matchesValue ? shellMessage("profile-evidence-yes") : shellMessage("profile-evidence-no")],
+      [shellMessage("profile-evidence-target"), targetLabel],
+      [shellMessage("profile-evidence-import"), JSON.stringify(settings)],
+      [shellMessage("production-artifact-digests"),
+        Object.entries(hashes).map(([file, digest]) => file + " · " + digest).join("\n"), "profile-observation-digests"],
+      [shellMessage("profile-evidence-procedure"), procedure],
     ];
     const records = document.createElement("ul");
-    records.setAttribute("aria-label", "Observations in this claim");
+    records.setAttribute("aria-label", shellMessage("profile-evidence-observations"));
     for (const {id, status, result, observer, date} of observations) {
       const row = document.createElement("li");
       row.textContent = [id, observationStatuses[status], observationResults[result], observer, date].join(" · ");
@@ -1350,7 +1366,8 @@ async function start() {
       ["Field", field?.label ?? claim.parameter.replaceAll("_", " ")], ["Observed value", observed],
       ["Receiver", [system.vendor, system.product, system.version].join(" ")], ["Artifact target", targetLabel],
       ["Import settings", JSON.stringify(observation.import_settings)],
-      ["Artifact digests", Object.entries(observation.artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n")],
+      [shellMessage("production-artifact-digests"),
+        Object.entries(observation.artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n"), "profile-observation-digests"],
       ["Procedure", procedure], ["Observer", observer], ["Date", date], ["Recorded result", observationResults[result]],
     ];
     if (supersedes) rows.push(["Supersedes", supersedes]);
@@ -1359,12 +1376,12 @@ async function start() {
 
   function evidenceDetails(rows) {
     const details = document.createElement("dl");
-    for (const [name, value] of rows) {
+    for (const [name, value, className] of rows) {
       const label = document.createElement("dt");
       label.textContent = name;
       const answer = document.createElement("dd");
       answer.textContent = value;
-      if (name === "Artifact digests") answer.classList.add("profile-observation-digests");
+      if (className) answer.classList.add(className);
       details.append(label, answer);
     }
     return details;
@@ -2280,7 +2297,7 @@ async function start() {
     }
     closeProfileEditors();
     const {profile_id, content_version} = savedProfile;
-    await projectOperation("Reading profile uncertainty…", async () => {
+    await projectOperation(shellMessage("profile-uncertainty-reading"), async () => {
       parameterCatalog ??= await active.request("describe_profile_parameters");
       const report = await active.request("inspect_profile_uncertainty", {profile_id, content_version});
       showProfileUncertainty(report);

@@ -384,3 +384,42 @@ profile-review-rules-region = Rules in this edition
 profile-review-rules-empty = No rules in this edition
 profile-review-targets = Accepted targets · { $targets }
 profile-review-no-targets = Accepted targets · None
+
+profile-uncertainty = Uncertainty and evidence
+profile-uncertainty-region = Profile uncertainty and evidence
+profile-uncertainty-reading = Reading profile uncertainty…
+profile-uncertainty-empty = There are no declared fields in this edition.
+profile-uncertainty-field =
+    { $field } · { $state ->
+        [known] Known
+        [unknown] Open
+        [assumed] { profile-review-assumed }
+        [preference] { profile-review-preference }
+        [choice] { profile-review-choice }
+       *[other] { $state }
+    }
+profile-uncertainty-value = Value
+profile-uncertainty-default = Offered default
+profile-uncertainty-allowed = Allowed values
+profile-uncertainty-resolution = Resolution
+profile-uncertainty-ask = Ask a person
+profile-uncertainty-effect = Artifact effect
+profile-uncertainty-provenance = Provenance
+profile-uncertainty-citations = Citations
+profile-uncertainty-no-observations = No observations in this edition’s receiver and artifact scope.
+profile-evidence-accepted = Accepted
+profile-evidence-rejected = Rejected
+profile-evidence-inconclusive = Inconclusive
+profile-evidence-active = Active
+profile-evidence-superseded = Superseded
+profile-evidence-withdrawn = Withdrawn
+profile-evidence-conflicting = Conflicting
+profile-evidence-claim = { $badge } · Observed { $value } · { $vendor } { $product } { $version }
+profile-evidence-edition = Observed edition
+profile-evidence-matches = Matches saved value or choice
+profile-evidence-yes = Yes
+profile-evidence-no = No
+profile-evidence-target = Artifact target
+profile-evidence-import = Import settings
+profile-evidence-procedure = Procedure
+profile-evidence-observations = Observations in this claim
