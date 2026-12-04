@@ -64,12 +64,12 @@ measured macOS canvas verdict while those checks remain with G4.
 
 ## Distance to the G3 exit
 
-G3 is the earliest open gate that software can close. G2's only open clause needs a person with a ruler, so it no longer holds the frontier. G3 goes from one garment to every garment the roadmap names, with construction and grading.
+G3 covers drafting, construction and grading for every garment the roadmap names. Ten of its eleven clauses count as met. The remaining clause requires a re-import into an independent grading engine.
 
 | Clause | What the roadmap asks | Met | Where it stands | Owning leaf |
 | --- | --- | --- | --- | --- |
 | `G3-01` | A darted bodice and a set-in sleeve with declared ease | met | [A cap fitted to its armhole by a declared ease](spec/reference-bodice.md), which the walk calls intended, and the same difference undeclared is a defect. Five sizes draw and close. Its constants are an engineer's, and nobody has cut it in cloth | `G3-GRADING.4` |
-| `G3-02` | Darts, folds, walking and truing | met | [Closures](spec/closures.md) carry their intake and close, and [seams](spec/walking-and-truing.md) walk, plant notches and true as bus commands with undo. No garment yet has an eased seam, a tuck, a pleat or a gather | `G3-GRADING.2` |
+| `G3-02` | Darts, folds, walking and truing | met | [Closures](spec/closures.md) carry their intake and close. [Seams](spec/walking-and-truing.md) walk, plant notches and true as bus commands with undo. The bodice has eased seams. The reference garments do not use tucks, pleats or gathers | `G3-GRADING.2` |
 | `G3-03` | Stable references survive edits | met | [Notches, grade points and seam ends hold named edges](spec/stable-references.md). A split, merge, reverse, trim or mirror keeps them on the same cloth, a delete raises a repair task, and a cutting file is refused while one is open. Closures still hold positions | `G3-GRADING.3` |
 | `G3-04` | Both instantiation paths | met | [Both work, and they are compared](spec/grading.md) quantity by quantity, with each finding named. Every corner agrees, and curves differ by up to 4.5 mm on the bodice, which is reported and not reconciled | `G3-GRADING.11` |
 | `G3-05` | A grade re-imported into an independent engine | not met | None is available: commercial CAD is parked by the director until the product is feature complete, and no open reader was found. [A reader written separately from the format](spec/grade-rules.md) agrees at every size to 10 µm, which is not an engine | `G3-GRADING.8` |
@@ -112,9 +112,10 @@ Every G1 clause counts as met, each with its stated limits. This is where they s
 Drafting the reference skirt itself is the G2 gate. It needs the geometry kernel and drafting execution,
 which this table does not include.
 
-Since the G1 row reached 6/18 on 2026-10-26, about 650 commits have mostly widened how exactly inputs
-are admitted. That work is real, but it has not moved the exit: a recipe still cannot produce a
-pattern.
+The 2026-11-06 review captured an earlier stage of G1 at six of eighteen
+criteria, before recipes produced patterns. G1 now meets seven of seven exit
+clauses. G2 and G3 verify drafting, grading and export for the reference
+garments.
 
 The director ruled on 2026-11-06 that input checks are on hold, and that work goes all in on features.
 More checks come later, as downstream consumers, users or feature completeness show the need. Existing

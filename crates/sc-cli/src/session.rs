@@ -89,6 +89,14 @@ impl Failure {
         }
     }
 
+    fn inspection(code: &'static str, message: impl Into<String>) -> Self {
+        Self {
+            step: None,
+            code,
+            message: message.into(),
+        }
+    }
+
     fn profile(step: usize, refusal: &Refusal) -> Self {
         let mut failure = Self::from(refusal);
         failure.step = Some(step);
@@ -3280,6 +3288,31 @@ impl<R: Repository> Running<R> {
         self.state.pattern.as_ref()
     }
 
+    fn draft_for_inspection(
+        &self,
+        scope_error: &'static str,
+    ) -> Result<(&sc_artifacts::Pattern, BTreeMap<String, Value>), Failure> {
+        if !self.state.authorities.contains(&CommandAuthority::Inspect) {
+            return Err(Failure::inspection(
+                "unauthorized",
+                "reading draft details needs the Inspect authority",
+            ));
+        }
+        let drawing = self.pattern().ok_or_else(|| {
+            Failure::inspection(
+                "no_drawing",
+                "draft the current revision before inspecting it",
+            )
+        })?;
+        let description = self.state.document().ok_or_else(|| {
+            Failure::inspection(
+                scope_error,
+                "the draft needs its current drawing description",
+            )
+        })?;
+        Ok((drawing, description))
+    }
+
     /// Checks the current draft's declared cut plan without preparing an artifact.
     /// Returns `None` when no piece declares cut instructions.
     ///
@@ -3287,33 +3320,12 @@ impl<R: Repository> Running<R> {
     /// The caller cannot inspect, no draft is available, or its cut instructions do not bind
     /// to the current drawing.
     pub fn draft_cut_plan(&self) -> Result<Option<Value>, Failure> {
-        let state = &self.state;
-        let refusal = |code, message| Failure {
-            step: None,
-            code,
-            message,
-        };
-        if !state.authorities.contains(&CommandAuthority::Inspect) {
-            return Err(refusal(
-                "unauthorized",
-                "reading the draft cut plan needs the Inspect authority".to_owned(),
-            ));
-        }
-        let drawing = self.pattern().ok_or_else(|| {
-            refusal(
-                "no_drawing",
-                "draft the current revision before inspecting it".to_owned(),
-            )
-        })?;
-        let invalid = |message| refusal("release_cut_scope_invalid", message);
-        let description = state
-            .document()
-            .ok_or_else(|| invalid("the draft needs its current drawing description".to_owned()))?;
+        let (drawing, description) = self.draft_for_inspection("release_cut_scope_invalid")?;
         let evaluated = OnceCell::new();
-        let checked = declared_cut_scope(drawing, &description, |piece, edge| {
+        declared_cut_scope(drawing, &description, |piece, edge| {
             let lengths = evaluated
                 .get_or_init(|| {
-                    state
+                    self.state
                         .lengths_for(self.next, Some(&description))
                         .map_err(|error| error.message)
                 })
@@ -3321,8 +3333,20 @@ impl<R: Repository> Running<R> {
                 .map_err(Clone::clone)?;
             crate::draft::check_fold_edge(lengths, &description, drawing, piece, edge)
         })
-        .map_err(invalid)?;
-        Ok(checked.map(|scope| scope.declaration.record))
+        .map(|checked| checked.map(|scope| scope.declaration.record))
+        .map_err(|message| Failure::inspection("release_cut_scope_invalid", message))
+    }
+
+    /// Checks the current draft's material declarations and piece references.
+    /// Returns `None` when the drawing description has no material scope.
+    ///
+    /// # Errors
+    /// The caller cannot inspect, no draft is available, or the material scope is invalid.
+    pub fn draft_materials(&self) -> Result<Option<Value>, Failure> {
+        let (drawing, description) = self.draft_for_inspection("release_material_scope_invalid")?;
+        declared_material_scope(drawing, &description)
+            .map(|checked| checked.map(|scope| scope.record))
+            .map_err(|message| Failure::inspection("release_material_scope_invalid", message))
     }
 
     /// Evaluates and checks the current design for each concrete Factory Profile candidate.

@@ -3672,6 +3672,12 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     let directory = project("release-manifest-material-scope");
     let mut server = Server::start(&directory, &[]);
     draft_bound_panel(&mut server);
+    let undeclared = server
+        .call("describe_pattern", "{}")
+        .expect("describes the draft");
+    let undeclared = undeclared.as_object().expect("piece summary");
+    assert_eq!(undeclared["materials"], Value::Null);
+    assert_eq!(undeclared["materials_diagnostic"], Value::Null);
     stage_bound_notch_profile(
         &mut server,
         "release-materials",
@@ -3718,6 +3724,16 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     server
         .call("draft_pattern", "{}")
         .expect("redraws with saved references");
+    let audit = server.call("trace", "{}").expect("audit before inspection");
+    let inspected = server
+        .call("describe_pattern", "{}")
+        .expect("inspects material references");
+    let inspected = inspected.as_object().expect("piece summary");
+    assert_eq!(inspected["materials_diagnostic"], Value::Null);
+    assert_eq!(
+        server.call("trace", "{}").expect("audit after inspection"),
+        audit
+    );
     let request = compact(
         &parse(
             r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
@@ -3735,6 +3751,7 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     let materials = manifest["inputs"].as_object().expect("inputs")["materials"]
         .as_object()
         .expect("materials");
+    assert_eq!(inspected["materials"].as_object(), Some(materials));
     assert_eq!(materials["state"].as_text(), Some("unknown"));
     assert_eq!(
         materials["design_revision"],
@@ -3794,6 +3811,10 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
         server.call("trace", "{}").expect("audit after refusal"),
         trace
     );
+    let after_refusal = server
+        .call("describe_pattern", "{}")
+        .expect("retains prior assignments");
+    assert_eq!(after_refusal.as_object().expect("piece summary"), inspected);
     let unchanged = server
         .call("preview_release_manifest", &request)
         .expect("keeps the previous draft");
@@ -3828,6 +3849,12 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
         .as_object()
         .expect("material scope");
     assert_eq!(materials["state"].as_text(), Some("known"));
+    let inspected = server
+        .call("describe_pattern", "{}")
+        .expect("inspects the updated assignments");
+    let inspected = inspected.as_object().expect("piece summary");
+    assert_eq!(inspected["materials_diagnostic"], Value::Null);
+    assert_eq!(inspected["materials"].as_object(), Some(materials));
     assert!(manifest["unresolved_assumptions"]
         .as_list()
         .expect("open sources")

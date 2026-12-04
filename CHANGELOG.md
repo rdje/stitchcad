@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1196 — inspect checked piece material assignments
+
+MCP reports saved material references and open reasons. Two focused checks confirmed release preview parity, unchanged inspection after a refusal, and the existing cut-plan behavior.
+
 ## STITCHCAD-G1-1195 — show native cut instructions for the selected piece
 
 Native inspection shows checked cutting side, fold, mirroring and label fields. The macOS build and focused chrome checks passed for declared instructions and the open or invalid cases.
@@ -816,13 +820,11 @@ The viewport math every renderer will share. Views are exact fractions,so 1,000 
 
 ## STITCHCAD-G1-0993 — the browser run:six steps in real Chrome,equal to native;G1-02 and G1-07 are met
 Six browser operations matched the native results. `git show 2c98f38f -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0992 — the license census finds no copyleft;G1-06 is met
 `bash scripts/check_licenses.sh` reads every package's license from `cargo metadata`,refuses copyleft and anything unreviewed,and proves the solver builds alone for both targets. The gauge reads 22 of 66.
 
 ## STITCHCAD-G1-0991 — three runtime profiles build;a session can draw and export;G1-01 is met
 Three runtime profiles built, sessions gained schematic drawing and export, and saves preserved unknown content. `git show c196bb39 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0990 — a headless command line drives the real command bus;G1-04 is met
 The headless replay drives the real command bus. `git show 22116031 -- CHANGELOG.md`.
 
@@ -832,7 +834,6 @@ The headless replay drives the real command bus. `git show 22116031 -- CHANGELOG
 
 ## STITCHCAD-G1-0988 — projects save,migrate and autosave;G1-05 is the first clause met
 Projects save, migrate and autosave with crash recovery. `git show e2909cb1 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0987 — the project store engine:a save is all or nothing
 The project store commits groups of files atomically. `git show f9a6c6cb -- CHANGELOG.md`.
 ## STITCHCAD-G1-0986 — the constraint kernel:typed rules and a deterministic solver
@@ -891,7 +892,6 @@ Verified clean pause after source joins. `git show 42f9b475 -- CHANGELOG.md`.
 Stable source and finite-work joins. `git show d539e866 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0959 — compose complete original Closure placement work
 Verified canonical notion and current-copy work. `git show 4eaf2638 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0958 — bind original Closure instance and canonical notion members
 Original instance and notion joins verified. `git show efbd6856 -- CHANGELOG.md`.
 

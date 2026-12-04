@@ -20,8 +20,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: ship and verify the shells and front-end parity in `.1`–`.14`.
 - ID: `G5-SHELLS.1`
   Status: `in_progress`
-  Goal: Tauri `native-full` on Windows, macOS and Linux. Compose shared wgpu and Tauri chrome over `sc-api` per ADR-0002.
-  Acceptance: one CI build per OS, mechanically enforced separation of domain logic, and startup, cancellation and resource behavior per roadmap §10.
+  Goal: Tauri `native-full` on Windows, macOS and Linux, with shared wgpu and chrome over `sc-api` (ADR-0002). Acceptance: one CI build per OS, enforced domain logic separation, and startup, cancellation and resource behavior per roadmap §10.
 - ID: `G5-SHELLS.1.host`
   Status: `done`
   Evidence: `489f8a59` (macOS, D465–D466).
@@ -45,7 +44,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `779b502f`. DX12 and reparse refusal, D473–D475.
 - ID: `G5-SHELLS.1.targets.surface.linux`
   Status: `done`
-  Evidence: `git show 1d53e7d6 -- docs/tasks/G5-SHELLS.md` (X11, D476–D477).
+  Evidence: `1d53e7d6` (X11, D476–D477).
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
   Goal: close G5-01 after hosted builds and a Windows display run.
@@ -54,7 +53,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `692c4991`. Wayland drew five pieces at saved revision 0.
 - ID: `G5-SHELLS.1.targets.verify.windows`
   Status: `done`
-  Evidence: `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` (Windows x64 check, D478).
+  Evidence: `dcf0e2ba` (Windows x64 check, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
   Status: `blocked`
   Goal: hosted builds and junction test after SPINE.24 and push. Display the skirt on Windows.
@@ -68,25 +67,24 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: `6e17538d`. Folder opening, both renderers and D480 passed.
 - ID: `G5-SHELLS.2.export`
   Status: `done`
-  Evidence: `git show 2ec5d029 -- docs/tasks/G5-SHELLS.md`. Nine browser downloads matched the native CLI bytes.
+  Evidence: `2ec5d029`. Nine browser downloads matched native CLI bytes.
 - ID: `G5-SHELLS.2.persist`
   Status: `done`
 - ID: `G5-SHELLS.2.persist.image`
   Status: `done`
-  Evidence: `git show 75d927e8 -- docs/tasks/G5-SHELLS.md`. Portable images and D483.
+  Evidence: `75d927e8`. Portable images and D483.
 - ID: `G5-SHELLS.2.persist.indexeddb`
   Status: `done`
-  Evidence: `git show c7c16b16 -- docs/tasks/G5-SHELLS.md`. Restart, D482 and D484 passed.
+  Evidence: `c7c16b16`. Restart, D482 and D484 passed.
 - ID: `G5-SHELLS.2.cancel`
   Status: `done`
-  Evidence: `git show 68d9b8d9 -- docs/tasks/G5-SHELLS.md`. Pending open canceled and active project retained.
+  Evidence: `68d9b8d9`. Canceled open kept the active project.
 - ID: `G5-SHELLS.2.verify`
   Status: `done`
   Evidence: `b91325ca`. Chrome profile measured.
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
-  Goal: zoom, pan and fit through shared Rust. Snap, pick, show labels and measure in the user's units.
-  Acceptance: implement the book's UX, route each interaction through the bus, and demonstrate micron-scale precision (ADR-0002).
+  Goal: shared Rust zoom, pan, fit, snap, pick, labels and measurement in user units. Acceptance: implement the book's UX through the bus at micron-scale precision (ADR-0002).
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
 - ID: `G5-SHELLS.3.nav.web`
@@ -159,8 +157,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Evidence: STITCHCAD-G1-1184. Wayland draws six labels with GTK navigation and measurement.
 - ID: `G5-SHELLS.4`
   Status: `in_progress`
-  Goal: piece list, selection, names, multiplicity, mirrored pairs, cut-on-fold, face/wrong-side, material, layer and printed labels.
-  Acceptance: editable Piece fields or reasons for read-only values. Preview labels match exports.
+  Goal: piece list, selection, names, multiplicity, mirroring, fold, face/wrong-side, material, layer and labels. Acceptance: editable Piece fields or reasons for read-only values, and preview labels match exports.
 - ID: `G5-SHELLS.4.list.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1185. Rust, WebAssembly worker and DOM checks passed. Live browser proof belongs to `.10`.
@@ -188,21 +185,21 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.cut-plan.native`
   Status: `done`
   Evidence: STITCHCAD-G1-1195. Native shows the checked cut fields or diagnostic.
+- ID: `G5-SHELLS.4.materials`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1196. D506 corrected stale drafting and eased-seam claims in `availability.md`. Compare `8620b30b` and the G3 clause table.
 - ID: `G5-SHELLS.5`
   Status: `pending`
-  Goal: grading panel with size sets, base size, both paths, equivalence report and per-mode interchange options.
-  Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
+  Goal: grading panel for size sets, base size, both paths, equivalence and interchange modes. Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameters and diagnostic templates. Write through `sc-api`.
 - ID: `G5-SHELLS.7`
   Status: `pending`
-  Goal: dashboard for uncertainty states, evidence scope and export dependencies.
-  Acceptance: trace blocks to unknowns, fields and policy. Derive badges from evidence.
+  Goal: uncertainty dashboard with evidence scope and export dependencies. Acceptance: trace blocks to unknowns, fields and policy. Derive badges from evidence.
 - ID: `G5-SHELLS.8`
   Status: `pending`
-  Goal: export wizard for profile artifacts, dialect, grading, cut/sew modes, policy and package preview.
-  Acceptance: honor artifact blocks, record options in the manifest, preview files, report progress and cancel long exports.
+  Goal: export wizard for profile artifacts, dialect, grading, cut/sew modes, policy and preview. Acceptance: honor blocks, record manifest options, preview files, report progress and cancel.
 - ID: `G5-SHELLS.9`
   Status: `pending`
   Goal: prove UI↔API↔MCP parity. Each command's coverage row names all three paths. Agents complete native and web workflows on all targets. Own gaps.
@@ -234,16 +231,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Piece material assignments. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Show checked material assignments in the browser. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior native chrome has no cut instruction section (`rc=1`).
-- [x] Addressed — macOS build and cut-plan chrome check pass (`rc=0`).
-- [x] No regression — missing fold, open plan, stale view and nine hashes pass (`rc=0`).
+- [x] Root cause — `git show bc7fc5b6:crates/sc-api/src/lib.rs` has no material diagnostic (`rg` rc=1).
+- [x] Addressed — `release_manifest_preview_binds_piece_materials_and_keeps_open_assignments` passes (rc=0).
+- [x] No regression — refusal preserves inspection and audit. `release_manifest_preview_checks_cut_instructions_against_the_current_boundary` passes (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, chrome presentation and book pass. Live check in `.10`.
+2026-12-04 UTC: two exact `sc-mcp` tests, book and censuses pass. Live shell proof in `.10`. The 50-commit report records open G5 criteria.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1195.
+Seed `0e468ab0`. STITCHCAD-G1-1196.

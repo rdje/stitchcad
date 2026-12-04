@@ -26,7 +26,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `redo` | `commit` | Redoes the last change undone |
 | `check_constraint` | `inspect` | Checks an input against a limit |
 | `draft_pattern` | `generate` | Draws the pieces, as [the command line](command-line.md) describes them |
-| `describe_pattern` | `inspect` | Piece names, extents, notches, labels and the draft cut plan |
+| `describe_pattern` | `inspect` | Piece names, extents, notches, labels, cut plan and material assignments |
 | `describe_closures` | `inspect` | Each dart, tuck, pleat and gather, and what closing it removes |
 | `walk_seams` | `inspect` | Each seam's sides, differential and what explains it |
 | `plant_balance_notch` | `commit` | A notch on both sides of a seam, as one edit |
@@ -113,6 +113,15 @@ returns and `cut_plan_diagnostic` explains why the plan is unavailable. This
 read uses the same cut checks as release preview, with no Factory Profile or
 artifact generation required.
 
+The same reply includes `materials` for the drawing's declared material
+scope. For example, a panel can refer to **Main cloth**, revision 7, while a
+facing preserves the reason **choose facing cloth**. Look up the piece by
+name in `assignments` and use its `material_id` to find the name, source and
+revision in `declarations`. The assignment is independent of the fabric
+wording in draft labels. An absent scope gives a null value.
+`materials_diagnostic` reports an invalid scope beside the drawing summary.
+[Draft declaration example](command-line.md#previewing-the-release-manifest)
+
 ```rust
 use sc_api::{Api, ApiError};
 use sc_store::Value;
@@ -189,6 +198,11 @@ Those three are every session run. **The first failed, and that was the book's f
 | `Api::drawn_pattern` | Borrows the current draft geometry in Rust, with inspect authority |
 | `cut_plan` | Checked cutting instructions for the current drawing, or null |
 | `cut_plan_diagnostic` | The cut-plan check's refusal, or null |
+| `materials` | Material references and open assignments for the current drawing, or null |
+| `materials_diagnostic` | The material check's refusal, or null |
+| `assignments` | Material assignment records keyed by piece name |
+| `material_id` | The referenced declaration's material identifier |
+| `declarations` | Used material declarations keyed by identifier |
 | `face` | Present the face of the material when cutting |
 | `null` | JSON value for an absent plan or diagnostic |
 | `no_drawing` | The design needs a new draft before its geometry is available |

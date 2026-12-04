@@ -15,6 +15,7 @@ Native preview uses the same draft's label lines and admits selection from the c
 Pattern inspection checks the same cut declarations as release preview. A retired fold keeps the drawing available and returns the cut-plan diagnostic. MCP verified an unchanged audit trace (1193).
 The browser worker sends checked fields with the opening rows. The selected piece shows the declared fields or the specific diagnostic. Missing declarations stay open, and saving preserves the checked fixture bytes (1194).
 Native preview uses the same checked pattern description. The macOS build and chrome checks passed for the shared fixtures, including an absent fold (1195).
+Pattern inspection shares material validation with release preview. It preserves saved reference identity and open reasons through reopen. A refused assignment leaves the prior inspection intact (1196).
 ## Native canvas pointer input
 
 Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both treat motion under three pixels as a click and use Shift on release. Xorg and Weston passed drag and wheel (1187). D499 owns QEMU modifiers. Inline GTK units avoid clipped popups (1182, D500).
@@ -28,7 +29,6 @@ against concurrent edits (D435). Replay checks the saved design identity (D436).
 ## Pinned HPGL export
 
 Plotter drafts guard both paths (D437, `36ddd3d3`) and check slit/V geometry. Physical proof needs a known-good plot with device and tool assignments. D438 covers the DXF bend check.
-
 ## Scoped layers for named DXF
 
 DXF composition and solving use the same active rule scan. Narrower cutting limits reach candidate geometry (`4c8d7ec4`).

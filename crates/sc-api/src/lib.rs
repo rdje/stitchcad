@@ -84,7 +84,7 @@ pub const TOOLS: [Tool; 35] = [
     Tool { name: "redo", description: "Reapplies the last change undone.", authority: CommandAuthority::Commit, schema: NOTHING, step: Some("redo") },
     Tool { name: "check_constraint", description: "Checks that one input is at most a given value, using the constraint kernel.", authority: CommandAuthority::Inspect, schema: r#"{"type":"object","properties":{"token":{"type":"string"},"at_most_um":{"type":"integer"}},"required":["token","at_most_um"],"additionalProperties":false}"#, step: Some("solve") },
     Tool { name: "draft_pattern", description: "Draws the pattern's pieces from the evaluated lengths. The book's command-line chapter describes a piece: name, quantity, start, edges (to, width, corner, first and second for a Bezier or through for an arc, and a name to refer to it by), grain, internal, notches, grade_points, labels, or mirror_of. A draft may also name seams, balance_notches, trues and fits, as the walking-and-truing chapter describes, and pockets and buttons, as the reference-trousers chapter describes. The optional release_ease, release_materials, release_fasteners and release_notions fields declare ease mappings, material references, fastener placements and notion counts for release review. Positions and widths name lengths, never numbers. With no pieces, draws what was last drawn or saved.", authority: CommandAuthority::Generate, schema: r#"{"type":"object","properties":{"style":{"type":"string"},"size":{"type":"string"},"pieces":{"type":"array"},"seams":{"type":"array"},"balance_notches":{"type":"array"},"trues":{"type":"array"},"fits":{"type":"array"},"pockets":{"type":"array"},"buttons":{"type":"array"},"sizes":{"type":"object"},"grading":{"type":"object"},"release_ease":{"type":"object","properties":{"id":{"type":"string"},"source":{"type":"string"},"revision":{"type":"integer"},"mappings":{"type":"array"}},"required":["id","source","revision","mappings"],"additionalProperties":false},"release_materials":{"type":"object","properties":{"declarations":{"type":"array"},"assignments":{"type":"object"}},"required":["declarations","assignments"],"additionalProperties":false},"release_fasteners":{"type":"array"},"release_notions":{"type":"array"}},"additionalProperties":false}"#, step: Some("draft") },
-    Tool { name: "describe_pattern", description: "Summarizes the drawing's pieces, notches, labels, extents in micrometres and current cut instructions.", authority: CommandAuthority::Inspect, schema: NOTHING, step: None },
+    Tool { name: "describe_pattern", description: "Reports piece names, sizes, quantities, extents in micrometres, notches, labels, cut instructions and material assignments.", authority: CommandAuthority::Inspect, schema: NOTHING, step: None },
     Tool { name: "describe_closures", description: "Each dart, tuck, pleat and gather on the drawing: its intake, the sew line's length open and closed, and whether closing it removes exactly its intake.", authority: CommandAuthority::Inspect, schema: NOTHING, step: Some("closures") },
     Tool { name: "walk_seams", description: "Walks every seam of the drawing: each side's sewn length, the differential, the ease it declares, and whether what is left is matches, declared_ease or defect.", authority: CommandAuthority::Inspect, schema: NOTHING, step: Some("walk") },
     Tool { name: "plant_balance_notch", description: "Plants a balance notch on both sides of a seam, at a distance along side A and at the same share of side B, marked on the cut line. It is one edit with an undo. Draw again afterward.", authority: CommandAuthority::Commit, schema: r#"{"type":"object","properties":{"seam":{"type":"string"},"at":{"type":"string"},"depth":{"type":"string"}},"required":["seam","at","depth"],"additionalProperties":false}"#, step: Some("plant_balance_notch") },
@@ -322,10 +322,13 @@ impl Api {
 
     fn describe_pattern(&self) -> Result<Value, ApiError> {
         let pattern = self.drawn_pattern()?;
-        let (cut_plan, cut_plan_diagnostic) = match self.running()?.draft_cut_plan() {
-            Ok(plan) => (plan.unwrap_or(Value::Null), Value::Null),
+        let scope = |checked: Result<Option<Value>, Failure>| match checked {
+            Ok(record) => (record.unwrap_or(Value::Null), Value::Null),
             Err(error) => (Value::Null, error.to_value()),
         };
+        let running = self.running()?;
+        let (cut_plan, cut_plan_diagnostic) = scope(running.draft_cut_plan());
+        let (materials, materials_diagnostic) = scope(running.draft_materials());
         let extent = |points: &[sc_geometry::Point]| {
             let xs = points.iter().map(|at| at.x());
             let ys = points.iter().map(|at| at.y());
@@ -369,6 +372,8 @@ impl Api {
             ("pieces", Value::List(pieces)),
             ("cut_plan", cut_plan),
             ("cut_plan_diagnostic", cut_plan_diagnostic),
+            ("materials", materials),
+            ("materials_diagnostic", materials_diagnostic),
         ]))
     }
 
