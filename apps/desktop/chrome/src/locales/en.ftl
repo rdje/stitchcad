@@ -511,3 +511,11 @@ profile-target-edit = Edit accepted targets
 profile-target-region = Accepted target change
 profile-target-choices = Accepted targets
 profile-target-loading = Loading accepted artifact targets…
+
+profile-rule-order-edit = Edit saved rules
+profile-rule-order-region = Saved rule change
+profile-rule-order-keep = Rules to keep
+profile-rule-order-earlier = Move earlier
+profile-rule-order-later = Move later
+profile-rule-order-move-earlier = Move { $rule } earlier
+profile-rule-order-move-later = Move { $rule } later

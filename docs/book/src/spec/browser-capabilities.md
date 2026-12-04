@@ -419,6 +419,11 @@ edition number. For example, use **Move earlier** to put the DXF version
 rule before the drawing units rule, or uncheck a rule the new edition
 should omit. You can uncheck every rule to make an edition with no rules.
 
+In expanded text, the move controls expand and their accessible names
+include the rule ID. When a rule reaches the first position, focus moves
+to **Move later** on the same row. The listed rule IDs and explanations
+remain readable alongside the expanded controls.
+
 Choose **Preview change** and review the resulting order and constraint
 checks. **Save reviewed change** saves the exact retained rules, including
 their conditions and sources, in the new edition. The base edition stays

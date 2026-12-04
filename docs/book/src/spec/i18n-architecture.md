@@ -270,6 +270,9 @@ and exact entered values.
 The [browser](browser-capabilities.md#edit-accepted-targets) and
 [desktop](native-desktop.md#edit-accepted-targets) target editors expand
 their labels and actions. Target IDs and rule scopes remain exact.
+The [browser saved-rule editor](browser-capabilities.md#reorder-or-remove-saved-rules)
+expands its move actions and accessible names while retaining exact rule
+order, scope and numeric terms in the proposal.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and

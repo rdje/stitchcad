@@ -195,7 +195,7 @@
           <button id="show-profile-uncertainty" type="button" aria-controls="profile-uncertainty" aria-expanded="false" hidden></button>
           <button id="edit-profile-parameter" type="button" aria-controls="profile-parameter-edit" aria-expanded="false" hidden></button>
           <button id="edit-profile-targets" type="button" aria-controls="profile-target-edit" aria-expanded="false" hidden></button>
-          <button id="edit-profile-rules" type="button" aria-controls="profile-rule-edit" aria-expanded="false" hidden>Edit saved rules</button>
+          <button id="edit-profile-rules" type="button" aria-controls="profile-rule-edit" aria-expanded="false" hidden></button>
           <button id="add-profile-requirement" type="button" aria-controls="profile-requirement-edit" aria-expanded="false" hidden>Add a rule</button>
           <button id="edit-profile-evidence" type="button" aria-controls="profile-evidence-edit" aria-expanded="false" hidden>Edit evidence citations</button>
           <button id="record-profile-observation" type="button" aria-controls="profile-observation-edit" aria-expanded="false" hidden>Record an observation</button>
@@ -299,15 +299,15 @@
               </fieldset>
             </form>
           </section>
-          <section id="profile-rule-edit" aria-label="Saved rule change" hidden>
+          <section id="profile-rule-edit" hidden>
             <form id="profile-rule-form">
               <fieldset id="profile-rule-controls" class="profile-fields" disabled>
-                <label>Next edition <input id="profile-rule-version" required autocomplete="off" placeholder="1.1.0"></label>
+                <label><span id="profile-rule-version-label"></span> <input id="profile-rule-version" required autocomplete="off" placeholder="1.1.0"></label>
                 <fieldset id="profile-rule-choices">
-                  <legend>Rules to keep</legend>
+                  <legend id="profile-rule-choices-label"></legend>
                   <ol id="profile-rule-list"></ol>
                 </fieldset>
-                <button type="submit">Preview change</button>
+                <button id="preview-profile-rules" type="submit"></button>
               </fieldset>
             </form>
           </section>

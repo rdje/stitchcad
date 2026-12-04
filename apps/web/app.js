@@ -790,6 +790,14 @@ function configureProfileTargetControls(message) {
   document.getElementById("preview-profile-targets").textContent = message("profile-change-preview");
 }
 
+function configureProfileRuleControls(message) {
+  profileRuleButton.textContent = message("profile-rule-order-edit");
+  profileRulePanel.setAttribute("aria-label", message("profile-rule-order-region"));
+  document.getElementById("profile-rule-version-label").textContent = message("profile-change-edition");
+  document.getElementById("profile-rule-choices-label").textContent = message("profile-rule-order-keep");
+  document.getElementById("preview-profile-rules").textContent = message("profile-change-preview");
+}
+
 function configureDraftExportControls(message) {
   document.getElementById("export-format-label").textContent = message("draft-export-format");
   document.getElementById("export-format-canonical").textContent = message("draft-pattern-json");
@@ -1023,6 +1031,7 @@ async function start() {
   configureProfileSetupControls(shellMessage);
   configureProfileParameterControls(shellMessage);
   configureProfileTargetControls(shellMessage);
+  configureProfileRuleControls(shellMessage);
   configureDraftExportControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
@@ -1542,11 +1551,11 @@ async function start() {
       }
       const actions = document.createElement("div");
       actions.className = "rule-actions";
-      const move = (offset, action) => {
+      const move = (offset, caption, accessibleLabel) => {
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = action;
-        button.setAttribute("aria-label", "Move " + id + (offset < 0 ? " earlier" : " later"));
+        button.textContent = caption;
+        button.setAttribute("aria-label", accessibleLabel);
         button.addEventListener("click", () => {
           if (profileRuleControls.disabled || button.disabled) return;
           const index = profileRuleRows.indexOf(entry);
@@ -1558,7 +1567,11 @@ async function start() {
         });
         return button;
       };
-      const entry = {id, row, keep, earlier: move(-1, "Move earlier"), later: move(1, "Move later")};
+      const earlier = move(-1, shellMessage("profile-rule-order-earlier"),
+        shellMessage("profile-rule-order-move-earlier", {rule: id}));
+      const later = move(1, shellMessage("profile-rule-order-later"),
+        shellMessage("profile-rule-order-move-later", {rule: id}));
+      const entry = {id, row, keep, earlier, later};
       actions.append(entry.earlier, entry.later);
       row.append(actions);
       return entry;
