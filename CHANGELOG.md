@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1207 — regenerate the native size set from its recipe
+
+Native Grading uses the session that drew the sample. The macOS build and focused checks passed for the current drawing, stale requests, later disk edits and the five-size report.
+
 ## STITCHCAD-G1-1206 — regenerate the browser size set from its recipe
 
 Browser Grading runs the session recipe for all sizes and shows their digests and seam findings. The release worker matched the CLI report for five sizes and preserved the saved sample after success or refusal.
@@ -46,19 +50,15 @@ MCP reports saved material references and open reasons. Two focused checks confi
 ## STITCHCAD-G1-1195 — show native cut instructions for the selected piece
 
 Native inspection shows checked cutting side, fold, mirroring and label fields. The macOS build and focused chrome checks passed for declared instructions and the open or invalid cases.
-
 ## STITCHCAD-G1-1194 — show browser cut instructions for the selected piece
 
 Browser inspection shows checked cutting side, fold, mirroring and label fields. The release worker check passed for declared instructions, an absent fold, and an undeclared plan.
-
 ## STITCHCAD-G1-1193 — inspect the draft cut plan through MCP
 
 Pattern inspection reports checked cutting side, mirroring, fold and label fields. The MCP check matched release preview and confirmed that retiring the fold leaves geometry available with its diagnostic.
-
 ## STITCHCAD-G1-1192 — preview draft labels in the native piece list
 
 Native selection shows the piece’s draft label text. The macOS build and chrome checks passed, including retention after a refused open and hiding stale selections.
-
 ## STITCHCAD-G1-1191 — preview the selected piece’s draft label text
 
 The browser shows the selected piece’s authored labels below its list. The Rust and release worker checks confirmed the exact text and an unchanged saved image. Live reload stays in G5.

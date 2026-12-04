@@ -216,6 +216,16 @@ sample drawing stays available. A draft without a declared set shows that
 the sizes are open. Choose **Piece list** to return to the piece details.
 [Grading size sets](grading.md#a-size-set)
 
+## Regenerate sizes from the recipe
+
+With the reference skirt open, choose **Grading** and then **Regenerate
+from recipe**. The report lists XS through XL and names the saved revision.
+Expand a size to see its canonical digest and the findings for each seam.
+Regeneration evaluates the project in the open drawing, keeps the sample
+visible and writes no project files. A failed size shows its reason. A new
+project clears the report, and a refused open retains it.
+[Recipe regeneration](grading.md#regenerating)
+
 ## Names used in this chapter
 
 | Name | Meaning |

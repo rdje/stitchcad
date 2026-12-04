@@ -43,6 +43,21 @@ type OpenState =
   | { kind: "idle" }
   | { kind: "opening" }
   | { kind: "failed"; message: string };
+type RegenerationReport = {
+  revision: string;
+  sizes: {
+    size: string;
+    canonical_sha256: string;
+    seams: { seam: string; finding: "matches" | "declared_ease" | "defect" }[];
+  }[];
+};
+type Regeneration =
+  | { kind: "idle" }
+  | { kind: "running" }
+  | { kind: "ready"; report: RegenerationReport }
+  | { kind: "failed"; message: string };
+
+const seamFindings = { matches: "Matches", declared_ease: "Declared ease", defect: "Defect" };
 
 function errorMessage(error: unknown, fallback = "The saved project could not be opened.") {
   if (typeof error === "object" && error !== null && "message" in error
@@ -75,7 +90,9 @@ function App() {
   const [viewError, setViewError] = useState<string | null>(null);
   const [panel, setPanel] = useState<"pieces" | "grading" | null>(null);
   const [selection, setSelection] = useState<PieceSelection | null>(null);
+  const [regeneration, setRegeneration] = useState<Regeneration>({ kind: "idle" });
   const opening = state.kind === "opening";
+  const projectBusy = opening || regeneration.kind === "running";
   const drawing = project?.drawing;
   const viewportReady = drawing?.status === "ready" && drawing.piece_count > 0;
   const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
@@ -101,12 +118,13 @@ function App() {
 
   async function openProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (opening || moving) return;
+    if (projectBusy || moving) return;
     setViewError(null);
     setState({ kind: "opening" });
     try {
       const next = await invoke<Project>("inspect_project", { path });
       setProject(next);
+      setRegeneration({ kind: "idle" });
       if (next.drawing?.status !== "ready" || next.drawing.piece_list.length === 0) {
         setPanel(null);
       }
@@ -117,7 +135,7 @@ function App() {
   }
 
   async function changeView(operation: () => Promise<unknown>, fallback: string) {
-    if (!viewportReady || opening || moving) return;
+    if (!viewportReady || projectBusy || moving) return;
     setMoving(true);
     setViewError(null);
     try {
@@ -139,13 +157,24 @@ function App() {
     return changeView(() => invoke("select_viewport_piece", { view, piece }), "The piece could not be selected.");
   }
 
+  async function regenerateSizes() {
+    if (projectBusy || moving || !sizeSet || drawing?.status !== "ready") return;
+    setRegeneration({ kind: "running" });
+    try {
+      const report = await invoke<string>("regenerate_sizes", { view: drawing.view });
+      setRegeneration({ kind: "ready", report: JSON.parse(report) as RegenerationReport });
+    } catch (error) {
+      setRegeneration({ kind: "failed", message: errorMessage(error, "The sizes could not be regenerated.") });
+    }
+  }
+
   return (
     <>
       <header className="bar">
         <span>StitchCAD</span>
         {drawing?.status === "ready" && (
           <fieldset className="view-controls" aria-label="Viewport controls" aria-busy={moving}
-            disabled={!viewportReady || opening}>
+            disabled={!viewportReady || projectBusy}>
             <button type="button" aria-label="Zoom out" onClick={() => navigate("zoom_out")}>−</button>
             <button type="button" aria-label="Zoom in" onClick={() => navigate("zoom_in")}>+</button>
             <button type="button" onClick={() => navigate("fit")}>Fit pattern</button>
@@ -167,8 +196,8 @@ function App() {
               <input id="project-path" name="path" value={path}
                 onChange={(event) => setPath(event.currentTarget.value)}
                 placeholder="target/projects/skirt" aria-describedby="path-hint"
-                autoComplete="off" spellCheck={false} required disabled={opening} />
-              <button type="submit" disabled={opening || moving || !path.trim()}>Open</button>
+                autoComplete="off" spellCheck={false} required disabled={projectBusy} />
+              <button type="submit" disabled={projectBusy || moving || !path.trim()}>Open</button>
             </div>
             <p className="hint" id="path-hint">Use a path relative to the StitchCAD checkout.</p>
           </form>
@@ -189,7 +218,7 @@ function App() {
                   {pieces.map((piece) => (
                     <tr key={piece.name}>
                       <th scope="row">
-                        <button type="button" className="piece-choice" disabled={opening}
+                        <button type="button" className="piece-choice" disabled={projectBusy}
                           aria-current={currentPiece?.name === piece.name ? "true" : undefined}
                           aria-controls="piece-layer piece-label-preview piece-cut-preview piece-material-preview"
                           onClick={() => selectPiece(piece.name)}>{piece.name}</button>
@@ -241,6 +270,25 @@ function App() {
                 <ol aria-label="Declared size order" role="list">
                   {sizeSet.sizes.map((size) => <li key={size}>{size}</li>)}
                 </ol>
+                <button className="regenerate-sizes" type="button" disabled={projectBusy || moving}
+                  onClick={regenerateSizes}>Regenerate from recipe</button>
+                <div role="status" className="regeneration-status">
+                  {regeneration.kind === "running" && <p>Regenerating each size from the recipe…</p>}
+                  {regeneration.kind === "failed" && <p className="error">{regeneration.message}</p>}
+                </div>
+                {regeneration.kind === "ready" && <section className="regeneration-result" aria-labelledby="regeneration-title">
+                  <h3 id="regeneration-title">Recipe results · revision {regeneration.report.revision}</h3>
+                  {regeneration.report.sizes.map((size) => {
+                    const defects = size.seams.filter(({ finding }) => finding === "defect").length;
+                    return <details key={size.size}>
+                      <summary>{size.size} · {defects ? `Seam defects ${defects}` : "Regenerated"}</summary>
+                      <p>SHA-256 {size.canonical_sha256}</p>
+                      {size.seams.length ? <ul>{size.seams.map(({ seam, finding }) => (
+                        <li key={seam}>{seam} · {seamFindings[finding]}</li>
+                      ))}</ul> : <p>No seams declared.</p>}
+                    </details>;
+                  })}
+                </section>}
               </> : <p>{sizeSetNotice ?? "This draft has no declared size set."}</p>}
             </section>
           )}

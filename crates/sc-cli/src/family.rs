@@ -6,6 +6,46 @@ use std::collections::{BTreeMap, BTreeSet};
 
 type Fields = BTreeMap<String, Value>;
 
+/// Shows the revision, canonical digest and seam findings from a regeneration record.
+/// The result omits per-point, closure and fit details used by the full session report.
+#[must_use]
+pub fn regeneration_preview(record: &Value) -> Option<Value> {
+    let record = record.as_object()?;
+    let report = record.get("result")?.as_object()?;
+    let sizes = report
+        .get("sizes")?
+        .as_list()?
+        .iter()
+        .map(|size| {
+            let size = size.as_object()?;
+            let seams = size
+                .get("walk")?
+                .as_list()?
+                .iter()
+                .map(|seam| {
+                    let seam = seam.as_object()?;
+                    Some(Value::Object(BTreeMap::from([
+                        ("seam".to_owned(), seam.get("seam")?.clone()),
+                        ("finding".to_owned(), seam.get("finding")?.clone()),
+                    ])))
+                })
+                .collect::<Option<Vec<_>>>()?;
+            Some(Value::Object(BTreeMap::from([
+                ("size".to_owned(), size.get("size")?.clone()),
+                (
+                    "canonical_sha256".to_owned(),
+                    size.get("canonical_sha256")?.clone(),
+                ),
+                ("seams".to_owned(), Value::List(seams)),
+            ])))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    Some(Value::Object(BTreeMap::from([
+        ("revision".to_owned(), record.get("revision")?.clone()),
+        ("sizes".to_owned(), Value::List(sizes)),
+    ])))
+}
+
 /// One size of a set: its name, and what it changes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Size {

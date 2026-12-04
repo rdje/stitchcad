@@ -134,7 +134,14 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .grading-panel dt { color: #53665b; }
 .grading-panel dd, .grading-panel p { margin: 0; overflow-wrap: anywhere; }
 .grading-panel ol { display: flex; flex-wrap: wrap; gap: .35rem; margin: .55rem 0 0; padding: 0; list-style: none; }
-.grading-panel li { padding: .2rem .45rem; border: 1px solid #c3d6c9; border-radius: .3rem; overflow-wrap: anywhere; }
+.grading-panel ol li { padding: .2rem .45rem; border: 1px solid #c3d6c9; border-radius: .3rem; overflow-wrap: anywhere; }
+.regenerate-sizes, .regeneration-result { margin-block-start: .55rem; }
+.regeneration-status:has(p) { margin-block-start: .4rem; }
+.regeneration-result h3 { margin: 0 0 .4rem; font-size: .85rem; }
+.regeneration-result details { padding: .25rem 0; border-top: 1px solid #d6e0d9; overflow-wrap: anywhere; }
+.regeneration-result summary { cursor: pointer; }
+.regeneration-result details p, .regeneration-result ul { margin-block: .35rem; }
+.regeneration-result ul { padding-inline-start: 1.2rem; }
 .error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }
 .status .error { margin-top: 8px; }
 

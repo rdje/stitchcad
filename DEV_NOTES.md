@@ -26,6 +26,7 @@ Size-set inspection uses the same sample and override checks as release preview.
 The browser grading panel uses the checked size set from its opening worker. The release build replaces stale sizes on reopen and shows an invalid override beside the sample drawing (1204).
 Native chrome reads the same checked size set. The macOS build, drawing-status serialization and chrome checks passed for panel switching, refused open and invalid overrides (1205).
 Browser recipe regeneration uses the session command and returns exact digests and seam findings. The release worker matched the CLI report and preserved the sample drawing and saved bytes (1206).
+Native recipe regeneration uses the session that drew the current scene. The exact test rejects an older view and proves a later disk edit cannot change the run. D507 and D508 precede rule grading (1207).
 
 ## Native canvas pointer input
 
@@ -114,9 +115,8 @@ An offered default stays in the declaration while its held value remains open.
 
 ## Artifact dependency traversal
 
-An iterative walk evaluates each reached input once. A derived field combines its inputs'
-policies, preserving preference provenance. A missing input or cycle in an unrelated branch
-has no effect on the request. The result retains every visited key for diagnostics.
+An iterative walk evaluates each reached input once. A derived field combines its inputs' policies, preserving preference provenance.
+A missing input or cycle in an unrelated branch has no effect on the request. The result retains every visited key for diagnostics.
 
 ## Artifact uncertainty matrix
 

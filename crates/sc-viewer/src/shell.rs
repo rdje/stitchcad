@@ -3,7 +3,9 @@
 //! Every edit is a step of the same grammar a session file uses, handed to the same command bus, and recorded. The recording
 //! replays through the command-line program to the same result, which is the proof that this has no other way to change a Design.
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
-use sc_cli::{piece_material_preview, saved_session_opening, Failure, Running};
+use sc_cli::{
+    piece_material_preview, regeneration_preview, saved_session_opening, Failure, Running,
+};
 use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
 use sc_viewport::{
     pick, snap_within, DisplayUnit, PatternScene, Point, Selection, View, ViewError,
@@ -743,43 +745,6 @@ impl Shell {
         fields.insert("steps".to_owned(), Value::List(self.recorded.clone()));
         Value::Object(fields)
     }
-}
-
-fn regeneration_preview(record: &Value) -> Option<Value> {
-    let record = record.as_object()?;
-    let report = record.get("result")?.as_object()?;
-    let sizes = report
-        .get("sizes")?
-        .as_list()?
-        .iter()
-        .map(|size| {
-            let size = size.as_object()?;
-            let seams = size
-                .get("walk")?
-                .as_list()?
-                .iter()
-                .map(|seam| {
-                    let seam = seam.as_object()?;
-                    Some(Value::Object(BTreeMap::from([
-                        ("seam".to_owned(), seam.get("seam")?.clone()),
-                        ("finding".to_owned(), seam.get("finding")?.clone()),
-                    ])))
-                })
-                .collect::<Option<Vec<_>>>()?;
-            Some(Value::Object(BTreeMap::from([
-                ("size".to_owned(), size.get("size")?.clone()),
-                (
-                    "canonical_sha256".to_owned(),
-                    size.get("canonical_sha256")?.clone(),
-                ),
-                ("seams".to_owned(), Value::List(seams)),
-            ])))
-        })
-        .collect::<Option<Vec<_>>>()?;
-    Some(Value::Object(BTreeMap::from([
-        ("revision".to_owned(), record.get("revision")?.clone()),
-        ("sizes".to_owned(), Value::List(sizes)),
-    ])))
 }
 
 #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]

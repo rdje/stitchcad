@@ -261,6 +261,24 @@ async fn inspect_project(
 }
 
 #[tauri::command]
+async fn regenerate_sizes(view: String, app: AppHandle) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::regenerate(app, view)
+            .await
+            .map(|report| report.to_text())
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (view, app);
+        Err(ProjectError::new(
+            "viewport",
+            "The viewport is unavailable.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn navigate_viewport(action: Navigation, app: AppHandle) -> Result<(), ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
@@ -320,6 +338,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     #[cfg(target_os = "macos")]
     let builder = builder.invoke_handler(tauri::generate_handler![
         inspect_project,
+        regenerate_sizes,
         navigate_viewport,
         select_viewport_piece,
         navigate_pointer
@@ -327,6 +346,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     #[cfg(not(target_os = "macos"))]
     let builder = builder.invoke_handler(tauri::generate_handler![
         inspect_project,
+        regenerate_sizes,
         navigate_viewport,
         select_viewport_piece
     ]);

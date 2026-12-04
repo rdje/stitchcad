@@ -81,9 +81,9 @@ Each entry in `points` names its `piece`, its `edge` and which `point` of that e
 
 **A size that cannot be drawn stops the whole thing,** and it says which size and why, including when a recipe's closure does not hold there.
 
-In the browser's **Grading** panel, choose **Regenerate from recipe** to see
+In the browser or desktop **Grading** panel, choose **Regenerate from recipe** to see
 each size's digest and seam findings. The command-line and MCP reports also
-include the point, closure and fit details. [Browser controls](browser-capabilities.md#regenerate-sizes-from-the-recipe)
+include the point, closure and fit details. [Browser controls](browser-capabilities.md#regenerate-sizes-from-the-recipe) · [Desktop controls](native-desktop.md#regenerate-sizes-from-the-recipe)
 
 ## Grading by rule
 

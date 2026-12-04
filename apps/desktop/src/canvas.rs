@@ -11,7 +11,8 @@ use super::{
 #[cfg(target_os = "macos")]
 use super::{EdgeMeasurement, PointerNavigation};
 use renderer::Renderer;
-use sc_cli::piece_material_preview;
+use sc_api::Api;
+use sc_cli::{piece_material_preview, regeneration_preview};
 use sc_store::Value;
 #[cfg(target_os = "macos")]
 use sc_viewport::DisplayUnit;
@@ -41,8 +42,111 @@ struct Canvas {
     renderer: Arc<Mutex<Option<Renderer>>>,
     graphics_error: Option<String>,
     opening: async_runtime::Mutex<()>,
+    open_draft: Arc<Mutex<Option<OpenDraft>>>,
     #[cfg(target_os = "macos")]
     input: Option<Webview>,
+}
+
+struct OpenDraft {
+    view: String,
+    api: Api,
+}
+
+impl OpenDraft {
+    fn regenerate(&mut self, view: &str) -> Result<Value, ProjectError> {
+        if self.view != view {
+            return Err(ProjectError::new(
+                "drawing_changed",
+                "This grading request belongs to an earlier drawing.",
+            ));
+        }
+        let report = self
+            .api
+            .call("regenerate_sizes", &Value::Object(BTreeMap::new()))?;
+        regeneration_preview(&report).ok_or_else(|| {
+            ProjectError::new(
+                "regeneration_report",
+                "The regeneration report is incomplete.",
+            )
+        })
+    }
+}
+
+#[cfg(test)]
+mod regeneration_tests {
+    use super::{open_saved_project, OpenDraft};
+    use sc_store::{parse, DirectoryRepository, Value};
+    use std::{collections::BTreeMap, fs, path::PathBuf, time::SystemTime};
+
+    #[test]
+    fn regeneration_uses_only_the_open_drafting_session() {
+        let current = std::env::current_dir().expect("working directory");
+        let root = current
+            .ancestors()
+            .find(|path| path.join("apps/desktop/tauri.conf.json").is_file())
+            .expect("repository root");
+        let scratch = root.join("target/tmp");
+        fs::create_dir_all(&scratch).expect("test storage");
+        let nonce = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .expect("clock")
+            .as_nanos();
+        let relative = format!(
+            "target/tmp/native-regeneration-{}-{nonce}",
+            std::process::id()
+        );
+        let path = root.join(&relative);
+        fs::create_dir(&path).expect("unique project directory");
+        struct Fixture(PathBuf);
+        impl Drop for Fixture {
+            fn drop(&mut self) {
+                let _ = fs::remove_dir_all(&self.0);
+            }
+        }
+        let fixture = Fixture(path);
+        let repository = DirectoryRepository::new(&fixture.0).expect("project files");
+        let session = parse(include_str!(
+            "../../../conformance/reference-skirt/session.json"
+        ))
+        .expect("reference session");
+        let mut fields = session.as_object().expect("session fields").clone();
+        let original = fields["steps"].as_list().expect("reference steps");
+        let draft_and_save = vec![original[1].clone(), original.last().expect("save").clone()];
+        fields.insert("steps".to_owned(), Value::List(draft_and_save));
+        sc_cli::replay(&Value::Object(fields), repository).expect("save the reference draft");
+
+        let (summary, mut api) = open_saved_project(root, &relative).expect("open the saved draft");
+        api.call("draft_pattern", &Value::Object(BTreeMap::new()))
+            .expect("draw the sample");
+        let mut draft = OpenDraft {
+            view: "1".to_owned(),
+            api,
+        };
+        assert_eq!(
+            draft.regenerate("0").expect_err("older view").code,
+            "drawing_changed"
+        );
+        let saved_draft = fixture.0.join("draft.json");
+        fs::write(&saved_draft, "{}").expect("simulate a later disk edit");
+        let report = draft.regenerate("1").expect("regenerate the open draft");
+        let report = report.as_object().expect("report fields");
+        assert_eq!(
+            report["revision"].as_text(),
+            Some(summary.revision.as_str())
+        );
+        let sizes: Vec<_> = report["sizes"]
+            .as_list()
+            .expect("regenerated sizes")
+            .iter()
+            .map(|size| {
+                size.as_object().expect("size fields")["size"]
+                    .as_text()
+                    .expect("size name")
+            })
+            .collect();
+        assert_eq!(sizes, ["XS", "S", "M", "L", "XL"]);
+        assert_eq!(fs::read_to_string(saved_draft).expect("read disk"), "{}");
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -134,6 +238,7 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         renderer: Arc::clone(&renderer),
         graphics_error,
         opening: async_runtime::Mutex::new(()),
+        open_draft: Arc::new(Mutex::new(None)),
         #[cfg(target_os = "macos")]
         input: input.clone(),
     });
@@ -343,6 +448,7 @@ pub(super) async fn open(
                         size_set,
                         size_set_notice,
                     },
+                    api,
                 ))
             });
         Ok::<_, ProjectError>((summary, Some(drawing)))
@@ -353,13 +459,21 @@ pub(super) async fn open(
     let Some(drawing) = drawing else {
         return Ok(summary);
     };
-    let (scene, details) = match drawing {
-        Ok((scene, details)) => (Some(scene), Ok(details)),
-        Err(message) => (None, Err(message)),
+    let (scene, details, api) = match drawing {
+        Ok((scene, details, api)) => (Some(scene), Ok(details), Some(api)),
+        Err(message) => (None, Err(message), None),
     };
     let piece_count = scene.as_ref().map_or(0, |scene| scene.pieces.len());
     let number = apply_view(&app, &canvas, move |renderer| renderer.show(scene)).await?;
     let view = number.to_string();
+    *canvas
+        .open_draft
+        .lock()
+        .map_err(|error| ProjectError::new("project_load", error.to_string()))? =
+        api.map(|api| OpenDraft {
+            view: view.clone(),
+            api,
+        });
     #[cfg(target_os = "macos")]
     if let Some(input) = &canvas.input {
         let project = if piece_count > 0 {
@@ -382,6 +496,26 @@ pub(super) async fn open(
         Err(message) => DrawingStatus::Unavailable { message },
     });
     Ok(summary)
+}
+
+pub(super) async fn regenerate(app: AppHandle, view: String) -> Result<Value, ProjectError> {
+    let canvas = app.state::<Canvas>();
+    let _opening = canvas.opening.lock().await;
+    let open_draft = Arc::clone(&canvas.open_draft);
+    async_runtime::spawn_blocking(move || {
+        let mut opened = open_draft
+            .lock()
+            .map_err(|error| ProjectError::new("regeneration", error.to_string()))?;
+        let draft = opened.as_mut().ok_or_else(|| {
+            ProjectError::new(
+                "drawing_unavailable",
+                "Open a drafted project to regenerate its sizes.",
+            )
+        })?;
+        draft.regenerate(&view)
+    })
+    .await
+    .map_err(|error| ProjectError::new("regeneration", error.to_string()))?
 }
 
 pub(super) async fn navigate(app: AppHandle, action: Navigation) -> Result<(), ProjectError> {
