@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1296 — cancel a desktop production check
+
+Stop the active check and keep the open project and writer settings.
+
 ## STITCHCAD-G1-1295 — isolate desktop production checks
 
 Check the open drawing and saved profile in a separate process.
@@ -464,16 +468,12 @@ Check the candidate against the pinned policy. Report the unapproved record and 
 ## STITCHCAD-G1-1118 — check used named DXF fields under production policy
 Named DXF verifies used format, allowance, material and notch declarations and records the production stage and unapproved state.
 ## STITCHCAD-G1-1117 — prepare bound notches in pinned HPGL drafts
-
-Pinned HPGL uses the requested notch dimensions and pens for emitted strokes. The companion records used roles and permitted omissions.
+Use requested dimensions and pens. Record used roles and allowed omissions.
 ## STITCHCAD-G1-1116 — project prepared bound notches in the plotter writer
-
-The plotter accepts prepared bound marks alongside authored strokes, checks each V at device resolution, and selects the notch pen for emitted marks.
+Add bound marks to authored strokes. Check each V at device resolution and use the notch pen.
 ## STITCHCAD-G1-1115 — compose job layers for bound DXF notch roles
-
 Named DXF applies job layers to active roles and records their declarations and provenance. Production skips sample-only dimension layers.
 ## STITCHCAD-G1-1114 — prepare bound cut notches in named DXF drafts
-
 Named DXF draws bound sample or production geometry alongside authored notches, keeping resolved marks and recording open omissions.
 ## STITCHCAD-G1-1113 — prepare bound cut notches in Factory Profile PDF previews
 

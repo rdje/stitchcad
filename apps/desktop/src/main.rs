@@ -761,15 +761,33 @@ async fn check_profile_production(
     session: String,
     view: String,
     request: DraftExportRequest,
+    started: tauri::ipc::Channel<String>,
     app: AppHandle,
 ) -> Result<String, ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
-        canvas::check_profile_production(app, session, view, request).await
+        canvas::check_profile_production(app, session, view, request, started).await
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
     {
-        let _ = (session, view, request, app);
+        let _ = (session, view, request, started, app);
+        Err(ProjectError::new(
+            "viewport",
+            "The production check is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
+async fn cancel_profile_production(job: String, app: AppHandle) -> Result<(), ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        use tauri::Manager;
+        app.state::<production_check::Checks>().cancel(&job)
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (job, app);
         Err(ProjectError::new(
             "viewport",
             "The production check is unavailable on this target.",
@@ -874,6 +892,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     let runtime = root.join("target/desktop/runtime");
     let builder = tauri::Builder::default().manage(Workspace(root));
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    let builder = builder.manage(production_check::Checks::default());
     #[cfg(target_os = "macos")]
     let builder = builder.invoke_handler(tauri::generate_handler![
         inspect_project,
@@ -901,6 +921,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         export_graded,
         export_profile_draft,
         check_profile_production,
+        cancel_profile_production,
         navigate_viewport,
         select_viewport_piece,
         navigate_pointer
@@ -932,6 +953,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         export_graded,
         export_profile_draft,
         check_profile_production,
+        cancel_profile_production,
         navigate_viewport,
         select_viewport_piece
     ]);

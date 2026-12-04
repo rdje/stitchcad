@@ -2533,8 +2533,14 @@ pub(super) async fn check_profile_production(
     session: String,
     view: String,
     request: DraftExportRequest,
+    started: tauri::ipc::Channel<String>,
 ) -> Result<String, ProjectError> {
-    let input = with_open_project(app, move |opened| {
+    let checks = app.state::<production_check::Checks>();
+    let active = checks.begin()?;
+    started
+        .send(active.id().to_owned())
+        .map_err(|error| ProjectError::new("production_check_worker", error.to_string()))?;
+    let input = with_open_project(app.clone(), move |opened| {
         opened
             .ok_or_else(|| {
                 ProjectError::new(
@@ -2545,7 +2551,8 @@ pub(super) async fn check_profile_production(
             .production_check_input(&session, &view, &request)
     })
     .await?;
-    async_runtime::spawn_blocking(move || production_check::run_worker(&input))
+    let worker = active.worker();
+    async_runtime::spawn_blocking(move || worker.run(&input))
         .await
         .map_err(|error| ProjectError::new("production_check_worker", error.to_string()))?
 }

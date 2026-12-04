@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { mountGtkAnnotations, mountViewport } from "./viewport";
@@ -86,7 +86,10 @@ type ProductionReport = {
   factory_candidate_fields?: Record<string, { value?: ProfileValue }>;
   artifact_hashes: Record<string, { byte_length: string; sha256: string }>;
 };
-type DraftExportResult = ExportState | { kind: "checking" } | { kind: "checked"; report: ProductionReport };
+type DraftExportResult = ExportState
+  | { kind: "checking"; job?: string; canceling?: boolean; cancelError?: string }
+  | { kind: "canceled" }
+  | { kind: "checked"; report: ProductionReport };
 type ProfileChoice = { label: string; value: string | boolean | null };
 type ProfileSetup = {
   identity: { field: string; label: string; hint?: string }[];
@@ -1830,12 +1833,16 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     edition: "", format: "dxf", notchContext: "", rollWidth: "", paperLayout: "a0", replace: false,
   });
   const [result, setResult] = useState<DraftExportResult>({ kind: "idle" });
+  const checkButton = useRef<HTMLButtonElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
   const ready = inventory.kind === "ready" ? inventory.inventory : null;
   const edition = ready?.editions.find(({ path }) => path === settings.edition);
   const saving = result.kind === "running";
   const checking = result.kind === "checking";
   const busy = saving || checking;
   const rollWidthInvalid = result.kind === "failed" && result.field === "roll_width";
+  const checkingJob = checking ? result.job : undefined;
+  const canceling = checking && result.canceling;
 
   useEffect(() => {
     let active = true;
@@ -1846,6 +1853,11 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     });
     return () => { active = false; };
   }, [session]);
+
+  useEffect(() => {
+    if (checkingJob && !canceling) cancelButton.current?.focus();
+    if (result.kind === "canceled") checkButton.current?.focus();
+  }, [checkingJob, canceling, result.kind]);
 
   function changeSettings(changes: Partial<typeof settings>) {
     setSettings({ ...settings, ...changes, replace: false });
@@ -1873,21 +1885,44 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     setResult({ kind: production ? "checking" : "running" });
     const args = { session, view, request: { profileId, contentVersion, artifact,
       notchContext: settings.notchContext || null, replace: settings.replace } };
+    let finished = false;
     try {
       if (production) {
-        const response = await invoke<string>("check_profile_production", args);
+        const started = new Channel<string>((job) => {
+          if (!finished) setResult({ kind: "checking", job });
+        });
+        const response = await invoke<string>("check_profile_production", { ...args, started });
         setResult({ kind: "checked", report: JSON.parse(response) as ProductionReport });
       } else {
         const files = await invoke<string[]>("export_profile_draft", args);
         setResult({ kind: "saved", files });
       }
     } catch (failure) {
+      if (production && typeof failure === "object" && failure !== null &&
+          "code" in failure && failure.code === "production_check_canceled") {
+        setResult({ kind: "canceled" });
+        return;
+      }
       const field = typeof failure === "object" && failure !== null && "field" in failure && typeof failure.field === "string"
         ? failure.field : undefined;
       const fallback = production ? "The production inputs could not be checked." : "The draft could not be saved.";
       setResult({ kind: "failed", field, message: errorMessage(failure, fallback) });
     } finally {
+      finished = true;
       setSaving(false);
+    }
+  }
+
+  async function cancelProductionCheck() {
+    if (result.kind !== "checking" || !result.job || result.canceling) return;
+    const job = result.job;
+    setResult({ kind: "checking", job, canceling: true });
+    try {
+      await invoke("cancel_profile_production", { job });
+    } catch (failure) {
+      const cancelError = errorMessage(failure, "The production check could not be canceled.");
+      setResult((current) => current.kind === "checking" && current.job === job
+        ? { kind: "checking", job, cancelError } : current);
     }
   }
 
@@ -1938,11 +1973,13 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
           Replace the existing draft
         </label>
         <button type="submit" disabled={!edition}>Save draft</button>
-        <button type="button" disabled={!edition} onClick={(event) => {
+        <button ref={checkButton} type="button" disabled={!edition} onClick={(event) => {
           const form = event.currentTarget.form;
           if (form) return runDraftAction(form, true);
         }}>Check production inputs</button>
       </fieldset>
+      {checking && <button ref={cancelButton} type="button" disabled={!checkingJob || canceling}
+        onClick={cancelProductionCheck}>Cancel production check</button>}
     </form> : <p role="status">Save a Factory Profile edition to use this format.</p>)}
     {ready && ready.diagnostics.length > 0 && <ul aria-label="Edition diagnostics">
       {ready.diagnostics.map(({ path, message }) => <li key={path}>{path} · {message}</li>)}
@@ -1953,13 +1990,15 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     </div>}
     <div role="status">
       {saving && <p>Saving draft…</p>}
-      {checking && <p>Checking production inputs and geometry…</p>}
+      {checking && <p>{canceling ? "Canceling production check…" : "Checking production inputs and geometry…"}</p>}
+      {result.kind === "canceled" && <p>Production check canceled.</p>}
       {result.kind === "checked" && <p>Production inputs checked · Unapproved</p>}
       {result.kind === "saved" && <>
         <p>Saved the draft and its record in the project.</p>
         <ul>{result.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
       </>}
     </div>
+    {checking && result.cancelError && <p className="error" role="alert">{result.cancelError}</p>}
     {result.kind === "checked" && <ProfileProductionDetails report={result.report} />}
   </section>;
 }

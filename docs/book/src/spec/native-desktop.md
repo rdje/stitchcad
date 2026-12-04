@@ -323,6 +323,10 @@ writer’s inputs against the open drawing. The check uses production
 notch dimensions, including when a draft uses **Sample**.
 The desktop runs the check in a separate process using a copy of the
 current project, including its open drawing and saved profile editions.
+Choose **Cancel production check** during the check to stop the worker.
+The open drawing, selected edition and writer settings stay available.
+For example, cancel an HPGL check, change the usable roll width and
+select **Check production inputs** again.
 
 A blocked result shows the reason and the field when the writer can
 identify one. For example, a named DXF check can refuse an open units
