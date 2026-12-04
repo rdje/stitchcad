@@ -263,10 +263,10 @@ The [browser](browser-capabilities.md#edit-allowed-values) and
 [desktop](native-desktop.md#edit-allowed-values) allowed-value lists
 expand add, move and remove actions. The values retain their exact digits,
 Boolean meaning and solver order as edited.
-The browser [notch](browser-capabilities.md#edit-notch-geometry) and
-[shrinkage](browser-capabilities.md#edit-material-shrinkage) controls
-expand their captions while preserving millimetres, axis names and
-exact entered values.
+The [browser](browser-capabilities.md#edit-notch-geometry) and
+[desktop](native-desktop.md#edit-notch-geometry) notch and shrinkage
+controls expand their captions while preserving millimetres, axis names
+and exact entered values.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and

@@ -1724,9 +1724,9 @@ function ProfileParameterChange({
         {state !== "choice" && notch && <ProfileNotchInput key={state} value={currentValue} shapes={notchShapes} unknown={unknown} />}
         {state !== "choice" && pair && <fieldset key={state} className="profile-fields profile-pair-fields">
           <legend>{valueLabel}</legend>
-          <label><span>X shrinkage (%)</span><input name="shrinkage_x" autoComplete="off" required={!unknown}
+          <label><span>{shellMessage("profile-shrinkage-x")}</span><input name="shrinkage_x" autoComplete="off" required={!unknown}
             defaultValue={profileValueLabel(pairValues[0] ?? "")} /></label>
-          <label><span>Y shrinkage (%)</span><input name="shrinkage_y" autoComplete="off" required={!unknown}
+          <label><span>{shellMessage("profile-shrinkage-y")}</span><input name="shrinkage_y" autoComplete="off" required={!unknown}
             defaultValue={profileValueLabel(pairValues[1] ?? "")} /></label>
         </fieldset>}
         {state !== "choice" && pens && <fieldset key={state} className="profile-fields profile-pen-fields">
@@ -1828,17 +1828,19 @@ function ProfileNotchInput({ value, shapes, unknown }: {
   };
   return <fieldset className="profile-fields profile-notch-fields">
     <legend>{unknown ? shellMessage("profile-uncertainty-default") : shellMessage("profile-uncertainty-value")}</legend>
-    <label><span>Shape</span><select name="code" required={!unknown} defaultValue={savedValue("code")}>
-      <option value="" disabled={!unknown}>{unknown ? "Choose a shape for the default" : "Choose a shape"}</option>
+    <label><span>{shellMessage("profile-notch-shape")}</span><select name="code" required={!unknown} defaultValue={savedValue("code")}>
+      <option value="" disabled={!unknown}>
+        {unknown ? shellMessage("profile-notch-choose-default") : shellMessage("profile-notch-choose")}
+      </option>
       {shapes.map(({ label, value }) => <option key={value} value={value}>{label}</option>)}
     </select></label>
-    <label><span>Depth (mm)</span><input name="depth_mm" inputMode="decimal" required={!unknown}
+    <label><span>{shellMessage("profile-notch-depth")}</span><input name="depth_mm" inputMode="decimal" required={!unknown}
       autoComplete="off" defaultValue={savedValue("depth_mm")} /></label>
-    <label><span>Width (mm, optional)</span><input name="width_mm" inputMode="decimal"
+    <label><span>{shellMessage("profile-notch-width")}</span><input name="width_mm" inputMode="decimal"
       autoComplete="off" defaultValue={savedValue("width_mm")} /></label>
-    <label><span>Sample value (mm)</span><input name="sample_mm" inputMode="decimal" required={!unknown}
+    <label><span>{shellMessage("profile-notch-sample")}</span><input name="sample_mm" inputMode="decimal" required={!unknown}
       autoComplete="off" defaultValue={savedValue("sample_mm")} aria-describedby="profile-notch-sample-hint" />
-      <small id="profile-notch-sample-hint">Stored in the profile. Sample-room exports use the depth in Sample notch.</small>
+      <small id="profile-notch-sample-hint">{shellMessage("profile-notch-sample-hint")}</small>
     </label>
   </fieldset>;
 }

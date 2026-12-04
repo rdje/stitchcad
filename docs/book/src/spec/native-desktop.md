@@ -597,6 +597,10 @@ preparing a named DXF draft. For an **Unknown** notch, leave the
 geometry blank or enter a complete offered default and choose the
 artifact effect. [Notch fields and writer behavior](factory-profiles.md#a-parameter)
 
+The expanded-text preview expands the shape prompt, dimensions and
+sample-value hint. The millimetre symbol stays readable. Production
+and sample notches retain their own saved dimensions.
+
 ### Edit material shrinkage
 
 In **Edit parameters**, choose **Material shrinkage**. For example,
@@ -604,6 +608,7 @@ choose **Known**, use `2.125` for **X shrinkage (%)** and `-1.375` for
 **Y shrinkage (%)**, then choose **Preview change**. The resulting
 edition keeps the exact X and Y percentages and their stage after
 grading and before export.
+Expanded text keeps the X and Y axis labels and percent symbol readable.
 
 For **Unknown**, leave both default inputs empty or supply both X and Y.
 Choose an artifact effect if needed while the measurement is open.

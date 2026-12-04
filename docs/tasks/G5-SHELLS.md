@@ -195,6 +195,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.web-parameter-domains` `done` (1359).
 - ID: `G5-SHELLS.12.catalog.native-parameter-domains` `done` (1360).
 - ID: `G5-SHELLS.12.catalog.web-parameter-compound` `done` (1361).
+- ID: `G5-SHELLS.12.catalog.native-parameter-compound` `done` (1362).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -216,13 +217,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-parameter-compound` | `pending` | Notch and shrinkage controls. |
+| 1 | `G5-SHELLS.12.catalog.retention-2` | `pending` | Catalogue rows near cap. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-parameter-compound
-- [x] Root cause — notch shape prompt stayed inline (rc=1).
-- [x] Addressed — 406 IDs and compound field replay (rc=0).
-- [x] No regression — four previews, four editions, missing field refusals and book (rc=0).
+### G5-SHELLS.12.catalog.native-parameter-compound
+- [x] Root cause — React shape prompt stayed inline (rc=1).
+- [x] Addressed — 406 IDs, TS build and compound IPC replay (rc=0).
+- [x] No regression — exact browser parity, incomplete inputs, reopen and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1361.
+Seed `0e468ab0`. STITCHCAD-G1-1362.

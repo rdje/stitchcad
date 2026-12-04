@@ -6,9 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
-## STITCHCAD-G1-1361 — localize browser notch and shrinkage controls
-Keep exact dimensions and percentages. Record distance.
+## STITCHCAD-G1-1362 — share desktop notch and shrinkage controls
+Match browser proposals and saved dimensions.
 
+## STITCHCAD-G1-1361 — expand browser notch and shrinkage labels, report distance
 ## STITCHCAD-G1-1360 — share desktop allowed values, match browser reports and bytes
 ## STITCHCAD-G1-1359 — expand browser allowed values, preserve exact solver order and focus
 ## STITCHCAD-G1-1358 — share desktop value labels, four browser matches and reopen
@@ -49,17 +50,9 @@ Show exact HPGL target widths (D521).
 ## STITCHCAD-G1-1335 — expand browser grading verdicts with exact readings
 ## STITCHCAD-G1-1334 — expand browser grading and export labels
 
-## STITCHCAD-G1-1333 — localize desktop piece inspection
-
-Share cut and material labels.
-
-## STITCHCAD-G1-1332 — localize browser piece inspection
-
-Expand cut instructions.
-
-## STITCHCAD-G1-1331 — localize desktop project controls
-
-Expand the open form and project summary.
+## STITCHCAD-G1-1333 — share desktop piece cut and material labels
+## STITCHCAD-G1-1332 — expand browser cut instructions
+## STITCHCAD-G1-1331 — expand desktop open form and project summary
 
 ## STITCHCAD-G1-1330 — localize browser project controls
 
