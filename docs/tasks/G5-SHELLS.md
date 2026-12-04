@@ -185,6 +185,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - 13 closed catalogue leaves (1364–1376): `git show e365efd630b5f499accd6f30ca60981cddb15a5c:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.12.catalog.retention-3` `done` (1377).
 - ID: `G5-SHELLS.12.catalog.native-observation-review` `done` (1378).
+- ID: `G5-SHELLS.12.catalog.web-withdrawal-inputs` `done` (1379).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -193,13 +194,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-withdrawal-inputs` | `pending` | Evidence withdrawal form. |
+| 1 | `G5-SHELLS.12.catalog.native-withdrawal-inputs` | `pending` | Desktop withdrawal form. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-observation-review
-- [x] Root cause — inline desktop review status and an edition label for evidence saves (red rc=1).
-- [x] Addressed — 474 IDs, TS build, localized review, save and refusal IPC replay (rc=0).
-- [x] No regression — browser-matched ledger, token, input replay, reopen and book (rc=0).
+### G5-SHELLS.12.catalog.web-withdrawal-inputs
+- [x] Root cause — browser withdrawal action stayed inline (rc=1).
+- [x] Addressed — 479 IDs and equal Wasm previews by active row and direct ID (rc=0).
+- [x] No regression — exact ID focus, six refusals, edit guard, image and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1378.
+Seed `0e468ab0`. STITCHCAD-G1-1379.

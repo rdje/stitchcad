@@ -604,3 +604,9 @@ profile-observation-hint-length = Millimetres, for example 1500.25.
 profile-observation-hint-pair = A { "JSON" } pair, for example { "[\"-0.8\", \"1.25\"]" }.
 profile-observation-hint-notch = A { "JSON" } record with the notch code and dimensions.
 profile-observation-hint-pens = A { "JSON" } object with registered pen functions and numbers.
+
+profile-withdrawal-record = Withdraw an observation
+profile-withdrawal-region = Evidence withdrawal
+profile-withdrawal-id = New withdrawal ID
+profile-withdrawal-reason = Reason
+profile-withdrawal-preview = Preview withdrawal

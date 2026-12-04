@@ -199,7 +199,7 @@
           <button id="add-profile-requirement" type="button" aria-controls="profile-requirement-edit" aria-expanded="false" hidden></button>
           <button id="edit-profile-evidence" type="button" aria-controls="profile-evidence-edit" aria-expanded="false" hidden></button>
           <button id="record-profile-observation" type="button" aria-controls="profile-observation-edit" aria-expanded="false" hidden></button>
-          <button id="withdraw-profile-observation" type="button" aria-controls="profile-withdrawal-edit" aria-expanded="false" hidden>Withdraw an observation</button>
+          <button id="withdraw-profile-observation" type="button" aria-controls="profile-withdrawal-edit" aria-expanded="false" hidden></button>
           <section id="profile-uncertainty" class="profile-review" tabindex="-1" hidden>
             <details id="profile-format-policy">
               <summary id="profile-format-policy-title"></summary>
@@ -379,15 +379,15 @@
             <section id="profile-observation-preview" class="profile-review" hidden></section>
             <button id="save-profile-observation" type="button" hidden disabled></button>
           </section>
-          <section id="profile-withdrawal-edit" aria-label="Evidence withdrawal" hidden>
+          <section id="profile-withdrawal-edit" hidden>
             <form id="profile-withdrawal-form">
               <fieldset id="profile-withdrawal-controls" class="profile-fields" disabled>
-                <label>Observation ID <input id="profile-withdrawal-subject" name="revokes" required autocomplete="off"></label>
-                <label>New withdrawal ID <input name="id" required autocomplete="off"></label>
-                <label>Observer <input name="observer" required></label>
-                <label>Date <input name="date" type="date" required></label>
-                <label>Reason <textarea name="reason" required rows="3"></textarea></label>
-                <button type="submit">Preview withdrawal</button>
+                <label><span id="profile-withdrawal-subject-label"></span> <input id="profile-withdrawal-subject" name="revokes" required autocomplete="off"></label>
+                <label><span id="profile-withdrawal-id-label"></span> <input name="id" required autocomplete="off"></label>
+                <label><span id="profile-withdrawal-observer-label"></span> <input name="observer" required></label>
+                <label><span id="profile-withdrawal-date-label"></span> <input name="date" type="date" required></label>
+                <label><span id="profile-withdrawal-reason-label"></span> <textarea name="reason" required rows="3"></textarea></label>
+                <button id="preview-profile-withdrawal" type="submit"></button>
               </fieldset>
             </form>
             <section id="profile-withdrawal-preview" class="profile-review" aria-label="Proposed withdrawal" hidden></section>

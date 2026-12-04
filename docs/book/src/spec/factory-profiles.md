@@ -1158,6 +1158,11 @@ citations**. Choose the field and select **Withdraw** beside an active
 observation to fill its ID. To enter a known ID directly, use
 **Withdraw an observation** in the saved-edition panel.
 
+The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
+expands the browser withdrawal form labels and preview action. The
+observation ID filled by **Withdraw** remains exact. When entering an
+ID directly, copy it from the evidence row, including any punctuation.
+
 Give the withdrawal a new ID, your name, the date and a reason. For
 example, use `ev:2026-07-14:units-withdrawal` when the test run above
 was withdrawn. Select **Preview withdrawal** and check both the proposed

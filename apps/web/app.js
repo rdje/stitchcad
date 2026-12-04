@@ -836,6 +836,17 @@ function configureProfileObservationControls(message) {
   saveProfileObservation.textContent = message("profile-observation-save");
 }
 
+function configureProfileWithdrawalControls(message) {
+  profileWithdrawalButton.textContent = message("profile-withdrawal-record");
+  profileWithdrawalPanel.setAttribute("aria-label", message("profile-withdrawal-region"));
+  document.getElementById("profile-withdrawal-subject-label").textContent = message("profile-observation-id");
+  document.getElementById("profile-withdrawal-id-label").textContent = message("profile-withdrawal-id");
+  document.getElementById("profile-withdrawal-observer-label").textContent = message("profile-observation-observer");
+  document.getElementById("profile-withdrawal-date-label").textContent = message("profile-observation-date");
+  document.getElementById("profile-withdrawal-reason-label").textContent = message("profile-withdrawal-reason");
+  document.getElementById("preview-profile-withdrawal").textContent = message("profile-withdrawal-preview");
+}
+
 function configureDraftExportControls(message) {
   document.getElementById("export-format-label").textContent = message("draft-export-format");
   document.getElementById("export-format-canonical").textContent = message("draft-pattern-json");
@@ -1073,6 +1084,7 @@ async function start() {
   configureProfileRequirementControls(shellMessage);
   configureProfileCitationControls(shellMessage);
   configureProfileObservationControls(shellMessage);
+  configureProfileWithdrawalControls(shellMessage);
   configureDraftExportControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
