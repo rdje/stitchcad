@@ -138,8 +138,9 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.rule-limit.native` `done` (1258, length limits).
 - ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2, Boolean evidence respects domains).
 - ID: `G5-SHELLS.6.compact-task-status` `done` (1260, preserved completed statuses under the line cap).
-- ID: `G5-SHELLS.6.evidence-candidates`
-  Status: `pending` (list observations that match a saved field).
+- ID: `G5-SHELLS.6.evidence-candidates` `done` (1261, exact field observations and statuses).
+- ID: `G5-SHELLS.6.evidence-citations`
+  Status: `pending` (review citation IDs while preserving exact saved values).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -159,13 +160,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-candidates` | `pending` | List evidence eligible for citation. |
+| 1 | `G5-SHELLS.6.evidence-citations` | `pending` | Review citation changes on a saved field. |
 ## Acceptance Checklist
-### G5-SHELLS.6.compact-task-status
-- [x] Root cause — `python3 -I -B target/tmp/check-compact-task-status.py target/tmp/before-compact-task-status.sh` lost inline statuses (rc=1).
-- [x] Addressed — same probe with `scripts/check_roadmap_lock.sh --compare-index` preserves all prior IDs/statuses and correctly refuses blocked leaves (rc=0).
-- [x] No regression — `bash scripts/check_roadmap_lock.sh --self-test` 51 arms, live-doc, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.evidence-candidates
+- [x] Root cause — `python3 -I -B target/tmp/check-list-profile-evidence-tool.py target/tmp/before-list-profile-evidence-mcp` found no evidence list tool (rc=1).
+- [x] Addressed — exact MCP `profile_evidence_listing_keeps_only_matching_observations` checks scope, authority, statuses and prior bytes (rc=0).
+- [x] No regression — D516 MCP recovery probe, tool schema, book listing, mdBook and censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Compacted 114 statuses. Old graph comparison and size pass.
+2026-12-04 UTC. Evidence listing, D516 and book pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1260.
+Seed `0e468ab0`. STITCHCAD-G1-1261.

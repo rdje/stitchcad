@@ -3505,6 +3505,39 @@ impl<R: Repository> Running<R> {
         self.checked_profile_pin(profile_id, edition, &ledger)
     }
 
+    /// Lists observations eligible for citation by one field in an exact saved edition.
+    /// # Errors
+    /// The caller needs Inspect authority and a valid edition, ledger and declared field.
+    pub fn list_profile_evidence(
+        &self,
+        profile_id: &str,
+        edition: &str,
+        field: &str,
+    ) -> Result<Value, Failure> {
+        let ledger = self.profile_edition_ledger()?;
+        let profile = self.checked_profile_pin(profile_id, edition, &ledger)?;
+        let parameter = profile
+            .parameters
+            .iter()
+            .find(|parameter| parameter.name == field)
+            .ok_or_else(|| {
+                Failure::inspection(
+                    "profile_evidence_parameter",
+                    format!("The saved profile has no field named {field}."),
+                )
+            })?;
+        let observations = ledger.observations_for(&profile, parameter);
+        Ok(Value::Object(BTreeMap::from([
+            ("profile_id".to_owned(), Value::Text(profile.profile_id)),
+            (
+                "content_version".to_owned(),
+                Value::Text(profile.content_version.to_string()),
+            ),
+            ("parameter".to_owned(), Value::Text(field.to_owned())),
+            ("observations".to_owned(), Value::List(observations)),
+        ])))
+    }
+
     fn checked_profile_pin(
         &self,
         profile_id: &str,

@@ -1,5 +1,5 @@
 use super::{date_is_valid, read_id, text_entry, ClaimScope, EvidenceRecord, ObservationResult};
-use crate::schema::{entry, Reader, Refusal};
+use crate::schema::{entry, Parameter, Profile, Reader, Refusal};
 use sc_store::{parse, FilePath, Project, Value};
 use std::collections::BTreeMap;
 
@@ -277,6 +277,32 @@ impl EvidenceLedger {
             Event::Observation(_) => None,
             Event::Revocation(record) => Some(record),
         }
+    }
+
+    /// Observations that can be cited for a field in a checked edition, in ledger order.
+    /// Historical observations retain their current superseded or revoked status.
+    #[must_use]
+    pub fn observations_for(&self, profile: &Profile, parameter: &Parameter) -> Vec<Value> {
+        self.events
+            .iter()
+            .filter_map(|event| {
+                let Event::Observation(record) = event else {
+                    return None;
+                };
+                if !record.scope().matches_profile(profile, parameter) {
+                    return None;
+                }
+                let status = match self.ended.get(record.id()) {
+                    None => "active",
+                    Some(Ended::Superseded) => "superseded",
+                    Some(Ended::Revoked) => "revoked",
+                };
+                Some(Value::Object(BTreeMap::from([
+                    entry("observation", record.to_value()),
+                    text_entry("status", status),
+                ])))
+            })
+            .collect()
     }
 
     /// Derives the current badge for the exact observed field, settings and bytes.

@@ -7228,6 +7228,156 @@ fn profile_numeric_requirement_preview_preserves_exact_millimetres() {
 }
 
 #[test]
+fn profile_evidence_listing_keeps_only_matching_observations() {
+    let directory = project("profile-evidence-list");
+    let mut server = Server::start(&directory, &[]);
+    let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
+    server
+        .call("start_design", &opening())
+        .expect("open a project");
+    let mut base = server
+        .call("preview_profile_setup", setup)
+        .expect("guided base edition");
+    let Value::Object(reply) = &mut base else {
+        panic!("guided preview");
+    };
+    let Some(Value::Object(profile)) = reply.get_mut("profile") else {
+        panic!("profile fields");
+    };
+    let Some(Value::List(parameters)) = profile.get_mut("parameters") else {
+        panic!("profile parameters");
+    };
+    let cut = parameters
+        .iter_mut()
+        .find(|parameter| {
+            parameter
+                .as_object()
+                .and_then(|fields| fields.get("name"))
+                .and_then(Value::as_text)
+                == Some("cut_sew_swap")
+        })
+        .expect("cut layer field");
+    *cut = parse(r#"{"name":"cut_sew_swap","type":"bool","state":"choice","domain":[false]}"#)
+        .expect("false-only choice");
+    server
+        .call("stage_profile", &compact(&base))
+        .expect("stage base");
+    server.call("save_project", "{}").expect("save the base");
+    server.close();
+
+    let observation = r#"{"schema_version":1,"id":"ev:first","claim":{"profile_id":"cutting-room","content_version":"1.0.0","parameter":"cut_sew_swap","value":false},"system":{"vendor":"Example","product":"CAD","version":"13.2"},"target":"dxf-aama-named","import_settings":{"units":"mm"},"artifact_hashes":{"exports/skirt.dxf":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"procedure":"Inspect the cut layer","observer":"Synthetic fixture","date":"2026-12-04","result":"accepted"}"#;
+    let correction = observation.replace(
+        "\"id\":\"ev:first\"",
+        "\"id\":\"ev:correction\",\"supersedes\":\"ev:first\"",
+    );
+    let current = observation.replace("ev:first", "ev:current");
+    let wrong_value = observation
+        .replace("ev:first", "ev:wrong-value")
+        .replace("false", "true");
+    let wrong_system = observation
+        .replace("ev:first", "ev:wrong-system")
+        .replace("13.2", "12.2");
+    let wrong_target = observation
+        .replace("ev:first", "ev:wrong-target")
+        .replace("dxf-aama-named", "pdf-a0");
+    let future = observation
+        .replace("ev:first", "ev:future")
+        .replace("1.0.0", "1.1.0");
+    let withdrawal = r#"{"id":"ev:withdrawal","revokes":"ev:correction","observer":"Synthetic fixture","date":"2026-12-04","reason":"Receiver run withdrawn"}"#;
+    let mut events: Vec<String> = [observation, &correction]
+        .into_iter()
+        .map(|record| format!(r#"{{"observation":{record}}}"#))
+        .collect();
+    events.push(format!(r#"{{"revocation":{withdrawal}}}"#));
+    events.extend(
+        [current, wrong_value, wrong_system, wrong_target, future]
+            .into_iter()
+            .map(|record| format!(r#"{{"observation":{record}}}"#)),
+    );
+    let ledger = format!(r#"{{"schema_version":1,"events":[{}]}}"#, events.join(","));
+    let ledger_path = directory.join("profiles/evidence.json");
+    let base_path = directory.join("profiles/cutting-room/1.0.0.json");
+    std::fs::write(&ledger_path, &ledger).expect("fixture ledger");
+    let base_bytes = std::fs::read(&base_path).expect("base bytes");
+    let query =
+        r#"{"profile_id":"cutting-room","content_version":"1.0.0","parameter":"cut_sew_swap"}"#;
+
+    let mut denied = Server::start(&directory, &["--authority", "propose"]);
+    assert_eq!(
+        denied
+            .call("list_profile_evidence", query)
+            .expect_err("missing Inspect authority")
+            .0,
+        "unauthorized"
+    );
+    denied.close();
+    let mut reader = Server::start(&directory, &["--authority", "inspect"]);
+    reader
+        .call("open_project", "{}")
+        .expect("open saved project");
+    let trace = reader.call("trace", "{}").expect("before query");
+    let report = reader
+        .call("list_profile_evidence", query)
+        .expect("read eligible observations");
+    let report = report.as_object().expect("query report");
+    assert_eq!(report["profile_id"].as_text(), Some("cutting-room"));
+    assert_eq!(report["content_version"].as_text(), Some("1.0.0"));
+    assert_eq!(report["parameter"].as_text(), Some("cut_sew_swap"));
+    let observations = report["observations"].as_list().expect("observations");
+    assert_eq!(observations.len(), 3);
+    for (row, (id, status)) in observations.iter().zip([
+        ("ev:first", "superseded"),
+        ("ev:correction", "revoked"),
+        ("ev:current", "active"),
+    ]) {
+        let row = row.as_object().expect("observation row");
+        let record = row["observation"]
+            .as_object()
+            .expect("canonical observation");
+        assert_eq!(record["id"].as_text(), Some(id));
+        assert_eq!(row["status"].as_text(), Some(status));
+        let claim = record["claim"].as_object().expect("observed field");
+        assert_eq!(claim["value"], Value::Bool(false));
+    }
+    let empty = reader
+        .call(
+            "list_profile_evidence",
+            &query.replace("cut_sew_swap", "units"),
+        )
+        .expect("a field without evidence");
+    assert!(empty.as_object().expect("query report")["observations"]
+        .as_list()
+        .expect("empty observations")
+        .is_empty());
+    for (query, code) in [
+        (
+            query.replace("cut_sew_swap", "notch_encoding"),
+            "profile_evidence_parameter",
+        ),
+        (query.replace("\"parameter\"", "\"extra\""), "invalid_input"),
+        (query.replace("1.0.0", "9.0.0"), "profile_edition_missing"),
+    ] {
+        assert_eq!(
+            reader
+                .call("list_profile_evidence", &query)
+                .expect_err("invalid query")
+                .0,
+            code
+        );
+    }
+    assert_eq!(reader.call("trace", "{}").expect("after query"), trace);
+    reader.close();
+    assert_eq!(
+        std::fs::read_to_string(&ledger_path).expect("ledger bytes"),
+        ledger
+    );
+    assert_eq!(
+        std::fs::read(&base_path).expect("prior profile"),
+        base_bytes
+    );
+}
+
+#[test]
 fn the_book_lists_every_tool_and_what_it_needs() {
     let chapter = include_str!("../../../docs/book/src/spec/api-and-mcp.md");
     for tool in TOOLS {

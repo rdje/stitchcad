@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1261 — list eligible profile evidence
+
+MCP lists scoped observations and their current status.
+
 ## STITCHCAD-G1-1260 — compact completed task statuses
 
 The task reader preserves both formats and the line cap.
@@ -34,19 +38,15 @@ Save a checked choice rule in a new edition.
 ## STITCHCAD-G1-1254 — create choice rules in the browser
 
 Review field, scope, source and checks before saving.
-
 ## STITCHCAD-G1-1253 — preview guided choice rules
 
 MCP appends hard choice rules and checks conflicts.
-
 ## STITCHCAD-G1-1252 — reorder or remove saved profile rules on desktop
 
 Desktop saves exact rules in a new edition.
-
 ## STITCHCAD-G1-1251 — reorder or remove saved profile rules in the browser
 
 Review order and save exact retained rules.
-
 ## STITCHCAD-G1-1250 — restore notch labels in Factory Profile rules
 
 MCP restores notch labels. A test checks registry coverage.
@@ -103,13 +103,13 @@ Desktop adds open numeric, Boolean and enum fields and saves reviewed answers ex
 Browser groups saved and undeclared fields and saves exact numeric, Boolean and enum answers.
 ## STITCHCAD-G1-1232 — save exact reviewed Factory Profile changes in the desktop app
 
-Desktop saves the canonical reviewed edition and refreshes its list. Checks cover prior editions, stale reviews and rollback on save refusal.
+Desktop saves the exact review and refreshes its list. Checks cover earlier editions, stale reviews and rollback.
 ## STITCHCAD-G1-1231 — preview scalar Factory Profile edits in the desktop app
 
 Desktop previews scalar edits in undrafted projects and checks earlier bytes and stale sessions.
 ## STITCHCAD-G1-1230 — attest a managed ReasonBraid listener during session handoff
 
-D513. The session handoff option checks the local supervisor, worker and ready listener status. A held project file still blocks the handoff. Cleanup uses the strict census.
+D513. Handoff attests the supervisor, worker and ready listener. Held project files still block. Cleanup uses the strict census.
 ## STITCHCAD-G1-1229 — save exact reviewed Factory Profile changes in the browser
 
 Browser saves the exact reviewed edition to the image and refreshes the list. Editing again clears the review.
@@ -121,7 +121,7 @@ Browser previews scalar fields and target constraints. Replay preserves exact va
 MCP previews one typed field and its discrete constraints. Checks preserve authored rules and original files and refuse invalid editions.
 ## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
 
-MCP describes 13 registered fields, their labels, choices and domains, even before project open. The four setup questions keep their types.
+MCP describes 13 fields, labels, choices and domains before project open. Setup question types stay intact.
 ## STITCHCAD-G1-1225 — inspect saved Factory Profile editions in the desktop app
 
 Desktop lists checked editions and exact values, with stale-request and unreadable-file checks.

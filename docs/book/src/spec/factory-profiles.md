@@ -977,6 +977,35 @@ only citations matching the field's value, receiver and accepted target.
 Use `stage_profile` and `save_project` to append the corrected edition.
 The original edition and evidence ledger retain their saved bytes.
 
+### Find evidence for a saved field
+
+Open the project and call `list_profile_evidence` with Inspect authority.
+For example, to find observations matching the cut layer setting in
+edition 1.0.0, use the exact profile name, edition and field.
+
+```json
+{
+  "profile_id": "cutting-room",
+  "content_version": "1.0.0",
+  "parameter": "cut_sew_swap"
+}
+```
+
+The list follows ledger order and includes only observations that match
+the field's value or allowed choices, profile, receiver and accepted
+target. A record from a later edition is outside that scope. An open
+field or a field with no matching observations gives an empty list.
+
+| Status | Meaning |
+| --- | --- |
+| `active` | The observation remains current for its exact claim |
+| `superseded` | A later observation replaced this record for the same claim |
+| `revoked` | The observation was withdrawn |
+
+Each row retains the observation, including its recorded result, source
+and artifact hashes. Listing leaves the profile and evidence ledger
+intact. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
+
 ## A profile on the shelf
 
 The test reads the roadmap example and checks the canonical output against the recorded digest.
