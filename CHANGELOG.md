@@ -6,9 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
-## STITCHCAD-G1-1357 — localize browser parameter values and provenance
-Four previews and exact width save.
+## STITCHCAD-G1-1358 — share desktop values and provenance labels
+Four browser matches and exact reopen.
 
+## STITCHCAD-G1-1357 — expand browser parameter labels, four previews and exact save
 ## STITCHCAD-G1-1356 — share desktop parameter review and save controls
 ## STITCHCAD-G1-1355 — expand browser parameter groups, states and actions
 ## STITCHCAD-G1-1354 — share desktop format controls and decisions
@@ -19,13 +20,8 @@ Four previews and exact width save.
 ## STITCHCAD-G1-1350 — localize desktop edition details and rule headings
 ## STITCHCAD-G1-1349 — expand browser edition details and rule headings
 
-## STITCHCAD-G1-1348 — localize desktop saved editions
-
-Share inventory and reading messages.
-
-## STITCHCAD-G1-1347 — localize browser saved editions
-
-Expand edition controls and read messages.
+## STITCHCAD-G1-1348 — share desktop edition inventory and reading messages
+## STITCHCAD-G1-1347 — expand browser edition controls and read messages
 
 ## STITCHCAD-G1-1346 — retain closed G5 catalogue leaves
 

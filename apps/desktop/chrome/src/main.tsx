@@ -1618,6 +1618,7 @@ function ProfileParameterChange({
     : domain.length === 0 ? spec.choices
       : domain.flatMap((permitted) => spec.choices.filter(({ value }) => value === permitted));
   const unknown = state === "unknown";
+  const valueLabel = unknown ? shellMessage("profile-uncertainty-default") : shellMessage("profile-uncertainty-value");
   const currentValue = unknown ? parameter.default : parameter.value;
   const answer = selectedValue === undefined ? currentValue : selectedValue;
   const choiceAnswer = numeric && typeof answer === "string" ? answer.trim() : answer;
@@ -1693,7 +1694,7 @@ function ProfileParameterChange({
             <option value="preference">{shellMessage("profile-review-preference")}</option>
             <option value="choice" disabled={spec.kind !== "bool" && domain.length === 0}>{shellMessage("profile-review-choice")}</option>
           </select></label>
-          {state !== "choice" && !notch && !pair && !pens && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
+          {state !== "choice" && !notch && !pair && !pens && <label key={state}><span>{valueLabel}</span>
             {numberInput ? <input name="value" inputMode="decimal" autoComplete="off" required={!unknown}
               value={answer == null ? "" : profileValueLabel(answer)}
               onChange={(event) => setSelectedValue(event.currentTarget.value)} />
@@ -1702,15 +1703,19 @@ function ProfileParameterChange({
                   const index = event.currentTarget.value;
                   setSelectedValue(index === "" ? null : options[Number(index)]?.value ?? null);
                 }}>
-                <option value="" disabled={!unknown}>{unknown ? "No default" : "Choose a value"}</option>
+                <option value="" disabled={!unknown}>
+                  {unknown ? shellMessage("profile-parameter-no-default") : shellMessage("profile-parameter-choose-value")}
+                </option>
                 {options.map(({ label }, index) => <option key={index} value={index}>{label}</option>)}
               </select>}
           </label>}
-          {unknown && <label><span>Artifact effect</span><select name="artifact_effect" defaultValue={parameter.artifact_effect ?? ""}>
-            <option value="">Use the project policy</option><option value="blocks_release">Blocks release</option>
-            <option value="blocks_all">Blocks all artifacts</option>
+          {unknown && <label><span>{shellMessage("profile-uncertainty-effect")}</span>
+            <select name="artifact_effect" defaultValue={parameter.artifact_effect ?? ""}>
+              <option value="">{shellMessage("profile-parameter-project-policy")}</option>
+              <option value="blocks_release">{shellMessage("profile-parameter-block-release")}</option>
+              <option value="blocks_all">{shellMessage("profile-parameter-block-all")}</option>
           </select></label>}
-          {state === "preference" && <label><span>Source of preference</span>
+          {state === "preference" && <label><span>{shellMessage("profile-parameter-preference-source")}</span>
             <input name="provenance" required defaultValue={parameter.provenance ?? ""} /></label>}
         </div>
         {editAllowedValues && <ProfileAllowedValues spec={spec} domain={allowedValues}
@@ -1718,20 +1723,20 @@ function ProfileParameterChange({
           onChange={updateAllowedValues} />}
         {state !== "choice" && notch && <ProfileNotchInput key={state} value={currentValue} shapes={notchShapes} unknown={unknown} />}
         {state !== "choice" && pair && <fieldset key={state} className="profile-fields profile-pair-fields">
-          <legend>{unknown ? "Offered default" : "Value"}</legend>
+          <legend>{valueLabel}</legend>
           <label><span>X shrinkage (%)</span><input name="shrinkage_x" autoComplete="off" required={!unknown}
             defaultValue={profileValueLabel(pairValues[0] ?? "")} /></label>
           <label><span>Y shrinkage (%)</span><input name="shrinkage_y" autoComplete="off" required={!unknown}
             defaultValue={profileValueLabel(pairValues[1] ?? "")} /></label>
         </fieldset>}
         {state !== "choice" && pens && <fieldset key={state} className="profile-fields profile-pen-fields">
-          <legend>{unknown ? "Offered default" : "Value"}</legend>
+          <legend>{valueLabel}</legend>
           {penFunctions.map(({ label, value }) => <label key={value}><span>{label}</span>
             <input name={value} inputMode="numeric" autoComplete="off"
               defaultValue={profileValueLabel(penValues[value] ?? "")} /></label>)}
         </fieldset>}
         {Boolean(parameter.evidence?.length) && <label className="clear-profile-evidence">
-          <input name="clear_evidence" type="checkbox" />Clear this field’s evidence references for the proposed edition
+          <input name="clear_evidence" type="checkbox" />{shellMessage("profile-parameter-clear-evidence")}
         </label>}
         <button type="submit">{shellMessage("profile-change-preview")}</button>
       </fieldset>
@@ -1822,7 +1827,7 @@ function ProfileNotchInput({ value, shapes, unknown }: {
     return typeof saved === "string" ? saved : "";
   };
   return <fieldset className="profile-fields profile-notch-fields">
-    <legend>{unknown ? "Offered default" : "Value"}</legend>
+    <legend>{unknown ? shellMessage("profile-uncertainty-default") : shellMessage("profile-uncertainty-value")}</legend>
     <label><span>Shape</span><select name="code" required={!unknown} defaultValue={savedValue("code")}>
       <option value="" disabled={!unknown}>{unknown ? "Choose a shape for the default" : "Choose a shape"}</option>
       {shapes.map(({ label, value }) => <option key={value} value={value}>{label}</option>)}

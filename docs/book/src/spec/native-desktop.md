@@ -533,6 +533,11 @@ Previewing works with an open saved project, including one without a
 drawing. It leaves the saved editions intact.
 [Typed preview contract](factory-profiles.md#preview-a-parameter-change)
 
+The expanded-text preview also expands **Offered default**, **Artifact
+effect**, **Source of preference** and the evidence checkbox. For
+example, choose **Preference** and **Centimetres**, then enter the
+source. The preview keeps the selected units and the source text.
+
 ### Add a parameter
 
 In **Edit parameters**, choose a field under **Add a field**. It starts
