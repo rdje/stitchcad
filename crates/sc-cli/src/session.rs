@@ -852,36 +852,35 @@ impl<R: Repository> Session<R> {
                 }
             }
         }
-        let write = |project: &mut sc_store::Project, target: &str, bytes: String| {
+        let mut files = Vec::new();
+        let mut prepare = |target: &str, bytes: String| -> Result<(), Failure> {
             let path = output_path(target).map_err(fail)?;
-            project
-                .set_file(path, bytes)
-                .map_err(|error| fail(error.to_string()))
+            files.push((path, bytes.into_bytes()));
+            Ok(())
         };
         if let Some(target) = fields.get("path").and_then(Value::as_text) {
             let mut whole = BTreeMap::new();
             whole.insert("sample".to_owned(), Value::Text(table.sample().to_owned()));
             whole.insert("sizes".to_owned(), Value::List(family));
-            write(&mut self.base, target, Value::Object(whole).to_text())?;
+            prepare(target, Value::Object(whole).to_text())?;
         }
         // Written whether or not anything differs, since a report that only appears when something is wrong says nothing when it is absent.
         if let Some(target) = fields.get("equivalence_path").and_then(Value::as_text) {
             let mut whole = equivalence.clone();
             whole.insert("quantities".to_owned(), Value::List(quantities));
-            write(&mut self.base, target, Value::Object(whole).to_text())?;
+            prepare(target, Value::Object(whole).to_text())?;
         }
         if let Some(target) = fields.get("rules_path").and_then(Value::as_text) {
-            write(&mut self.base, target, table.to_value().to_text())?;
+            prepare(target, table.to_value().to_text())?;
         }
         if let Some(target) = fields.get("rul").and_then(Value::as_text) {
             let artifact = sc_grading::to_rul(&table).map_err(|error| fail(error.to_string()))?;
-            write(&mut self.base, target, artifact.text)?;
-            write(
-                &mut self.base,
-                &format!("{target}.record.json"),
-                artifact.record,
-            )?;
+            prepare(target, artifact.text)?;
+            prepare(&format!("{target}.record.json"), artifact.record)?;
         }
+        self.base
+            .set_files(files)
+            .map_err(|error| fail(error.to_string()))?;
         let mut result = BTreeMap::new();
         result.insert("sample".to_owned(), Value::Text(table.sample().to_owned()));
         result.insert(
@@ -1132,40 +1131,30 @@ impl<R: Repository> Session<R> {
             }
         }
         .map_err(|error| fail(error.to_string()))?;
-        let write = |project: &mut sc_store::Project, name: String, bytes: String| {
-            let path = output_path(&name).map_err(fail)?;
-            project
-                .set_file(path, bytes)
-                .map_err(|error| fail(error.to_string()))
-        };
-        let mut written = vec![format!("{target}.dxf"), format!("{target}.dxf.record.json")];
         let digest = sc_store::sha256_hex(artifact.text.as_bytes());
-        write(&mut self.base, format!("{target}.dxf"), artifact.text)?;
-        write(
-            &mut self.base,
-            format!("{target}.dxf.record.json"),
-            artifact.record,
-        )?;
+        let path = |suffix: &str| output_path(&format!("{target}{suffix}")).map_err(fail);
+        let mut files = vec![
+            (path(".dxf")?, artifact.text.into_bytes()),
+            (path(".dxf.record.json")?, artifact.record.into_bytes()),
+        ];
         // All contours carries no rules, so it has no table to go with it.
         if mode != sc_artifacts::GradingMode::AllContours {
             let rules = sc_grading::to_rul(&table).map_err(|error| fail(error.to_string()))?;
-            written.push(format!("{target}.rul"));
-            written.push(format!("{target}.rul.record.json"));
-            write(&mut self.base, format!("{target}.rul"), rules.text)?;
-            write(
-                &mut self.base,
-                format!("{target}.rul.record.json"),
-                rules.record,
-            )?;
+            files.push((path(".rul")?, rules.text.into_bytes()));
+            files.push((path(".rul.record.json")?, rules.record.into_bytes()));
         }
+        let written = files
+            .iter()
+            .map(|(path, _)| Value::Text(path.to_string()))
+            .collect();
+        self.base
+            .set_files(files)
+            .map_err(|error| fail(error.to_string()))?;
         let mut result = BTreeMap::new();
         result.insert("mode".to_owned(), Value::Text(mode.token().to_owned()));
         result.insert("target".to_owned(), Value::Text(mode.target().to_owned()));
         result.insert("dxf_sha256".to_owned(), Value::Text(digest));
-        result.insert(
-            "files".to_owned(),
-            Value::List(written.into_iter().map(Value::Text).collect()),
-        );
+        result.insert("files".to_owned(), Value::List(written));
         Ok(Value::Object(result))
     }
 

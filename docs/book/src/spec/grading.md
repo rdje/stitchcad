@@ -186,9 +186,9 @@ radian or more are treated as corners.
 `export_graded` takes a `mode`, `semantics` and a `path`, and writes one mode's files beside its record. [`notch_encoding`](notch-types.md) says how a numbered file carries a notch, and it is `drawn` unless it says `coded`. **No mode serves every receiver,** there is no universal one, and asking for one is refused. Which a receiver wants is its own to say, and none has said.
 
 A size label such as `XS Petite` is refused by the space-delimited rule
-format. D509 tracks the current partial staging after that refusal. A later
-save can keep the DXF and its record from `export_graded`, or the family
-from `grade` when it requests both a family and a rule file.
+format. Both `export_graded` and `grade` validate and prepare their entire
+requested file set before staging it. A refusal preserves previously staged
+and saved files, so the next save keeps the earlier complete output.
 
 | `mode` | Target | What it writes |
 | --- | --- | --- |

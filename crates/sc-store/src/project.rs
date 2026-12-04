@@ -134,10 +134,27 @@ impl Project {
         path: FilePath,
         bytes: impl Into<Vec<u8>>,
     ) -> Result<(), ProjectError> {
+        Self::check_file_path(&path)?;
+        self.files.insert(path, bytes.into());
+        Ok(())
+    }
+
+    /// Create or replace a set of files together. The last entry for a path wins.
+    ///
+    /// # Errors
+    /// A reserved path refuses the entire set before changing any file.
+    pub fn set_files(&mut self, files: Vec<(FilePath, Vec<u8>)>) -> Result<(), ProjectError> {
+        for (path, _) in &files {
+            Self::check_file_path(path)?;
+        }
+        self.files.extend(files);
+        Ok(())
+    }
+
+    fn check_file_path(path: &FilePath) -> Result<(), ProjectError> {
         if path.as_str() == MANIFEST || path.as_str().starts_with(".sc-store/") {
             return Err(ProjectError::NotAFile(path.to_string()));
         }
-        self.files.insert(path, bytes.into());
         Ok(())
     }
 

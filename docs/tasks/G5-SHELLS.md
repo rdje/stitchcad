@@ -19,7 +19,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `active`
 - ID: `G5-SHELLS.1`
   Status: `in_progress`
-  Goal: Tauri `native-full` on Windows, macOS and Linux, shared wgpu and `sc-api` chrome (ADR-0002). Verify one CI build per OS, domain separation and §10 startup, cancellation and resources.
+  Goal: shared Tauri, wgpu and `sc-api` on macOS, Windows and Linux (ADR-0002). Verify CI per OS, domain boundaries and §10 budgets.
 - ID: `G5-SHELLS.1.host`
   Status: `done` (`489f8a59`, macOS, D465–D466).
 - ID: `G5-SHELLS.1.canvas`
@@ -67,7 +67,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done` (`b91325ca`, Chrome profile measured).
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
-  Goal: Rust zoom, pan, fit, snap, pick, labels and measurements in user units. Match the book via the bus at micron precision (ADR-0002).
+  Goal: Rust zoom, pan, fit, snap, pick, labels and user-unit measurements via the bus at micron precision (ADR-0002).
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
 - ID: `G5-SHELLS.3.nav.web`
@@ -119,19 +119,19 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done` (1184, Wayland draws six labels with GTK navigation and measurement).
 - ID: `G5-SHELLS.4`
   Status: `done` (focused verification, live checks in `.10`).
-  Goal: list and select pieces with names, multiplicity, mirroring, fold, side, material, layer and labels. Edit fields or explain read-only values. Match preview labels to exports.
+  Goal: select pieces and show identity, quantity, mirror, fold, side, material, layer and export labels. Edit or explain read-only fields.
 - ID: `G5-SHELLS.4.list.web`
-  Status: `done` (1185, Rust and worker checks, live proof in `.10`).
+  Status: `done` (1185, Rust and worker checks).
 - ID: `G5-SHELLS.4.list.native`
   Status: `done` (`de50b2c7`, D503, macOS 27.2.1 shows five M × 1 rows, keeps on refusal, clears undrafted, seven hashes match).
 - ID: `G5-SHELLS.4.select.web`
-  Status: `done` (1189, closed browser cut outline, live proof in `.10`).
+  Status: `done` (1189, closed browser cut outline).
 - ID: `G5-SHELLS.4.select.native`
   Status: `done` (1190, native outline and active row, D504 in `.10`).
 - ID: `G5-SHELLS.4.labels.web`
-  Status: `done` (1191, browser draft labels, live reload in `.10`).
+  Status: `done` (1191, browser draft labels).
 - ID: `G5-SHELLS.4.labels.native`
-  Status: `done` (1192, native draft labels, live proof in `.10`).
+  Status: `done` (1192, native draft labels).
 - ID: `G5-SHELLS.4.cut-plan`
   Status: `done` (1193, MCP checks the draft cut plan).
 - ID: `G5-SHELLS.4.cut-plan.web`
@@ -166,7 +166,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.regenerate.native`
   Status: `done` (1207, native recipe report from the current drawing's session).
 - ID: `G5-SHELLS.5.rule-intake`
-  Status: `done` (1208, D507). With skirt hip at 1000 mm, `draft` then `grade` now measures XS intake at 40 mm and M at 45 mm. Previously XS carried M's declaration and refused.
+  Status: `done` (1208, D507). At 1000 mm hip, skirt `grade` measures 40 mm for XS and 45 mm for M. XS formerly refused M's declaration.
 - ID: `G5-SHELLS.5.rule-evidence`
   Status: `done` (1209, D508, 16 waist findings through 780 µm. Both chapters scoped to outlines and seams).
 - ID: `G5-SHELLS.5.grade.web`
@@ -178,23 +178,25 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.extremes.native`
   Status: `done` (1213, native end-size verdicts and reader).
 - ID: `G5-SHELLS.5.output-atomicity`
-  Status: `pending` (D509 P2, next). MCP refuses `.rul` for `XS Petite`; save retains partial `grade` and `export_graded` files. Stage atomically.
+  Status: `done` (1214, D509). MCP `XS Petite` rule refusals leave no partial files after save. Prior family and all mode digests match.
+- ID: `G5-SHELLS.5.export.web`
+  Status: `pending` (browser downloads for all three graded modes).
 - ID: `G5-SHELLS.6`
   Status: `pending`
-  Goal: plain-language Profile Editor for parameters, constraints, scoped evidence and artifact effects. Map questions to parameter and diagnostic templates via `sc-api`.
+  Goal: edit parameters, constraints and evidence with artifact effects. Use `sc-api` parameter and diagnostic templates for questions.
 - ID: `G5-SHELLS.7`
   Status: `pending`
-  Goal: uncertainty dashboard with evidence scope and export dependencies. Trace blocks to unknowns, fields and policy. Derive badges from evidence.
+  Goal: dashboard for evidence scope and export dependencies. Trace blocks to unknowns, fields and policy. Use evidence badges.
 - ID: `G5-SHELLS.8`
   Status: `pending`
-  Goal: wizard for profile artifacts, dialect, grading, cut/sew and policy. Honor blocks, record manifest options, preview files, report progress and cancel.
+  Goal: wizard for profile artifacts, dialect, grading and cut/sew. Honor policy blocks, record options, preview files, show progress and cancel.
 - ID: `G5-SHELLS.9`
   Status: `pending`
   Goal: prove UI↔API↔MCP parity per command and through agent workflows on every native and web target. Own gaps.
 - ID: `G5-SHELLS.10`
   Status: `pending`
-  Goal: shipped-app pointer, key, focus and screen-reader CI. D496 (P2): after undrafted→drafted two fold clicks focused the macOS WebView. Retry worked. Fix delivery. D499 (P3): QEMU can reorder drags. Xorg Shift-click kept the edge highlight. Verify native input.
-  D501 (P2): Chrome lookup returned the regular profile (3,889 s). D504 (P2): isolated macOS app lookup took 631 s with a 15 s timeout. Verify bounded targeting and selection. D505 (P3): cached and rebuilt labels differ. Pin Wasm and image digests on live reload.
+  Goal: shipped pointer, key, focus and screen-reader CI. D496 (P2): two fold clicks focused macOS WebView after undrafted→drafted, retry worked. D499 (P3): QEMU reorders drags, Xorg Shift-click kept an edge highlight. Verify delivery.
+  D501 (P2): Chrome lookup returned regular profile (3,889 s). D504 (P2): isolated macOS lookup took 631 s with 15 s timeout. Bound targeting and selection. D505 (P3): cached labels differ. Pin Wasm and image digests on reload.
 - ID: `G5-SHELLS.11`
   Status: `pending`
   Goal: matrix, installs, upgrades, rollback and first run. Record versions and limits, exercise installs and updates, diagnose unsupported targets.
@@ -212,16 +214,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5.output-atomicity` | `pending` | Repair partial grading outputs. |
+| 1 | `G5-SHELLS.5.export.web` | `pending` | Offer complete graded file sets. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior native chrome lacks its end-size action (Node rc=1).
-- [x] Addressed — macOS build and exact active-drawing check pass (rc=0).
-- [x] No regression — chrome shows 18 verdicts, open bounds and retained results (rc=0).
+### G5-SHELLS.5.output-atomicity
+
+- [x] Root cause — `python3 -I -B target/tmp/check-graded-output-atomicity.py` against old MCP got 3 files after 2 refusals and save (rc=1). Both session writers staged files before rule encoding.
+- [x] Addressed — same invocation on rebuilt MCP got two refusals and `files []` after save (rc=0).
+- [x] No regression — `cargo test -p sc-cli --test modes a_rule_file_refusal_leaves_the_entire_grading_output_set_unchanged -- --exact` and `every_file_of_every_mode_is_what_was_frozen` each pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, exact Rust, chrome and book pass. Live proof `.10`.
+2026-12-04 UTC: exact Rust, MCP refusal replay, book and censuses pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1213.
+Seed `0e468ab0`. STITCHCAD-G1-1214.

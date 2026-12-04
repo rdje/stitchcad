@@ -6,7 +6,7 @@
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss
 )]
-use sc_cli::replay;
+use sc_cli::{replay, saved_session_opening, Running};
 use sc_grading::{from_rul, GradeTable};
 use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
 use std::collections::BTreeMap;
@@ -641,6 +641,74 @@ fn each_mode_has_its_own_record_saying_what_it_loses_and_that_no_receiver_has_re
         seen.push(losses);
     }
     assert!(!BOOK.to_lowercase().contains("universal package exists"));
+}
+
+#[test]
+fn a_rule_file_refusal_leaves_the_entire_grading_output_set_unchanged() {
+    let plan = with_steps(
+        SKIRT,
+        r#"[{"do":"grade","path":"exports/family.json"},{"do":"save"}]"#,
+    );
+    let mut disk = MemoryRepository::new();
+    replay(&plan, &mut disk).expect("save a valid graded family");
+    let before = file(&disk, "exports/family.json");
+    let draft = fields_of(&plan)["steps"]
+        .as_list()
+        .expect("steps")
+        .iter()
+        .map(fields_of)
+        .find(|step| step["do"].as_text() == Some("draft"))
+        .expect("draft step");
+    let mut draft = draft.clone();
+    let mut sizes = fields_of(&draft["sizes"]).clone();
+    let mut list = sizes["list"].as_list().expect("size list").to_vec();
+    let mut first = fields_of(&list[0]).clone();
+    first.insert("name".to_owned(), Value::Text("XS Petite".to_owned()));
+    list[0] = Value::Object(first);
+    sizes.insert("list".to_owned(), Value::List(list));
+    draft.insert("sizes".to_owned(), Value::Object(sizes));
+
+    let opening = saved_session_opening(disk.clone()).expect("saved project");
+    let mut running = Running::open(&Value::Object(opening), &mut disk).expect("open the session");
+    running
+        .step(&parse(r#"{"do":"reopen"}"#).expect("valid step"))
+        .expect("reopen");
+    running
+        .step(&Value::Object(draft))
+        .expect("draft with the spaced size label");
+    for step in [
+        r#"{"do":"export_graded","mode":"base_plus_rules","semantics":"sew_as_1","path":"exports/rejected"}"#,
+        r#"{"do":"export_graded","mode":"embedded_rules","semantics":"sew_as_1","path":"exports/rejected"}"#,
+        r#"{"do":"grade","path":"exports/family.json","rul":"exports/rejected.rul"}"#,
+    ] {
+        let failure = running
+            .step(&parse(step).expect("valid step"))
+            .expect_err("rule-file refusal");
+        let reason = failure.to_value();
+        assert!(fields_of(&reason)["message"]
+            .as_text()
+            .expect("reason")
+            .contains("XS Petite"));
+    }
+    let reserved = parse(
+        r#"{"do":"grade","path":"exports/new-family.json","equivalence_path":"project.json"}"#,
+    )
+    .expect("valid step");
+    running.step(&reserved).expect_err("reserved path refusal");
+    for path in [
+        "exports/rejected.dxf",
+        "exports/rejected.dxf.record.json",
+        "exports/rejected.rul",
+        "exports/rejected.rul.record.json",
+        "exports/new-family.json",
+    ] {
+        assert!(!running.has_file(path), "partially staged {path}");
+    }
+    running
+        .step(&parse(r#"{"do":"save"}"#).expect("valid step"))
+        .expect("save later");
+    drop(running);
+    assert_eq!(file(&disk, "exports/family.json"), before);
 }
 
 #[test]

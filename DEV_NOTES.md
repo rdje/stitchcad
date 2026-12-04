@@ -4,8 +4,7 @@ Detailed technical notes — root cause, implementation, validation — per slic
 
 ## Viewport search range
 
-D489 and D490 widen exact search distances and check shell reach conversion (`a605b213`, `33fab3a3`).
-D492: a floating square root rounded a valid chord one micrometre high. The readout reuses integer square-root rounding and formats the result as exact millimetres. STITCHCAD-G1-1169.
+D489 and D490 widen exact distances and check reach conversion (`a605b213`, `33fab3a3`). D492 replaces a floating square root that rounded a chord one micrometre high with the shared integer rounding, displayed in exact millimetres (1169).
 The browser retains its unit across project workers (1170). macOS shares its exact conversion and retains the unit in the window (1174, 1175). D494 reconciles the experiment's lock. D495 gives the readout a scale-aware fitting margin.
 Labels wrap around authored anchors and reserve the measurement area (D481, D493, 1184). Project open sends the piece list once (1185, 1188). Both shells share name order with the canvas. D503 sizes the native scroll area to its WebView.
 Browser piece buttons send a view-only action. The shell projects a closed cut outline with the same transform as the canvas. The current row follows both outline and boundary picks (1189).
@@ -33,6 +32,7 @@ The browser shows rule and recipe results separately. The worker matches CLI dig
 Native grade-by-rules uses the same open drafting session as recipe regeneration. The chrome shows class bounds, signed findings and fixed-contour conflicts (1211).
 The browser shows end-size verdicts and names the local `.rul` reader. The skirt has one failed seam-ease check at each end. Undeclared limits have their own verdict (1212).
 Native end-size checks use the active drawing and show the local reader and each verdict. MCP reproduced partial grading files after a rule-file refusal (D509, 1213).
+Both grading commands prepare every requested file before staging any. MCP reproduced a stray family, DXF and record before the fix and none after. The Rust check also covers a reserved path, retention of the prior family and all frozen mode file digests (D509, 1214).
 
 ## Native canvas pointer input
 
