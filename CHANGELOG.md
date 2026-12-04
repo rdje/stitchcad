@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1323 — check static quote labels before launch
+
+Guard browser quote markup against inline text, accessibility labels and tooltips.
+
 ## STITCHCAD-G1-1322 — check quote messages at build time
 
 Refuse inline quote text and missing Fluent IDs in both shell scripts.
@@ -793,16 +797,12 @@ Named checks caught all 31 injected reference-skirt faults. `git show ab080112 -
 ## STITCHCAD-G1-1005 — a project holds how to draw the garment,and reopens to the same bytes
 The saved definition reopens to byte-identical geometry and preserves design identity. `git show a427c79f -- CHANGELOG.md`.
 ## STITCHCAD-G1-1004 — a viewer and editor over the same commands
-
-WebGPU viewer gestures and edits replayed through the CLI to the exact export bytes. `git show 4e8f4180 -- CHANGELOG.md`.
+WebGPU edits and gestures replayed to exact CLI export bytes (`4e8f4180`).
 ## STITCHCAD-G1-1003 — the PDF measured by renderers nobody here wrote
-
-Xpdf and CoreGraphics measured 34 PDF distances within a pixel. `git show 46341644 -- CHANGELOG.md`.
+Xpdf and CoreGraphics measured 34 PDF distances within one pixel (`46341644`).
 ## STITCHCAD-G1-1002 — the reference skirt drafts through the command line
-
 The reference skirt drafts five pieces and produces byte-identical exports. `git show ce6da343 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1001 — the PDF writer:true scale,with a scale square,never rescaled
-
 `write_pdf` writes on A0 or tiled across A3 or A4 sheets,with registration marks,sheet order and overlap. A drawing that does not fit is refused rather than shrunk. It writes PDF directly with no dependency,because the library comparison the roadmap asks for could not be run here,and the chapter says so.
 ## STITCHCAD-G1-1000 — the DXF writer,for the one named target
 

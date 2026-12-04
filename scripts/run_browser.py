@@ -172,7 +172,7 @@ def main():
     inputs = tuple(sources.values())
     if session is None:
         directories += (NPM_CACHE,)
-        inputs += (CHROME / 'package-lock.json',)
+        inputs += (CHROME / 'package-lock.json', Path('scripts/check_quote_markup.py'))
     command = ['cargo', 'build', '--locked', '--release', '--target', 'wasm32-unknown-unknown',
                '-j', '2', '-p', 'sc-viewer']
     if args.offline:
@@ -185,6 +185,9 @@ def main():
             if store_path.exists():
                 inspect_browser_store(local, managed, profile, temporary)
         environment = local['enter_producer'](ROOT, directories=directories, sources=inputs)
+        if session is None:
+            subprocess.run([sys.executable, '-I', '-B', 'scripts/check_quote_markup.py'],
+                           cwd=ROOT, env=environment, check=True)
         wasm_folder = Path(environment['CARGO_TARGET_DIR']) / 'wasm32-unknown-unknown/release'
         wasm_parent = wasm_folder.relative_to(ROOT)
         wasm = wasm_folder / 'sc_viewer.wasm'

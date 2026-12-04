@@ -48,9 +48,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.3.pick.range` `done` (1166, D489, exact search).
 - ID: `G5-SHELLS.3.pick.web` `done` (`2373c618`).
 - ID: `G5-SHELLS.3.snap.web` `done` (`33fab3a3`, D490).
-- ID: `G5-SHELLS.3.measure.web` `done` (`0d03d92c`, D492, exact length rounding).
+- ID: `G5-SHELLS.3.measure.web` `done` (`0d03d92c`, D492).
 - ID: `G5-SHELLS.3.measure.units` `done` (`1e166c91`, units persist).
-- ID: `G5-SHELLS.3.labels.web` `done` (`4807ea1a`, D481/D493, labels clear readout).
+- ID: `G5-SHELLS.3.labels.web` `done` (`4807ea1a`, D481/D493).
 - ID: `G5-SHELLS.3.pick.mac` `done` (`0d460d43`, Metal cut-edge pick).
 - ID: `G5-SHELLS.3.snap.mac` `done` (`64dce41a`, Metal vertex snap).
 - ID: `G5-SHELLS.3.measure.mac` `done` (`1dbef01b`, 660.000 mm fold, D494 lock).
@@ -197,7 +197,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.web` `done` (1320, D520 stale README denied apps; launch guides linked).
 - ID: `G5-SHELLS.12.catalog.quote` `done` (1321).
 - ID: `G5-SHELLS.12.catalog.lint` `done` (1322).
-- ID: `G5-SHELLS.12.catalog.html` `pending`.
+- ID: `G5-SHELLS.12.catalog.html` `done` (1323).
+- ID: `G5-SHELLS.12.pseudo` `pending`.
 - ID: `G5-SHELLS.13`
   Status: `in_review` (G5-06, .9/.10. Order counts open).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
@@ -219,13 +220,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.html` | `pending` | Static quote markup. |
+| 1 | `G5-SHELLS.12.pseudo` | `pending` | Pseudolocalization. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.lint
-- [x] Root cause — inventory census passed with inline copy (rc=0).
-- [x] Addressed — lint refused inline and missing IDs (rc=1), warned on unused (rc=0).
-- [x] No regression — desktop build and book census (rc=0).
+### G5-SHELLS.12.catalog.html
+- [x] Root cause — script lint passed without reading browser markup (rc=0).
+- [x] Addressed — `check_quote_markup.py` refused six injected faults (rc=1).
+- [x] No regression — both launchers and book census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1322.
+Seed `0e468ab0`. STITCHCAD-G1-1323.

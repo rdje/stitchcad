@@ -121,11 +121,14 @@ def main():
         directories=(DESKTOP, DESKTOP / 'web', DESKTOP / 'npm-cache', runtime, *linux_stores.values()),
         output_files=tuple(DESKTOP / 'web' / name for name in WEB_FILES)
         + (DESKTOP / 'icon.png', DESKTOP / 'icon.ico'),
-        sources=tuple(CHROME / name for name in CHROME_FILES) + SHARED_CHROME + (Path('apps/web/app.js'),),
+        sources=tuple(CHROME / name for name in CHROME_FILES) + SHARED_CHROME
+        + (Path('apps/web/app.js'), Path('apps/web/index.html'), Path('scripts/check_quote_markup.py')),
     )
     environment.update((name, str(ROOT / path)) for name, path in linux_stores.items())
     if os.name == 'nt':
         environment.update(TEMP=environment['TMPDIR'], TMP=environment['TMPDIR'])
+    subprocess.run([sys.executable, '-I', '-B', 'scripts/check_quote_markup.py'],
+                   cwd=ROOT, env=environment, check=True)
     build_chrome(environment, args.offline, args.rtl_preview)
     os.chdir(ROOT)
     command = 'build' if args.build_only else 'run'

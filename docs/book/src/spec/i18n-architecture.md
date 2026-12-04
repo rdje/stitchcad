@@ -113,8 +113,10 @@ references is reported, because a dead message is a translation somebody will pa
 
 The desktop CI build checks the desktop quote panel, browser quote actions and
 shared report code. An inline label or missing message ID reports the source
-file and line. The check also reports unused quote messages. The inventory
-census continues to check the documented diagnostic families and exemptions.
+file and line. Both app launchers also check the browser's static quote
+controls, including accessibility labels and tooltips, before building.
+The script check reports unused quote messages. The inventory census continues
+to check the documented diagnostic families and exemptions.
 `G5-SHELLS.12.catalog` tracks the remaining interface coverage (D519).
 
 ## 6. Locale-independent canonical files
