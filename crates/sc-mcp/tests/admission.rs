@@ -3844,6 +3844,12 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     let directory = project("release-manifest-cut-scope");
     let mut server = Server::start(&directory, &[]);
     draft_bound_panel(&mut server);
+    let undeclared = server
+        .call("describe_pattern", "{}")
+        .expect("describes the draft");
+    let undeclared = undeclared.as_object().expect("piece summary");
+    assert_eq!(undeclared["cut_plan"], Value::Null);
+    assert_eq!(undeclared["cut_plan_diagnostic"], Value::Null);
     stage_bound_notch_profile(
         &mut server,
         "release-cut",
@@ -3910,6 +3916,16 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     server
         .call("draft_pattern", "{}")
         .expect("redraws with saved instructions");
+    let audit = server.call("trace", "{}").expect("audit before inspection");
+    let inspected = server
+        .call("describe_pattern", "{}")
+        .expect("describes the saved draft");
+    let inspected = inspected.as_object().expect("piece summary");
+    assert_eq!(inspected["cut_plan_diagnostic"], Value::Null);
+    assert_eq!(
+        server.call("trace", "{}").expect("audit after inspection"),
+        audit
+    );
     let request = compact(
         &parse(
             r#"{"target":"pdf-a0","layout":"a4_tiled","factory_profile":{
@@ -3930,6 +3946,7 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
         .as_object()
         .expect("cut plan");
     assert_eq!(cut["state"].as_text(), Some("known"));
+    assert_eq!(inspected["cut_plan"].as_object(), Some(cut));
     let plan = cut["pieces"].as_object().expect("cut pieces");
     let panel = plan["panel"].as_object().expect("panel instructions");
     assert_eq!(panel["fold_edge"].as_text(), Some("place_fold"));
@@ -3976,6 +3993,22 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     server
         .call("draft_pattern", "{}")
         .expect("the edited geometry can still be inspected");
+    let edited = server
+        .call("describe_pattern", "{}")
+        .expect("keeps the edited geometry available");
+    let edited = edited.as_object().expect("piece summary");
+    assert_eq!(edited["cut_plan"], Value::Null);
+    let diagnostic = edited["cut_plan_diagnostic"]
+        .as_object()
+        .expect("stale fold diagnostic");
+    assert_eq!(
+        diagnostic["failed"].as_text(),
+        Some("release_cut_scope_invalid")
+    );
+    assert!(diagnostic["message"]
+        .as_text()
+        .expect("message")
+        .contains("place_fold has already been edited away"));
     let (code, message) = server
         .call("preview_release_manifest", &request)
         .expect_err("the replacement edge cannot inherit the fold instruction");

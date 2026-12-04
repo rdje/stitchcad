@@ -7,14 +7,12 @@
 - Roadmap lane: `ROADMAP.md` §11 G5. Requirements in §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002.
 - Created: `2026-09-29`
 - Owner: repo-local workflow
-
 ## Goal
 
 Build native and web UX over the Rust bus with UI↔API↔MCP parity. Reuse `G1-SLICE.13` and replace the dev viewer at parity. `G4-PROFILES.14` admits G5. G6 owns conformance and pilots, G7 release.
 ## Acceptance Criteria
 
 See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-to-leaf table.
-
 ## Task Tree
 
 - ID: `G5-SHELLS`
@@ -26,21 +24,21 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Acceptance: one CI build per OS, mechanically enforced separation of domain logic, and startup, cancellation and resource behavior per roadmap §10.
 - ID: `G5-SHELLS.1.host`
   Status: `done`
-  Evidence: `git show 489f8a59 -- docs/tasks/G5-SHELLS.md` (macOS, D465–D466).
+  Evidence: `489f8a59` (macOS, D465–D466).
 - ID: `G5-SHELLS.1.canvas`
   Status: `done`
 - ID: `G5-SHELLS.1.canvas.scene`
   Status: `done`
-  Evidence: `git show 0e6c84cd -- docs/tasks/G5-SHELLS.md` (geometry parity, D467–D468).
+  Evidence: `0e6c84cd` (geometry parity, D467–D468).
 - ID: `G5-SHELLS.1.canvas.surface`
   Status: `done`
-  Evidence: `git show 67a512e1 -- docs/tasks/G5-SHELLS.md` (macOS, D469–D471).
+  Evidence: `67a512e1` (macOS, D469–D471).
 - ID: `G5-SHELLS.1.targets`
   Status: `in_progress`
   Goal: extend the native surface to Windows and Linux and wire platform build checks.
 - ID: `G5-SHELLS.1.targets.build`
   Status: `done`
-  Evidence: `git show e15383ac -- docs/tasks/G5-SHELLS.md` (build matrix, D472).
+  Evidence: `e15383ac` (build matrix, D472).
 - ID: `G5-SHELLS.1.targets.surface`
   Status: `done`
 - ID: `G5-SHELLS.1.targets.surface.windows`
@@ -182,6 +180,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.labels.native`
   Status: `done`
   Evidence: STITCHCAD-G1-1192. Native preview reads draft labels. Live checks in `.10`.
+- ID: `G5-SHELLS.4.cut-plan`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1193. Pattern inspection returns the checked draft cut plan.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel with size sets, base size, both paths, equivalence report and per-mode interchange options.
@@ -227,23 +228,22 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `pending`
   Goal: publish G5 parity and platform evidence. Hand off to `G6-CONFORMANCE`.
   Acceptance: each clause `met` with a runnable check or `not met` with a named blocker.
-
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Structured piece fields. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Browser cut instructions. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — the prior native chrome had no label preview (`rc=1`).
-- [x] Addressed — macOS build and native chrome presentation check passed (`rc=0`).
-- [x] No regression — switch, clear, refusal, stale view and seven hashes passed (`rc=0`).
+- [x] Root cause — prior inspector omitted current cut instructions (`rc=0` source probe).
+- [x] Addressed — MCP cut plan equals release preview (`rc=0`).
+- [x] No regression — no declarations, retired fold, preserved drawing and unchanged audit (`rc=0`).
 
 ## Verification Log
 
-2026-12-04 UTC: macOS build, chrome presentation and book checks pass.
+2026-12-04 UTC: focused MCP and book checks pass after declaring the glossary tokens.
 
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1192.
+Seed `0e468ab0`. STITCHCAD-G1-1193.

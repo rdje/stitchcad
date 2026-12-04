@@ -23,7 +23,7 @@ pub(super) use package::{
 pub(super) use sewing::{check_attachments, sewing_scope};
 
 pub(crate) struct DeclarationScope {
-    record: Value,
+    pub(super) record: Value,
     unresolved: Vec<String>,
 }
 

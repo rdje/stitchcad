@@ -3280,6 +3280,51 @@ impl<R: Repository> Running<R> {
         self.state.pattern.as_ref()
     }
 
+    /// Checks the current draft's declared cut plan without preparing an artifact.
+    /// Returns `None` when no piece declares cut instructions.
+    ///
+    /// # Errors
+    /// The caller cannot inspect, no draft is available, or its cut instructions do not bind
+    /// to the current drawing.
+    pub fn draft_cut_plan(&self) -> Result<Option<Value>, Failure> {
+        let state = &self.state;
+        let refusal = |code, message| Failure {
+            step: None,
+            code,
+            message,
+        };
+        if !state.authorities.contains(&CommandAuthority::Inspect) {
+            return Err(refusal(
+                "unauthorized",
+                "reading the draft cut plan needs the Inspect authority".to_owned(),
+            ));
+        }
+        let drawing = self.pattern().ok_or_else(|| {
+            refusal(
+                "no_drawing",
+                "draft the current revision before inspecting it".to_owned(),
+            )
+        })?;
+        let invalid = |message| refusal("release_cut_scope_invalid", message);
+        let description = state
+            .document()
+            .ok_or_else(|| invalid("the draft needs its current drawing description".to_owned()))?;
+        let evaluated = OnceCell::new();
+        let checked = declared_cut_scope(drawing, &description, |piece, edge| {
+            let lengths = evaluated
+                .get_or_init(|| {
+                    state
+                        .lengths_for(self.next, Some(&description))
+                        .map_err(|error| error.message)
+                })
+                .as_ref()
+                .map_err(Clone::clone)?;
+            crate::draft::check_fold_edge(lengths, &description, drawing, piece, edge)
+        })
+        .map_err(invalid)?;
+        Ok(checked.map(|scope| scope.declaration.record))
+    }
+
     /// Evaluates and checks the current design for each concrete Factory Profile candidate.
     ///
     /// The result carries the drawing for the first candidate that passes. The check creates

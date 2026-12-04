@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1193 — inspect the draft cut plan through MCP
+
+Pattern inspection reports checked cutting side, mirroring, fold and label fields. The MCP check matched release preview and confirmed that retiring the fold leaves geometry available with its diagnostic.
+
 ## STITCHCAD-G1-1192 — preview draft labels in the native piece list
 
 Native selection shows the piece’s draft label text. The macOS build and chrome checks passed, including retention after a refused open and hiding stale selections.
@@ -879,16 +883,12 @@ Verified clean pause with the placement reference pointer. `git show 6d1d4fdc --
 Verified cache-adjusted historical RAM diagnostic. `git show a47d761f -- CHANGELOG.md`.
 ## STITCHCAD-G1-0963 — record authorized run and tighter RAM ceiling
 RAM decision and temporary compiler deferral. `git show a8b1fd0e -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0962 — specify bounded placement reference execution
 Bounded reference design and first-cause order. `git show 118bd960 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0961 — save director-requested clean pause
 Verified clean pause after source joins. `git show 42f9b475 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0960 — bind complete original Closure placement sources
 Stable source and finite-work joins. `git show d539e866 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0959 — compose complete original Closure placement work
 Verified canonical notion and current-copy work. `git show 4eaf2638 -- CHANGELOG.md`.
 

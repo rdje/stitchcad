@@ -26,7 +26,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `redo` | `commit` | Redoes the last change undone |
 | `check_constraint` | `inspect` | Checks an input against a limit |
 | `draft_pattern` | `generate` | Draws the pieces, as [the command line](command-line.md) describes them |
-| `describe_pattern` | `inspect` | Each piece's name, extent, notches and labels |
+| `describe_pattern` | `inspect` | Piece names, extents, notches, labels and the draft cut plan |
 | `describe_closures` | `inspect` | Each dart, tuck, pleat and gather, and what closing it removes |
 | `walk_seams` | `inspect` | Each seam's sides, differential and what explains it |
 | `plant_balance_notch` | `commit` | A notch on both sides of a seam, as one edit |
@@ -102,7 +102,16 @@ object to evaluate the saved draft description. The draft carries its revision
 and the complete piece geometry. The borrow requires inspect authority and
 returns `no_drawing` until a draft exists at the current revision. On the
 reference skirt this returns the same five pieces as the CLI's canonical export.
-The MCP `describe_pattern` tool continues to return its piece summary.
+
+`describe_pattern` includes `cut_plan` when the draft declares
+[cutting instructions](command-line.md#previewing-the-release-manifest). For example, a panel can show a
+named fold edge and a cutting side of `face` while a paired piece names its
+companion and handedness. The plan carries the drawing revision. Pieces with
+missing declarations remain open. A draft with no declarations gives `null`
+for `cut_plan`. If an edit retires a named fold edge, the piece summary still
+returns and `cut_plan_diagnostic` explains why the plan is unavailable. This
+read uses the same cut checks as release preview, with no Factory Profile or
+artifact generation required.
 
 ```rust
 use sc_api::{Api, ApiError};
@@ -178,6 +187,10 @@ Those three are every session run. **The first failed, and that was the book's f
 | `commit` | May change the design and save it |
 | `generate` | May draw and export |
 | `Api::drawn_pattern` | Borrows the current draft geometry in Rust, with inspect authority |
+| `cut_plan` | Checked cutting instructions for the current drawing, or null |
+| `cut_plan_diagnostic` | The cut-plan check's refusal, or null |
+| `face` | Present the face of the material when cutting |
+| `null` | JSON value for an absent plan or diagnostic |
 | `no_drawing` | The design needs a new draft before its geometry is available |
 | `approve` | A person's alone |
 | `replace` | Says an export may write over an existing file |
