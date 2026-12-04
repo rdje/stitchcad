@@ -140,13 +140,20 @@ self.onmessage = async ({data}) => {
         result = JSON.parse(output());
         break;
       case "preview_quote_pack":
-        if (wasm.sc_quote_pack_preview() !== 0) throw new Error(output());
+      case "export_quote_pack": {
+        const preview = command === "preview_quote_pack";
+        let status;
+        if (input === undefined || input === null) {
+          status = preview ? wasm.sc_quote_pack_preview() : wasm.sc_quote_pack_save();
+        } else {
+          if (typeof input !== "string") throw new Error("Quote settings must be JSON text.");
+          send(encoder.encode(input));
+          status = preview ? wasm.sc_quote_pack_preview_request() : wasm.sc_quote_pack_save_request();
+        }
+        if (status !== 0) throw new Error(output());
         result = JSON.parse(output());
         break;
-      case "export_quote_pack":
-        if (wasm.sc_quote_pack_save() !== 0) throw new Error(output());
-        result = JSON.parse(output());
-        break;
+      }
       case "prepare_release":
         send(encoder.encode(JSON.stringify(input)));
         if (wasm.sc_prepare_release_candidate() !== 0) throw new Error(output());

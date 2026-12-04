@@ -84,6 +84,12 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `save` | Save project image, exports, reviewed editions and evidence |
 | `reopen` | The Reopen button |
 
+The browser worker accepts the [quote request settings](command-line.md#include-order-quantities)
+as JSON text for quote preview and export. For example, an order quantity of
+9007199254740993 reaches the Rust command as that whole number. The preview
+returns the exact digits for display and the save returns both verified files.
+Requests without settings use the usual per-garment quote path.
+
 ## A value that cannot be drawn
 
 If an edit gives a value the draft refuses, such as a negative allowance, the shell takes it back through the bus and shows why, so it never holds a Design it cannot show. Those are real steps, `change` then `undo`, and the failed draft changed nothing, so the recording still replays.

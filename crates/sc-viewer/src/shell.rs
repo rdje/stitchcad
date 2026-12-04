@@ -409,11 +409,37 @@ impl Shell {
         Self::production_response(self.issue(&step_named("preview_quote_pack")))
     }
 
+    /// Previews a quote with optional order quantities without staging files.
+    /// # Errors
+    /// The request is malformed or the command returned no report.
+    pub fn preview_quote_pack_request(&mut self, request: Value) -> Result<Value, String> {
+        let step = Self::quote_step("preview_quote_pack", request)?;
+        Self::production_response(self.issue(&step))
+    }
+
     /// Saves both files of a checked quote and reads back their verified bytes.
     /// # Errors
     /// The command returned an incomplete receipt or a saved file could not be verified.
     pub fn save_quote_pack(&mut self) -> Result<Value, String> {
-        let step = step_named("export_quote_pack");
+        self.save_quote_step(step_named("export_quote_pack"))
+    }
+
+    /// Saves both files of a checked quote with optional order quantities.
+    /// # Errors
+    /// The request is malformed or the saved files could not be verified.
+    pub fn save_quote_pack_request(&mut self, request: Value) -> Result<Value, String> {
+        self.save_quote_step(Self::quote_step("export_quote_pack", request)?)
+    }
+
+    fn quote_step(command: &str, request: Value) -> Result<Value, String> {
+        let Value::Object(mut fields) = request else {
+            return Err("Quote settings must be an object.".to_owned());
+        };
+        fields.insert("do".to_owned(), text(command));
+        Ok(Value::Object(fields))
+    }
+
+    fn save_quote_step(&mut self, step: Value) -> Result<Value, String> {
         let result = self.running.save_quote_pack(&step);
         if result.is_ok() {
             self.recorded.extend([step, step_named("save")]);
