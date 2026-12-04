@@ -157,8 +157,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.7`
   Status: `in_progress` (evidence and artifact policy dashboard).
 - ID: `G5-SHELLS.7.profile` `done` (1277, field states and scoped badges).
-- ID: `G5-SHELLS.7.policy`
-  Status: `pending` (artifact policy trace by field).
+- ID: `G5-SHELLS.7.policy` `done` (1278, writer format policy).
+- ID: `G5-SHELLS.7.policy.geometry`
+  Status: `pending` (field links for geometry-dependent refusals).
 - ID: `G5-SHELLS.8`
   Status: `pending` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
 - ID: `G5-SHELLS.9`
@@ -176,13 +177,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.7.policy` | `pending` | Explain artifact policy decisions. |
+| 1 | `G5-SHELLS.7.policy.geometry` | `pending` | Trace geometry refusals. |
 ## Acceptance Checklist
-### G5-SHELLS.7.profile
-- [x] Root cause — `python3 -I -B target/tmp/check-profile-uncertainty-tool.py target/tmp/before-profile-uncertainty-mcp` found no inspection tool (rc=1).
-- [x] Addressed — exact MCP `profile_uncertainty_keeps_evidence_scoped_and_leaves_open_fields_open` checks states, scope, badges, authority and preserved ledger/trace (rc=0).
-- [x] No regression — badge supersession, Boolean domains, citation version, withdrawal and tool tests and book censuses pass (rc=0).
+### G5-SHELLS.7.policy
+- [x] Root cause — `python3 -I -B target/tmp/check-profile-format-policy-tool.py target/tmp/before-profile-format-policy-mcp` found no policy inspection (rc=1).
+- [x] Addressed — exact MCP `profile_format_policy_reports_only_the_requested_writers_required_fields` checks all three bindings, resolution and preserved trace/file (rc=0).
+- [x] No regression — named DXF preflight, HPGL open pens, PDF units, tool table and book censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. MCP, ledger and book pass. Task bytes 1,500,030 → 1,499,763 before receipts. Verified 147 other G5 IDs/statuses/receipts preserved.
+2026-12-04 UTC. Format policy, writer and book checks pass. Task cap receipt in 1277.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1277.
+Seed `0e468ab0`. STITCHCAD-G1-1278.

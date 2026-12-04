@@ -991,6 +991,28 @@ byte digests and procedure are all available to check before using
 that result. The report is read-only. The effect for a particular
 export is checked through [release policy](release-contract.md).
 
+### Inspect format inputs for an artifact
+
+Call `inspect_profile_format_policy` with Inspect authority after
+opening the project. Give the profile ID, version, target and stage.
+For example, query the named DXF draft as follows.
+
+```json
+{"profile_id":"cutting-room","content_version":"1.0.0","target":"dxf-aama-named","stage":"draft"}
+```
+
+The named DXF checks units, dialect and cut-layer mapping. For an HPGL
+draft use `plt` to check the pen assignments. For a PDF preview use
+`pdf-a0` and `preview` to check the legend units. Use `production` with
+any of these targets to read that stage's format policy.
+
+Each row shows the saved declaration, its policy disposition, whether
+preference provenance must be visible and the route to a value. An
+unknown unit with a millimetre default still blocks a named DXF.
+A cut-layer choice reports `solve_choice` until the solver can select
+a value for the actual drawing. These checks cover format inputs before
+geometry, constraint solving and the rest of the production checks.
+
 ### Preview an observation
 
 Open the project and call `preview_profile_observation` with Inspect
@@ -1295,6 +1317,8 @@ $ cargo test -p sc-profiles --test schema
 | `scope` | The observed field, value, receiver, target, settings, artifact digests and procedure |
 | `matches_value` | Whether the observed value is held or selectable in the queried edition |
 | `badge` | The current evidence result for one exact claim scope |
+| `format_fields` | Required format declarations with the writer's uncertainty disposition |
+| `solve_choice` | A format value awaits a selection by the profile constraint solver |
 | `profiles/evidence.json` | Project-relative evidence ledger |
 | `supersedes` | The earlier observation that a new one cites for replacement |
 | `revokes` | The active observation that a withdrawal ends |

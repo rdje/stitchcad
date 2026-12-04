@@ -35,6 +35,14 @@ pub(crate) struct ProfilePlotPolicy<'a> {
     pub(crate) cut_labels: Option<&'a BTreeMap<String, String>>,
 }
 
+pub(super) fn format_decision(
+    profile: &Profile,
+    stage: ArtifactStage,
+) -> Result<DxfFieldDecision<'_>, Refusal> {
+    let parameter = required_field(profile, PEN_FIELD, Kind::PenMap)?;
+    Ok(field_decision(parameter, stage, None))
+}
+
 pub(crate) fn write_profile_hpgl(
     pin: &SelectedProfilePin,
     profile: &Profile,
@@ -49,8 +57,8 @@ pub(crate) fn write_profile_hpgl(
         cut_labels,
     } = policy;
     require_profile_pin(pin, profile, HPGL_TARGET)?;
-    let parameter = required_field(profile, PEN_FIELD, Kind::PenMap)?;
-    let decision = field_decision(parameter, stage, None);
+    let decision = format_decision(profile, stage)?;
+    let parameter = decision.parameter;
     if decision.policy.disposition() == ArtifactDisposition::Block {
         return Err(format_refusal(
             &decision,

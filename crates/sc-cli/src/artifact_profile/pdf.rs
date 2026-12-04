@@ -4,7 +4,7 @@ use super::logical_notches::{prepare_logical_notches, requested_notch_context, L
 use super::{
     concrete_value, factory_format_record, field_decision, format_record, format_refusal,
     notch_count, require_profile_pin, required_field, scalar_candidate_fields, unresolved_record,
-    DraftGeometry, DraftShrinkage,
+    DraftGeometry, DraftShrinkage, DxfFieldDecision,
 };
 use sc_artifacts::{
     write_pdf_preview, write_pdf_preview_with_logical_notches, write_pdf_with_construction,
@@ -20,6 +20,18 @@ use std::collections::BTreeMap;
 
 const UNITS: &str = "units";
 
+pub(super) fn format_decision(
+    profile: &Profile,
+    stage: ArtifactStage,
+) -> Result<DxfFieldDecision<'_>, Refusal> {
+    let parameter = required_field(profile, UNITS, Kind::Enum)?;
+    Ok(field_decision(
+        parameter,
+        stage,
+        Some(ArtifactImpact::Units),
+    ))
+}
+
 pub(crate) fn write_profile_pdf(
     pin: &SelectedProfilePin,
     profile: &Profile,
@@ -30,9 +42,8 @@ pub(crate) fn write_profile_pdf(
     construction: PdfConstruction<'_>,
 ) -> Result<PdfArtifact, Refusal> {
     require_profile_pin(pin, profile, PDF_TARGET)?;
-    let parameter = required_field(profile, UNITS, Kind::Enum)?;
-    let mut decision = field_decision(parameter, stage, Some(ArtifactImpact::Units));
-    if parameter.state == State::Unknown {
+    let mut decision = format_decision(profile, stage)?;
+    if decision.parameter.state == State::Unknown {
         return Err(format_refusal(
             &decision,
             "release_unknown_blocking",

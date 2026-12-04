@@ -7674,6 +7674,99 @@ fn profile_uncertainty_keeps_evidence_scoped_and_leaves_open_fields_open() {
 }
 
 #[test]
+fn profile_format_policy_reports_only_the_requested_writers_required_fields() {
+    let directory = project("profile-format-policy");
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call("start_design", &opening())
+        .expect("open project");
+    let profile = r#"{"profile":{"profile_id":"cutting-room","schema_version":"2.0","content_version":"1.0.0",
+      "system":{"vendor":"Example","product":"CAD","version_range":["13.x"]},
+      "accepts":["dxf-aama-named","plt","pdf-a0"],"parameters":[
+        {"name":"units","type":"enum","state":"unknown","domain":["mm","cm"],"default":"mm","resolve":"ask_human"},
+        {"name":"dxf_version_target","type":"enum","state":"assumed","domain":["r12","r13","r2000"],"value":"r12"},
+        {"name":"cut_sew_swap","type":"bool","state":"choice","domain":[false,true]},
+        {"name":"hpgl_pens","type":"pen_map","state":"unknown","resolve":"ask_human","artifact_effect":"blocks_all"},
+        {"name":"seam_allowance_policy","type":"enum","state":"unknown","domain":["included","excluded"],"resolve":"ask_human","artifact_effect":"blocks_all"}],
+      "constraints_ast":[],"composition":{"precedence":["hard_restriction","factory_override","preference","default"]}}}"#;
+    server
+        .call("stage_profile", &compact(&parse(profile).expect("profile")))
+        .expect("stage profile");
+    server.call("save_project", "{}").expect("save profile");
+    server.close();
+    let path = directory.join("profiles/cutting-room/1.0.0.json");
+    let original = std::fs::read(&path).expect("original edition");
+    let query = |target, stage| {
+        format!(
+            r#"{{"profile_id":"cutting-room","content_version":"1.0.0","target":"{target}","stage":"{stage}"}}"#
+        )
+    };
+    let mut reader = Server::start(&directory, &["--authority", "inspect"]);
+    reader
+        .call("open_project", "{}")
+        .expect("open saved project");
+    let trace = reader.call("trace", "{}").expect("initial trace");
+    let mut check = |target, stage, expected: &[(&str, &str, Option<&str>)]| {
+        let report = reader
+            .call("inspect_profile_format_policy", &query(target, stage))
+            .expect("inspect the format inputs");
+        let report = report.as_object().expect("policy report");
+        assert_eq!(report["profile_id"].as_text(), Some("cutting-room"));
+        assert_eq!(report["content_version"].as_text(), Some("1.0.0"));
+        assert_eq!(report["target"].as_text(), Some(target));
+        assert_eq!(report["stage"].as_text(), Some(stage));
+        let fields = report["format_fields"].as_list().expect("format fields");
+        assert_eq!(fields.len(), expected.len());
+        for (row, &(name, disposition, resolution)) in fields.iter().zip(expected) {
+            let row = row.as_object().expect("field policy");
+            let field = row["parameter"].as_object().expect("declaration");
+            assert_eq!(field["name"].as_text(), Some(name));
+            assert_eq!(row["disposition"].as_text(), Some(disposition));
+            assert_eq!(row["resolution"].as_text(), resolution);
+            if name == "units" {
+                assert_eq!(field["default"].as_text(), Some("mm"));
+                assert!(!field.contains_key("value"));
+            }
+        }
+    };
+    let dxf = [
+        ("units", "block", Some("ask_human")),
+        ("dxf_version_target", "badge", None),
+        ("cut_sew_swap", "block", Some("solve_choice")),
+    ];
+    check("dxf-aama-named", "draft", &dxf);
+    check("dxf-aama-named", "production", &dxf);
+    check("plt", "draft", &[("hpgl_pens", "block", Some("ask_human"))]);
+    check(
+        "pdf-a0",
+        "preview",
+        &[("units", "block", Some("ask_human"))],
+    );
+    check(
+        "pdf-a0",
+        "production",
+        &[("units", "block", Some("ask_human"))],
+    );
+    assert_eq!(
+        reader
+            .call("inspect_profile_format_policy", &query("pdf-a0", "draft"))
+            .expect_err("unsupported stage")
+            .0,
+        "profile_format_policy_unsupported"
+    );
+    assert_eq!(
+        reader.call("trace", "{}").expect("trace after policy read"),
+        trace
+    );
+    assert_eq!(
+        std::fs::read(path).expect("edition after inspection"),
+        original
+    );
+    assert!(!directory.join("artifacts").exists());
+    reader.close();
+}
+
+#[test]
 fn profile_citation_preview_preserves_the_exact_saved_field() {
     let directory = project("profile-citation-preview");
     let mut server = Server::start(&directory, &[]);

@@ -196,6 +196,14 @@ impl<'a> DxfProfileInputs<'a> {
         profile: &'a Profile,
     ) -> Result<Self, Refusal> {
         require_profile_pin(pin, profile, target.token())?;
+        Self::format_fields(profile, target, single_size)
+    }
+
+    fn format_fields(
+        profile: &'a Profile,
+        target: DxfTarget,
+        single_size: bool,
+    ) -> Result<Self, Refusal> {
         let require = |name, kind| required_field(profile, name, kind);
         Ok(Self {
             profile,
@@ -772,6 +780,10 @@ fn require_profile_pin(
             });
         }
     }
+    require_profile_target(profile, target)
+}
+
+fn require_profile_target(profile: &Profile, target: &str) -> Result<(), Refusal> {
     if !profile.accepts.iter().any(|accepted| accepted == target) {
         return Err(Refusal {
             code: "profile_target_not_accepted",
@@ -780,6 +792,77 @@ fn require_profile_pin(
         });
     }
     Ok(())
+}
+
+/// Explains the required format fields shared with each registered writer, before solving or drawing.
+pub(crate) fn inspect_profile_format_policy(
+    profile: &Profile,
+    target: &str,
+    stage: &str,
+) -> Result<Value, Refusal> {
+    let unsupported = || Refusal {
+        code: "profile_format_policy_unsupported",
+        field: "target/stage".to_owned(),
+        message: "choose a named DXF or HPGL draft, a PDF preview, or a production target"
+            .to_owned(),
+    };
+    let artifact_stage = match (target, stage) {
+        (sc_artifacts::TARGET | sc_artifacts::HPGL_TARGET, "draft") => ArtifactStage::Draft,
+        (sc_artifacts::PDF_TARGET, "preview") => ArtifactStage::Preview,
+        (
+            sc_artifacts::TARGET | sc_artifacts::HPGL_TARGET | sc_artifacts::PDF_TARGET,
+            "production",
+        ) => ArtifactStage::Production,
+        _ => return Err(unsupported()),
+    };
+    require_profile_target(profile, target)?;
+    let decisions = match target {
+        sc_artifacts::TARGET => {
+            DxfProfileInputs::format_fields(profile, DxfTarget::AamaNamedR12, true)?
+                .format_decisions(artifact_stage)
+                .to_vec()
+        }
+        sc_artifacts::HPGL_TARGET => vec![hpgl::format_decision(profile, artifact_stage)?],
+        sc_artifacts::PDF_TARGET => vec![pdf::format_decision(profile, artifact_stage)?],
+        _ => return Err(unsupported()),
+    };
+    let fields = decisions
+        .into_iter()
+        .map(|field| {
+            let next = match field.resolution {
+                Some(DxfFieldResolution::Observe(resolve)) => {
+                    Value::Text(resolve.token().to_owned())
+                }
+                Some(DxfFieldResolution::SolveChoice) => Value::Text("solve_choice".to_owned()),
+                None => Value::Null,
+            };
+            Value::Object(BTreeMap::from([
+                ("parameter".to_owned(), field.parameter.to_value()),
+                (
+                    "disposition".to_owned(),
+                    Value::Text(field.policy.disposition().token().to_owned()),
+                ),
+                (
+                    "preference_badge".to_owned(),
+                    Value::Bool(field.policy.preference_badge()),
+                ),
+                ("resolution".to_owned(), next),
+            ]))
+        })
+        .collect();
+    Ok(Value::Object(BTreeMap::from([
+        (
+            "profile_id".to_owned(),
+            Value::Text(profile.profile_id.clone()),
+        ),
+        (
+            "content_version".to_owned(),
+            Value::Text(profile.content_version.to_string()),
+        ),
+        ("target".to_owned(), Value::Text(target.to_owned())),
+        ("stage".to_owned(), Value::Text(stage.to_owned())),
+        ("format_fields".to_owned(), Value::List(fields)),
+    ])))
 }
 
 fn optional_field<'a>(

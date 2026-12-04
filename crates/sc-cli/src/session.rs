@@ -3717,6 +3717,21 @@ impl<R: Repository> Running<R> {
         ])))
     }
 
+    /// Explains the format input policy for one pinned profile and supported artifact stage.
+    /// # Errors
+    /// The caller needs Inspect authority and a valid edition, target, stage and required fields.
+    pub fn inspect_profile_format_policy(
+        &self,
+        profile_id: &str,
+        edition: &str,
+        target: &str,
+        stage: &str,
+    ) -> Result<Value, Failure> {
+        let profile = self.read_profile_edition(profile_id, edition)?;
+        crate::artifact_profile::inspect_profile_format_policy(&profile, target, stage)
+            .map_err(|error| Failure::from(&error))
+    }
+
     /// Lists observations eligible for citation by one field in an exact saved edition.
     /// # Errors
     /// The caller needs Inspect authority and a valid edition, ledger and declared field.

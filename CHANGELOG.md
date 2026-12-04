@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1278 — inspect required format fields
+
+Read policy and resolution for named DXF, HPGL and PDF format inputs.
+
 ## STITCHCAD-G1-1277 — inspect profile uncertainty
 
 Read saved field states and badges for each exact observed claim.
@@ -231,16 +235,12 @@ The browser shows the selected piece’s authored labels below its list. The Rus
 ## STITCHCAD-G1-1190 — select native pieces from the list
 Native piece selection uses the same cut outline as the browser. The macOS build and renderer test passed. D504 tracks the remaining window check.
 ## STITCHCAD-G1-1189 — select the browser piece outline from the list
-
-Choosing a piece highlights its full cut outline. Focused Rust and WebAssembly worker checks passed, including unchanged saved bytes. The live browser check remains in G5.
+Choosing a piece highlights its cut outline. Rust and Wasm checks preserve saved bytes. Live browser verification remains in G5.
 ## STITCHCAD-G1-1188 — list draft pieces in the native shell
-
-The macOS window showed all five size M pieces and their cut counts. The list scrolls within the toolbar after D503. The two saved projects matched all seven original checksums.
+macOS showed five size M pieces and cut counts. Toolbar scroll fixed in D503. Both projects matched all seven checksums.
 ## STITCHCAD-G1-1187 — verify the native X11 viewport
-
 Xorg passed wheel zoom, drag, fit, resize, six labels and three measurement units. The two saved projects matched all 19 original checksums.
 ## STITCHCAD-G1-1186 — supervise the StitchCAD ReasonBraid listener
-
 The managed CLI took over the existing enrollment. Listener status reported an owned, ready stream after the direct subscription stopped.
 ## STITCHCAD-G1-1185 — list draft pieces in the browser
 
