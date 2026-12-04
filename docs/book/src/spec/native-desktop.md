@@ -703,6 +703,10 @@ shows the exact limit and the constraint checks. **Save reviewed change**
 writes the new edition to the open folder and keeps the earlier editions.
 [Length limit contract](factory-profiles.md#preview-a-guided-length-limit)
 
+The expanded-text preview also expands constraint verdicts. A conflict
+still identifies the checked target or profile and keeps the engine’s
+explanation, including exact numbers.
+
 ## Names used in this chapter
 
 | Name | Meaning |

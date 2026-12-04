@@ -277,8 +277,9 @@ order, scope and numeric terms in the proposal.
 The [browser](browser-capabilities.md#add-a-choice-rule) and
 [desktop](native-desktop.md#add-a-choice-rule) rule forms expand their
 labels and length comparisons while keeping exact values and scope.
-The [browser constraint verdicts](browser-capabilities.md#add-a-length-rule)
-expand their labels and preserve the engine’s explanation text.
+The [browser](browser-capabilities.md#add-a-length-rule) and
+[desktop](native-desktop.md#add-a-length-rule) constraint verdicts expand
+their labels and preserve the engine’s explanation text.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and

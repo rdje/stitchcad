@@ -1846,12 +1846,9 @@ function ProfileNotchInput({ value, shapes, unknown }: {
 }
 
 function ProfileConstraintChecks({ checks }: { checks: ProfileConstraintCheck[] }) {
-  const targets = { "dxf-aama-named": "Named-layer DXF", "dxf-astm-num-r13": "Numbered-layer DXF", plt: "HPGL", "pdf-a0": "PDF" };
-  const outcomes = { satisfied: "Constraints satisfied", proven_unsatisfiable: "Constraint conflict",
-    unknown: "Result unknown", numerically_failed: "Numeric check failed", unavailable: "Check unavailable" };
   return checks.length > 0 && <ul aria-label={shellMessage("profile-change-checks")}>
     {checks.map(({ target, outcome, explanation }) => <li key={target ?? "profile"}>
-      {target === null ? "Profile" : targets[target]} · {outcomes[outcome]}
+      {shellMessage("profile-constraint-verdict", {target: target ?? "profile", outcome})}
       {outcome !== "satisfied" && explanation.length > 0 && <ul>{explanation.map((line, index) => <li key={index}>{line}</li>)}</ul>}
     </li>)}
   </ul>;
