@@ -10,6 +10,7 @@ use super::{
 #[cfg(target_os = "macos")]
 use super::{EdgeMeasurement, PointerNavigation};
 use renderer::Renderer;
+use sc_cli::piece_material_preview;
 use sc_store::Value;
 #[cfg(target_os = "macos")]
 use sc_viewport::DisplayUnit;
@@ -271,19 +272,28 @@ pub(super) async fn open(
                     .transpose()
                     .map_err(|error| error.to_string())?
                     .unwrap_or_default();
-                let cut_plan_notice = details
-                    .get("cut_plan_diagnostic")
-                    .and_then(Value::as_object)
-                    .and_then(|diagnostic| diagnostic.get("message"))
-                    .and_then(Value::as_text)
-                    .map(str::to_owned);
+                let notice = |name| {
+                    details
+                        .get(name)
+                        .and_then(Value::as_object)
+                        .and_then(|diagnostic| diagnostic.get("message"))
+                        .and_then(Value::as_text)
+                        .map(str::to_owned)
+                };
+                let cut_plan_notice = notice("cut_plan_diagnostic");
+                let material_notice = notice("materials_diagnostic");
+                let materials = details.get("materials");
                 let pattern = api.drawn_pattern().map_err(|error| error.message)?;
                 let scene =
                     PatternScene::from_pattern(pattern).map_err(|error| error.to_string())?;
-                let piece_list = pattern
-                    .pieces_in_name_order()
-                    .into_iter()
-                    .map(|piece| DraftPiece {
+                let mut piece_list = Vec::with_capacity(pattern.pieces.len());
+                for piece in pattern.pieces_in_name_order() {
+                    let material_assignment = materials
+                        .and_then(|scope| piece_material_preview(scope, &piece.name))
+                        .map(|record| serde_json::from_str(&record.to_text()))
+                        .transpose()
+                        .map_err(|error| error.to_string())?;
+                    piece_list.push(DraftPiece {
                         name: piece.name.clone(),
                         size: piece.size.clone(),
                         quantity: piece.quantity,
@@ -293,9 +303,10 @@ pub(super) async fn open(
                             .map(|label| label.text.clone())
                             .collect(),
                         cut_instructions: cut_pieces.remove(&piece.name),
-                    })
-                    .collect();
-                Ok((scene, piece_list, cut_plan_notice))
+                        material_assignment,
+                    });
+                }
+                Ok((scene, piece_list, cut_plan_notice, material_notice))
             });
         Ok::<_, ProjectError>((summary, Some(drawing)))
     })
@@ -306,7 +317,10 @@ pub(super) async fn open(
         return Ok(summary);
     };
     let (scene, pieces) = match drawing {
-        Ok((scene, piece_list, notice)) => (Some(scene), Ok((piece_list, notice))),
+        Ok((scene, piece_list, cut_plan_notice, material_notice)) => (
+            Some(scene),
+            Ok((piece_list, cut_plan_notice, material_notice)),
+        ),
         Err(message) => (None, Err(message)),
     };
     let piece_count = scene.as_ref().map_or(0, |scene| scene.pieces.len());
@@ -326,11 +340,12 @@ pub(super) async fn open(
         }
     }
     summary.drawing = Some(match pieces {
-        Ok((piece_list, cut_plan_notice)) => DrawingStatus::Ready {
+        Ok((piece_list, cut_plan_notice, material_notice)) => DrawingStatus::Ready {
             piece_count,
             piece_list,
             view,
             cut_plan_notice,
+            material_notice,
         },
         Err(message) => DrawingStatus::Unavailable { message },
     });

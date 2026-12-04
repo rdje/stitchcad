@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1198 — show native material assignments
+
+Native piece inspection shows the checked material reference or open reason. The macOS build and focused chrome checks passed, including large revisions and stale selection.
+
 ## STITCHCAD-G1-1197 — show browser material assignments
 
 The selected piece shows its material, exact revision and source or its open reason. Rust, release WebAssembly and focused page checks passed, including unchanged saved bytes.
@@ -808,17 +812,13 @@ The reference skirt drafts five pieces and produces byte-identical exports. `git
 ## STITCHCAD-G1-0998 — seam allowances:the offset engine passes its pathology corpus;G2-05 is met
 
 Per-edge widths,folds and five corner treatments,with loops removed and the result checked before it is returned. 37 corpus cases cover acute tips,loops and seam-length error,judged by checks sharing no code with the engine. The corner shapes are an engineer's,unreviewed by a sewing expert. The gauge reads 26 of 66.
-
 ## STITCHCAD-G1-0997 — sc-geometry:the 2D kernel,with exact predicates
 
 Lines,arcs and cubic Béziers in whole micrometres. Orientation and crossings are exact,so a near tie cannot flip,and each is compared with arbitrary precision over hundreds of thousands of seeds. Boundaries close exactly,and report winding and self-crossings. NURBS is refused by name. Offsets come next.
-
 ## STITCHCAD-G1-0996 — the G1 exit review passes;the frontier moves to G2
 The review ran every clause's check and printed 7 met,0 not met. Each clause keeps its stated limits,and the director's closure stays open,because the review's author cannot approve it. Work now moves to the geometry kernel.
-
 ## STITCHCAD-G1-0995 — the canvas spike's verdict:WebGPU in the browser,native wgpu on the desktop;G1 reaches 7 of 7
 All five declared topology and profile pairs were measured on the declared corpus,with position read back from drawn pixels. The protocol's own instrument gave the verdict,for macOS only:no Windows or Linux machine with a display exists here. The gauge reads 25 of 66.
-
 ## STITCHCAD-G1-0994 — sc-viewport:exact coordinates,picking and snapping
 The viewport math every renderer will share. Views are exact fractions,so 1,000 zoom round trips return to exactly the same view,and picks and snaps compare exact distances. G1-03 stays not met until the renderers are measured.
 ## STITCHCAD-G1-0993 — the browser run:six steps in real Chrome,equal to native;G1-02 and G1-07 are met

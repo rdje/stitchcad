@@ -17,6 +17,7 @@ The browser worker sends checked fields with the opening rows. The selected piec
 Native preview uses the same checked pattern description. The macOS build and chrome checks passed for the shared fixtures, including an absent fold (1195).
 Pattern inspection shares material validation with release preview. It preserves saved reference identity and open reasons through reopen. A refused assignment leaves the prior inspection intact (1196).
 The browser renders checked assignment metadata and keeps the revision as decimal text across the Wasm bridge. The exact test covers the largest supported revision and the worker check preserves saved bytes (1197).
+Native chrome reads the same checked projection. It retains the current assignment on a refused open and clears material details for stale or cleared selections (1198).
 ## Native canvas pointer input
 
 Metal uses a transparent WebView (`3fbe76a2`). GTK uses an input overlay (`2526d85b`). Both treat motion under three pixels as a click and use Shift on release. Xorg and Weston passed drag and wheel (1187). D499 owns QEMU modifiers. Inline GTK units avoid clipped popups (1182, D500).
@@ -36,7 +37,6 @@ DXF composition and solving use the same active rule scan. Narrower cutting limi
 ## Composed profile domains
 
 Saved profile composition records evidence sources and preserves Boolean and singleton domains (`27045491`, `16dd97fd`, `89d8759e`).
-
 ## Factory Profile field composition
 
 Hard and declared factory domains constrain every candidate. A preferred factory setting can

@@ -12,15 +12,26 @@ type CheckedCut = {
   mirroring: "single" | "mirrored_pairs" | { handedness: "left" | "right"; companion: string };
   label: { fabric: string; colorway: string };
 };
+type MaterialAssignment =
+  | { state: "known"; name: string; revision: string; source: string }
+  | { state: "unknown"; reason?: string };
 type DraftPiece = {
   name: string;
   size: string;
   quantity: number;
   labels: string[];
   cut_instructions: CheckedCut | { state: "unknown" } | null;
+  material_assignment: MaterialAssignment | null;
 };
 type Drawing =
-  | { status: "ready"; piece_count: number; piece_list: DraftPiece[]; view: string; cut_plan_notice: string | null }
+  | {
+      status: "ready";
+      piece_count: number;
+      piece_list: DraftPiece[];
+      view: string;
+      cut_plan_notice: string | null;
+      material_notice: string | null;
+    }
   | { status: "unavailable"; message: string };
 type Project = { path: string; revision: string; drawing: Drawing | null };
 type Navigation = "zoom_in" | "zoom_out" | "fit";
@@ -70,6 +81,8 @@ function App() {
     ? pieces.find(({ name }) => name === selection.piece) : undefined;
   const cut = currentPiece?.cut_instructions;
   const cutNotice = drawing?.status === "ready" ? drawing.cut_plan_notice : null;
+  const material = currentPiece?.material_assignment;
+  const materialNotice = drawing?.status === "ready" ? drawing.material_notice : null;
 
   useEffect(() => {
     function selectionChanged(event: Event) {
@@ -169,7 +182,7 @@ function App() {
                       <th scope="row">
                         <button type="button" className="piece-choice" disabled={opening}
                           aria-current={currentPiece?.name === piece.name ? "true" : undefined}
-                          aria-controls="piece-label-preview piece-cut-preview"
+                          aria-controls="piece-label-preview piece-cut-preview piece-material-preview"
                           onClick={() => selectPiece(piece.name)}>{piece.name}</button>
                       </th>
                       <td>{piece.size}</td>
@@ -193,6 +206,17 @@ function App() {
                     <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
                   ))}</dl>
                 ) : <p>{cutNotice ?? "This piece has no declared cut instructions."}</p>}
+              </section>
+              <section className="piece-material-preview" id="piece-material-preview"
+                aria-labelledby="piece-material-title" hidden={!currentPiece}>
+                <h2 id="piece-material-title">Material assignment</h2>
+                {material?.state === "known" ? (
+                  <dl>
+                    <div><dt>Material</dt><dd>{material.name}</dd></div>
+                    <div><dt>Revision</dt><dd>{material.revision}</dd></div>
+                    <div><dt>Source</dt><dd>{material.source}</dd></div>
+                  </dl>
+                ) : <p>{materialNotice ?? material?.reason ?? "No material is assigned to this piece."}</p>}
               </section>
             </section>
           )}

@@ -191,6 +191,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.materials.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1197. Browser shows checked material or open reason.
+- ID: `G5-SHELLS.4.materials.native`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1198. Native shows the same checked material as web.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel for size sets, base size, both paths, equivalence and interchange modes. Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
@@ -215,18 +218,15 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   D504 (P2): isolated macOS test-app lookup returned `timeoutReached` after 631 s despite 15 s. Retest bounded targeting and complete live piece selection.
 - ID: `G5-SHELLS.11`
   Status: `pending`
-  Goal: platform matrix, installation, upgrades, rollback and first run.
+  Goal: platform matrix, installation, upgrades, rollback and first run. Acceptance: record versions and limits, exercise installs and updates, diagnose unsupported targets.
   D491 (P3): Chrome gets 404 for `/favicon.ico`. Supply the tab icon.
   D502 (P2): managed Chrome woke its shared updater outside the checkout. Verify a local test browser launch with no updater side effect.
-  Acceptance: record versions and limits, exercise installs and updates, and diagnose unsupported targets.
 - ID: `G5-SHELLS.12`
   Status: `pending`
-  Goal: review a language pack, especially units, construction and warnings. Verify RTL layout and geometry.
-  Acceptance: review safety terms and coverage, use readable tokens and show RTL preserves grain, winding and orientation.
+  Goal: reviewed language pack for units, construction and warnings. Acceptance: review safety terms and coverage, use readable tokens and verify RTL preserves grain, winding and orientation.
 - ID: `G5-SHELLS.13`
   Status: `pending`
-  Goal: factory-quote tech pack from canonical data with piece quantities and fabrics, graded POM, stitch and SPI, allowances, notions, version, date and style ID.
-  Acceptance: trace each item to its object, block on missing items with an object diagnostic, and keep size-run quantities in Order.
+  Goal: factory quote pack with quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date and style ID. Acceptance: trace each item to its object, diagnose missing items as blocks and keep size-run quantities in Order.
 - ID: `G5-SHELLS.14`
   Status: `pending`
   Goal: publish G5 parity and platform evidence and hand off to `G6-CONFORMANCE`. Give each met clause a runnable check and each open clause a named blocker.
@@ -234,16 +234,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Native material panel. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Assembly layer index. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior browser has no material panel (`git show 9b821c6a:apps/web/index.html`, `rg` rc=1).
-- [x] Addressed — exact revision Rust test and release Wasm worker/page check pass (rc=0).
-- [x] No regression — undeclared assignments, labels, cut plan, refusal and five hashes pass (rc=0).
+- [x] Root cause — no panel in native chrome at `74a8fb9a` (`rg` rc=1).
+- [x] Addressed — macOS build and chrome checks pass (rc=0).
+- [x] No regression — stale view, open reason, refusal, cut plan and five hashes pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: `saved_piece_material_inspection_keeps_full_revision_precision`, old project test, release Wasm, page and book pass. Live proof in `.10`.
+2026-12-04 UTC: macOS build, chrome presentation and book pass. Live window proof in `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1197.
+Seed `0e468ab0`. STITCHCAD-G1-1198.

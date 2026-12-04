@@ -53,6 +53,7 @@ enum DrawingStatus {
         piece_list: Vec<DraftPiece>,
         view: String,
         cut_plan_notice: Option<String>,
+        material_notice: Option<String>,
     },
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     Unavailable { message: String },
@@ -66,6 +67,7 @@ struct DraftPiece {
     quantity: u32,
     labels: Vec<String>,
     cut_instructions: Option<serde_json::Value>,
+    material_assignment: Option<serde_json::Value>,
 }
 
 #[derive(Deserialize)]

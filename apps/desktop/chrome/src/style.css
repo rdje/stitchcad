@@ -116,15 +116,15 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .piece-choice:hover:enabled { background: #e6efe9; }
 .piece-choice[aria-current="true"] { background: #f9edcf; border-color: #9c671b; }
 .piece-list tr > :last-child { text-align: end; font-variant-numeric: tabular-nums; }
-.piece-label-preview, .piece-cut-preview { margin-top: .65rem; overflow-wrap: anywhere; }
-.piece-label-preview h2, .piece-cut-preview h2 { margin: 0 0 .3rem; font-size: .9rem; }
+.piece-label-preview, .piece-cut-preview, .piece-material-preview { margin-top: .65rem; overflow-wrap: anywhere; }
+.piece-label-preview h2, .piece-cut-preview h2, .piece-material-preview h2 { margin: 0 0 .3rem; font-size: .9rem; }
 .piece-label-preview p, .piece-label-preview ul { margin: 0; }
 .piece-label-preview ul { padding-inline-start: 1.2rem; }
 .piece-label-preview li { white-space: pre-wrap; }
-.piece-cut-preview dl, .piece-cut-preview p { margin: 0; }
-.piece-cut-preview dl > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .3rem; }
-.piece-cut-preview dt { color: #53665b; }
-.piece-cut-preview dd { margin: 0; }
+.piece-cut-preview dl, .piece-cut-preview p, .piece-material-preview dl, .piece-material-preview p { margin: 0; }
+.piece-cut-preview dl > div, .piece-material-preview dl > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .3rem; }
+.piece-cut-preview dt, .piece-material-preview dt { color: #53665b; }
+.piece-cut-preview dd, .piece-material-preview dd { margin: 0; }
 .error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }
 .status .error { margin-top: 8px; }
 

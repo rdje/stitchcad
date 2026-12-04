@@ -188,6 +188,13 @@ show its hand and companion. The label fabric and colorway also come from
 those declarations. An undeclared piece stays open. If a named fold is
 missing, the canvas stays available and the panel shows its diagnostic.
 
+**Material assignment** shows the checked material name, exact revision and
+source. For example, the panel for **Main cloth** shows revision **7** and
+its source identifier. A facing with an open assignment can show **choose
+facing cloth**. If the piece has no assignment, the panel says so. Change
+the material declaration in the source project and reopen it to update the
+panel. [Material declarations](command-line.md#previewing-the-release-manifest)
+
 The macOS 27.2.1 window showed all five revision `1` rows through the
 scrollable panel and kept **Fit pattern** available. A refused path retained
 the list, and opening an undrafted project cleared it. All seven saved
