@@ -236,9 +236,19 @@ type ProfileWithdrawalReview =
   | { kind: "idle" | "preparing" }
   | { kind: "ready"; proposal: ProfileWithdrawalPreview; saveError?: string }
   | { kind: "failed"; message: string };
-const observationResults = { accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive" };
-const observationStatuses = { active: "Active", superseded: "Superseded", revoked: "Withdrawn" };
-const observationBadges = { ...observationResults, conflicting: "Conflicting", revoked: "Withdrawn" };
+const observationResults = {
+  accepted: shellMessage("profile-evidence-accepted"),
+  rejected: shellMessage("profile-evidence-rejected"),
+  inconclusive: shellMessage("profile-evidence-inconclusive"),
+};
+const observationStatuses = {
+  active: shellMessage("profile-evidence-active"),
+  superseded: shellMessage("profile-evidence-superseded"),
+  revoked: shellMessage("profile-evidence-withdrawn"),
+};
+const observationBadges = {
+  ...observationResults, conflicting: shellMessage("profile-evidence-conflicting"), revoked: observationStatuses.revoked,
+};
 type ProfileParameterSpec = {
   field: string;
   label: string;
@@ -697,7 +707,7 @@ function ProfileUncertaintyDashboard({ session, setup, profileId, contentVersion
       if (active) setLoad({ kind: "ready", report: JSON.parse(response) as ProfileUncertainty,
         catalog: JSON.parse(parameters) as ParameterCatalog });
     }).catch((failure: unknown) => {
-      if (active) setLoad({ kind: "failed", message: errorMessage(failure, "The edition’s uncertainty could not be loaded.") });
+      if (active) setLoad({ kind: "failed", message: errorMessage(failure, shellMessage("profile-uncertainty-load-failed")) });
     });
     return () => { active = false; };
   }, [expanded, session, profileId, contentVersion]);
@@ -707,15 +717,15 @@ function ProfileUncertaintyDashboard({ session, setup, profileId, contentVersion
       aria-expanded={expanded} disabled={disabled} onClick={() => {
         setLoad({ kind: "loading" });
         setExpanded(!expanded);
-      }}>Uncertainty and evidence</button>
-    <section className="profile-review" id="profile-uncertainty" aria-label="Profile uncertainty and evidence"
+      }}>{shellMessage("profile-uncertainty")}</button>
+    <section className="profile-review" id="profile-uncertainty" aria-label={shellMessage("profile-uncertainty-region")}
       aria-busy={expanded && load.kind === "loading"} hidden={!expanded}>
-      {expanded && load.kind === "loading" && <p role="status">Loading uncertainty and evidence…</p>}
+      {expanded && load.kind === "loading" && <p role="status">{shellMessage("profile-uncertainty-loading")}</p>}
       {expanded && load.kind === "failed" && <p className="error" role="alert">{load.message}</p>}
       {expanded && load.kind === "ready" && <>
         <ProfileFormatPolicy options={load.report.format_options} catalog={load.catalog} setup={setup}
           session={session} profileId={profileId} contentVersion={contentVersion} disabled={disabled} />
-        {load.report.fields.length === 0 && <p role="status">There are no declared fields in this edition.</p>}
+        {load.report.fields.length === 0 && <p role="status">{shellMessage("profile-uncertainty-empty")}</p>}
         {load.report.fields.map(({ parameter, evidence_scopes }) => <ProfileUncertaintyField key={parameter.name}
           parameter={parameter} scopes={evidence_scopes} catalog={load.catalog} setup={setup} />)}
       </>}
@@ -823,22 +833,21 @@ function ProfileUncertaintyField({ parameter, scopes, catalog, setup }: {
   setup: ProfileSetup | null;
 }) {
   const label = catalog.parameters.find(({ field }) => field === parameter.name)?.label ?? parameter.name.replaceAll("_", " ");
-  const states = { ...profileStateLabels, known: "Known", unknown: "Open" };
   const rows: [string, string][] = [];
-  if (parameter.value !== undefined) rows.push(["Value", profileValueLabel(parameter.value)]);
-  if (parameter.default !== undefined) rows.push(["Offered default", profileValueLabel(parameter.default)]);
-  if (parameter.domain?.length) rows.push(["Allowed values", profileValueLabel(parameter.domain)]);
-  if (parameter.resolve === "ask_human") rows.push(["Resolution", "Ask a person"]);
+  if (parameter.value !== undefined) rows.push([shellMessage("profile-uncertainty-value"), profileValueLabel(parameter.value)]);
+  if (parameter.default !== undefined) rows.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default)]);
+  if (parameter.domain?.length) rows.push([shellMessage("profile-uncertainty-allowed"), profileValueLabel(parameter.domain)]);
+  if (parameter.resolve === "ask_human") rows.push([shellMessage("profile-uncertainty-resolution"), shellMessage("profile-uncertainty-ask")]);
   const effect = profileArtifactEffect(parameter.artifact_effect, setup);
-  if (effect) rows.push(["Artifact effect", effect]);
-  if (parameter.provenance) rows.push(["Provenance", parameter.provenance]);
-  if (parameter.evidence?.length) rows.push(["Citations", parameter.evidence.join(", ")]);
+  if (effect) rows.push([shellMessage("profile-uncertainty-effect"), effect]);
+  if (parameter.provenance) rows.push([shellMessage("profile-uncertainty-provenance"), parameter.provenance]);
+  if (parameter.evidence?.length) rows.push([shellMessage("profile-uncertainty-citations"), parameter.evidence.join(", ")]);
 
   return <details className="profile-uncertainty-field" id={"profile-uncertainty-field-" + parameter.name}
     data-field={parameter.name} open={parameter.state === "unknown"}>
-    <summary>{label} · {states[parameter.state]}</summary>
+    <summary>{shellMessage("profile-uncertainty-field", {field: label, state: parameter.state})}</summary>
     {rows.length > 0 && <EvidenceDetails rows={rows} />}
-    {scopes.length === 0 && <p>No observations in this edition’s receiver and artifact scope.</p>}
+    {scopes.length === 0 && <p>{shellMessage("profile-uncertainty-no-observations")}</p>}
     {scopes.map((claim) => <ProfileObservedClaim key={claim.observations[0].id} claim={claim} targets={catalog.artifact_targets} />)}
   </details>;
 }
@@ -850,14 +859,20 @@ function ProfileObservedClaim({ claim: { scope, badge, matches_value, observatio
   const { claim, system, target, import_settings, artifact_hashes, procedure } = scope;
   const targetLabel = targets.find(({ value }) => value === target)?.label ?? target;
   return <details>
-    <summary>{observationBadges[badge]} · Observed {profileValueLabel(claim.value)} · {system.vendor} {system.product} {system.version}</summary>
+    <summary>{shellMessage("profile-evidence-claim", {
+      badge: observationBadges[badge], value: profileValueLabel(claim.value),
+      vendor: system.vendor, product: system.product, version: system.version,
+    })}</summary>
     <EvidenceDetails rows={[
-      ["Observed edition", claim.content_version], ["Matches saved value or choice", matches_value ? "Yes" : "No"],
-      ["Artifact target", targetLabel], ["Import settings", JSON.stringify(import_settings)],
-      ["Artifact digests", Object.entries(artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n")],
-      ["Procedure", procedure],
+      [shellMessage("profile-evidence-edition"), claim.content_version],
+      [shellMessage("profile-evidence-matches"), matches_value ? shellMessage("profile-evidence-yes") : shellMessage("profile-evidence-no")],
+      [shellMessage("profile-evidence-target"), targetLabel],
+      [shellMessage("profile-evidence-import"), JSON.stringify(import_settings)],
+      [shellMessage("production-artifact-digests"),
+        Object.entries(artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n"), "profile-observation-digests"],
+      [shellMessage("profile-evidence-procedure"), procedure],
     ]} />
-    <ul aria-label="Observations in this claim">
+    <ul aria-label={shellMessage("profile-evidence-observations")}>
       {observations.map(({ id, status, result, observer, date }) => <li key={id}>
         {[id, observationStatuses[status], observationResults[result], observer, date].join(" · ")}
       </li>)}
@@ -1345,33 +1360,36 @@ function ObservationPreview({ proposal: { observation, path }, field, targets }:
     rows={[...observationDetails(observation, field, targets), ["Project ledger", path]]} />;
 }
 
+type EvidenceRow = [label: string, value: string, className?: string];
+
 function observationDetails(observation: ProfileObservation, field: ProfileParameterSpec | undefined,
-  targets: ParameterCatalog["artifact_targets"]): [string, string][] {
+  targets: ParameterCatalog["artifact_targets"]): EvidenceRow[] {
   const { claim, system, target, observer, date, procedure, result, supersedes } = observation;
   const observed = field?.choices.find(({ value }) => value === claim.value)?.label ?? profileValueLabel(claim.value);
-  const rows: [string, string][] = [
+  const rows: EvidenceRow[] = [
     ["Edition", claim.profile_id + " · " + claim.content_version],
     ["Field", field?.label ?? claim.parameter.replaceAll("_", " ")], ["Observed value", observed],
     ["Receiver", [system.vendor, system.product, system.version].join(" ")],
     ["Artifact target", targets.find(({ value }) => value === target)?.label ?? target],
     ["Import settings", JSON.stringify(observation.import_settings)],
-    ["Artifact digests", Object.entries(observation.artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n")],
+    [shellMessage("production-artifact-digests"),
+      Object.entries(observation.artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n"), "profile-observation-digests"],
     ["Procedure", procedure], ["Observer", observer], ["Date", date], ["Recorded result", observationResults[result]],
   ];
   if (supersedes) rows.push(["Supersedes", supersedes]);
   return rows;
 }
 
-function EvidenceReview({ titleId, title, rows }: { titleId: string; title: string; rows: [string, string][] }) {
+function EvidenceReview({ titleId, title, rows }: { titleId: string; title: string; rows: EvidenceRow[] }) {
   return <section className="profile-review" aria-labelledby={titleId}>
     <h3 id={titleId}>{title}</h3>
     <EvidenceDetails rows={rows} />
   </section>;
 }
 
-function EvidenceDetails({ rows }: { rows: [string, string][] }) {
-  return <dl>{rows.map(([name, value]) => <div key={name}><dt>{name}</dt>
-    <dd className={name === "Artifact digests" ? "profile-observation-digests" : undefined}>{value}</dd></div>)}</dl>;
+function EvidenceDetails({ rows }: { rows: EvidenceRow[] }) {
+  return <dl>{rows.map(([name, value, className]) => <div key={name}><dt>{name}</dt>
+    <dd className={className}>{value}</dd></div>)}</dl>;
 }
 
 function ProfileTargetsChange({

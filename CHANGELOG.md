@@ -6,6 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1352 — localize desktop uncertainty and evidence
+
+Share field and claim labels.
+
 ## STITCHCAD-G1-1351 — localize browser uncertainty and evidence
 
 Expand field states and observed claim details.
@@ -187,13 +191,9 @@ Show declared measurements in size order with ease provenance.
 CLI and MCP show cut quantities in order, fabric sources and open assignments.
 
 ## STITCHCAD-G1-1303 — prepare a combined desktop release candidate
-
 Save ordered targets with one candidate identity.
-
 ## STITCHCAD-G1-1302 — prepare a combined browser release candidate
-
-Save and download selected targets in order as one candidate.
-
+Save and download ordered targets as one candidate.
 ## STITCHCAD-G1-1301 — download verified browser release files
 Verify digests before downloading the manifest and members.
 ## STITCHCAD-G1-1300 — prepare a desktop release candidate
@@ -422,9 +422,9 @@ Native selection shows draft labels. macOS build and chrome checks cover refused
 ## STITCHCAD-G1-1191 — preview the selected piece’s draft label text
 Browser selection shows authored labels. Rust and Wasm verify exact text and saved bytes. Live reload stays in G5.
 ## STITCHCAD-G1-1190 — select native pieces from the list
-Native piece selection uses the same cut outline as the browser. The macOS build and renderer test passed. D504 tracks the remaining window check.
+Native uses the browser cut outline. macOS build and renderer checks pass. D504 owns the window check.
 ## STITCHCAD-G1-1189 — select the browser piece outline from the list
-Choosing a piece highlights its cut outline. Rust and Wasm checks preserve saved bytes. Live browser verification remains in G5.
+Piece choice highlights its cut outline. Rust and Wasm preserve saved bytes. Live browser proof stays in G5.
 ## STITCHCAD-G1-1188 — list draft pieces in the native shell
 macOS showed five size M pieces and cut counts. Toolbar scroll fixed in D503. Both projects matched all seven checksums.
 ## STITCHCAD-G1-1187 — verify the native X11 viewport

@@ -243,9 +243,10 @@ Both shells expand review labels for defaults, allowed values,
 provenance, evidence, rule order and accepted targets. The engine supplies
 the saved choice labels and rule explanations.
 
-The [browser uncertainty dashboard](factory-profiles.md#view-uncertainty-and-evidence-in-the-browser)
-expands field states, detail labels and observation badges. The report keeps
-its field values, claim order, receiver settings and digests exact.
+The [browser](factory-profiles.md#view-uncertainty-and-evidence-in-the-browser)
+and [desktop](factory-profiles.md#view-uncertainty-and-evidence-on-desktop)
+uncertainty dashboards expand field states, detail labels and observation
+badges. The report keeps its values, claim order, settings and digests exact.
 
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and

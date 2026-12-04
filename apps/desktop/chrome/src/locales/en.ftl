@@ -423,3 +423,5 @@ profile-evidence-target = Artifact target
 profile-evidence-import = Import settings
 profile-evidence-procedure = Procedure
 profile-evidence-observations = Observations in this claim
+profile-uncertainty-loading = Loading uncertainty and evidence…
+profile-uncertainty-load-failed = The edition’s uncertainty could not be loaded.

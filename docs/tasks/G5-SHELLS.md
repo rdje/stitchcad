@@ -185,6 +185,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.web-profile-review` `done` (1349).
 - ID: `G5-SHELLS.12.catalog.native-profile-review` `done` (1350).
 - ID: `G5-SHELLS.12.catalog.web-uncertainty` `done` (1351).
+- ID: `G5-SHELLS.12.catalog.native-uncertainty` `done` (1352).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -206,13 +207,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-uncertainty` | `pending` | Uncertainty and evidence. |
+| 1 | `G5-SHELLS.12.catalog.web-format` | `pending` | Format input checks. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-uncertainty
-- [x] Root cause — dashboard action was inline (rc=1).
-- [x] Addressed — 343 IDs and evidence replay (rc=0).
-- [x] No regression — exact claims, digest styling, image and book (rc=0).
+### G5-SHELLS.12.catalog.native-uncertainty
+- [x] Root cause — React dashboard action stayed inline (rc=1).
+- [x] Addressed — 345 IDs and evidence IPC replay (rc=0).
+- [x] No regression — browser parity, stale response, digests and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1351.
+Seed `0e468ab0`. STITCHCAD-G1-1352.

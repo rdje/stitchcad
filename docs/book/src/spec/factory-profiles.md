@@ -1025,6 +1025,10 @@ are active or withdrawn and show who ran each one and when. A claim
 about a different file has its own badge. Choosing another edition
 closes the report.
 
+The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
+expands the desktop field states and claim labels. Each digest keeps
+its own line, and the observation order follows the saved ledger.
+
 ### Inspect format inputs for an artifact
 
 Call `inspect_profile_format_policy` with Inspect authority after
