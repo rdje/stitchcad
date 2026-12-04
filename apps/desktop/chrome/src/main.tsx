@@ -950,7 +950,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
       onClick={() => toggleEditor("targets")}>{shellMessage("profile-target-edit")}</button>
     {profile.constraints_ast?.length > 0 && <button type="button" className="edit-profile-parameter"
       aria-controls="profile-rule-edit" aria-expanded={editing === "rules"} disabled={disabled}
-      onClick={() => toggleEditor("rules")}>Edit saved rules</button>}
+      onClick={() => toggleEditor("rules")}>{shellMessage("profile-rule-order-edit")}</button>}
     {profile.parameters.some(({ type }) => type === "enum" || type === "bool" || type === "f32") &&
       <button type="button" className="edit-profile-parameter" aria-controls="profile-requirement-edit"
         aria-expanded={editing === "requirement"} disabled={disabled}
@@ -992,7 +992,7 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
         targetChoices={catalog.artifact_targets} />}
     </section>
-    <section id="profile-rule-edit" aria-label="Saved rule change" hidden={editing !== "rules"}>
+    <section id="profile-rule-edit" aria-label={shellMessage("profile-rule-order-region")} hidden={editing !== "rules"}>
       {editing === "rules" && !catalog && loading}
       {editing === "rules" && catalog && <ProfileRulesChange session={session} setup={setup} profile={profile}
         disabled={disabled} nextEdition={nextEdition} setNextEdition={setNextEdition} saveParameter={saveParameter}
@@ -1469,24 +1469,24 @@ function ProfileRulesChange({
   return <>
     <form id="profile-rule-form" onSubmit={previewChange} onInput={clear}>
       <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
-        <label><span>Next edition</span><input required value={nextEdition} autoComplete="off"
+        <label><span>{shellMessage("profile-change-edition")}</span><input required value={nextEdition} autoComplete="off"
           placeholder="1.1.0" onChange={(event) => setNextEdition(event.currentTarget.value)} /></label>
         <fieldset className="profile-rule-choices">
-          <legend>Rules to keep</legend>
+          <legend>{shellMessage("profile-rule-order-keep")}</legend>
           <ol className="profile-rule-list">
             {rules.map((id, index) => <li key={id}>
               <label><input type="checkbox" name="rule_ids" value={id} defaultChecked /><span>{id}</span></label>
               {Object.hasOwn(ruleExplanations, id) && <small>{ruleExplanations[id]}</small>}
               <div className="rule-actions">
-                <button type="button" aria-label={`Move ${id} earlier`} disabled={index === 0}
-                  onClick={() => moveRule(index, -1)}>Move earlier</button>
-                <button type="button" aria-label={`Move ${id} later`} disabled={index === rules.length - 1}
-                  onClick={() => moveRule(index, 1)}>Move later</button>
+                <button type="button" aria-label={shellMessage("profile-rule-order-move-earlier", {rule: id})} disabled={index === 0}
+                  onClick={() => moveRule(index, -1)}>{shellMessage("profile-rule-order-earlier")}</button>
+                <button type="button" aria-label={shellMessage("profile-rule-order-move-later", {rule: id})} disabled={index === rules.length - 1}
+                  onClick={() => moveRule(index, 1)}>{shellMessage("profile-rule-order-later")}</button>
               </div>
             </li>)}
           </ol>
         </fieldset>
-        <button type="submit">Preview change</button>
+        <button type="submit">{shellMessage("profile-change-preview")}</button>
       </fieldset>
     </form>
     {review.kind !== "idle" &&

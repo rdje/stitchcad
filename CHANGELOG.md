@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1367 — share desktop saved-rule controls
+
 ## STITCHCAD-G1-1366 — localize browser saved-rule controls
 
 ## STITCHCAD-G1-1365 — share desktop accepted-target labels
@@ -72,9 +74,7 @@ Show exact HPGL target widths (D521).
 
 ## STITCHCAD-G1-1324 — expand Fluent messages and mark arguments in both launchers
 ## STITCHCAD-G1-1323 — check browser quote labels, accessible names and tooltips before launch
-## STITCHCAD-G1-1322 — check quote messages at build time
-
-Reject inline quote text and missing IDs in both shells.
+## STITCHCAD-G1-1322 — reject inline quote text and missing IDs in both builds
 
 ## STITCHCAD-G1-1321 — render the shared quote report with Fluent
 

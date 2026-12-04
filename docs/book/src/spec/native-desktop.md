@@ -660,6 +660,10 @@ rules**. Enter the next edition number. Read the explanations beside the
 rule names. Use **Move earlier** and **Move later** to change their order,
 or uncheck rules you want to omit. Uncheck every rule for an empty list.
 
+In expanded text, the move controls expand and their accessible names
+include the rule ID. The editor keeps the listed rule names and
+explanations alongside the controls.
+
 Choose **Preview change** to see the new order and its constraint checks.
 For example, move the DXF version rule before the drawing units rule, then
 choose **Save reviewed change**. The project saves the exact retained
