@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1312 — save a checked per-garment quote pack
+
+Stage canonical quotation JSON under its digest and protect conflicting bytes.
+
 ## STITCHCAD-G1-1311 — report per-garment quote readiness
 
 Check quote fields, walked seams and references, and keep the preview unapproved.
@@ -659,17 +663,13 @@ Check artifact fields, report cycles and retain dispositions (`3547d55e`).
 ## STITCHCAD-G1-1054 — implement artifact uncertainty dispositions
 Apply stage policy and inherit the strictest input decision with provenance (`6ad4ec99`).
 ## STITCHCAD-G1-1053 — validate Factory Profile evidence citations
-
-Citations match the saved field, value and receiver. Historical observations retain their content version (`26a160fa`).
+Match field, value and receiver and preserve observation editions (`26a160fa`).
 ## STITCHCAD-G1-1052 — preserve Factory Profile evidence history
-
-The ledger retains observations, supersession and withdrawals. Active records set each claim badge (`b9fed5c5`).
+Keep observations, supersession and withdrawals and derive claim badges (`b9fed5c5`).
 ## STITCHCAD-G1-1051 — record exact Factory Profile observations
-
-Observations preserve typed claims, receiver scope, artifact digests, procedure and attribution (`7b627ba6`).
+Record typed claims, scopes, digests, procedure and attribution (`7b627ba6`).
 ## STITCHCAD-G1-1050 — check cubic knife radius before flattening
-
-Factory Profiles check interior cubic radius before flattening and account for allowance at surviving bends (`8cf028b6`).
+Check interior cubic radius before flattening and account for allowance (`8cf028b6`).
 ## STITCHCAD-G1-1049 — prepare checked Factory Profile drafts in a session
 
 The named profile width check rejects pieces outside the permitted cut width. `git show b7ecc9f9 -- CHANGELOG.md`.

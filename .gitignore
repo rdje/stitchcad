@@ -10,6 +10,7 @@ git_message_brief.txt
 /KNOWLEDGE_MAP.md
 profile-review/
 release-candidates/
+**/exports/quote-*.json
 **/exports/graded-*.dxf
 **/exports/graded-*.dxf.record.json
 **/exports/graded-*.rul

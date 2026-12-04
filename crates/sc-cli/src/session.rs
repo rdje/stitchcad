@@ -2002,7 +2002,7 @@ impl<R: Repository> Session<R> {
             return Err(Failure::at(
                 step,
                 "invalid_input",
-                "the quote pack preview takes no settings",
+                "the quote pack takes no settings",
             ));
         }
         let drawing = self.pattern.as_ref().ok_or_else(|| {
@@ -2056,6 +2056,62 @@ impl<R: Repository> Session<R> {
                 issue,
             },
         ))
+    }
+
+    fn export_quote_pack(
+        &mut self,
+        step: usize,
+        fields: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        let report = self.preview_quote_pack(step, fields)?;
+        let quote = report.as_object().ok_or_else(|| {
+            Failure::at(
+                step,
+                "quote_pack_invalid",
+                "the checked quote is missing its report",
+            )
+        })?;
+        if quote.get("package_completeness").and_then(Value::as_text) != Some("passed") {
+            let blockers = quote
+                .get("blocking_fields")
+                .and_then(Value::as_list)
+                .unwrap_or_default()
+                .iter()
+                .filter_map(Value::as_text)
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(Failure::at(
+                step,
+                "quote_pack_blocked",
+                format!("The quote still needs {blockers}."),
+            )
+            .with_field("blocking_fields"));
+        }
+        let bytes = report.to_text().into_bytes();
+        let digest = sc_store::sha256_hex(&bytes);
+        let relative = format!("exports/quote-{digest}.json");
+        let path = FilePath::new(&relative)
+            .map_err(|error| Failure::at(step, "quote_pack_path", error.to_string()))?;
+        match self.base.file(&path) {
+            Some(existing) if existing != bytes.as_slice() => {
+                return Err(Failure::at(
+                    step,
+                    "quote_pack_conflict",
+                    "The quote path already holds different bytes.",
+                )
+                .with_field("path"));
+            }
+            Some(_) => {}
+            None => self
+                .base
+                .set_file(path, bytes)
+                .map_err(|error| Failure::at(step, "quote_pack_write", error.to_string()))?,
+        }
+        Ok(Value::Object(BTreeMap::from([
+            ("path".to_owned(), Value::Text(relative)),
+            ("sha256".to_owned(), Value::Text(digest)),
+            ("approval".to_owned(), Value::Text("unapproved".to_owned())),
+        ])))
     }
 
     fn prepare_release(
@@ -3208,7 +3264,7 @@ fn read_profile_withdrawal(input: &Value) -> Result<RevocationRecord, Failure> {
 }
 
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 32] = [
+pub const STEPS: [&str; 33] = [
     "evaluate",
     "preview",
     "closures",
@@ -3232,6 +3288,7 @@ pub const STEPS: [&str; 32] = [
     "check_profile_release",
     "preview_release_manifest",
     "preview_quote_pack",
+    "export_quote_pack",
     "prepare_release",
     "export",
     "stage_profile",
@@ -3332,6 +3389,7 @@ fn required(step: &str) -> Option<CommandAuthority> {
         | "check_extremes"
         | "check_profile_release"
         | "preview_release_manifest"
+        | "export_quote_pack"
         | "prepare_release" => Some(CommandAuthority::Generate),
         _ => None,
     }
@@ -3538,6 +3596,7 @@ impl<R: Repository> Running<R> {
             "check_profile_release" => state.check_profile_release(step, item)?.into_report(),
             "preview_release_manifest" => state.preview_release_manifest(step, item)?,
             "preview_quote_pack" => state.preview_quote_pack(step, item)?,
+            "export_quote_pack" => state.export_quote_pack(step, item)?,
             "prepare_release" => state.prepare_release(step, item)?,
             "export" => state.export(step, item)?,
             "stage_profile" => state.stage_profile(step, item)?,
@@ -3573,6 +3632,7 @@ impl<R: Repository> Running<R> {
                 | "reopen"
                 | "draft"
                 | "export_pattern"
+                | "export_quote_pack"
                 | "stage_profile"
                 | "stage_profile_observation"
                 | "stage_profile_withdrawal"

@@ -3869,6 +3869,14 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
         .expect("quote inventory");
     assert_eq!(quote["inventory_state"].as_text(), Some("unknown"));
     assert_eq!(quote["package_completeness"].as_text(), Some("blocked"));
+    let (code, message) = server
+        .call("export_quote_pack", "{}")
+        .expect_err("open prerequisites block quote export");
+    assert_eq!(code, "quote_pack_blocked");
+    assert!(
+        message.contains("release_materials.assignments[facing]"),
+        "{message}"
+    );
     assert_eq!(
         quote["blocking_fields"],
         parse(

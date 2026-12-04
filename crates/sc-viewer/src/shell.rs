@@ -20,7 +20,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 /// How the shell reaches each step a session can take. The book prints this table, and a test holds the two together.
-pub const COVERAGE: [(&str, &str); 32] = [
+pub const COVERAGE: [(&str, &str); 33] = [
     (
         "evaluate",
         "On opening and after every edit, for the values panel",
@@ -83,6 +83,7 @@ pub const COVERAGE: [(&str, &str); 32] = [
         "Available through the API and MCP",
     ),
     ("preview_quote_pack", "Available through the API and MCP"),
+    ("export_quote_pack", "Available through the API and MCP"),
     ("prepare_release", "Available through the API and MCP"),
     (
         "export",

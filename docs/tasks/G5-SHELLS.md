@@ -201,20 +201,21 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.13.notions` `done` (1309).
 - ID: `G5-SHELLS.13.identity` `done` (1310).
 - ID: `G5-SHELLS.13.readiness` `done` (1311).
-- ID: `G5-SHELLS.13.export`
+- ID: `G5-SHELLS.13.export` `done` (1312).
+- ID: `G5-SHELLS.13.format`
   Status: `pending`.
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.export` | `pending` | Save checked quote. |
+| 1 | `G5-SHELLS.13.format` | `pending` | Readable quote file. |
 ## Acceptance Checklist
-### G5-SHELLS.13.readiness
-- [x] Root cause — prior CLI left complete quotes pending (rc=1).
-- [x] Addressed — `check_quote_readiness.py`: pass, gaps, failed walk and orphaned reference (rc=0).
-- [x] No regression — MCP sewing/material tests and book census (rc=0).
+### G5-SHELLS.13.export
+- [x] Root cause — prior CLI did not expose quote export (rc=1).
+- [x] Addressed — `check_quote_export.py`: byte identity, retry and refusal paths (rc=0).
+- [x] No regression — MCP material test, command censuses and book (rc=0).
 ## Verification Log
-Per-garment readiness checked. Rule POMs open.
+Quote JSON. Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1311.
+Seed `0e468ab0`. STITCHCAD-G1-1312.

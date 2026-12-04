@@ -66,6 +66,7 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `check_extremes` | [Checks the smallest and largest sizes](grading.md) after they have come through a file |
 | `export_graded` | [Writes one grading mode](grading.md), with what it loses in its record |
 | `preview_quote_pack` | [Reads the quote pack inventory](#preview-the-quote-pack-inventory) for the current drawing |
+| `export_quote_pack` | [Stages the checked quote](#save-a-checked-quote-pack) for the next save |
 | `preview` | What one input's new value would change, computed on a copy: `token` and `um`. The Design, its revision and its history stay as they are |
 | `change` | Replaces one input's value through the bus, at a new revision. `token`, `um`, and optionally `expect_revision` |
 | `undo` | Returns the Design to its state before the last change, under a fresh authority check |
@@ -938,6 +939,18 @@ When an edit orphans a reference, the repair list names the affected source.
 | --- | --- |
 | `quantity_scope` | Per-garment quantities. Order quantities have their own source |
 | `reference_repairs` | The draft references that need repair before the quote passes |
+
+#### Save a checked quote pack
+
+After drawing, add `{"do":"export_quote_pack"}` followed by `{"do":"save"}`.
+Through the API or MCP, call `export_quote_pack` and then `save_project`.
+The export checks the current draft and stages the exact canonical JSON of
+its passed preview under `exports/quote-<sha256>.json`. Its receipt gives
+the project-relative path, SHA-256 and unapproved status.
+
+Repeating the export with identical content reuses that path. A blocked
+quote reports the open fields. Different bytes at the digest path cause a
+refusal and stay in the project for inspection.
 
 ### Previewing the release manifest
 

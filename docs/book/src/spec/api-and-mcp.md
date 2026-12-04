@@ -33,6 +33,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `draft_pattern` | `generate` | Draws the pieces, as [the command line](command-line.md) describes them |
 | `describe_pattern` | `inspect` | Piece names, extents, notches, labels, cut plan, material assignments, assembly layers and size set |
 | `preview_quote_pack` | `inspect` | [Quote pack preview](command-line.md#preview-the-quote-pack-inventory) with production inputs and the authored issue data |
+| `export_quote_pack` | `generate` | [Stages a passed quote as canonical JSON](command-line.md#save-a-checked-quote-pack) for the next project save |
 | `describe_closures` | `inspect` | Each dart, tuck, pleat and gather, and what closing it removes |
 | `walk_seams` | `inspect` | Each seam's sides, differential and what explains it |
 | `plant_balance_notch` | `commit` | A notch on both sides of a seam, as one edit |
