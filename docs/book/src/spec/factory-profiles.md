@@ -630,7 +630,8 @@ the source decision in `factory_composition`.
 The first ten fields come from the roadmap's example. `r2000` is a profile token for a DXF version
 the current writers cannot produce. Both notch fields require `sample_mm` and preserve it in the
 edition. Sample-room exports take the depth from `sample_notch_geometry.value.depth_mm` when that
-field supplies the declared geometry. [Browser notch editor](browser-capabilities.md#edit-notch-geometry)
+field supplies the declared geometry. [Browser notch editor](browser-capabilities.md#edit-notch-geometry),
+[desktop notch editor](native-desktop.md#edit-notch-geometry)
 The named draft applies `depth_mm` to a slit. A V also requires `width_mm` for its transverse
 opening. A legacy profile can omit width and remains readable. See [DXF output](dxf-output.md).
 

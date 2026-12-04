@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1236 — edit production and sample notch fields in the desktop app
+
+The desktop editor previews and saves independent production and sample notch declarations. The focused chrome replay checked offered defaults, required sample values, exact dimensions and earlier editions after reopen.
+
 ## STITCHCAD-G1-1235 — edit production and sample notch fields in the browser
 
 The browser previews and saves typed notch shapes and exact dimensions. D514 documents the required sample value and distinguishes it from the depth used for sample-room geometry.
@@ -466,19 +470,15 @@ The standalone reviewer checks the public schema, canonical bytes and digest wit
 ## STITCHCAD-G1-1095 — redact private profile admission diagnostics
 
 Profile and ledger refusals keep schema locations and correction guidance with private values redacted (D439, `c71653fd`).
-
 ## STITCHCAD-G1-1094 — prepare an exact Factory Profile review packet
 
 Review preparation stages the exact digest-confirmed payload and refuses path conflicts or mismatched digests (`62535a3e`).
-
 ## STITCHCAD-G1-1093 — preview sanitized public Factory Profile data
 
 Replay and native MCP preview registered public settings and a canonical digest without staging output (`8436c187`).
-
 ## STITCHCAD-G1-1092 — check the contour selected for named DXF export
 
 Named DXF checks its selected cut or net contour. Open-allowance review retains sew lines (D438, `489b4d2f`).
-
 ## STITCHCAD-G1-1091 — show used pen and scalar qualifications on HPGL drafts
 
 Plots show pen and scalar qualifications, and the companion preserves preferences after retries (`8b1af7e8`).

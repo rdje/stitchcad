@@ -338,6 +338,19 @@ of 1500.25 mm. **Preview change** includes the new field. If the answer
 is still open, leave it **Unknown** and set an artifact effect if needed.
 New enumerations use the registered choices for their field.
 
+### Edit notch geometry
+
+In **Edit parameters**, choose **Production notch** or **Sample notch**.
+For example, set **Production notch** to **Known** and choose a
+**V-shaped notch**. Enter `3.125` for **Depth (mm)**, `1.25` for
+**Width (mm)** and `2.125` for **Sample value (mm)**. Sample-room
+exports use the depth in **Sample notch** when it supplies the geometry.
+
+Width is optional in the profile. A drawn V requires width when
+preparing a named DXF draft. For an **Unknown** notch, leave the
+geometry blank or enter a complete offered default and choose the
+artifact effect. [Notch fields and writer behavior](factory-profiles.md#a-parameter)
+
 ### Save the reviewed change
 
 After reviewing the proposed values and constraint results, choose

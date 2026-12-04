@@ -105,7 +105,7 @@ type ProfileEdition = {
   system: { vendor: string; product: string; version_range: string[] };
   parameters: ProfileParameter[];
 };
-type ScalarParameterSpec = {
+type ProfileParameterSpec = {
   field: string;
   label: string;
   hint: string;
@@ -113,7 +113,7 @@ type ScalarParameterSpec = {
   requires_domain: boolean;
   choices: { label: string; value: string | boolean }[];
 };
-type ParameterCatalog = { parameters: ScalarParameterSpec[] };
+type ParameterCatalog = { parameters: ProfileParameterSpec[]; notch_shapes: { label: string; value: string }[] };
 type ProfileConstraintCheck = {
   target: "dxf-aama-named" | "dxf-astm-num-r13" | "plt" | "pdf-a0" | null;
   outcome: "satisfied" | "proven_unsatisfiable" | "unknown" | "numerically_failed" | "unavailable";
@@ -502,10 +502,10 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
   const [selection, setSelection] = useState("");
   const [nextEdition, setNextEdition] = useState("");
   const saved = new Map(profile.parameters.map((parameter) => [parameter.name, parameter]));
-  const existing: { parameter: ProfileParameter; spec: ScalarParameterSpec }[] = [];
+  const existing: { parameter: ProfileParameter; spec: ProfileParameterSpec }[] = [];
   const additions: typeof existing = [];
   for (const spec of catalog?.parameters ?? []) {
-    if (!["enum", "bool", "f32"].includes(spec.kind)) continue;
+    if (!["enum", "bool", "f32", "notch_spec"].includes(spec.kind)) continue;
     const parameter = saved.get(spec.field);
     if (parameter) {
       existing.push({ parameter, spec });
@@ -542,8 +542,8 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
       {expanded && !catalog && (error
         ? <p className="error" role="alert">{error}</p>
         : <p role="status">Loading Factory Profile fields…</p>)}
-      {expanded && catalog && !entry && <p role="status">No scalar fields are available.</p>}
-      {expanded && entry && <>
+      {expanded && catalog && !entry && <p role="status">No editable fields are available.</p>}
+      {expanded && catalog && entry && <>
         <div className="profile-fields">
           <label><span>Parameter</span>
             <select value={entry.parameter.name} disabled={disabled}
@@ -558,22 +558,25 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         </div>
         <ProfileParameterChange key={entry.parameter.name} {...entry} session={session} setup={setup}
           profile={profile} nextEdition={nextEdition} setNextEdition={setNextEdition} disabled={disabled}
-          saveParameter={saveParameter} />
+          saveParameter={saveParameter} notchShapes={catalog.notch_shapes} />
       </>}
     </section>
   </>;
 }
 
-function ProfileParameterChange({ session, setup, profile, parameter, spec, disabled, nextEdition, setNextEdition, saveParameter }: {
+function ProfileParameterChange({
+  session, setup, profile, parameter, spec, disabled, nextEdition, setNextEdition, saveParameter, notchShapes,
+}: {
   session: string;
   setup: ProfileSetup | null;
   profile: ProfileEdition;
   parameter: ProfileParameter;
-  spec: ScalarParameterSpec;
+  spec: ProfileParameterSpec;
   disabled: boolean;
   nextEdition: string;
   setNextEdition: (version: string) => void;
   saveParameter: SaveParameterReview;
+  notchShapes: ParameterCatalog["notch_shapes"];
 }) {
   const [state, setState] = useState(parameter.state);
   const [review, setReview] = useState<
@@ -583,6 +586,7 @@ function ProfileParameterChange({ session, setup, profile, parameter, spec, disa
   >({ kind: "idle" });
   const domain = parameter.domain ?? [];
   const numeric = spec.kind === "f32";
+  const notch = spec.kind === "notch_spec";
   const numberInput = numeric && domain.length === 0;
   const options = numeric
     ? domain.map((value) => ({ label: profileValueLabel(value), value }))
@@ -604,8 +608,16 @@ function ProfileParameterChange({ session, setup, profile, parameter, spec, disa
     delete replacement.artifact_effect;
     delete replacement.provenance;
     if (fields.has("clear_evidence")) delete replacement.evidence;
-    const input = read("value");
-    const value = input === "" ? undefined : numberInput ? input : options[Number(input)]?.value;
+    let value: ProfileValue | undefined;
+    if (notch) {
+      const entries = ["code", "depth_mm", "width_mm", "sample_mm"]
+        .map((field) => [field, read(field)] as const)
+        .filter(([, text]) => text !== "");
+      if (entries.length > 0) value = Object.fromEntries(entries);
+    } else {
+      const input = read("value");
+      if (input !== "") value = numberInput ? input : options[Number(input)]?.value;
+    }
     if (unknown) {
       replacement.resolve = "ask_human";
       if (value !== undefined) replacement.default = value;
@@ -654,7 +666,7 @@ function ProfileParameterChange({ session, setup, profile, parameter, spec, disa
             <option value="assumed">Assumed</option><option value="preference">Preference</option>
             <option value="choice" disabled={spec.kind !== "bool" && domain.length === 0}>Solver choice</option>
           </select></label>
-          {state !== "choice" && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
+          {state !== "choice" && !notch && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
             {numberInput ? <input name="value" inputMode="decimal" autoComplete="off" required={!unknown}
               defaultValue={currentValue === undefined ? "" : profileValueLabel(currentValue)} />
               : <select name="value" required={!unknown} defaultValue={currentChoice < 0 ? "" : currentChoice}>
@@ -669,6 +681,7 @@ function ProfileParameterChange({ session, setup, profile, parameter, spec, disa
           {state === "preference" && <label><span>Source of preference</span>
             <input name="provenance" required defaultValue={parameter.provenance ?? ""} /></label>}
         </div>
+        {state !== "choice" && notch && <ProfileNotchInput key={state} value={currentValue} shapes={notchShapes} unknown={unknown} />}
         {Boolean(parameter.evidence?.length) && <label className="clear-profile-evidence">
           <input name="clear_evidence" type="checkbox" />Clear this field’s evidence references for the proposed edition
         </label>}
@@ -684,6 +697,33 @@ function ProfileParameterChange({ session, setup, profile, parameter, spec, disa
       {review.saveError && <p className="error" role="alert">{review.saveError}</p>}
     </>}
   </>;
+}
+
+function ProfileNotchInput({ value, shapes, unknown }: {
+  value?: ProfileValue;
+  shapes: ParameterCatalog["notch_shapes"];
+  unknown: boolean;
+}) {
+  const fields = typeof value === "object" && !Array.isArray(value) ? value : {};
+  const savedValue = (field: string) => {
+    const saved = fields[field];
+    return typeof saved === "string" ? saved : "";
+  };
+  return <fieldset className="profile-fields profile-notch-fields">
+    <legend>{unknown ? "Offered default" : "Value"}</legend>
+    <label><span>Shape</span><select name="code" required={!unknown} defaultValue={savedValue("code")}>
+      <option value="" disabled={!unknown}>{unknown ? "Choose a shape for the default" : "Choose a shape"}</option>
+      {shapes.map(({ label, value }) => <option key={value} value={value}>{label}</option>)}
+    </select></label>
+    <label><span>Depth (mm)</span><input name="depth_mm" inputMode="decimal" required={!unknown}
+      autoComplete="off" defaultValue={savedValue("depth_mm")} /></label>
+    <label><span>Width (mm, optional)</span><input name="width_mm" inputMode="decimal"
+      autoComplete="off" defaultValue={savedValue("width_mm")} /></label>
+    <label><span>Sample value (mm)</span><input name="sample_mm" inputMode="decimal" required={!unknown}
+      autoComplete="off" defaultValue={savedValue("sample_mm")} aria-describedby="profile-notch-sample-hint" />
+      <small id="profile-notch-sample-hint">Stored in the profile. Sample-room exports use the depth in Sample notch.</small>
+    </label>
+  </fieldset>;
 }
 
 function ProfileConstraintChecks({ checks }: { checks: ProfileConstraintCheck[] }) {

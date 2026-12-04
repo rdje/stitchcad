@@ -215,17 +215,19 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-notch.web`
   Status: `done` (1235, web notches, D514).
 - ID: `G5-SHELLS.6.parameter-notch.native`
-  Status: `pending` (desktop notch fields).
+  Status: `done` (1236, desktop notches).
+- ID: `G5-SHELLS.6.parameter-pair.web`
+  Status: `pending` (web signed shrinkage pair).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
-  Status: `pending` (artifact/dialect/grading/cut-sew wizard with blocks, options record, preview, progress, cancel).
+  Status: `pending` (artifact/dialect/grading/cut-sew wizard with blocks, saved options, preview, progress/cancel).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
   Status: `pending` (pointer, keys, focus, screen-reader CI). D496 P2 macOS first draft needed two fold clicks. D499 P3 QEMU reordered drags, Xorg Shift-click kept edge. D501 P2 regular Chrome 3,889 s. D504 P2 isolated macOS lookup 631 s vs 15 s. Bound targeting/selection. D505 P3 pin reload Wasm/image hashes for cached labels.
 - ID: `G5-SHELLS.11`
-  Status: `pending` (target versions, first run, install, update, rollback, unsupported-target diagnostics). D491 P3 Chrome missing `/favicon.ico`. D502 P2 Chrome woke shared off-checkout updater. Verify local launch.
+  Status: `pending` (target versions, first run, install/update/rollback, unsupported-target diagnostics). D491 P3 Chrome `/favicon.ico` missing. D502 P2 Chrome woke shared off-checkout updater. Check local launch.
 - ID: `G5-SHELLS.12`
   Status: `pending` (localize units, construction and warnings. Review safety, coverage, RTL grain, winding, orientation).
 - ID: `G5-SHELLS.13`
@@ -236,16 +238,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-notch.native` | `pending` | Edit desktop notches. |
+| 1 | `G5-SHELLS.6.parameter-pair.web` | `pending` | Edit shrinkage. |
 ## Acceptance Checklist
-### G5-SHELLS.6.parameter-notch.web
+### G5-SHELLS.6.parameter-notch.native
 
-- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-notch.mjs` with sibling `before-profile-parameter-notch.js` omitted notch fields (rc=1).
-- [x] Addressed — Node on current app saves exact notch values. Missing `sample_mm` refuses both fields (D514), and prior editions reopen (rc=0).
-- [x] No regression — browser scalar addition, preview and save replays pass (rc=0).
+- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-notch.cjs` with sibling `before-profile-parameter-notch.tsx` lacked notch editing (rc=1).
+- [x] Addressed — Node verifies both required sample values, open defaults, exact save and reopen (rc=0).
+- [x] No regression — chrome build, scalar addition, preview and save replays pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: browser notch replay and book pass.
+2026-12-04 UTC: desktop chrome, notch replay and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1235.
+Seed `0e468ab0`. STITCHCAD-G1-1236.
