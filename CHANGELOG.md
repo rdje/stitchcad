@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1305 — preview recipe POM targets by size
+
+Evaluate declared garment measurements in size order and retain ease provenance.
+
 ## STITCHCAD-G1-1304 — preview a quote pack piece inventory
 
 CLI and MCP report ordered cut quantities, fabric sources and open assignments.
@@ -575,17 +579,13 @@ Place and validate labels and show pen assumptions (`3002766e`).
 ## STITCHCAD-G1-1082 — plot HPGL drawing marks by pen
 Plot marks before cuts and record pen roles (`ee49d163`).
 ## STITCHCAD-G1-1081 — lay out HPGL cut and sew boundaries across a roll
-
-Roll layout places one copy of each piece at true scale with a 5 mm gap and wraps at the declared width (`ec05d63a`).
+Lay out one copy per piece, 5 mm gaps and true scale (`ec05d63a`).
 ## STITCHCAD-G1-1080 — write a fixed-scale HPGL outline
-
-A one-inch side plots at 1,016 units. The writer records setup and refuses crossed or collapsed contours (`e2847438`).
+Plot 1,016 units per inch and refuse invalid contours (`e2847438`).
 ## STITCHCAD-G1-1079 — add the guided Factory Profile interview
-
-`stitchcad profile` reviews and saves answers, keeping unknowns open and generating explained DXF rules (`31273cc4`).
+Review answers, retain unknowns and explain DXF rules (`31273cc4`).
 ## STITCHCAD-G1-1078 — preserve saved design identities when opening projects
-
-API recordings reopen the same saved design and refuse a different design identity (`7294e0ca`).
+Reopen with the saved design identity (`7294e0ca`).
 ## STITCHCAD-G1-1077 — refuse saves from stale project sessions
 
 Stale sessions preserve a newer save. Reopening refreshes the session (`21265fa5`).

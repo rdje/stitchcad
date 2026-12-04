@@ -3871,7 +3871,8 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     assert_eq!(quote["package_completeness"].as_text(), Some("pending"));
     assert_eq!(
         quote["blocking_fields"],
-        parse(r#"["release_materials.assignments[facing]"]"#).expect("open fabric field")
+        parse(r#"["release_materials.assignments[facing]","release_ease.mappings"]"#)
+            .expect("open fabric and POM fields")
     );
     assert_eq!(
         quote["pieces"],

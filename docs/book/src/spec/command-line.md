@@ -804,8 +804,28 @@ Order size-run quantities require a separate order source.
 | Field | What it holds |
 | --- | --- |
 | `inventory_state` | `known` when the piece list has positive cut quantities and every fabric is assigned. Otherwise `unknown` |
-| `blocking_fields` | The draft fields that need a positive quantity or a resolved fabric reference |
-| `package_completeness` | Pending while the preview covers the piece inventory |
+| `blocking_fields` | Draft fields that need a positive quantity, a resolved fabric reference or declared POMs |
+| `package_completeness` | Pending while the preview covers pieces, fabrics and recipe POMs |
+
+#### Points of measure by size
+
+The preview evaluates the garment bindings named by the draft's
+`release_ease` mappings at every declared size, in size-set order. Without
+a size set, it evaluates the drawn size. For example, a mapping from body
+waist to garment waist with 40 mm ease gives targets of 740, 780 and 825 mm
+at body waist values of 700, 740 and 785 mm. The report records whole
+micrometres, the ease set's source and revision, and the recipe method.
+
+The values are targets calculated from the recipe. Physical observations and
+points measured on grade-rule geometry belong to their own measurement sources.
+An absent or empty ease mapping list leaves the POM section open. An invalid
+size input or mapping returns a diagnostic naming the affected size.
+
+| Field | What it holds |
+| --- | --- |
+| `points_of_measure` | Garment POM targets by size, or an open state |
+| `recipe_regeneration` | Each target was evaluated with that size's recipe inputs |
+| `measurements_um` | A garment binding and its target in whole micrometres |
 
 ### Previewing the release manifest
 
