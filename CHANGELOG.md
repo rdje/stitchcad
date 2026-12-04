@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1308 — preview current edge allowances in the quote pack
+
+Report exact widths and corner settings from each piece's edited boundary.
+
 ## STITCHCAD-G1-1307 — include seam stitch settings in the quote pack
 
 Report stitched piece pairs, stitch type, density and unresolved seam instructions.
@@ -611,17 +615,13 @@ Retain ordered Boolean domains and cut/sew restrictions on retry (`16dd97fd`).
 ## STITCHCAD-G1-1070 — apply pinned profile format layers in named DXF export
 Apply format restrictions, preferences and defaults with sources (`27045491`).
 ## STITCHCAD-G1-1069 — compose profile field layers with source provenance
-
-Composition retains effective declarations, source order, hard limits and open observations (`17337647`).
+Retain provenance, hard limits and open observations (`17337647`).
 ## STITCHCAD-G1-1068 — check compensated knife bends in named DXF session exports
-
-The session checks compensated source bends and uses a lower bound for unequal axis factors (`7e339fdb`).
+Check compensated bends with a lower bound for unequal factors (`7e339fdb`).
 ## STITCHCAD-G1-1067 — compensate named DXF drafts for recorded material shrinkage
-
-Shrinkage compensation checks the scaled boundaries, flattening and cutting width before staging (`8f1a34b9`).
+Check scaled boundaries, flattening and width before staging (`8f1a34b9`).
 ## STITCHCAD-G1-1066 — enforce the material uncertainty policy in named DXF drafts
-
-Open shrinkage marks the draft and records the needed observation. An explicit block prevents both files (`d9d97998`).
+Badge open shrinkage, record observations and enforce blocks (`d9d97998`).
 ## STITCHCAD-G1-1065 — render named V notches from an explicit profile width
 
 Named drafts use the recorded V-notch width and depth, with a prompt for the missing width in legacy profiles (`3dcbe63d`).

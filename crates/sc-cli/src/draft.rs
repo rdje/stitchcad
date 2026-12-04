@@ -1150,6 +1150,26 @@ pub(super) fn profile_draft(
     Ok(drawn.pattern)
 }
 
+pub(super) fn seam_allowances(
+    lengths: &Lengths,
+    description: &Fields,
+    pattern: &Pattern,
+) -> Result<Value, String> {
+    let Drawing { edge_tables, .. } = drawing(
+        lengths,
+        description,
+        &pattern.design,
+        &pattern.revision,
+        None,
+    )?;
+    Ok(Value::Object(
+        edge_tables
+            .into_iter()
+            .map(|(name, (edges, _))| (name, edges.allowance_rows()))
+            .collect(),
+    ))
+}
+
 /// What each reference in a drawing came to, and every repair task that leaves.
 ///
 /// # Errors
@@ -1186,6 +1206,7 @@ fn drawing(
         return Ok(first);
     }
     let (moves, waiting) = truing_moves(listed, &first)?;
+    drop(first);
     let mut drawn = draw(lengths, description, design, revision, &moves, check_knife)?;
     for seam in waiting {
         let mut book = Book::default();
@@ -1973,6 +1994,7 @@ pub fn solve_fit(
 // A drawing, and what each reference in it came to.
 struct Drawing {
     pattern: Pattern,
+    edge_tables: Tables,
     references: Vec<Value>,
     open_seams: Vec<String>,
     radius_rejection: Option<GeometryRejection>,
@@ -2109,6 +2131,7 @@ fn draw(
             buttons,
             repairs: book.repairs,
         },
+        edge_tables: tables,
         references: book.references,
         open_seams,
         radius_rejection,

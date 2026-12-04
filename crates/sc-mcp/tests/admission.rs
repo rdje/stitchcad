@@ -4095,6 +4095,26 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
         .call("draft_pattern", "{}")
         .expect("redraws with saved instructions");
     let audit = server.call("trace", "{}").expect("audit before inspection");
+    let quote = server
+        .call("preview_quote_pack", "{}")
+        .expect("quote preview");
+    let allowances = quote.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("quote")["seam_allowances"]
+        .as_object()
+        .expect("allowances by piece");
+    let expected = parse(
+        r#"[
+       {"segment":1,"edge":"bottom","width_um":10000,"corner":"miter"},
+       {"segment":2,"edge":null,"width_um":10000,"corner":"miter"},
+       {"segment":3,"edge":null,"width_um":10000,"corner":"miter"},
+       {"segment":4,"edge":"place_fold","width_um":0,"corner":"miter"}
+    ]"#,
+    )
+    .expect("zero along the fold, exact width on the other edges");
+    for piece in ["panel", "left", "right"] {
+        assert_eq!(allowances[piece], expected);
+    }
     let inspected = server
         .call("describe_pattern", "{}")
         .expect("describes the saved draft");

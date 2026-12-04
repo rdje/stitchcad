@@ -14,6 +14,7 @@ pub(crate) fn quote_inventory(
     drafting: &str,
     measurements: Option<DeclarationScope>,
     sewing: DeclarationScope,
+    seam_allowances: Value,
 ) -> Value {
     let mut blocking_fields = Vec::new();
     let pieces: Vec<_> = drawing
@@ -82,6 +83,7 @@ pub(crate) fn quote_inventory(
         ("pieces", Value::List(pieces)),
         ("points_of_measure", measurements),
         ("sewing", sewing.record),
+        ("seam_allowances", seam_allowances),
         ("blocking_fields", Value::List(blocking_fields)),
     ])
 }

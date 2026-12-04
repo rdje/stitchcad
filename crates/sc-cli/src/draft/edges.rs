@@ -11,7 +11,7 @@ use sc_core::ontology::{
     DeterministicIdGenerator, Direction, EdgeRef, EntityId, IdGenerator, IdentityLedger, LocalTag,
     OffsetInterval, Param, Rational, Resolution, ResolvedRef, SplitSide,
 };
-use sc_geometry::{Allowance, Curve, Point};
+use sc_geometry::{Allowance, Corner, Curve, Point};
 use sc_store::Value;
 use sc_units::{pure, Length};
 use std::collections::{BTreeMap, BTreeSet};
@@ -240,6 +240,37 @@ impl Edges {
                 .ok_or("an edge's corner is named as text")?,
         )?;
         Ok(Allowance { width, corner })
+    }
+
+    pub(super) fn allowance_rows(&self) -> Value {
+        Value::List(
+            self.allowances
+                .iter()
+                .zip(&self.owners)
+                .zip(1i64..)
+                .map(|((allowance, owner), segment)| {
+                    let edge = owner
+                        .and_then(|index| self.runs.get(index))
+                        .and_then(|run| run.name.as_ref());
+                    let corner = match allowance.corner {
+                        Corner::Miter => "miter",
+                        Corner::Slant => "slant",
+                        Corner::Trim => "trim",
+                        Corner::Step => "step",
+                        Corner::Envelope => "envelope",
+                    };
+                    Value::Object(BTreeMap::from([
+                        ("segment".to_owned(), Value::Int(segment)),
+                        (
+                            "edge".to_owned(),
+                            edge.map_or(Value::Null, |name| Value::Text(name.clone())),
+                        ),
+                        ("width_um".to_owned(), Value::Int(allowance.width)),
+                        ("corner".to_owned(), Value::Text(corner.to_owned())),
+                    ]))
+                })
+                .collect(),
+        )
     }
 
     /// Every edit the piece lists, in order, each changing the ledger and the drawing together.

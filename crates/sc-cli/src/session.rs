@@ -2033,12 +2033,16 @@ impl<R: Repository> Session<R> {
         .map_err(|error| Failure::at(step, "quote_pom_scope_invalid", error))?;
         let sewing = quote_stitch_scope(drawing, &description)
             .map_err(|error| Failure::at(step, "quote_sewing_scope_invalid", error))?;
+        let lengths = self.lengths_for(step, Some(&description))?;
+        let allowances = crate::draft::seam_allowances(&lengths, &description, drawing)
+            .map_err(|error| Failure::at(step, "quote_allowance_scope_invalid", error))?;
         Ok(quote_inventory(
             drawing,
             materials.as_ref().map(|scope| &scope.record),
             &self.bus.state().definition().drafting,
             measurements,
             sewing,
+            allowances,
         ))
     }
 

@@ -866,6 +866,25 @@ reference stays open until the reference is repaired.
 | `stitch` | Authored stitch type and density for one seam |
 | `spi` | Stitches per inch, returned as exact decimal text |
 
+#### Seam allowances by edge
+
+The preview reports the current allowance width and configured corner treatment
+for each piece boundary segment. A 10 mm named edge shows 10,000 µm.
+A fold with zero allowance shows zero. After splitting an edge and changing
+one child's allowance, the quote lists both current child edges and their
+own widths. A merged edge with different widths along it retains a row for
+each segment.
+
+Named segments carry their current edge names. An unnamed segment has a
+null name and still carries its width. Mirrored pieces list their inherited
+allowances in source boundary order.
+
+| Field | What it holds |
+| --- | --- |
+| `seam_allowances` | The current allowance rows keyed by piece name |
+| `segment` | The position of the segment in the boundary, starting at one |
+| `width_um` | The offset allowance in whole micrometres |
+
 ### Previewing the release manifest
 
 Use the same arguments as a production check and set the replay step or MCP
