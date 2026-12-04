@@ -8,8 +8,8 @@ use crate::outline::svg;
 use crate::release_manifest::{
     artifact_requests, candidate_path, check_attachments, check_candidate, declared_cut_scope,
     declared_ease_scope, declared_material_scope, declared_size_scope, manifest_preview,
-    notion_scope, read_candidate_files, retain_verified_members, sewing_scope, stage_candidate,
-    ManifestScope, ProductionCheck,
+    notion_scope, quote_inventory, read_candidate_files, retain_verified_members, sewing_scope,
+    stage_candidate, ManifestScope, ProductionCheck,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -1990,6 +1990,41 @@ impl<R: Repository> Session<R> {
         ))
     }
 
+    fn preview_quote_pack(
+        &self,
+        step: usize,
+        fields: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        if fields.len() != 1 {
+            return Err(Failure::at(
+                step,
+                "invalid_input",
+                "the quote pack preview takes no settings",
+            ));
+        }
+        let drawing = self.pattern.as_ref().ok_or_else(|| {
+            Failure::at(
+                step,
+                "no_drawing",
+                "the quote pack preview needs a current draft",
+            )
+        })?;
+        let description = self.document().ok_or_else(|| {
+            Failure::at(
+                step,
+                "no_drawing",
+                "the quote pack preview needs a current drawing description",
+            )
+        })?;
+        let materials = declared_material_scope(drawing, &description)
+            .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
+        Ok(quote_inventory(
+            drawing,
+            materials.as_ref().map(|scope| &scope.record),
+            &self.bus.state().definition().drafting,
+        ))
+    }
+
     fn prepare_release(
         &mut self,
         step: usize,
@@ -3140,7 +3175,7 @@ fn read_profile_withdrawal(input: &Value) -> Result<RevocationRecord, Failure> {
 }
 
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 31] = [
+pub const STEPS: [&str; 32] = [
     "evaluate",
     "preview",
     "closures",
@@ -3163,6 +3198,7 @@ pub const STEPS: [&str; 31] = [
     "export_pattern",
     "check_profile_release",
     "preview_release_manifest",
+    "preview_quote_pack",
     "prepare_release",
     "export",
     "stage_profile",
@@ -3246,6 +3282,7 @@ fn required(step: &str) -> Option<CommandAuthority> {
         | "closures"
         | "walk"
         | "references"
+        | "preview_quote_pack"
         | "preview_profile_share" => Some(CommandAuthority::Inspect),
         "preview" => Some(CommandAuthority::Propose),
         "save"
@@ -3467,6 +3504,7 @@ impl<R: Repository> Running<R> {
             "export_pattern" => state.export_pattern(step, item)?,
             "check_profile_release" => state.check_profile_release(step, item)?.into_report(),
             "preview_release_manifest" => state.preview_release_manifest(step, item)?,
+            "preview_quote_pack" => state.preview_quote_pack(step, item)?,
             "prepare_release" => state.prepare_release(step, item)?,
             "export" => state.export(step, item)?,
             "stage_profile" => state.stage_profile(step, item)?,

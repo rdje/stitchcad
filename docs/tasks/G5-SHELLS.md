@@ -157,7 +157,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.7`
   Status: `in_review` (dashboard, live proof in .9/.10).
 - ID: `G5-SHELLS.7.profile` `done` (1277).
-- ID: `G5-SHELLS.7.policy` `done` (1278, format policy).
+- ID: `G5-SHELLS.7.policy` `done` (1278).
 - ID: `G5-SHELLS.7.policy.geometry` `done` (1279).
 - ID: `G5-SHELLS.7.web` `done` (1280).
 - ID: `G5-SHELLS.7.web.policy` `done` (1281).
@@ -184,7 +184,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.web.multi` `done` (1302).
 - ID: `G5-SHELLS.8.native.multi` `done` (1303).
 - ID: `G5-SHELLS.9`
-  Status: `pending` (UI/API/MCP parity. D517 native recheck 1287).
+  Status: `pending` (parity. D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
   Status: `pending` (pointer, keys, focus, access). D496 P2 macOS first fold two clicks. D499 P3 QEMU drags, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s; D504 P2 macOS lookup 631 vs 15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.11`
@@ -192,21 +192,22 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12`
   Status: `pending` (localize units, construction and alerts. Check safety, coverage and RTL grain/winding/orientation).
 - ID: `G5-SHELLS.13`
-  Status: `pending` (quote pack: quantities, fabric, graded POM, stitch/SPI, allowances, notions, version/date/style. Trace and block gaps. Order counts).
-- ID: `G5-SHELLS.13.inventory`
-  Status: `pending` (piece quantities and fabrics).
+  Status: `in_progress` (quote pack: quantities, fabric, graded POM, stitch/SPI, allowances, notions, version/date/style. Trace, blockers, Order counts).
+- ID: `G5-SHELLS.13.inventory` `done` (1304).
+- ID: `G5-SHELLS.13.pom`
+  Status: `pending` (authored POMs by size).
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.inventory` | `pending` | Quote pack pieces. |
+| 1 | `G5-SHELLS.13.pom` | `pending` | Quote measurements. |
 ## Acceptance Checklist
-### G5-SHELLS.8.native.multi
-- [x] Root cause — `check-release-multi.cjs` on prior TSX found no combined prepare (rc=1).
-- [x] Addressed — same replay matched seven CLI files; exact native production test rejected duplicate targets (rc=0).
-- [x] No regression — macOS build, single prepare and manifest replays, book census (rc=0).
+### G5-SHELLS.13.inventory
+- [x] Root cause — baseline `stitchcad replay` refused `preview_quote_pack` (rc=1).
+- [x] Addressed — `check_inventory.py` checked exact quantities, fabric sources, blockers and no writes (rc=0).
+- [x] No regression — focused MCP material test, tool and book censuses (rc=0).
 ## Verification Log
-Both shells combine targets. Live proof .10.
+CLI and MCP preview piece inventory.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1303.
+Seed `0e468ab0`. STITCHCAD-G1-1304.

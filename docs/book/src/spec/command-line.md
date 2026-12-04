@@ -65,6 +65,7 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `grade` | [Moves the sample by a table of rules](grading.md) and rebuilds each size, changing nothing in the design |
 | `check_extremes` | [Checks the smallest and largest sizes](grading.md) after they have come through a file |
 | `export_graded` | [Writes one grading mode](grading.md), with what it loses in its record |
+| `preview_quote_pack` | [Reads the quote pack inventory](#preview-the-quote-pack-inventory) for the current drawing |
 | `preview` | What one input's new value would change, computed on a copy: `token` and `um`. The Design, its revision and its history stay as they are |
 | `change` | Replaces one input's value through the bus, at a new revision. `token`, `um`, and optionally `expect_revision` |
 | `undo` | Returns the Design to its state before the last change, under a fresh authority check |
@@ -781,6 +782,30 @@ of the output and its canonical companion. For HPGL the member paths are
 are generated in memory. To reproduce the companion checksum from the result,
 remove `artifact_hashes` and serialize the remaining object with sorted keys,
 two-space indentation, LF line ends and a final newline.
+
+### Preview the quote pack inventory
+
+After a `draft` step, add `{"do":"preview_quote_pack"}` to the session.
+Through the API or MCP, call `preview_quote_pack` with `{}` after drawing.
+The result includes the design identity and revision, the draft description's
+SHA-256 and the draft style. Pieces appear in name order with their size,
+per-garment cut quantity and fabric assignment from `release_materials`.
+
+For example, if the size M panel has a cut quantity of two and an assignment
+to Main cloth, its row reports two and gives the material source and exact
+revision. A facing whose fabric is open retains its authored reason, such as
+“choose facing cloth”. Its assignment appears in `blocking_fields`. A zero
+cut quantity also produces a blocker. An inventory with every fabric declared
+and positive quantities has `inventory_state` set to `known`.
+
+The preview writes no files and leaves `package_completeness` pending.
+Order size-run quantities require a separate order source.
+
+| Field | What it holds |
+| --- | --- |
+| `inventory_state` | `known` when the piece list has positive cut quantities and every fabric is assigned. Otherwise `unknown` |
+| `blocking_fields` | The draft fields that need a positive quantity or a resolved fabric reference |
+| `package_completeness` | Pending while the preview covers the piece inventory |
 
 ### Previewing the release manifest
 

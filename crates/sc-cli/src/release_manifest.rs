@@ -12,6 +12,7 @@ mod ease;
 mod material;
 mod notions;
 mod package;
+mod quote;
 mod sewing;
 pub(super) use cut::declared_cut_scope;
 pub(super) use ease::declared_ease_scope;
@@ -22,6 +23,7 @@ pub(super) use package::{
     artifact_requests, candidate_path, check_candidate, read_candidate_files,
     retain_verified_members, stage_candidate,
 };
+pub(super) use quote::quote_inventory;
 pub(super) use sewing::{check_attachments, sewing_scope};
 
 pub(crate) struct DeclarationScope {

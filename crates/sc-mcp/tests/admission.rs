@@ -3861,6 +3861,25 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
         .expect("inspects material references");
     let inspected = inspected.as_object().expect("piece summary");
     assert_eq!(inspected["materials_diagnostic"], Value::Null);
+    let quote = server
+        .call("preview_quote_pack", "{}")
+        .expect("inspects quote inventory without writer settings");
+    let quote = quote.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("quote inventory");
+    assert_eq!(quote["inventory_state"].as_text(), Some("unknown"));
+    assert_eq!(quote["package_completeness"].as_text(), Some("pending"));
+    assert_eq!(
+        quote["blocking_fields"],
+        parse(r#"["release_materials.assignments[facing]"]"#).expect("open fabric field")
+    );
+    assert_eq!(
+        quote["pieces"],
+        parse(r#"[
+          {"name":"facing","size":"M","cut_quantity":1,"fabric":{"state":"unknown","reason":"choose facing cloth"}},
+          {"name":"panel","size":"M","cut_quantity":1,"fabric":{"state":"known","name":"Main cloth","source":"0000000000000000000000000B","revision":"7"}}
+        ]"#).expect("ordered piece and fabric records")
+    );
     assert_eq!(
         server.call("trace", "{}").expect("audit after inspection"),
         audit

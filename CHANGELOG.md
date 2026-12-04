@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1304 — preview a quote pack piece inventory
+
+CLI and MCP report ordered cut quantities, fabric sources and open assignments.
+
 ## STITCHCAD-G1-1303 — prepare a combined desktop release candidate
 
 Save the selected targets in order and expose one candidate identity.
@@ -563,17 +567,13 @@ Keep sew lines, labels and drills; mark absent cut paths and notches (`57f18f00`
 ## STITCHCAD-G1-1086 — apply saved material compensation to HPGL drafts
 Check compensated geometry and qualify uncompensated review plots (`d518ff2d`).
 ## STITCHCAD-G1-1085 — check material width and knife bends before plotting
-
-HPGL checks cross-grain width and knife bends and records the scalar settings that passed (`c6215eb8`).
+Record passing cross-grain width and knife bends (`c6215eb8`).
 ## STITCHCAD-G1-1084 — export HPGL drafts with saved Factory Profile pens
-
-HPGL uses the exact profile pin, shows assumed pens and protects both output paths (`36ddd3d3`).
+Pin the profile, show assumed pens and protect paths (`36ddd3d3`).
 ## STITCHCAD-G1-1083 — print size, quantity and draft status on HPGL labels
-
-HPGL plots labels at authored anchors, checks characters, reserves space and shows assumed pen maps (`3002766e`).
+Place and validate labels and show pen assumptions (`3002766e`).
 ## STITCHCAD-G1-1082 — plot HPGL drawing marks by pen
-
-HPGL plots grain, internal lines, notches and drill crosses before cuts, with pen roles in the record (`ee49d163`).
+Plot marks before cuts and record pen roles (`ee49d163`).
 ## STITCHCAD-G1-1081 — lay out HPGL cut and sew boundaries across a roll
 
 Roll layout places one copy of each piece at true scale with a 5 mm gap and wraps at the declared width (`ec05d63a`).
