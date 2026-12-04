@@ -190,12 +190,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.11`
   Status: `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon. D502 P2 Chrome updater.
 - ID: `G5-SHELLS.12`
-  Status: `in_progress` (units, construction, alerts, reviewed pack and RTL).
+  Status: `in_progress` (units, construction, alerts, review, RTL).
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
 - ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2, Fluent source and lint).
 - ID: `G5-SHELLS.12.catalog.native` `done` (1319).
 - ID: `G5-SHELLS.12.catalog.web` `done` (1320, D520 stale README denied apps; launch guides linked).
-- ID: `G5-SHELLS.12.catalog.quote` `pending`.
+- ID: `G5-SHELLS.12.catalog.quote` `done` (1321).
+- ID: `G5-SHELLS.12.catalog.lint` `pending`.
 - ID: `G5-SHELLS.13`
   Status: `in_review` (G5-06, .9/.10. Order counts open).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
@@ -217,13 +218,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.quote` | `pending` | Quote details. |
+| 1 | `G5-SHELLS.12.catalog.lint` | `pending` | Quote text lint. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web
-- [x] Root cause — old browser ignored catalogue mutation (rc=1).
-- [x] Addressed — launcher integrity and quote label mutation (rc=0).
-- [x] No regression — quote operations and book census (rc=0).
+### G5-SHELLS.12.catalog.quote
+- [x] Root cause — old report ignored catalogue mutation (rc=1).
+- [x] Addressed — `check-fluent-quote-report.cjs`, exact units and blockers (rc=0).
+- [x] No regression — quote flows and census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1320.
+Seed `0e468ab0`. STITCHCAD-G1-1321.

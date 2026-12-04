@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1321 — render the shared quote report with Fluent
+
+Externalize quote details and blockers while retaining exact integer lengths.
+
 ## STITCHCAD-G1-1320 — share Fluent quote controls with the browser
 
 Serve the pinned runtime and shared catalogue. Correct stale app status (D520).
@@ -761,24 +765,20 @@ Rules rebuild each size. Bodice paths differ up to 4.5 mm (`32077fae`).
 ## STITCHCAD-G1-1018 — every size of a garment,regenerated from its recipe with what drove each point
 Size regeneration records the inputs and formula driving each point. The sample matches the golden. `git show 732e4af9 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1017 — trousers,with a pocket that is an object and a buttonhole that has no length of its own
-Trousers regenerate in five sizes with a fitted inseam, structured pocket and derived buttonhole. `git show 29e0d7fa -- CHANGELOG.md`.
+Five trouser sizes include a fitted inseam, pocket and derived buttonhole (`29e0d7fa`).
 ## STITCHCAD-G1-1016 — a classic collar,whose two edges differ by exactly the roll it declares
-Collar arcs preserve the declared roll and fit both necks at five sizes. `git show 3eef4f76 -- CHANGELOG.md`.
+Five collar sizes retain the roll and fit both necks (`3eef4f76`).
 ## STITCHCAD-G1-1015 — a bodice and set-in sleeve,with a cap fitted to its armhole by a declared ease
-The bodice and sleeve walk to the declared sleeve ease at five sizes. `git show 2b413c7a -- CHANGELOG.md`.
+The bodice and sleeve match declared ease at five sizes (`2b413c7a`).
 ## STITCHCAD-G1-1014 — references that survive an edit,through the core's own journal
-Edge edits preserve or flag notch, grade and seam references. Unresolved references block DXF and PDF. `git show 5e7e9760 -- CHANGELOG.md`.
+Edge edits flag unresolved notch, grade and seam references that block DXF and PDF (`5e7e9760`).
 ## STITCHCAD-G1-1013 — walking and truing as commands,on a drafting document the Design owns
-
 The sewing graph is saved through the bus. The skirt's seven seams walk to a match. `git show 9e231ddd -- CHANGELOG.md`.
 ## STITCHCAD-G1-1012 — closures with their meaning,and slash and spread from the recipe
-
 Darts, tucks, pleats and gathers carry measured intake. Drafting applies slash and spread each time. `git show 4f4cd2b5 -- CHANGELOG.md`.
 ## STITCHCAD-G1-1011 — the G2 exit review,and what a person can measure
-
 G2's review reads 7 met,1 not met:a printed square on paper,which needs a person. Physical evaluation now says how,in five minutes,and how to make and measure a first toile,with each assumed constant's falsifying measurement and a record a test reads. Nothing has been performed. The frontier moves to G3.
 ## STITCHCAD-G1-1010 — the agent gate:two pinned-model sessions with only MCP and the book golden-match
-
 Two MCP sessions drafted the reference skirt within 10 µm of the golden. `git show a5538d8f -- CHANGELOG.md`.
 ## STITCHCAD-G1-1009 — the API and MCP server,over local stdio
 

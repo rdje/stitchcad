@@ -13,3 +13,64 @@ quote-preview-region = Quote pack preview
 quote-download-region = Quote pack downloads
 quote-download-json = Download quote JSON
 quote-download-html = Download printable quote
+
+### Quote review. INTEGER formats exact whole-number strings from the engine.
+
+quote-ready = Quote ready for review
+quote-needs-input = Quote pack needs input
+quote-context = Design revision { $revision } · Per garment · Unapproved
+quote-context-issued = { $style } · { $version } · { $date } · { quote-context }
+quote-pieces = Piece inventory
+quote-piece = { $name } · { $size } · Cut { INTEGER($quantity) } · { $material }
+quote-size-open = Size open
+quote-fabric = { $name } · Revision { $revision }
+quote-fabric-open = Fabric open
+quote-targets = Garment targets by size
+quote-target = { $size } · { $name } · { INTEGER($targetUm) } µm
+quote-instructions = Measurement instructions
+quote-instruction = { $name } · { $firstLandmark } → { $secondLandmark } · { $procedure } · ±{ INTEGER($toleranceUm) } µm
+quote-sewing = Sewing
+quote-seam = { $name } · { $sideA } to { $sideB } · { $stitch }
+quote-seam-open = { $name } · Seam references open
+quote-stitch = { $type } · { $spi } stitches per inch
+quote-stitch-open = Stitch settings open
+quote-allowances = Seam allowances
+quote-allowance = { $piece } · { $edge } · { INTEGER($widthUm) } µm · { $corner }
+quote-segment = Segment { INTEGER($segment) }
+quote-corner =
+    { $corner ->
+        [miter] miter
+        [slant] slant
+        [trim] trim
+        [step] step
+        [envelope] envelope
+       *[other] Corner open
+    }
+quote-notions = Notions
+quote-notion = { $name } · { $kind } · { $count }
+quote-notion-kind =
+    { $kind ->
+        [button] button
+        [centred_zipper] centred zipper
+        [hook_and_bar] hook and bar
+       *[other] Notion open
+    }
+quote-notion-count = { INTEGER($quantity) } placed
+quote-notion-count-open = Quantity open
+
+### Draft declarations that block the current quote.
+
+quote-block-pieces = Add draft pieces.
+quote-block-targets = Declare garment points of measure.
+quote-block-notions = Declare placed notions.
+quote-block-issue = Set the style ID, issue version and date.
+quote-block-references = Resolve the open geometry references in the draft.
+quote-block-fabric = Assign fabric to { $name }.
+quote-block-instructions = Add measurement instructions for { $name }.
+quote-block-quantity = Set a positive cut quantity for { $name }.
+quote-block-size = Set the size for { $name }.
+quote-block-stitch = Specify the stitch type and density for { $name }.
+quote-block-walk = Resolve the seam walk for { $name }.
+quote-block-seam = Resolve the draft seam { $name }.
+quote-block-notion = Check the notion and quantity for { $name }.
+quote-block-draft = Review the draft declaration for { $field }.

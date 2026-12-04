@@ -662,8 +662,8 @@ function quoteRows(rows) {
   return list;
 }
 
-function showQuotePack(report) {
-  const {title, context, blockers, sections} = quotePackDisplay(report);
+function showQuotePack(report, message) {
+  const {title, context, blockers, sections} = quotePackDisplay(report, message);
   const heading = document.createElement("strong");
   heading.textContent = title;
   const issue = document.createElement("p");
@@ -1985,7 +1985,7 @@ async function start() {
     await projectOperation(shellMessage("quote-checking"), async () => {
       const {report, diagnostic} = await active.request("preview_quote_pack");
       if (diagnostic) throw new Error(diagnostic.message);
-      showQuotePack(report);
+      showQuotePack(report, shellMessage);
       showStatus("");
     });
   });

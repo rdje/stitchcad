@@ -121,7 +121,7 @@ type QuotePackDisplay = {
   blockers: string[];
   sections: [label: string, rows: string[]][];
 };
-declare function quotePackDisplay(report: unknown): QuotePackDisplay;
+declare function quotePackDisplay(report: unknown, message: typeof shellMessage): QuotePackDisplay;
 type QuotePreview =
   | { kind: "idle" }
   | { kind: "running" }
@@ -1891,7 +1891,7 @@ function QuotePackControls({ session, view, disabled, setSaving }: DraftExportCo
     setPreview({ kind: "running" });
     try {
       const report = await invoke<string>("preview_quote_pack", { session, view });
-      setPreview({ kind: "ready", display: quotePackDisplay(JSON.parse(report)) });
+      setPreview({ kind: "ready", display: quotePackDisplay(JSON.parse(report), shellMessage) });
     } catch (error) {
       setPreview({ kind: "failed", message: errorMessage(error, shellMessage("quote-preview-error")) });
     } finally {

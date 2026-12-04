@@ -123,9 +123,11 @@ their machine keys and the profile's authored English rule explanations. The
 interview has one locale. Additional packs follow the review rules in §9.
 
 The browser and desktop apps use one English Fluent catalogue for their quote
-controls and status messages. For example, **Save quote pack** uses the same
-message ID in both shells and in either layout direction. The saved JSON and
-HTML still come from the checked draft.
+controls, status messages, details and draft blockers. For example,
+**Save quote pack** uses the same message ID in either shell or layout
+direction. Quote counts and micrometre values are formatted from exact
+integers. Authored piece names and procedure text remain part of the draft.
+The saved JSON and HTML still come from the checked draft.
 
 **A decimal comma in input does not change the stored meaning of a value.** The boundary is exact:
 

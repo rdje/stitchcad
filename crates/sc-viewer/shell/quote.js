@@ -1,62 +1,68 @@
 "use strict";
 
-function quoteBlocker(field) {
+function quoteBlocker(field, message) {
   switch (field) {
-    case "pieces": return "Add draft pieces.";
-    case "release_ease.mappings": return "Declare garment points of measure.";
-    case "release_notions": return "Declare placed notions.";
-    case "quote_issue": return "Set the style ID, issue version and date.";
-    case "reference_repairs": return "Resolve the open geometry references in the draft.";
+    case "pieces": return message("quote-block-pieces");
+    case "release_ease.mappings": return message("quote-block-targets");
+    case "release_notions": return message("quote-block-notions");
+    case "quote_issue": return message("quote-block-issue");
+    case "reference_repairs": return message("quote-block-references");
   }
   const match = /^(.*?)\[(.*)\](.*)$/.exec(field);
   if (match) {
     const [, scope, name, suffix] = match;
     switch (scope + suffix) {
-      case "release_materials.assignments": return `Assign fabric to ${name}.`;
-      case "release_ease.mappings.measurement": return `Add measurement instructions for ${name}.`;
-      case "pieces.quantity": return `Set a positive cut quantity for ${name}.`;
-      case "pieces.size": return `Set the size for ${name}.`;
-      case "seams.stitch": return `Specify the stitch type and density for ${name}.`;
-      case "seams.walk": return `Resolve the seam walk for ${name}.`;
-      case "seams": return `Resolve the draft seam ${name}.`;
-      case "release_notions": return `Check the notion and quantity for ${name}.`;
+      case "release_materials.assignments": return message("quote-block-fabric", {name});
+      case "release_ease.mappings.measurement": return message("quote-block-instructions", {name});
+      case "pieces.quantity": return message("quote-block-quantity", {name});
+      case "pieces.size": return message("quote-block-size", {name});
+      case "seams.stitch": return message("quote-block-stitch", {name});
+      case "seams.walk": return message("quote-block-walk", {name});
+      case "seams": return message("quote-block-seam", {name});
+      case "release_notions": return message("quote-block-notion", {name});
     }
   }
-  return `Review the draft declaration for ${field}.`;
+  return message("quote-block-draft", {field});
 }
 
-function quotePackDisplay(report) {
+function quotePackDisplay(report, message) {
   const title = report.package_completeness === "passed"
-    ? "Quote ready for review" : "Quote pack needs input";
+    ? message("quote-ready") : message("quote-needs-input");
   const {style_id, version, issue_date} = report.quote_issue;
-  const issue = style_id ? `${style_id} · ${version} · ${issue_date} · ` : "";
-  const context = `${issue}Design revision ${report.design_revision.revision} · Per garment · Unapproved`;
+  const {revision} = report.design_revision;
+  const context = style_id
+    ? message("quote-context-issued", {style: style_id, version, date: issue_date, revision})
+    : message("quote-context", {revision});
   const chart = report.points_of_measure;
   const sections = [
-    ["Piece inventory", report.pieces.map(({name, size, cut_quantity, fabric}) => {
-      const material = fabric.name ? `${fabric.name} · Revision ${fabric.revision}` : "Fabric open";
-      return `${name} · ${size || "Size open"} · Cut ${cut_quantity} · ${material}`;
+    [message("quote-pieces"), report.pieces.map(({name, size, cut_quantity, fabric}) => {
+      const material = fabric.name ? message("quote-fabric", {name: fabric.name, revision: fabric.revision})
+        : message("quote-fabric-open");
+      return message("quote-piece", {name, size: size || message("quote-size-open"), quantity: cut_quantity, material});
     })],
-    ["Garment targets by size", (chart.sizes ?? []).flatMap(({size, measurements_um}) =>
-      Object.entries(measurements_um).map(([name, value]) => `${size} · ${name} · ${value} µm`))],
-    ["Measurement instructions", Object.entries(chart.instructions ?? {})
+    [message("quote-targets"), (chart.sizes ?? []).flatMap(({size, measurements_um}) =>
+      Object.entries(measurements_um).map(([name, targetUm]) => message("quote-target", {size, name, targetUm})))],
+    [message("quote-instructions"), Object.entries(chart.instructions ?? {})
       .filter(([, instruction]) => instruction.landmarks)
-      .map(([name, {landmarks, procedure, tolerance_um}]) =>
-        `${name} · ${landmarks.join(" → ")} · ${procedure} · ±${tolerance_um} µm`)],
-    ["Sewing", Object.entries(report.sewing.seams).map(([name, seam]) => {
-      if (!seam.stitch) return `${name} · Seam references open`;
+      .map(([name, {landmarks: [firstLandmark, secondLandmark], procedure, tolerance_um: toleranceUm}]) =>
+        message("quote-instruction", {name, firstLandmark, secondLandmark, procedure, toleranceUm}))],
+    [message("quote-sewing"), Object.entries(report.sewing.seams).map(([name, seam]) => {
+      if (!seam.stitch) return message("quote-seam-open", {name});
       const {type, spi} = seam.stitch;
-      const stitch = type ? `${type} · ${spi} stitches per inch` : "Stitch settings open";
-      return `${name} · ${seam.side_a} to ${seam.side_b} · ${stitch}`;
+      const stitch = type ? message("quote-stitch", {type, spi}) : message("quote-stitch-open");
+      return message("quote-seam", {name, sideA: seam.side_a, sideB: seam.side_b, stitch});
     })],
-    ["Seam allowances", Object.entries(report.seam_allowances).flatMap(([piece, edges]) =>
-      edges.map(({edge, segment, width_um, corner}) =>
-        `${piece} · ${edge ?? `Segment ${segment}`} · ${width_um} µm · ${corner}`))],
-    ["Notions", Object.entries(report.notions.items ?? {}).map(([name, notion]) => {
-      const count = notion.state === "known" ? `${notion.quantity} placed` : "Quantity open";
-      return `${name} · ${notion.kind.replaceAll("_", " ")} · ${count}`;
+    [message("quote-allowances"), Object.entries(report.seam_allowances).flatMap(([piece, edges]) =>
+      edges.map(({edge, segment, width_um: widthUm, corner}) => message("quote-allowance", {
+        piece, edge: edge ?? message("quote-segment", {segment}), widthUm, corner: message("quote-corner", {corner}),
+      })))],
+    [message("quote-notions"), Object.entries(report.notions.items ?? {}).map(([name, notion]) => {
+      const kind = message("quote-notion-kind", {kind: notion.kind});
+      const count = notion.state === "known" ? message("quote-notion-count", {quantity: notion.quantity})
+        : message("quote-notion-count-open");
+      return message("quote-notion", {name, kind, count});
     })],
   ];
-  return {title, context, blockers: report.blocking_fields.map(quoteBlocker),
+  return {title, context, blockers: report.blocking_fields.map((field) => quoteBlocker(field, message)),
     sections: sections.filter(([, rows]) => rows.length)};
 }

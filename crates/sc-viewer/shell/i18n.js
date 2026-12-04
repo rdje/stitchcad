@@ -1,7 +1,15 @@
 "use strict";
 
 function createShellMessage(locale, {FluentBundle, FluentResource}, source) {
-  const messages = new FluentBundle(locale);
+  const integers = new Intl.NumberFormat(locale, {useGrouping: false});
+  const messages = new FluentBundle(locale, {functions: {
+    INTEGER: ([decimal]) => {
+      if (typeof decimal !== "string" || !/^-?\d+$/.test(decimal)) {
+        throw new TypeError("INTEGER expects canonical decimal text.");
+      }
+      return integers.format(BigInt(decimal));
+    },
+  }});
   const resourceErrors = messages.addResource(new FluentResource(source));
   if (resourceErrors.length) throw resourceErrors[0];
 
