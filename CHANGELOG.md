@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1190 — select native pieces from the list
+
+Native piece selection uses the same cut outline as the browser. The macOS build and renderer test passed. D504 tracks the remaining window check.
+
 ## STITCHCAD-G1-1189 — select the browser piece outline from the list
 
 Choosing a piece highlights its full cut outline. Focused Rust and WebAssembly worker checks passed, including unchanged saved bytes. The live browser check remains in G5.
@@ -843,16 +847,12 @@ Director ruling held input checks for feature delivery. `git show 09d49e6f -- CH
 Measured G1 exit progress at 6/18 clauses. `git show 8620b30b -- CHANGELOG.md`.
 ## STITCHCAD-G1-0975 — declare every book name and check at each commit (D386)
 Added the book census gate and 795 declarations. `git show 8f660fa2 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0974 — re-anchor faults stranded by a refactor (D385)
 Re-anchored the fault mutations and ran all 14 recipe examples. `git show 9c26f69c -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0973 — retire closed task leaves under the fixed ceiling
 Moved 67 closed leaves to record1094 and freed 885 lines. `git show 4e0f590e -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0972 — restore book publication and the G0-19 clause (D384)
 Restored book publication and isolated G0-19 builds. `git show cda4e19c -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-0971 — name every failing probe suite (D383)
 Failing probe paths are listed. The formula language suite passed 16/0. `git show 663098f5 -- CHANGELOG.md`.
 

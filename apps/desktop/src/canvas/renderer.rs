@@ -13,7 +13,7 @@ use sc_viewport::{LineKind, PatternScene, Point, Selection, View, ViewError};
 #[cfg(target_os = "linux")]
 use std::sync::{Mutex, Weak};
 use std::{error::Error, io};
-use tauri::{PhysicalSize, Window};
+use tauri::{PhysicalSize, Webview, Window};
 use wgpu::util::DeviceExt;
 #[cfg(not(target_os = "linux"))]
 use wgpu::CurrentSurfaceTexture;
@@ -39,9 +39,9 @@ pub(super) struct Renderer {
     device: wgpu::Device,
     queue: wgpu::Queue,
     pipeline: wgpu::RenderPipeline,
+    controls: Webview,
     scene: Option<PatternScene>,
     selection: Option<Selection>,
-    #[cfg(target_os = "linux")]
     scene_number: u64,
     #[cfg(target_os = "linux")]
     measurement_unit: DisplayUnit,
@@ -68,7 +68,7 @@ impl Renderer {
         size: PhysicalSize<u32>,
         chrome_height: u32,
         #[cfg(target_os = "linux")] overlay: &gtk::Overlay,
-        #[cfg(target_os = "linux")] chrome: &tauri::Webview,
+        chrome: &Webview,
         #[cfg(target_os = "linux")] renderer: Weak<Mutex<Option<Self>>>,
     ) -> Result<Self, Box<dyn Error>> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
@@ -147,9 +147,9 @@ impl Renderer {
             device,
             queue,
             pipeline,
+            controls: chrome.clone(),
             scene: None,
             selection: None,
-            #[cfg(target_os = "linux")]
             scene_number: 0,
             #[cfg(target_os = "linux")]
             measurement_unit: DisplayUnit::MILLIMETRES,
@@ -174,7 +174,7 @@ impl Renderer {
         self.render()
     }
 
-    pub(super) fn show(&mut self, scene: Option<PatternScene>) -> Result<(), Box<dyn Error>> {
+    pub(super) fn show(&mut self, scene: Option<PatternScene>) -> Result<u64, Box<dyn Error>> {
         let next_view = scene
             .as_ref()
             .map(|scene| fit(scene, self.size, self.chrome_height))
@@ -187,22 +187,26 @@ impl Renderer {
             self.selection = previous_selection;
             return Err(error);
         }
+        self.scene_number = self.scene_number.wrapping_add(1);
         #[cfg(target_os = "linux")]
         {
-            self.scene_number = self.scene_number.wrapping_add(1);
             self.viewport.show_measurement(None);
             self.viewport
                 .set_measurement_available(self.ready_scene_number().is_some());
         }
-        Ok(())
+        Ok(self.scene_number)
     }
 
-    #[cfg(target_os = "linux")]
     pub(super) fn ready_scene_number(&self) -> Option<u64> {
         self.scene
             .as_ref()
             .filter(|scene| !scene.pieces.is_empty())
             .map(|_| self.scene_number)
+    }
+
+    pub(super) fn shows_view(&self, view: &str) -> bool {
+        self.ready_scene_number()
+            .is_some_and(|number| view.parse::<u64>().ok() == Some(number))
     }
 
     pub(super) fn navigate(&mut self, action: Navigation) -> Result<(), Box<dyn Error>> {
@@ -257,6 +261,19 @@ impl Renderer {
         } else {
             sc_viewport::pick(&scene.pieces, point, reach).map(Selection::Edge)
         };
+        self.replace_selection(selected)
+    }
+
+    pub(super) fn select_piece(&mut self, piece: &str) -> Result<(), Box<dyn Error>> {
+        let index = self
+            .scene
+            .as_ref()
+            .and_then(|scene| scene.piece_index(piece))
+            .ok_or_else(|| io::Error::other("The current drawing has no piece by that name."))?;
+        self.replace_selection(Some(Selection::Piece(index)))
+    }
+
+    fn replace_selection(&mut self, selected: Option<Selection>) -> Result<(), Box<dyn Error>> {
         if self.selection == selected {
             return Ok(());
         }
@@ -268,6 +285,16 @@ impl Renderer {
         #[cfg(target_os = "linux")]
         self.viewport
             .show_measurement(self.edge_measurement(self.measurement_unit));
+        let piece = self
+            .scene
+            .as_ref()
+            .and_then(|scene| scene.names.get(selected?.piece_index()));
+        let detail = serde_json::json!({"view": self.scene_number.to_string(), "piece": piece});
+        if let Err(error) = self.controls.eval(format!(
+            "window.dispatchEvent(new CustomEvent('stitchcad-piece-selection', {{ detail: {detail} }}));"
+        )) {
+            eprintln!("StitchCAD piece selection: {error}");
+        }
         Ok(())
     }
 
@@ -487,8 +514,17 @@ fn draw_lines(
         .iter()
         .map(|line| line.points.len().saturating_sub(1))
         .sum();
+    let outline = match selected {
+        Some(Selection::Piece(index)) => scene.cut_outline(index),
+        _ => None,
+    };
+    let selection_segments = match selected {
+        Some(Selection::Piece(_)) => outline.map_or(0, |points| points.len().saturating_sub(1)),
+        Some(Selection::Edge(_) | Selection::Vertex(_)) => 1,
+        None => 0,
+    };
     let capacity = u64::try_from(segments)?
-        .checked_add(u64::from(selected.is_some()))
+        .checked_add(u64::try_from(selection_segments)?)
         .and_then(|segments| segments.checked_mul(6 * VERTEX_BYTES))
         .filter(|&bytes| bytes <= max_bytes)
         .ok_or_else(|| io::Error::other("The drawing exceeds the viewport buffer size."))?;
@@ -511,17 +547,16 @@ fn draw_lines(
             style,
         )?;
     }
+    let highlight = (SELECTION_COLOR, 3.5, 0.0);
     match selected {
+        Some(Selection::Piece(_)) => {
+            if let Some(points) = outline {
+                append_line(&mut vertices, points, view, size, chrome_height, highlight)?;
+            }
+        }
         Some(Selection::Edge(edge)) => {
             if let Some(points) = scene.cut_edge(edge) {
-                append_line(
-                    &mut vertices,
-                    &points,
-                    view,
-                    size,
-                    chrome_height,
-                    (SELECTION_COLOR, 3.5, 0.0),
-                )?;
+                append_line(&mut vertices, &points, view, size, chrome_height, highlight)?;
             }
         }
         Some(Selection::Vertex(vertex)) => {
@@ -602,6 +637,7 @@ fn append_quad(
 #[cfg(all(test, target_os = "macos"))]
 mod tests {
     use super::*;
+    use sc_viewport::PatternLine;
 
     #[test]
     fn fit_keeps_the_pattern_above_the_readout_at_both_display_scales() -> Result<(), ViewError> {
@@ -620,6 +656,46 @@ mod tests {
             })?;
             assert!(bottom + f64::from(56 * scale) <= f64::from(size.height - chrome_height) + 0.5);
         }
+        Ok(())
+    }
+
+    #[test]
+    fn a_piece_highlight_draws_every_segment_within_the_buffer_limit() -> Result<(), Box<dyn Error>>
+    {
+        let scene = PatternScene {
+            lines: vec![PatternLine {
+                kind: LineKind::Cut,
+                points: vec![
+                    Point { x: 0, y: 0 },
+                    Point { x: 20_000, y: 0 },
+                    Point {
+                        x: 20_000,
+                        y: 20_000,
+                    },
+                    Point { x: 0, y: 20_000 },
+                    Point { x: 0, y: 0 },
+                ],
+            }],
+            ..PatternScene::default()
+        };
+        let size = PhysicalSize::new(1080, 740);
+        let view = View::new((1, 1))?;
+        let outline_bytes = 4 * 6 * VERTEX_BYTES;
+        let plain = draw_lines(&scene, None, view, size, 196, outline_bytes)?;
+        let selected = Some(Selection::Piece(0));
+        let limit = 2 * outline_bytes;
+        assert!(draw_lines(&scene, selected, view, size, 196, limit - 1).is_err());
+        let highlighted = draw_lines(&scene, selected, view, size, 196, limit)?;
+        assert_eq!(u64::try_from(highlighted.len())?, limit);
+        let (pattern, highlight) = highlighted.split_at(plain.len());
+        assert_eq!(pattern, plain);
+        let color: Vec<_> = SELECTION_COLOR
+            .into_iter()
+            .flat_map(f32::to_le_bytes)
+            .collect();
+        assert!(highlight
+            .chunks_exact(usize::try_from(VERTEX_BYTES)?)
+            .all(|vertex| vertex[8..20] == color));
         Ok(())
     }
 }

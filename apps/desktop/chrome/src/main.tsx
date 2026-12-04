@@ -1,15 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { mountGtkAnnotations, mountViewport } from "./viewport";
 import "./style.css";
 
 type DraftPiece = { name: string; size: string; quantity: number };
 type Drawing =
-  | { status: "ready"; piece_count: number; piece_list: DraftPiece[] }
+  | { status: "ready"; piece_count: number; piece_list: DraftPiece[]; view: string }
   | { status: "unavailable"; message: string };
 type Project = { path: string; revision: string; drawing: Drawing | null };
 type Navigation = "zoom_in" | "zoom_out" | "fit";
+type PieceSelection = { view: string; piece: string | null };
 type OpenState =
   | { kind: "idle" }
   | { kind: "opening" }
@@ -30,11 +31,22 @@ function App() {
   const [moving, setMoving] = useState(false);
   const [viewError, setViewError] = useState<string | null>(null);
   const [pieceListOpen, setPieceListOpen] = useState(false);
+  const [selection, setSelection] = useState<PieceSelection | null>(null);
   const opening = state.kind === "opening";
   const drawing = project?.drawing;
   const viewportReady = drawing?.status === "ready" && drawing.piece_count > 0;
   const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
   const showingPieces = pieceListOpen && pieces.length > 0;
+  const currentPiece = drawing?.status === "ready" && selection?.view === drawing.view
+    ? selection.piece : null;
+
+  useEffect(() => {
+    function selectionChanged(event: Event) {
+      setSelection((event as CustomEvent<PieceSelection>).detail);
+    }
+    window.addEventListener("stitchcad-piece-selection", selectionChanged);
+    return () => window.removeEventListener("stitchcad-piece-selection", selectionChanged);
+  }, []);
 
   async function openProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,17 +65,27 @@ function App() {
     }
   }
 
-  async function navigate(action: Navigation) {
+  async function changeView(operation: () => Promise<unknown>, fallback: string) {
     if (!viewportReady || opening || moving) return;
     setMoving(true);
     setViewError(null);
     try {
-      await invoke("navigate_viewport", { action });
+      await operation();
     } catch (error) {
-      setViewError(errorMessage(error, "The viewport movement failed."));
+      setViewError(errorMessage(error, fallback));
     } finally {
       setMoving(false);
     }
+  }
+
+  function navigate(action: Navigation) {
+    return changeView(() => invoke("navigate_viewport", { action }), "The viewport movement failed.");
+  }
+
+  function selectPiece(piece: string) {
+    if (drawing?.status !== "ready") return;
+    const { view } = drawing;
+    return changeView(() => invoke("select_viewport_piece", { view, piece }), "The piece could not be selected.");
   }
 
   return (
@@ -113,7 +135,11 @@ function App() {
                 <tbody>
                   {pieces.map((piece) => (
                     <tr key={piece.name}>
-                      <th scope="row">{piece.name}</th>
+                      <th scope="row">
+                        <button type="button" className="piece-choice" disabled={opening}
+                          aria-current={currentPiece === piece.name ? "true" : undefined}
+                          onClick={() => selectPiece(piece.name)}>{piece.name}</button>
+                      </th>
                       <td>{piece.size}</td>
                       <td>{piece.quantity}</td>
                     </tr>

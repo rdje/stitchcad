@@ -166,15 +166,23 @@ shows each piece's name, size and cut quantity in name order. Its caption
 gives the active project and revision. Scroll inside the panel to see more
 rows. Choose **Piece list** again to restore the project summary.
 
-The list is read-only and shows the same draft as the canvas. For example,
-`waistband_interfacing` appears at size M with a cut quantity of one.
-The [browser piece list](browser-capabilities.md#inspect-the-draft-pieces)
+Choose a name to highlight that piece's full cut outline. For example,
+`waistband_interfacing` appears at size M with a cut quantity of one. Press
+**Enter** or **Space** with its button focused to select it from the keyboard.
+Zoom and **Fit pattern** keep the highlight on the piece. Where the canvas
+supports pointer picking, an edge or vertex pick marks its row and a click
+in open space clears the selection. Opening a different drawing also clears
+it. The list shows the same draft as the canvas and leaves the saved project
+intact. The [browser piece list](browser-capabilities.md#inspect-the-draft-pieces)
 uses the same ordering.
 
 The macOS 27.2.1 window showed all five revision `1` rows through the
 scrollable panel and kept **Fit pattern** available. A refused path retained
 the list, and opening an undrafted project cleared it. All seven saved
 fixture files matched their original checksums after the app closed.
+
+The focused renderer test verified the highlight for each segment of a closed
+outline. Live selection checks are tracked in G5.
 
 ## Names used in this chapter
 

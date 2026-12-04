@@ -16,9 +16,8 @@ use sc_viewport::DisplayUnit;
 use sc_viewport::PatternScene;
 use std::collections::BTreeMap;
 use std::error::Error;
+use std::io;
 use std::path::PathBuf;
-#[cfg(target_os = "macos")]
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use tauri::Webview;
@@ -42,8 +41,6 @@ struct Canvas {
     opening: async_runtime::Mutex<()>,
     #[cfg(target_os = "macos")]
     input: Option<Webview>,
-    #[cfg(target_os = "macos")]
-    project_number: AtomicU64,
 }
 
 #[cfg(target_os = "macos")]
@@ -99,7 +96,6 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         height,
         #[cfg(target_os = "linux")]
         &overlay,
-        #[cfg(target_os = "linux")]
         &chrome,
         #[cfg(target_os = "linux")]
         Arc::downgrade(&renderer),
@@ -138,8 +134,6 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         opening: async_runtime::Mutex::new(()),
         #[cfg(target_os = "macos")]
         input: input.clone(),
-        #[cfg(target_os = "macos")]
-        project_number: AtomicU64::default(),
     });
     let resize_window = window.clone();
     let resize_renderer = Arc::clone(&renderer);
@@ -287,30 +281,17 @@ pub(super) async fn open(
     let Some(drawing) = drawing else {
         return Ok(summary);
     };
-    let (scene, status) = match drawing {
-        Ok((scene, piece_list)) => {
-            let piece_count = scene.pieces.len();
-            (
-                Some(scene),
-                DrawingStatus::Ready {
-                    piece_count,
-                    piece_list,
-                },
-            )
-        }
-        Err(message) => (None, DrawingStatus::Unavailable { message }),
+    let (scene, pieces) = match drawing {
+        Ok((scene, piece_list)) => (Some(scene), Ok(piece_list)),
+        Err(message) => (None, Err(message)),
     };
-    #[cfg(target_os = "macos")]
-    let drawable = matches!(&status, DrawingStatus::Ready { piece_count, .. } if *piece_count > 0);
-    apply_view(&app, &canvas, move |renderer| renderer.show(scene)).await?;
+    let piece_count = scene.as_ref().map_or(0, |scene| scene.pieces.len());
+    let number = apply_view(&app, &canvas, move |renderer| renderer.show(scene)).await?;
+    let view = number.to_string();
     #[cfg(target_os = "macos")]
     if let Some(input) = &canvas.input {
-        let number = canvas
-            .project_number
-            .fetch_add(1, Ordering::Relaxed)
-            .wrapping_add(1);
-        let project = if drawable {
-            format!("\"{number}\"")
+        let project = if piece_count > 0 {
+            format!("\"{view}\"")
         } else {
             "null".to_owned()
         };
@@ -320,7 +301,14 @@ pub(super) async fn open(
             eprintln!("StitchCAD viewport input: {error}");
         }
     }
-    summary.drawing = Some(status);
+    summary.drawing = Some(match pieces {
+        Ok(piece_list) => DrawingStatus::Ready {
+            piece_count,
+            piece_list,
+            view,
+        },
+        Err(message) => DrawingStatus::Unavailable { message },
+    });
     Ok(summary)
 }
 
@@ -328,6 +316,29 @@ pub(super) async fn navigate(app: AppHandle, action: Navigation) -> Result<(), P
     let canvas = app.state::<Canvas>();
     let _opening = canvas.opening.lock().await;
     apply_view(&app, &canvas, move |renderer| renderer.navigate(action)).await
+}
+
+pub(super) async fn select_piece(
+    app: AppHandle,
+    view: String,
+    piece: String,
+) -> Result<(), ProjectError> {
+    let canvas = app.state::<Canvas>();
+    let _opening = canvas.opening.lock().await;
+    apply_view(&app, &canvas, move |renderer| {
+        if !renderer.shows_view(&view) {
+            return Err(io::Error::other("The selected row belongs to an earlier drawing.").into());
+        }
+        renderer.select_piece(&piece)
+    })
+    .await?;
+    #[cfg(target_os = "macos")]
+    if let Some(input) = &canvas.input {
+        if let Err(error) = input.eval("window.__STITCHCAD_VIEWPORT_MEASUREMENT_CHANGED__?.();") {
+            eprintln!("StitchCAD viewport measurement: {error}");
+        }
+    }
+    Ok(())
 }
 
 #[cfg(target_os = "macos")]
@@ -339,9 +350,6 @@ pub(super) async fn navigate_pointer(
 ) -> Result<Option<EdgeMeasurement>, ProjectError> {
     let canvas = app.state::<Canvas>();
     let _opening = canvas.opening.lock().await;
-    if project.parse::<u64>().ok() != Some(canvas.project_number.load(Ordering::Relaxed)) {
-        return Ok(None);
-    }
     let unit = DisplayUnit::from_symbol(unit).ok_or_else(|| {
         ProjectError::new(
             "measurement_unit",
@@ -349,6 +357,9 @@ pub(super) async fn navigate_pointer(
         )
     })?;
     apply_view(&app, &canvas, move |renderer| {
+        if !renderer.shows_view(&project) {
+            return Ok(None);
+        }
         let show_measurement = matches!(
             &action,
             PointerNavigation::Select { .. } | PointerNavigation::Measure

@@ -51,6 +51,7 @@ enum DrawingStatus {
     Ready {
         piece_count: usize,
         piece_list: Vec<DraftPiece>,
+        view: String,
     },
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     Unavailable { message: String },
@@ -218,6 +219,26 @@ async fn navigate_viewport(action: Navigation, app: AppHandle) -> Result<(), Pro
     }
 }
 
+#[tauri::command]
+async fn select_viewport_piece(
+    view: String,
+    piece: String,
+    app: AppHandle,
+) -> Result<(), ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::select_piece(app, view, piece).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (view, piece, app);
+        Err(ProjectError::new(
+            "viewport",
+            "The viewport is unavailable.",
+        ))
+    }
+}
+
 #[cfg(target_os = "macos")]
 #[tauri::command]
 async fn navigate_pointer(
@@ -243,11 +264,15 @@ fn main() -> Result<(), Box<dyn Error>> {
     let builder = builder.invoke_handler(tauri::generate_handler![
         inspect_project,
         navigate_viewport,
+        select_viewport_piece,
         navigate_pointer
     ]);
     #[cfg(not(target_os = "macos"))]
-    let builder =
-        builder.invoke_handler(tauri::generate_handler![inspect_project, navigate_viewport]);
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        inspect_project,
+        navigate_viewport,
+        select_viewport_piece
+    ]);
     builder
         .setup(move |app| {
             #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]

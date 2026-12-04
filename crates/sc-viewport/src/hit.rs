@@ -14,10 +14,23 @@ pub struct EdgeRef {
 /// A selection on an arranged cut outline.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Selection {
+    /// The full cut outline of the piece at this position in the scene.
+    Piece(usize),
     /// The segment from the referenced vertex to the next vertex.
     Edge(EdgeRef),
     /// The vertex at the start of the referenced segment.
     Vertex(EdgeRef),
+}
+
+impl Selection {
+    /// The selected piece's position in the arranged scene.
+    #[must_use]
+    pub const fn piece_index(self) -> usize {
+        match self {
+            Self::Piece(index) => index,
+            Self::Edge(at) | Self::Vertex(at) => at.piece,
+        }
+    }
 }
 
 /// The nearest edge to a point.

@@ -63,6 +63,22 @@ pub struct PatternScene {
 }
 
 impl PatternScene {
+    /// Finds a drafted piece by its name in this scene.
+    #[must_use]
+    pub fn piece_index(&self, name: &str) -> Option<usize> {
+        self.names.iter().position(|piece| piece == name)
+    }
+
+    /// Returns the closed cut line of the piece at this position in the scene.
+    #[must_use]
+    pub fn cut_outline(&self, piece: usize) -> Option<&[Point]> {
+        self.lines
+            .iter()
+            .filter(|line| line.kind == LineKind::Cut)
+            .nth(piece)
+            .map(|line| line.points.as_slice())
+    }
+
     /// Returns a cut vertex in the arranged view.
     #[must_use]
     pub fn cut_vertex(&self, vertex: EdgeRef) -> Option<Point> {

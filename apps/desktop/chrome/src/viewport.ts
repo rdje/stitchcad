@@ -22,6 +22,7 @@ declare function drawAnnotations(
 type ViewportWindow = Window & {
   __STITCHCAD_VIEWPORT_PROJECT__?: string | null;
   __STITCHCAD_VIEWPORT_CHANGED__?: () => void;
+  __STITCHCAD_VIEWPORT_MEASUREMENT_CHANGED__?: () => void;
   __STITCHCAD_VIEWPORT_LABELS__?: ViewportLabel[];
   __STITCHCAD_LABELS_CHANGED__?: () => void;
   __STITCHCAD_GTK_MEASUREMENT__?: [number, number, number];
@@ -197,6 +198,7 @@ export function mountViewport(root: HTMLElement) {
   }
 
   native.__STITCHCAD_VIEWPORT_CHANGED__ = projectChanged;
+  native.__STITCHCAD_VIEWPORT_MEASUREMENT_CHANGED__ = () => enqueue({ kind: "measure" });
   const layout = new ResizeObserver(scheduleLabels);
   for (const element of [readout, error]) layout.observe(element);
   projectChanged();

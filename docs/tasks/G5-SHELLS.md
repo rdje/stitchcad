@@ -4,8 +4,7 @@
 
 - Tree ID: `G5-SHELLS`
 - Status: `active`
-- Roadmap lane: `ROADMAP.md` §11 gate **G5 — Application shells & validated 2D UX**
-  Sources: §7.3 profiles, §7.5 tech pack, §7.6 i18n, §4.2 viewport precision, §7.8 parity, §2.8 no-code, ADR-0002.
+- Roadmap lane: `ROADMAP.md` §11 G5. Requirements in §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002.
 - Created: `2026-09-29`
 - Owner: repo-local workflow
 
@@ -21,19 +20,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 - ID: `G5-SHELLS`
   Status: `active`
-  Goal: shipped shells with a validated 2D UX and proven front-end parity.
-  Children: `.1` … `.14`
-
+  Goal: ship and verify the shells and front-end parity in `.1`–`.14`.
 - ID: `G5-SHELLS.1`
   Status: `in_progress`
-  Goal: Tauri `native-full` on Windows, macOS and Linux, with the ADR-0002 canvas and domain logic behind `sc-api`.
+  Goal: Tauri `native-full` on Windows, macOS and Linux. Compose shared wgpu and Tauri chrome over `sc-api` per ADR-0002.
   Acceptance: one CI build per OS, mechanically enforced separation of domain logic, and startup, cancellation and resource behavior per roadmap §10.
 - ID: `G5-SHELLS.1.host`
   Status: `done`
   Evidence: `git show 489f8a59 -- docs/tasks/G5-SHELLS.md` (macOS, D465–D466).
 - ID: `G5-SHELLS.1.canvas`
   Status: `done`
-  Goal: compose native wgpu with Tauri chrome and display a saved draft using the shared Rust geometry and viewport.
 - ID: `G5-SHELLS.1.canvas.scene`
   Status: `done`
   Evidence: `git show 0e6c84cd -- docs/tasks/G5-SHELLS.md` (geometry parity, D467–D468).
@@ -51,7 +47,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: integrate the native drawing surface on Windows and Linux.
 - ID: `G5-SHELLS.1.targets.surface.windows`
   Status: `done`
-  Evidence: `git show 779b502f -- docs/tasks/G5-SHELLS.md`. DX12 and reparse refusal landed, with D473–D475 evidence.
+  Evidence: `779b502f`. DX12 and reparse refusal, D473–D475.
 - ID: `G5-SHELLS.1.targets.surface.linux`
   Status: `done`
   Evidence: `git show 1d53e7d6 -- docs/tasks/G5-SHELLS.md` (X11, D476–D477).
@@ -60,7 +56,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: close G5-01 after hosted builds and a Windows display run.
 - ID: `G5-SHELLS.1.targets.verify.wayland`
   Status: `done`
-  Evidence: `git show 692c4991 -- docs/tasks/G5-SHELLS.md`. Native Wayland opened revision 0 and drew five pieces.
+  Evidence: `692c4991`. Wayland drew five pieces at saved revision 0.
 - ID: `G5-SHELLS.1.targets.verify.windows`
   Status: `done`
   Evidence: `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` (Windows x64 check, D478).
@@ -183,6 +179,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.select.web`
   Status: `done`
   Evidence: STITCHCAD-G1-1189. Browser piece choices highlight closed cut outlines. Live browser checks stay in `.10`.
+- ID: `G5-SHELLS.4.select.native`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1190. Native outline and active row. Live check remains in `.10` (D504).
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel with size sets, base size, both paths, equivalence report and per-mode interchange options.
@@ -209,6 +208,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   D496 (P2): two first fold clicks after undrafted→drafted open focused the macOS WebView. Retry worked. Trace and fix first-click delivery.
   D499 (P3): QEMU can reorder drag events. Automated Shift-click kept the edge highlight on Xorg. Verify native input delivery.
   D501 (P2): Chrome lookup took 3,889 s and returned the regular profile. Verify selection in a targeted tab with bounded waits.
+  D504 (P2): isolated macOS test-app lookup returned `timeoutReached` after 631 s despite 15 s. Retest bounded targeting and complete live piece selection.
 - ID: `G5-SHELLS.11`
   Status: `pending`
   Goal: platform matrix, installation, upgrades, rollback and first run.
@@ -232,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Native piece selection. |
+| 1 | `G5-SHELLS.4` | `in_progress` | Piece fields and labels. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior Wasm refused the piece-selection action (`rc=1`).
-- [x] Addressed — Rust and worker checks `rc=0`. Two closed outlines track pan, zoom and fit.
-- [x] No regression — edge readout, refusal, blank and undrafted states, three hashes, and byte-identical save (`rc=0`).
+- [x] Root cause — `21cf3970` printed row names as text (`rc=0`).
+- [x] Addressed — desktop build and full-outline GPU buffer test passed (`rc=0`).
+- [x] No regression — shared outline test and all seven fixture hashes passed (`rc=0`).
 
 ## Verification Log
 
-2026-12-03 UTC: Rust, Wasm, DOM/Canvas 2D harness and book censuses pass.
+2026-12-04 UTC: renderer, book and censuses pass. D504 blocked window proof.
 
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1189.
+Seed `0e468ab0`. STITCHCAD-G1-1190.

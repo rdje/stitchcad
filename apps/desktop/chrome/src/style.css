@@ -104,6 +104,17 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 }
 .piece-list thead th { color: #53665b; }
 .piece-list tbody th { font-weight: 550; }
+.piece-choice {
+  width: 100%;
+  min-height: 27px;
+  padding: 2px 6px;
+  background: #fff;
+  color: #174e3e;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.piece-choice:hover:enabled { background: #e6efe9; }
+.piece-choice[aria-current="true"] { background: #f9edcf; border-color: #9c671b; }
 .piece-list tr > :last-child { text-align: end; font-variant-numeric: tabular-nums; }
 .error { margin: 8px 0 0; color: #8c2525; font-size: 13px; overflow-wrap: anywhere; }
 .status .error { margin-top: 8px; }

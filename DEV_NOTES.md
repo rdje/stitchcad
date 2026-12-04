@@ -9,6 +9,7 @@ D492: a floating square root rounded a valid chord one micrometre high. The read
 The browser retains its unit across project workers (1170). macOS shares its exact conversion and retains the unit in the window (1174, 1175). D494 reconciles the experiment's lock. D495 gives the readout a scale-aware fitting margin.
 Labels wrap around authored anchors and reserve the measurement area (D481, D493, 1184). Project open sends the piece list once (1185, 1188). Both shells share name order with the canvas. D503 sizes the native scroll area to its WebView.
 Browser piece buttons send a view-only action. The shell projects a closed cut outline with the same transform as the canvas. The current row follows both outline and boundary picks (1189).
+Both shells share the arranged cut line. Native rows carry a scene number to reject stale input. The renderer test checks the added segments and their buffer bound. D504 leaves native window proof to G5-SHELLS.10 (1190).
 
 ## Native canvas pointer input
 
@@ -381,7 +382,6 @@ Whole closed0957 owner/proof moves byte-exact to existing evidence before workin
 Book/LIVE/resume align;README scope/G1 6/18 unchanged. Placement copy/source/reference,native/cohort
 and whole .check/.verify remain pending. Promotion declined:existing original-member/strict lint
 contracts own these facts.
-
 ## _(2026-11-05 UTC)_ — preserve complete closed protocols before physical relations
 
 0957 retains eight complete original Git spans fromfb02c244 in part1093 before physical relation

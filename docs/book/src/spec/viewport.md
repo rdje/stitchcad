@@ -52,7 +52,8 @@ byte for byte before and after the selection.
 In the browser's [Piece list](browser-capabilities.md#inspect-the-draft-pieces),
 choose `skirt_front` to highlight its full cut outline. The camera stays in its
 current position. Choose a cut edge to measure it or click open space to clear
-the outline.
+the outline. The [native list](native-desktop.md#inspect-the-draft-pieces) also
+highlights a full cut outline.
 
 The [native viewport on macOS and Linux](native-desktop.md#open-a-saved-project)
 uses the same cut-edge search and marks the selected edge in amber through pan,
