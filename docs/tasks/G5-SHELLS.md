@@ -200,7 +200,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.html` `done` (1323).
 - ID: `G5-SHELLS.12.catalog.web-viewport` `done` (1326).
 - ID: `G5-SHELLS.12.catalog.native-viewport` `done` (1327, WebView).
-- ID: `G5-SHELLS.12.catalog.viewport-checks` `pending`.
+- ID: `G5-SHELLS.12.catalog.viewport-checks` `done` (1328).
 - ID: `G5-SHELLS.12.catalog.gtk-viewport` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
@@ -225,13 +225,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.viewport-checks` | `pending` | Viewport lint. |
+| 1 | `G5-SHELLS.12.catalog.gtk-viewport` | `pending` | GTK messages. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-viewport
-- [x] Root cause — desktop toolbar kept English in expanded mode (rc=1).
-- [x] Addressed — WebView controls and announcements expand (rc=0).
-- [x] No regression — matched IPC, draw and unit replay, desktop build and book census (rc=0).
+### G5-SHELLS.12.catalog.viewport-checks
+- [x] Root cause — quote lint accepted four viewport faults (rc=0).
+- [x] Addressed — render 74 IDs (rc=0), reject four faults (rc=1).
+- [x] No regression — quote fault rejected (rc=1), desktop build and book census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1327.
+Seed `0e468ab0`. STITCHCAD-G1-1328.

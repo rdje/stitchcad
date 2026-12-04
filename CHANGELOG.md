@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1328 — check viewport message rendering in the desktop build
+
+Check 74 quote and viewport messages in both modes.
+
 ## STITCHCAD-G1-1327 — localize desktop WebView viewport copy
 
 Share navigation, measurement and annotation messages.
@@ -286,16 +290,12 @@ Save a reviewed millimetre limit in a new edition.
 
 Review and save exact millimetre limits.
 ## STITCHCAD-G1-1256 — preview exact millimetre limits
-
 MCP checks scoped bounds and retains rules.
 ## STITCHCAD-G1-1255 — create choice rules on desktop
-
 Save a checked choice rule in a new edition.
 ## STITCHCAD-G1-1254 — create choice rules in the browser
-
 Review field, scope, source and checks before saving.
 ## STITCHCAD-G1-1253 — preview guided choice rules
-
 MCP appends hard choice rules and checks conflicts.
 ## STITCHCAD-G1-1252 — reorder or remove saved profile rules on desktop
 Desktop saves exact rules in a new edition.
@@ -820,7 +820,7 @@ Lines,arcs and cubic Béziers in whole micrometres. Orientation and crossings ar
 ## STITCHCAD-G1-0996 — the G1 exit review passes;the frontier moves to G2
 The checks reported 7 met, 0 not met. Clause limits and director approval remain. The next work is the geometry kernel.
 ## STITCHCAD-G1-0995 — the canvas spike's verdict:WebGPU in the browser,native wgpu on the desktop;G1 reaches 7 of 7
-All five declared topology and profile pairs were measured on the declared corpus,with position read back from drawn pixels. The protocol's own instrument gave the verdict,for macOS only:no Windows or Linux machine with a display exists here. The gauge reads 25 of 66.
+The protocol read pixel positions for all five topology/profile pairs on its corpus. The result covered macOS. Gauge 25 of 66.
 ## STITCHCAD-G1-0994 — sc-viewport:exact coordinates,picking and snapping
 The viewport math every renderer will share. Views are exact fractions,so 1,000 zoom round trips return to exactly the same view,and picks and snaps compare exact distances. G1-03 stays not met until the renderers are measured.
 ## STITCHCAD-G1-0993 — the browser run:six steps in real Chrome,equal to native;G1-02 and G1-07 are met

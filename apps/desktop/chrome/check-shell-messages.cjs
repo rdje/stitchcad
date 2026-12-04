@@ -60,14 +60,14 @@ function isStructuralLiteral(node) {
     return (callee.text === "invoke" && argument === 0) || (callee.text === "offerExport" && argument === 2);
   }
   return ts.isPropertyAccessExpression(callee) && argument === 0
-    && ["request", "addEventListener", "setAttribute", "createElement"].includes(callee.name.text);
+    && ["request", "addEventListener", "setAttribute", "createElement", "getElementById"].includes(callee.name.text);
 }
 
 function useMessage(id, origin) {
   if (used.has(id)) return;
   const entry = messages.get(id);
   if (entry?.value == null) {
-    problem(origin, `Missing quote message ${id}`);
+    problem(origin, `Missing shell message ${id}`);
     return;
   }
   used.add(id);
@@ -102,27 +102,31 @@ function checkArguments(id, call) {
   if (fields.some((field) => ts.isSpreadAssignment(field) || ts.isComputedPropertyName(field.name))) return;
   const supplied = new Set(fields.map((field) => field.name.getText().replace(/^['"]|['"]$/g, "")));
   for (const name of messageArguments(id)) {
-    if (!supplied.has(name)) problem(call, `Missing quote message argument ${name} for ${id}`);
+    if (!supplied.has(name)) problem(call, `Missing argument ${name} for ${id}`);
   }
 }
 
-function checkScope(scope) {
+function checkMessages(file) {
+  walk(file, (node) => {
+    if (!messageCall(node)) return;
+    const id = node.arguments[0];
+    if (!id || !ts.isStringLiteral(id)) {
+      problem(node, "Shell messages require a literal catalogue ID");
+      return;
+    }
+    useMessage(id.text, id);
+    checkArguments(id.text, node);
+  });
+}
+
+function checkInlineCopy(scope) {
   if (!scope) return;
   walk(scope, (node) => {
-    if (messageCall(node)) {
-      const id = node.arguments[0];
-      if (id && ts.isStringLiteral(id)) {
-        useMessage(id.text, id);
-        checkArguments(id.text, node);
-      } else {
-        problem(node, "Quote messages require a literal catalogue ID");
-      }
-    }
     if ((ts.isJsxText(node) && node.text.trim())
         || (ts.isStringLiteralLike(node) && node.text.trim() && !isStructuralLiteral(node))
         || (ts.isTemplateExpression(node)
             && (node.head.text.trim() || node.templateSpans.some(({ literal }) => literal.text.trim())))) {
-      problem(node, "Inline quote text belongs in the Fluent catalogue");
+      problem(node, "Inline interface text belongs in the Fluent catalogue");
     }
   });
 }
@@ -154,13 +158,23 @@ function checkRendering() {
   if (!ordinary("quote-target", target).includes(exact) || !expanded("quote-target", target).includes(`‹${exact}›`)) {
     failures.push(`${cataloguePath} quote-target lost the exact value or its preview markers`);
   }
+  const edge = { piece: "skirt_front", length: "660.000 mm" };
+  const edgePreview = expanded("viewport-cut-edge", edge);
+  if (!ordinary("viewport-cut-edge", edge).includes(edge.length)
+      || !edgePreview.includes(`‹${edge.length}›`) || !edgePreview.includes(`‹${edge.piece}›`)) {
+    failures.push(`${cataloguePath} viewport-cut-edge lost the measured length or piece name`);
+  }
 }
 
-checkScope(parse("crates/sc-viewer/shell/quote.js", ts.ScriptKind.JS));
-checkScope(functionScope(parse("apps/desktop/chrome/src/main.tsx", ts.ScriptKind.TSX), "QuotePackControls"));
+const quote = parse("crates/sc-viewer/shell/quote.js", ts.ScriptKind.JS);
+const desktop = parse("apps/desktop/chrome/src/main.tsx", ts.ScriptKind.TSX);
+const desktopViewport = parse("apps/desktop/chrome/src/viewport.ts", ts.ScriptKind.TS);
 const browser = parse("apps/web/app.js", ts.ScriptKind.JS);
-for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows"]) {
-  checkScope(functionScope(browser, name));
+for (const file of [quote, desktop, desktopViewport, browser]) checkMessages(file);
+checkInlineCopy(quote);
+checkInlineCopy(functionScope(desktop, "QuotePackControls"));
+for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows", "configureViewportControls", "viewportSelection"]) {
+  checkInlineCopy(functionScope(browser, name));
 }
 const handlers = new Map([["previewQuotePack", 0], ["saveQuotePack", 0]]);
 walk(browser, (node) => {
@@ -168,19 +182,19 @@ walk(browser, (node) => {
   const { expression, name } = node.expression;
   if (name.text !== "addEventListener" || !ts.isIdentifier(expression) || !handlers.has(expression.text)) return;
   handlers.set(expression.text, handlers.get(expression.text) + 1);
-  checkScope(node);
+  checkInlineCopy(node);
 });
 for (const [name, count] of handlers) {
   if (count !== 1) failures.push(`${browser.fileName} needs one ${name} handler to check, found ${count}`);
 }
 
 for (const id of messages.keys()) {
-  if (id.startsWith("quote-") && !used.has(id)) console.warn(`Unused quote message ${id}`);
+  if (!used.has(id)) console.warn(`Unused shell message ${id}`);
 }
 if (!failures.length) checkRendering();
 if (failures.length) {
   for (const failure of failures) console.error(failure);
   process.exitCode = 1;
 } else {
-  console.log(`Quote messages: ${used.size} catalogue IDs checked and rendered in normal and expanded modes.`);
+  console.log(`Shell messages: ${used.size} catalogue IDs checked and rendered in normal and expanded modes.`);
 }

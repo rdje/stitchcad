@@ -17,7 +17,7 @@ CHROME = Path('apps/desktop/chrome')
 DESKTOP = Path('target/desktop')
 SHARED_CHROME = tuple(Path('crates/sc-viewer/shell') / name for name in ('annotations.js', 'i18n.js', 'quote.js'))
 CHROME_FILES = (
-    'check-quote-messages.cjs',
+    'check-shell-messages.cjs',
     'package.json',
     'package-lock.json',
     'tsconfig.json',
@@ -69,7 +69,7 @@ def build_chrome(environment, offline, rtl_preview, pseudo_preview=False):
             [npm, '--no-update-notifier', 'ci', npm_cache_mode, '--ignore-scripts', '--no-audit', '--no-fund'],
             cwd=stage, env=npm_environment, check=True,
         )
-        subprocess.run([npm, '--no-update-notifier', 'run', 'check:quote-messages', '--', str(ROOT)],
+        subprocess.run([npm, '--no-update-notifier', 'run', 'check:shell-messages', '--', str(ROOT)],
                        cwd=stage, env=npm_environment, check=True)
         subprocess.run([npm, '--no-update-notifier', 'run', 'build'],
                        cwd=stage, env=npm_environment, check=True)
