@@ -18,6 +18,7 @@ DESKTOP = Path('target/desktop')
 SHARED_CHROME = tuple(Path('crates/sc-viewer/shell') / name for name in ('annotations.js', 'i18n.js', 'quote.js'))
 CHROME_FILES = (
     'check-shell-messages.cjs',
+    'render-gtk-messages.cjs',
     'package.json',
     'package-lock.json',
     'tsconfig.json',
@@ -30,6 +31,9 @@ CHROME_FILES = (
     'src/viewport.ts',
 )
 WEB_FILES = ('index.html', 'main.js', 'main.css', *(source.name for source in SHARED_CHROME))
+DESKTOP_OUTPUTS = tuple(Path('web') / name for name in WEB_FILES) + (
+    Path('icon.png'), Path('icon.ico'), Path('gtk-messages.json'),
+)
 
 
 def icon_png():
@@ -71,6 +75,12 @@ def build_chrome(environment, offline, rtl_preview, pseudo_preview=False):
         )
         subprocess.run([npm, '--no-update-notifier', 'run', 'check:shell-messages', '--', str(ROOT)],
                        cwd=stage, env=npm_environment, check=True)
+        gtk_command = [npm, '--no-update-notifier', '--silent', 'run', 'render:gtk-messages', '--', str(ROOT)]
+        if pseudo_preview:
+            gtk_command.append('--pseudo-preview')
+        (stage / 'gtk-messages.json').write_bytes(
+            subprocess.check_output(gtk_command, cwd=stage, env=npm_environment),
+        )
         subprocess.run([npm, '--no-update-notifier', 'run', 'build'],
                        cwd=stage, env=npm_environment, check=True)
         page = (stage / 'public/index.html').read_bytes()
@@ -86,8 +96,7 @@ def build_chrome(environment, offline, rtl_preview, pseudo_preview=False):
         (stage / 'icon.png').write_bytes(png)
         ico_header = struct.pack('<HHHBBBBHHII', 0, 1, 1, 32, 32, 0, 0, 1, 32, len(png), 22)
         (stage / 'icon.ico').write_bytes(ico_header + png)
-        outputs = tuple(Path('web') / name for name in WEB_FILES) + (Path('icon.png'), Path('icon.ico'))
-        for relative in outputs:
+        for relative in DESKTOP_OUTPUTS:
             source, destination = stage / relative, desktop / relative
             if not destination.is_file() or source.read_bytes() != destination.read_bytes():
                 source.replace(destination)
@@ -123,8 +132,7 @@ def main():
     environment = local['enter_producer'](
         ROOT,
         directories=(DESKTOP, DESKTOP / 'web', DESKTOP / 'npm-cache', runtime, *linux_stores.values()),
-        output_files=tuple(DESKTOP / 'web' / name for name in WEB_FILES)
-        + (DESKTOP / 'icon.png', DESKTOP / 'icon.ico'),
+        output_files=tuple(DESKTOP / name for name in DESKTOP_OUTPUTS),
         sources=tuple(CHROME / name for name in CHROME_FILES) + SHARED_CHROME
         + (Path('apps/web/app.js'), Path('apps/web/index.html'), Path('scripts/check_quote_markup.py')),
     )

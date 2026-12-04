@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1329 — localize GTK measurement labels
+
+Render the shared labels into the native Linux panel.
+
 ## STITCHCAD-G1-1328 — check viewport message rendering in the desktop build
 
 Check 74 quote and viewport messages in both modes.
@@ -278,16 +282,12 @@ Review citation IDs while preserving the exact field.
 
 MCP lists scoped observations and their current status.
 ## STITCHCAD-G1-1260 — compact completed task statuses
-
 The task reader preserves both formats and the line cap.
 ## STITCHCAD-G1-1259 — check evidence against Boolean domains
-
 D516. Refuse citations outside an explicit domain. Append a corrected edition.
 ## STITCHCAD-G1-1258 — create length rules on desktop
-
 Save a reviewed millimetre limit in a new edition.
 ## STITCHCAD-G1-1257 — create length rules in the browser
-
 Review and save exact millimetre limits.
 ## STITCHCAD-G1-1256 — preview exact millimetre limits
 MCP checks scoped bounds and retains rules.
@@ -822,7 +822,7 @@ The checks reported 7 met, 0 not met. Clause limits and director approval remain
 ## STITCHCAD-G1-0995 — the canvas spike's verdict:WebGPU in the browser,native wgpu on the desktop;G1 reaches 7 of 7
 The protocol read pixel positions for all five topology/profile pairs on its corpus. The result covered macOS. Gauge 25 of 66.
 ## STITCHCAD-G1-0994 — sc-viewport:exact coordinates,picking and snapping
-The viewport math every renderer will share. Views are exact fractions,so 1,000 zoom round trips return to exactly the same view,and picks and snaps compare exact distances. G1-03 stays not met until the renderers are measured.
+Exact fractional views survive 1,000 zoom round trips. Picks and snaps use exact distances. G1-03 awaits renderer measurements.
 ## STITCHCAD-G1-0993 — the browser run:six steps in real Chrome,equal to native;G1-02 and G1-07 are met
 Six browser operations matched the native results. `git show 2c98f38f -- CHANGELOG.md`.
 ## STITCHCAD-G1-0992 — the license census finds no copyleft;G1-06 is met

@@ -74,9 +74,10 @@ the toolbar for viewport navigation.
 
 Launch with [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization) to
 expand **Fit pattern**, the names of the zoom controls and annotation messages.
-For example, the macOS **Measure in** label expands while the selected edge
-still reads **660.000 mm**. The Linux GTK measurement panel displays its usual
-English labels.
+For example, **Measure in** expands on the macOS viewport and in the native
+Linux GTK panel. Ubuntu 24.04.5 ARM64 displayed the expanded GTK label in an
+X11 window. Selecting the skirt front's fold and choosing **cm** showed
+**66.0000 cm**. The saved files matched their checksums after the run.
 
 On macOS and Linux, click within 8 screen pixels of a solid cut line to
 select its edge. An amber line follows the selected edge as you pan, zoom or

@@ -180,6 +180,12 @@ fn move_scene(renderer: &Mutex<Option<Renderer>>, number: u64, action: PointerNa
     }
 }
 
+#[derive(serde::Deserialize)]
+struct GtkMeasurementMessages {
+    measure_in: String,
+    length_unavailable: String,
+}
+
 pub(super) struct GtkViewport {
     window: Window,
     chrome: Webview,
@@ -187,6 +193,7 @@ pub(super) struct GtkViewport {
     // GTK widgets are owned by the UI thread, which also applies view changes.
     readout: SendWeakRef<gtk::Label>,
     measurement_panel: SendWeakRef<gtk::Box>,
+    length_unavailable: String,
 }
 
 impl GtkViewport {
@@ -198,6 +205,8 @@ impl GtkViewport {
         chrome: &Webview,
         renderer: Weak<Mutex<Option<Renderer>>>,
     ) -> Result<Self, Box<dyn Error>> {
+        let messages: GtkMeasurementMessages =
+            serde_json::from_str(include_str!("../../../../target/desktop/gtk-messages.json"))?;
         let margin = 12;
         let panel = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
@@ -241,7 +250,7 @@ impl GtkViewport {
                 }
             });
         }
-        let unit_label = gtk::Label::new(Some("Measure in"));
+        let unit_label = gtk::Label::new(Some(&messages.measure_in));
         unit_label.set_mnemonic_widget(Some(&millimetres));
         panel.add(&unit_label);
         panel.add(&units);
@@ -320,6 +329,7 @@ impl GtkViewport {
             pending,
             readout: readout.downgrade().into(),
             measurement_panel: panel.downgrade().into(),
+            length_unavailable: messages.length_unavailable,
         })
     }
 
@@ -338,7 +348,7 @@ impl GtkViewport {
             return;
         };
         if let Some(EdgeMeasurement { piece, length }) = measurement {
-            let length = length.as_deref().unwrap_or("Length unavailable");
+            let length = length.as_deref().unwrap_or(&self.length_unavailable);
             let piece = piece.replace('\0', "\u{fffd}");
             readout.set_text(&format!("{length} · {piece}"));
             readout.show();

@@ -184,8 +184,9 @@ arguments in the message.
 
 The [desktop WebView](native-desktop.md#open-a-saved-project) shares Fluent's
 navigation and annotation messages. The WebView's unit chooser and its
-missing-length notice also expand. The Linux GTK unit controls are outside the
-WebView and use English copy.
+missing-length notice also expand. The desktop launcher renders the same
+measurement labels into the Linux GTK application at build time. For example,
+**Measure in** expands beside the **mm**, **cm** and **in** controls on Linux.
 
 The desktop CI build renders quote and viewport messages in normal and expanded
 mode and checks named arguments visible at each call. It rejects missing IDs

@@ -64,16 +64,16 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.4` `done` (Identity, cut plan, materials, layers, labels. Edit or explain read-only. Live `.10`).
 - ID: `G5-SHELLS.4.list.web` `done` (1185).
 - ID: `G5-SHELLS.4.list.native` `done` (`de50b2c7`, D503 macOS 27.2.1, 5 M × 1, refused/undrafted, 7 hashes).
-- ID: `G5-SHELLS.4.select.web` `done` (1189, outline).
+- ID: `G5-SHELLS.4.select.web` `done` (1189).
 - ID: `G5-SHELLS.4.select.native` `done` (1190, outline/row, D504 `.10`).
 - ID: `G5-SHELLS.4.labels.web` `done` (1191).
 - ID: `G5-SHELLS.4.labels.native` `done` (1192).
 - ID: `G5-SHELLS.4.cut-plan` `done` (1193, MCP).
-- ID: `G5-SHELLS.4.cut-plan.web` `done` (1194, fields/fold diagnostic).
-- ID: `G5-SHELLS.4.cut-plan.native` `done` (1195, fields/fold notice).
+- ID: `G5-SHELLS.4.cut-plan.web` `done` (1194).
+- ID: `G5-SHELLS.4.cut-plan.native` `done` (1195).
 - ID: `G5-SHELLS.4.materials` `done` (1196, D506, book/G3 claims, `8620b30b`).
-- ID: `G5-SHELLS.4.materials.web` `done` (1197, state).
-- ID: `G5-SHELLS.4.materials.native` `done` (1198, parity).
+- ID: `G5-SHELLS.4.materials.web` `done` (1197).
+- ID: `G5-SHELLS.4.materials.native` `done` (1198).
 - ID: `G5-SHELLS.4.layer-index` `done` (1199, MCP layer inheritance/refusal).
 - ID: `G5-SHELLS.4.layer-index.web` `done` (1200).
 - ID: `G5-SHELLS.4.layer-index.native` `done` (1201).
@@ -201,7 +201,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.web-viewport` `done` (1326).
 - ID: `G5-SHELLS.12.catalog.native-viewport` `done` (1327, WebView).
 - ID: `G5-SHELLS.12.catalog.viewport-checks` `done` (1328).
-- ID: `G5-SHELLS.12.catalog.gtk-viewport` `pending`.
+- ID: `G5-SHELLS.12.catalog.gtk-viewport` `done` (1329).
+- ID: `G5-SHELLS.12.catalog.web-project` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -225,13 +226,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.gtk-viewport` | `pending` | GTK messages. |
+| 1 | `G5-SHELLS.12.catalog.web-project` | `pending` | Browser project copy. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.viewport-checks
-- [x] Root cause — quote lint accepted four viewport faults (rc=0).
-- [x] Addressed — render 74 IDs (rc=0), reject four faults (rc=1).
-- [x] No regression — quote fault rejected (rc=1), desktop build and book census (rc=0).
+### G5-SHELLS.12.catalog.gtk-viewport
+- [x] Root cause — Git showed two literal GTK labels (rc=0).
+- [x] Addressed — launcher builds both modes, Linux ARM64 embeds labels (rc=0).
+- [x] No regression — X11 expanded panel and 66.0000 cm fold, saved hashes and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1328.
+Seed `0e468ab0`. STITCHCAD-G1-1329.

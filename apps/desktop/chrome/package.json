@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "scripts": {
     "build": "tsc --noEmit && esbuild src/main.tsx --bundle --minify --target=safari17 --loader:.ftl=text --outfile=web/main.js",
-    "check:shell-messages": "node check-shell-messages.cjs"
+    "check:shell-messages": "node check-shell-messages.cjs",
+    "render:gtk-messages": "node render-gtk-messages.cjs"
   },
   "dependencies": {
     "@fluent/bundle": "0.19.1",
