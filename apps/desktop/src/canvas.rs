@@ -63,6 +63,13 @@ enum ReviewedProfileEdit {
     Withdrawal(WithdrawalReview),
 }
 
+struct ProfileArtifactOptions {
+    target: &'static str,
+    format: &'static str,
+    path: String,
+    fields: BTreeMap<String, Value>,
+}
+
 pub(super) enum GradingPath {
     Recipe,
     Rules,
@@ -141,6 +148,50 @@ impl OpenProject {
     ) -> Result<Vec<String>, ProjectError> {
         self.check_profile_session(session)?;
         self.check_view(view)?;
+        let ProfileArtifactOptions {
+            format,
+            path,
+            mut fields,
+            ..
+        } = self.profile_artifact_options(request, request.notch_context.as_deref())?;
+        fields.insert("format".to_owned(), Value::Text(format.to_owned()));
+        fields.insert("path".to_owned(), Value::Text(path.clone()));
+        fields.insert("replace".to_owned(), Value::Bool(request.replace));
+        self.api.save_pattern_export(&Value::Object(fields))?;
+        let record = format!("{path}.record.json");
+        Ok(vec![path, record])
+    }
+
+    fn check_profile_production(
+        &mut self,
+        session: &str,
+        view: &str,
+        request: &DraftExportRequest,
+    ) -> Result<Value, ProjectError> {
+        self.check_profile_session(session)?;
+        self.check_view(view)?;
+        let ProfileArtifactOptions {
+            target, mut fields, ..
+        } = self.profile_artifact_options(request, None)?;
+        fields.insert("target".to_owned(), Value::Text(target.to_owned()));
+        let report = self
+            .api
+            .call("check_profile_release", &Value::Object(fields))?;
+        let report = report
+            .as_object()
+            .and_then(|value| value.get("result"))
+            .cloned()
+            .ok_or_else(|| {
+                ProjectError::new("release_report", "The production check returned no report.")
+            })?;
+        Ok(sc_cli::profile_setup::edition_for_display(report))
+    }
+
+    fn profile_artifact_options(
+        &self,
+        request: &DraftExportRequest,
+        notch_context: Option<&str>,
+    ) -> Result<ProfileArtifactOptions, ProjectError> {
         let profile_id = &request.profile_id;
         let version = &request.content_version;
         let edition = self
@@ -168,7 +219,7 @@ impl OpenProject {
                 Value::Text(schema_version.to_owned()),
             ),
         ]);
-        let notch_suffix = match request.notch_context.as_deref() {
+        let notch_suffix = match notch_context {
             None => String::new(),
             Some(context @ ("sample" | "production")) => {
                 pin.insert("notch_context".to_owned(), Value::Text(context.to_owned()));
@@ -181,20 +232,25 @@ impl OpenProject {
                 ))
             }
         };
-        let mut args = BTreeMap::from([
-            ("factory_profile".to_owned(), Value::Object(pin)),
-            ("replace".to_owned(), Value::Bool(request.replace)),
-        ]);
-        let (format, extension, size_suffix) = match &request.artifact {
-            DraftExportArtifact::Dxf => ("profile_dxf_draft", "dxf", String::new()),
+        let mut fields = BTreeMap::from([("factory_profile".to_owned(), Value::Object(pin))]);
+        let (target, format, extension, size_suffix) = match &request.artifact {
+            DraftExportArtifact::Dxf => {
+                ("dxf-aama-named", "profile_dxf_draft", "dxf", String::new())
+            }
             DraftExportArtifact::Hpgl { roll_width_um } => {
-                args.insert("roll_width_um".to_owned(), Value::Int(*roll_width_um));
-                ("profile_hpgl_draft", "plt", format!("-{roll_width_um}um"))
+                fields.insert("roll_width_um".to_owned(), Value::Int(*roll_width_um));
+                (
+                    "plt",
+                    "profile_hpgl_draft",
+                    "plt",
+                    format!("-{roll_width_um}um"),
+                )
             }
             DraftExportArtifact::Pdf { layout } => {
                 let layout = layout.token();
-                args.insert("layout".to_owned(), Value::Text(layout.to_owned()));
+                fields.insert("layout".to_owned(), Value::Text(layout.to_owned()));
                 (
+                    "pdf-a0",
                     "profile_pdf_preview",
                     "pdf",
                     format!("-{}", layout.replace('_', "-")),
@@ -204,10 +260,12 @@ impl OpenProject {
         let path = format!(
             "exports/factory/{profile_id}/{version}{notch_suffix}{size_suffix}.{extension}"
         );
-        args.insert("format".to_owned(), Value::Text(format.to_owned()));
-        args.insert("path".to_owned(), Value::Text(path.clone()));
-        self.api.save_pattern_export(&Value::Object(args))?;
-        Ok(vec![path.clone(), format!("{path}.record.json")])
+        Ok(ProfileArtifactOptions {
+            target,
+            format,
+            path,
+            fields,
+        })
     }
 
     fn list_profile_editions(&mut self, session: &str) -> Result<Value, ProjectError> {
@@ -974,6 +1032,112 @@ mod project_tests {
                 .join(path)
                 .exists());
         }
+    }
+
+    #[test]
+    fn production_check_uses_the_open_drawing_without_writing_exports() {
+        let (fixture, _) = project_fixture("profile-production-check", true);
+        let (_, mut api) =
+            open_saved_project(&fixture.root, &fixture.relative).expect("open project");
+        api.call("draft_pattern", &Value::Object(BTreeMap::new()))
+            .expect("draw the saved pattern");
+        let mut project = OpenProject {
+            session: 8,
+            view: Some("1".to_owned()),
+            api,
+            reviewed_change: None,
+        };
+        let profile = r#"{"profile_id":"cutting-room","schema_version":"2.0","content_version":"1.0.0",
+          "system":{"vendor":"Example","product":"CAD","version_range":["1.x"]},"accepts":["dxf-aama-named","plt","pdf-a0"],
+          "parameters":[
+            {"name":"units","type":"enum","domain":["mm","cm"],"state":"known","value":"mm"},
+            {"name":"dxf_version_target","type":"enum","domain":["r12"],"state":"known","value":"r12"},
+            {"name":"cut_sew_swap","type":"bool","state":"known","value":false},
+            {"name":"hpgl_pens","type":"pen_map","state":"known","value":{"draw":9,"cut":7,"notch":3,"drill":4}},
+            {"name":"max_cutting_width_mm","type":"f32","state":"choice","domain":[1,5000]},
+            {"name":"seam_allowance_policy","type":"enum","state":"known","domain":["included","excluded"],"value":"included"}],
+          "constraints_ast":[],"composition":{"precedence":["hard_restriction","factory_override","preference","default"]}}"#;
+        let open = profile.replace("1.0.0", "1.1.0").replace(
+            r#""domain":["mm","cm"],"state":"known","value":"mm""#,
+            r#""domain":["mm","cm"],"state":"unknown","default":"mm","resolve":"ask_human""#,
+        );
+        for edition in [profile, &open] {
+            project
+                .save_profile_edition("8", parse(edition).expect("typed profile"))
+                .expect("save the pinned edition");
+        }
+        let manifest = fs::read(fixture.path.join("project.json")).expect("saved project");
+        let trace = project
+            .api
+            .call("trace", &Value::Null)
+            .expect("current trace");
+        let request = |edition, artifact| -> DraftExportRequest {
+            serde_json::from_str(&format!(r#"{{"profileId":"cutting-room","contentVersion":"{edition}","notchContext":"sample",
+                "replace":true,"artifact":{artifact}}}"#)).expect("the request from the desktop form")
+        };
+        let dxf = r#"{"format":"dxf"}"#;
+        assert_eq!(
+            project
+                .check_profile_production("7", "1", &request("1.0.0", dxf))
+                .expect_err("older project")
+                .code,
+            "project_changed"
+        );
+        assert_eq!(
+            project
+                .check_profile_production("8", "0", &request("1.0.0", dxf))
+                .expect_err("older drawing")
+                .code,
+            "drawing_changed"
+        );
+        for (artifact, extension) in [
+            (dxf, "dxf"),
+            (r#"{"format":"hpgl","rollWidthUm":2000125}"#, "plt"),
+            (r#"{"format":"pdf","layout":"a4_tiled"}"#, "pdf"),
+        ] {
+            let report = project
+                .check_profile_production("8", "1", &request("1.0.0", artifact))
+                .expect("check current draft and profile");
+            let fields = report.as_object().expect("production fields");
+            assert_eq!(
+                fields["artifact_policy_stage"].as_text(),
+                Some("production")
+            );
+            assert_eq!(fields["approval"].as_text(), Some("unapproved"));
+            let hashes = fields["artifact_hashes"]
+                .as_object()
+                .expect("checked files");
+            let path = format!("artifacts/pattern.{extension}");
+            assert_eq!(hashes.len(), 2);
+            assert!(hashes.contains_key(&path));
+            assert!(hashes.contains_key(&format!("{path}.record.json")));
+            if extension == "dxf" {
+                let choices = fields["factory_candidate_fields"]
+                    .as_object()
+                    .expect("geometry choices");
+                let width = choices["max_cutting_width_mm"]
+                    .as_object()
+                    .expect("fitting width");
+                assert_eq!(width["value"].as_text(), Some("5000"));
+            }
+        }
+        let refusal = project
+            .check_profile_production("8", "1", &request("1.1.0", dxf))
+            .expect_err("offered units do not authorize production");
+        assert_eq!(refusal.field.as_deref(), Some("parameters[units]"));
+        assert_eq!(
+            project
+                .api
+                .call("trace", &Value::Null)
+                .expect("trace after checking"),
+            trace
+        );
+        assert_eq!(
+            fs::read(fixture.path.join("project.json")).expect("retained manifest"),
+            manifest
+        );
+        assert!(!fixture.path.join("exports").exists());
+        assert!(!fixture.path.join("artifacts").exists());
     }
 
     #[test]
@@ -2361,6 +2525,26 @@ pub(super) async fn export_profile_draft(
                 )
             })?
             .export_profile_draft(&session, &view, &request)
+    })
+    .await
+}
+
+pub(super) async fn check_profile_production(
+    app: AppHandle,
+    session: String,
+    view: String,
+    request: DraftExportRequest,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "project_unavailable",
+                    "Open a drafted project before checking production inputs.",
+                )
+            })?
+            .check_profile_production(&session, &view, &request)
+            .map(|report| report.to_text())
     })
     .await
 }

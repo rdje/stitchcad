@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1291 — check desktop production inputs and geometry
+
+Check the open drawing and pinned profile, with field diagnostics and digests.
+
 ## STITCHCAD-G1-1290 — check browser production inputs and geometry
 
 Check DXF, HPGL or PDF geometry and show blocking fields or unapproved digests.
@@ -391,21 +395,17 @@ Two seams cannot claim one opening (D456).
 The PDF opens the cut and sew paths at a verified fold, labels a separate
 guide, and records the compensated endpoints in the candidate.
 ## STITCHCAD-G1-1137 — seal an ordered artifact list as one candidate
-
-One manifest binds the target settings, profile decisions and exact files of
-each selected export. Duplicate or failing requests are refused before staging.
+Bind settings, decisions and exact files in a manifest. Reject duplicates and
+failing requests before staging.
 ## STITCHCAD-G1-1136 — seal full-contour HPGL package candidates
+Bind plot, companion, roll width and pens. Reject shared cut and mark pen
+channels in production (D455).
 
-Preparation binds the exact plot and companion to a canonical manifest with the
-usable roll width and selected pens. Production rejects cutting and marking on
-the same used pen channel (D455).
 ## STITCHCAD-G1-1135 — seal named R12 DXF package candidates
-
 Preparation saves a digest-bound named DXF and companion when the full cut
 contours, including allowances, are on the CUT layer. It refuses sew-on-CUT
 and downstream allowance plans for this package scope.
 ## STITCHCAD-G1-1134 — refuse case-colliding DXF block names
-
 Single-size and graded DXF writers preserve spellings and reject block names differing only by ASCII case (D454).
 ## STITCHCAD-G1-1133 — seal the first complete PDF release candidate
 

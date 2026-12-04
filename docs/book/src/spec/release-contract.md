@@ -428,9 +428,10 @@ inventory, so the companion bytes can be reproduced from the rest of the result.
 For example, the PDF pair uses `artifacts/pattern.pdf` and
 `artifacts/pattern.pdf.record.json`. The native check prepares both in memory.
 
-The [browser’s production check](browser-capabilities.md#check-a-drafts-production-inputs)
-uses the same saved profile, writer settings and geometry checks. The review
-displays blocking fields or the unapproved result and its file digests.
+The [browser](browser-capabilities.md#check-a-drafts-production-inputs) and
+[desktop](native-desktop.md#check-a-drafts-production-inputs) use the same saved
+profile, writer settings and geometry checks. Each review displays blocking
+fields or the unapproved result and its file digests.
 
 | API token | Meaning |
 | --- | --- |

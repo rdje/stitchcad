@@ -20,6 +20,8 @@ struct Workspace(PathBuf);
 struct ProjectError {
     code: String,
     message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    field: Option<String>,
 }
 
 impl ProjectError {
@@ -27,13 +29,18 @@ impl ProjectError {
         Self {
             code: code.into(),
             message: message.into(),
+            field: None,
         }
     }
 }
 
 impl From<ApiError> for ProjectError {
     fn from(error: ApiError) -> Self {
-        Self::new(error.code, error.message)
+        Self {
+            code: error.code,
+            message: error.message,
+            field: error.field,
+        }
     }
 }
 
@@ -747,6 +754,27 @@ struct DraftExportRequest {
     artifact: DraftExportArtifact,
 }
 
+#[tauri::command]
+async fn check_profile_production(
+    session: String,
+    view: String,
+    request: DraftExportRequest,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::check_profile_production(app, session, view, request).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, view, request, app);
+        Err(ProjectError::new(
+            "viewport",
+            "The production check is unavailable on this target.",
+        ))
+    }
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(tag = "format", rename_all = "snake_case", deny_unknown_fields)]
 enum DraftExportArtifact {
@@ -863,6 +891,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         check_extreme_sizes,
         export_graded,
         export_profile_draft,
+        check_profile_production,
         navigate_viewport,
         select_viewport_piece,
         navigate_pointer
@@ -893,6 +922,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         check_extreme_sizes,
         export_graded,
         export_profile_draft,
+        check_profile_production,
         navigate_viewport,
         select_viewport_piece
     ]);

@@ -76,11 +76,17 @@ type ExportState =
   | { kind: "idle" }
   | { kind: "running" }
   | { kind: "saved"; files: string[] }
-  | { kind: "failed"; message: string; field?: "roll_width" };
+  | { kind: "failed"; message: string; field?: string };
 type DraftExportArtifact =
   | { format: "dxf" }
   | { format: "hpgl"; rollWidthUm: number }
   | { format: "pdf"; layout: string };
+type ProductionReport = {
+  profile_content_sha256: string;
+  factory_candidate_fields?: Record<string, { value?: ProfileValue }>;
+  artifact_hashes: Record<string, { byte_length: string; sha256: string }>;
+};
+type DraftExportResult = ExportState | { kind: "checking" } | { kind: "checked"; report: ProductionReport };
 type ProfileChoice = { label: string; value: string | boolean | null };
 type ProfileSetup = {
   identity: { field: string; label: string; hint?: string }[];
@@ -1823,10 +1829,12 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
   const [settings, setSettings] = useState({
     edition: "", format: "dxf", notchContext: "", rollWidth: "", paperLayout: "a0", replace: false,
   });
-  const [result, setResult] = useState<ExportState>({ kind: "idle" });
+  const [result, setResult] = useState<DraftExportResult>({ kind: "idle" });
   const ready = inventory.kind === "ready" ? inventory.inventory : null;
   const edition = ready?.editions.find(({ path }) => path === settings.edition);
   const saving = result.kind === "running";
+  const checking = result.kind === "checking";
+  const busy = saving || checking;
   const rollWidthInvalid = result.kind === "failed" && result.field === "roll_width";
 
   useEffect(() => {
@@ -1844,9 +1852,8 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     setResult({ kind: "idle" });
   }
 
-  async function saveDraft(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (disabled || saving || !edition) return;
+  async function runDraftAction(form: HTMLFormElement, production: boolean) {
+    if (disabled || busy || !edition) return;
     const { profile_id: profileId, content_version: contentVersion } = edition;
     let artifact: DraftExportArtifact = { format: "dxf" };
     if (settings.format === "hpgl") {
@@ -1854,7 +1861,7 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
       const rollWidthUm = millimetres ? Number(millimetres[1] + (millimetres[2] ?? "").padEnd(3, "0")) : 0;
       if (!Number.isSafeInteger(rollWidthUm) || rollWidthUm <= 0) {
         setResult({ kind: "failed", field: "roll_width", message: "Enter a positive roll width in millimetres with up to three decimal places." });
-        const input = event.currentTarget.elements.namedItem("roll_width");
+        const input = form.elements.namedItem("roll_width");
         if (input instanceof HTMLElement) input.focus();
         return;
       }
@@ -1863,15 +1870,22 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
       artifact = { format: "pdf", layout: settings.paperLayout };
     }
     setSaving(true);
-    setResult({ kind: "running" });
+    setResult({ kind: production ? "checking" : "running" });
+    const args = { session, view, request: { profileId, contentVersion, artifact,
+      notchContext: settings.notchContext || null, replace: settings.replace } };
     try {
-      const files = await invoke<string[]>("export_profile_draft", {
-        session, view, request: { profileId, contentVersion, artifact,
-          notchContext: settings.notchContext || null, replace: settings.replace },
-      });
-      setResult({ kind: "saved", files });
+      if (production) {
+        const response = await invoke<string>("check_profile_production", args);
+        setResult({ kind: "checked", report: JSON.parse(response) as ProductionReport });
+      } else {
+        const files = await invoke<string[]>("export_profile_draft", args);
+        setResult({ kind: "saved", files });
+      }
     } catch (failure) {
-      setResult({ kind: "failed", message: errorMessage(failure, "The draft could not be saved.") });
+      const field = typeof failure === "object" && failure !== null && "field" in failure && typeof failure.field === "string"
+        ? failure.field : undefined;
+      const fallback = production ? "The production inputs could not be checked." : "The draft could not be saved.";
+      setResult({ kind: "failed", field, message: errorMessage(failure, fallback) });
     } finally {
       setSaving(false);
     }
@@ -1881,8 +1895,11 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
     <h2 id="draft-export-title">Factory Profile draft export</h2>
     {inventory.kind === "loading" && <p role="status">Loading saved Factory Profile editions…</p>}
     {inventory.kind === "failed" && <p className="error" role="alert">{inventory.error}</p>}
-    {ready && (ready.editions.length > 0 ? <form id="draft-export-form" onSubmit={saveDraft}>
-      <fieldset className="profile-controls profile-fields" disabled={disabled || saving} aria-busy={saving}>
+    {ready && (ready.editions.length > 0 ? <form id="draft-export-form" onSubmit={(event) => {
+      event.preventDefault();
+      return runDraftAction(event.currentTarget, false);
+    }}>
+      <fieldset className="profile-controls profile-fields" disabled={disabled || busy} aria-busy={busy}>
         <label><span>Draft format</span><select name="format" value={settings.format}
           onChange={(event) => changeSettings({ format: event.currentTarget.value })}>
           <option value="dxf">Named-layer DXF</option>
@@ -1921,19 +1938,45 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: {
           Replace the existing draft
         </label>
         <button type="submit" disabled={!edition}>Save draft</button>
+        <button type="button" disabled={!edition} onClick={(event) => {
+          const form = event.currentTarget.form;
+          if (form) return runDraftAction(form, true);
+        }}>Check production inputs</button>
       </fieldset>
     </form> : <p role="status">Save a Factory Profile edition to use this format.</p>)}
     {ready && ready.diagnostics.length > 0 && <ul aria-label="Edition diagnostics">
       {ready.diagnostics.map(({ path, message }) => <li key={path}>{path} · {message}</li>)}
     </ul>}
-    {result.kind === "failed" && <p className="error" id="draft-export-error" role="alert">{result.message}</p>}
+    {result.kind === "failed" && <div id="draft-export-error" role="alert">
+      <p className="error">{result.message}</p>
+      {result.field && !rollWidthInvalid && <EvidenceDetails rows={[["Field", result.field]]} />}
+    </div>}
     <div role="status">
       {saving && <p>Saving draft…</p>}
+      {checking && <p>Checking production inputs and geometry…</p>}
+      {result.kind === "checked" && <p>Production inputs checked · Unapproved</p>}
       {result.kind === "saved" && <>
         <p>Saved the draft and its record in the project.</p>
         <ul>{result.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
       </>}
     </div>
+    {result.kind === "checked" && <ProfileProductionDetails report={result.report} />}
+  </section>;
+}
+
+function ProfileProductionDetails({ report }: { report: ProductionReport }) {
+  const choices: [string, string][] = [];
+  for (const [name, parameter] of Object.entries(report.factory_candidate_fields ?? {})) {
+    if (parameter.value !== undefined) choices.push([name.replaceAll("_", " "), profileValueLabel(parameter.value)]);
+  }
+  const files: [string, string][] = Object.entries(report.artifact_hashes).map(([path, file]) =>
+    [path, file.byte_length + " bytes · " + file.sha256]);
+  return <section className="profile-review" aria-label="Production check">
+    {choices.length > 0 && <EvidenceDetails rows={choices} />}
+    <details>
+      <summary>Artifact digests</summary>
+      <EvidenceDetails rows={[["Profile digest", report.profile_content_sha256], ...files]} />
+    </details>
   </section>;
 }
 

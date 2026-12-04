@@ -314,6 +314,22 @@ pattern. If the units field is open, a default in the saved edition
 still leaves both outputs blocked. The preview remains unapproved.
 [True-scale printing and Factory Profile previews](pdf-output.md#factory-profile-previews)
 
+## Check a draft’s production inputs
+
+In **Export draft**, choose a format and a saved edition. Enter the
+usable roll width for **HPGL** or choose the paper layout for **PDF
+preview**. Select **Check production inputs** to check the selected
+writer’s inputs against the open drawing. The check uses production
+notch dimensions, including when a draft uses **Sample**.
+
+A blocked result shows the reason and the field when the writer can
+identify one. For example, a named DXF check can refuse an open units
+field that offers millimetres. If the check passes, open **Artifact
+digests** to see the profile digest and each checked file’s digest and
+size. The check leaves the result unapproved and writes no export files.
+Changing a setting clears the displayed result.
+[Production policy and approval](release-contract.md)
+
 ## Preview a Factory Profile
 
 Open a saved project folder and choose **Factory Profile**. Enter the

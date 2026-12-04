@@ -61,7 +61,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.3.measure.linux` `done` (1181, GTK reuses exact formatter).
 - ID: `G5-SHELLS.3.measure.linux.units` `done` (1182, D500, Wayland inline units).
 - ID: `G5-SHELLS.3.labels.linux` `done` (1184, Wayland labels/nav/measurement).
-- ID: `G5-SHELLS.4` `done` (Identity, count, mirror, fold, side, material, layer, export labels. Edit or explain read-only. Live `.10`).
+- ID: `G5-SHELLS.4` `done` (Identity, cut plan, materials, layers, labels. Edit or explain read-only. Live `.10`).
 - ID: `G5-SHELLS.4.list.web` `done` (1185, Rust/worker).
 - ID: `G5-SHELLS.4.list.native` `done` (`de50b2c7`, D503 macOS 27.2.1, 5 M × 1, refused/undrafted, 7 hashes).
 - ID: `G5-SHELLS.4.select.web` `done` (1189, outline).
@@ -78,7 +78,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.4.layer-index.web` `done` (1200).
 - ID: `G5-SHELLS.4.layer-index.native` `done` (1201).
 - ID: `G5-SHELLS.4.labels.export-parity` `done` (1202, six skirt labels once in A0 PDF).
-- ID: `G5-SHELLS.5` `done` (size set, end checks, interchange, two grading paths and bounds. Proof `.9`/`.10`).
+- ID: `G5-SHELLS.5` `done` (Size set, two grading paths, bounds and interchange. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.5.size-set` `done` (1203, MCP/release parity).
 - ID: `G5-SHELLS.5.size-set.web` `done` (1204, base/order/diagnostic).
 - ID: `G5-SHELLS.5.size-set.native` `done` (1205, base/order/diagnostic).
@@ -94,7 +94,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.5.export.web` `done` (1215, ten files match MCP, D510–D511 claims).
 - ID: `G5-SHELLS.5.export.native` `done` (1216, all modes, stale view/save rollback).
 - ID: `G5-SHELLS.6`
-  Status: `in_review` (Both shells edit parameters, constraints, evidence and artifact effects. Live proof in `.9` and `.10`).
+  Status: `in_review` (Parameters, constraints, evidence and effects in both shells. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.6.questions` `done` (1217, CLI parity/D512).
 - ID: `G5-SHELLS.6.answers` `done` (1218, typed CLI parity).
 - ID: `G5-SHELLS.6.preview.web` `done` (1219, CLI parity, images).
@@ -172,10 +172,11 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.native.hpgl` `done` (1288).
 - ID: `G5-SHELLS.8.native.pdf` `done` (1289, four PDF layouts).
 - ID: `G5-SHELLS.8.web.preflight` `done` (1290, production checks).
-- ID: `G5-SHELLS.8.native.preflight`
-  Status: `pending` (desktop production checks).
+- ID: `G5-SHELLS.8.native.preflight` `done` (1291).
+- ID: `G5-SHELLS.8.web.cancel`
+  Status: `pending` (cancel a production check).
 - ID: `G5-SHELLS.9`
-  Status: `pending` (UI/API/MCP parity on all targets. D517 native recheck in 1287).
+  Status: `pending` (UI/API/MCP parity. D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
   Status: `pending` (pointer, keys, focus, access). D496 P2 macOS first fold two clicks. D499 P3 QEMU drags, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s; D504 P2 macOS lookup 631 vs 15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.11`
@@ -189,13 +190,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.native.preflight` | `pending` | Production check. |
+| 1 | `G5-SHELLS.8.web.cancel` | `pending` | Preserve open project. |
 ## Acceptance Checklist
-### G5-SHELLS.8.web.preflight
-- [x] Root cause — `node target/tmp/check-browser-production-check.mjs` on prior JS/Wasm found no geometry check (rc=1).
-- [x] Addressed — current release Wasm checks all three formats, reports the blocked field and retains image bytes (rc=0).
-- [x] No regression — three draft replays, exact `the_book_and_the_shell_name_every_step_a_session_can_take` and book pass (rc=0).
+### G5-SHELLS.8.native.preflight
+- [x] Root cause — `check-production.cjs` on prior TSX missed the geometry check (rc=1).
+- [x] Addressed — exact `production_check_uses_the_open_drawing_without_writing_exports`: DXF/HPGL/PDF, units field and unchanged bytes (rc=0).
+- [x] No regression — exact DXF save/rollback, three TSX replays and rendered book pass (rc=0).
 ## Verification Log
-Browser production check creates no files. Live proof in .10.
+Both checks create no files. Live proof in .10.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1290.
+Seed `0e468ab0`. STITCHCAD-G1-1291.
