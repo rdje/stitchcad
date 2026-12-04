@@ -44,13 +44,14 @@ struct Canvas {
     renderer: Arc<Mutex<Option<Renderer>>>,
     graphics_error: Option<String>,
     opening: async_runtime::Mutex<()>,
-    open_draft: Arc<Mutex<Option<OpenDraft>>>,
+    open_project: Arc<Mutex<Option<OpenProject>>>,
     #[cfg(target_os = "macos")]
     input: Option<Webview>,
 }
 
-struct OpenDraft {
-    view: String,
+struct OpenProject {
+    session: u64,
+    view: Option<String>,
     api: Api,
 }
 
@@ -60,15 +61,16 @@ pub(super) enum GradingPath {
     Extremes,
 }
 
-impl OpenDraft {
+impl OpenProject {
     fn check_view(&self, view: &str) -> Result<(), ProjectError> {
-        if self.view != view {
-            return Err(ProjectError::new(
+        match self.view.as_deref() {
+            Some(current) if current == view => Ok(()),
+            Some(_) => Err(ProjectError::new(
                 "drawing_changed",
                 "This request belongs to an earlier drawing.",
-            ));
+            )),
+            None => Err(drawing_unavailable()),
         }
-        Ok(())
     }
 
     fn grade(&mut self, view: &str, path: GradingPath) -> Result<Value, ProjectError> {
@@ -111,16 +113,57 @@ impl OpenDraft {
                 ProjectError::new("grading_report", "The export file list is incomplete.")
             })
     }
+
+    fn save_profile_edition(
+        &mut self,
+        session: &str,
+        profile: Value,
+    ) -> Result<String, ProjectError> {
+        if self.session.to_string() != session {
+            return Err(ProjectError::new(
+                "project_changed",
+                "This Factory Profile preview belongs to an earlier open project.",
+            ));
+        }
+        let receipt = self.api.save_profile_edition(profile).map_err(|error| {
+            let message = sc_cli::profile_setup::save_error_key(&error.code)
+                .and_then(|key| {
+                    let messages = sc_cli::profile_setup::messages()?;
+                    sc_cli::profile_setup::render(&messages, key, None)
+                })
+                .unwrap_or(error.message);
+            ProjectError::new(error.code, message)
+        })?;
+        receipt
+            .as_object()
+            .and_then(|record| record.get("result"))
+            .and_then(Value::as_text)
+            .map(str::to_owned)
+            .ok_or_else(|| {
+                ProjectError::new("profile_save", "The Factory Profile save returned no path.")
+            })
+    }
 }
 
 #[cfg(test)]
-mod grading_tests {
-    use super::{open_saved_project, GradingPath, OpenDraft};
+mod project_tests {
+    use super::{open_saved_project, GradingPath, OpenProject};
     use sc_store::{parse, DirectoryRepository, FilePath, MemoryRepository, Repository, Value};
     use std::{collections::BTreeMap, fs, path::PathBuf, time::SystemTime};
 
-    #[test]
-    fn grading_uses_only_the_open_drafting_session() {
+    struct Fixture {
+        root: PathBuf,
+        relative: String,
+        path: PathBuf,
+    }
+
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.path);
+        }
+    }
+
+    fn project_fixture(label: &str, with_drawing: bool) -> (Fixture, Value) {
         let current = std::env::current_dir().expect("working directory");
         let root = current
             .ancestors()
@@ -132,36 +175,42 @@ mod grading_tests {
             .duration_since(SystemTime::UNIX_EPOCH)
             .expect("clock")
             .as_nanos();
-        let relative = format!(
-            "target/tmp/native-regeneration-{}-{nonce}",
-            std::process::id()
-        );
+        let relative = format!("target/tmp/native-{label}-{}-{nonce}", std::process::id());
         let path = root.join(&relative);
         fs::create_dir(&path).expect("unique project directory");
-        struct Fixture(PathBuf);
-        impl Drop for Fixture {
-            fn drop(&mut self) {
-                let _ = fs::remove_dir_all(&self.0);
-            }
-        }
-        let fixture = Fixture(path);
-        let repository = DirectoryRepository::new(&fixture.0).expect("project files");
+        let fixture = Fixture {
+            root: root.to_path_buf(),
+            relative,
+            path,
+        };
+        let repository = DirectoryRepository::new(&fixture.path).expect("project files");
         let session = parse(include_str!(
             "../../../conformance/reference-skirt/session.json"
         ))
         .expect("reference session");
         let mut fields = session.as_object().expect("session fields").clone();
         let original = fields["steps"].as_list().expect("reference steps");
-        let draft_and_save = vec![original[1].clone(), original.last().expect("save").clone()];
-        fields.insert("steps".to_owned(), Value::List(draft_and_save));
+        let mut steps = Vec::new();
+        if with_drawing {
+            steps.push(original[1].clone());
+        }
+        steps.push(original.last().expect("save").clone());
+        fields.insert("steps".to_owned(), Value::List(steps));
         let reference = Value::Object(fields);
-        sc_cli::replay(&reference, repository).expect("save the reference draft");
+        sc_cli::replay(&reference, repository).expect("save the reference project");
+        (fixture, reference)
+    }
 
-        let (summary, mut api) = open_saved_project(root, &relative).expect("open the saved draft");
+    #[test]
+    fn grading_uses_only_the_open_drafting_session() {
+        let (fixture, reference) = project_fixture("regeneration", true);
+        let (summary, mut api) =
+            open_saved_project(&fixture.root, &fixture.relative).expect("open the saved draft");
         api.call("draft_pattern", &Value::Object(BTreeMap::new()))
             .expect("draw the sample");
-        let mut draft = OpenDraft {
-            view: "1".to_owned(),
+        let mut draft = OpenProject {
+            session: 1,
+            view: Some("1".to_owned()),
             api,
         };
         assert_eq!(
@@ -178,7 +227,7 @@ mod grading_tests {
                 .code,
             "drawing_changed"
         );
-        assert!(!fixture.0.join("exports").exists());
+        assert!(!fixture.path.join("exports").exists());
         let mut files = Vec::new();
         for (mode, count) in [
             ("base_plus_rules", 4),
@@ -205,11 +254,11 @@ mod grading_tests {
                 .expect("read replayed project")
                 .expect("replayed file");
             assert_eq!(
-                fs::read(fixture.0.join(&file)).expect("saved export"),
+                fs::read(fixture.path.join(&file)).expect("saved export"),
                 expected
             );
         }
-        let saved_draft = fixture.0.join("draft.json");
+        let saved_draft = fixture.path.join("draft.json");
         let original = fs::read(&saved_draft).expect("saved draft bytes");
         fs::write(&saved_draft, "{}").expect("simulate a later disk edit");
         let refused = parse(
@@ -276,11 +325,109 @@ mod grading_tests {
             .api
             .call("save_project", &Value::Object(BTreeMap::new()))
             .expect("save after the conflict is gone");
-        assert!(!fixture.0.join("exports/graded-refused.dxf").exists());
+        assert!(!fixture.path.join("exports/graded-refused.dxf").exists());
         assert!(!fixture
-            .0
+            .path
             .join("exports/graded-refused.dxf.record.json")
             .exists());
+    }
+
+    #[test]
+    fn profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal() {
+        let (fixture, _) = project_fixture("profile-save", false);
+        assert!(!fixture.path.join("draft.json").exists());
+        let (_, api) = open_saved_project(&fixture.root, &fixture.relative)
+            .expect("open the undrafted project");
+        let mut project = OpenProject {
+            session: 8,
+            view: None,
+            api,
+        };
+        let args = Value::Object(BTreeMap::new());
+        let answers = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r13","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
+        let preview = |answers: &str| {
+            sc_cli::profile_setup::preview(&parse(answers).expect("answers"))
+                .expect("reviewed edition")
+                .to_value()
+        };
+        let first = preview(answers);
+        let changed = answers.replace("\"mm\"", "\"cm\"");
+        let second = preview(&changed.replace("\"1.0.0\"", "\"1.1.0\""));
+        let first_path = "profiles/cutting-room/1.0.0.json";
+        let second_path = "profiles/cutting-room/1.1.0.json";
+        assert_eq!(
+            project
+                .save_profile_edition("7", first.clone())
+                .expect_err("a preview from an earlier open must refuse")
+                .code,
+            "project_changed"
+        );
+        assert!(!fixture.path.join("profiles").exists());
+        assert_eq!(
+            project
+                .save_profile_edition("8", first.clone())
+                .expect("save the reviewed edition without drafting"),
+            first_path
+        );
+        assert_eq!(
+            project
+                .save_profile_edition("8", preview(&changed))
+                .expect_err("different answers need a higher version")
+                .code,
+            "profile_change_without_version"
+        );
+        assert_eq!(
+            fs::read_to_string(fixture.path.join(first_path)).expect("first edition"),
+            first.to_text()
+        );
+
+        let inputs = fixture.path.join("inputs.json");
+        let original = fs::read_to_string(&inputs).expect("saved inputs");
+        let newer = format!("{original}\n");
+        fs::write(&inputs, &newer).expect("simulate a later disk edit");
+        let recording = project.api.recording();
+        let trace = project.api.call("trace", &args).expect("before trace");
+        assert_eq!(
+            project
+                .save_profile_edition("8", second.clone())
+                .expect_err("a stale save must refuse the edition")
+                .code,
+            "stale_project"
+        );
+        assert_eq!(project.api.recording(), recording);
+        assert_eq!(
+            project.api.call("trace", &args).expect("after trace"),
+            trace
+        );
+        assert_eq!(fs::read_to_string(&inputs).expect("newer inputs"), newer);
+        fs::write(&inputs, original).expect("restore the fixture");
+        project.api.call("save_project", &args).expect("later save");
+        assert!(!fixture.path.join(second_path).exists());
+        assert_eq!(
+            project
+                .save_profile_edition("8", second.clone())
+                .expect("save changed answers in the next edition"),
+            second_path
+        );
+        let (_, api) =
+            open_saved_project(&fixture.root, &fixture.relative).expect("reopen both editions");
+        let mut reopened = OpenProject {
+            session: 9,
+            view: None,
+            api,
+        };
+        for (profile, path) in [(first, first_path), (second, second_path)] {
+            assert_eq!(
+                fs::read_to_string(fixture.path.join(path)).expect("canonical edition"),
+                profile.to_text()
+            );
+            assert_eq!(
+                reopened
+                    .save_profile_edition("9", profile)
+                    .expect("retry same bytes"),
+                path
+            );
+        }
     }
 }
 
@@ -373,7 +520,7 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         renderer: Arc::clone(&renderer),
         graphics_error,
         opening: async_runtime::Mutex::new(()),
-        open_draft: Arc::new(Mutex::new(None)),
+        open_project: Arc::new(Mutex::new(None)),
         #[cfg(target_os = "macos")]
         input: input.clone(),
     });
@@ -489,12 +636,25 @@ pub(super) async fn open(
 ) -> Result<ProjectSummary, ProjectError> {
     let canvas = app.state::<Canvas>();
     let _opening = canvas.opening.lock().await;
+    let session = {
+        let opened = canvas
+            .open_project
+            .lock()
+            .map_err(|error| ProjectError::new("project_load", error.to_string()))?;
+        opened
+            .as_ref()
+            .map_or(0, |previous| previous.session)
+            .checked_add(1)
+            .ok_or_else(|| {
+                ProjectError::new("project_load", "The project session limit was reached.")
+            })?
+    };
     let graphics_error = canvas.graphics_error.clone();
-    let (mut summary, drawing) = async_runtime::spawn_blocking(move || {
+    let (mut summary, api, drawing) = async_runtime::spawn_blocking(move || {
         let (mut summary, mut api) = open_saved_project(&root, &path)?;
         if let Some(message) = graphics_error {
             summary.drawing = Some(DrawingStatus::Unavailable { message });
-            return Ok((summary, None));
+            return Ok((summary, api, None));
         }
         let args = Value::Object(BTreeMap::new());
         let drawing = api
@@ -583,53 +743,57 @@ pub(super) async fn open(
                         size_set,
                         size_set_notice,
                     },
-                    api,
                 ))
             });
-        Ok::<_, ProjectError>((summary, Some(drawing)))
+        Ok::<_, ProjectError>((summary, api, Some(drawing)))
     })
     .await
     .map_err(|error| ProjectError::new("project_load", error.to_string()))??;
 
-    let Some(drawing) = drawing else {
-        return Ok(summary);
+    let view = if let Some(drawing) = drawing {
+        let (scene, details) = match drawing {
+            Ok((scene, details)) => (Some(scene), Ok(details)),
+            Err(message) => (None, Err(message)),
+        };
+        let piece_count = scene.as_ref().map_or(0, |scene| scene.pieces.len());
+        let number = apply_view(&app, &canvas, move |renderer| renderer.show(scene)).await?;
+        let view = number.to_string();
+        #[cfg(target_os = "macos")]
+        if let Some(input) = &canvas.input {
+            let project = if piece_count > 0 {
+                format!("\"{view}\"")
+            } else {
+                "null".to_owned()
+            };
+            if let Err(error) = input.eval(format!(
+                "window.__STITCHCAD_VIEWPORT_PROJECT__ = {project}; window.__STITCHCAD_VIEWPORT_CHANGED__?.();"
+            )) {
+                eprintln!("StitchCAD viewport input: {error}");
+            }
+        }
+        match details {
+            Ok(details) => {
+                summary.drawing = Some(DrawingStatus::Ready {
+                    piece_count,
+                    view: view.clone(),
+                    details,
+                });
+                Some(view)
+            }
+            Err(message) => {
+                summary.drawing = Some(DrawingStatus::Unavailable { message });
+                None
+            }
+        }
+    } else {
+        None
     };
-    let (scene, details, api) = match drawing {
-        Ok((scene, details, api)) => (Some(scene), Ok(details), Some(api)),
-        Err(message) => (None, Err(message), None),
-    };
-    let piece_count = scene.as_ref().map_or(0, |scene| scene.pieces.len());
-    let number = apply_view(&app, &canvas, move |renderer| renderer.show(scene)).await?;
-    let view = number.to_string();
     *canvas
-        .open_draft
+        .open_project
         .lock()
         .map_err(|error| ProjectError::new("project_load", error.to_string()))? =
-        api.map(|api| OpenDraft {
-            view: view.clone(),
-            api,
-        });
-    #[cfg(target_os = "macos")]
-    if let Some(input) = &canvas.input {
-        let project = if piece_count > 0 {
-            format!("\"{view}\"")
-        } else {
-            "null".to_owned()
-        };
-        if let Err(error) = input.eval(format!(
-            "window.__STITCHCAD_VIEWPORT_PROJECT__ = {project}; window.__STITCHCAD_VIEWPORT_CHANGED__?.();"
-        )) {
-            eprintln!("StitchCAD viewport input: {error}");
-        }
-    }
-    summary.drawing = Some(match details {
-        Ok(details) => DrawingStatus::Ready {
-            piece_count,
-            view,
-            details,
-        },
-        Err(message) => DrawingStatus::Unavailable { message },
-    });
+        Some(OpenProject { session, view, api });
+    summary.session = Some(session.to_string());
     Ok(summary)
 }
 
@@ -638,8 +802,11 @@ pub(super) async fn grading_report(
     view: String,
     path: GradingPath,
 ) -> Result<String, ProjectError> {
-    with_open_draft(app, move |draft| {
-        draft.grade(&view, path).map(|report| report.to_text())
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(drawing_unavailable)?
+            .grade(&view, path)
+            .map(|report| report.to_text())
     })
     .await
 }
@@ -649,30 +816,54 @@ pub(super) async fn export_graded(
     view: String,
     mode: String,
 ) -> Result<Vec<String>, ProjectError> {
-    with_open_draft(app, move |draft| draft.export_graded(&view, &mode)).await
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(drawing_unavailable)?
+            .export_graded(&view, &mode)
+    })
+    .await
 }
 
-async fn with_open_draft<T: Send + 'static>(
+fn drawing_unavailable() -> ProjectError {
+    ProjectError::new(
+        "drawing_unavailable",
+        "Open a drafted project before grading.",
+    )
+}
+
+pub(super) async fn save_profile_edition(
     app: AppHandle,
-    operation: impl FnOnce(&mut OpenDraft) -> Result<T, ProjectError> + Send + 'static,
+    session: String,
+    profile: Value,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "project_unavailable",
+                    "Open a saved project before saving a Factory Profile.",
+                )
+            })?
+            .save_profile_edition(&session, profile)
+    })
+    .await
+}
+
+async fn with_open_project<T: Send + 'static>(
+    app: AppHandle,
+    operation: impl FnOnce(Option<&mut OpenProject>) -> Result<T, ProjectError> + Send + 'static,
 ) -> Result<T, ProjectError> {
     let canvas = app.state::<Canvas>();
     let _opening = canvas.opening.lock().await;
-    let open_draft = Arc::clone(&canvas.open_draft);
+    let open_project = Arc::clone(&canvas.open_project);
     async_runtime::spawn_blocking(move || {
-        let mut opened = open_draft
+        let mut opened = open_project
             .lock()
-            .map_err(|error| ProjectError::new("grading", error.to_string()))?;
-        let draft = opened.as_mut().ok_or_else(|| {
-            ProjectError::new(
-                "drawing_unavailable",
-                "Open a drafted project before grading.",
-            )
-        })?;
-        operation(draft)
+            .map_err(|error| ProjectError::new("project_session", error.to_string()))?;
+        operation(opened.as_mut())
     })
     .await
-    .map_err(|error| ProjectError::new("grading", error.to_string()))?
+    .map_err(|error| ProjectError::new("project_session", error.to_string()))?
 }
 
 pub(super) async fn navigate(app: AppHandle, action: Navigation) -> Result<(), ProjectError> {

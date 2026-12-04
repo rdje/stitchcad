@@ -20,8 +20,7 @@ Native chrome shows the same assembly layer through pattern inspection. The focu
 The reference skirt's six authored labels match both piece previews, native MCP inspection and text extracted from the default generated PDF. Native and browser PDF bytes match (1202).
 Size-set inspection shares release preview's sample and override checks (1203). The browser opening worker replaces stale sizes on reopen and reports invalid overrides beside the sample drawing (1204).
 Native chrome reads the same checked size set. The macOS build, drawing-status serialization and chrome checks passed for panel switching, refused open and invalid overrides (1205).
-Browser recipe regeneration uses the session command and returns exact digests and seam findings. The release worker matched the CLI report and preserved the sample drawing and saved bytes (1206).
-Native recipe regeneration uses the session that drew the current scene. The exact test rejects an older view and proves a later disk edit cannot change the run. D507 and D508 precede rule grading (1207).
+Browser recipe regeneration matches CLI digests and seam findings and preserves the sample and saved bytes (1206). Native uses the session that drew the current scene, rejects stale views and preserves the run after a disk edit. D507 and D508 precede rule grading (1207).
 Rebuilt dart and fold intake let the edited skirt grade all five sizes, with its front dart at 45 mm in M and 40 mm in XS (D507, 1208). Sew outlines match while waist seams differ by up to 780 µm (D508, 1209).
 Browser rule grading matches CLI digests, signed findings, bounds and fixed-contour conflicts while preserving the sample (1210). Native displays the same comparison from the open drafting session (1211).
 The browser shows end-size verdicts and names the local `.rul` reader. The skirt has one failed seam-ease check at each end. Undeclared limits have their own verdict (1212).
@@ -33,6 +32,7 @@ The preview calls the same typed builder as the terminal. MCP kept an explicit u
 Browser Profile Editor reads the localized fields from the worker and previews the typed edition without a save. The release page check matched the original CLI edition, recovered a field error, retained a refused open's form and preserved drafted and undrafted images (1219).
 Browser Save reviewed edition commits through the session's versioned profile rules. The release page check matched the original CLI profile bytes, refused a change at the same version, and reopened both saved editions in the project image (1220).
 Desktop Profile Editor reuses the typed preview with or without a drawing. The macOS build and exact bridge and chrome checks passed for CLI parity, field errors and reopening. The browser preview and grading still pass (1221).
+Desktop Save reviewed edition ties the preview to the active open, including undrafted projects. The exact test preserves both editions after reopen, refuses stale sessions and same-version changes, and rolls back staged files, steps and trace on a stale save (1222).
 
 ## Native canvas pointer input
 

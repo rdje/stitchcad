@@ -19,7 +19,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `active`
 - ID: `G5-SHELLS.1`
   Status: `in_progress`
-  Goal: native Tauri, wgpu and `sc-api` (ADR-0002). Verify CI per OS, domain boundaries and §10 budgets.
+  Goal: Tauri, wgpu, `sc-api` (ADR-0002), OS CI, boundaries and §10 budgets.
 - ID: `G5-SHELLS.1.host`
   Status: `done` (`489f8a59`, macOS, D465–D466).
 - ID: `G5-SHELLS.1.canvas`
@@ -67,7 +67,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done` (`b91325ca`, Chrome profile measured).
 - ID: `G5-SHELLS.3`
   Status: `in_progress`
-  Goal: Rust viewport tools and user-unit measurements through the bus at micron precision (ADR-0002).
+  Goal: viewport tools and micrometre-precise measurements through the bus (ADR-0002).
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
 - ID: `G5-SHELLS.3.nav.web`
@@ -187,26 +187,28 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `in_progress`
   Goal: edit parameters, constraints and evidence with artifact effects through `sc-api` templates.
 - ID: `G5-SHELLS.6.questions`
-  Status: `done` (1217, typed CLI parity, D512 replay scope).
+  Status: `done` (1217, CLI parity, D512).
 - ID: `G5-SHELLS.6.answers`
-  Status: `done` (1218, typed preview matches original CLI edition).
+  Status: `done` (1218, typed CLI parity).
 - ID: `G5-SHELLS.6.preview.web`
-  Status: `done` (1219, browser matches CLI and preserves images).
+  Status: `done` (1219, CLI parity, saved images preserved).
 - ID: `G5-SHELLS.6.save.web`
-  Status: `done` (1220, reviewed bytes and version refusal verified).
+  Status: `done` (1220, exact bytes and version refusal).
 - ID: `G5-SHELLS.6.preview.native`
-  Status: `done` (1221, desktop preview matches CLI with or without a drawing).
+  Status: `done` (1221, CLI parity with or without a drawing).
 - ID: `G5-SHELLS.6.save.native`
-  Status: `pending` (save the reviewed edition in the opened project).
+  Status: `done` (1222, exact bytes and stale-save rollback).
+- ID: `G5-SHELLS.6.editions`
+  Status: `pending` (list and read private editions through the active session).
 - ID: `G5-SHELLS.7`
   Status: `pending`
-  Goal: dashboard for evidence scope and export dependencies. Trace blocks to unknowns, fields and policy. Use evidence badges.
+  Goal: dashboard for scoped evidence and export dependencies, with badges. Trace blocks to unknowns, fields and policy.
 - ID: `G5-SHELLS.8`
   Status: `pending`
-  Goal: wizard for profile artifacts, dialect, grading and cut/sew. Honor policy blocks, record options, preview files, show progress and cancel.
+  Goal: artifact, dialect, grading and cut/sew wizard. Honor blocks, record options, preview files, show progress and cancel.
 - ID: `G5-SHELLS.9`
   Status: `pending`
-  Goal: prove command and agent workflow parity across UI, API and MCP on all targets.
+  Goal: prove UI, API and MCP command and agent parity on all targets.
 - ID: `G5-SHELLS.10`
   Status: `pending`
   Goal: pointer, keys, focus and screen-reader CI. D496 (P2): two fold clicks focused macOS WebView after undrafted→drafted, retry worked. D499 (P3): QEMU reorders drags, Xorg Shift-click kept an edge highlight.
@@ -223,23 +225,23 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Goal: quote pack with quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date and style ID. Trace to objects, block omissions and keep size-run counts in Order.
 - ID: `G5-SHELLS.14`
   Status: `pending`
-  Goal: publish runnable clause checks and named blockers, then hand off to `G6-CONFORMANCE`.
+  Goal: runnable clause checks, named blockers and handoff to `G6-CONFORMANCE`.
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.save.native` | `pending` | Save a desktop edition. |
+| 1 | `G5-SHELLS.6.editions` | `pending` | Discover editions. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.preview.native
+### G5-SHELLS.6.save.native
 
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-preview.cjs` on prior TSX found no panel (rc=1).
-- [x] Addressed — same command matches CLI, keeps unknowns, focuses invalid fields and resets on reopen (rc=0).
-- [x] No regression — `node target/browser_app/piece-list.C78LVUCE/check-profile-editor-preview.mjs` matches CLI and preserves both images (rc=0).
+- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-save.cjs` on prior TSX found no save action (rc=1).
+- [x] Addressed — `cargo test --manifest-path apps/desktop/Cargo.toml --bin stitchcad-desktop canvas::project_tests::profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal -- --exact` saves exact bytes and rolls back a stale save (rc=0).
+- [x] No regression — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-preview.cjs` matches the terminal edition and resets on reopen (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, exact bridge test, chrome, Wasm, book pass. Live proof `.10`.
+2026-12-04 UTC: macOS build, exact save, chrome, book pass. Live proof `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1221.
+Seed `0e468ab0`. STITCHCAD-G1-1222.

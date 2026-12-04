@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1222 — save reviewed Factory Profile editions in the desktop app
+
+The desktop saves the reviewed version in the open project folder. Its focused checks kept both editions after reopening and discarded staged work when the saved project had changed.
+
 ## STITCHCAD-G1-1221 — preview a Factory Profile in the desktop app
 
 The desktop previews typed factory answers for any open saved project. Focused checks matched the terminal edition, showed release blockers and kept the project files intact.
@@ -222,19 +226,15 @@ GTK presents Vulkan images beneath the controls. Ubuntu X11 retained the skirt a
 ## STITCHCAD-G1-1151 — connect the Windows viewport to the native renderer
 
 Windows selects Direct3D 12 and refuses redirected project paths (D473). The storage code and junction test cross-check against the Windows Rust target. The build matrix owns native Windows execution.
-
 ## STITCHCAD-G1-1150 — configure the desktop build matrix
 
 GitHub Actions uses the checkout launcher on macOS, Windows and Linux. Windows uses local temporary stores and rejects directory junctions there (D472). The local macOS build and storage checks passed. Hosted runs follow platform integration.
-
 ## STITCHCAD-G1-1149 — draw a saved pattern in the macOS window
 
 Tauri controls sit above the native wgpu canvas. The reference skirt's five pieces refit when the window changes size. The native graph excludes the unreviewed parser (D469), and the profiles chapter describes the actual build paths (D470).
-
 ## STITCHCAD-G1-1148 — share the exact drawing data for the native viewport
 
 Rust clients can borrow the current draft through the API. The development viewer uses the shared pattern arrangement, checks row offsets for overflow (D467) and lists six previously omitted G4 commands (D468).
-
 ## STITCHCAD-G1-1147 — open a saved project in the macOS desktop shell
 
 Tauri and React chrome load a saved project through the shared Rust API. The window reported the skirt's revision and rejected an escaping path. A local compatibility implementation resolves the native runtime license conflict (D465).

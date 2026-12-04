@@ -41,6 +41,7 @@ impl From<ApiError> for ProjectError {
 struct ProjectSummary {
     path: String,
     revision: String,
+    session: Option<String>,
     drawing: Option<DrawingStatus>,
 }
 
@@ -274,6 +275,7 @@ fn open_saved_project(root: &Path, path: &str) -> Result<(ProjectSummary, Api), 
         ProjectSummary {
             path: path.to_owned(),
             revision: revision.to_owned(),
+            session: None,
             drawing: None,
         },
         api,
@@ -319,6 +321,28 @@ fn preview_profile_setup(answers: String) -> Result<String, ProjectError> {
     let answers = sc_store::parse(&answers)
         .map_err(|error| ProjectError::new("profile_setup", error.to_string()))?;
     Ok(profile_setup::editor_preview(&answers).to_text())
+}
+
+#[tauri::command]
+async fn save_profile_edition(
+    session: String,
+    profile: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        let profile = sc_store::parse(&profile)
+            .map_err(|error| ProjectError::new("profile_setup", error.to_string()))?;
+        canvas::save_profile_edition(app, session, profile).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, profile, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Saving Factory Profile editions is unavailable on this target.",
+        ))
+    }
 }
 
 #[tauri::command]
@@ -451,6 +475,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         inspect_project,
         describe_profile_setup,
         preview_profile_setup,
+        save_profile_edition,
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,
@@ -464,6 +489,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         inspect_project,
         describe_profile_setup,
         preview_profile_setup,
+        save_profile_edition,
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,

@@ -508,6 +508,22 @@ impl Api {
         Ok(report)
     }
 
+    /// Saves a private Factory Profile edition in the active project.
+    ///
+    /// # Errors
+    /// The caller lacks Commit authority, the edition refused or the project could not save.
+    pub fn save_profile_edition(&mut self, profile: Value) -> Result<Value, ApiError> {
+        let stage = with_verb("stage_profile", &object(vec![("profile", profile)]));
+        let receipt = self
+            .running
+            .as_mut()
+            .ok_or_else(Self::no_design)?
+            .save_profile_edition(&stage)?;
+        self.recorded
+            .extend([stage, with_verb("save", &Value::Null)]);
+        Ok(receipt)
+    }
+
     /// Calls one tool.
     ///
     /// # Errors

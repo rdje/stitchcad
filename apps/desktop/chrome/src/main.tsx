@@ -36,7 +36,7 @@ type Drawing =
       size_set_notice: string | null;
     }
   | { status: "unavailable"; message: string };
-type Project = { path: string; revision: string; drawing: Drawing | null };
+type Project = { path: string; revision: string; session: string | null; drawing: Drawing | null };
 type Navigation = "zoom_in" | "zoom_out" | "fit";
 type PieceSelection = { view: string; piece: string | null };
 type OpenState =
@@ -101,8 +101,16 @@ type ProfilePreviewReply = { profile: ProfileEdition } | { diagnostic: ProfileDi
 type ProfileReview =
   | { kind: "idle" }
   | { kind: "preparing" }
-  | { kind: "ready"; profile: ProfileEdition }
+  | { kind: "ready"; profile: ProfileEdition; save?: { path: string } | { error: string } }
   | { kind: "invalid"; diagnostic: ProfileDiagnostic };
+
+type ProfileEditorProps = {
+  session: string | null;
+  shown: boolean;
+  disabled: boolean;
+  saving: boolean;
+  setSaving: (saving: boolean) => void;
+};
 
 const seamFindings = { matches: "Matches", declared_ease: "Declared ease", defect: "Defect" };
 
@@ -207,7 +215,7 @@ function GradingResults({ report }: { report: GradingReport }) {
   );
 }
 
-function ProfileEditor({ shown, disabled }: { shown: boolean; disabled: boolean }) {
+function ProfileEditor({ session, shown, disabled, saving, setSaving }: ProfileEditorProps) {
   const [setup, setSetup] = useState<ProfileSetup | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [review, setReview] = useState<ProfileReview>({ kind: "idle" });
@@ -256,6 +264,24 @@ function ProfileEditor({ shown, disabled }: { shown: boolean; disabled: boolean 
     }
   }
 
+  async function saveEdition() {
+    if (!session || disabled || review.kind !== "ready" || (review.save && "path" in review.save)) return;
+    setSaving(true);
+    setReview({ kind: "ready", profile: review.profile });
+    try {
+      const path = await invoke<string>("save_profile_edition", {
+        session, profile: JSON.stringify(review.profile),
+      });
+      setReview({ kind: "ready", profile: review.profile, save: { path } });
+    } catch (error) {
+      setReview({ kind: "ready", profile: review.profile, save: {
+        error: errorMessage(error, "The Factory Profile edition could not be saved."),
+      } });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <section className="project-details profile-editor" id="profile-editor" aria-labelledby="profile-editor-title"
       hidden={!shown} tabIndex={0}>
@@ -296,7 +322,17 @@ function ProfileEditor({ shown, disabled }: { shown: boolean; disabled: boolean 
         </form>
         {review.kind === "preparing" && <p role="status">Preparing Factory Profile preview…</p>}
         {review.kind === "invalid" && <p className="error" id="profile-diagnostic" role="alert">{review.diagnostic.message}</p>}
-        {review.kind === "ready" && <ProfileEditionReview setup={setup} profile={review.profile} />}
+        {review.kind === "ready" && <>
+          <ProfileEditionReview setup={setup} profile={review.profile} />
+          {session && <button type="button" onClick={saveEdition}
+            disabled={disabled || (review.save !== undefined && "path" in review.save)}>
+            Save reviewed edition
+          </button>}
+          {saving && <p role="status">Saving Factory Profile edition…</p>}
+          {review.save && ("path" in review.save
+            ? <p role="status">Saved <code>{review.save.path}</code></p>
+            : <p className="error" role="alert">{review.save.error}</p>)}
+        </>}
       </> : (loadError
         ? <p className="error" role="alert">{loadError}</p>
         : <p role="status">Loading Factory Profile questions…</p>)}
@@ -339,9 +375,9 @@ function App() {
   const [selection, setSelection] = useState<PieceSelection | null>(null);
   const [grading, setGrading] = useState<Grading>({ kind: "idle" });
   const [gradedExport, setGradedExport] = useState<GradedExport>({ kind: "idle" });
-  const [profileGeneration, setProfileGeneration] = useState(0);
+  const [savingProfile, setSavingProfile] = useState(false);
   const opening = state.kind === "opening";
-  const projectBusy = opening || grading.kind === "running" || gradedExport.kind === "running";
+  const projectBusy = opening || grading.kind === "running" || gradedExport.kind === "running" || savingProfile;
   const drawing = project?.drawing;
   const viewportReady = drawing?.status === "ready" && drawing.piece_count > 0;
   const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
@@ -376,7 +412,6 @@ function App() {
       setProject(next);
       setGrading({ kind: "idle" });
       setGradedExport({ kind: "idle" });
-      setProfileGeneration((generation) => generation + 1);
       if (next.drawing?.status !== "ready" || next.drawing.piece_list.length === 0) {
         setPanel((current) => current === "profile" ? current : null);
       }
@@ -474,7 +509,8 @@ function App() {
           {state.kind === "failed" && <p className="error" role="alert">{state.message}</p>}
         </section>
         <div className="project-panel">
-          {project && <ProfileEditor key={profileGeneration} shown={showingProfile} disabled={projectBusy || moving} />}
+          {project && <ProfileEditor key={project.session ?? project.path} session={project.session}
+            shown={showingProfile} disabled={projectBusy || moving} saving={savingProfile} setSaving={setSavingProfile} />}
           {project && pieces.length > 0 && (
             <section className="project-details piece-list" id="draft-piece-list" aria-labelledby="piece-list-title"
               hidden={!showingPieces} tabIndex={0}>

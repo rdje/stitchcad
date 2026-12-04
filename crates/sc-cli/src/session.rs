@@ -3275,9 +3275,29 @@ impl<R: Repository> Running<R> {
         if verb != Some("export_graded") {
             return Err(Failure::usage("a graded save needs an export_graded step"));
         }
+        self.step_and_save(export)
+    }
+
+    /// Stages a Factory Profile edition and saves it in one operation.
+    ///
+    /// # Errors
+    /// Either step can refuse. A refused save discards the staged edition and its trace entry.
+    pub fn save_profile_edition(&mut self, stage: &Value) -> Result<Value, Failure> {
+        let verb = stage
+            .as_object()
+            .and_then(|fields| fields.get("do"))
+            .and_then(Value::as_text);
+        if verb != Some("stage_profile") {
+            return Err(Failure::usage("a profile save needs a stage_profile step"));
+        }
+        self.step_and_save(stage)
+    }
+
+    fn step_and_save(&mut self, step: &Value) -> Result<Value, Failure> {
         let previous = self.state.base.clone();
         let before = self.next;
-        let report = self.step(export)?;
+        let trace_len = self.state.trace.len();
+        let report = self.step(step)?;
         let save = Value::Object(BTreeMap::from([(
             "do".to_owned(),
             Value::Text("save".to_owned()),
@@ -3285,6 +3305,7 @@ impl<R: Repository> Running<R> {
         if let Err(failure) = self.step(&save) {
             self.state.base = previous;
             self.next = before;
+            self.state.trace.truncate(trace_len);
             return Err(failure);
         }
         Ok(report)

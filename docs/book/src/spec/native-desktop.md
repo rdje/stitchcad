@@ -287,6 +287,20 @@ A successful open clears the form, including when you reopen the same
 folder. A refused open keeps its current answers.
 [How the guided preview is built](factory-profiles.md#preview-guided-answers)
 
+### Save the reviewed edition
+
+Choose **Save reviewed edition** to add it to the open project folder.
+In the example above, the panel confirms
+`profiles/cutting-room/1.0.0.json` inside that folder. You can save the
+private edition with an open answer. Its **Blocks release** effect
+still applies when you prepare the named DXF.
+
+If the factory changes its drawing units to centimetres, use a higher
+edition such as `1.1.0`, preview the updated answers and save. Both
+editions stay available after reopening the project. Changing an
+answer clears the previous preview. If another session saves the
+project first, reopen the folder and review your answers again.
+
 ## Names used in this chapter
 
 | Name | Meaning |
