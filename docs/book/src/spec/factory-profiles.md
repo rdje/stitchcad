@@ -657,7 +657,8 @@ uses the recorded physical dimensions after material compensation. [HPGL output]
 An assumed or preferred plotter pen map is marked on the plot. The plot also identifies assumed
 scalar values and scalar preferences that the accepted candidate used or replaced. When it
 replaces a preference, the companion preserves the preferred and used values. [HPGL output](interchange-dialects.md)
-[Browser plotter pen editor](browser-capabilities.md#assign-plotter-pens)
+[Browser plotter pen editor](browser-capabilities.md#assign-plotter-pens) ·
+[desktop plotter pen editor](native-desktop.md#assign-plotter-pens)
 
 ### The types say no floating point
 

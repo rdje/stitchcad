@@ -12,7 +12,7 @@ use super::{
 use super::{EdgeMeasurement, PointerNavigation};
 use renderer::Renderer;
 use sc_api::Api;
-use sc_cli::profile_setup::ParameterReview;
+use sc_cli::profile_setup::{parse_parameter_editor_input, ParameterReview};
 use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
 };
@@ -164,7 +164,7 @@ impl OpenProject {
     ) -> Result<Value, ProjectError> {
         self.check_profile_session(session)?;
         self.reviewed_parameter = None;
-        let change = sc_store::parse(change)
+        let change = parse_parameter_editor_input(change)
             .map_err(|error| ProjectError::new("profile_parameter", error.to_string()))?;
         let preview = self.api.call("preview_profile_parameter", &change)?;
         let (review, display) = ParameterReview::from_preview(preview).ok_or_else(|| {
@@ -663,6 +663,28 @@ mod project_tests {
                 .code,
             "profile_review_stale"
         );
+        let pens = r#"{"profile_id":"cutting-room","content_version":"1.2.0","next_content_version":"1.3.0","parameter":{"name":"hpgl_pens","type":"pen_map","state":"known","value":{"cut":"9007199254740993","draw":"4"}}}"#;
+        let invalid = pens.replace("9007199254740993", "9223372036854775808");
+        assert!(reopened.preview_profile_parameter("9", &invalid).is_err());
+        let pen_path = "profiles/cutting-room/1.3.0.json";
+        let reviewed = reopened
+            .preview_profile_parameter("9", pens)
+            .expect("review exact pen numbers");
+        assert!(!fixture.path.join(pen_path).exists());
+        let pen_token = reviewed.as_object().expect("preview")["review"]
+            .as_text()
+            .expect("review token");
+        assert_eq!(
+            reopened
+                .save_reviewed_profile_parameter("9", pen_token)
+                .expect("save exact pen numbers"),
+            pen_path
+        );
+        let stored_pens =
+            fs::read_to_string(fixture.path.join(pen_path)).expect("saved pen edition");
+        assert_eq!(sc_store::sha256_hex(stored_pens.as_bytes()), pen_token);
+        assert!(stored_pens.contains("\"cut\": 9007199254740993"));
+        assert!(stored_pens.contains("\"draw\": 4"));
         for (profile, path) in [(first, first_path), (second, second_path)] {
             assert_eq!(
                 fs::read_to_string(fixture.path.join(path)).expect("canonical edition"),

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1240 — edit plotter pen assignments in the desktop app
+
+The desktop editor previews partial pen assignments and open defaults. The native save check verifies that a reviewed pen number beyond the JavaScript safe integer range reaches the saved edition exactly.
+
 ## STITCHCAD-G1-1239 — edit plotter pen assignments in the browser
 
 The browser editor uses the registered pen functions. It accepts partial assignments and open defaults, then saves reviewed pen numbers as exact integers in the new edition.
@@ -530,19 +534,15 @@ A one-inch side plots at 1,016 units. The writer records setup and refuses cross
 ## STITCHCAD-G1-1079 — add the guided Factory Profile interview
 
 `stitchcad profile` reviews and saves answers, keeping unknowns open and generating explained DXF rules (`31273cc4`).
-
 ## STITCHCAD-G1-1078 — preserve saved design identities when opening projects
 
 API recordings reopen the same saved design and refuse a different design identity (`7294e0ca`).
-
 ## STITCHCAD-G1-1077 — refuse saves from stale project sessions
 
 Stale sessions preserve a newer save. Reopening refreshes the session (`21265fa5`).
-
 ## STITCHCAD-G1-1076 — stage validated Factory Profile versions through the shared command
 
 The shared command stages validated claims for ordinary project save and preserves prior editions (`6ee539e1`).
-
 ## STITCHCAD-G1-1075 — compose notch geometry for the candidates that emit cut marks
 
 Named drafts apply sourced notch settings to candidates emitting cut marks (`bdee2097`).

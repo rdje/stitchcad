@@ -458,21 +458,19 @@ D78 is sealed in [`stitchcad-defects-part18.md`](../history/window2.md#stitchcad
 G1-SLICE.5a.3a proves total extreme-magnitude rounding with four public contracts, an independent
 36-row Fraction oracle and five actual guard reds; strict native/release/WASM checks pass.
 
-D79, D80 and D81 are sealed in
-[`stitchcad-defects-part19.md`](../history/window2.md#stitchcad-defects-part19md). G1-SLICE.5a.3b.1 verifies
+D79/D80/D81 [sealed](../history/window2.md#stitchcad-defects-part19md). G1-SLICE.5a.3b.1 verifies
 60 literal rows/360 controls/six actual reds and corrects the duplicate units heading/stale status route.
 
-D82 is sealed in [`stitchcad-defects-part20.md`](../history/window2.md#stitchcad-defects-part20md).
-G1-SLICE.5a.3b.2 verifies 24 exact rows/100 independent Fraction cases/162 controls/nine actual reds;
-implicit operator rounding is removed, explicit and irrational quantization remains.
+D82 [sealed](../history/window2.md#stitchcad-defects-part20md). G1-SLICE.5a.3b.2 verifies 24 exact rows/100 independent Fraction cases/162 controls/nine actual reds.
+It removes implicit operator rounding and retains explicit and irrational quantization.
 
-D83 is sealed in [`stitchcad-defects-part29.md`](../history/window3.md#stitchcad-defects-part29md).
+D83 [sealed](../history/window3.md#stitchcad-defects-part29md).
 G1-SLICE.5a.3b.3b.3c.2 completes the scoped reference boundary review: rational61/scalar57/
 binding80/canonical146 controls and12/11/12/12 actual reds/exact restoration. Width, exact scalar,
 once-rounded signed storage and wide literal identity obey the received contracts. D84 signed-angle
 verification and production normalization/evaluation remain separately owned; no general numeric certificate.
 
-D85/D86/D87 are sealed in [`stitchcad-defects-part21.md`](../history/window2.md#stitchcad-defects-part21md).
+D85/D86/D87 [sealed](../history/window2.md#stitchcad-defects-part21md).
 G1-SLICE.5a.3b.3a.1 verifies correct microdegree conversion, nearest dir and exact tan pole refusal;
 42 rows/72 controls agree with an independent standard-library math oracle, seven actual reds restore.
 

@@ -223,7 +223,9 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 - ID: `G5-SHELLS.6.parameter-pens.web`
   Status: `done` (1239, exact browser pens).
 - ID: `G5-SHELLS.6.parameter-pens.native`
-  Status: `pending` (desktop plotter pen parity).
+  Status: `done` (1240, exact desktop pens).
+- ID: `G5-SHELLS.6.parameter-options.web`
+  Status: `pending` (edit ordered enum and Boolean domains).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -244,16 +246,16 @@ Native/web shells over the Rust bus replace `G1-SLICE.13` at UI↔API↔MCP pari
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-pens.native` | `pending` | Edit desktop plotter pens. |
+| 1 | `G5-SHELLS.6.parameter-options.web` | `pending` | Edit allowed enum and Boolean values. |
 ## Acceptance Checklist
-### G5-SHELLS.6.parameter-pens.web
+### G5-SHELLS.6.parameter-pens.native
 
-- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-pens.mjs` with sibling `before-profile-parameter-pens.js` offered no pens (rc=1).
-- [x] Addressed — release Wasm and the same replay verify partial maps, refused invalid integers, open defaults, exact review/save and reopen (rc=0).
-- [x] No regression — browser pair, notch, scalar and save replays, mdBook and censuses pass (rc=0).
+- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-pens.cjs` with sibling `before-profile-parameter-pens.tsx` offered no pens (rc=1).
+- [x] Addressed — exact native `profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` and chrome replay verify integer refusal, exact save bytes, partial maps, defaults and reopen (rc=0).
+- [x] No regression — macOS build, scalar, pair and save chrome replays, mdBook and censuses pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: release Wasm, pen replay and mdBook pass.
+2026-12-04 UTC: serial macOS build, exact save test, chrome and mdBook pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1239.
+Seed `0e468ab0`. STITCHCAD-G1-1240.

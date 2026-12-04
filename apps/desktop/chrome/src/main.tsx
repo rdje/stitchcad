@@ -115,7 +115,11 @@ type ProfileParameterSpec = {
   choices: { label: string; value: string | boolean }[];
   transformation_stage?: "post_grade_pre_export";
 };
-type ParameterCatalog = { parameters: ProfileParameterSpec[]; notch_shapes: { label: string; value: string }[] };
+type ParameterCatalog = {
+  parameters: ProfileParameterSpec[];
+  notch_shapes: { label: string; value: string }[];
+  pen_functions: { label: string; value: string }[];
+};
 type ProfileConstraintCheck = {
   target: "dxf-aama-named" | "dxf-astm-num-r13" | "plt" | "pdf-a0" | null;
   outcome: "satisfied" | "proven_unsatisfiable" | "unknown" | "numerically_failed" | "unavailable";
@@ -507,7 +511,6 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
   const existing: { parameter: ProfileParameter; spec: ProfileParameterSpec }[] = [];
   const additions: typeof existing = [];
   for (const spec of catalog?.parameters ?? []) {
-    if (!["enum", "bool", "f32", "notch_spec", "vec2f"].includes(spec.kind)) continue;
     const parameter = saved.get(spec.field);
     if (parameter) {
       existing.push({ parameter, spec });
@@ -561,14 +564,14 @@ function ProfileParameterEditor({ session, setup, profile, disabled, saveParamet
         </div>
         <ProfileParameterChange key={entry.parameter.name} {...entry} session={session} setup={setup}
           profile={profile} nextEdition={nextEdition} setNextEdition={setNextEdition} disabled={disabled}
-          saveParameter={saveParameter} notchShapes={catalog.notch_shapes} />
+          saveParameter={saveParameter} notchShapes={catalog.notch_shapes} penFunctions={catalog.pen_functions} />
       </>}
     </section>
   </>;
 }
 
 function ProfileParameterChange({
-  session, setup, profile, parameter, spec, disabled, nextEdition, setNextEdition, saveParameter, notchShapes,
+  session, setup, profile, parameter, spec, disabled, nextEdition, setNextEdition, saveParameter, notchShapes, penFunctions,
 }: {
   session: string;
   setup: ProfileSetup | null;
@@ -580,6 +583,7 @@ function ProfileParameterChange({
   setNextEdition: (version: string) => void;
   saveParameter: SaveParameterReview;
   notchShapes: ParameterCatalog["notch_shapes"];
+  penFunctions: ParameterCatalog["pen_functions"];
 }) {
   const [state, setState] = useState(parameter.state);
   const [review, setReview] = useState<
@@ -591,6 +595,7 @@ function ProfileParameterChange({
   const numeric = spec.kind === "f32";
   const notch = spec.kind === "notch_spec";
   const pair = spec.kind === "vec2f";
+  const pens = spec.kind === "pen_map";
   const numberInput = numeric && domain.length === 0;
   const options = numeric
     ? domain.map((value) => ({ label: profileValueLabel(value), value }))
@@ -598,6 +603,7 @@ function ProfileParameterChange({
   const unknown = state === "unknown";
   const currentValue = unknown ? parameter.default : parameter.value;
   const pairValues = Array.isArray(currentValue) ? currentValue : [];
+  const penValues = typeof currentValue === "object" && !Array.isArray(currentValue) ? currentValue : {};
   const currentChoice = options.findIndex(({ value }) => value === currentValue);
   const busy = review.kind === "preparing";
 
@@ -617,8 +623,9 @@ function ProfileParameterChange({
     if (pair) {
       const percentages = [read("shrinkage_x"), read("shrinkage_y")];
       if (percentages.some((percentage) => percentage !== "")) value = percentages;
-    } else if (notch) {
-      const entries = ["code", "depth_mm", "width_mm", "sample_mm"]
+    } else if (notch || pens) {
+      const names = pens ? penFunctions.map(({ value }) => value) : ["code", "depth_mm", "width_mm", "sample_mm"];
+      const entries = names
         .map((field) => [field, read(field)] as const)
         .filter(([, text]) => text !== "");
       if (entries.length > 0) value = Object.fromEntries(entries);
@@ -674,7 +681,7 @@ function ProfileParameterChange({
             <option value="assumed">Assumed</option><option value="preference">Preference</option>
             <option value="choice" disabled={spec.kind !== "bool" && domain.length === 0}>Solver choice</option>
           </select></label>
-          {state !== "choice" && !notch && !pair && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
+          {state !== "choice" && !notch && !pair && !pens && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
             {numberInput ? <input name="value" inputMode="decimal" autoComplete="off" required={!unknown}
               defaultValue={currentValue === undefined ? "" : profileValueLabel(currentValue)} />
               : <select name="value" required={!unknown} defaultValue={currentChoice < 0 ? "" : currentChoice}>
@@ -696,6 +703,12 @@ function ProfileParameterChange({
             defaultValue={profileValueLabel(pairValues[0] ?? "")} /></label>
           <label><span>Y shrinkage (%)</span><input name="shrinkage_y" autoComplete="off" required={!unknown}
             defaultValue={profileValueLabel(pairValues[1] ?? "")} /></label>
+        </fieldset>}
+        {state !== "choice" && pens && <fieldset key={state} className="profile-fields profile-pen-fields">
+          <legend>{unknown ? "Offered default" : "Value"}</legend>
+          {penFunctions.map(({ label, value }) => <label key={value}><span>{label}</span>
+            <input name={value} inputMode="numeric" autoComplete="off"
+              defaultValue={profileValueLabel(penValues[value] ?? "")} /></label>)}
         </fieldset>}
         {Boolean(parameter.evidence?.length) && <label className="clear-profile-evidence">
           <input name="clear_evidence" type="checkbox" />Clear this field’s evidence references for the proposed edition
