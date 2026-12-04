@@ -599,7 +599,7 @@ function ProfileParameterChange({
   const notch = spec.kind === "notch_spec";
   const pair = spec.kind === "vec2f";
   const pens = spec.kind === "pen_map";
-  const editAllowedValues = spec.permits_domain && spec.choices.length > 0;
+  const editAllowedValues = spec.permits_domain;
   const numberInput = numeric && domain.length === 0;
   const options = numeric
     ? domain.map((value) => ({ label: profileValueLabel(value), value }))
@@ -608,14 +608,15 @@ function ProfileParameterChange({
   const unknown = state === "unknown";
   const currentValue = unknown ? parameter.default : parameter.value;
   const answer = selectedValue === undefined ? currentValue : selectedValue;
+  const choiceAnswer = numeric && typeof answer === "string" ? answer.trim() : answer;
   const pairValues = Array.isArray(currentValue) ? currentValue : [];
   const penValues = typeof currentValue === "object" && !Array.isArray(currentValue) ? currentValue : {};
-  const currentChoice = options.findIndex(({ value }) => value === answer);
+  const currentChoice = options.findIndex(({ value }) => value === choiceAnswer);
   const busy = review.kind === "preparing";
 
   function updateAllowedValues(next: ProfileValue[] | undefined) {
     setAllowedValues(next);
-    if (answer !== undefined && answer !== null && next && !next.includes(answer)) {
+    if (choiceAnswer !== undefined && choiceAnswer !== null && next?.length && !next.includes(choiceAnswer)) {
       setSelectedValue(null);
     }
     setReview({ kind: "idle" });
@@ -702,7 +703,8 @@ function ProfileParameterChange({
           </select></label>
           {state !== "choice" && !notch && !pair && !pens && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
             {numberInput ? <input name="value" inputMode="decimal" autoComplete="off" required={!unknown}
-              defaultValue={currentValue === undefined ? "" : profileValueLabel(currentValue)} />
+              value={answer == null ? "" : profileValueLabel(answer)}
+              onChange={(event) => setSelectedValue(event.currentTarget.value)} />
               : <select name="value" required={!unknown} value={currentChoice < 0 ? "" : currentChoice}
                 onChange={(event) => {
                   const index = event.currentTarget.value;
@@ -719,7 +721,9 @@ function ProfileParameterChange({
           {state === "preference" && <label><span>Source of preference</span>
             <input name="provenance" required defaultValue={parameter.provenance ?? ""} /></label>}
         </div>
-        {editAllowedValues && <ProfileAllowedValues spec={spec} domain={allowedValues} onChange={updateAllowedValues} />}
+        {editAllowedValues && <ProfileAllowedValues spec={spec} domain={allowedValues}
+          initialNumber={numeric && typeof choiceAnswer === "string" ? choiceAnswer : undefined}
+          onChange={updateAllowedValues} />}
         {state !== "choice" && notch && <ProfileNotchInput key={state} value={currentValue} shapes={notchShapes} unknown={unknown} />}
         {state !== "choice" && pair && <fieldset key={state} className="profile-fields profile-pair-fields">
           <legend>{unknown ? "Offered default" : "Value"}</legend>
@@ -751,21 +755,26 @@ function ProfileParameterChange({
   </>;
 }
 
-function ProfileAllowedValues({ spec, domain, onChange }: {
+function ProfileAllowedValues({ spec, domain, initialNumber, onChange }: {
   spec: ProfileParameterSpec;
   domain?: ProfileValue[];
+  initialNumber?: string;
   onChange: (values: ProfileValue[] | undefined) => void;
 }) {
   const [adding, setAdding] = useState("");
+  const numeric = spec.kind === "f32";
   const available = spec.choices.filter(({ value }) => !domain?.includes(value));
   const valueToAdd = available.some((choice) => String(choice.value) === adding)
     ? adding : String(available[0]?.value ?? "");
   const nextChoice = available.find(({ value }) => String(value) === valueToAdd);
+  const addition = numeric ? adding.trim() || undefined : nextChoice?.value;
+  const numericSeed = initialNumber ? [initialNumber] : [];
+  const startingDomain = numeric ? numericSeed : spec.choices.map(({ value }) => value);
   return <fieldset className="profile-allowed-values">
     <legend>Allowed values</legend>
     {!spec.requires_domain && <label className="profile-allowed-limit">
       <input type="checkbox" checked={domain !== undefined} onChange={(event) =>
-        onChange(event.currentTarget.checked ? spec.choices.map(({ value }) => value) : undefined)} />
+        onChange(event.currentTarget.checked ? startingDomain : undefined)} />
       Restrict allowed values
     </label>}
     {domain && <ol aria-label="Allowed values in solver order">
@@ -777,28 +786,40 @@ function ProfileAllowedValues({ spec, domain, onChange }: {
           next.splice(destination, 0, value);
           onChange(next);
         }
-        return <li key={String(value)} tabIndex={-1}>{label}<span className="profile-allowed-actions">
+        return <li key={numeric ? index : String(value)} tabIndex={-1}>{label}<span className="profile-allowed-actions">
           <button type="button" disabled={index === 0} aria-label={"Move " + label + " earlier"}
             onClick={() => move(index - 1)}>Earlier</button>
           <button type="button" disabled={index === values.length - 1} aria-label={"Move " + label + " later"}
             onClick={() => move(index + 1)}>Later</button>
-          <button type="button" disabled={values.length === 1} aria-label={"Remove " + label}
+          <button type="button" disabled={!numeric && values.length === 1} aria-label={"Remove " + label}
             onClick={(event) => {
               const row = event.currentTarget.closest("li");
-              const neighbor = row?.nextElementSibling ?? row?.previousElementSibling;
+              const next = row?.nextElementSibling;
+              const neighbor = numeric && next ? row : next ?? row?.previousElementSibling;
               if (neighbor instanceof HTMLElement) neighbor.focus();
+              if (!neighbor && numeric) row?.closest("fieldset")?.querySelector<HTMLInputElement>("input[inputmode=decimal]")?.focus();
               onChange(values.filter((_, position) => position !== index));
             }}>Remove</button>
         </span></li>;
       })}
     </ol>}
-    {domain && nextChoice && <div className="profile-allowed-add">
-      <select aria-label="Value to allow" value={valueToAdd} onChange={(event) => setAdding(event.currentTarget.value)}>
-        {available.map(({ label, value }) => <option key={String(value)} value={String(value)}>{label}</option>)}
-      </select>
-      <button type="button" onClick={(event) => {
-        if (available.length === 1) event.currentTarget.closest("fieldset")?.querySelector<HTMLElement>("li:last-child")?.focus();
-        onChange([...domain, nextChoice.value]);
+    {domain && (numeric || nextChoice) && <div className="profile-allowed-add">
+      {numeric
+        ? <input aria-label="Number to allow" inputMode="decimal" autoComplete="off" value={adding}
+          onChange={(event) => setAdding(event.currentTarget.value)} />
+        : <select aria-label="Value to allow" value={valueToAdd} onChange={(event) => setAdding(event.currentTarget.value)}>
+          {available.map(({ label, value }) => <option key={String(value)} value={String(value)}>{label}</option>)}
+        </select>}
+      <button type="button" disabled={addition === undefined} onClick={(event) => {
+        if (addition === undefined) return;
+        const fieldset = event.currentTarget.closest("fieldset");
+        if (numeric) {
+          setAdding("");
+          fieldset?.querySelector<HTMLInputElement>("input[inputmode=decimal]")?.focus();
+        } else if (available.length === 1) {
+          fieldset?.querySelector<HTMLElement>("li:last-child")?.focus();
+        }
+        onChange([...domain, addition]);
       }}>Add</button>
     </div>}
   </fieldset>;

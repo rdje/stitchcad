@@ -701,15 +701,13 @@ placeholder box (defect D15).
   acceptance-evidence shadowing in the inherited gate) measured, logged and owned by
   `SPINE.7`/`SPINE.8`.
 
-D88 is sealed in [`stitchcad-defects-part22.md`](../history/window2.md#stitchcad-defects-part22md).
-G1-SLICE.5a.3b.3a.2 requires the exact tangent pole reason, so an unrelated rational refusal cannot
-mask a removed pole guard; seven actual angle mutation reds/restoration verify the repair.
+D88 [sealed](../history/window2.md#stitchcad-defects-part22md). G1-SLICE.5a.3b.3a.2 requires the exact tangent pole reason to uncover removed pole guards.
+Seven angle mutation reds and restoration verify it.
 
-D89 is sealed in [`stitchcad-defects-part23.md`](../history/window2.md#stitchcad-defects-part23md).
-G1-SLICE.5a.3b.3b.1a makes public Length + / - fallible through checked methods; four public contracts
-and six actual compiled guard reds/exact restoration verify domain closure. D90 context stays owned.
+D89 [sealed](../history/window2.md#stitchcad-defects-part23md). G1-SLICE.5a.3b.3b.1a makes Length + / - fallible. Four contracts, six compiled guard reds and exact restoration verify it.
+D90 retains operation context.
 
-D90/D92 are sealed in [`stitchcad-defects-part24.md`](../history/window2.md#stitchcad-defects-part24md).
+D90/D92 [sealed](../history/window2.md#stitchcad-defects-part24md).
 G1-SLICE.5a.3b.3b.1b adds actual-operation context and neutral domain wording; five public and three
 private guard contracts, fourteen compiled mutation reds and exact restoration verify the repair.
 

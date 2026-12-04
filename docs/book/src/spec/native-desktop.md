@@ -355,6 +355,22 @@ the choices. For **Line on the cut layer**, you can allow **The cut
 boundary** while the answer remains **Unknown**. Clear the checkbox
 to allow either value. [Profile parameters and solver order](factory-profiles.md#a-parameter)
 
+### List allowed numbers
+
+For **Maximum cutting width** or **Minimum knife radius**, select
+**Restrict allowed values** to enter a list of exact positive numbers.
+An answer or offered default already in the field starts the list.
+Enter another number under **Allowed values** and choose **Add**.
+For example, list the widths `1500.25` and `1650.125` mm and use
+**Earlier** or **Later** to arrange them in solver order.
+
+Choose **Solver choice** to let StitchCAD search the list, or select
+the number observed for a **Known** answer. An **Unknown** answer can
+offer a listed default while it remains open. **Preview change** checks
+that the list is nonempty and the numbers are distinct. Clear
+**Restrict allowed values** to return to a single number.
+[Exact profile values](factory-profiles.md#a-parameter)
+
 ### Edit notch geometry
 
 In **Edit parameters**, choose **Production notch** or **Sample notch**.

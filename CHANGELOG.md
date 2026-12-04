@@ -7,13 +7,17 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1244 — edit exact numeric domains in the desktop app
+
+The desktop editor previews and saves ordered widths and radii. The focused replay verifies exact numbers, invalid lists, offered defaults and solver choice.
+
 ## STITCHCAD-G1-1243 — edit exact numeric domains in the browser
 
 The browser lists exact widths or radii in solver order. Preview checks distinct values, observed answers and offered defaults. Saving keeps the reviewed list.
 
 ## STITCHCAD-G1-1242 — edit allowed enum and Boolean values in the desktop app
 
-The desktop editor narrows or reorders allowed values, clears answers excluded by the new list, and shows the order before saving. The focused chrome replay preserved a Boolean false default and earlier editions through reopen.
+Desktop allowed-value reviews show the new order and clear excluded answers. The replay preserved false defaults and earlier editions through reopen.
 
 ## STITCHCAD-G1-1241 — edit allowed enum and Boolean values in the browser
 
@@ -21,7 +25,7 @@ The browser editor narrows or reorders allowed values and includes the resulting
 
 ## STITCHCAD-G1-1240 — edit plotter pen assignments in the desktop app
 
-The desktop editor previews partial pen assignments and open defaults. The native save check verifies that a reviewed pen number beyond the JavaScript safe integer range reaches the saved edition exactly.
+Desktop previews partial pen maps and open defaults. A native check verified an exact pen above JavaScript's safe integer range on disk.
 
 ## STITCHCAD-G1-1239 — edit plotter pen assignments in the browser
 
@@ -29,7 +33,7 @@ The browser editor uses the registered pen functions. It accepts partial assignm
 
 ## STITCHCAD-G1-1238 — edit signed material shrinkage in the desktop app
 
-The desktop editor saves exact X and Y percentages with the declared post-grade stage. The focused replay covered partial-pair refusal, open defaults, zero and reopening the saved editions.
+Desktop saves exact post-grade X/Y percentages. The replay covers partial-pair refusal, open defaults, zero and reopening.
 
 ## STITCHCAD-G1-1237 — edit signed material shrinkage in the browser
 
@@ -37,7 +41,7 @@ Material shrinkage accepts both signed percentages in X, Y order. The editor kee
 
 ## STITCHCAD-G1-1236 — edit production and sample notch fields in the desktop app
 
-The desktop editor previews and saves independent production and sample notch declarations. The focused chrome replay checked offered defaults, required sample values, exact dimensions and earlier editions after reopen.
+Desktop saves separate production/sample notches. The replay covers defaults, required sample values, exact dimensions and prior editions.
 
 ## STITCHCAD-G1-1235 — edit production and sample notch fields in the browser
 
@@ -594,19 +598,15 @@ Each slit keeps its anchor and direction and uses the profile depth. Unavailable
 ## STITCHCAD-G1-1063 — apply selected seam allowance ownership in named drafts
 
 A receiver generating allowances gets the sew boundary on its cut layer. The record keeps ownership and provenance (D428, `90b8fbf4`).
-
 ## STITCHCAD-G1-1062 — apply unresolved allowance policy in named DXF drafts
 
 Open ownership preserves the sew boundary and records missing cut and notch strokes. Draft blocks refuse both files (`799d33bc`).
-
 ## STITCHCAD-G1-1061 — apply unresolved notch policy in named DXF drafts
 
 Unresolved notch geometry omits its strokes and records affected pieces. An explicit block prevents both files (`c924ded6`).
-
 ## STITCHCAD-G1-1060 — export a named Factory Profile draft from a session
 
 The saved DXF and record retain the checked settings from the pinned profile (`7cf06236`).
-
 ## STITCHCAD-G1-1059 — scope profile candidate solving per artifact
 
 Candidate solving uses requested and applicable rule fields. Explanations use authored values (`95cf266f`).
