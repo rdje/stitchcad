@@ -87,19 +87,38 @@ type ProfileSetup = {
 };
 type ProfileValue = string | boolean | ProfileValue[] | { [field: string]: ProfileValue };
 type ProfileParameterState = "known" | "unknown" | "assumed" | "preference" | "choice";
+type ProfileParameter = {
+  name: string;
+  type: string;
+  state: ProfileParameterState;
+  value?: ProfileValue;
+  domain?: ProfileValue[];
+  default?: ProfileValue;
+  artifact_effect?: "blocks_release" | "blocks_all";
+  resolve?: "ask_human";
+  evidence?: string[];
+  provenance?: string;
+};
 type ProfileEdition = {
   profile_id: string;
   content_version: string;
   system: { vendor: string; product: string; version_range: string[] };
-  parameters: {
-    name: string;
-    state: ProfileParameterState;
-    value?: ProfileValue;
-    domain?: ProfileValue[];
-    default?: ProfileValue;
-    artifact_effect?: "blocks_release" | "blocks_all";
-  }[];
+  parameters: ProfileParameter[];
 };
+type ScalarParameterSpec = {
+  field: string;
+  label: string;
+  hint: string;
+  kind: string;
+  choices: { label: string; value: string | boolean }[];
+};
+type ParameterCatalog = { parameters: ScalarParameterSpec[] };
+type ProfileConstraintCheck = {
+  target: "dxf-aama-named" | "dxf-astm-num-r13" | "plt" | "pdf-a0" | null;
+  outcome: "satisfied" | "proven_unsatisfiable" | "unknown" | "numerically_failed" | "unavailable";
+  explanation: string[];
+};
+type ParameterPreview = { profile: ProfileEdition; constraint_checks: ProfileConstraintCheck[] };
 type ProfileDiagnostic = { field?: string; message: string };
 type ProfilePreviewReply = { profile: ProfileEdition } | { diagnostic: ProfileDiagnostic };
 type ProfileReview =
@@ -441,10 +460,188 @@ function SavedProfileEditions({ session, setup, disabled, revision }: {
         </ul>}
         {reading && <p role="status">Reading Factory Profile edition…</p>}
         {view.kind === "failed" && <p role="alert" className="error">{view.error}</p>}
-        {view.kind === "ready" && <ProfileEditionReview setup={setup} profile={view.profile} saved />}
+        {view.kind === "ready" && <>
+          <ProfileEditionReview setup={setup} profile={view.profile} saved />
+          <ProfileParameterEditor key={JSON.stringify([session, view.profile.profile_id, view.profile.content_version])}
+            setup={setup} profile={view.profile} session={session} disabled={disabled} />
+        </>}
       </>}
     </section>
   </>;
+}
+
+function ProfileParameterEditor({ session, setup, profile, disabled }: {
+  session: string;
+  setup: ProfileSetup | null;
+  profile: ProfileEdition;
+  disabled: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [catalog, setCatalog] = useState<ParameterCatalog | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [selection, setSelection] = useState("");
+  const [nextEdition, setNextEdition] = useState("");
+  const fields = catalog?.parameters.flatMap((spec) => {
+    const parameter = profile.parameters.find(({ name }) => name === spec.field);
+    return parameter && ["enum", "bool", "f32"].includes(spec.kind) ? [{ parameter, spec }] : [];
+  }) ?? [];
+  const entry = fields.find(({ parameter }) => parameter.name === selection) ?? fields[0];
+
+  useEffect(() => {
+    if (!expanded || catalog) return;
+    let active = true;
+    setError(null);
+    invoke<string>("describe_profile_parameters").then((response) => {
+      if (active) setCatalog(JSON.parse(response) as ParameterCatalog);
+    }).catch((failure: unknown) => {
+      if (active) setError(errorMessage(failure, "The Factory Profile fields could not be loaded."));
+    });
+    return () => { active = false; };
+  }, [expanded, catalog]);
+
+  return <>
+    <button type="button" className="edit-profile-parameter" aria-controls="profile-parameter-edit"
+      aria-expanded={expanded} disabled={disabled} onClick={() => {
+        setExpanded(!expanded);
+        setNextEdition("");
+        setSelection("");
+      }}>Edit a parameter</button>
+    <section id="profile-parameter-edit" aria-label="Parameter change" hidden={!expanded}>
+      {expanded && !catalog && (error
+        ? <p className="error" role="alert">{error}</p>
+        : <p role="status">Loading Factory Profile fields…</p>)}
+      {expanded && catalog && !entry && <p role="status">This edition has no scalar parameters.</p>}
+      {expanded && entry && <>
+        <div className="profile-fields">
+          <label><span>Parameter</span>
+            <select value={entry.parameter.name} disabled={disabled}
+              onChange={(event) => setSelection(event.currentTarget.value)}>
+              {fields.map(({ parameter, spec }) => <option key={parameter.name} value={parameter.name}>{spec.label}</option>)}
+            </select>
+          </label>
+        </div>
+        <ProfileParameterChange key={entry.parameter.name} {...entry} session={session} setup={setup}
+          profile={profile} nextEdition={nextEdition} setNextEdition={setNextEdition} disabled={disabled} />
+      </>}
+    </section>
+  </>;
+}
+
+function ProfileParameterChange({ session, setup, profile, parameter, spec, disabled, nextEdition, setNextEdition }: {
+  session: string;
+  setup: ProfileSetup | null;
+  profile: ProfileEdition;
+  parameter: ProfileParameter;
+  spec: ScalarParameterSpec;
+  disabled: boolean;
+  nextEdition: string;
+  setNextEdition: (version: string) => void;
+}) {
+  const [state, setState] = useState(parameter.state);
+  const [review, setReview] = useState<
+    { kind: "idle" | "preparing" } | { kind: "ready"; proposal: ParameterPreview } | { kind: "failed"; message: string }
+  >({ kind: "idle" });
+  const domain = parameter.domain ?? [];
+  const numeric = spec.kind === "f32";
+  const numberInput = numeric && domain.length === 0;
+  const options = numeric
+    ? domain.map((value) => ({ label: profileValueLabel(value), value }))
+    : spec.choices.filter(({ value }) => domain.length === 0 || domain.includes(value));
+  const unknown = state === "unknown";
+  const currentValue = unknown ? parameter.default : parameter.value;
+  const currentChoice = options.findIndex(({ value }) => value === currentValue);
+  const busy = review.kind === "preparing";
+
+  async function previewChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || disabled) return;
+    const fields = new FormData(event.currentTarget);
+    const read = (name: string) => String(fields.get(name) ?? "").trim();
+    const replacement = { ...parameter, state };
+    delete replacement.value;
+    delete replacement.default;
+    delete replacement.resolve;
+    delete replacement.artifact_effect;
+    delete replacement.provenance;
+    if (fields.has("clear_evidence")) delete replacement.evidence;
+    const input = read("value");
+    const value = input === "" ? undefined : numberInput ? input : options[Number(input)]?.value;
+    if (unknown) {
+      replacement.resolve = "ask_human";
+      if (value !== undefined) replacement.default = value;
+      const effect = read("artifact_effect");
+      if (effect === "blocks_release" || effect === "blocks_all") replacement.artifact_effect = effect;
+    } else if (state !== "choice") {
+      replacement.value = value;
+    }
+    if (state === "preference") replacement.provenance = read("provenance");
+    const { profile_id, content_version } = profile;
+    const change = JSON.stringify({ profile_id, content_version,
+      next_content_version: nextEdition.trim(), parameter: replacement });
+    setReview({ kind: "preparing" });
+    try {
+      const response = await invoke<string>("preview_profile_parameter", { session, change });
+      setReview({ kind: "ready", proposal: JSON.parse(response) as ParameterPreview });
+    } catch (error) {
+      setReview({ kind: "failed", message: errorMessage(error, "The profile change could not be previewed.") });
+    }
+  }
+
+  return <>
+    <form id="profile-parameter-form" onSubmit={previewChange} onInput={() => setReview({ kind: "idle" })}>
+      <fieldset className="profile-controls" disabled={disabled || busy} aria-busy={busy}>
+        <p className="hint">{spec.hint}</p>
+        <div className="profile-fields">
+          <label><span>Next edition</span><input required value={nextEdition} autoComplete="off"
+            placeholder="1.1.0" onChange={(event) => setNextEdition(event.currentTarget.value)} /></label>
+          <label><span>Answer state</span><select value={state} onChange={(event) => {
+            setState(event.currentTarget.value as ProfileParameterState);
+            setReview({ kind: "idle" });
+          }}>
+            <option value="known">Known</option><option value="unknown">Unknown</option>
+            <option value="assumed">Assumed</option><option value="preference">Preference</option>
+            <option value="choice" disabled={spec.kind !== "bool" && domain.length === 0}>Solver choice</option>
+          </select></label>
+          {state !== "choice" && <label key={state}><span>{unknown ? "Offered default" : "Value"}</span>
+            {numberInput ? <input name="value" inputMode="decimal" autoComplete="off" required={!unknown}
+              defaultValue={currentValue === undefined ? "" : profileValueLabel(currentValue)} />
+              : <select name="value" required={!unknown} defaultValue={currentChoice < 0 ? "" : currentChoice}>
+                <option value="" disabled={!unknown}>{unknown ? "No default" : "Choose a value"}</option>
+                {options.map(({ label }, index) => <option key={index} value={index}>{label}</option>)}
+              </select>}
+          </label>}
+          {unknown && <label><span>Artifact effect</span><select name="artifact_effect" defaultValue={parameter.artifact_effect ?? ""}>
+            <option value="">Use the project policy</option><option value="blocks_release">Blocks release</option>
+            <option value="blocks_all">Blocks all artifacts</option>
+          </select></label>}
+          {state === "preference" && <label><span>Source of preference</span>
+            <input name="provenance" required defaultValue={parameter.provenance ?? ""} /></label>}
+        </div>
+        {Boolean(parameter.evidence?.length) && <label className="clear-profile-evidence">
+          <input name="clear_evidence" type="checkbox" />Clear this field’s evidence references for the proposed edition
+        </label>}
+        <button type="submit">Preview change</button>
+      </fieldset>
+    </form>
+    {busy && <p role="status">Checking the proposed Factory Profile edition…</p>}
+    {review.kind === "failed" && <p className="error" role="alert">{review.message}</p>}
+    {review.kind === "ready" && <>
+      <ProfileEditionReview setup={setup} profile={review.proposal.profile} proposed />
+      <ProfileConstraintChecks checks={review.proposal.constraint_checks} />
+    </>}
+  </>;
+}
+
+function ProfileConstraintChecks({ checks }: { checks: ProfileConstraintCheck[] }) {
+  const targets = { "dxf-aama-named": "Named-layer DXF", "dxf-astm-num-r13": "Numbered-layer DXF", plt: "HPGL", "pdf-a0": "PDF" };
+  const outcomes = { satisfied: "Constraints satisfied", proven_unsatisfiable: "Constraint conflict",
+    unknown: "Result unknown", numerically_failed: "Numeric check failed", unavailable: "Check unavailable" };
+  return checks.length > 0 && <ul aria-label="Constraint checks">
+    {checks.map(({ target, outcome, explanation }) => <li key={target ?? "profile"}>
+      {target === null ? "Profile" : targets[target]} · {outcomes[outcome]}
+      {outcome !== "satisfied" && explanation.length > 0 && <ul>{explanation.map((line, index) => <li key={index}>{line}</li>)}</ul>}
+    </li>)}
+  </ul>;
 }
 
 function profileValueLabel(value: ProfileValue): string {
@@ -456,13 +653,14 @@ function profileValueLabel(value: ProfileValue): string {
   return value;
 }
 
-function ProfileEditionReview({ setup, profile, saved = false }: {
+function ProfileEditionReview({ setup, profile, saved = false, proposed = false }: {
   setup: ProfileSetup | null;
   profile: ProfileEdition;
   saved?: boolean;
+  proposed?: boolean;
 }) {
   const { vendor, product, version_range } = profile.system;
-  const title = saved ? "saved-profile-review-title" : "profile-review-title";
+  const title = proposed ? "proposed-profile-review-title" : saved ? "saved-profile-review-title" : "profile-review-title";
   return (
     <section className="profile-review" aria-labelledby={title}>
       <h3 id={title}>{profile.profile_id} · {profile.content_version}</h3>
@@ -475,14 +673,16 @@ function ProfileEditionReview({ setup, profile, saved = false }: {
           const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? parameter.domain ?? []));
           const effect = parameter.artifact_effect === "blocks_all" ? "Blocks all artifacts" :
             parameter.artifact_effect === "blocks_release" ? setup?.blocks_release ?? "Blocks release" : undefined;
-          const label = unknown ? effect : saved ? profileStateLabels[parameter.state] : setup?.required_value;
+          const label = unknown ? effect : saved || proposed ? profileStateLabels[parameter.state] : setup?.required_value;
           const defaultChoice = question?.choices.find(({ value }) => value === parameter.default);
           const fallback = parameter.default === undefined ? "" :
             "Default " + (defaultChoice?.label ?? profileValueLabel(parameter.default));
+          const source = parameter.provenance ? "Source " + parameter.provenance : "";
+          const evidence = parameter.evidence?.length ? "Evidence " + parameter.evidence.join(", ") : "";
           return (
             <div key={parameter.name}>
               <dt>{question?.label ?? parameter.name.replaceAll("_", " ")}</dt>
-              <dd>{[value, label, fallback].filter(Boolean).join(" · ")}</dd>
+              <dd>{[value, label, fallback, source, evidence].filter(Boolean).join(" · ")}</dd>
             </div>
           );
         })}

@@ -169,6 +169,9 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .profile-fields [aria-invalid="true"] { border-color: #8c2525; }
 #saved-profile-editions { margin-block: .45rem .7rem; padding-block-end: .55rem; border-block-end: 1px solid #dfe6dc; }
 #saved-profile-editions ul { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
+.edit-profile-parameter, #profile-parameter-edit { margin-block-start: .55rem; }
+.clear-profile-evidence { display: flex; align-items: baseline; gap: .4rem; }
+.clear-profile-evidence input { width: auto; min-height: 0; }
 .profile-review { margin-block-start: .65rem; overflow-wrap: anywhere; }
 .profile-review dl { margin: .45rem 0 0; }
 .profile-review dd { margin: 0 0 .35rem; }

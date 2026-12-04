@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1231 — preview scalar Factory Profile edits in the desktop app
+
+The desktop editor previews changes to a saved enum, Boolean or numeric field and shows discrete constraint results. It works in saved projects with or without a drawing. Focused checks preserve the saved editions and reject earlier project sessions.
+
 ## STITCHCAD-G1-1230 — attest a managed ReasonBraid listener during session handoff
 
 D513. The session handoff option checks the local supervisor, worker and ready listener status. A held project file still blocks the handoff. Cleanup uses the strict census.
@@ -383,21 +387,17 @@ The plotter accepts prepared bound marks alongside authored strokes, checks each
 ## STITCHCAD-G1-1115 — compose job layers for bound DXF notch roles
 
 Named DXF applies job layers to active roles and records their declarations and provenance. Production skips sample-only dimension layers.
-
 ## STITCHCAD-G1-1114 — prepare bound cut notches in named DXF drafts
 
 Named DXF draws bound sample or production geometry alongside authored notches, keeping resolved marks and recording open omissions.
-
 ## STITCHCAD-G1-1113 — prepare bound cut notches in Factory Profile PDF previews
 
 Pinned PDF previews use the requested sample or production dimensions and record each
 used role. A permitted open value omits the stroke and adds a page notice. D443 limits
 binding lookup to the declarations the requested geometry actually uses.
-
 ## STITCHCAD-G1-1112 — draft named cut notches with logical profile bindings
 
 Named single and double marks store logical bindings and retain anchors and directions through mirror, save and reopen. They require a cut edge and profile-owned depth.
-
 ## STITCHCAD-G1-1111 — retain logical notch bindings in canonical drawings
 
 Canonical drawings retain notch identities, anchors and directions. Writers require prepared marks. Existing physical records stay byte-stable.

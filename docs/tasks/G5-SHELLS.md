@@ -134,7 +134,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.cut-plan.native`
   Status: `done` (1195, native cut fields and fold notice).
 - ID: `G5-SHELLS.4.materials`
-  Status: `done` (1196, D506 book claim repair, `8620b30b` and G3 summary).
+  Status: `done` (1196, D506, book/G3 claims, `8620b30b`).
 - ID: `G5-SHELLS.4.materials.web`
   Status: `done` (1197, web material or open reason).
 - ID: `G5-SHELLS.4.materials.native`
@@ -146,7 +146,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.layer-index.native`
   Status: `done` (1201, checked native layer).
 - ID: `G5-SHELLS.4.labels.export-parity`
-  Status: `done` (1202, A0 PDF has six skirt labels once each).
+  Status: `done` (1202, six skirt labels once in A0 PDF).
 - ID: `G5-SHELLS.5`
   Status: `done` (size set, end checks, interchange, two grading paths and bounds. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.5.size-set`
@@ -164,13 +164,13 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.rule-evidence`
   Status: `done` (1209, D508, 16 waist findings through 780 µm, chapter scope).
 - ID: `G5-SHELLS.5.grade.web`
-  Status: `done` (1210, browser rule run and equivalence findings).
+  Status: `done` (1210, browser rules and equivalence).
 - ID: `G5-SHELLS.5.grade.native`
-  Status: `done` (1211, native rule grading from the open draft).
+  Status: `done` (1211, native rules on open draft).
 - ID: `G5-SHELLS.5.extremes.web`
-  Status: `done` (1212, browser end-size verdicts and reader evidence).
+  Status: `done` (1212, browser end verdicts/reader).
 - ID: `G5-SHELLS.5.extremes.native`
-  Status: `done` (1213, native end-size verdicts and reader).
+  Status: `done` (1213, native end verdicts/reader).
 - ID: `G5-SHELLS.5.output-atomicity`
   Status: `done` (1214, D509, `XS Petite` refusal keeps family/digests).
 - ID: `G5-SHELLS.5.export.web`
@@ -184,29 +184,31 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.answers`
   Status: `done` (1218, typed CLI parity).
 - ID: `G5-SHELLS.6.preview.web`
-  Status: `done` (1219, CLI parity, images preserved).
+  Status: `done` (1219, CLI parity, same images).
 - ID: `G5-SHELLS.6.save.web`
   Status: `done` (1220, exact bytes and version refusal).
 - ID: `G5-SHELLS.6.preview.native`
   Status: `done` (1221, CLI parity, drawing optional).
 - ID: `G5-SHELLS.6.save.native`
-  Status: `done` (1222, exact bytes and stale-save rollback).
+  Status: `done` (1222, exact save and rollback).
 - ID: `G5-SHELLS.6.editions`
-  Status: `done` (1223, checked editions via MCP).
+  Status: `done` (1223, checked MCP editions).
 - ID: `G5-SHELLS.6.editions.web`
   Status: `done` (1224, exact numbers, same image).
 - ID: `G5-SHELLS.6.editions.native`
-  Status: `done` (1225, exact read and stale refusal).
+  Status: `done` (1225, exact read, stale refusal).
 - ID: `G5-SHELLS.6.parameters`
   Status: `done` (1226, 13 typed MCP fields).
 - ID: `G5-SHELLS.6.parameter-preview`
-  Status: `done` (1227, typed edit and constraint outcomes).
+  Status: `done` (1227, typed edit and verdicts).
 - ID: `G5-SHELLS.6.parameter-preview.web`
   Status: `done` (1228, browser scalar preview).
 - ID: `G5-SHELLS.6.parameter-save.web`
   Status: `done` (1229, exact browser save).
 - ID: `G5-SHELLS.6.parameter-preview.native`
-  Status: `pending` (preview scalar edits in desktop).
+  Status: `done` (1231, desktop scalar preview).
+- ID: `G5-SHELLS.6.parameter-save.native`
+  Status: `pending` (save exact desktop review).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -230,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-preview.native` | `pending` | Preview desktop edits. |
+| 1 | `G5-SHELLS.6.parameter-save.native` | `pending` | Save desktop review. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.parameter-save.web
+### G5-SHELLS.6.parameter-preview.native
 
-- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-save.mjs` with sibling `before-profile-parameter-save.html` found no save control (rc=1).
-- [x] Addressed — Node without old HTML: exact Wasm save digest, reopen, stale review refusal (rc=0).
-- [x] No regression — exact `reading_a_private_edition_preserves_exact_display_numbers_and_saved_bytes` and browser edit, guided save, edition replays (rc=0).
+- [x] Root cause — Node `target/tmp/native-piece-check.eaEVrbZO/check-profile-parameter-edit.cjs` with sibling `before-profile-parameter-edit.tsx` found no native preview (rc=1).
+- [x] Addressed — Node on current chrome verifies exact values, evidence and conflicts (rc=0).
+- [x] No regression — exact `profile_edition_save_uses_the_open_project_and_rolls_back_a_refusal` and `grading_uses_only_the_open_drafting_session` pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: Wasm save, shell replay and book pass.
+2026-12-04 UTC: macOS build, exact bridge, chrome and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1229.
+Seed `0e468ab0`. STITCHCAD-G1-1231.

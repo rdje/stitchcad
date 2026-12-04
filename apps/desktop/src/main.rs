@@ -324,6 +324,40 @@ fn preview_profile_setup(answers: String) -> Result<String, ProjectError> {
 }
 
 #[tauri::command]
+fn describe_profile_parameters() -> Result<String, ProjectError> {
+    profile_setup::describe_parameters()
+        .map(|catalog| catalog.to_text())
+        .ok_or_else(|| {
+            ProjectError::new(
+                "profile_setup",
+                "The Factory Profile fields could not be loaded.",
+            )
+        })
+}
+
+#[tauri::command]
+async fn preview_profile_parameter(
+    session: String,
+    change: String,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        let change = sc_store::parse(&change)
+            .map_err(|error| ProjectError::new("profile_parameter", error.to_string()))?;
+        canvas::preview_profile_parameter(app, session, change).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, change, app);
+        Err(ProjectError::new(
+            "profile_setup_unavailable",
+            "Previewing Factory Profile changes is unavailable on this target.",
+        ))
+    }
+}
+
+#[tauri::command]
 async fn save_profile_edition(
     session: String,
     profile: String,
@@ -515,6 +549,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         save_profile_edition,
         list_profile_editions,
         read_profile_edition,
+        describe_profile_parameters,
+        preview_profile_parameter,
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,
@@ -531,6 +567,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         save_profile_edition,
         list_profile_editions,
         read_profile_edition,
+        describe_profile_parameters,
+        preview_profile_parameter,
         regenerate_sizes,
         grade_by_rules,
         check_extreme_sizes,

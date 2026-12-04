@@ -313,6 +313,22 @@ expanded. A successful project open clears the previous selection. If
 one file is unreadable, its path and reason appear beside the checked
 editions. [How editions are checked](factory-profiles.md#find-a-private-edition)
 
+### Preview a change to a saved parameter
+
+After **View edition**, choose **Edit a parameter**. Choose an existing
+enum, Boolean or numeric field and enter the next edition number. For
+example, view `cutting-room · 1.0.0`, select **Drawing units**, enter
+`1.1.0`, then choose **Known** and **Centimetres**. **Preview change**
+shows the proposed edition and each target’s discrete constraint result.
+An authored rule that still requires millimetres appears as a conflict.
+
+When a changed value no longer matches an observation, review the
+evidence reference in the saved edition. You can clear the reference
+for the proposed field while retaining the original observation.
+Previewing works with an open saved project, including one without a
+drawing. It leaves the saved editions intact.
+[Typed preview contract](factory-profiles.md#preview-a-parameter-change)
+
 ## Names used in this chapter
 
 | Name | Meaning |

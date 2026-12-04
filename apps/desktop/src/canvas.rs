@@ -155,6 +155,16 @@ impl OpenProject {
         ))
     }
 
+    fn preview_profile_parameter(
+        &mut self,
+        session: &str,
+        change: &Value,
+    ) -> Result<Value, ProjectError> {
+        self.check_profile_session(session)?;
+        let preview = self.api.call("preview_profile_parameter", change)?;
+        Ok(sc_cli::profile_setup::edition_for_display(preview))
+    }
+
     fn save_profile_edition(
         &mut self,
         session: &str,
@@ -504,9 +514,47 @@ mod project_tests {
                 .as_text(),
             Some("9007199254740993")
         );
+        let change = sc_store::parse(
+            r#"{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.2.0","parameter":{"name":"max_cutting_width_mm","type":"f32","state":"known","value":"9007199254740995"}}"#,
+        )
+        .expect("exact proposed width");
+        assert_eq!(
+            reopened
+                .preview_profile_parameter("8", &change)
+                .expect_err("stale parameter editor")
+                .code,
+            "project_changed"
+        );
+        let proposal = reopened
+            .preview_profile_parameter("9", &change)
+            .expect("preview without a drawing");
+        let proposal = proposal.as_object().expect("preview fields");
+        let width = proposal["profile"].as_object().expect("profile fields")["parameters"]
+            .as_list()
+            .expect("parameters")
+            .last()
+            .expect("width parameter");
+        assert_eq!(
+            width.as_object().expect("width fields")["value"].as_text(),
+            Some("9007199254740995")
+        );
+        assert_eq!(
+            proposal["constraint_checks"]
+                .as_list()
+                .expect("checks")
+                .len(),
+            1
+        );
+        assert!(!fixture
+            .path
+            .join("profiles/cutting-room/1.2.0.json")
+            .exists());
         assert_eq!(reopened.api.recording(), recorded);
         assert_eq!(
-            reopened.api.call("trace", &args).expect("after reading"),
+            reopened
+                .api
+                .call("trace", &args)
+                .expect("after reading and preview"),
             trace
         );
         for (profile, path) in [(first, first_path), (second, second_path)] {
@@ -973,6 +1021,20 @@ pub(super) async fn read_profile_edition(
             .ok_or_else(profile_project_unavailable)?
             .read_profile_edition(&session, profile_id, version)
             .map(|profile| profile.to_text())
+    })
+    .await
+}
+
+pub(super) async fn preview_profile_parameter(
+    app: AppHandle,
+    session: String,
+    change: Value,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(profile_project_unavailable)?
+            .preview_profile_parameter(&session, &change)
+            .map(|preview| preview.to_text())
     })
     .await
 }
