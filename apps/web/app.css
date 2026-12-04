@@ -141,6 +141,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #profile-editor p { margin: .35rem 0; overflow-wrap: anywhere; }
 #profile-controls, .profile-fields { display: grid; gap: .75rem; min-width: 0; }
 .profile-fields label { display: grid; gap: .3rem; color: #23332d; }
+#profile-parameter-controls label[hidden] { display: none; }
 .profile-fields input, .profile-fields select {
   width: 100%;
   min-width: 0;
@@ -155,8 +156,12 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .profile-fields [aria-invalid="true"] { border-color: #8c2525; }
 #profile-diagnostic { color: #8c2525; }
 #profile-editions { margin-block: .55rem .85rem; padding-block-end: .65rem; border-block-end: 1px solid #dfe6dc; }
-#profile-edition-controls { margin: 0; padding: 0; border: 0; }
+#profile-edition-controls, #profile-parameter-controls { margin: 0; padding: 0; border: 0; }
 #profile-edition-diagnostics { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
+#edit-profile-parameter, #profile-parameter-edit { margin-block-start: .55rem; }
+#profile-parameter-evidence-row:not([hidden]) { display: flex; align-items: baseline; }
+#profile-parameter-clear-evidence { width: auto; min-height: 0; }
+#profile-parameter-checks { padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
 .profile-review { margin-block-start: .8rem; overflow-wrap: anywhere; }
 .profile-review h3 { margin: 0; font-size: .9rem; }
 .profile-review dl { display: grid; gap: .3rem; margin-block-start: .6rem; }

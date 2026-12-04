@@ -12,8 +12,7 @@ The saved draft and rebuilt browser worker agree on `shell` and `place on fold a
 Pattern inspection checks the same cut declarations as release preview. A retired fold keeps the drawing available and returns the cut-plan diagnostic. MCP verified an unchanged audit trace (1193).
 The browser worker sends checked fields with the opening rows. The selected piece shows the declared fields or the specific diagnostic. Missing declarations stay open, and saving preserves the checked fixture bytes (1194).
 Native previews the same checked cut description, including an absent fold (1195). Pattern inspection shares material validation with release preview, preserving saved references and open reasons through reopen and prior results after refusal (1196).
-Browser assignment metadata keeps the revision as decimal text across the Wasm bridge. Its exact test covers the largest revision and preserves saved bytes (1197). Native shows the same checked assignment, keeps it on refused open and clears it for stale or cleared selections (1198).
-The saved draft validates signed 32-bit assembly indices before committing the change. A mirror inherits an index unless it overrides it. Inspection keeps omitted and zero values distinct (1199).
+Browser material revisions keep their exact decimal text and saved bytes (1197). Native keeps the checked assignment on an open refusal and clears stale selections (1198). Drafting checks signed 32-bit assembly indices. A mirror inherits the layer unless overridden. Omitted and zero stay distinct (1199).
 Browser checks cover inherited negative, explicit zero, unspecified and invalid assembly layers (1200). Native uses the same checked layer, preserves zero after a refused open and clears values from stale selections (1201).
 The reference skirt's six authored labels match both piece previews, native MCP inspection and text extracted from the default generated PDF. Native and browser PDF bytes match (1202).
 Size-set inspection shares release preview's sample and override checks (1203). Browser replaces stale sizes on reopen and shows invalid overrides beside the sample (1204). The macOS build, drawing-status serialization and chrome checks passed for panel switching, refused open and invalid overrides (1205).
@@ -33,6 +32,7 @@ Browser Saved editions reads the exact selected profile without changing its gui
 Desktop Saved editions bounds reads by the current open project and reuses the exact-number presentation. Focused checks reject a stale open, discard a late chrome reply, preserve the guided form and keep the saved edition bytes and replay trace intact (1225).
 The parameter catalog uses the validator's registry and Fluent labels. MCP verified all 13 field types, domain rules, typed choices, pen functions and notch shapes with Inspect authority and an empty project. The four named DXF setup questions remain unchanged (1226).
 Typed previews check the pinned edition, field and version with staging rules. Exact generated rules follow known answers. Authored rules stay intact and conflicts appear in the discrete checks. MCP verifies authority, version refusals and unchanged trace and saved bytes (1227).
+Browser scalar edits reuse the typed preview and show the constraint result. The Wasm replay verifies exact large values, Boolean false, refusal of stale citations, explicit reference removal and unchanged project images. The shared MCP preview still passes (1228).
 
 ## Native canvas pointer input
 

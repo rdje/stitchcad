@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1228 — preview scalar Factory Profile edits in the browser
+
+The browser previews changes to saved enum, Boolean and numeric fields and shows each target’s constraint result. Focused replay kept exact values, required explicit removal of stale citations and preserved the original project image.
+
 ## STITCHCAD-G1-1227 — preview a typed change to an exact Factory Profile edition
 
 MCP previews a new edition with one changed field and reports discrete constraint results. Focused checks preserved authored rules, refused invalid versions and left the original project files intact.
@@ -331,20 +335,16 @@ Native preview validates button placements, preserves explicit empty inventories
 ## STITCHCAD-G1-1127 — account for release pieces through walked seams and fused attachments
 
 The preview records walked seams and fused attachments. Fixture and native checks refuse unregistered methods (D450).
-
 ## STITCHCAD-G1-1126 — bind cut instructions to the current release drawing
 
 The manifest records each piece's cutting side, quantity, pairing, fold and labels. It refuses to transfer a removed fold to a replacement edge.
-
 ## STITCHCAD-G1-1125 — bind authored material references to release piece assignments
 
 Native drafts retain material references with source and revision. Manifests report assignments and unresolved pieces.
-
 ## STITCHCAD-G1-1124 — bind declared size sets to the release manifest preview
 
 The preview validates the size declaration and overrides, records its revision and identifies the checked pair's size.
 The release diagnostic inventory now includes all native preflight refusals (D449).
-
 ## STITCHCAD-G1-1123 — preview the nine release manifest fields from checked sources
 
 Native preview binds a current design, profile decisions and output hashes. It exposes missing construction declarations and keeps completeness pending.

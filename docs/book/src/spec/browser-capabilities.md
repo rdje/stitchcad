@@ -209,6 +209,29 @@ expanded. Selecting another edition clears the previous view. If the
 project contains an unreadable edition, its path and reason appear beside
 the other choices. [How editions are checked](factory-profiles.md#find-a-private-edition)
 
+### Preview a change to a saved parameter
+
+After you use **View edition**, choose **Edit a parameter**. The form
+handles enumerations, Boolean answers and exact numeric fields already
+declared in the selected edition. Choose the field and the next edition
+number, then choose its state and enter the value the form requests.
+
+For example, view `cutting-room · 1.0.0`, select **Drawing units**,
+enter `1.1.0` and choose **Known** and **Centimetres**. **Preview change**
+shows the proposed edition and the discrete constraint result for each
+target. If an authored DXF rule still requires millimetres, the result
+shows the conflict and its explanation. The saved edition keeps its
+original values.
+
+For an unknown answer, leave the offered default blank or choose one
+and set an explicit artifact effect if needed. If a cited observation
+no longer matches the proposed value, the preview refuses the change.
+Review the reference in the saved edition, then use **Clear this field’s
+evidence references for the proposed edition** if the old evidence no
+longer applies. The original observation stays in the project.
+Previewing leaves the open project image and guided setup intact.
+[Typed preview contract](factory-profiles.md#preview-a-parameter-change)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

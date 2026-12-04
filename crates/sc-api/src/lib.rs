@@ -627,20 +627,7 @@ impl Api {
                 )?;
                 Ok(object(vec![("profile", profile.to_value())]))
             }
-            "preview_profile_parameter" => {
-                let fields = args.as_object().filter(|fields| fields.len() == 4).ok_or_else(|| {
-                    ApiError::new("invalid_input", "Give the exact profile pin, the next content version and one parameter.")
-                })?;
-                let parameter = fields.get("parameter").ok_or_else(|| {
-                    ApiError::new("invalid_input", "Give the proposed parameter.")
-                })?;
-                Ok(self.running()?.preview_profile_parameter(
-                    text_of(args, "profile_id")?,
-                    text_of(args, "content_version")?,
-                    text_of(args, "next_content_version")?,
-                    parameter,
-                )?)
-            }
+            "preview_profile_parameter" => Ok(self.running()?.preview_profile_parameter(args)?),
             "export_pattern" => self.export_pattern(args),
             "trace" => Ok(self.running()?.trace()),
             _ => {

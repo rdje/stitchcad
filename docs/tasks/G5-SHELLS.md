@@ -118,8 +118,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.labels.linux`
   Status: `done` (1184, Wayland labels, navigation, measurement).
 - ID: `G5-SHELLS.4`
-  Status: `done` (focused verification, live checks in `.10`).
-  Goal: piece selection with identity, quantity, mirror, fold, side, material, layer and export labels. Edit or explain read-only fields.
+  Status: `done` (identify, count, mirror, fold, side, material, layer, export labels. Edit or explain read-only fields. Live checks `.10`).
 - ID: `G5-SHELLS.4.list.web`
   Status: `done` (1185, Rust and worker checks).
 - ID: `G5-SHELLS.4.list.native`
@@ -165,7 +164,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.regenerate.native`
   Status: `done` (1207, native recipe report from the current drawing).
 - ID: `G5-SHELLS.5.rule-intake`
-  Status: `done` (1208, D507). At 1000 mm hip, skirt `grade` measures 40 mm for XS and 45 mm for M. XS formerly refused M's declaration.
+  Status: `done` (1208, D507). Hip 1000: XS dart 40 mm, M 45 mm. XS previously refused M's declaration.
 - ID: `G5-SHELLS.5.rule-evidence`
   Status: `done` (1209, D508, 16 waist findings through 780 µm, chapter scope).
 - ID: `G5-SHELLS.5.grade.web`
@@ -183,8 +182,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.export.native`
   Status: `done` (1216, all modes, stale view and stale-save rollback).
 - ID: `G5-SHELLS.6`
-  Status: `in_progress`
-  Goal: edit parameters, constraints and evidence with artifact effects through `sc-api` templates.
+  Status: `in_progress` (edit parameters, constraints and evidence with artifact effects through `sc-api` templates).
 - ID: `G5-SHELLS.6.questions`
   Status: `done` (1217, CLI parity, D512).
 - ID: `G5-SHELLS.6.answers`
@@ -208,7 +206,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.parameter-preview`
   Status: `done` (1227, typed edit and constraint outcomes).
 - ID: `G5-SHELLS.6.parameter-preview.web`
-  Status: `pending` (preview a change in the browser).
+  Status: `done` (1228, browser scalar preview).
+- ID: `G5-SHELLS.6.parameter-save.web`
+  Status: `pending` (save exact reviewed scalar edit).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence and export dashboard with badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -232,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-preview.web` | `pending` | Review browser edits. |
+| 1 | `G5-SHELLS.6.parameter-save.web` | `pending` | Save reviewed edits. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.parameter-preview
+### G5-SHELLS.6.parameter-preview.web
 
-- [x] Root cause — `python3 -I -B target/tmp/check-profile-parameter-preview.py target/tmp/profile-parameter-preview-before.json` found no preview tool (rc=1).
-- [x] Addressed — exact MCP test `profile_parameter_preview_revises_exact_editions_without_staging_them` preserves authored rules and original bytes (rc=0).
-- [x] No regression — `python3 -I -B target/tmp/check-profile-preview-parity.py` matches the original CLI edition (rc=0).
+- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-parameter-edit.mjs target/browser_app/piece-list.C78LVUCE/before-profile-parameter-edit.html` found no edit control (rc=1).
+- [x] Addressed — same Node command without old HTML checks exact values, citations, conflicts, unchanged Wasm project bytes (rc=0).
+- [x] No regression — MCP exact preview and Node edition read, guided save pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: MCP preview, authority, setup, edition and book pass.
+2026-12-04 UTC: Wasm page replay, MCP preview and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1227.
+Seed `0e468ab0`. STITCHCAD-G1-1228.

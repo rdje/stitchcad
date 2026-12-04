@@ -321,6 +321,17 @@ impl Shell {
             .map_err(|failure| said(&failure))
     }
 
+    /// Previews a typed parameter change in the open project without staging the edition.
+    ///
+    /// # Errors
+    /// The profile pin, proposed parameter or next edition refused.
+    pub fn preview_profile_parameter(&self, args: &Value) -> Result<Value, String> {
+        self.running
+            .preview_profile_parameter(args)
+            .map(sc_cli::profile_setup::edition_for_display)
+            .map_err(|failure| said(&failure))
+    }
+
     /// Regenerates the current size set and returns its revision, size digests and seam findings.
     ///
     /// # Errors

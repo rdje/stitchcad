@@ -70,6 +70,30 @@ const profileEditionChoice = document.getElementById("profile-edition-choice");
 const profileEditionEmpty = document.getElementById("profile-edition-empty");
 const profileEditionDiagnostics = document.getElementById("profile-edition-diagnostics");
 const savedProfilePreview = document.getElementById("profile-saved-preview");
+const profileParameterButton = document.getElementById("edit-profile-parameter");
+const profileParameterPanel = document.getElementById("profile-parameter-edit");
+const profileParameterEmpty = document.getElementById("profile-parameter-empty");
+const profileParameterForm = document.getElementById("profile-parameter-form");
+const profileParameterControls = document.getElementById("profile-parameter-controls");
+const profileParameterChoice = document.getElementById("profile-parameter-choice");
+const profileParameterHint = document.getElementById("profile-parameter-hint");
+const profileParameterVersion = document.getElementById("profile-parameter-version");
+const profileParameterState = document.getElementById("profile-parameter-state");
+const profileParameterSolverChoice = document.getElementById("profile-parameter-solver-choice");
+const profileParameterOptionRow = document.getElementById("profile-parameter-option-row");
+const profileParameterOptionLabel = document.getElementById("profile-parameter-option-label");
+const profileParameterOption = document.getElementById("profile-parameter-option");
+const profileParameterNumberRow = document.getElementById("profile-parameter-number-row");
+const profileParameterNumberLabel = document.getElementById("profile-parameter-number-label");
+const profileParameterNumber = document.getElementById("profile-parameter-number");
+const profileParameterEffectRow = document.getElementById("profile-parameter-effect-row");
+const profileParameterEffect = document.getElementById("profile-parameter-effect");
+const profileParameterSourceRow = document.getElementById("profile-parameter-source-row");
+const profileParameterSource = document.getElementById("profile-parameter-source");
+const profileParameterEvidenceRow = document.getElementById("profile-parameter-evidence-row");
+const profileParameterClearEvidence = document.getElementById("profile-parameter-clear-evidence");
+const profileParameterPreview = document.getElementById("profile-parameter-preview");
+const profileParameterChecks = document.getElementById("profile-parameter-checks");
 const saveProfileEdition = document.getElementById("save-profile-edition");
 const savedProfileEdition = document.getElementById("saved-profile-edition");
 const cancelOpening = document.getElementById("cancel-opening");
@@ -195,11 +219,53 @@ function showProfilePreview(setup, profile, preview = profilePreview) {
     const fallback = parameter.default === undefined
       ? ""
       : "Default " + (defaultChoice?.label ?? profileValueLabel(parameter.default));
-    answer.textContent = [value, label, fallback].filter(Boolean).join(" · ");
+    const source = parameter.provenance ? "Source " + parameter.provenance : "";
+    const evidence = parameter.evidence?.length ? "Evidence " + parameter.evidence.join(", ") : "";
+    answer.textContent = [value, label, fallback, source, evidence].filter(Boolean).join(" · ");
     review.append(field, answer);
   }
   preview.replaceChildren(title, receiver, review);
   preview.hidden = false;
+}
+
+function addSelectOption(select, value, label) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = label;
+  select.append(option);
+  return option;
+}
+
+function showProfileConstraintChecks(checks) {
+  const targets = {
+    "dxf-aama-named": "Named-layer DXF",
+    "dxf-astm-num-r13": "Numbered-layer DXF",
+    plt: "HPGL",
+    "pdf-a0": "PDF",
+  };
+  const outcomes = {
+    satisfied: "Constraints satisfied",
+    proven_unsatisfiable: "Constraint conflict",
+    unknown: "Result unknown",
+    numerically_failed: "Numeric check failed",
+    unavailable: "Check unavailable",
+  };
+  profileParameterChecks.replaceChildren();
+  for (const {target, outcome, explanation} of checks) {
+    const row = document.createElement("li");
+    row.textContent = (targets[target] ?? "Profile") + " · " + outcomes[outcome];
+    if (outcome !== "satisfied" && explanation.length > 0) {
+      const details = document.createElement("ul");
+      for (const line of explanation) {
+        const detail = document.createElement("li");
+        detail.textContent = line;
+        details.append(detail);
+      }
+      row.append(details);
+    }
+    profileParameterChecks.append(row);
+  }
+  profileParameterChecks.hidden = checks.length === 0;
 }
 
 function showPieces(pieces, selectPiece) {
@@ -542,6 +608,10 @@ async function start() {
   let invalidProfileInput = null;
   let reviewedProfile = null;
   let editionChoices = [];
+  let savedProfile = null;
+  let parameterCatalog = null;
+  let editableParameters = [];
+  let parameterValueChoices = [];
 
   function clearProfilePreview() {
     reviewedProfile = null;
@@ -559,8 +629,96 @@ async function start() {
   }
 
   function clearSavedProfilePreview() {
+    savedProfile = null;
     savedProfilePreview.hidden = true;
     savedProfilePreview.replaceChildren();
+    profileParameterButton.hidden = true;
+    closeParameterEditor();
+  }
+
+  function clearParameterPreview() {
+    profileParameterPreview.hidden = true;
+    profileParameterPreview.replaceChildren();
+    profileParameterChecks.hidden = true;
+    profileParameterChecks.replaceChildren();
+  }
+
+  function closeParameterEditor() {
+    editableParameters = [];
+    parameterValueChoices = [];
+    profileParameterPanel.hidden = true;
+    profileParameterForm.hidden = true;
+    profileParameterEmpty.hidden = true;
+    profileParameterButton.setAttribute("aria-expanded", "false");
+    profileParameterVersion.value = "";
+    clearParameterPreview();
+  }
+
+  function showParameterValue() {
+    const entry = editableParameters[profileParameterChoice.value];
+    if (!entry) return;
+    const { parameter, spec } = entry;
+    const state = profileParameterState.value;
+    const unknown = state === "unknown";
+    const canEnterValue = state !== "choice";
+    const domain = parameter.domain ?? [];
+    const numeric = spec.kind === "f32";
+    parameterValueChoices = numeric
+      ? domain.map((value) => ({label: profileValueLabel(value), value}))
+      : spec.choices.filter(({value}) => domain.length === 0 || domain.includes(value));
+    const showNumber = canEnterValue && numeric && domain.length === 0;
+    const showOption = canEnterValue && !showNumber;
+    profileParameterOptionRow.hidden = !showOption;
+    profileParameterOption.required = showOption && !unknown;
+    profileParameterNumberRow.hidden = !showNumber;
+    profileParameterNumber.required = showNumber && !unknown;
+    const label = unknown ? "Offered default" : "Value";
+    profileParameterOptionLabel.textContent = label;
+    profileParameterNumberLabel.textContent = label;
+    const value = unknown ? parameter.default : parameter.value;
+    profileParameterNumber.value = showNumber && value !== undefined ? profileValueLabel(value) : "";
+    profileParameterOption.replaceChildren();
+    addSelectOption(profileParameterOption, "", unknown ? "No default" : "Choose a value").disabled = !unknown;
+    for (const [index, choice] of parameterValueChoices.entries()) {
+      addSelectOption(profileParameterOption, String(index), choice.label);
+    }
+    const index = parameterValueChoices.findIndex((choice) => choice.value === value);
+    profileParameterOption.value = index < 0 ? "" : String(index);
+    profileParameterEffectRow.hidden = !unknown;
+    profileParameterSourceRow.hidden = state !== "preference";
+    profileParameterSource.required = state === "preference";
+    clearParameterPreview();
+  }
+
+  function selectEditableParameter() {
+    const entry = editableParameters[profileParameterChoice.value];
+    if (!entry) return;
+    const { parameter, spec } = entry;
+    profileParameterHint.textContent = spec.hint;
+    profileParameterState.value = parameter.state;
+    profileParameterSolverChoice.disabled = spec.kind !== "bool" && !parameter.domain?.length;
+    profileParameterEffect.value = parameter.artifact_effect ?? "";
+    profileParameterSource.value = parameter.provenance ?? "";
+    profileParameterEvidenceRow.hidden = !(parameter.evidence?.length);
+    profileParameterClearEvidence.checked = false;
+    showParameterValue();
+  }
+
+  function loadEditableParameters() {
+    editableParameters = parameterCatalog.parameters.flatMap((spec) => {
+      const parameter = savedProfile.parameters.find(({name}) => name === spec.field);
+      return parameter && ["enum", "bool", "f32"].includes(spec.kind) ? [{parameter, spec}] : [];
+    });
+    profileParameterChoice.replaceChildren();
+    for (const [index, {spec}] of editableParameters.entries()) {
+      addSelectOption(profileParameterChoice, String(index), spec.label);
+    }
+    profileParameterForm.hidden = editableParameters.length === 0;
+    profileParameterEmpty.hidden = editableParameters.length > 0;
+    if (editableParameters.length > 0) {
+      profileParameterChoice.value = "0";
+      selectEditableParameter();
+    }
   }
 
   function clearProfileEditions() {
@@ -710,6 +868,8 @@ async function start() {
     saveProfileEdition.disabled = busy || reviewedProfile === null;
     profileEditionsButton.disabled = busy || active === null;
     profileEditionControls.disabled = busy || editionChoices.length === 0;
+    profileParameterButton.disabled = busy || savedProfile === null;
+    profileParameterControls.disabled = busy || editableParameters.length === 0;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
@@ -805,8 +965,64 @@ async function start() {
     const {profile_id, content_version} = edition;
     await projectOperation("Reading Factory Profile edition…", async () => {
       const saved = await active.request("read_profile_edition", {profile_id, content_version});
+      savedProfile = saved;
       showProfilePreview(profileSetup, saved, savedProfilePreview);
+      profileParameterButton.hidden = false;
       showStatus("Saved Factory Profile edition ready.");
+    });
+  });
+
+  profileParameterButton.addEventListener("click", async () => {
+    if (profileParameterButton.disabled || savedProfile === null) return;
+    if (!profileParameterPanel.hidden) {
+      closeParameterEditor();
+      return;
+    }
+    profileParameterPanel.hidden = false;
+    profileParameterButton.setAttribute("aria-expanded", "true");
+    await projectOperation("Loading Factory Profile fields…", async () => {
+      parameterCatalog ??= await active.request("describe_profile_parameters");
+      loadEditableParameters();
+      showStatus("");
+    });
+  });
+
+  profileParameterChoice.addEventListener("change", selectEditableParameter);
+  profileParameterState.addEventListener("change", showParameterValue);
+  profileParameterForm.addEventListener("input", clearParameterPreview);
+  profileParameterForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const entry = editableParameters[profileParameterChoice.value];
+    if (!entry || profileParameterControls.disabled || savedProfile === null) return;
+    clearParameterPreview();
+    const parameter = {...entry.parameter, state: profileParameterState.value};
+    delete parameter.value;
+    delete parameter.default;
+    delete parameter.resolve;
+    delete parameter.artifact_effect;
+    delete parameter.provenance;
+    if (profileParameterClearEvidence.checked) delete parameter.evidence;
+    const number = profileParameterNumber.value.trim();
+    const value = profileParameterNumberRow.hidden
+      ? parameterValueChoices[profileParameterOption.value]?.value
+      : number || undefined;
+    if (parameter.state === "unknown") {
+      parameter.resolve = "ask_human";
+      if (value !== undefined) parameter.default = value;
+      if (profileParameterEffect.value) parameter.artifact_effect = profileParameterEffect.value;
+    } else if (parameter.state !== "choice") {
+      parameter.value = value;
+    }
+    if (parameter.state === "preference") parameter.provenance = profileParameterSource.value.trim();
+    const {profile_id, content_version} = savedProfile;
+    const next_content_version = profileParameterVersion.value.trim();
+    await projectOperation("Checking the proposed Factory Profile edition…", async () => {
+      const proposal = await active.request("preview_profile_parameter", {
+        profile_id, content_version, next_content_version, parameter,
+      });
+      showProfilePreview(profileSetup, proposal.profile, profileParameterPreview);
+      showProfileConstraintChecks(proposal.constraint_checks);
+      showStatus("Proposed Factory Profile edition ready.");
     });
   });
 

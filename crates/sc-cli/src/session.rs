@@ -3518,13 +3518,7 @@ impl<R: Repository> Running<R> {
     ///
     /// # Errors
     /// Either required authority, the pinned edition, the proposed value or its content version refused.
-    pub fn preview_profile_parameter(
-        &self,
-        profile_id: &str,
-        edition: &str,
-        next_edition: &str,
-        parameter: &Value,
-    ) -> Result<Value, Failure> {
+    pub fn preview_profile_parameter(&self, args: &Value) -> Result<Value, Failure> {
         if !self.state.authorities.contains(&CommandAuthority::Propose) {
             return Err(Failure::inspection(
                 "unauthorized",
@@ -3532,8 +3526,20 @@ impl<R: Repository> Running<R> {
             ));
         }
         let ledger = self.profile_edition_ledger()?;
-        let previous = self.checked_profile_pin(profile_id, edition, &ledger)?;
-        let next = ContentVersion::from_token(next_edition).ok_or_else(|| {
+        let invalid = || {
+            Failure::inspection(
+                "invalid_input",
+                "Give the exact profile pin, the next content version and one parameter.",
+            )
+        };
+        let fields = args
+            .as_object()
+            .filter(|fields| fields.len() == 4)
+            .ok_or_else(invalid)?;
+        let field = |key| fields.get(key).and_then(Value::as_text).ok_or_else(invalid);
+        let previous =
+            self.checked_profile_pin(field("profile_id")?, field("content_version")?, &ledger)?;
+        let next = ContentVersion::from_token(field("next_content_version")?).ok_or_else(|| {
             Failure::inspection(
                 "profile_edition_pin",
                 "Give the next content version as three whole numbers.",
@@ -3550,7 +3556,8 @@ impl<R: Repository> Running<R> {
                 Failure::from,
             )
         };
-        let replacement = Parameter::from_value(parameter).map_err(refused)?;
+        let replacement =
+            Parameter::from_value(fields.get("parameter").ok_or_else(invalid)?).map_err(refused)?;
         let mut candidate = previous.clone();
         candidate.content_version = next;
         crate::profile_setup::apply_parameter_edit(&mut candidate, replacement).ok_or_else(

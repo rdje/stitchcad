@@ -330,6 +330,30 @@ pub mod exports {
         })
     }
 
+    /// Returns the registered profile parameter catalog for the editor.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_parameters_describe() -> u32 {
+        let Some(catalog) = profile_setup::describe_parameters() else {
+            set_output("The Factory Profile fields could not be loaded.".to_owned());
+            return 1;
+        };
+        set_output(catalog.to_text());
+        0
+    }
+
+    /// Previews the private parameter change in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_parameter_preview() -> u32 {
+        profile_edition_report(|shell| {
+            with_slot(1, |bytes| {
+                let invalid = || "The Factory Profile change could not be read.".to_owned();
+                let text = std::str::from_utf8(bytes).map_err(|_| invalid())?;
+                let args = parse(text).map_err(|_| invalid())?;
+                shell.preview_profile_parameter(&args)
+            })
+        })
+    }
+
     fn size_report(run: fn(&mut super::shell::Shell) -> Result<sc_store::Value, String>) -> u32 {
         let result = SHELL.with(|cell| match cell.borrow_mut().as_mut() {
             Some(shell) => run(shell),
