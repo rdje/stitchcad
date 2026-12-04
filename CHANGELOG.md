@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1285 — export a pinned HPGL draft in the browser
+
+Enter an exact usable roll width and download the plot and its companion.
+
 ## STITCHCAD-G1-1284 — export a pinned DXF draft in the browser
 
 Write and download the draft and record from a saved edition. Both outputs are protected (D517).
@@ -315,16 +319,12 @@ The macOS toolbar zooms at centre and restores fit. Both saved projects matched.
 ## STITCHCAD-G1-1162 — navigate the browser pattern with wheel, drag and keyboard
 Chrome centered wheel zoom on the pointer, panned outside the canvas and restored the fit. Both renderers preserved project bytes. D485 corrects the roadmap citation, and D486 brings app source into the task-tree checks.
 ## STITCHCAD-G1-1161 — verify the product browser profile
-
-Chrome drew and refit the skirt through WebGPU and Canvas 2D. Both isolation settings worked, the served WASM had zero imports, and nine draft downloads matched native bytes.
+Chrome drew and refit via both renderers and isolation settings. Wasm had zero imports. Nine files matched native bytes.
 ## STITCHCAD-G1-1160 — cancel a browser project opening and retain the current project
-
-Browser project commands run in a worker. Chrome canceled an opening with an 8 MiB attachment, saved the still-open skirt and opened a different project afterward.
+Chrome canceled a worker opening an 8 MiB attachment, saved the retained skirt and opened another project.
 ## STITCHCAD-G1-1159 — reopen a project in checkout-local browser storage
-
-Managed Chrome reopened a byte-identical project after restart. An aborted save kept the earlier copy. Cleanup now preserves IndexedDB transaction logs and project attachments (D482, D484).
+Managed Chrome reopened exact bytes after restart and kept the copy on abort. Cleanup preserves IndexedDB logs and attachments (D482, D484).
 ## STITCHCAD-G1-1158 — save and reopen portable project images in the browser
-
 Chrome reopened the downloaded skirt at revision 1. Its seven files matched native bytes. Undrafted projects reopen with their diagnostic, and invalid UTF-8 leaves the active project available.
 ## STITCHCAD-G1-1157 — download browser drafts with their companion records
 

@@ -43,6 +43,7 @@
             <option value="canonical">Pattern JSON</option>
             <option value="dxf">DXF cut contours</option>
             <option value="profile-dxf">Factory Profile DXF</option>
+            <option value="profile-hpgl">Factory Profile HPGL</option>
             <option value="a0">PDF A0</option>
             <option value="a3">PDF A3 tiled</option>
             <option value="a4">PDF A4 tiled</option>
@@ -56,6 +57,9 @@
               <option value="sample">Sample</option>
               <option value="production">Production</option>
             </select>
+            <label id="export-roll-settings" hidden>Usable roll width (mm)
+              <input id="export-roll-width" type="text" inputmode="decimal" size="8" required disabled placeholder="320">
+            </label>
             <label><input id="export-profile-replace" type="checkbox"> Replace the existing draft</label>
             <p id="export-profile-empty" role="status" hidden>Save a Factory Profile edition to use this format.</p>
           </fieldset>

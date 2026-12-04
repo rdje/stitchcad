@@ -204,6 +204,8 @@ const exportFormat = document.getElementById("export-format");
 const exportProfileSettings = document.getElementById("export-profile-settings");
 const exportProfileEdition = document.getElementById("export-profile-edition");
 const exportNotchContext = document.getElementById("export-notch-context");
+const exportRollSettings = document.getElementById("export-roll-settings");
+const exportRollWidth = document.getElementById("export-roll-width");
 const exportProfileReplace = document.getElementById("export-profile-replace");
 const exportProfileEmpty = document.getElementById("export-profile-empty");
 const prepareExport = document.getElementById("prepare-export");
@@ -213,7 +215,8 @@ const imageSuffix = ".stitchcad.json";
 const formats = new Map([
   ["canonical", {format: "canonical", path: "exports/pattern.json", mime: "application/json"}],
   ["dxf", {format: "dxf", semantics: "cut_as_1", path: "exports/pattern.dxf", mime: "application/octet-stream"}],
-  ["profile-dxf", {format: "profile_dxf_draft", mime: "application/octet-stream"}],
+  ["profile-dxf", {format: "profile_dxf_draft", extension: "dxf", mime: "application/octet-stream"}],
+  ["profile-hpgl", {format: "profile_hpgl_draft", extension: "plt", mime: "application/octet-stream"}],
   ["a0", {format: "pdf", layout: "a0", path: "exports/pattern-a0.pdf", mime: "application/pdf"}],
   ["a3", {format: "pdf", layout: "a3_tiled", path: "exports/pattern-a3.pdf", mime: "application/pdf"}],
   ["a4", {format: "pdf", layout: "a4_tiled", path: "exports/pattern-a4.pdf", mime: "application/pdf"}],
@@ -1516,7 +1519,7 @@ async function start() {
   async function loadProfileEditions() {
     clearProfileEditions();
     const {editions, diagnostics} = await active.request("list_profile_editions");
-    if (exportFormat.value === "profile-dxf") showExportEditions(editions);
+    if (!exportProfileSettings.hidden) showExportEditions(editions);
     editionChoices = editions;
     if (editions.length > 0) {
       const choose = document.createElement("option");
@@ -1555,11 +1558,15 @@ async function start() {
   }
 
   function resetExportProfileSettings() {
-    exportProfileSettings.hidden = exportFormat.value !== "profile-dxf";
+    exportProfileSettings.hidden = !formats.get(exportFormat.value)?.extension;
     exportProfileSettings.disabled = exportProfileSettings.hidden;
+    exportRollSettings.hidden = exportFormat.value !== "profile-hpgl";
+    exportRollWidth.disabled = exportRollSettings.hidden;
     showExportEditions([]);
     exportProfileEmpty.hidden = true;
     exportNotchContext.value = "";
+    exportRollWidth.value = "";
+    exportRollWidth.removeAttribute("aria-invalid");
     exportProfileReplace.checked = false;
   }
 
@@ -1628,7 +1635,7 @@ async function start() {
       previous?.close();
       state = opened.state;
       clearExports();
-      if (exportFormat.value === "profile-dxf") exportFormat.value = "canonical";
+      if (formats.get(exportFormat.value)?.extension) exportFormat.value = "canonical";
       resetExportProfileSettings();
       clearGradedExports();
       clearDownload(projectDownload);
@@ -1695,7 +1702,7 @@ async function start() {
     saveProfileChange.disabled = busy || reviewedProfileChange === null;
     exportControls.disabled = busy || !state?.piece_count;
     prepareExport.disabled = exportControls.disabled ||
-      (exportFormat.value === "profile-dxf" && !exportProfileEdition.value);
+      (!exportProfileSettings.hidden && !exportProfileEdition.value);
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
     cancelOpening.hidden = opening === null;
@@ -2234,7 +2241,7 @@ async function start() {
       savedProfileEdition.textContent = "Saved in this project image · " + path;
       savedProfileEdition.hidden = false;
       if (!profileEditions.hidden) await loadProfileEditions();
-      else if (exportFormat.value === "profile-dxf") {
+      else if (!exportProfileSettings.hidden) {
         const {editions} = await active.request("list_profile_editions");
         showExportEditions(editions);
       }
@@ -2317,17 +2324,36 @@ async function start() {
     clearExports();
     exportProfileReplace.checked = false;
   });
+  exportRollWidth.addEventListener("input", () => {
+    clearExports();
+    exportRollWidth.removeAttribute("aria-invalid");
+    exportProfileReplace.checked = false;
+  });
   exportForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const selection = formats.get(exportFormat.value);
     if (exportControls.disabled || !selection) return;
-    const {mime, ...request} = selection;
-    if (request.format === "profile_dxf_draft") {
+    const {mime, extension, ...request} = selection;
+    if (extension) {
       const edition = exportEditions.find(({path}) => path === exportProfileEdition.value);
       if (!edition) return;
       const context = exportNotchContext.value;
       const notchContext = context === "sample" || context === "production" ? context : undefined;
-      request.path = `exports/factory/${edition.profile_id}/${edition.content_version}${notchContext ? "-" + notchContext : ""}.dxf`;
+      const suffixes = [edition.content_version];
+      if (notchContext) suffixes.push(notchContext);
+      if (request.format === "profile_hpgl_draft") {
+        const millimetres = /^(\d*)(?:\.(\d{1,3}))?$/.exec(exportRollWidth.value.trim());
+        const micrometres = millimetres && Number(millimetres[1] + (millimetres[2] ?? "").padEnd(3, "0"));
+        if (!Number.isSafeInteger(micrometres) || micrometres <= 0) {
+          exportRollWidth.setAttribute("aria-invalid", "true");
+          showStatus("Enter a positive roll width in millimetres with up to three decimal places.", true);
+          exportRollWidth.focus();
+          return;
+        }
+        request.roll_width_um = micrometres;
+        suffixes.push(micrometres + "um");
+      }
+      request.path = `exports/factory/${edition.profile_id}/${suffixes.join("-")}.${extension}`;
       request.factory_profile = notchContext ? {...edition, notch_context: notchContext} : edition;
       request.replace = exportProfileReplace.checked;
     }

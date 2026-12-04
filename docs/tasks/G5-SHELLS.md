@@ -166,10 +166,11 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8`
   Status: `in_progress` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
 - ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2 output protection).
-- ID: `G5-SHELLS.8.web.hpgl`
-  Status: `pending` (pinned HPGL with usable roll width).
+- ID: `G5-SHELLS.8.web.hpgl` `done` (1285, exact roll width).
+- ID: `G5-SHELLS.8.web.pdf`
+  Status: `pending` (pinned PDF and page layouts).
 - ID: `G5-SHELLS.9`
-  Status: `pending` (UI/API/MCP command and agent parity on all targets).
+  Status: `pending` (UI/API/MCP parity on all targets, including the native D517 collision recheck).
 - ID: `G5-SHELLS.10`
   Status: `pending` (pointer, keys, focus, access). D496 P2 macOS first fold two clicks. D499 P3 QEMU drags, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s; D504 P2 macOS lookup 631 vs 15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.11`
@@ -183,13 +184,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.web.hpgl` | `pending` | Plotter draft. |
+| 1 | `G5-SHELLS.8.web.pdf` | `pending` | Print preview. |
 ## Acceptance Checklist
-### G5-SHELLS.8.web.draft
-- [x] Root cause — `node target/tmp/check-browser-profile-draft-export.mjs` on prior JS found no wizard. Prior Wasm let a repeated draft overwrite with Replace off (each rc=1, D517).
-- [x] Addressed — same replay on release Wasm matches native bytes, protects either occupied file, checks explicit replace and writes nothing for refused radius (rc=0).
-- [x] No regression — browser format-policy replay and book pass (rc=0). Native collision recheck in `.9`.
+### G5-SHELLS.8.web.hpgl
+- [x] Root cause — `node target/tmp/check-browser-profile-plotter-export.mjs` on prior JS found no HPGL control (rc=1).
+- [x] Addressed — replay matches native bytes, stores 2000125 µm from 2000.125 mm and refuses invalid widths and open pens (rc=0).
+- [x] No regression — browser DXF replay, JS syntax and book source checks pass (rc=0).
 ## Verification Log
-D517: Wasm skipped the MCP destination check. Both now share it. Replay protects DXF and companion through save/reopen.
+1284 records D517. 1285 reused release Wasm during the timing hold.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1284.
+Seed `0e468ab0`. STITCHCAD-G1-1285.

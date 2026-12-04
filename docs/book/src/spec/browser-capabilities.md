@@ -468,6 +468,23 @@ Select **Replace the existing draft** to replace those outputs. The saved
 profile and draft drawing retain their original bytes.
 [Factory Profile DXF rules](dxf-output.md)
 
+### Export a Factory Profile HPGL draft
+
+Choose **Factory Profile HPGL**, select a saved edition that accepts HPGL
+and enter the plotter’s **Usable roll width (mm)**. For example, enter
+`2000.125` for a width of 2,000,125 micrometres. The field accepts up to
+three decimal places. Pick the notch dimensions for a cut contour with
+bound notches, then choose **Prepare export**.
+
+The writer checks the roll fit and the selected edition’s pen assignments
+and policy. An open pen map still blocks the plot when it offers a default.
+A draft that passes offers the plot and its companion through the download
+links. For `plotter · 1.0.0` and a `2000.125` mm roll, the plot goes to
+`exports/factory/plotter/1.0.0-2000125um.plt`. Changing the edition, notch
+dimensions or roll width clears the previous downloads. Either occupied
+output requires you to select **Replace the existing draft**.
+[Factory Profile HPGL rules](command-line.md#exporting-a-factory-profile-hpgl-draft)
+
 ## The product browser matrix
 
 These checks use the app at `68d9b8d9` and the edited skirt in headless Chrome
