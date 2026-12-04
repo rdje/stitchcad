@@ -148,8 +148,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-observation.web.save` `done` (1268, exact browser observation save).
 - ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269, desktop observation preview).
 - ID: `G5-SHELLS.6.evidence-observation.native.save` `done` (1270, exact disk save).
-- ID: `G5-SHELLS.6.evidence-withdrawal`
-  Status: `pending` (preview withdrawing an active observation).
+- ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271, withdrawal preview).
+- ID: `G5-SHELLS.6.evidence-withdrawal.save`
+  Status: `pending` (append a reviewed withdrawal and keep history).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -169,13 +170,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-withdrawal` | `pending` | Review a withdrawal and its subject. |
+| 1 | `G5-SHELLS.6.evidence-withdrawal.save` | `pending` | Save the withdrawal as a ledger event. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-observation.native.save
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-observation-save.cjs target/tmp/before-desktop-profile-observation-save.tsx` found no observation save (rc=1).
-- [x] Addressed — exact native `profile_citation_review_saves_an_exact_edition_to_the_open_project` proves append, stale save rollback and reopen. `node target/tmp/native-piece-check.eaEVrbZO/check-profile-observation-save.cjs` verifies the simulated UI with Wasm (rc=0 each).
-- [x] No regression — desktop build, exact edition rollback, related desktop replays, mdBook and censuses pass (rc=0). Live UI remains in `.10`.
+### G5-SHELLS.6.evidence-withdrawal
+- [x] Root cause — `python3 -I -B target/tmp/check-preview-profile-withdrawal-tool.py target/tmp/before-preview-profile-withdrawal-mcp` found no withdrawal preview (rc=1).
+- [x] Addressed — `cargo test --locked --offline -j 1 -p sc-mcp --test admission profile_evidence_listing_and_withdrawal_preview_preserve_history -- --exact` verifies active subject, scope, refusals and preservation of records, status and trace (rc=0).
+- [x] No regression — observation review and save, citation preview, tool schema, mdBook and censuses pass (rc=0).
 ## Verification Log
-2026-12-04 UTC. Desktop observation save, append, rollback and reopen pass with book. Work 1269 records the task size repair and intact inventory.
+2026-12-04 UTC. Withdrawal preview, observation and citation checks, and book pass. Work 1269 records task compaction.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1270.
+Seed `0e468ab0`. STITCHCAD-G1-1271.

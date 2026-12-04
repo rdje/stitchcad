@@ -55,6 +55,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `list_profile_evidence` | `inspect` | [Lists matching observations](factory-profiles.md#find-evidence-for-a-saved-field) for a declared field in an exact edition |
 | `preview_profile_observation` | `propose` | [Checks a new observation](factory-profiles.md#preview-an-observation) against the saved edition and private ledger. Inspect authority is also required |
 | `stage_profile_observation` | `commit` | [Appends a checked observation](factory-profiles.md#save-an-observation) to the private ledger for a later `save_project` |
+| `preview_profile_withdrawal` | `propose` | [Reviews a withdrawal](factory-profiles.md#preview-a-withdrawal) and its active observation. Inspect authority is also required |
 | `preview_profile_citations` | `propose` | [Reviews citation IDs](factory-profiles.md#review-citation-changes) for one field while keeping its saved declaration. Inspect authority is also required |
 | `preview_profile_parameter` | `propose` | [Previews one typed change](factory-profiles.md#preview-a-parameter-change) to an exact edition. Inspect authority is also required to read the base |
 | `preview_profile_targets` | `propose` | [Previews an accepted target list](factory-profiles.md#preview-accepted-artifact-targets) for an exact edition. Inspect authority is also required to read the base |

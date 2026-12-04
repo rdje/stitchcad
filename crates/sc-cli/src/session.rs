@@ -37,7 +37,7 @@ use sc_measure::DesignSources;
 use sc_profiles::{
     check_cutting_width, check_offset_knife_radius, check_succession, preview_profile_share,
     CandidateOutcome, ContentVersion, EvidenceLedger, EvidenceRecord, GeometryRejection, Parameter,
-    Profile, ProfileSharePreview, Refusal, EVIDENCE_LEDGER_PATH, SCHEMA_VERSION,
+    Profile, ProfileSharePreview, Refusal, RevocationRecord, EVIDENCE_LEDGER_PATH, SCHEMA_VERSION,
 };
 use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
@@ -3683,6 +3683,49 @@ impl<R: Repository> Running<R> {
                 Value::Text(EVIDENCE_LEDGER_PATH.to_owned()),
             ),
             ("observation".to_owned(), observation),
+        ])))
+    }
+
+    /// Checks a proposed withdrawal and returns it with the original observation.
+    /// # Errors
+    /// The caller lacks the required authority, or the withdrawal or ledger link refused.
+    pub fn preview_profile_withdrawal(&self, args: &Value) -> Result<Value, Failure> {
+        if !self.state.authorities.contains(&CommandAuthority::Propose) {
+            return Err(Failure::inspection(
+                "unauthorized",
+                "previewing an evidence withdrawal needs the Propose authority",
+            ));
+        }
+        let mut ledger = self.profile_edition_ledger()?;
+        let input = args
+            .as_object()
+            .filter(|fields| fields.len() == 1)
+            .and_then(|fields| fields.get("revocation"))
+            .ok_or_else(|| Failure::inspection("invalid_input", "Give one evidence withdrawal."))?;
+        let record = RevocationRecord::read(input).map_err(|refusals| {
+            refusals.first().map_or_else(
+                || Failure::inspection("invalid_input", "The withdrawal could not be read."),
+                Failure::from,
+            )
+        })?;
+        let subject = record.revokes().to_owned();
+        let revocation = record.to_value();
+        ledger
+            .revoke(record)
+            .map_err(|error| Failure::from(&error))?;
+        let observation = ledger.observation(&subject).ok_or_else(|| {
+            Failure::inspection(
+                "evidence_link_missing",
+                "The withdrawal has no observation.",
+            )
+        })?;
+        Ok(Value::Object(BTreeMap::from([
+            (
+                "path".to_owned(),
+                Value::Text(EVIDENCE_LEDGER_PATH.to_owned()),
+            ),
+            ("revocation".to_owned(), revocation),
+            ("observation".to_owned(), observation.to_value()),
         ])))
     }
 

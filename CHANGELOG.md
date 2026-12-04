@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1271 — preview evidence withdrawals
+
+Review the withdrawal and its active subject.
+
 ## STITCHCAD-G1-1270 — save observations on desktop
 
 Save the reviewed record in the project folder.
@@ -147,16 +151,12 @@ Browser previews questions and open answers, matches the terminal edition and pr
 ## STITCHCAD-G1-1218 — preview typed Factory Profile answers
 API/MCP previews match named-DXF terminal editions. Typed answers and open unknowns survive, and preview leaves the project empty.
 ## STITCHCAD-G1-1217 — share the guided Factory Profile questions
-
 API/MCP and terminal share four typed named-DXF questions with an unknown choice. Focused checks preserve the transcript and edition.
 ## STITCHCAD-G1-1216 — save graded DXF sets in the desktop app
-
-The desktop Grading panel saves all three modes and lists every file. The macOS build and focused checks match the CLI bytes and keep a later disk edit intact after a refused save.
+Desktop saves all three modes and lists every file. macOS checks match CLI bytes and preserve newer disk edits after a refused save.
 ## STITCHCAD-G1-1215 — download graded DXF sets in the browser
-
 Browser Grading offers all three modes with one link per file and record. The release worker and page checks match ten files from MCP. The graded rule refusal keeps the sample and offers no files.
 ## STITCHCAD-G1-1214 — stage complete grading output sets
-
 Both grading commands stage complete file sets. MCP refusals leave no partial export for a later save. The focused checks retained a previous family and matched the frozen bytes for every export mode.
 ## STITCHCAD-G1-1213 — check the extreme sizes in the desktop app
 

@@ -7228,7 +7228,7 @@ fn profile_numeric_requirement_preview_preserves_exact_millimetres() {
 }
 
 #[test]
-fn profile_evidence_listing_keeps_only_matching_observations() {
+fn profile_evidence_listing_and_withdrawal_preview_preserve_history() {
     let directory = project("profile-evidence-list");
     let mut server = Server::start(&directory, &[]);
     let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
@@ -7290,9 +7290,15 @@ fn profile_evidence_listing_keeps_only_matching_observations() {
         .collect();
     events.push(format!(r#"{{"revocation":{withdrawal}}}"#));
     events.extend(
-        [current, wrong_value, wrong_system, wrong_target, future]
-            .into_iter()
-            .map(|record| format!(r#"{{"observation":{record}}}"#)),
+        [
+            &current,
+            &wrong_value,
+            &wrong_system,
+            &wrong_target,
+            &future,
+        ]
+        .into_iter()
+        .map(|record| format!(r#"{{"observation":{record}}}"#)),
     );
     let ledger = format!(r#"{{"schema_version":1,"events":[{}]}}"#, events.join(","));
     let ledger_path = directory.join("profiles/evidence.json");
@@ -7366,7 +7372,73 @@ fn profile_evidence_listing_keeps_only_matching_observations() {
         );
     }
     assert_eq!(reader.call("trace", "{}").expect("after query"), trace);
+    let withdrawal = r#"{"revocation":{"id":"ev:review-withdrawal","revokes":"ev:current","observer":"Synthetic fixture","date":"2026-12-04","reason":"Receiver run was withdrawn"}}"#;
+    assert_eq!(
+        reader
+            .call("preview_profile_withdrawal", withdrawal)
+            .expect_err("preview needs Propose authority")
+            .0,
+        "unauthorized"
+    );
     reader.close();
+    let mut server = Server::start(&directory, &[]);
+    server
+        .call("open_project", "{}")
+        .expect("open saved project");
+    let trace = server.call("trace", "{}").expect("before preview");
+    let checked = server
+        .call("preview_profile_withdrawal", withdrawal)
+        .expect("preview the active withdrawal");
+    let checked = checked.as_object().expect("preview fields");
+    assert_eq!(checked["path"].as_text(), Some("profiles/evidence.json"));
+    assert_eq!(
+        checked["observation"],
+        parse(&current).expect("original observation")
+    );
+    let request = parse(withdrawal).expect("withdrawal request");
+    assert_eq!(
+        checked["revocation"],
+        request.as_object().expect("request")["revocation"]
+    );
+    for (withdrawal, code) in [
+        (
+            withdrawal.replace("ev:current", "ev:first"),
+            "evidence_link_inactive",
+        ),
+        (
+            withdrawal.replace("ev:current", "ev:correction"),
+            "evidence_link_inactive",
+        ),
+        (
+            withdrawal.replace("ev:current", "ev:missing"),
+            "evidence_link_missing",
+        ),
+        (
+            withdrawal.replace("ev:review-withdrawal", "ev:withdrawal"),
+            "evidence_id_used",
+        ),
+        (
+            withdrawal.replace("2026-12-04", "2026-02-31"),
+            "profile_field_malformed",
+        ),
+    ] {
+        assert_eq!(
+            server
+                .call("preview_profile_withdrawal", &withdrawal)
+                .expect_err("refused withdrawal")
+                .0,
+            code
+        );
+    }
+    assert_eq!(
+        server
+            .call("list_profile_evidence", query)
+            .expect("listing after previews")
+            .as_object(),
+        Some(report)
+    );
+    assert_eq!(server.call("trace", "{}").expect("after previews"), trace);
+    server.close();
     assert_eq!(
         std::fs::read_to_string(&ledger_path).expect("ledger bytes"),
         ledger

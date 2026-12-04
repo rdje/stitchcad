@@ -992,6 +992,28 @@ event and appends the correction. If the project was saved elsewhere
 after it was opened, reopen it and review the change against the
 updated ledger before trying again.
 
+### Preview a withdrawal
+
+Open the project and call `preview_profile_withdrawal` with Inspect
+and Propose authority. For example, give this new withdrawal ID and
+name an active observation you need to withdraw.
+
+```json
+{
+  "revocation": {
+    "id": "ev:2026-07-14:units-withdrawal",
+    "revokes": "ev:2026-07-14:units#acme",
+    "observer": "Factory test operator",
+    "date": "2026-07-14",
+    "reason": "The operator withdrew this receiver run."
+  }
+}
+```
+
+Review the withdrawal, original observation and ledger path in the
+reply. The preview checks the date, fresh ID and active subject. An
+observation already replaced or withdrawn is ineligible.
+
 ### Record an observation in the browser
 
 In **Factory Profile**, open **Saved editions**, choose an edition and
@@ -1185,6 +1207,7 @@ $ cargo test -p sc-profiles --test schema
 | `EvidenceLedger::load` | Reads and validates the project's observation and withdrawal history |
 | `EvidenceLedger::stage` | Stages the append-only history for the project's next save |
 | `observation` | The complete typed evidence record supplied to the observation preview |
+| `revocation` | The complete withdrawal record supplied to the withdrawal preview |
 | `profiles/evidence.json` | Project-relative evidence ledger |
 | `supersedes` | The earlier observation that a new one cites for replacement |
 | `revokes` | The active observation that a withdrawal ends |
