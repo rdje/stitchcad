@@ -96,6 +96,18 @@
             <button id="grade-with-rules" type="button" disabled>Grade with rules</button>
             <button id="check-extreme-sizes" type="button" disabled>Check extreme sizes</button>
           </div>
+          <form id="graded-export-form">
+            <fieldset id="graded-export-controls" disabled>
+              <label for="graded-export-mode">Graded DXF mode</label>
+              <select id="graded-export-mode">
+                <option value="base_plus_rules">Named layers + rule file (R12)</option>
+                <option value="embedded_rules">Numbered layers + rule file (R13)</option>
+                <option value="all_contours">All size contours (R13)</option>
+              </select>
+              <button type="submit">Prepare graded export</button>
+            </fieldset>
+            <div class="downloads" id="graded-downloads"></div>
+          </form>
           <section id="regeneration-result" aria-labelledby="regeneration-title" hidden>
             <h3 id="regeneration-title"></h3>
             <section id="extreme-checks" aria-labelledby="extreme-checks-title" hidden>

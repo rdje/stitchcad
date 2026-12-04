@@ -121,7 +121,10 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #grading-sizes li { padding: .2rem .55rem; border: 1px solid #c3d6c9; border-radius: .3rem; overflow-wrap: anywhere; }
 #grading-notice { margin: 0; overflow-wrap: anywhere; }
 .grading-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
-.grading-actions, #regeneration-result { margin-block-start: .9rem; }
+.grading-actions, #graded-export-form, #regeneration-result { margin-block-start: .9rem; }
+#graded-export-form label { color: #53665b; }
+#graded-export-mode { min-width: 0; max-width: 100%; }
+#graded-downloads:not(:empty) { margin-block-start: .45rem; overflow-wrap: anywhere; }
 #regeneration-title { margin: 0 0 .45rem; font-size: .9rem; }
 #regeneration-result details { padding: .3rem 0; border-top: 1px solid #d6e0d9; overflow-wrap: anywhere; }
 #regeneration-result summary { cursor: pointer; }

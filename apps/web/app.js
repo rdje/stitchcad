@@ -37,6 +37,10 @@ const gradingNotice = document.getElementById("grading-notice");
 const regenerateSizes = document.getElementById("regenerate-sizes");
 const gradeWithRules = document.getElementById("grade-with-rules");
 const checkExtremeSizes = document.getElementById("check-extreme-sizes");
+const gradedExportForm = document.getElementById("graded-export-form");
+const gradedExportControls = document.getElementById("graded-export-controls");
+const gradedExportMode = document.getElementById("graded-export-mode");
+const gradedDownloads = document.getElementById("graded-downloads");
 const regenerationResult = document.getElementById("regeneration-result");
 const regenerationTitle = document.getElementById("regeneration-title");
 const regenerationSizes = document.getElementById("regeneration-sizes");
@@ -308,6 +312,11 @@ function clearExports() {
   clearDownload(exportRecord);
 }
 
+function clearGradedExports() {
+  for (const link of gradedDownloads.children) clearDownload(link);
+  gradedDownloads.replaceChildren();
+}
+
 function offerDownload(link, filename, contents, mime) {
   link.href = URL.createObjectURL(new Blob([contents], {type: mime}));
   link.download = filename;
@@ -481,6 +490,7 @@ async function start() {
       previous?.close();
       state = opened.state;
       clearExports();
+      clearGradedExports();
       clearDownload(projectDownload);
       projectName.textContent = opened.name;
       project.hidden = false;
@@ -512,6 +522,7 @@ async function start() {
     regenerateSizes.disabled = busy || gradingDetails.hidden;
     gradeWithRules.disabled = regenerateSizes.disabled;
     checkExtremeSizes.disabled = regenerateSizes.disabled;
+    gradedExportControls.disabled = regenerateSizes.disabled;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
@@ -573,6 +584,35 @@ async function start() {
   checkExtremeSizes.addEventListener("click", () => runGrading(
     checkExtremeSizes, "check_extremes", "Checking the smallest and largest sizes…", "Extreme-size report ready.",
   ));
+
+  gradedExportMode.addEventListener("change", clearGradedExports);
+  gradedExportForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (gradedExportControls.disabled) return;
+    const mode = gradedExportMode.value;
+    await projectOperation("Preparing graded export…", async () => {
+      clearGradedExports();
+      const result = await active.request("act", {
+        do: "export_graded", mode, semantics: "sew_as_1", path: "exports/graded-" + mode,
+      });
+      if (result.failed) throw new Error(result.status);
+      if (!result.files?.length) throw new Error("The graded export returned no files.");
+      clearDownload(projectDownload);
+      try {
+        for (const file of result.files) {
+          const link = document.createElement("a");
+          const mime = file.path.endsWith(".json") ? "application/json" : "application/octet-stream";
+          offerExport(link, file, mime);
+          link.textContent = "Download " + link.download;
+          gradedDownloads.append(link);
+        }
+      } catch (error) {
+        clearGradedExports();
+        throw error;
+      }
+      showStatus(result.status);
+    });
+  });
 
   saveProject.addEventListener("click", () => projectOperation("Preparing project image…", async () => {
     clearDownload(projectDownload);

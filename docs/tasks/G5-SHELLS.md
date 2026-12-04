@@ -50,11 +50,11 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2`
   Status: `done`
 - ID: `G5-SHELLS.2.open`
-  Status: `done` (`0d6bbefb`, saved revision, diagnostic and refused-image checks).
+  Status: `done` (`0d6bbefb`, revision and refused-image checks).
 - ID: `G5-SHELLS.2.host`
   Status: `done` (`6e17538d`, folder open, both renderers and D480).
 - ID: `G5-SHELLS.2.export`
-  Status: `done` (`2ec5d029`, nine browser downloads matched native CLI bytes).
+  Status: `done` (`2ec5d029`, nine downloads matched CLI bytes).
 - ID: `G5-SHELLS.2.persist`
   Status: `done`
 - ID: `G5-SHELLS.2.persist.image`
@@ -62,7 +62,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.persist.indexeddb`
   Status: `done` (`c7c16b16`, restart, D482 and D484 passed).
 - ID: `G5-SHELLS.2.cancel`
-  Status: `done` (`68d9b8d9`, canceled open kept the active project).
+  Status: `done` (`68d9b8d9`, cancel kept the project).
 - ID: `G5-SHELLS.2.verify`
   Status: `done` (`b91325ca`, Chrome profile measured).
 - ID: `G5-SHELLS.3`
@@ -86,13 +86,13 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.nav.x11`
   Status: `done` (1187, Xorg viewport proof).
 - ID: `G5-SHELLS.3.pick.range`
-  Status: `done` (1166, D489, exact searches of wide edges and vertices).
+  Status: `done` (1166, D489, exact wide searches).
 - ID: `G5-SHELLS.3.pick.web`
-  Status: `done` (`2373c618`, both browser renderers and keyboard pick).
+  Status: `done` (`2373c618`, both renderers and keyboard).
 - ID: `G5-SHELLS.3.snap.web`
-  Status: `done` (`33fab3a3`, D490, both renderers snap the same corner).
+  Status: `done` (`33fab3a3`, D490, same corner on both renderers).
 - ID: `G5-SHELLS.3.measure.web`
-  Status: `done` (`0d03d92c`, D492, exact draft length rounding).
+  Status: `done` (`0d03d92c`, D492, exact length rounding).
 - ID: `G5-SHELLS.3.measure.units`
   Status: `done` (`1e166c91`, units persist on open).
 - ID: `G5-SHELLS.3.labels.web`
@@ -123,7 +123,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.list.web`
   Status: `done` (1185, Rust and worker checks).
 - ID: `G5-SHELLS.4.list.native`
-  Status: `done` (`de50b2c7`, D503, macOS 27.2.1 shows five M × 1 rows, keeps on refusal, clears undrafted, seven hashes match).
+  Status: `done` (`de50b2c7`, D503, macOS 27.2.1 five M × 1 rows, refusal/undrafted transitions, seven hashes).
 - ID: `G5-SHELLS.4.select.web`
   Status: `done` (1189, closed browser cut outline).
 - ID: `G5-SHELLS.4.select.native`
@@ -145,13 +145,13 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.materials.native`
   Status: `done` (1198, native shows the same checked material as web).
 - ID: `G5-SHELLS.4.layer-index`
-  Status: `done` (1199, saved assembly layers, inheritance and refusal via MCP).
+  Status: `done` (1199, layer inheritance and refusal via MCP).
 - ID: `G5-SHELLS.4.layer-index.web`
   Status: `done` (1200, browser shows the checked assembly layer).
 - ID: `G5-SHELLS.4.layer-index.native`
   Status: `done` (1201, native shows the checked assembly layer).
 - ID: `G5-SHELLS.4.labels.export-parity`
-  Status: `done` (1202, default A0 PDF contains the six authored skirt labels once).
+  Status: `done` (1202, A0 PDF holds each of six skirt labels once).
 - ID: `G5-SHELLS.5`
   Status: `in_progress`
   Goal: show sizes, base, both paths, interchange modes, equivalence, tolerance and bounded divergence. Check extremes.
@@ -180,7 +180,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.output-atomicity`
   Status: `done` (1214, D509). MCP `XS Petite` rule refusals leave no partial files after save. Prior family and all mode digests match.
 - ID: `G5-SHELLS.5.export.web`
-  Status: `pending` (browser downloads for all three graded modes).
+  Status: `done` (1215, ten files match MCP). D510 guide's planned paths and D511 availability's stale G1 limits corrected.
+- ID: `G5-SHELLS.5.export.native`
+  Status: `pending` (all three modes from the active drawing).
 - ID: `G5-SHELLS.6`
   Status: `pending`
   Goal: edit parameters, constraints and evidence with artifact effects. Use `sc-api` parameter and diagnostic templates for questions.
@@ -214,18 +216,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5.export.web` | `pending` | Offer complete graded file sets. |
+| 1 | `G5-SHELLS.5.export.native` | `pending` | Save complete graded file sets. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.5.output-atomicity
+### G5-SHELLS.5.export.web
 
-- [x] Root cause — `python3 -I -B target/tmp/check-graded-output-atomicity.py` against old MCP got 3 files after 2 refusals and save (rc=1). Both session writers staged files before rule encoding.
-- [x] Addressed — same invocation on rebuilt MCP got two refusals and `files []` after save (rc=0).
-- [x] No regression — `cargo test -p sc-cli --test modes a_rule_file_refusal_leaves_the_entire_grading_output_set_unchanged -- --exact` and `every_file_of_every_mode_is_what_was_frozen` each pass (rc=0).
+- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-graded-export.mjs` found no Grading export form (rc=1). The page only offered sample exports.
+- [x] Addressed — same command gives 4, 4 and 2 downloads, byte-equal to MCP, and an `XS Petite` refusal (rc=0).
+- [x] No regression — `cargo test -p sc-viewer --test shell graded_downloads_match_the_complete_saved_file_sets -- --exact` passes with the same sample, recording and save bytes (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: exact Rust, MCP refusal replay, book and censuses pass.
+2026-12-04 UTC: release Wasm, page harness, exact Rust and book pass. Live browser proof belongs to `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1214.
+Seed `0e468ab0`. STITCHCAD-G1-1215.

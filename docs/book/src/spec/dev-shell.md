@@ -58,7 +58,7 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `regenerate` | Regenerate from recipe in the browser Grading panel |
 | `grade` | Grade with rules in the browser Grading panel |
 | `check_extremes` | Check extreme sizes in the browser Grading panel |
-| `export_graded` | Not offered yet: the viewer draws one size |
+| `export_graded` | Prepare graded export in the browser Grading panel |
 | `edit_edge` | Not offered yet: the viewer does not name a piece's edges |
 | `references` | Not offered yet: the viewer does not name a piece's edges |
 | `repair_reference` | Not offered yet: the viewer does not name a piece's edges |

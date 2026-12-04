@@ -19,7 +19,7 @@ real product path passes its check. Commits and leaves do not move it.
 | G2 | 7 | 8 | A reference skirt is drafted and exported correctly |
 | G3 | 10 | 11 | Every garment the roadmap names drafts, grades and exports |
 | G4 | 5 | 8 | Factory profiles work, including what is still unknown |
-| G5 | 0 | 6 | The [native shell](spec/native-desktop.md) draws saved projects on macOS and Linux. The [browser app](spec/browser-capabilities.md) saves and reopens project images and local copies. The [browser Grading panel](spec/browser-capabilities.md#grade-with-rules-and-compare-the-paths) and [desktop Grading panel](spec/native-desktop.md#grade-with-rules-and-compare-the-paths) compare both paths |
+| G5 | 0 | 6 | The [native shell](spec/native-desktop.md) draws saved projects on macOS and Linux. The [browser app](spec/browser-capabilities.md) saves and reopens project images and local copies. Both Grading panels compare paths, and the [browser panel](spec/browser-capabilities.md#export-a-graded-set) offers all three graded export modes |
 | G6 | 0 | 7 | The conformance lab shows it holds up outside this repository |
 
 Run it yourself:
@@ -103,8 +103,8 @@ Every G1 clause counts as met, each with its stated limits. This is where they s
 | --- | --- | --- | --- | --- |
 | `G1-01` | Three runtime profiles compile | met | [All three build](spec/runtime-profiles.md), each with its own command. The headless one pulls in no viewport or GUI, and the browser artifact asks its host for nothing. Compiling is all this proves | `.11` |
 | `G1-02` | A real browser run: load, evaluate a recipe, one CSP constraint, save and reopen, render, export | met | [Real Chrome runs all six steps](spec/browser-capabilities.md) across two browser processes, and its results equal the native program's. The drawing is a schematic, because drafting is G2 | `.12` |
-| `G1-03` | Canvas-hosting spike for ADR-0002 | met | [Measured on the declared corpus](spec/canvas-hosting.md): WebGPU in the browser and native wgpu on the desktop. The verdict holds for macOS only, because no Windows or Linux machine with a display exists here | `.13` |
-| `G1-04` | Command bus with revision checks and undo | met | [The command line](spec/command-line.md) drives it for real: measurement edits, a refused stale revision, undo and redo. The bus's other commands are still library only | `.6` |
+| `G1-03` | Canvas-hosting spike for ADR-0002 | met | The [original macOS spike](spec/canvas-hosting.md) measured browser WebGPU and desktop wgpu on the declared corpus. Later [Linux viewport checks](spec/native-desktop.md) cover Wayland and Xorg in a VM | `.13` |
+| `G1-04` | Command bus with revision checks and undo | met | The [command-line proof](spec/command-line.md) covers measurement edits, a refused stale revision, undo and redo. The [current command surface](spec/api-and-mcp.md) also includes drafting, grading and exports | `.6` |
 | `G1-05` | Crash-consistent save and recovery | met | [A project](spec/project-store.md) survives a crash at every step of a save, a migration and an autosave, and a killed process, on a real directory. Power loss is not tested, and the browser side comes with the browser run | `.7` |
 | `G1-06` | License-compatible solver builds on all targets | met | [The kernel](spec/constraints.md) builds natively and for the browser with no dependencies, and is in the headless and browser profiles. [The license census](build-and-checks.md#the-license-census) finds no copyleft. Windows is not built anywhere yet | `.15` |
 | `G1-07` | Browser capability matrix with tested versions and limitations | met | [The matrix](spec/browser-capabilities.md) states one Chrome on one machine. Other browsers are listed as not tested, and they belong to G5 | `.12` |

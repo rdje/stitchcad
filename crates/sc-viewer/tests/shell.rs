@@ -380,6 +380,65 @@ fn a_browser_export_exposes_the_current_companion_when_the_writer_makes_one() {
 }
 
 #[test]
+fn graded_downloads_match_the_complete_saved_file_sets() {
+    let mut shell = open();
+    let sample = shell.state();
+    let sample = sample.as_object().expect("sample state");
+    let mut downloads = BTreeMap::new();
+    for (mode, suffixes) in [
+        (
+            "base_plus_rules",
+            &[".dxf", ".dxf.record.json", ".rul", ".rul.record.json"][..],
+        ),
+        (
+            "embedded_rules",
+            &[".dxf", ".dxf.record.json", ".rul", ".rul.record.json"][..],
+        ),
+        ("all_contours", &[".dxf", ".dxf.record.json"][..]),
+    ] {
+        let output = act(
+            &mut shell,
+            &format!(
+                r#"{{"do":"export_graded","mode":"{mode}","semantics":"sew_as_1","path":"exports/{mode}"}}"#
+            ),
+        );
+        assert!(!failed(&output), "{}", status(&output));
+        assert!(!output.contains_key("file"));
+        assert_eq!(output["lines"], sample["lines"]);
+        assert_eq!(output["revision"], sample["revision"]);
+        let files = output["files"].as_list().expect("exported files");
+        assert_eq!(files.len(), suffixes.len());
+        for (file, suffix) in files.iter().zip(suffixes) {
+            let file = file.as_object().expect("file download");
+            let path = format!("exports/{mode}{suffix}");
+            assert_eq!(file["path"].as_text(), Some(path.as_str()));
+            let bytes = hex(file["hex"].as_text().expect("download bytes"));
+            assert_eq!(
+                file["sha256"].as_text(),
+                Some(sc_store::sha256_hex(&bytes).as_str())
+            );
+            downloads.insert(path, bytes);
+        }
+    }
+
+    let denied = act(
+        &mut shell,
+        r#"{"do":"export_graded","mode":"all_contours","semantics":"cut_as_1","path":"exports/refused"}"#,
+    );
+    assert!(failed(&denied));
+    assert!(status(&denied).contains("sew_as_1"));
+    assert!(!denied.contains_key("files"));
+    let saved =
+        image_from_text(&shell.save_project_image().expect("saved image")).expect("project files");
+    let mut replayed = MemoryRepository::new();
+    replay(&shell.recording(), &mut replayed).expect("replay the session");
+    for (path, bytes) in downloads {
+        assert_eq!(file_of(&saved, &path), bytes);
+        assert_eq!(file_of(&replayed, &path), bytes);
+    }
+}
+
+#[test]
 fn regenerating_from_the_shell_matches_the_session_and_preserves_the_sample() {
     let mut shell = open();
     let image = shell.save_project_image().expect("save the sample");

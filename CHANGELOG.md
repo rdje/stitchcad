@@ -7,10 +7,13 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1215 — download graded DXF sets in the browser
+
+Browser Grading offers all three modes with one link per file and record. The release worker and page checks match ten files from MCP. The graded rule refusal keeps the sample and offers no files.
+
 ## STITCHCAD-G1-1214 — stage complete grading output sets
 
 Both grading commands stage complete file sets. MCP refusals leave no partial export for a later save. The focused checks retained a previous family and matched the frozen bytes for every export mode.
-
 ## STITCHCAD-G1-1213 — check the extreme sizes in the desktop app
 
 Native Grading shows end sizes, verdicts and the local rule reader for the active drawing. The macOS build and focused checks passed. D509 schedules the repair for partial files after a graded export refusal.
@@ -26,15 +29,12 @@ Browser Grading rebuilds every declared size with rules, then shows size digests
 ## STITCHCAD-G1-1209 — document the reference skirt's grading differences
 
 The book distinguishes matching sew outlines from the 16 waist-seam findings. A focused check reads the finding count, affected sizes, largest difference and tolerance from the engine report.
-
 ## STITCHCAD-G1-1208 — measure closure intake in each graded size
 
 Rule reconstruction measures dart, tuck and pleat intake on each rebuilt sew line. The edited reference skirt grades all five sizes, and the sample still checks its declared intake.
-
 ## STITCHCAD-G1-1207 — regenerate the native size set from its recipe
 
 Native Grading uses the session that drew the sample. The macOS build and focused checks passed for the current drawing, stale requests, later disk edits and the five-size report.
-
 ## STITCHCAD-G1-1206 — regenerate the browser size set from its recipe
 
 Browser Grading runs the session recipe for all sizes and shows their digests and seam findings. The release worker matched the CLI report for five sizes and preserved the saved sample after success or refusal.

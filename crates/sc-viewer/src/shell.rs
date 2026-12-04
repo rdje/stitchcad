@@ -47,7 +47,7 @@ pub const COVERAGE: [(&str, &str); 29] = [
     ),
     (
         "export_graded",
-        "Not offered yet: the viewer draws one size",
+        "Prepare graded export in the browser Grading panel",
     ),
     (
         "references",
@@ -181,6 +181,12 @@ fn export_file(path: &str, bytes: &[u8]) -> BTreeMap<String, Value> {
     ])
 }
 
+#[derive(Debug)]
+enum Exported {
+    Draft(Value),
+    Graded(Vec<Value>),
+}
+
 /// A session open in the shell.
 #[derive(Debug)]
 pub struct Shell {
@@ -198,7 +204,7 @@ pub struct Shell {
     measurement_unit: DisplayUnit,
     status: String,
     failed: bool,
-    file: Option<Value>,
+    exported: Option<Exported>,
 }
 
 impl Shell {
@@ -327,7 +333,7 @@ impl Shell {
             measurement_unit: DisplayUnit::MILLIMETRES,
             status: "opened".to_owned(),
             failed: false,
-            file: None,
+            exported: None,
         })
     }
 
@@ -386,6 +392,11 @@ impl Shell {
         }
     }
 
+    fn exported_bytes(&self, path: &str) -> Option<Vec<u8>> {
+        let path = FilePath::new(path).ok()?;
+        self.disk.read(&path).ok().flatten()
+    }
+
     fn export(&mut self, step: &Value) {
         let fields = step.as_object();
         let path = fields
@@ -400,12 +411,7 @@ impl Shell {
             self.say(format!("export: {}", said(&failure)), true);
             return;
         }
-        let file_bytes = |path| {
-            FilePath::new(path)
-                .ok()
-                .and_then(|path| self.disk.read(&path).ok().flatten())
-        };
-        let Some(bytes) = file_bytes(&path) else {
+        let Some(bytes) = self.exported_bytes(&path) else {
             self.say(format!("export: {path} is not in the project"), true);
             return;
         };
@@ -415,7 +421,7 @@ impl Shell {
             .and_then(Value::as_text);
         if format != Some("canonical") {
             let record = format!("{path}.record.json");
-            let Some(contents) = file_bytes(&record) else {
+            let Some(contents) = self.exported_bytes(&record) else {
                 self.say(format!("export: {record} is not in the project"), true);
                 return;
             };
@@ -424,8 +430,34 @@ impl Shell {
                 Value::Object(export_file(&record, &contents)),
             );
         }
-        self.file = Some(Value::Object(file));
+        self.exported = Some(Exported::Draft(Value::Object(file)));
         self.say(format!("exported {path}, {} bytes", bytes.len()), false);
+    }
+
+    fn prepare_graded_export(&mut self, step: &Value) -> Result<Vec<Value>, String> {
+        let record = self.issue(step).map_err(|failure| said(&failure))?;
+        let files = record
+            .as_object()
+            .and_then(|record| record.get("result"))
+            .and_then(Value::as_object)
+            .and_then(|result| result.get("files"))
+            .and_then(Value::as_list)
+            .filter(|files| !files.is_empty())
+            .ok_or_else(|| "The graded export returned no files.".to_owned())?;
+        self.issue(&step_named("save"))
+            .map_err(|failure| said(&failure))?;
+        files
+            .iter()
+            .map(|file| {
+                let path = file
+                    .as_text()
+                    .ok_or_else(|| "The graded export returned an invalid file path.".to_owned())?;
+                let bytes = self
+                    .exported_bytes(path)
+                    .ok_or_else(|| format!("{path} is not in the project."))?;
+                Ok(Value::Object(export_file(path, &bytes)))
+            })
+            .collect()
     }
 
     fn rung_for(&self) -> usize {
@@ -491,7 +523,7 @@ impl Shell {
 
     /// Does what the page asks: an edit through the bus, or a change of view. Returns the whole state to draw.
     pub fn act(&mut self, action: &str) -> Value {
-        self.file = None;
+        self.exported = None;
         match parse(action) {
             Ok(action) => self.dispatch(&action),
             Err(error) => self.say(format!("the action: {error}"), true),
@@ -523,6 +555,18 @@ impl Shell {
                 };
             }
             "export_pattern" => return self.export(action),
+            "export_graded" => {
+                return match self.prepare_graded_export(action) {
+                    Ok(files) => {
+                        self.say(
+                            format!("Prepared {} graded export files.", files.len()),
+                            false,
+                        );
+                        self.exported = Some(Exported::Graded(files));
+                    }
+                    Err(reason) => self.say(format!("Graded export: {reason}"), true),
+                };
+            }
             "zoom" => self.zoom(
                 !matches!(fields.get("closer"), Some(Value::Bool(false))),
                 int("x"),
@@ -757,8 +801,12 @@ impl Shell {
             "selected".to_owned(),
             self.selection().unwrap_or(Value::Null),
         );
-        if let Some(file) = &self.file {
-            fields.insert("file".to_owned(), file.clone());
+        if let Some(exported) = &self.exported {
+            let (field, value) = match exported {
+                Exported::Draft(file) => ("file", file.clone()),
+                Exported::Graded(files) => ("files", Value::List(files.clone())),
+            };
+            fields.insert(field.to_owned(), value);
         }
         fields
     }

@@ -140,6 +140,30 @@ The comparison also shows differences against recipe regeneration. The
 canvas keeps the sample and the check writes no project files.
 [Extreme-size checks](grading.md#the-two-ends-of-the-set)
 
+## Export a graded set
+
+Open the reference skirt and choose **Grading**. Select a **Graded DXF
+mode**, choose **Prepare graded export**, and download the files listed
+below the button. Keep each DXF, its rule file when present, and their
+records together.
+
+| Choice | Files |
+| --- | --- |
+| **Named layers + rule file (R12)** | `graded-base_plus_rules.dxf`, `graded-base_plus_rules.rul` and both records |
+| **Numbered layers + rule file (R13)** | `graded-embedded_rules.dxf`, `graded-embedded_rules.rul` and both records |
+| **All size contours (R13)** | `graded-all_contours.dxf` and its record |
+
+For the numbered rule mode the DXF holds the grade-point identifiers and
+the accompanying rule file holds the deltas. All three use the sew line
+for grading and leave allowance generation to the receiver. The records
+state the losses and the current receiver evidence.
+
+Preparing an export adds its files to the open project image under
+`exports/`. Use **Save project image** to keep those files with the project.
+The canvas keeps showing the base and the originally opened folder stays
+untouched. If a rule mode refuses a size label such as `XS Petite`, the
+panel offers no files for that attempt. [The three grading modes](grading.md#the-three-modes)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project
