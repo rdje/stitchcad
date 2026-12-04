@@ -31,16 +31,13 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.targets`
   Status: `in_progress`
 - ID: `G5-SHELLS.1.targets.build`
-  Status: `done`
-  Evidence: `e15383ac` (build matrix, D472).
+  Status: `done` (`e15383ac`, build matrix, D472).
 - ID: `G5-SHELLS.1.targets.surface`
   Status: `done`
 - ID: `G5-SHELLS.1.targets.surface.windows`
-  Status: `done`
-  Evidence: `779b502f`. DX12 and reparse refusal, D473–D475.
+  Status: `done` (`779b502f`, DX12 and reparse refusal, D473–D475).
 - ID: `G5-SHELLS.1.targets.surface.linux`
-  Status: `done`
-  Evidence: `1d53e7d6` (X11, D476–D477).
+  Status: `done` (`1d53e7d6`, X11, D476–D477).
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
 - ID: `G5-SHELLS.1.targets.verify.wayland`
@@ -151,7 +148,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
   Status: `done`
   Evidence: STITCHCAD-G1-1184. Wayland draws six labels with GTK navigation and measurement.
 - ID: `G5-SHELLS.4`
-  Status: `in_progress`
+  Status: `done` (focused verification, live checks in `.10`).
   Goal: piece list, selection, names, multiplicity, mirroring, fold, face/wrong-side, material, layer and labels. Acceptance: editable Piece fields or reasons for read-only values, and preview labels match exports.
 - ID: `G5-SHELLS.4.list.web`
   Status: `done`
@@ -198,6 +195,9 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.layer-index.native`
   Status: `done`
   Evidence: STITCHCAD-G1-1201. Native shows the checked assembly layer.
+- ID: `G5-SHELLS.4.labels.export-parity`
+  Status: `done`
+  Evidence: STITCHCAD-G1-1202. All six authored lines appear once in the default A0 PDF of the saved skirt.
 - ID: `G5-SHELLS.5`
   Status: `pending`
   Goal: grading panel for size sets, base size, both paths, equivalence and interchange modes. Acceptance: show path, tolerance and bounded divergence. Check extreme sizes.
@@ -234,16 +234,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.4` | `in_progress` | Printed-label parity. |
+| 1 | `G5-SHELLS.5` | `pending` | Grading panel, starting with size sets. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior native chrome has no assembly layer (`git show 4be28a05:apps/desktop/chrome/src/main.tsx`, `rg` rc=1).
-- [x] Addressed — native build and chrome checks pass for negative, zero and unspecified layers (rc=0).
-- [x] No regression — stale selection, refused open, cut and material previews and five hashes pass (rc=0).
+- [x] Browser and native previews show six authored lines on five pieces (rc=0).
+- [x] `pdftotext -raw pattern-a0.pdf -` finds each line once; browser and MCP PDF bytes match (rc=0).
+- [x] No regression — four saved source files and three image hashes match (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, chrome checks and book pass. Live proof in `.10`.
+2026-12-04 UTC: default A0 label parity. Open/draft/describe/export/save via MCP. Live proof in `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1201.
+Seed `0e468ab0`. STITCHCAD-G1-1202.

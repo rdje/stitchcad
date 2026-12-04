@@ -49,9 +49,10 @@ it again before opening another project.
 
 ## Inspect the draft pieces
 
-Open the reference skirt and choose **Piece list**. The panel shows each
-drafted piece by name, size and cut quantity. For example, `skirt_front`
-shows size M and a cut quantity of one. Choose its name to highlight the
+Open the reference skirt and choose **Piece list**. The panel shows the
+saved draft's piece names, sizes and cut quantities. Edit the source draft
+and reopen the project to update the panel's read-only values. For example,
+`skirt_front` shows size M and a cut quantity of one. Choose its name to highlight the
 entire cut outline in amber. The viewport names the selected piece. Tab to
 a piece name and press **Enter** or **Space** to select it with the keyboard.
 Use **Piece list** again to hide the panel and give the canvas more room.
@@ -62,19 +63,17 @@ in the list. Piece selection leaves the drawing, revision and project files
 intact. Read **Draft label text** below the rows for the selected piece. For
 `skirt_front`, the reference draft says **shell** and has a separate **place
 on fold at CF** line. Scroll inside the panel when the preview is below the visible
-rows. These read-only lines come from the draft, which also supplies the
-[canvas annotations](viewport.md#read-draft-annotations). Change the source
-project and reopen it to update the draft. An export can add or substitute
-labels under its own artifact policy. An undrafted project clears the list
-and preview. A refused open retains both.
+rows. The draft also supplies the canvas annotations. The default **PDF A0** export
+includes the six authored lines from the reference skirt preview. An
+undrafted project clears the list and preview. A refused open retains both.
+[Canvas annotations](viewport.md#read-draft-annotations) · [Printed labels](pdf-output.md#what-is-on-the-paper)
 
 Read **Cut instructions** below the draft label when the source project has
 checked declarations. For example, a panel can show **Face up** and **On
 place_fold**, while a separate paired piece shows **Cut flat** and its
 handedness. The panel also shows the declared label fabric and colorway. The
 reference skirt has fold label text and reports its cut instructions as
-undeclared. Edit the source project and reopen it to change these fields.
-If the named fold edge cannot be found, the browser keeps the drawing
+undeclared. If the named fold edge cannot be found, the browser keeps the drawing
 available and shows the cut-plan diagnostic.
 
 **Material assignment** shows the material name, exact revision and source
@@ -82,8 +81,7 @@ for the selected piece. A panel assigned to **Main cloth** shows revision
 **7** and the source identifier. A facing with an open assignment can show
 **choose facing cloth**. Pieces without an assignment show that it is open.
 The section reads the saved material declarations. **Label fabric** under
-**Cut instructions** still describes the wording for the printed label.
-Change the source project and reopen it to update either field. [Material declarations](command-line.md#previewing-the-release-manifest)
+**Cut instructions** describes the wording for the printed label. [Material declarations](command-line.md#previewing-the-release-manifest)
 
 The release WebAssembly build returned all five rows through the product
 worker for the revision `1` skirt. The focused check exercised outline and
@@ -93,8 +91,7 @@ G5 live browser interaction check remains open.
 **Assembly layer** below the rows shows the selected piece's ordering index.
 An inner panel and its mirrored facing can both show −2, with an explicit 0
 on the lining. **Unspecified** means the piece has no declared or inherited
-layer. Change the draft declaration and reopen the project to update the
-value. [Drafting a garment](command-line.md#drafting-a-garment)
+layer. [Drafting a garment](command-line.md#drafting-a-garment)
 
 ## Save and reopen a project image
 

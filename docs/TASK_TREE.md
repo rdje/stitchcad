@@ -59,7 +59,7 @@ the owning leaf (`PLANNING.1`, then `PLANNING.3`'s coverage map).
 | [`G2-2D`](tasks/G2-2D.md) | §11 gate **G2** — correct 2D slice (vertical proof) | `active` | `.4.third-party-reader.hosted` waits for CI. `.7` waits on a ruler | repo-local |
 | [`G3-GRADING`](tasks/G3-GRADING.md) | §11 gate **G3** — construction & grading | `in_review` | exit review `.14`:10 of 11;G3-05 parked. FreeSewing blocks in `.16` follow G6 | repo-local |
 | [`G4-PROFILES`](tasks/G4-PROFILES.md) | §11 gate **G4** — profiles & uncertainty workflow | `active` | Five of eight clauses met. Hosted oracle, known-good plot and sewing-expert session remain | repo-local |
-| [`G5-SHELLS`](tasks/G5-SHELLS.md) | §11 gate **G5** — application shells & validated 2D UX | `active` | `.4` — printed-label parity. Windows in `.1.targets.verify.hosted` | repo-local |
+| [`G5-SHELLS`](tasks/G5-SHELLS.md) | §11 gate **G5** — application shells & validated 2D UX | `active` | `.5` — grading panel. Windows in `.1.targets.verify.hosted` | repo-local |
 | [`G6-CONFORMANCE`](tasks/G6-CONFORMANCE.md) | §11 gate **G6** — conformance lab & reliability | `proposed` | `.1` — DXF importer + honest loss report | repo-local |
 | [`G7-RELEASE`](tasks/G7-RELEASE.md) | §11 gate **G7** — scoped production declaration | `proposed` | `.1` — independent evidence review | repo-local |
 | [`V1-ASSEMBLY`](tasks/V1-ASSEMBLY.md) | §11 track **V1** — assembly visualization (parallel) | `proposed` | `.1` — `sc-mesh` triangulation (post-G3) | repo-local |

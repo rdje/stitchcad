@@ -53,6 +53,15 @@ tab keeps a readable caption and its true-size outline. The fit check uses a
 conservative width for the PDF's Helvetica text.
 [Helvetica metrics](https://apache.googlesource.com/pdfbox/%2B/2bf3a101fdcc0e4fe23ac9fa77417cedad1f3ae8/pdfbox/src/main/resources/org/apache/pdfbox/resources/afm/Helvetica.afm)
 
+The reference skirt's default A0 export includes the six authored label
+lines from its five pieces, including **place on fold at CF**. The focused
+check compared the browser and native label previews with text extracted
+from the PDF and matched the browser and MCP export bytes. To repeat the
+text check, export **PDF A0** from the saved reference skirt, then run
+`pdftotext -raw pattern-a0.pdf -` from the directory with the PDF. Select
+each piece to compare its **Draft label text** with the corresponding lines.
+[Browser piece inspection](browser-capabilities.md#inspect-the-draft-pieces)
+
 ## Factory Profile previews
 
 The [pinned preview command](command-line.md#exporting-a-factory-profile-pdf-preview)
@@ -262,3 +271,4 @@ Every one is within a pixel, and the error does not grow with distance, so no sc
 | `printpdf` | A PDF library the roadmap names as a candidate |
 | `pdftoppm` | A PDF renderer from xpdf or poppler |
 | `pdfinfo` | A PDF reader from xpdf or poppler |
+| `pdftotext` | Reads the text in a PDF |

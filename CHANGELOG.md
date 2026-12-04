@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1202 — verify the default printed labels match piece inspection
+
+Both piece previews and MCP show the same six authored skirt labels extracted from the default A0 PDF. Native and browser PDF bytes matched, and four source files matched their original bytes.
+
 ## STITCHCAD-G1-1201 — show native assembly layer indices
 
 Native piece inspection shows declared, inherited and unspecified assembly layers. The macOS build and focused chrome checks passed for negative layers, explicit zero and stale selection.
@@ -716,11 +720,9 @@ The roadmap's example validates,and a test reads it out of the roadmap itself. A
 ## STITCHCAD-G1-1026 — the G3 exit review reads 10 met and 1 not met,and every garment the roadmap names is proved
 
 G3 met ten of eleven clauses. An independent drafting engine remains parked with commercial CAD. `git show 5cf60a19 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1025 — what a notch means and how a file says it,in both dialects,with a documented default
 
 Notch types have declared dialect representations. The numbered exports use the required layer 13. `git show 267f4fd6 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1024 — a reader written separately from the format,which agrees and is not an engine
 
 The independent reader puts all graded corners within 10 µm. Independent drafting remains open. `git show 398140d9 -- CHANGELOG.md`.
@@ -736,7 +738,6 @@ The extreme sizes replay written grade rules and report the checks against assum
 ## STITCHCAD-G1-1020 — the two paths compared by quantity,with each finding named and nothing reconciled
 
 The grade report compares both paths by quantity and flags the bodice armhole difference. `git show 611e32aa -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1019 — grade rules and the .rul file,with the difference between the two paths measured
 
 Named grade rules rebuild each size. Bodice curves differ up to 4.5 mm between the two paths. `git show 32077fae -- CHANGELOG.md`.
@@ -764,7 +765,6 @@ The sewing graph is saved through the bus. The skirt's seven seams walk to a mat
 ## STITCHCAD-G1-1012 — closures with their meaning,and slash and spread from the recipe
 
 Darts, tucks, pleats and gathers carry measured intake. Drafting applies slash and spread each time. `git show 4f4cd2b5 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1011 — the G2 exit review,and what a person can measure
 
 G2's review reads 7 met,1 not met:a printed square on paper,which needs a person. Physical evaluation now says how,in five minutes,and how to make and measure a first toile,with each assumed constant's falsifying measurement and a record a test reads. Nothing has been performed. The frontier moves to G3.

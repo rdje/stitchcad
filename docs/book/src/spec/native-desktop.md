@@ -162,9 +162,10 @@ hardware rendering measurements, interactive drafting and installation.
 ## Inspect the draft pieces
 
 Open the reference skirt and choose **Piece list** in the top bar. The panel
-shows each piece's name, size and cut quantity in name order. Its caption
-gives the active project and revision. Scroll inside the panel to see more
-rows. Choose **Piece list** again to restore the project summary.
+shows the saved draft's name, size and cut quantity for each piece in name
+order. Its caption gives the active project and revision. Edit the source
+draft and reopen it to update these read-only values. Scroll inside the panel
+to see more rows. Choose **Piece list** again to restore the project summary.
 
 Choose a name to highlight that piece's full cut outline. For example,
 `waistband_interfacing` appears at size M with a cut quantity of one. Press
@@ -178,9 +179,9 @@ uses the same ordering.
 
 After selecting a piece, scroll below the rows to **Draft label text**. For
 `skirt_front`, the draft shows **shell** and a separate **place on fold at CF**
-line. This text comes from the same draft as the canvas annotations. Edit the
-source project and reopen it to change the labels. Export policies may add or
-substitute text in their own artifacts.
+line. This text comes from the same draft as the canvas annotations. The six
+authored lines in the reference skirt preview also appear in its default A0
+PDF. [Printed labels](pdf-output.md#what-is-on-the-paper)
 
 **Cut instructions** uses the checked cut plan for the selected piece. A
 panel can show **Face up** on its named fabric fold, and a paired piece can
@@ -191,15 +192,12 @@ missing, the canvas stays available and the panel shows its diagnostic.
 **Material assignment** shows the checked material name, exact revision and
 source. For example, the panel for **Main cloth** shows revision **7** and
 its source identifier. A facing with an open assignment can show **choose
-facing cloth**. If the piece has no assignment, the panel says so. Change
-the material declaration in the source project and reopen it to update the
-panel. [Material declarations](command-line.md#previewing-the-release-manifest)
+facing cloth**. If the piece has no assignment, the panel says so. [Material declarations](command-line.md#previewing-the-release-manifest)
 
 **Assembly layer** below the rows shows the selected piece's ordering index.
 A panel and its mirrored facing can both show −2, with a lining at an
 explicit 0. **Unspecified** means the piece has no declared or inherited
-layer. Change the draft declaration and reopen the project to update the
-value. [Drafting a garment](command-line.md#drafting-a-garment)
+layer. [Drafting a garment](command-line.md#drafting-a-garment)
 
 The macOS 27.2.1 window showed all five revision `1` rows through the
 scrollable panel and kept **Fit pattern** available. A refused path retained
