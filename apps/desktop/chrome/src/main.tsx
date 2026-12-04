@@ -130,6 +130,10 @@ type QuotePackDisplay = {
   sections: [label: string, rows: string[]][];
 };
 declare function quotePackDisplay(report: unknown, message: typeof shellMessage): QuotePackDisplay;
+declare function quoteOrderSettings(values: Iterable<readonly [size: string, value: string]>): {
+  request?: string;
+  invalidSize?: string;
+};
 type QuotePreview =
   | { kind: "idle" }
   | { kind: "running" }
@@ -1937,14 +1941,18 @@ function ProfileEditionReview({
 type DraftExportContext = {
   session: string;
   view: string;
+  orderSizes: string[];
   disabled: boolean;
   setSaving: (saving: boolean) => void;
 };
 
-function QuotePackControls({ session, view, disabled, setSaving }: DraftExportContext) {
+function QuotePackControls({ session, view, orderSizes = [], disabled, setSaving }: DraftExportContext) {
   const [preview, setPreview] = useState<QuotePreview>({ kind: "idle" });
   const [save, setSave] = useState<ExportState>({ kind: "idle" });
+  const [invalidSize, setInvalidSize] = useState<string | null>(null);
   const content = useRef<HTMLElement>(null);
+  const order = useRef<HTMLDetailsElement>(null);
+  const orderFields = useRef<HTMLFieldSetElement>(null);
   const running = preview.kind === "running";
   const saving = save.kind === "running";
   const busy = disabled || running || saving;
@@ -1953,12 +1961,29 @@ function QuotePackControls({ session, view, disabled, setSaving }: DraftExportCo
     if (preview.kind === "ready") content.current?.focus();
   }, [preview]);
 
+  function orderInput(size: string) {
+    const field = orderFields.current?.elements.namedItem(size);
+    return field instanceof HTMLInputElement ? field : null;
+  }
+
+  function readQuoteOrder() {
+    const values = orderSizes.map((size) => [size, orderInput(size)?.value ?? ""] as const);
+    const { request, invalidSize } = quoteOrderSettings(values);
+    if (invalidSize === undefined) return request;
+    if (order.current) order.current.open = true;
+    setInvalidSize(invalidSize);
+    orderInput(invalidSize)?.focus();
+    return null;
+  }
+
   async function previewQuote() {
     if (busy) return;
+    const request = readQuoteOrder();
+    if (request === null) return;
     setSaving(true);
     setPreview({ kind: "running" });
     try {
-      const report = await invoke<string>("preview_quote_pack", { session, view });
+      const report = await invoke<string>("preview_quote_pack", { session, view, request });
       setPreview({ kind: "ready", display: quotePackDisplay(JSON.parse(report), shellMessage) });
     } catch (error) {
       setPreview({ kind: "failed", message: errorMessage(error, shellMessage("quote-preview-error")) });
@@ -1969,10 +1994,12 @@ function QuotePackControls({ session, view, disabled, setSaving }: DraftExportCo
 
   async function saveQuote() {
     if (busy) return;
+    const request = readQuoteOrder();
+    if (request === null) return;
     setSaving(true);
     setSave({ kind: "running" });
     try {
-      const report = await invoke<string>("save_quote_pack", { session, view });
+      const report = await invoke<string>("save_quote_pack", { session, view, request });
       const { path, document_path } = JSON.parse(report) as { path: string; document_path: string };
       setSave({ kind: "saved", files: [path, document_path] });
     } catch (error) {
@@ -1986,6 +2013,22 @@ function QuotePackControls({ session, view, disabled, setSaving }: DraftExportCo
   }
 
   return <div className="profile-review">
+    {orderSizes.length > 0 && <details id="quote-pack-order" ref={order}>
+      <summary id="quote-order-heading">{shellMessage("quote-order-heading")}</summary>
+      <p id="quote-order-hint">{shellMessage("quote-order-hint")}</p>
+      <fieldset id="quote-order-fields" className="profile-fields quote-order-fields" disabled={busy}
+        aria-labelledby="quote-order-heading" aria-describedby="quote-order-hint" onInput={() => {
+          setPreview({kind: "idle"});
+          setSave({kind: "idle"});
+          setInvalidSize(null);
+        }}>
+        {orderSizes.map((size) => <label key={size}>
+          <span>{shellMessage("quote-order-field", {size})}</span>
+          <input name={size} type="text" inputMode="numeric" autoComplete="off" aria-invalid={invalidSize === size || undefined} />
+        </label>)}
+      </fieldset>
+      {invalidSize !== null && <p className="error" role="alert">{shellMessage("quote-order-invalid", {size: invalidSize})}</p>}
+    </details>}
     <div className="quote-pack-actions">
       <button type="button" disabled={busy} aria-controls="quote-pack-preview" onClick={previewQuote}>{shellMessage("quote-preview")}</button>
       <button type="button" disabled={busy} aria-controls="quote-pack-save" onClick={saveQuote}>{shellMessage("quote-save")}</button>
@@ -2017,7 +2060,7 @@ function QuotePackControls({ session, view, disabled, setSaving }: DraftExportCo
   </div>;
 }
 
-function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportContext) {
+function ProfileDraftExport({ session, view, orderSizes, disabled, setSaving }: DraftExportContext) {
   const [inventory, setInventory] = useState<EditionsLoad>({ kind: "loading" });
   const [settings, setSettings] = useState({
     edition: "", format: "dxf", notchContext: "", rollWidth: "", paperLayout: "a0", replace: false,
@@ -2172,7 +2215,8 @@ function ProfileDraftExport({ session, view, disabled, setSaving }: DraftExportC
 
   return <section className="project-details profile-editor" id="draft-export-panel" aria-labelledby="draft-export-title">
     <h2 id="draft-export-title">{shellMessage("draft-export-title")}</h2>
-    <QuotePackControls session={session} view={view} disabled={disabled || busy} setSaving={setSaving} />
+    <QuotePackControls key={view} session={session} view={view} orderSizes={orderSizes}
+      disabled={disabled || busy} setSaving={setSaving} />
     {inventory.kind === "loading" && <p role="status">{shellMessage("draft-load-editions")}</p>}
     {inventory.kind === "failed" && <p className="error" role="alert">{inventory.error}</p>}
     {ready && (ready.editions.length > 0 ? <form id="draft-export-form" onSubmit={(event) => {
@@ -2355,8 +2399,12 @@ function App() {
   const showingPieces = panel === "pieces" && viewportReady;
   const showingGrading = panel === "grading" && viewportReady;
   const showingProfile = panel === "profile" && project !== null;
+  const sampleSize = pieces[0]?.size;
+  const orderSizes = drawing?.status === "ready" && !drawing.size_set_notice
+    ? drawing.size_set?.sizes ?? (sampleSize?.trim() ? [sampleSize] : [])
+    : [];
   const draftExportView = viewportReady && drawing?.status === "ready" && project?.session
-    ? { session: project.session, view: drawing.view } : null;
+    ? { session: project.session, view: drawing.view, orderSizes } : null;
   const showingDraftExport = panel === "export" && draftExportView !== null;
   const showingPanel = showingPieces || showingGrading || showingProfile || showingDraftExport;
   const currentPiece = drawing?.status === "ready" && selection?.view === drawing.view

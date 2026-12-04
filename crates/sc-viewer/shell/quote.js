@@ -1,5 +1,18 @@
 "use strict";
 
+function quoteOrderSettings(values) {
+  const counts = [];
+  for (const [size, input] of values) {
+    const value = input.trim();
+    if (!value) continue;
+    const quantity = value.replace(/^0+/, "");
+    if (!/^[0-9]+$/.test(quantity)) return {invalidSize: size};
+    counts.push(JSON.stringify(size) + ":" + quantity);
+  }
+  // Keep the whole-number digits as text until Rust parses the request.
+  return {request: counts.length ? '{"order_quantities":{' + counts.join(",") + "}}" : undefined};
+}
+
 function quoteBlocker(field, message) {
   switch (field) {
     case "pieces": return message("quote-block-pieces");

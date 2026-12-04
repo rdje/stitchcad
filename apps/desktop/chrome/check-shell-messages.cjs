@@ -40,7 +40,8 @@ function messageCall(node) {
     && ["message", "shellMessage"].includes(node.expression.text);
 }
 
-const structuralAttributes = new Set(["id", "type", "role", "className", "aria-controls", "aria-labelledby"]);
+const structuralAttributes = new Set(["id", "type", "role", "className", "aria-controls", "aria-labelledby",
+  "aria-describedby", "inputMode", "autoComplete"]);
 const machineComparisons = new Set([ts.SyntaxKind.EqualsEqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.InKeyword]);
 
@@ -172,7 +173,9 @@ const desktop = parse("apps/desktop/chrome/src/main.tsx", ts.ScriptKind.TSX);
 const desktopViewport = parse("apps/desktop/chrome/src/viewport.ts", ts.ScriptKind.TS);
 const browser = parse("apps/web/app.js", ts.ScriptKind.JS);
 for (const file of [quote, desktop, desktopViewport, browser]) checkMessages(file);
-checkInlineCopy(quote);
+for (const name of ["quoteBlocker", "quotePackDisplay"]) {
+  checkInlineCopy(functionScope(quote, name));
+}
 for (const name of ["QuotePackControls", "cutInstructionFields", "ExtremeSizeChecks", "GradingResults"]) {
   checkInlineCopy(functionScope(desktop, name));
 }

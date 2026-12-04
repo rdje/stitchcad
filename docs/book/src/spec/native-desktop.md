@@ -438,6 +438,12 @@ shows **Quote ready for review** and remains unapproved. The preview writes
 no project files. It is available before a Factory Profile edition is selected.
 [Quote declarations and example](command-line.md#preview-the-quote-pack-inventory)
 
+Expand **Order quantities** in **Export draft** to give garment counts by
+size. For example, enter 24 in **S garments** and 36 in **L garments**.
+Leave **M garments** blank to omit that size. Choose **Preview quote pack**
+and expand **Order quantities** in the review to confirm the total of 60.
+The piece inventory still shows cut quantities per garment.
+
 ### Save a checked quote pack
 
 Choose **Save quote pack** in **Export draft**. The app checks the active
@@ -445,7 +451,8 @@ drawing and saves the canonical JSON and printable HTML together under
 `exports/` in the open project folder. The report shows both file paths.
 Open the HTML file in a browser to read or print it. For example, the
 garment targets chart shows the measurement for each declared size in
-millimetres. Both files describe one garment and remain unapproved.
+millimetres. The per-garment specification and any order counts remain
+unapproved. Editing a count clears the current review and save receipt.
 
 An identical repeat reuses the saved files. A blocked quote or different
 bytes at either destination refuse the save and leave the project intact.

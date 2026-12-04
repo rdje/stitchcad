@@ -201,6 +201,10 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .profile-review dl { margin: .45rem 0 0; }
 .profile-review dd { margin: 0 0 .35rem; }
 .quote-pack-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+#quote-pack-order { margin-block-end: .55rem; }
+#quote-pack-order summary { cursor: pointer; }
+.quote-order-fields { display: flex; flex-wrap: wrap; gap: .45rem; }
+.quote-order-fields label { inline-size: min(100%, 22ch); }
 .quote-pack-preview { margin-block: .55rem; }
 .quote-pack-preview summary { cursor: pointer; }
 .quote-pack-preview details + details { margin-block-start: .25rem; }

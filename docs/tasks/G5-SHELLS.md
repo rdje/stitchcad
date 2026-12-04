@@ -200,19 +200,19 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.13.order-counts.wasm` `done` (1386).
 - ID: `G5-SHELLS.13.order-counts.web` `done` (1387).
 - ID: `G5-SHELLS.13.order-counts.native-transport` `done` (1388).
-- ID: `G5-SHELLS.13.order-counts.native` `pending` (desktop order controls).
+- ID: `G5-SHELLS.13.order-counts.native` `done` (1389).
 - ID: `G5-SHELLS.13.order-counts.verify` `pending` (after both shells).
 - ID: `G5-SHELLS.14` `pending` (G5 exit/G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.order-counts.native` | `pending` | Desktop order controls and reviewed quantities. |
+| 1 | `G5-SHELLS.13.order-counts.verify` | `pending` | Verify completed quote order workflow. |
 ## Acceptance Checklist
-### G5-SHELLS.13.order-counts.native-transport
-- [x] Root cause — native quote commands accepted only session and view (source check rc=0).
-- [x] Addressed — two native quote tests cover exact counts, guards and saved digests (rc=0).
-- [x] No regression — default quote, malformed requests, repeat, collision and book (rc=0).
+### G5-SHELLS.13.order-counts.native
+- [x] Root cause — desktop order fields absent, closed browser fields hid invalid focus (replays rc=1).
+- [x] Addressed — TS build and two-mode controls replay with exact saved files (rc=0).
+- [x] No regression — blank orders, both shells, refusals, reopened details, 504 IDs and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1388.
+Seed `0e468ab0`. STITCHCAD-G1-1389.

@@ -2195,22 +2195,15 @@ async function start() {
     quotePackOrder.hidden = quoteOrderInputs.size === 0;
   }
 
-  function quoteOrderRequest() {
-    const counts = [];
-    for (const [size, input] of quoteOrderInputs) {
-      const value = input.value.trim();
-      if (!value) continue;
-      const quantity = value.replace(/^0+/, "");
-      if (!/^[0-9]+$/.test(quantity)) {
-        input.setAttribute("aria-invalid", "true");
-        input.focus();
-        showStatus(shellMessage("quote-order-invalid", {size}), true);
-        return null;
-      }
-      counts.push(JSON.stringify(size) + ":" + quantity);
-    }
-    // Keep integer digits as text until Rust parses the request.
-    return counts.length ? '{"order_quantities":{' + counts.join(",") + "}}" : undefined;
+  function readQuoteOrder() {
+    const {request, invalidSize} = quoteOrderSettings(Array.from(quoteOrderInputs, ([size, input]) => [size, input.value]));
+    if (invalidSize === undefined) return request;
+    const input = quoteOrderInputs.get(invalidSize);
+    quotePackOrder.open = true;
+    input.setAttribute("aria-invalid", "true");
+    input.focus();
+    showStatus(shellMessage("quote-order-invalid", {size: invalidSize}), true);
+    return null;
   }
 
   async function openProject(message, read) {
@@ -2340,7 +2333,7 @@ async function start() {
   previewQuotePack.addEventListener("click", async () => {
     if (previewQuotePack.disabled) return;
     clearQuotePack();
-    const order = quoteOrderRequest();
+    const order = readQuoteOrder();
     if (order === null) return;
     await projectOperation(shellMessage("quote-checking"), async () => {
       const {report, diagnostic} = await active.request("preview_quote_pack", order);
@@ -2353,7 +2346,7 @@ async function start() {
   saveQuotePack.addEventListener("click", async () => {
     if (saveQuotePack.disabled) return;
     clearQuoteDownloads();
-    const order = quoteOrderRequest();
+    const order = readQuoteOrder();
     if (order === null) return;
     await projectOperation(shellMessage("quote-saving"), async () => {
       const {files, diagnostic} = await active.request("export_quote_pack", order);
