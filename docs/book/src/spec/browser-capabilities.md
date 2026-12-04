@@ -264,6 +264,12 @@ target. If an authored DXF rule still requires millimetres, the result
 shows the conflict and its explanation. The saved edition keeps its
 original values.
 
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+the editor expands **Saved fields**, **Answer state** and the review
+actions. The centimetre value, edition numbers and constraint results
+are the same. Editing the form again clears the reviewed save until you
+preview the new inputs.
+
 For an unknown answer, leave the offered default blank or choose one
 and set an explicit artifact effect if needed. If a cited observation
 no longer matches the proposed value, the preview refuses the change.

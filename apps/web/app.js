@@ -745,6 +745,24 @@ function configureProfileSetupControls(message) {
   profileFormatPolicyResult.setAttribute("aria-label", message("profile-format-result"));
 }
 
+function configureProfileParameterControls(message) {
+  profileParameterButton.textContent = message("profile-parameter-edit");
+  profileParameterPanel.setAttribute("aria-label", message("profile-parameter-region"));
+  profileParameterEmpty.textContent = message("profile-parameter-empty");
+  document.getElementById("profile-parameter-choice-label").textContent = message("profile-parameter-field");
+  document.getElementById("profile-parameter-version-label").textContent = message("profile-change-edition");
+  document.getElementById("profile-parameter-state-label").textContent = message("profile-parameter-state");
+  document.getElementById("profile-parameter-known").textContent = message("profile-parameter-known");
+  document.getElementById("profile-parameter-unknown").textContent = message("profile-review-unknown");
+  document.getElementById("profile-parameter-assumed").textContent = message("profile-review-assumed");
+  document.getElementById("profile-parameter-preference").textContent = message("profile-review-preference");
+  profileParameterSolverChoice.textContent = message("profile-review-choice");
+  document.getElementById("preview-profile-parameter").textContent = message("profile-change-preview");
+  profileChangePreview.setAttribute("aria-label", message("profile-change-proposed"));
+  profileChangeChecks.setAttribute("aria-label", message("profile-change-checks"));
+  saveProfileChange.textContent = message("profile-change-save");
+}
+
 function configureDraftExportControls(message) {
   document.getElementById("export-format-label").textContent = message("draft-export-format");
   document.getElementById("export-format-canonical").textContent = message("draft-pattern-json");
@@ -976,6 +994,7 @@ async function start() {
   configurePieceControls(shellMessage);
   configureGradingControls(shellMessage);
   configureProfileSetupControls(shellMessage);
+  configureProfileParameterControls(shellMessage);
   configureDraftExportControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
@@ -1744,7 +1763,9 @@ async function start() {
     }
     editableParameters = [];
     profileParameterChoice.replaceChildren();
-    for (const [label, entries] of [["Saved fields", existing], ["Add a field", additions]]) {
+    for (const [label, entries] of [
+      [shellMessage("profile-parameter-saved"), existing], [shellMessage("profile-parameter-add"), additions],
+    ]) {
       if (entries.length === 0) continue;
       const group = document.createElement("optgroup");
       group.label = label;
@@ -2193,7 +2214,7 @@ async function start() {
   async function previewProfileChange(command, nextEdition, change) {
     clearProfileChange();
     const {profile_id, content_version} = savedProfile;
-    await projectOperation("Checking the proposed Factory Profile edition…", async () => {
+    await projectOperation(shellMessage("profile-change-checking"), async () => {
       const proposal = await active.request(command, {
         profile_id, content_version, next_content_version: nextEdition.trim(), ...change,
       });
@@ -2202,7 +2223,7 @@ async function start() {
       showProfileConstraintChecks(proposal.constraint_checks);
       reviewedProfileChange = proposal.review;
       saveProfileChange.hidden = false;
-      showStatus("Proposed Factory Profile edition ready.");
+      showStatus(shellMessage("profile-change-ready"));
     });
   }
 
@@ -2339,7 +2360,7 @@ async function start() {
     closeProfileEditors();
     profileParameterPanel.hidden = false;
     profileParameterButton.setAttribute("aria-expanded", "true");
-    await projectOperation("Loading Factory Profile fields…", async () => {
+    await projectOperation(shellMessage("profile-parameter-loading"), async () => {
       parameterCatalog ??= await active.request("describe_profile_parameters");
       loadEditableParameters();
       showStatus("");
@@ -2661,12 +2682,12 @@ async function start() {
 
   saveProfileChange.addEventListener("click", async () => {
     if (saveProfileChange.disabled || reviewedProfileChange === null) return;
-    await projectOperation("Saving the reviewed Factory Profile change…", async () => {
+    await projectOperation(shellMessage("profile-change-saving"), async () => {
       const path = await active.request("save_profile_parameter", reviewedProfileChange);
       clearDownload(projectDownload);
       await loadProfileEditions();
       profileEditionChoice.focus();
-      showStatus("Saved in this project image · " + path);
+      showStatus(shellMessage("profile-setup-saved-image", {path}));
     });
   });
 

@@ -193,7 +193,7 @@
           <ul id="profile-edition-diagnostics" hidden></ul>
           <section id="profile-saved-preview" class="profile-review" hidden></section>
           <button id="show-profile-uncertainty" type="button" aria-controls="profile-uncertainty" aria-expanded="false" hidden></button>
-          <button id="edit-profile-parameter" type="button" aria-controls="profile-parameter-edit" aria-expanded="false" hidden>Edit parameters</button>
+          <button id="edit-profile-parameter" type="button" aria-controls="profile-parameter-edit" aria-expanded="false" hidden></button>
           <button id="edit-profile-targets" type="button" aria-controls="profile-target-edit" aria-expanded="false" hidden>Edit accepted targets</button>
           <button id="edit-profile-rules" type="button" aria-controls="profile-rule-edit" aria-expanded="false" hidden>Edit saved rules</button>
           <button id="add-profile-requirement" type="button" aria-controls="profile-requirement-edit" aria-expanded="false" hidden>Add a rule</button>
@@ -215,20 +215,20 @@
             </details>
             <div id="profile-uncertainty-fields"></div>
           </section>
-          <section id="profile-parameter-edit" aria-label="Parameter change" hidden>
-            <p id="profile-parameter-empty" role="status" hidden>No editable fields are available.</p>
+          <section id="profile-parameter-edit" hidden>
+            <p id="profile-parameter-empty" role="status" hidden></p>
             <form id="profile-parameter-form" hidden>
               <fieldset id="profile-parameter-controls" class="profile-fields" disabled>
-                <label>Parameter <select id="profile-parameter-choice" required aria-describedby="profile-parameter-hint"></select></label>
+                <label><span id="profile-parameter-choice-label"></span> <select id="profile-parameter-choice" required aria-describedby="profile-parameter-hint"></select></label>
                 <small id="profile-parameter-hint"></small>
-                <label>Next edition <input id="profile-parameter-version" required autocomplete="off" placeholder="1.1.0"></label>
-                <label>Answer state
+                <label><span id="profile-parameter-version-label"></span> <input id="profile-parameter-version" required autocomplete="off" placeholder="1.1.0"></label>
+                <label><span id="profile-parameter-state-label"></span>
                   <select id="profile-parameter-state">
-                    <option value="known">Known</option>
-                    <option value="unknown">Unknown</option>
-                    <option value="assumed">Assumed</option>
-                    <option value="preference">Preference</option>
-                    <option id="profile-parameter-solver-choice" value="choice">Solver choice</option>
+                    <option id="profile-parameter-known" value="known"></option>
+                    <option id="profile-parameter-unknown" value="unknown"></option>
+                    <option id="profile-parameter-assumed" value="assumed"></option>
+                    <option id="profile-parameter-preference" value="preference"></option>
+                    <option id="profile-parameter-solver-choice" value="choice"></option>
                   </select>
                 </label>
                 <fieldset id="profile-parameter-domain" hidden disabled>
@@ -284,7 +284,7 @@
                   <input id="profile-parameter-clear-evidence" type="checkbox">
                   Clear this field’s evidence references for the proposed edition
                 </label>
-                <button type="submit">Preview change</button>
+                <button id="preview-profile-parameter" type="submit"></button>
               </fieldset>
             </form>
           </section>
@@ -394,9 +394,9 @@
             <section id="profile-withdrawal-preview" class="profile-review" aria-label="Proposed withdrawal" hidden></section>
             <button id="save-profile-withdrawal" type="button" hidden disabled>Save reviewed withdrawal</button>
           </section>
-          <section id="profile-parameter-preview" class="profile-review" aria-label="Proposed edition" hidden></section>
-          <ul id="profile-parameter-checks" aria-label="Constraint checks" hidden></ul>
-          <button id="save-profile-parameter" type="button" hidden disabled>Save reviewed change</button>
+          <section id="profile-parameter-preview" class="profile-review" hidden></section>
+          <ul id="profile-parameter-checks" hidden></ul>
+          <button id="save-profile-parameter" type="button" hidden disabled></button>
         </section>
         <p id="profile-setup-intro"></p>
         <form id="profile-form">

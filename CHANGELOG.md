@@ -6,6 +6,10 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1355 — localize browser parameter controls
+
+Expand field groups, states and review actions.
+
 ## STITCHCAD-G1-1354 — localize desktop format inputs
 
 Share policy controls and decisions.
@@ -174,22 +178,18 @@ Save quote JSON by digest and protect conflicting bytes.
 Check quote fields, seam walks and references. Preview unapproved.
 ## STITCHCAD-G1-1310 — preview authored quote issue data
 Keep the style ID, version and validated date with the quote pack.
-## STITCHCAD-G1-1309 — preview placed notions and counts in the quote pack
-Show hardware inventory and unresolved physical copy allocation.
-## STITCHCAD-G1-1308 — preview current edge allowances in the quote pack
+## STITCHCAD-G1-1309 — preview quote pack notions and counts
+Show hardware and unresolved copy allocation.
+## STITCHCAD-G1-1308 — preview quote pack edge allowances
 Report exact allowance widths and corners from edited edges.
 ## STITCHCAD-G1-1307 — include seam stitch settings in the quote pack
 Report seam pairs, stitch settings and open instructions.
 ## STITCHCAD-G1-1306 — preview authored POM measurement instructions
 Show landmarks, procedures and exact tolerances beside the size chart.
 ## STITCHCAD-G1-1305 — preview recipe POM targets by size
-
 Show declared measurements in size order with ease provenance.
-
 ## STITCHCAD-G1-1304 — preview a quote pack piece inventory
-
-CLI and MCP show cut quantities in order, fabric sources and open assignments.
-
+CLI and MCP show ordered cut counts, fabric sources and open assignments.
 ## STITCHCAD-G1-1303 — prepare a combined desktop release candidate
 Save ordered targets with one candidate identity.
 ## STITCHCAD-G1-1302 — prepare a combined browser release candidate
@@ -430,7 +430,7 @@ macOS showed 5 M pieces and cut counts. D503 fixed toolbar scroll. Both projects
 ## STITCHCAD-G1-1187 — verify the native X11 viewport
 Xorg passed wheel zoom, drag, fit, resize, 6 labels and 3 units. Both projects matched 19 checksums.
 ## STITCHCAD-G1-1186 — supervise the StitchCAD ReasonBraid listener
-The managed CLI reused enrollment and showed an owned, ready stream after the direct listener stopped.
+Managed CLI reused enrollment and proved stream ownership/readiness after direct stop.
 ## STITCHCAD-G1-1185 — list draft pieces in the browser
 Rust and Wasm verify browser names, sizes and cut counts. D501 owns live proof.
 ## STITCHCAD-G1-1184 — display draft annotations on Linux
@@ -440,7 +440,7 @@ V1 owns native and browser inspection and a 6DoF display trial. V2 owns interact
 ## STITCHCAD-G1-1182 — choose measurement units on Linux
 Wayland inline mm/cm/in controls update the exact fold and persist across opens (D500).
 ## STITCHCAD-G1-1181 — measure cut edges on Linux
-Wayland retains the 660.000 mm fold readout through navigation. Blank canvas, snap and reopen clear it.
+Wayland keeps the 660.000 mm fold on navigation. Blank canvas, snap and reopen clear it.
 ## STITCHCAD-G1-1180 — snap to cut vertices on Linux
 Wayland Shift-click marks the exact fold corner through navigation. Plain edge clicks work. All 19 hashes match.
 ## STITCHCAD-G1-1179 — select cut edges in the Linux viewport
