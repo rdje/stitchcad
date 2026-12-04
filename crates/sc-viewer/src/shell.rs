@@ -3,7 +3,7 @@
 //! Every edit is a step of the same grammar a session file uses, handed to the same command bus, and recorded. The recording
 //! replays through the command-line program to the same result, which is the proof that this has no other way to change a Design.
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
-use sc_cli::profile_setup::ParameterReview;
+use sc_cli::profile_setup::{parse_parameter_editor_input, ParameterReview};
 use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
     saved_session_opening, Failure, Running,
@@ -333,7 +333,7 @@ impl Shell {
         self.reviewed_parameter = None;
         let invalid = || "The Factory Profile change could not be read.".to_owned();
         let text = std::str::from_utf8(input).map_err(|_| invalid())?;
-        let args = parse(text).map_err(|_| invalid())?;
+        let args = parse_parameter_editor_input(text).map_err(|_| invalid())?;
         let proposal = self
             .running
             .preview_profile_parameter(&args)

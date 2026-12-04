@@ -269,6 +269,19 @@ For **Unknown**, leave both default inputs empty or supply both X and Y.
 You can set an artifact effect while the measurement is open.
 [Material compensation in a Factory Profile](factory-profiles.md#a-parameter)
 
+### Assign plotter pens
+
+In **Edit parameters**, choose **Plotter pens** and **Known**. For
+example, enter `3` for **Cut** and `6` for **Draw**, then choose
+**Preview change**. Enter at least one positive whole number. Leave
+any unused function blank.
+
+For **Unknown**, leave every function blank or fill in the assignments
+you want to offer as a default. The answer stays open and you can
+record an artifact effect. Saving the reviewed change stores the
+assignments in the new profile edition.
+[Plotter pen maps and HPGL output](factory-profiles.md#a-parameter)
+
 ### Save the reviewed change
 
 After reviewing the proposed values and constraint results, choose

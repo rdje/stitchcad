@@ -442,18 +442,16 @@ spec asks for `\|`; the inherited arity checker treats a code span as protective
   Owner/schedule: G1-SLICE.4c.2 next after current command-payload slice; axes code remains pending.
   [Whole original conflict/reproduction](../history/window15.md#stitchcad-defects-part137md) retained exactly. Closed.
 
-D71 and D72 are sealed in [`stitchcad-defects-part14.md`](../history/window2.md#stitchcad-defects-part14md).
-G1-SLICE.4d.1 fixes stale book status and the archive probe's production-sized fixture; source/rendered
-publication checks, paired archive predicates and the 24-suite milestone verify both closures.
+D71/D72 [sealed](../history/window2.md#stitchcad-defects-part14md).
+G1-SLICE.4d.1 fixes stale book status and the production-size archive fixture. Source/rendered checks,
+paired archive predicates and the 24-suite milestone verify both.
 
-D73 and D74 are sealed in [`stitchcad-defects-part15.md`](../history/window2.md#stitchcad-defects-part15md).
-G1-SLICE.5a.1 corrects ADR clause links and ASCII vertical-tab handling; lexical contracts and
-actual guard mutations verify the fixes.
+D73/D74 [sealed](../history/window2.md#stitchcad-defects-part15md).
+G1-SLICE.5a.1 fixes ADR clause links and ASCII vertical tabs. Lexical contracts and
+guard mutations verify both.
 
-D75 and D77 are sealed in [`stitchcad-defects-part16.md`](../history/window2.md#stitchcad-defects-part16md).
-G1-SLICE.5a.2a verifies complete reference child traversal/depth refusal and fragment sibling ownership.
-D76 is sealed in [`stitchcad-defects-part17.md`](../history/window2.md#stitchcad-defects-part17md).
-G1-SLICE.5a.2b.1 verifies machine spelling/keyword roles, unit separators and nonempty arguments;
+D75/D77 [sealed](../history/window2.md#stitchcad-defects-part16md). G1-SLICE.5a.2a verifies reference child traversal, depth refusal and fragment sibling ownership.
+D76 [sealed](../history/window2.md#stitchcad-defects-part17md). G1-SLICE.5a.2b.1 verifies machine spelling, keyword roles, unit separators and nonempty arguments.
 130 direct controls, three copied-book refusals and nine actual guard reds verify closure.
 
 D78 is sealed in [`stitchcad-defects-part18.md`](../history/window2.md#stitchcad-defects-part18md).

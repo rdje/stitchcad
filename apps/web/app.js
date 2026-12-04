@@ -100,6 +100,9 @@ const profilePairInputs = [
   document.getElementById("profile-parameter-pair-x"),
   document.getElementById("profile-parameter-pair-y"),
 ];
+const profileParameterPens = document.getElementById("profile-parameter-pens");
+const profileParameterPensLabel = document.getElementById("profile-parameter-pens-label");
+const profileParameterPenFields = document.getElementById("profile-parameter-pen-fields");
 const profileParameterEffectRow = document.getElementById("profile-parameter-effect-row");
 const profileParameterEffect = document.getElementById("profile-parameter-effect");
 const profileParameterSourceRow = document.getElementById("profile-parameter-source-row");
@@ -627,6 +630,7 @@ async function start() {
   let parameterCatalog = null;
   let editableParameters = [];
   let parameterValueChoices = [];
+  let profilePenControls = [];
   let reviewedParameter = null;
 
   function clearProfilePreview() {
@@ -665,6 +669,7 @@ async function start() {
   function closeParameterEditor() {
     editableParameters = [];
     parameterValueChoices = [];
+    profilePenControls = [];
     profileParameterPanel.hidden = true;
     profileParameterForm.hidden = true;
     profileParameterEmpty.hidden = true;
@@ -686,6 +691,23 @@ async function start() {
     }
   }
 
+  function showPenParameter(value, label) {
+    profileParameterPensLabel.textContent = label;
+    const rows = document.createDocumentFragment();
+    profilePenControls = parameterCatalog.pen_functions.map(({value: field, label: caption}) => {
+      const row = document.createElement("label");
+      row.textContent = caption;
+      const input = document.createElement("input");
+      input.inputMode = "numeric";
+      input.autocomplete = "off";
+      input.value = value?.[field] ?? "";
+      row.append(input);
+      rows.append(row);
+      return [field, input];
+    });
+    profileParameterPenFields.replaceChildren(rows);
+  }
+
   function showParameterValue() {
     const entry = editableParameters[profileParameterChoice.value];
     if (!entry) return;
@@ -701,7 +723,8 @@ async function start() {
     const showNumber = canEnterValue && numeric && domain.length === 0;
     const showNotch = canEnterValue && spec.kind === "notch_spec";
     const showPair = canEnterValue && spec.kind === "vec2f";
-    const showOption = canEnterValue && !showNumber && !showNotch && !showPair;
+    const showPens = canEnterValue && spec.kind === "pen_map";
+    const showOption = canEnterValue && !showNumber && !showNotch && !showPair && !showPens;
     profileParameterOptionRow.hidden = !showOption;
     profileParameterOption.required = showOption && !unknown;
     profileParameterNumberRow.hidden = !showNumber;
@@ -722,6 +745,9 @@ async function start() {
         input.required = !unknown;
       }
     }
+    profileParameterPens.hidden = !showPens;
+    profileParameterPens.disabled = !showPens;
+    if (showPens) showPenParameter(value, label);
     profileParameterNumber.value = showNumber && value !== undefined ? profileValueLabel(value) : "";
     profileParameterOption.replaceChildren();
     addSelectOption(profileParameterOption, "", unknown ? "No default" : "Choose a value").disabled = !unknown;
@@ -755,7 +781,6 @@ async function start() {
     const existing = [];
     const additions = [];
     for (const spec of parameterCatalog.parameters) {
-      if (!["enum", "bool", "f32", "notch_spec", "vec2f"].includes(spec.kind)) continue;
       const parameter = saved.get(spec.field);
       if (parameter) {
         existing.push({parameter, spec});
@@ -786,17 +811,21 @@ async function start() {
     }
   }
 
+  function readParameterFields(controls) {
+    const entries = controls.map(([field, control]) => [field, control.value.trim()])
+      .filter(([, value]) => value !== "");
+    return entries.length === 0 ? undefined : Object.fromEntries(entries);
+  }
+
   function readProfileParameterValue() {
     if (!profileParameterPair.hidden) {
       const pair = profilePairInputs.map((input) => input.value.trim());
       return pair.some((value) => value !== "") ? pair : undefined;
     }
     if (!profileParameterNotch.hidden) {
-      const entries = Object.entries(profileNotchControls)
-        .map(([field, control]) => [field, control.value.trim()])
-        .filter(([, value]) => value !== "");
-      return entries.length === 0 ? undefined : Object.fromEntries(entries);
+      return readParameterFields(Object.entries(profileNotchControls));
     }
+    if (!profileParameterPens.hidden) return readParameterFields(profilePenControls);
     if (!profileParameterNumberRow.hidden) return profileParameterNumber.value.trim() || undefined;
     return parameterValueChoices[profileParameterOption.value]?.value;
   }

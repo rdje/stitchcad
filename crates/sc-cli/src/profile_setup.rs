@@ -624,6 +624,36 @@ pub fn editor_preview(args: &Value) -> Value {
     Value::Object(BTreeMap::from([(key.to_owned(), value)]))
 }
 
+/// Reads an interactive parameter change and converts decimal pen fields into exact integers.
+///
+/// Text input lets the shells hold pen numbers beyond JavaScript's safe integer range.
+/// Unrecognized values remain intact so the profile validator can report the field that refused.
+///
+/// # Errors
+/// The request could not be read as StitchCAD text.
+pub fn parse_parameter_editor_input(input: &str) -> Result<Value, sc_store::TextError> {
+    let mut change = sc_store::parse(input)?;
+    let Value::Object(fields) = &mut change else {
+        return Ok(change);
+    };
+    let Some(Value::Object(parameter)) = fields.get_mut("parameter") else {
+        return Ok(change);
+    };
+    if parameter.get("type").and_then(Value::as_text) != Some(Kind::PenMap.token()) {
+        return Ok(change);
+    }
+    for field in ["value", "default"] {
+        if let Some(Value::Object(pens)) = parameter.get_mut(field) {
+            for pen in pens.values_mut() {
+                if let Some(number) = pen.as_text().and_then(|text| text.parse::<i64>().ok()) {
+                    *pen = Value::Int(number);
+                }
+            }
+        }
+    }
+    Ok(change)
+}
+
 /// Keeps the canonical edition associated with an interactive parameter preview.
 #[derive(Debug)]
 pub struct ParameterReview {

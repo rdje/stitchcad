@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1239 — edit plotter pen assignments in the browser
+
+The browser editor uses the registered pen functions. It accepts partial assignments and open defaults, then saves reviewed pen numbers as exact integers in the new edition.
+
 ## STITCHCAD-G1-1238 — edit signed material shrinkage in the desktop app
 
 The desktop editor saves exact X and Y percentages with the declared post-grade stage. The focused replay covered partial-pair refusal, open defaults, zero and reopening the saved editions.
@@ -514,19 +518,15 @@ HPGL uses the exact profile pin, shows assumed pens and protects both output pat
 ## STITCHCAD-G1-1083 — print size, quantity and draft status on HPGL labels
 
 HPGL plots labels at authored anchors, checks characters, reserves space and shows assumed pen maps (`3002766e`).
-
 ## STITCHCAD-G1-1082 — plot HPGL drawing marks by pen
 
 HPGL plots grain, internal lines, notches and drill crosses before cuts, with pen roles in the record (`ee49d163`).
-
 ## STITCHCAD-G1-1081 — lay out HPGL cut and sew boundaries across a roll
 
 Roll layout places one copy of each piece at true scale with a 5 mm gap and wraps at the declared width (`ec05d63a`).
-
 ## STITCHCAD-G1-1080 — write a fixed-scale HPGL outline
 
 A one-inch side plots at 1,016 units. The writer records setup and refuses crossed or collapsed contours (`e2847438`).
-
 ## STITCHCAD-G1-1079 — add the guided Factory Profile interview
 
 `stitchcad profile` reviews and saves answers, keeping unknowns open and generating explained DXF rules (`31273cc4`).

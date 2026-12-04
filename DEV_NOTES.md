@@ -31,8 +31,8 @@ Browser reviewed save retains exact bytes and replays both editions (1229). D513
 Native preview checks exact numbers, false, evidence, authored conflicts and stale sessions without staging (1231). Native save keeps canonical bytes in Rust, reuses the browser review digest and rolls back a stale write (1232).
 Both shells group saved and undeclared scalar fields. Browser replay refuses a negative width and saves exact 1500.25 mm, false and an enum, keeping the prior edition (1233). The desktop build and replay verify the same typed additions and reopen (1234).
 Both shells edit registered notch shapes and preserve independent production/sample values. D514 documents required `sample_mm` for both. Browser and desktop replays verify missing sample refusals, exact dimensions, optional width, open defaults and reopen (1235–1236).
-Browser shrinkage editing preserves signed X/Y values, explicit zero and the declared post-grade stage. The Wasm replay checks open defaults, missing-axis refusal, exact save and reopen against earlier editions (1237).
-Desktop shrinkage copies the registry stage for a new field. Chrome build and replay preserve signed percentages, zero, complete defaults, prior editions and exact canonical bytes through reopen (1238).
+Both editors copy the registered post-grade stage for a new shrinkage field. Browser Wasm and desktop chrome replays verify signed percentages, zero, complete defaults, partial-pair refusal, exact save, prior editions and reopen (1237–1238).
+Browser plotter pen controls use the registered functions and exact decimal input. The Wasm bridge converts it to canonical integers before preview. Open defaults and partial pen maps use the same schema check as saved editions (1239).
 
 ## Native canvas pointer input
 
