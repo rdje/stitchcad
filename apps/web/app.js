@@ -212,6 +212,7 @@ const exportProfileReplace = document.getElementById("export-profile-replace");
 const exportProfileEmpty = document.getElementById("export-profile-empty");
 const prepareExport = document.getElementById("prepare-export");
 const checkExportProduction = document.getElementById("check-export-production");
+const cancelExportProduction = document.getElementById("cancel-export-production");
 const exportProductionResult = document.getElementById("export-production-result");
 const exportFile = document.getElementById("export-file");
 const exportRecord = document.getElementById("export-record");
@@ -739,6 +740,7 @@ async function start() {
   let state = null;
   let active = null;
   let opening = null;
+  let checkingProduction = null;
   let drag = null;
   let pieceChoices = new Map();
   let currentPieceChoice;
@@ -1775,6 +1777,7 @@ async function start() {
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
     cancelOpening.hidden = opening === null;
+    cancelExportProduction.hidden = checkingProduction === null;
     viewportControls.disabled = busy || !state?.piece_count;
     for (const {button} of pieceChoices.values()) button.disabled = busy;
     stage.tabIndex = viewportControls.disabled ? -1 : 0;
@@ -2439,6 +2442,20 @@ async function start() {
     });
   });
 
+  function finishProductionCheck(worker) {
+    if (checkingProduction !== worker) return;
+    checkingProduction = null;
+    worker.close();
+    setBusy(false);
+  }
+
+  cancelExportProduction.addEventListener("click", () => {
+    if (checkingProduction === null) return;
+    finishProductionCheck(checkingProduction);
+    checkExportProduction.focus();
+    showStatus("Production check canceled.");
+  });
+
   checkExportProduction.addEventListener("click", async () => {
     if (checkExportProduction.disabled) return;
     const selection = formats.get(exportFormat.value);
@@ -2446,11 +2463,37 @@ async function start() {
     const settings = profileExportSettings(selection.format);
     if (!settings) return;
     clearProductionCheck();
-    await projectOperation("Checking production inputs and geometry…", async () => {
-      const result = await active.request("check_profile_release", {target: selection.target, ...settings});
+    let worker;
+    try {
+      worker = createProjectWorker();
+    } catch (error) {
+      showStatus(error.message, true);
+      return;
+    }
+    checkingProduction = worker;
+    setBusy(true);
+    cancelExportProduction.focus();
+    showStatus("Checking production inputs and geometry…");
+    try {
+      const image = await active.request("snapshot");
+      if (checkingProduction !== worker) return;
+      await worker.request("open", {
+        program, source: {name: projectName.textContent, image},
+        width: Math.max(1, stage.clientWidth), height: Math.max(1, stage.clientHeight),
+      });
+      const result = await worker.request("check_profile_release", {target: selection.target, ...settings});
+      if (checkingProduction !== worker) return;
       showProductionCheck(result, settings.factory_profile);
       showStatus("");
-    });
+    } catch (error) {
+      if (checkingProduction === worker) {
+        finishProductionCheck(worker);
+        checkExportProduction.focus();
+        showStatus(error.message, true);
+      }
+    } finally {
+      finishProductionCheck(worker);
+    }
   });
 
   async function moveView(action) {

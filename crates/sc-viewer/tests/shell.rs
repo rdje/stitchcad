@@ -328,6 +328,38 @@ fn a_project_image_saves_the_current_revision_and_keeps_project_files() {
 }
 
 #[test]
+fn a_project_snapshot_copies_unsaved_geometry_without_saving_or_recording_it() {
+    let mut editor = open();
+    let original = editor.save_project_image().expect("save the original");
+    let mut viewer = Shell::open_project(&original, SIZE).expect("open the saved project");
+    let before = viewer.state();
+    let changed = act(
+        &mut viewer,
+        r#"{"do":"change","token":"hip_girth","um":1000000}"#,
+    );
+    assert!(!failed(&changed));
+    let recording = viewer.recording();
+
+    let image = viewer
+        .project_snapshot_image()
+        .expect("copy the open project");
+    let copy = Shell::open_project(&image, SIZE).expect("open the independent copy");
+    let state = copy.state();
+    let state = state.as_object().expect("a copied viewport state");
+    assert_eq!(state["revision"], changed["revision"]);
+    assert_eq!(input(state, "hip_girth"), 1_000_000);
+    assert_eq!(viewer.recording(), recording);
+
+    let reopened = act(&mut viewer, r#"{"do":"reopen"}"#);
+    assert!(!failed(&reopened));
+    assert_eq!(
+        reopened["revision"],
+        before.as_object().expect("original state")["revision"]
+    );
+    assert_ne!(input(&reopened, "hip_girth"), 1_000_000);
+}
+
+#[test]
 fn an_undrafted_project_opens_with_its_revision_and_a_diagnostic() {
     let session = parse(SKIRT).expect("valid fixture");
     let mut fields = session.as_object().expect("a session").clone();

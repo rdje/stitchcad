@@ -192,6 +192,10 @@ self.onmessage = async ({data}) => {
         if (wasm.sc_shell_save_project() !== 0) throw new Error(output());
         result = output();
         break;
+      case "snapshot":
+        if (wasm.sc_shell_snapshot_project() !== 0) throw new Error(output());
+        result = output();
+        break;
       default:
         throw new Error("The project worker received an unknown command.");
     }

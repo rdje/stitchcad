@@ -211,6 +211,26 @@ pub mod exports {
         }
     }
 
+    /// Outputs an independent copy of the current project image without saving it.
+    /// Returns 0 with the image or 1 with a diagnostic.
+    #[no_mangle]
+    pub extern "C" fn sc_shell_snapshot_project() -> u32 {
+        let snapshot = SHELL.with(|cell| match cell.borrow().as_ref() {
+            Some(shell) => shell.project_snapshot_image(),
+            None => Err("Open a project before taking its snapshot.".to_owned()),
+        });
+        match snapshot {
+            Ok(image) => {
+                set_output(image);
+                0
+            }
+            Err(reason) => {
+                set_output(reason);
+                1
+            }
+        }
+    }
+
     /// Regenerates the open project's size set. Returns 0 with the preview or 1 with a diagnostic.
     #[no_mangle]
     pub extern "C" fn sc_shell_regenerate_sizes() -> u32 {

@@ -3384,6 +3384,16 @@ impl<R: Repository> Running<R> {
         Ok(Self { state, next: 0 })
     }
 
+    /// Copies the current project, including changes awaiting a save, without writing to its store.
+    ///
+    /// # Errors
+    /// The live design cannot be represented as a project.
+    pub fn project_snapshot(&self) -> Result<Project, Failure> {
+        self.state
+            .project()
+            .map_err(|message| Failure::inspection("project_snapshot", message))
+    }
+
     /// Takes one step, returning its transcript record. A step that failed changed nothing.
     ///
     /// # Errors

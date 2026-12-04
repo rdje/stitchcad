@@ -173,8 +173,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.native.pdf` `done` (1289, four PDF layouts).
 - ID: `G5-SHELLS.8.web.preflight` `done` (1290, production checks).
 - ID: `G5-SHELLS.8.native.preflight` `done` (1291).
-- ID: `G5-SHELLS.8.web.cancel`
-  Status: `pending` (cancel a production check).
+- ID: `G5-SHELLS.8.web.cancel` `done` (1292).
+- ID: `G5-SHELLS.8.native.cancel`
+  Status: `pending` (stop desktop checks).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity. D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
@@ -190,13 +191,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.web.cancel` | `pending` | Preserve open project. |
+| 1 | `G5-SHELLS.8.native.cancel` | `pending` | Preserve open project. |
 ## Acceptance Checklist
-### G5-SHELLS.8.native.preflight
-- [x] Root cause — `check-production.cjs` on prior TSX missed the geometry check (rc=1).
-- [x] Addressed — exact `production_check_uses_the_open_drawing_without_writing_exports`: DXF/HPGL/PDF, units field and unchanged bytes (rc=0).
-- [x] No regression — exact DXF save/rollback, three TSX replays and rendered book pass (rc=0).
+### G5-SHELLS.8.web.cancel
+- [x] Root cause — `check-browser-production-cancel.mjs` on prior JS/Wasm found no cancel control (rc=1).
+- [x] Addressed — current replay stops the isolated worker, retains project bytes and accepts a retry (rc=0).
+- [x] No regression — exact snapshot and save tests, production and HPGL replays, rendered book pass (rc=0).
 ## Verification Log
-Both checks create no files. Live proof in .10.
+Browser cancel leaves the active project open. Live proof in .10.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1291.
+Seed `0e468ab0`. STITCHCAD-G1-1292.

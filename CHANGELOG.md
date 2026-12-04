@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1292 — cancel a browser production check
+
+Stop the check worker and keep the open project, edition and settings.
+
 ## STITCHCAD-G1-1291 — check desktop production inputs and geometry
 
 Check the open drawing and pinned profile, with field diagnostics and digests.
@@ -408,20 +412,16 @@ and downstream allowance plans for this package scope.
 ## STITCHCAD-G1-1134 — refuse case-colliding DXF block names
 Single-size and graded DXF writers preserve spellings and reject block names differing only by ASCII case (D454).
 ## STITCHCAD-G1-1133 — seal the first complete PDF release candidate
+Bind manifest, flat PDF and companion after two matching renders. Save
+atomically. Refuse incomplete construction and file collisions.
 
-`prepare_release` stages a digest-bound manifest, PDF and companion for a flat
-construction after matching two production renders. Save persists the candidate
-atomically. Incomplete construction and conflicting files are refused.
 ## STITCHCAD-G1-1132 — identify the owners of open release dependencies
-
 Each open source identifies the exact design revision or saved profile edition and digest responsible for the field (D453).
 ## STITCHCAD-G1-1131 — carry revisioned ease into release review
+Check body inputs, evaluated garment dimensions and declared compression.
+Record an empty ease set and flag an omitted set for production (D452).
 
-The preview validates body inputs, evaluated garment dimensions and declared
-compression. It records an explicit empty ease set and lists an omitted set
-among the production blockers (D452).
 ## STITCHCAD-G1-1130 — bind the hook and bar to the drawn waistband
-
 Review checks separate attachment points and directions, one hardware unit for a single-copy placement, and the skirt's working walk command (D451).
 ## STITCHCAD-G1-1129 — locate a centred zipper on both sides of its sewing span
 

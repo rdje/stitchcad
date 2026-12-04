@@ -514,6 +514,11 @@ Select **Check production inputs** to evaluate the current drawing and
 the inputs that the selected writer will use. Bound notches use the
 production dimensions, including when the draft form has **Sample** selected.
 
+While the check is running, choose **Cancel production check** to stop
+its worker. The open drawing, selected edition and writer settings stay
+available. For example, cancel an HPGL check and start it again with a
+different roll width. A canceled run leaves no report to review.
+
 For example, the named DXF check can select 111 mm after rejecting a
 100 mm cutting-width choice. A used shrinkage field without a value
 blocks the check and identifies the field. The checked result remains

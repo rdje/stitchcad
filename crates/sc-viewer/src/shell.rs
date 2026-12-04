@@ -11,7 +11,9 @@ use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
     saved_session_opening, Failure, Running,
 };
-use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
+use sc_store::{
+    parse, sha256_hex, FilePath, MemoryRepository, ProjectStore, Repository, RepositoryError, Value,
+};
 use sc_viewport::{
     pick, snap_within, DisplayUnit, PatternScene, Point, Selection, View, ViewError,
 };
@@ -294,6 +296,21 @@ impl Shell {
         self.issue(&step_named("save"))
             .map_err(|failure| said(&failure))?;
         Ok(super::image_to_text(&self.disk.0.borrow()))
+    }
+
+    /// Copies the current drawing's project image for an independent worker.
+    ///
+    /// # Errors
+    /// The current project cannot be represented as an image.
+    pub fn project_snapshot_image(&self) -> Result<String, String> {
+        let project = self
+            .running
+            .project_snapshot()
+            .map_err(|failure| said(&failure))?;
+        let (mut store, _) =
+            ProjectStore::open(MemoryRepository::new()).map_err(|error| error.to_string())?;
+        store.save(&project).map_err(|error| error.to_string())?;
+        Ok(super::image_to_text(&store.into_repository()))
     }
 
     /// Validates and saves a Factory Profile edition in the open project image.
