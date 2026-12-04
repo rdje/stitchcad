@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1300 — prepare a desktop release candidate
+
+Save the exact checked package in the project folder or refuse the whole save.
+
 ## STITCHCAD-G1-1299 — prepare a browser release candidate
 
 Save the exact checked package in the project image for an eligible draft.
@@ -515,16 +519,12 @@ The book introduction identifies the runnable headless tools.
 ## STITCHCAD-G1-1102 — review selected allowance contours in PDF
 Pinned PDF previews show the profile's cut or net outline and qualify omitted cut contours (`ad5261f3`).
 ## STITCHCAD-G1-1101 — use pinned drawing units in PDF previews
-
-Profile previews show selected units and qualifiers, preserve a 100 mm scale square and refuse open drawing units (`37e4c48a`).
+Show units and qualifiers, keep a 100 mm scale square and refuse open units (`37e4c48a`).
 ## STITCHCAD-G1-1100 — authorize exact public packets for reviewer handoff
-
-Verified contributor consent authorizes exact reviewer handoff. Publication requires independent signatures, and native tests check both stages and redaction (G4-07, `51cfb536`).
+Consent authorizes handoff. Independent signatures gate publication. Native checks cover both stages and redaction (G4-07, `51cfb536`).
 ## STITCHCAD-G1-1099 — verify detached Factory Profile approval signatures
-
-The native reviewer emits the public packet after checking contributor consent and distinct trusted reviewer signatures (`6697b63c`).
+Check contributor consent and independent trusted signatures before emitting (`6697b63c`).
 ## STITCHCAD-G1-1098 — prepare native Factory Profile review statements
-
 The CLI prepares exact unsigned contributor, expert or maintainer statements for a verified digest (`796f1222`).
 ## STITCHCAD-G1-1097 — bind independent contribution decisions to the packet
 

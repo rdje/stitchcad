@@ -164,13 +164,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.7.native` `done` (1282).
 - ID: `G5-SHELLS.7.native.policy` `done` (1283, format inputs).
 - ID: `G5-SHELLS.8`
-  Status: `in_progress` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
+  Status: `in_progress` (wizard: formats, grading, cut/sew, blocks, settings, preview, progress/cancel).
 - ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2).
 - ID: `G5-SHELLS.8.web.hpgl` `done` (1285).
 - ID: `G5-SHELLS.8.web.pdf` `done` (1286).
 - ID: `G5-SHELLS.8.native.draft` `done` (1287).
 - ID: `G5-SHELLS.8.native.hpgl` `done` (1288).
-- ID: `G5-SHELLS.8.native.pdf` `done` (1289, four PDF layouts).
+- ID: `G5-SHELLS.8.native.pdf` `done` (1289).
 - ID: `G5-SHELLS.8.web.preflight` `done` (1290).
 - ID: `G5-SHELLS.8.native.preflight` `done` (1291).
 - ID: `G5-SHELLS.8.web.cancel` `done` (1292).
@@ -179,8 +179,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.web.manifest` `done` (1297).
 - ID: `G5-SHELLS.8.native.manifest` `done` (1298).
 - ID: `G5-SHELLS.8.web.prepare` `done` (1299).
-- ID: `G5-SHELLS.8.native.prepare`
-  Status: `pending` (prepare a desktop candidate).
+- ID: `G5-SHELLS.8.native.prepare` `done` (1300).
+- ID: `G5-SHELLS.8.web.package`
+  Status: `pending` (download checked candidate files).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity. D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
@@ -196,13 +197,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.native.prepare` | `pending` | Save a checked package. |
+| 1 | `G5-SHELLS.8.web.package` | `pending` | Keep exact package files. |
 ## Acceptance Checklist
-### G5-SHELLS.8.web.prepare
-- [x] Root cause — `check-browser-release-prepare.mjs` on prior JS/Wasm found no control (rc=1).
-- [x] Addressed — exact fresh CLI DXF/HPGL/PDF bytes, idempotent retry and both refusal cases (rc=0).
-- [x] No regression — manifest/check replays, exact shell command census and book pass (rc=0).
+### G5-SHELLS.8.native.prepare
+- [x] Root cause — `check-release-candidate.cjs` on prior TSX found no control (rc=1).
+- [x] Addressed — desktop API saves exact CLI DXF/HPGL/PDF, retries and refuses staleness/conflicts (rc=0).
+- [x] No regression — exact open drawing and completeness refusal, draft/manifest replays and book pass (rc=0).
 ## Verification Log
-Fresh CLI PDF fixture replaces the prior fixture's intentional corruption. Live proof .10.
+Native and browser save exact packages. Live proof .10.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1299.
+Seed `0e468ab0`. STITCHCAD-G1-1300.

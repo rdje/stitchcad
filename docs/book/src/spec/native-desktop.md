@@ -350,6 +350,21 @@ preview writes no files. **Cancel manifest preview** stops the worker and
 returns focus to the preview button with the same settings selected.
 [Manifest fields and release scope](release-contract.md#2-the-manifest-field-by-field)
 
+## Prepare a release candidate
+
+Select **Prepare release candidate** with a complete draft, a saved
+edition and the writer settings. For example, choose **PDF preview**
+with **A4 tiled** after reviewing the production manifest. Preparation
+checks the package scope and verifies two renders against each other.
+An unresolved production dependency blocks the entire save.
+
+The desktop saves the unapproved manifest, artifact and companion
+together under `release-candidates/<sha256>/` in the open project
+folder. The result shows the identity and manifest path. Repeating the
+same request verifies and reuses the saved candidate. A changed project
+or conflicting candidate bytes blocks the save.
+[Candidate identity and approval](release-contract.md#3-identity-approval-and-stale-ification)
+
 ## Preview a Factory Profile
 
 Open a saved project folder and choose **Factory Profile**. Enter the

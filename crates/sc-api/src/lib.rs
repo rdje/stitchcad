@@ -564,6 +564,21 @@ impl Api {
         Ok(report)
     }
 
+    /// Prepares and saves a complete unapproved release candidate from the active session.
+    /// # Errors
+    /// The caller lacks an authority, the package fails its checks or the project could not save.
+    pub fn save_release_candidate(&mut self, args: &Value) -> Result<Value, ApiError> {
+        let prepare = with_verb("prepare_release", args);
+        let receipt = self
+            .running
+            .as_mut()
+            .ok_or_else(Self::no_design)?
+            .save_release_candidate(&prepare)?;
+        self.recorded
+            .extend([prepare, with_verb("save", &Value::Null)]);
+        Ok(receipt)
+    }
+
     /// Saves a private Factory Profile edition in the active project.
     ///
     /// # Errors

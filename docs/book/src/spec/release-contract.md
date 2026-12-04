@@ -94,8 +94,10 @@ else — not to a design, not to a style number, not to "the latest".
 The [native preparation command](command-line.md#combining-release-artifacts)
 seals one or more distinct full-allowance PDF, named R12 DXF and HPGL targets
 with their provenance companions. The printed PDF can carry a declared fold.
-The [browser](browser-capabilities.md#prepare-a-release-candidate) applies the
-same checks to its selected target and saves the candidate in the project image.
+The [browser](browser-capabilities.md#prepare-a-release-candidate) and
+[desktop](native-desktop.md#prepare-a-release-candidate) apply the same
+checks to the selected target. The browser saves the candidate in its
+project image. The desktop saves it in the open project folder.
 The manifest
 preserves each request's exporter configuration and exact saved profile in the
 authored order. With multiple targets, each profile assumption names the target

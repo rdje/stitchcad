@@ -169,21 +169,51 @@ impl OpenProject {
         request: &DraftExportRequest,
         preview_manifest: bool,
     ) -> Result<String, ProjectError> {
+        let request = self.production_artifact_request(session, view, request)?;
+        let project = self.api.local_project_snapshot()?;
+        let image = sc_viewer::project_to_image(&project)
+            .map_err(|message| ProjectError::new("project_snapshot", message))?;
+        Ok(Value::Object(BTreeMap::from([
+            ("project".to_owned(), Value::Text(image)),
+            ("request".to_owned(), request),
+            ("preview_manifest".to_owned(), Value::Bool(preview_manifest)),
+        ]))
+        .to_text())
+    }
+
+    fn prepare_release_candidate(
+        &mut self,
+        session: &str,
+        view: &str,
+        request: &DraftExportRequest,
+    ) -> Result<Value, ProjectError> {
+        let request = self.production_artifact_request(session, view, request)?;
+        let receipt = self.api.save_release_candidate(&request)?;
+        receipt
+            .as_object()
+            .and_then(|fields| fields.get("result"))
+            .cloned()
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "release_receipt",
+                    "Candidate preparation returned no receipt.",
+                )
+            })
+    }
+
+    fn production_artifact_request(
+        &self,
+        session: &str,
+        view: &str,
+        request: &DraftExportRequest,
+    ) -> Result<Value, ProjectError> {
         self.check_profile_session(session)?;
         self.check_view(view)?;
         let ProfileArtifactOptions {
             target, mut fields, ..
         } = self.profile_artifact_options(request, None)?;
         fields.insert("target".to_owned(), Value::Text(target.to_owned()));
-        let project = self.api.local_project_snapshot()?;
-        let image = sc_viewer::project_to_image(&project)
-            .map_err(|message| ProjectError::new("project_snapshot", message))?;
-        Ok(Value::Object(BTreeMap::from([
-            ("project".to_owned(), Value::Text(image)),
-            ("request".to_owned(), Value::Object(fields)),
-            ("preview_manifest".to_owned(), Value::Bool(preview_manifest)),
-        ]))
-        .to_text())
+        Ok(Value::Object(fields))
     }
 
     fn profile_artifact_options(
@@ -1138,6 +1168,11 @@ mod project_tests {
         let refusal = check("8", "1", &request("1.1.0", dxf), true)
             .expect_err("offered units do not authorize production");
         assert_eq!(refusal.field.as_deref(), Some("parameters[units]"));
+        let blocked = project
+            .prepare_release_candidate("8", "1", &request("1.0.0", dxf))
+            .expect_err("production inputs do not supply a complete construction");
+        assert_eq!(blocked.code, "release_incomplete");
+        assert_eq!(blocked.field.as_deref(), Some("unresolved_assumptions"));
         assert_eq!(
             project
                 .api
@@ -1151,6 +1186,7 @@ mod project_tests {
         );
         assert!(!fixture.path.join("exports").exists());
         assert!(!fixture.path.join("artifacts").exists());
+        assert!(!fixture.path.join("release-candidates").exists());
     }
 
     #[test]
@@ -2570,6 +2606,26 @@ pub(super) async fn check_profile_production(
     async_runtime::spawn_blocking(move || worker.run(&input))
         .await
         .map_err(|error| ProjectError::new("production_check_worker", error.to_string()))?
+}
+
+pub(super) async fn prepare_release_candidate(
+    app: AppHandle,
+    session: String,
+    view: String,
+    request: DraftExportRequest,
+) -> Result<String, ProjectError> {
+    with_open_project(app, move |opened| {
+        opened
+            .ok_or_else(|| {
+                ProjectError::new(
+                    "project_unavailable",
+                    "Open a drafted project before preparing a release candidate.",
+                )
+            })?
+            .prepare_release_candidate(&session, &view, &request)
+            .map(|report| report.to_text())
+    })
+    .await
 }
 
 fn drawing_unavailable() -> ProjectError {

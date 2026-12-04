@@ -804,6 +804,27 @@ async fn cancel_profile_production(job: String, app: AppHandle) -> Result<(), Pr
     }
 }
 
+#[tauri::command]
+async fn prepare_release_candidate(
+    session: String,
+    view: String,
+    request: DraftExportRequest,
+    app: AppHandle,
+) -> Result<String, ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::prepare_release_candidate(app, session, view, request).await
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (session, view, request, app);
+        Err(ProjectError::new(
+            "viewport",
+            "Candidate preparation is unavailable on this target.",
+        ))
+    }
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(tag = "format", rename_all = "snake_case", deny_unknown_fields)]
 enum DraftExportArtifact {
@@ -931,6 +952,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         export_profile_draft,
         check_profile_production,
         cancel_profile_production,
+        prepare_release_candidate,
         navigate_viewport,
         select_viewport_piece,
         navigate_pointer
@@ -963,6 +985,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         export_profile_draft,
         check_profile_production,
         cancel_profile_production,
+        prepare_release_candidate,
         navigate_viewport,
         select_viewport_piece
     ]);
