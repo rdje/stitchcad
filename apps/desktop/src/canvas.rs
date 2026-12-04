@@ -5,8 +5,8 @@ mod gtk_viewport;
 mod renderer;
 
 use super::{
-    open_saved_project, DraftDetails, DraftExportArtifact, DraftExportRequest, DraftPiece,
-    DraftSizeSet, DrawingStatus, Navigation, ProjectError, ProjectSummary,
+    open_saved_project, production_check, DraftDetails, DraftExportArtifact, DraftExportRequest,
+    DraftPiece, DraftSizeSet, DrawingStatus, Navigation, ProjectError, ProjectSummary,
 };
 #[cfg(target_os = "macos")]
 use super::{EdgeMeasurement, PointerNavigation};
@@ -162,29 +162,26 @@ impl OpenProject {
         Ok(vec![path, record])
     }
 
-    fn check_profile_production(
-        &mut self,
+    fn production_check_input(
+        &self,
         session: &str,
         view: &str,
         request: &DraftExportRequest,
-    ) -> Result<Value, ProjectError> {
+    ) -> Result<String, ProjectError> {
         self.check_profile_session(session)?;
         self.check_view(view)?;
         let ProfileArtifactOptions {
             target, mut fields, ..
         } = self.profile_artifact_options(request, None)?;
         fields.insert("target".to_owned(), Value::Text(target.to_owned()));
-        let report = self
-            .api
-            .call("check_profile_release", &Value::Object(fields))?;
-        let report = report
-            .as_object()
-            .and_then(|value| value.get("result"))
-            .cloned()
-            .ok_or_else(|| {
-                ProjectError::new("release_report", "The production check returned no report.")
-            })?;
-        Ok(sc_cli::profile_setup::edition_for_display(report))
+        let project = self.api.local_project_snapshot()?;
+        let image = sc_viewer::project_to_image(&project)
+            .map_err(|message| ProjectError::new("project_snapshot", message))?;
+        Ok(Value::Object(BTreeMap::from([
+            ("project".to_owned(), Value::Text(image)),
+            ("request".to_owned(), Value::Object(fields)),
+        ]))
+        .to_text())
     }
 
     fn profile_artifact_options(
@@ -559,6 +556,7 @@ mod project_tests {
     use super::{
         open_saved_project, DraftExportArtifact, DraftExportRequest, GradingPath, OpenProject,
     };
+    use crate::production_check;
     use sc_store::{parse, DirectoryRepository, FilePath, MemoryRepository, Repository, Value};
     use std::{collections::BTreeMap, fs, path::PathBuf, time::SystemTime};
 
@@ -1076,16 +1074,19 @@ mod project_tests {
                 "replace":true,"artifact":{artifact}}}"#)).expect("the request from the desktop form")
         };
         let dxf = r#"{"format":"dxf"}"#;
+        let check = |session: &str, view: &str, request: &DraftExportRequest| {
+            let input = project.production_check_input(session, view, request)?;
+            let output = production_check::check(&input).expect("run the isolated worker input");
+            production_check::report(output)
+        };
         assert_eq!(
-            project
-                .check_profile_production("7", "1", &request("1.0.0", dxf))
+            check("7", "1", &request("1.0.0", dxf))
                 .expect_err("older project")
                 .code,
             "project_changed"
         );
         assert_eq!(
-            project
-                .check_profile_production("8", "0", &request("1.0.0", dxf))
+            check("8", "0", &request("1.0.0", dxf))
                 .expect_err("older drawing")
                 .code,
             "drawing_changed"
@@ -1095,8 +1096,7 @@ mod project_tests {
             (r#"{"format":"hpgl","rollWidthUm":2000125}"#, "plt"),
             (r#"{"format":"pdf","layout":"a4_tiled"}"#, "pdf"),
         ] {
-            let report = project
-                .check_profile_production("8", "1", &request("1.0.0", artifact))
+            let report = check("8", "1", &request("1.0.0", artifact))
                 .expect("check current draft and profile");
             let fields = report.as_object().expect("production fields");
             assert_eq!(
@@ -1121,8 +1121,7 @@ mod project_tests {
                 assert_eq!(width["value"].as_text(), Some("5000"));
             }
         }
-        let refusal = project
-            .check_profile_production("8", "1", &request("1.1.0", dxf))
+        let refusal = check("8", "1", &request("1.1.0", dxf))
             .expect_err("offered units do not authorize production");
         assert_eq!(refusal.field.as_deref(), Some("parameters[units]"));
         assert_eq!(
@@ -2535,7 +2534,7 @@ pub(super) async fn check_profile_production(
     view: String,
     request: DraftExportRequest,
 ) -> Result<String, ProjectError> {
-    with_open_project(app, move |opened| {
+    let input = with_open_project(app, move |opened| {
         opened
             .ok_or_else(|| {
                 ProjectError::new(
@@ -2543,10 +2542,12 @@ pub(super) async fn check_profile_production(
                     "Open a drafted project before checking production inputs.",
                 )
             })?
-            .check_profile_production(&session, &view, &request)
-            .map(|report| report.to_text())
+            .production_check_input(&session, &view, &request)
     })
-    .await
+    .await?;
+    async_runtime::spawn_blocking(move || production_check::run_worker(&input))
+        .await
+        .map_err(|error| ProjectError::new("production_check_worker", error.to_string()))?
 }
 
 fn drawing_unavailable() -> ProjectError {

@@ -2,7 +2,7 @@
 //!
 //! The browser holds the project as one image, which it stores in IndexedDB in a single transaction. Everything
 //! between the two is ordinary Rust, shared with the native program, so both give the same bytes.
-use sc_store::{parse, FilePath, MemoryRepository, Value};
+use sc_store::{parse, FilePath, MemoryRepository, Project, ProjectStore, Value};
 use std::collections::BTreeMap;
 
 pub mod shell;
@@ -18,6 +18,17 @@ pub fn image_to_text(repository: &MemoryRepository) -> String {
         fields.insert(path.to_string(), Value::Text(to_hex(bytes)));
     }
     Value::Object(fields).to_text()
+}
+
+/// Builds an image of a project in an independent memory store.
+///
+/// # Errors
+/// The project cannot be represented in the current store format.
+pub fn project_to_image(project: &Project) -> Result<String, String> {
+    let (mut store, _) =
+        ProjectStore::open(MemoryRepository::new()).map_err(|error| error.to_string())?;
+    store.save(project).map_err(|error| error.to_string())?;
+    Ok(image_to_text(&store.into_repository()))
 }
 
 /// A project image from its canonical text. An empty text is an empty project.

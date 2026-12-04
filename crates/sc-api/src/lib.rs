@@ -251,6 +251,20 @@ impl Api {
         })
     }
 
+    /// Copies the open project for a local user's isolated worker without saving it.
+    ///
+    /// # Errors
+    /// The caller is an agent, lacks inspect authority or has no open project.
+    pub fn local_project_snapshot(&self) -> Result<sc_store::Project, ApiError> {
+        if self.caller.agent || !self.caller.authorities.contains(&CommandAuthority::Inspect) {
+            return Err(ApiError::new(
+                "unauthorized",
+                "Copying the full open project requires a local user with inspect authority.",
+            ));
+        }
+        Ok(self.running()?.project_snapshot()?)
+    }
+
     /// Everything done to the design so far, as a session the command-line program replays.
     #[must_use]
     pub fn recording(&self) -> Option<Value> {

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1295 — isolate desktop production checks
+
+Check the open drawing and saved profile in a separate process.
+
 ## STITCHCAD-G1-1294 — verify daily artifact cleanup
 
 Remove 38 reviewed paths, preserve 19 evidence logs and keep ReasonBraid ready.
@@ -451,17 +455,13 @@ Document draft edits and both release tools (D446, D448).
 ## STITCHCAD-G1-1122 — bind production preflight to exact artifact and companion bytes
 Preflight reports both member paths, SHA-256 digests and byte lengths of writer output and canonical companion.
 ## STITCHCAD-G1-1121 — check saved PDF production inputs and true-scale layout
-
-Native PDF preflight checks the used units, allowance, material and production notches
-on the requested paper layout. The record identifies the saved pin and unapproved state.
+Check units, allowance, material and production notches on the chosen layout.
+Report the saved pin and unapproved state.
 ## STITCHCAD-G1-1120 — check saved HPGL production inputs and refuse orphaned references
-
-Native HPGL preflight checks pens, production notch roles, profile limits and roll width. Production checks refuse orphaned references (D445).
+Check pens, notches, profile limits and roll width. Refuse orphaned references (D445).
 ## STITCHCAD-G1-1119 — check saved named DXF production inputs through native commands
-
-Native preflight checks the current candidate and production policy against the pin and returns an unapproved record and profile digest.
+Check the candidate against the pinned policy. Report the unapproved record and digest.
 ## STITCHCAD-G1-1118 — check used named DXF fields under production policy
-
 Named DXF verifies used format, allowance, material and notch declarations and records the production stage and unapproved state.
 ## STITCHCAD-G1-1117 — prepare bound notches in pinned HPGL drafts
 

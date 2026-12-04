@@ -13,6 +13,8 @@ use tauri::{AppHandle, State};
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 mod canvas;
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+mod production_check;
 
 struct Workspace(PathBuf);
 
@@ -856,6 +858,13 @@ async fn navigate_pointer(
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    if std::env::args_os().nth(1).as_deref()
+        == Some(std::ffi::OsStr::new(production_check::WORKER_ARG))
+    {
+        return Ok(production_check::run_stdio()?);
+    }
+
     let root = std::env::current_dir()?.canonicalize()?;
     if !root.join("apps/desktop/tauri.conf.json").is_file() {
         return Err(io::Error::other(

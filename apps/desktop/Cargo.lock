@@ -2919,6 +2919,15 @@ name = "sc-units"
 version = "0.1.0"
 
 [[package]]
+name = "sc-viewer"
+version = "0.1.0"
+dependencies = [
+ "sc-cli",
+ "sc-store",
+ "sc-viewport",
+]
+
+[[package]]
 name = "sc-viewport"
 version = "0.1.0"
 dependencies = [
@@ -3303,6 +3312,7 @@ dependencies = [
  "sc-api",
  "sc-cli",
  "sc-store",
+ "sc-viewer",
  "sc-viewport",
  "serde",
  "serde_json",

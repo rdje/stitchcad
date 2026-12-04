@@ -321,6 +321,8 @@ usable roll width for **HPGL** or choose the paper layout for **PDF
 preview**. Select **Check production inputs** to check the selected
 writer’s inputs against the open drawing. The check uses production
 notch dimensions, including when a draft uses **Sample**.
+The desktop runs the check in a separate process using a copy of the
+current project, including its open drawing and saved profile editions.
 
 A blocked result shows the reason and the field when the writer can
 identify one. For example, a named DXF check can refuse an open units

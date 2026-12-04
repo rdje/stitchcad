@@ -175,7 +175,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.native.preflight` `done` (1291).
 - ID: `G5-SHELLS.8.web.cancel` `done` (1292).
 - ID: `G5-SHELLS.8.native.cancel`
-  Status: `pending` (stop desktop checks).
+  Status: `pending` (wire stop control to the isolated process).
+- ID: `G5-SHELLS.8.native.cancel.worker` `done` (1295).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity. D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
@@ -191,13 +192,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.native.cancel` | `pending` | Preserve open project. |
+| 1 | `G5-SHELLS.8.native.cancel` | `pending` | Stop the isolated worker. |
 ## Acceptance Checklist
-### G5-SHELLS.8.web.cancel
-- [x] Root cause — `check-browser-production-cancel.mjs` on prior JS/Wasm found no cancel control (rc=1).
-- [x] Addressed — current replay stops the isolated worker, retains project bytes and accepts a retry (rc=0).
-- [x] No regression — exact snapshot and save tests, production and HPGL replays, rendered book pass (rc=0).
+### G5-SHELLS.8.native.cancel.worker
+- [x] Root cause — prior desktop entry point has no isolated worker (source search rc=1).
+- [x] Addressed — `check-desktop-production-worker.py` invokes the macOS binary for DXF, HPGL and PDF (rc=0).
+- [x] No regression — exact desktop check and DXF rollback, browser cancel replay and book pass (rc=0).
 ## Verification Log
-Browser cancel leaves the active project open. Live proof in .10.
+Desktop worker checks a project copy. Cancel UI next. Live proof in .10.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1292.
+Seed `0e468ab0`. STITCHCAD-G1-1295.

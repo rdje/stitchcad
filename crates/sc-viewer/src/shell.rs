@@ -11,9 +11,7 @@ use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
     saved_session_opening, Failure, Running,
 };
-use sc_store::{
-    parse, sha256_hex, FilePath, MemoryRepository, ProjectStore, Repository, RepositoryError, Value,
-};
+use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, RepositoryError, Value};
 use sc_viewport::{
     pick, snap_within, DisplayUnit, PatternScene, Point, Selection, View, ViewError,
 };
@@ -307,10 +305,7 @@ impl Shell {
             .running
             .project_snapshot()
             .map_err(|failure| said(&failure))?;
-        let (mut store, _) =
-            ProjectStore::open(MemoryRepository::new()).map_err(|error| error.to_string())?;
-        store.save(&project).map_err(|error| error.to_string())?;
-        Ok(super::image_to_text(&store.into_repository()))
+        super::project_to_image(&project)
     }
 
     /// Validates and saves a Factory Profile edition in the open project image.
