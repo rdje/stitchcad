@@ -196,7 +196,7 @@
           <button id="edit-profile-parameter" type="button" aria-controls="profile-parameter-edit" aria-expanded="false" hidden></button>
           <button id="edit-profile-targets" type="button" aria-controls="profile-target-edit" aria-expanded="false" hidden></button>
           <button id="edit-profile-rules" type="button" aria-controls="profile-rule-edit" aria-expanded="false" hidden></button>
-          <button id="add-profile-requirement" type="button" aria-controls="profile-requirement-edit" aria-expanded="false" hidden>Add a rule</button>
+          <button id="add-profile-requirement" type="button" aria-controls="profile-requirement-edit" aria-expanded="false" hidden></button>
           <button id="edit-profile-evidence" type="button" aria-controls="profile-evidence-edit" aria-expanded="false" hidden>Edit evidence citations</button>
           <button id="record-profile-observation" type="button" aria-controls="profile-observation-edit" aria-expanded="false" hidden>Record an observation</button>
           <button id="withdraw-profile-observation" type="button" aria-controls="profile-withdrawal-edit" aria-expanded="false" hidden>Withdraw an observation</button>
@@ -311,25 +311,25 @@
               </fieldset>
             </form>
           </section>
-          <section id="profile-requirement-edit" aria-label="New Factory Profile rule" hidden>
+          <section id="profile-requirement-edit" hidden>
             <form id="profile-requirement-form">
               <fieldset id="profile-requirement-controls" class="profile-fields" disabled>
-                <label>Next edition <input id="profile-requirement-version" required autocomplete="off" placeholder="1.1.0"></label>
-                <label>Rule name <input id="profile-requirement-id" required autocomplete="off" placeholder="keep-cut-line"></label>
-                <label>Field <select id="profile-requirement-field" required></select></label>
-                <label id="profile-requirement-choice-row">Required value <select id="profile-requirement-value" required></select></label>
-                <label id="profile-requirement-relation-row" hidden>Comparison
+                <label><span id="profile-requirement-version-label"></span> <input id="profile-requirement-version" required autocomplete="off" placeholder="1.1.0"></label>
+                <label><span id="profile-requirement-name-label"></span> <input id="profile-requirement-id" required autocomplete="off" placeholder="keep-cut-line"></label>
+                <label><span id="profile-requirement-field-label"></span> <select id="profile-requirement-field" required></select></label>
+                <label id="profile-requirement-choice-row"><span id="profile-requirement-value-label"></span> <select id="profile-requirement-value" required></select></label>
+                <label id="profile-requirement-relation-row" hidden><span id="profile-requirement-comparison-label"></span>
                   <select id="profile-requirement-relation" disabled>
-                    <option value="at_most">At most</option>
-                    <option value="at_least">At least</option>
+                    <option id="profile-requirement-at-most" value="at_most"></option>
+                    <option id="profile-requirement-at-least" value="at_least"></option>
                   </select>
                 </label>
-                <label id="profile-requirement-limit-row" hidden>Limit (mm)
+                <label id="profile-requirement-limit-row" hidden><span id="profile-requirement-limit-label"></span>
                   <input id="profile-requirement-limit" required disabled inputmode="decimal" autocomplete="off">
                 </label>
-                <label>Applies to <select id="profile-requirement-target"></select></label>
-                <label>Source <input id="profile-requirement-source" required></label>
-                <button type="submit">Preview change</button>
+                <label><span id="profile-requirement-scope-label"></span> <select id="profile-requirement-target"></select></label>
+                <label><span id="profile-requirement-source-label"></span> <input id="profile-requirement-source" required></label>
+                <button id="preview-profile-requirement" type="submit"></button>
               </fieldset>
             </form>
           </section>

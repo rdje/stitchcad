@@ -519,3 +519,17 @@ profile-rule-order-earlier = Move earlier
 profile-rule-order-later = Move later
 profile-rule-order-move-earlier = Move { $rule } earlier
 profile-rule-order-move-later = Move { $rule } later
+
+profile-requirement-add = Add a rule
+profile-requirement-region = New Factory Profile rule
+profile-requirement-name = Rule name
+profile-requirement-field = Field
+profile-requirement-value = Required value
+profile-requirement-comparison = Comparison
+profile-requirement-at-most = At most
+profile-requirement-at-least = At least
+profile-requirement-limit = Limit ({ "mm" })
+profile-requirement-scope = Applies to
+profile-requirement-whole = Whole profile
+profile-requirement-source = Source
+profile-requirement-loading = Loading choices for the new rule…

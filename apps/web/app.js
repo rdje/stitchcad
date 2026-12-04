@@ -798,6 +798,22 @@ function configureProfileRuleControls(message) {
   document.getElementById("preview-profile-rules").textContent = message("profile-change-preview");
 }
 
+function configureProfileRequirementControls(message) {
+  profileRequirementButton.textContent = message("profile-requirement-add");
+  profileRequirementPanel.setAttribute("aria-label", message("profile-requirement-region"));
+  document.getElementById("profile-requirement-version-label").textContent = message("profile-change-edition");
+  document.getElementById("profile-requirement-name-label").textContent = message("profile-requirement-name");
+  document.getElementById("profile-requirement-field-label").textContent = message("profile-requirement-field");
+  document.getElementById("profile-requirement-value-label").textContent = message("profile-requirement-value");
+  document.getElementById("profile-requirement-comparison-label").textContent = message("profile-requirement-comparison");
+  document.getElementById("profile-requirement-at-most").textContent = message("profile-requirement-at-most");
+  document.getElementById("profile-requirement-at-least").textContent = message("profile-requirement-at-least");
+  document.getElementById("profile-requirement-limit-label").textContent = message("profile-requirement-limit");
+  document.getElementById("profile-requirement-scope-label").textContent = message("profile-requirement-scope");
+  document.getElementById("profile-requirement-source-label").textContent = message("profile-requirement-source");
+  document.getElementById("preview-profile-requirement").textContent = message("profile-change-preview");
+}
+
 function configureDraftExportControls(message) {
   document.getElementById("export-format-label").textContent = message("draft-export-format");
   document.getElementById("export-format-canonical").textContent = message("draft-pattern-json");
@@ -1032,6 +1048,7 @@ async function start() {
   configureProfileParameterControls(shellMessage);
   configureProfileTargetControls(shellMessage);
   configureProfileRuleControls(shellMessage);
+  configureProfileRequirementControls(shellMessage);
   configureDraftExportControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
@@ -1493,7 +1510,7 @@ async function start() {
     profileRequirementRelation.value = "at_most";
     profileRequirementLimit.value = "";
     profileRequirementValue.replaceChildren();
-    addSelectOption(profileRequirementValue, "", "Choose a value");
+    addSelectOption(profileRequirementValue, "", shellMessage("profile-parameter-choose-value"));
     for (const [index, {label}] of (field?.choices ?? []).entries()) {
       addSelectOption(profileRequirementValue, String(index), label);
     }
@@ -1516,7 +1533,7 @@ async function start() {
     profileRequirementField.value = profileRequirementField.children[0]?.value ?? "";
     showRequirementValue();
     profileRequirementTarget.replaceChildren();
-    addSelectOption(profileRequirementTarget, "", "Whole profile");
+    addSelectOption(profileRequirementTarget, "", shellMessage("profile-requirement-whole"));
     for (const value of savedProfile.accepts) {
       const label = parameterCatalog.artifact_targets.find((target) => target.value === value)?.label;
       addSelectOption(profileRequirementTarget, value, label ?? value);
@@ -2471,7 +2488,7 @@ async function start() {
     closeProfileEditors();
     profileRequirementPanel.hidden = false;
     profileRequirementButton.setAttribute("aria-expanded", "true");
-    await projectOperation("Loading choices for the new rule…", async () => {
+    await projectOperation(shellMessage("profile-requirement-loading"), async () => {
       parameterCatalog ??= await active.request("describe_profile_parameters");
       loadRequirementFields();
       showStatus("");

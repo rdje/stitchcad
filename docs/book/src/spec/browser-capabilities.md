@@ -445,6 +445,10 @@ reported conflict. **Save reviewed change** keeps the exact proposed
 edition. The earlier editions remain available in the project image.
 [Guided rule preview contract](factory-profiles.md#preview-a-guided-choice-requirement)
 
+In expanded text, the **Required value**, **Applies to** and **Source**
+labels expand. The registered value and target, and the source you enter,
+carry into the new rule.
+
 ### Add a length rule
 
 In **Add a rule**, choose **Maximum cutting width** or **Minimum knife
@@ -452,6 +456,10 @@ radius** if it is declared in the edition. Choose **At most** or **At
 least** and enter the limit in millimetres. For example, choose **At
 most**, enter `1500.25`, and apply it to **Named-layer DXF**. Give the
 rule a name and a source.
+
+The expanded-text preview also expands the comparison labels. The
+millimetre symbol stays readable, and the limit retains the digits you
+enter.
 
 **Preview change** shows the exact limit and reports any conflict with
 the saved profile. **Save reviewed change** adds the rule to the new
