@@ -3,7 +3,10 @@
 //! Every edit is a step of the same grammar a session file uses, handed to the same command bus, and recorded. The recording
 //! replays through the command-line program to the same result, which is the proof that this has no other way to change a Design.
 //! Looking around changes nothing and records nothing. A page only forwards events to this and draws the lines it returns.
-use sc_cli::profile_setup::{edition_for_display, parse_parameter_editor_input, ParameterReview};
+use sc_cli::profile_setup::{
+    edition_for_display, parse_observation_editor_input, parse_parameter_editor_input,
+    ParameterReview,
+};
 use sc_cli::{
     extreme_size_preview, grade_rule_preview, piece_material_preview, regeneration_preview,
     saved_session_opening, Failure, Running,
@@ -340,6 +343,18 @@ impl Shell {
     ) -> Result<Value, String> {
         self.running
             .list_profile_evidence(profile_id, version, field)
+            .map(edition_for_display)
+            .map_err(|failure| said(&failure))
+    }
+
+    /// Validates a proposed observation from the browser form against the saved edition.
+    /// # Errors
+    /// The form, observation scope or ledger could not be verified.
+    pub fn preview_profile_observation(&self, input: &[u8]) -> Result<Value, String> {
+        let text = std::str::from_utf8(input).map_err(|error| error.to_string())?;
+        let args = parse_observation_editor_input(text)?;
+        self.running
+            .preview_profile_observation(&args)
             .map(edition_for_display)
             .map_err(|failure| said(&failure))
     }

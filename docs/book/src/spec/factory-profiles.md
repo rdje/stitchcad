@@ -992,6 +992,29 @@ event and appends the correction. If the project was saved elsewhere
 after it was opened, reopen it and review the change against the
 updated ledger before trying again.
 
+### Preview an observation in the browser
+
+In **Factory Profile**, open **Saved editions**, choose an edition and
+select **View edition**. Open **Preview an observation**, choose a
+declared field and enter the observed value. The editor uses the
+saved profile name and receiver. Give the exact receiver version and
+choose one of the edition's accepted artifact targets.
+
+For example, select **Maximum cutting width**, enter `1500.25` mm,
+choose **Named-layer DXF** and paste the tested DXF path and its
+SHA-256 digest in the artifact JSON object. Enter the import settings
+as a JSON object and record the procedure, observer, date and result.
+Choose **Preview observation** to review those details. For a known
+older observation you are correcting, provide its ID in **Supersedes
+observation ID** and use a new ID for the proposed record.
+
+The form offers named choices for enum and Boolean fields. Enter
+lengths as numbers and compound fields as JSON, such as a pen map
+with a `draw` assignment. In a JSON field, write decimals as text.
+For example, enter `{"scale":"0.99"}` for an import scale. To append a
+reviewed observation, use the
+[MCP save workflow](#save-an-observation).
+
 ### Evidence for restricted Booleans
 
 A Boolean choice or preference can cite an observation for a selectable

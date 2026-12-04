@@ -380,6 +380,14 @@ pub mod exports {
         profile_edition_report(|shell| with_slot(1, |bytes| shell.preview_profile_citations(bytes)))
     }
 
+    /// Previews the private evidence observation in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_observation_preview() -> u32 {
+        profile_edition_report(|shell| {
+            with_slot(1, |bytes| shell.preview_profile_observation(bytes))
+        })
+    }
+
     /// Previews the private accepted target change in input 1.
     #[no_mangle]
     pub extern "C" fn sc_profile_targets_preview() -> u32 {

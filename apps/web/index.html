@@ -153,6 +153,7 @@
           <button id="edit-profile-rules" type="button" aria-controls="profile-rule-edit" aria-expanded="false" hidden>Edit saved rules</button>
           <button id="add-profile-requirement" type="button" aria-controls="profile-requirement-edit" aria-expanded="false" hidden>Add a rule</button>
           <button id="edit-profile-evidence" type="button" aria-controls="profile-evidence-edit" aria-expanded="false" hidden>Edit evidence citations</button>
+          <button id="record-profile-observation" type="button" aria-controls="profile-observation-edit" aria-expanded="false" hidden>Preview an observation</button>
           <section id="profile-parameter-edit" aria-label="Parameter change" hidden>
             <p id="profile-parameter-empty" role="status" hidden>No editable fields are available.</p>
             <form id="profile-parameter-form" hidden>
@@ -285,6 +286,37 @@
                 </fieldset>
               </fieldset>
             </form>
+          </section>
+          <section id="profile-observation-edit" aria-label="New evidence observation" hidden>
+            <form id="profile-observation-form">
+              <fieldset id="profile-observation-controls" class="profile-fields" disabled>
+                <label>Observation ID <input name="id" required autocomplete="off" placeholder="ev:cut-line"></label>
+                <label>Field <select id="profile-observation-field" required></select></label>
+                <label id="profile-observation-choice-row" hidden>Observed value <select id="profile-observation-choice" required disabled></select></label>
+                <label id="profile-observation-value-row" hidden>Observed value
+                  <input id="profile-observation-value" required disabled autocomplete="off" aria-describedby="profile-observation-value-hint">
+                  <small id="profile-observation-value-hint"></small>
+                </label>
+                <label>Exact receiver version <input id="profile-observation-receiver" name="receiver" required autocomplete="off" placeholder="13.2"></label>
+                <label>Artifact target <select id="profile-observation-target" name="target" required></select></label>
+                <label>Import settings (JSON) <textarea name="settings" required rows="2">{}</textarea></label>
+                <label>Artifact paths and SHA-256 digests (JSON) <textarea name="artifacts" required rows="3"></textarea></label>
+                <label>Procedure <textarea name="procedure" required rows="3"></textarea></label>
+                <label>Observer <input name="observer" required></label>
+                <label>Date <input name="date" type="date" required></label>
+                <label>Recorded result
+                  <select name="result" required>
+                    <option value="" disabled selected>Choose a result</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="inconclusive">Inconclusive</option>
+                  </select>
+                </label>
+                <label>Supersedes observation ID (optional) <input name="supersedes" autocomplete="off"></label>
+                <button type="submit">Preview observation</button>
+              </fieldset>
+            </form>
+            <section id="profile-observation-preview" class="profile-review" aria-label="Proposed observation" hidden></section>
           </section>
           <section id="profile-parameter-preview" class="profile-review" aria-label="Proposed edition" hidden></section>
           <ul id="profile-parameter-checks" aria-label="Constraint checks" hidden></ul>

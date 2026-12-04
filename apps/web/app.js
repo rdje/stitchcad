@@ -152,6 +152,19 @@ const profileEvidenceEmpty = document.getElementById("profile-evidence-empty");
 const profileEvidenceChange = document.getElementById("profile-evidence-change");
 const profileEvidenceList = document.getElementById("profile-evidence-list");
 const profileEvidenceVersion = document.getElementById("profile-evidence-version");
+const profileObservationButton = document.getElementById("record-profile-observation");
+const profileObservationPanel = document.getElementById("profile-observation-edit");
+const profileObservationForm = document.getElementById("profile-observation-form");
+const profileObservationControls = document.getElementById("profile-observation-controls");
+const profileObservationField = document.getElementById("profile-observation-field");
+const profileObservationChoiceRow = document.getElementById("profile-observation-choice-row");
+const profileObservationChoice = document.getElementById("profile-observation-choice");
+const profileObservationValueRow = document.getElementById("profile-observation-value-row");
+const profileObservationValue = document.getElementById("profile-observation-value");
+const profileObservationValueHint = document.getElementById("profile-observation-value-hint");
+const profileObservationReceiver = document.getElementById("profile-observation-receiver");
+const profileObservationTarget = document.getElementById("profile-observation-target");
+const profileObservationPreview = document.getElementById("profile-observation-preview");
 const profileTargetFields = document.getElementById("profile-target-fields");
 const profileChangePreview = document.getElementById("profile-parameter-preview");
 const profileChangeChecks = document.getElementById("profile-parameter-checks");
@@ -706,6 +719,8 @@ async function start() {
   let profileRuleRows = [];
   const requirementFields = new Map();
   let profileEvidenceRows = [];
+  const observationFields = new Map();
+  const observationResults = {accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive"};
   let reviewedProfileChange = null;
 
   function clearProfilePreview() {
@@ -732,6 +747,7 @@ async function start() {
     profileRuleButton.hidden = true;
     profileRequirementButton.hidden = true;
     profileEvidenceButton.hidden = true;
+    profileObservationButton.hidden = true;
     closeProfileEditors();
   }
 
@@ -741,6 +757,7 @@ async function start() {
     closeRuleEditor();
     closeRequirementEditor();
     closeEvidenceEditor();
+    closeObservationEditor();
   }
 
   function clearProfileChange() {
@@ -817,7 +834,6 @@ async function start() {
 
   function showEvidenceChoices(observations, citations) {
     const statuses = {active: "Active", superseded: "Superseded", revoked: "Withdrawn"};
-    const results = {accepted: "Accepted", rejected: "Rejected", inconclusive: "Inconclusive"};
     const cited = new Set(citations);
     for (const [index, {observation, status}] of observations.entries()) {
       const {id, claim, system, target, observer, date, procedure, result} = observation;
@@ -828,7 +844,7 @@ async function start() {
       checkbox.checked = cited.has(id);
       const description = document.createElement("small");
       description.id = "profile-observation-" + index;
-      description.textContent = [statuses[status], results[result], "Observed " + profileValueLabel(claim.value),
+      description.textContent = [statuses[status], observationResults[result], "Observed " + profileValueLabel(claim.value),
         [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure].join(" · ");
       checkbox.setAttribute("aria-describedby", description.id);
       const name = document.createElement("span");
@@ -842,6 +858,74 @@ async function start() {
     profileEvidenceEmpty.hidden = !empty;
     profileEvidenceChange.hidden = empty;
     profileEvidenceChange.disabled = empty;
+  }
+
+  function clearObservationPreview() {
+    profileObservationPreview.hidden = true;
+    profileObservationPreview.replaceChildren();
+  }
+
+  function showObservationValue() {
+    const field = observationFields.get(profileObservationField.value);
+    const choices = field?.choices ?? [];
+    const useChoice = choices.length > 0;
+    profileObservationChoiceRow.hidden = !useChoice;
+    profileObservationChoice.disabled = !useChoice;
+    profileObservationChoice.replaceChildren();
+    addSelectOption(profileObservationChoice, "", "Choose a value").disabled = true;
+    for (const [index, {label}] of choices.entries()) addSelectOption(profileObservationChoice, String(index), label);
+    profileObservationChoice.value = "";
+    const useText = field !== undefined && !useChoice;
+    profileObservationValueRow.hidden = !useText;
+    profileObservationValue.disabled = !useText;
+    profileObservationValue.value = "";
+    profileObservationValueHint.textContent = {
+      f32: "Millimetres, for example 1500.25.",
+      vec2f: 'A JSON pair, for example ["-0.8", "1.25"].',
+      notch_spec: "A JSON record with the notch code and dimensions.",
+      pen_map: "A JSON object with registered pen functions and numbers.",
+    }[field?.kind] ?? "";
+    clearObservationPreview();
+  }
+
+  function closeObservationEditor() {
+    observationFields.clear();
+    profileObservationControls.disabled = true;
+    profileObservationPanel.hidden = true;
+    profileObservationButton.setAttribute("aria-expanded", "false");
+    profileObservationForm.reset();
+    profileObservationField.replaceChildren();
+    profileObservationTarget.replaceChildren();
+    showObservationValue();
+  }
+
+  function showObservationPreview({observation, path}, field) {
+    const {id, claim, system, target, observer, date, procedure, result, supersedes} = observation;
+    const title = document.createElement("h3");
+    title.textContent = "Proposed observation · " + id;
+    const details = document.createElement("dl");
+    const targetLabel = parameterCatalog.artifact_targets.find(({value}) => value === target)?.label ?? target;
+    const observed = field.choices.find(({value}) => value === claim.value)?.label ?? profileValueLabel(claim.value);
+    const rows = [
+      ["Edition", claim.profile_id + " · " + claim.content_version],
+      ["Field", field.label], ["Observed value", observed],
+      ["Receiver", [system.vendor, system.product, system.version].join(" ")], ["Artifact target", targetLabel],
+      ["Import settings", JSON.stringify(observation.import_settings)],
+      ["Artifact digests", Object.entries(observation.artifact_hashes).map(([file, digest]) => file + " · " + digest).join("\n")],
+      ["Procedure", procedure], ["Observer", observer], ["Date", date], ["Recorded result", observationResults[result]],
+      ["Project ledger", path],
+    ];
+    if (supersedes) rows.push(["Supersedes", supersedes]);
+    for (const [name, value] of rows) {
+      const label = document.createElement("dt");
+      label.textContent = name;
+      const answer = document.createElement("dd");
+      answer.textContent = value;
+      if (name === "Artifact digests") answer.classList.add("profile-observation-digests");
+      details.append(label, answer);
+    }
+    profileObservationPreview.replaceChildren(title, details);
+    profileObservationPreview.hidden = false;
   }
 
   function showRequirementValue() {
@@ -1357,6 +1441,8 @@ async function start() {
     profileRequirementControls.disabled = busy || requirementFields.size === 0;
     profileEvidenceButton.disabled = busy || savedProfile === null;
     profileEvidenceControls.disabled = busy || profileEvidencePanel.hidden;
+    profileObservationButton.disabled = busy || savedProfile === null;
+    profileObservationControls.disabled = busy || observationFields.size === 0;
     saveProfileChange.disabled = busy || reviewedProfileChange === null;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
@@ -1477,6 +1563,7 @@ async function start() {
       profileRequirementButton.hidden = !saved.parameters.some(({type}) =>
         type === "enum" || type === "bool" || type === "f32");
       profileEvidenceButton.hidden = saved.parameters.length === 0;
+      profileObservationButton.hidden = saved.parameters.length === 0 || saved.accepts.length === 0;
       showStatus("Saved Factory Profile edition ready.");
     });
   });
@@ -1633,6 +1720,71 @@ async function start() {
     evidence.push(...[...selected].filter((id) => !priorIds.has(id)));
     await previewProfileChange("preview_profile_citations", profileEvidenceVersion.value, {
       citations: {parameter: parameter.name, evidence},
+    });
+  });
+
+  profileObservationButton.addEventListener("click", async () => {
+    if (profileObservationButton.disabled || profileObservationButton.hidden) return;
+    if (!profileObservationPanel.hidden) {
+      closeObservationEditor();
+      return;
+    }
+    closeProfileEditors();
+    profileObservationPanel.hidden = false;
+    profileObservationButton.setAttribute("aria-expanded", "true");
+    await projectOperation("Loading fields for the observation…", async () => {
+      parameterCatalog ??= await active.request("describe_profile_parameters");
+      const catalog = new Map(parameterCatalog.parameters.map((spec) => [spec.field, spec]));
+      addSelectOption(profileObservationField, "", "Choose a field").disabled = true;
+      for (const {name} of savedProfile.parameters) {
+        const field = catalog.get(name);
+        if (!field) continue;
+        observationFields.set(name, field);
+        addSelectOption(profileObservationField, name, field.label);
+      }
+      const targetLabels = new Map(parameterCatalog.artifact_targets.map(({value, label}) => [value, label]));
+      for (const target of savedProfile.accepts) addSelectOption(profileObservationTarget, target, targetLabels.get(target) ?? target);
+      profileObservationTarget.value = savedProfile.accepts[0];
+      profileObservationField.value = "";
+      profileObservationReceiver.value = savedProfile.system.version_range.find((version) => !version.endsWith(".x")) ?? "";
+      showStatus("");
+    });
+    if (!profileObservationControls.disabled) profileObservationField.focus();
+  });
+
+  profileObservationField.addEventListener("change", showObservationValue);
+  profileObservationForm.addEventListener("input", clearObservationPreview);
+  profileObservationForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const field = observationFields.get(profileObservationField.value);
+    if (!field || profileObservationControls.disabled || savedProfile === null) return;
+    clearObservationPreview();
+    const value = field.choices.length === 0
+      ? profileObservationValue.value.trim()
+      : field.choices[profileObservationChoice.value]?.value;
+    if (value === undefined) return;
+    const data = new FormData(profileObservationForm);
+    const read = (name) => String(data.get(name) ?? "").trim();
+    const {profile_id, content_version, system: {vendor, product}} = savedProfile;
+    const observation = {
+      schema_version: 1,
+      id: read("id"),
+      claim: {profile_id, content_version, parameter: field.field, value},
+      system: {vendor, product, version: read("receiver")},
+      target: read("target"),
+      import_settings: read("settings"),
+      artifact_hashes: read("artifacts"),
+      procedure: read("procedure"),
+      observer: read("observer"),
+      date: read("date"),
+      result: read("result"),
+    };
+    const supersedes = read("supersedes");
+    if (supersedes) observation.supersedes = supersedes;
+    await projectOperation("Checking the proposed observation…", async () => {
+      const proposal = await active.request("preview_profile_observation", {observation});
+      showObservationPreview(proposal, field);
+      showStatus("Proposed observation ready.");
     });
   });
 

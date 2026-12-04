@@ -144,8 +144,9 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 - ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264, save reviewed citations on desktop).
 - ID: `G5-SHELLS.6.evidence-observation` `done` (1265, private observation preview).
 - ID: `G5-SHELLS.6.evidence-observation.save` `done` (1266, atomic ledger append).
-- ID: `G5-SHELLS.6.evidence-observation.web`
-  Status: `pending` (review and save new observations in the browser).
+- ID: `G5-SHELLS.6.evidence-observation.web` `done` (1267, browser observation preview).
+- ID: `G5-SHELLS.6.evidence-observation.web.save`
+  Status: `pending` (save the exact reviewed browser observation to its project image).
 - ID: `G5-SHELLS.7`
   Status: `pending` (evidence/export dashboard badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
@@ -165,13 +166,13 @@ Native/browser shells use the Rust bus and replace `G1-SLICE.13` at UI↔API↔M
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.evidence-observation.web` | `pending` | Review and save observations in the browser. |
+| 1 | `G5-SHELLS.6.evidence-observation.web.save` | `pending` | Save the browser review without numeric reserialization. |
 ## Acceptance Checklist
-### G5-SHELLS.6.evidence-observation.save
-- [x] Root cause — `python3 -I -B target/tmp/check-stage-profile-observation-tool.py target/tmp/before-stage-profile-observation-mcp` found no observation staging (rc=1).
-- [x] Addressed — `cargo test --locked --offline -j 1 -p sc-mcp --test admission profile_observation_review_and_save_preserve_exact_history -- --exact` verifies Commit authority, append order, stale-save refusal, reopening and duplicate refusal (rc=0).
-- [x] No regression — MCP and shell command coverage, exact listing and citation review, tool schema, mdBook and censuses pass (rc=0).
+### G5-SHELLS.6.evidence-observation.web
+- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-observation.mjs target/tmp/before-browser-profile-observation.js target/tmp/before-browser-profile-observation.wasm` found no observation editor (rc=1).
+- [x] Addressed — `node target/browser_app/piece-list.C78LVUCE/check-profile-observation.mjs` verifies receiver scope, field diagnostics, exact wide values, open Boolean and pen map with real Wasm on a simulated page (rc=0).
+- [x] No regression — browser citation, target and length rule replays, mdBook and censuses pass (rc=0). Live UI remains in `.10`.
 ## Verification Log
-2026-12-04 UTC. Observation save, stale retry, command coverage and book pass.
+2026-12-04 UTC. Browser observation preview, adjacent editors and book pass.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1266.
+Seed `0e468ab0`. STITCHCAD-G1-1267.

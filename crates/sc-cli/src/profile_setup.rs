@@ -722,6 +722,56 @@ pub fn parse_parameter_editor_input(input: &str) -> Result<Value, sc_store::Text
     Ok(change)
 }
 
+/// Reads observation form data without sending exact values through a floating-point parser.
+/// # Errors
+/// The request or a structured field could not be read as StitchCAD text.
+pub fn parse_observation_editor_input(input: &str) -> Result<Value, String> {
+    let read = |text: &str, field: &str| {
+        sc_store::parse(text).map_err(|error| format!("{field} could not be read. {error}"))
+    };
+    let mut request = read(input, "The observation request")?;
+    let Value::Object(ref mut fields) = request else {
+        return Ok(request);
+    };
+    let Some(Value::Object(observation)) = fields.get_mut("observation") else {
+        return Ok(request);
+    };
+    for (field, label) in [
+        ("import_settings", "Import settings"),
+        ("artifact_hashes", "Artifact digests"),
+    ] {
+        if let Some(value) = observation.get_mut(field) {
+            if let Some(text) = value.as_text() {
+                *value = read(text, label)?;
+            }
+        }
+    }
+    let Some(Value::Object(claim)) = observation.get_mut("claim") else {
+        return Ok(request);
+    };
+    let kind = claim
+        .get("parameter")
+        .and_then(Value::as_text)
+        .and_then(|field| PARAMETERS.iter().find(|spec| field == spec.name))
+        .map(|spec| spec.kind);
+    if let Some(value) = claim.get_mut("value") {
+        if let Some(text) = value.as_text() {
+            match kind {
+                Some(Kind::F32) => {
+                    if let Ok(number) = text.parse::<i64>() {
+                        *value = Value::Int(number);
+                    }
+                }
+                Some(Kind::Vec2f | Kind::NotchSpec | Kind::PenMap) => {
+                    *value = read(text, "The observed value")?;
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(request)
+}
+
 /// Keeps the canonical edition associated with an interactive parameter preview.
 #[derive(Debug)]
 pub struct ParameterReview {

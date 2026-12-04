@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1267 — preview observations in the browser
+
+Review a scoped observation and exact recorded values.
+
 ## STITCHCAD-G1-1266 — save evidence observations
 
 Append a checked record and protect earlier events.
@@ -96,17 +100,13 @@ Desktop saves separate notch dimensions and defaults. Sample values are required
 ## STITCHCAD-G1-1235 — edit production and sample notch fields in the browser
 Browser reviews exact notches. D514 explains sample value and depth.
 ## STITCHCAD-G1-1234 — add missing scalar fields to a Factory Profile in the desktop app
-
 Desktop adds numeric, Boolean and enum fields and saves exact reviews.
 ## STITCHCAD-G1-1233 — add missing scalar fields to a Factory Profile in the browser
-
 Browser groups saved and new fields and saves exact scalar answers.
 ## STITCHCAD-G1-1232 — save exact reviewed Factory Profile changes in the desktop app
-
 Desktop saves exact reviews and refreshes editions. Checks cover stale reviews and rollback.
 ## STITCHCAD-G1-1231 — preview scalar Factory Profile edits in the desktop app
-
-Desktop previews scalar edits in undrafted projects and checks earlier bytes and stale sessions.
+Desktop reviews undrafted scalar edits, prior bytes and stale sessions.
 ## STITCHCAD-G1-1230 — attest a managed ReasonBraid listener during session handoff
 
 D513. Handoff attests the supervisor, worker and ready listener. Held project files still block. Cleanup uses the strict census.
@@ -115,22 +115,22 @@ D513. Handoff attests the supervisor, worker and ready listener. Held project fi
 Browser saves the reviewed edition and refreshes the list. Editing clears review.
 ## STITCHCAD-G1-1228 — preview scalar Factory Profile edits in the browser
 
-Browser previews scalar edits and target checks. Replay preserves values and bytes. Remove stale citations explicitly.
+Browser reviews scalar edits and target checks, preserves bytes and requires removal of stale citations.
 ## STITCHCAD-G1-1227 — preview a typed change to an exact Factory Profile edition
 
-MCP previews a typed field and its constraints, refuses invalid editions and preserves saved rules and files.
+MCP checks a field and its constraints. Saved rules and bytes are preserved.
 ## STITCHCAD-G1-1226 — describe Factory Profile parameter fields for guided editing
 
-MCP describes 13 fields, labels, choices and domains before project open. Setup question types stay intact.
+MCP lists 13 fields and domains before open. Setup question types are preserved.
 ## STITCHCAD-G1-1225 — inspect saved Factory Profile editions in the desktop app
 
 Desktop lists checked editions and exact values, with stale-request and unreadable-file checks.
 ## STITCHCAD-G1-1224 — inspect saved Factory Profile editions in the browser
 
-Browser shows exact editions and unreadable files, refreshes on save and preserves browsing bytes.
+Browser shows exact editions and diagnostics. Saving refreshes its list.
 ## STITCHCAD-G1-1223 — find private Factory Profile editions in the open project
 
-MCP lists private editions by version and reports unreadable files without writes.
+MCP lists private editions and unreadable files without writes.
 ## STITCHCAD-G1-1222 — save reviewed Factory Profile editions in the desktop app
 
 Desktop saves the reviewed edition. Checks cover both editions after reopen and rollback on a stale save.
