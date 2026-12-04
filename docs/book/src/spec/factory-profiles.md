@@ -1245,15 +1245,15 @@ beside an active observation. For a known ID such as
 the ID directly.
 
 The [expanded-text preview](i18n-architecture.md#7-pseudolocalization)
-expands the desktop withdrawal form labels and preview action. The
+expands the desktop withdrawal form, review labels and save action. The
 form trims surrounding whitespace before preview. The observation ID,
 observer, date and reason retain the remaining text.
 
 Enter a new withdrawal ID, the observer, date and reason. Select
 **Preview withdrawal** to check the proposal against the open project's
-ledger. The preview shows the original observation with its exact
-value, receiver, procedure and artifact digests. Editing the form
-clears the preview.
+ledger. Under **Proposed withdrawal**, check the original observation
+ID and the new reason, then review the original value, receiver,
+procedure and artifact digests. Editing the form clears the preview.
 
 Select **Save reviewed withdrawal** to append the checked event to the
 private ledger in the open project folder. Use **Edit evidence citations**

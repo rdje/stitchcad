@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1382 — share desktop withdrawal review
+
 ## STITCHCAD-G1-1381 — localize browser withdrawal review and save
 
 ## STITCHCAD-G1-1380 — share desktop withdrawal form labels
@@ -136,10 +138,8 @@ Preview unapproved.
 ## STITCHCAD-G1-1300 — save the checked desktop candidate atomically in the project folder
 ## STITCHCAD-G1-1299 — save the checked browser candidate in the project image
 
-## STITCHCAD-G1-1298 — preview a production manifest on desktop
-Review the drawing, dependencies and exact digests.
-## STITCHCAD-G1-1297 — preview a production manifest in the browser
-Review the nine fields, open sources and digests before preparation.
+## STITCHCAD-G1-1298 — desktop manifest previews drawing, dependencies and exact digests
+## STITCHCAD-G1-1297 — browser manifest previews nine fields, open sources and digests
 ## STITCHCAD-G1-1296 — cancel a desktop production check
 Stop the check and keep the project and writer settings.
 ## STITCHCAD-G1-1295 — isolate desktop production checks

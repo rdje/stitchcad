@@ -1301,10 +1301,10 @@ function ProfileWithdrawalForm({ session, subject, disabled, catalog, saveWithdr
     try {
       const response = await invoke<string>("preview_profile_withdrawal", { session, draft: JSON.stringify({ revocation }) });
       const proposal = JSON.parse(response) as ProfileWithdrawalPreview;
-      if (typeof proposal.review !== "string") throw new Error("The withdrawal preview returned no review token.");
+      if (typeof proposal.review !== "string") throw new Error(shellMessage("profile-withdrawal-review-missing"));
       setReview({ kind: "ready", proposal });
     } catch (failure) {
-      setReview({ kind: "failed", message: errorMessage(failure, "The withdrawal could not be previewed.") });
+      setReview({ kind: "failed", message: errorMessage(failure, shellMessage("profile-withdrawal-preview-failed")) });
     }
   }
 
@@ -1316,7 +1316,7 @@ function ProfileWithdrawalForm({ session, subject, disabled, catalog, saveWithdr
       await saveWithdrawal(proposal.review);
     } catch (failure) {
       setReview({ kind: "ready", proposal,
-        saveError: errorMessage(failure, "The reviewed withdrawal could not be saved.") });
+        saveError: errorMessage(failure, shellMessage("profile-withdrawal-save-failed")) });
     }
   }
 
@@ -1331,11 +1331,11 @@ function ProfileWithdrawalForm({ session, subject, disabled, catalog, saveWithdr
         <button type="submit">{shellMessage("profile-withdrawal-preview")}</button>
       </fieldset>
     </form>
-    {review.kind === "preparing" && <p role="status">Checking the proposed withdrawal…</p>}
+    {review.kind === "preparing" && <p role="status">{shellMessage("profile-withdrawal-checking")}</p>}
     {review.kind === "failed" && <p className="error" role="alert">{review.message}</p>}
     {review.kind === "ready" && <>
       <WithdrawalPreview proposal={review.proposal} catalog={catalog} />
-      <button type="button" disabled={disabled} onClick={save}>Save reviewed withdrawal</button>
+      <button type="button" disabled={disabled} onClick={save}>{shellMessage("profile-withdrawal-save")}</button>
       {review.saveError && <p className="error" role="alert">{review.saveError}</p>}
     </>}
   </>;
@@ -1346,10 +1346,12 @@ function WithdrawalPreview({ proposal: { revocation, observation, path }, catalo
   catalog: ParameterCatalog;
 }) {
   const field = catalog.parameters.find(({ field }) => field === observation.claim.parameter);
-  return <EvidenceReview titleId="proposed-withdrawal-title" title={"Proposed withdrawal · " + revocation.id} rows={[
-    ["Observation to withdraw", revocation.revokes], ["Requested by", revocation.observer],
-    ["Withdrawal date", revocation.date], ["Reason", revocation.reason],
-    ...observationDetails(observation, field, catalog.artifact_targets), ["Project ledger", path],
+  return <EvidenceReview titleId="proposed-withdrawal-title" title={shellMessage("profile-withdrawal-proposed", {id: revocation.id})} rows={[
+    [shellMessage("profile-withdrawal-subject"), revocation.revokes],
+    [shellMessage("profile-withdrawal-requester"), revocation.observer],
+    [shellMessage("profile-withdrawal-date"), revocation.date],
+    [shellMessage("profile-withdrawal-reason"), revocation.reason],
+    ...observationDetails(observation, field, catalog.artifact_targets), [shellMessage("profile-evidence-ledger"), path],
   ]} />;
 }
 
