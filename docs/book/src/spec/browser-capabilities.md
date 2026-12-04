@@ -351,6 +351,10 @@ and dimensions blank or fill in a complete offered default. The answer
 stays open with the artifact effect you choose.
 [Notch fields and writer behavior](factory-profiles.md#a-parameter)
 
+The expanded-text preview expands the shape prompt, dimension labels
+and sample-value hint. The millimetre symbol and registered notch
+codes stay exact. Production and sample settings save independently.
+
 ### Edit material shrinkage
 
 In **Edit parameters**, choose **Material shrinkage**. For example,
@@ -358,6 +362,7 @@ choose **Known**, enter `2.125` for **X shrinkage (%)** and `-1.375`
 for **Y shrinkage (%)**, then choose **Preview change**. The edition
 keeps the signed percentages in X, Y order. StitchCAD applies them
 after grading and before export.
+Expanded text keeps the X and Y axis labels and percent symbol readable.
 
 For **Unknown**, leave both default inputs empty or supply both X and Y.
 You can set an artifact effect while the measurement is open.

@@ -6,6 +6,32 @@ exit clause counting as met, the next commit is refused until a report here says
 A report is one dated section with three things: what was worked on, why no clause moved, and what will
 move one next.
 
+## 2026-12-04 · G5 shell and localization checkpoint
+
+Both shells preview and save checked quote packs. The browser also offers
+verified JSON and printable HTML downloads. Right-to-left layout and
+expanded text are available in both shells. Fluent now covers the
+viewport, project, pieces, grading, draft and release exports, quotes,
+profile setup, saved editions, uncertainty and parameter editing. The
+browser also expands notch and shrinkage labels. Focused replays checked
+the proposals, inputs and saved bytes, and Linux checks exercised the
+GTK viewport with expanded labels. [Browser](spec/browser-capabilities.md) ·
+[Desktop](spec/native-desktop.md) · [Localization](spec/i18n-architecture.md#7-pseudolocalization)
+
+The gauge still reports 47 of 66 through G6 and zero of six for G5.
+Windows needs a display run and hosted confirmation for G5-01. The UX,
+workflow parity, installation and quote clauses need integrated checks
+through the user-facing paths. Quote order counts remain open. The language
+clause still needs the remaining shell copy, real layout checks and the
+reviewed language pack. G4 still needs the hosted oracle, physical plotter
+reference and sewing-expert session. [Distance table](availability.md)
+
+The next slice applies the same notch and shrinkage messages on desktop.
+The remaining rule and evidence controls follow. The G5 workflow and
+interaction checks will then exercise the implemented paths for the UX
+and parity clauses. A Windows display run and hosted confirmation can
+advance the platform clause as soon as both are available.
+
 ## 2026-12-04 · G5 release and quote checkpoint
 
 Both shells can edit saved Factory Profile rules and evidence, check production

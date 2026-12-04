@@ -763,6 +763,13 @@ function configureProfileParameterControls(message) {
   profileParameterDomainChoice.setAttribute("aria-label", message("profile-domain-value"));
   profileParameterDomainNumber.setAttribute("aria-label", message("profile-domain-number"));
   profileParameterDomainAdd.textContent = message("profile-domain-add");
+  document.getElementById("profile-parameter-notch-shape-label").textContent = message("profile-notch-shape");
+  document.getElementById("profile-parameter-notch-depth-label").textContent = message("profile-notch-depth");
+  document.getElementById("profile-parameter-notch-width-label").textContent = message("profile-notch-width");
+  document.getElementById("profile-parameter-notch-sample-label").textContent = message("profile-notch-sample");
+  document.getElementById("profile-parameter-notch-sample-hint").textContent = message("profile-notch-sample-hint");
+  document.getElementById("profile-parameter-pair-x-label").textContent = message("profile-shrinkage-x");
+  document.getElementById("profile-parameter-pair-y-label").textContent = message("profile-shrinkage-y");
   document.getElementById("profile-parameter-effect-label").textContent = message("profile-uncertainty-effect");
   document.getElementById("profile-parameter-effect-project").textContent = message("profile-parameter-project-policy");
   document.getElementById("profile-parameter-effect-block-release").textContent = message("profile-parameter-block-release");
@@ -1572,7 +1579,8 @@ async function start() {
   function showNotchParameter(value, label, unknown) {
     profileParameterNotchLabel.textContent = label;
     profileNotchControls.code.replaceChildren();
-    addSelectOption(profileNotchControls.code, "", unknown ? "Choose a shape for the default" : "Choose a shape").disabled = !unknown;
+    const emptyLabel = unknown ? shellMessage("profile-notch-choose-default") : shellMessage("profile-notch-choose");
+    addSelectOption(profileNotchControls.code, "", emptyLabel).disabled = !unknown;
     for (const shape of parameterCatalog.notch_shapes) {
       addSelectOption(profileNotchControls.code, shape.value, shape.label);
     }
