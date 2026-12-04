@@ -180,22 +180,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2).
 - 25 closed catalogue leaves (1319–1345, D520/D521): `git show b5f37922945a2faa45081a3c4c66fcb4216a6238:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.12.catalog.retention` `done` (1346).
-- ID: `G5-SHELLS.12.catalog.web-editions` `done` (1347).
-- ID: `G5-SHELLS.12.catalog.native-editions` `done` (1348).
-- ID: `G5-SHELLS.12.catalog.web-profile-review` `done` (1349).
-- ID: `G5-SHELLS.12.catalog.native-profile-review` `done` (1350).
-- ID: `G5-SHELLS.12.catalog.web-uncertainty` `done` (1351).
-- ID: `G5-SHELLS.12.catalog.native-uncertainty` `done` (1352).
-- ID: `G5-SHELLS.12.catalog.web-format` `done` (1353).
-- ID: `G5-SHELLS.12.catalog.native-format` `done` (1354).
-- ID: `G5-SHELLS.12.catalog.web-parameter-controls` `done` (1355).
-- ID: `G5-SHELLS.12.catalog.native-parameter-controls` `done` (1356).
-- ID: `G5-SHELLS.12.catalog.web-parameter-values` `done` (1357).
-- ID: `G5-SHELLS.12.catalog.native-parameter-values` `done` (1358).
-- ID: `G5-SHELLS.12.catalog.web-parameter-domains` `done` (1359).
-- ID: `G5-SHELLS.12.catalog.native-parameter-domains` `done` (1360).
-- ID: `G5-SHELLS.12.catalog.web-parameter-compound` `done` (1361).
-- ID: `G5-SHELLS.12.catalog.native-parameter-compound` `done` (1362).
+- 16 closed catalogue leaves (1347–1362): `git show 41408c3860412a329931a5813672618263e17416:docs/tasks/G5-SHELLS.md`.
+- ID: `G5-SHELLS.12.catalog.retention-2` `done` (1363).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
@@ -217,13 +203,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.retention-2` | `pending` | Catalogue rows near cap. |
+| 1 | `G5-SHELLS.12.catalog.web-accepted-targets` | `pending` | Accepted target editor controls. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-parameter-compound
-- [x] Root cause — React shape prompt stayed inline (rc=1).
-- [x] Addressed — 406 IDs, TS build and compound IPC replay (rc=0).
-- [x] No regression — exact browser parity, incomplete inputs, reopen and book (rc=0).
+### G5-SHELLS.12.catalog.retention-2
+- [x] Root cause — task collection had 65 bytes of headroom (rc=0).
+- [x] Addressed — verified 16 closed IDs against Git subjects (rc=0).
+- [x] No regression — retained rows retrievable, open work preserved, size check and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 47/66 and G5 0/6, rc=0. See the [distance report](../book/src/distance-reports.md#2026-12-04--g5-shell-and-localization-checkpoint).
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1362.
+Seed `0e468ab0`. STITCHCAD-G1-1363.

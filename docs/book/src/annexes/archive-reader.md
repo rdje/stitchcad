@@ -19,12 +19,16 @@ bash scripts/history_archive.sh materialize target/history-review
 
 ## Read completed G5 catalogue work
 
-The active G5 task tree links to the Git revision that contains its 25
-completed catalogue leaves from 1319 through 1345. Use the repository
-history to retrieve their original task IDs and commit references.
+The active G5 task tree links to Git revisions with earlier completed
+catalogue leaves. The first retains the 25 leaves from 1319 through
+1345. The second retains 16 from 1347 through 1362, covering saved
+editions, review, uncertainty, format inputs and parameter editing.
+Use the repository history to retrieve the original task IDs and
+commit references.
 
 ```bash
 git show b5f37922945a2faa45081a3c4c66fcb4216a6238:docs/tasks/G5-SHELLS.md
+git show 41408c3860412a329931a5813672618263e17416:docs/tasks/G5-SHELLS.md
 ```
 
 ## Earlier task retention
