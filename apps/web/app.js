@@ -216,6 +216,7 @@ const previewExportManifest = document.getElementById("preview-export-manifest")
 const prepareReleaseCandidate = document.getElementById("prepare-release-candidate");
 const cancelExportProduction = document.getElementById("cancel-export-production");
 const exportProductionResult = document.getElementById("export-production-result");
+const candidateDownloads = document.getElementById("release-candidate-downloads");
 const exportFile = document.getElementById("export-file");
 const exportRecord = document.getElementById("export-record");
 const imageSuffix = ".stitchcad.json";
@@ -633,6 +634,13 @@ function clearExports() {
 function clearProductionCheck() {
   exportProductionResult.hidden = true;
   exportProductionResult.replaceChildren();
+  clearCandidateDownloads();
+}
+
+function clearCandidateDownloads() {
+  for (const link of candidateDownloads.children) clearDownload(link);
+  candidateDownloads.replaceChildren();
+  candidateDownloads.hidden = true;
 }
 
 function clearGradedExports() {
@@ -652,6 +660,24 @@ function offerExport(link, file, mime) {
     bytes[at] = Number.parseInt(file.hex.slice(at * 2, at * 2 + 2), 16);
   }
   offerDownload(link, file.path.split("/").at(-1), bytes, mime);
+}
+
+function showCandidateDownloads(files) {
+  try {
+    for (const file of files) {
+      const link = document.createElement("a");
+      const relativePath = file.path.split("/").slice(2).join("/");
+      const extension = relativePath.split(".").at(-1);
+      const mime = {json: "application/json", pdf: "application/pdf"}[extension] ?? "application/octet-stream";
+      link.textContent = "Download " + relativePath;
+      offerExport(link, file, mime);
+      candidateDownloads.append(link);
+    }
+  } catch (error) {
+    clearCandidateDownloads();
+    throw error;
+  }
+  candidateDownloads.hidden = false;
 }
 
 function createProjectWorker() {
@@ -2588,6 +2614,10 @@ async function start() {
         ]));
       }
       revealProductionResult("Release candidate");
+      if (!diagnostic) {
+        const files = await active.request("release_candidate_files", report.package_identity.digest);
+        showCandidateDownloads(files);
+      }
       showStatus("");
     });
   });

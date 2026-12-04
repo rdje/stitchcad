@@ -395,6 +395,17 @@ pub mod exports {
         production_request(Shell::prepare_release_candidate)
     }
 
+    /// Reads the verified files for the SHA-256 candidate identity in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_release_candidate_files() -> u32 {
+        profile_edition_report(|shell| {
+            with_slot(1, |bytes| {
+                let digest = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
+                shell.release_candidate_files(digest)
+            })
+        })
+    }
+
     fn production_request(run: impl FnOnce(&mut Shell, Value) -> Result<Value, String>) -> u32 {
         profile_edition_report(|shell| {
             with_slot(1, |bytes| {

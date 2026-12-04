@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1301 — download verified browser release files
+
+Download the saved manifest and its exact members after checking their digests.
+
 ## STITCHCAD-G1-1300 — prepare a desktop release candidate
 
 Save the exact checked package in the project folder or refuse the whole save.
@@ -527,16 +531,12 @@ Check contributor consent and independent trusted signatures before emitting (`6
 ## STITCHCAD-G1-1098 — prepare native Factory Profile review statements
 The CLI prepares exact unsigned contributor, expert or maintainer statements for a verified digest (`796f1222`).
 ## STITCHCAD-G1-1097 — bind independent contribution decisions to the packet
-
-The public profile library binds authenticated consent and independent approvals to an exact packet digest (`d738d31c`).
+Bind authenticated consent and independent approvals to the digest (`d738d31c`).
 ## STITCHCAD-G1-1096 — verify detached public Factory Profile packets
-
-The standalone reviewer checks the public schema, canonical bytes and digest without opening the private project (`59428973`).
+Check public schema, canonical bytes and digest from the detached packet (`59428973`).
 ## STITCHCAD-G1-1095 — redact private profile admission diagnostics
-
-Profile and ledger refusals keep schema locations and correction guidance with private values redacted (D439, `c71653fd`).
+Keep locations and correction guidance while redacting private values (D439, `c71653fd`).
 ## STITCHCAD-G1-1094 — prepare an exact Factory Profile review packet
-
 Review preparation stages the exact digest-confirmed payload and refuses path conflicts or mismatched digests (`62535a3e`).
 ## STITCHCAD-G1-1093 — preview sanitized public Factory Profile data
 

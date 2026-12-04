@@ -8,8 +8,8 @@ use crate::outline::svg;
 use crate::release_manifest::{
     artifact_requests, candidate_path, check_attachments, check_candidate, declared_cut_scope,
     declared_ease_scope, declared_material_scope, declared_size_scope, manifest_preview,
-    notion_scope, retain_verified_members, sewing_scope, stage_candidate, ManifestScope,
-    ProductionCheck,
+    notion_scope, read_candidate_files, retain_verified_members, sewing_scope, stage_candidate,
+    ManifestScope, ProductionCheck,
 };
 use core::cell::{OnceCell, RefCell};
 use core::fmt;
@@ -3556,6 +3556,20 @@ impl<R: Repository> Running<R> {
             ));
         }
         self.step_and_save(request)
+    }
+
+    /// Reads a candidate's exact manifest and members after checking their identities.
+    ///
+    /// # Errors
+    /// Inspect authority is missing or the candidate is absent, incomplete or changed.
+    pub fn release_candidate_files(&self, digest: &str) -> Result<Vec<(FilePath, &[u8])>, Failure> {
+        if !self.state.authorities.contains(&CommandAuthority::Inspect) {
+            return Err(Failure::inspection(
+                "unauthorized",
+                "reading release candidate files requires inspect authority",
+            ));
+        }
+        read_candidate_files(&self.state.base, digest).map_err(|error| Failure::from(&error))
     }
 
     /// Stages a Factory Profile edition and saves it in one operation.

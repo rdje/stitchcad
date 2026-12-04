@@ -19,7 +19,8 @@ pub(super) use material::declared_material_scope;
 pub use material::piece_material_preview;
 pub(super) use notions::notion_scope;
 pub(super) use package::{
-    artifact_requests, candidate_path, check_candidate, retain_verified_members, stage_candidate,
+    artifact_requests, candidate_path, check_candidate, read_candidate_files,
+    retain_verified_members, stage_candidate,
 };
 pub(super) use sewing::{check_attachments, sewing_scope};
 

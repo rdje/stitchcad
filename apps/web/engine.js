@@ -144,6 +144,11 @@ self.onmessage = async ({data}) => {
         if (wasm.sc_prepare_release_candidate() !== 0) throw new Error(output());
         result = JSON.parse(output());
         break;
+      case "release_candidate_files":
+        send(encoder.encode(input));
+        if (wasm.sc_release_candidate_files() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
       case "list_profile_evidence":
         send(encoder.encode(JSON.stringify(input)));
         if (wasm.sc_profile_evidence_list() !== 0) throw new Error(output());

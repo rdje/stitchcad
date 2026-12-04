@@ -180,8 +180,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.8.native.manifest` `done` (1298).
 - ID: `G5-SHELLS.8.web.prepare` `done` (1299).
 - ID: `G5-SHELLS.8.native.prepare` `done` (1300).
-- ID: `G5-SHELLS.8.web.package`
-  Status: `pending` (download checked candidate files).
+- ID: `G5-SHELLS.8.web.package` `done` (1301).
+- ID: `G5-SHELLS.8.web.multi`
+  Status: `pending` (combine release targets).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP parity. D517 native recheck 1287).
 - ID: `G5-SHELLS.10`
@@ -197,13 +198,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.web.package` | `pending` | Keep exact package files. |
+| 1 | `G5-SHELLS.8.web.multi` | `pending` | Bundle selected targets. |
 ## Acceptance Checklist
-### G5-SHELLS.8.native.prepare
-- [x] Root cause — `check-release-candidate.cjs` on prior TSX found no control (rc=1).
-- [x] Addressed — desktop API saves exact CLI DXF/HPGL/PDF, retries and refuses staleness/conflicts (rc=0).
-- [x] No regression — exact open drawing and completeness refusal, draft/manifest replays and book pass (rc=0).
+### G5-SHELLS.8.web.package
+- [x] Root cause — prior JS/Wasm offered no candidate downloads (rc=1).
+- [x] Addressed — `check-browser-release-package.mjs`: exact DXF/HPGL/PDF downloads and six invalid reads refused (rc=0).
+- [x] No regression — prepare and manifest replays plus rendered book (rc=0).
 ## Verification Log
-Native and browser save exact packages. Live proof .10.
+Browser verifies saved members before download. Live proof .10.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1300.
+Seed `0e468ab0`. STITCHCAD-G1-1301.

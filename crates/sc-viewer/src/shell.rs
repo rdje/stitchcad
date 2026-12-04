@@ -412,6 +412,22 @@ impl Shell {
         Self::production_response(result)
     }
 
+    /// Lists a verified candidate's files without changing the open project.
+    /// # Errors
+    /// The selected candidate cannot be verified in the project image.
+    pub fn release_candidate_files(&self, digest: &str) -> Result<Value, String> {
+        let files = self
+            .running
+            .release_candidate_files(digest)
+            .map_err(|failure| said(&failure))?;
+        Ok(Value::List(
+            files
+                .into_iter()
+                .map(|(path, bytes)| Value::Object(export_file(path.as_str(), bytes)))
+                .collect(),
+        ))
+    }
+
     fn production_review(&mut self, command: &str, request: Value) -> Result<Value, String> {
         let step = Self::production_step(command, request)?;
         Self::production_response(self.issue(&step))

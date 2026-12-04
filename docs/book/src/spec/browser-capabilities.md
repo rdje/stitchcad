@@ -555,6 +555,12 @@ result identifies the unresolved sources.
 A successful result shows the unapproved candidate identity and its
 manifest path. The manifest, artifact and companion are saved together
 in the open project image under `release-candidates/<sha256>/`.
+Use the candidate download links to keep the manifest and both files
+separately. For example, keep `manifest.json` beside the `artifacts/`
+folder and put `pattern.pdf` and `pattern.pdf.record.json` inside it.
+StitchCAD checks the canonical manifest bytes and identity, file inventory,
+sizes and digests before making the links available.
+
 Choose **Save project image** and download the image to keep the package,
 or use **Save browser copy** when that control is available. Repeating
 the same preparation reuses the exact candidate. Existing conflicting

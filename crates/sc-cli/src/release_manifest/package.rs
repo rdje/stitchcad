@@ -2,7 +2,7 @@
 use super::{object, text, ProductionCheck};
 use sc_artifacts::Pattern;
 use sc_profiles::Refusal;
-use sc_store::{FilePath, Project, Value};
+use sc_store::{parse, sha256_hex, FilePath, Project, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 const CANDIDATES: &str = "release-candidates";
@@ -13,6 +13,94 @@ pub(crate) fn candidate_path(path: &FilePath) -> bool {
         .split('/')
         .next()
         .is_some_and(|part| part.eq_ignore_ascii_case(CANDIDATES))
+}
+
+fn candidate_inventory<'a>(base: &'a Project, digest: &str) -> Vec<(&'a FilePath, &'a [u8])> {
+    base.files()
+        .filter(|(path, _)| {
+            if !candidate_path(path) {
+                return false;
+            }
+            let Some((_, rest)) = path.as_str().split_once('/') else {
+                return true;
+            };
+            rest.split('/')
+                .next()
+                .is_some_and(|part| part.eq_ignore_ascii_case(digest))
+        })
+        .collect()
+}
+
+pub(crate) fn read_candidate_files<'a>(
+    base: &'a Project,
+    digest: &str,
+) -> Result<Vec<(FilePath, &'a [u8])>, Refusal> {
+    let conflict = |message| refusal("release_package_conflict", "artifact_hashes", message);
+    if digest.len() != 64
+        || !digest
+            .bytes()
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+    {
+        return Err(refusal(
+            "release_identity_changed",
+            "package_identity",
+            "choose a lowercase SHA-256 candidate identity".to_owned(),
+        ));
+    }
+
+    let load = |name: &str| -> Result<(FilePath, &'a [u8]), Refusal> {
+        let path = FilePath::new(&format!("{CANDIDATES}/{digest}/{name}"))
+            .map_err(|error| conflict(error.to_string()))?;
+        let bytes = base
+            .file(&path)
+            .ok_or_else(|| conflict(format!("{path} is missing from this project")))?;
+        Ok((path, bytes))
+    };
+    let (manifest_path, manifest_bytes) = load(MANIFEST)?;
+    let actual_digest = sha256_hex(manifest_bytes);
+    if actual_digest != digest {
+        return Err(refusal(
+            "release_identity_changed",
+            "package_identity",
+            format!("expected manifest {digest}, found {actual_digest}"),
+        ));
+    }
+    let manifest =
+        std::str::from_utf8(manifest_bytes).map_err(|error| conflict(error.to_string()))?;
+    let manifest = parse(manifest).map_err(|error| conflict(error.to_string()))?;
+    if manifest.to_text().as_bytes() != manifest_bytes {
+        return Err(conflict(
+            "the saved manifest must use canonical bytes".to_owned(),
+        ));
+    }
+    let hashes = member(&manifest, &["artifact_hashes"])
+        .and_then(Value::as_object)
+        .filter(|hashes| !hashes.is_empty())
+        .ok_or_else(|| conflict("the saved manifest has no artifact inventory".to_owned()))?;
+    let mut files = vec![(manifest_path, manifest_bytes)];
+    for (name, record) in hashes {
+        if !name.starts_with("artifacts/") {
+            return Err(conflict(format!(
+                "{name} is outside the candidate's artifacts"
+            )));
+        }
+        let (path, bytes) = load(name)?;
+        let expected_length = member(record, &["byte_length"])
+            .and_then(Value::as_int)
+            .and_then(|length| usize::try_from(length).ok());
+        let expected_hash = member(record, &["sha256"]).and_then(Value::as_text);
+        if expected_length != Some(bytes.len()) || expected_hash != Some(sha256_hex(bytes).as_str())
+        {
+            return Err(conflict(format!("{name} differs from its manifest record")));
+        }
+        files.push((path, bytes));
+    }
+    if files.len() != candidate_inventory(base, digest).len() {
+        return Err(conflict(
+            "the saved candidate contains unexpected files".to_owned(),
+        ));
+    }
+    Ok(files)
 }
 
 pub(crate) fn artifact_requests(
@@ -290,7 +378,7 @@ pub(crate) fn stage_candidate(
         ]),
     );
     let manifest = manifest.to_text();
-    let digest = sc_store::sha256_hex(manifest.as_bytes());
+    let digest = sha256_hex(manifest.as_bytes());
     let package = format!("{CANDIDATES}/{digest}");
     let stage_failed = |message| refusal("release_package_conflict", "artifact_hashes", message);
     let path = |name: &str| {
@@ -302,20 +390,7 @@ pub(crate) fn stage_candidate(
         files.insert(path(name.as_str())?, bytes);
     }
     files.insert(manifest_path.clone(), manifest.into_bytes());
-    let existing: Vec<_> = base
-        .files()
-        .filter(|(path, _)| {
-            if !candidate_path(path) {
-                return false;
-            }
-            let Some((_, rest)) = path.as_str().split_once('/') else {
-                return true;
-            };
-            rest.split('/')
-                .next()
-                .is_some_and(|part| part.eq_ignore_ascii_case(&digest))
-        })
-        .collect();
+    let existing = candidate_inventory(base, &digest);
     if existing.is_empty() {
         let mut pending = base.clone();
         for (path, bytes) in files {
