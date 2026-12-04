@@ -717,6 +717,33 @@ function configureGradingControls(message) {
   document.getElementById("grade-findings-title").textContent = message("grade-findings-heading");
 }
 
+function configureDraftExportControls(message) {
+  document.getElementById("export-format-label").textContent = message("draft-export-format");
+  document.getElementById("export-format-canonical").textContent = message("draft-pattern-json");
+  document.getElementById("export-format-dxf").textContent = message("draft-dxf-cut");
+  document.getElementById("export-format-profile-dxf").textContent = message("draft-profile-dxf");
+  document.getElementById("export-format-profile-hpgl").textContent = message("draft-profile-hpgl");
+  document.getElementById("export-format-profile-pdf").textContent = message("draft-profile-pdf");
+  document.getElementById("export-format-a0").textContent = message("draft-pdf-a0");
+  document.getElementById("export-format-a3").textContent = message("draft-pdf-a3");
+  document.getElementById("export-format-a4").textContent = message("draft-pdf-a4");
+  document.getElementById("export-profile-edition-label").textContent = message("draft-profile-edition");
+  document.getElementById("export-notch-context-label").textContent = message("draft-notch-dimensions");
+  document.getElementById("export-notch-none").textContent = message("draft-no-bound-notches");
+  document.getElementById("export-notch-sample").textContent = message("draft-notch-sample");
+  document.getElementById("export-notch-production").textContent = message("draft-notch-production");
+  document.getElementById("export-roll-width-label").textContent = message("draft-roll-width");
+  document.getElementById("export-paper-layout-label").textContent = message("draft-paper-layout");
+  document.getElementById("export-paper-a0").textContent = message("draft-paper-a0");
+  document.getElementById("export-paper-a0-tiled").textContent = message("draft-paper-a0-tiled");
+  document.getElementById("export-paper-a3-tiled").textContent = message("draft-paper-a3-tiled");
+  document.getElementById("export-paper-a4-tiled").textContent = message("draft-paper-a4-tiled");
+  document.getElementById("export-profile-replace-label").textContent = message("draft-export-replace");
+  exportProfileEmpty.textContent = message("draft-export-profile-empty");
+  prepareExport.textContent = message("draft-prepare-export");
+  exportRecord.textContent = message("draft-download-record");
+}
+
 function configureViewportControls(message) {
   viewportControls.setAttribute("aria-label", message("viewport-controls"));
   document.getElementById("zoom-out").setAttribute("aria-label", message("viewport-zoom-out"));
@@ -914,6 +941,7 @@ async function start() {
   configureProjectControls(shellMessage);
   configurePieceControls(shellMessage);
   configureGradingControls(shellMessage);
+  configureDraftExportControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
   const program = await WebAssembly.compileStreaming(response);
@@ -1748,9 +1776,11 @@ async function start() {
     const previous = exportProfileEdition.value;
     exportEditions = editions;
     exportProfileEdition.replaceChildren();
-    addSelectOption(exportProfileEdition, "", "Choose an edition");
+    addSelectOption(exportProfileEdition, "", shellMessage("draft-choose-edition"));
     for (const edition of editions) {
-      addSelectOption(exportProfileEdition, edition.path, edition.profile_id + " · " + edition.content_version);
+      addSelectOption(exportProfileEdition, edition.path, shellMessage("draft-edition-choice", {
+        profile: edition.profile_id, version: edition.content_version,
+      }));
     }
     exportProfileEdition.value = editions.some(({path}) => path === previous) ? previous : "";
     exportProfileEmpty.hidden = editions.length > 0;
@@ -1817,7 +1847,7 @@ async function start() {
       const micrometres = millimetres && Number(millimetres[1] + (millimetres[2] ?? "").padEnd(3, "0"));
       if (!Number.isSafeInteger(micrometres) || micrometres <= 0) {
         exportRollWidth.setAttribute("aria-invalid", "true");
-        showStatus("Enter a positive roll width in millimetres with up to three decimal places.", true);
+        showStatus(shellMessage("draft-roll-width-invalid"), true);
         exportRollWidth.focus();
         return null;
       }
@@ -2648,7 +2678,7 @@ async function start() {
           const link = document.createElement("a");
           const mime = file.path.endsWith(".json") ? "application/json" : "application/octet-stream";
           offerExport(link, file, mime);
-          link.textContent = shellMessage("grade-export-download", {file: link.download});
+          link.textContent = shellMessage("download-file", {file: link.download});
           gradedDownloads.append(link);
         }
       } catch (error) {
@@ -2690,7 +2720,7 @@ async function start() {
       prepareExport.disabled = exportControls.disabled;
       return;
     }
-    await projectOperation("Loading saved Factory Profile editions…", async () => {
+    await projectOperation(shellMessage("draft-load-editions"), async () => {
       const {editions} = await active.request("list_profile_editions");
       showExportEditions(editions);
       showStatus("");
@@ -2733,15 +2763,15 @@ async function start() {
       request.factory_profile = notchContext ? {...edition, notch_context: notchContext} : edition;
       request.replace = exportProfileReplace.checked;
     }
-    await projectOperation("Preparing export…", async () => {
+    await projectOperation(shellMessage("draft-export-preparing"), async () => {
       clearExports();
       const result = await active.request("act", {do: "export_pattern", ...request});
       if (result.failed) throw new Error(result.status);
-      if (!result.file) throw new Error("The export returned no file.");
+      if (!result.file) throw new Error(shellMessage("draft-export-empty"));
       clearDownload(projectDownload);
       try {
         offerExport(exportFile, result.file, mime);
-        exportFile.textContent = "Download " + exportFile.download;
+        exportFile.textContent = shellMessage("download-file", {file: exportFile.download});
         if (result.file.record) offerExport(exportRecord, result.file.record, "application/json");
       } catch (error) {
         clearExports();

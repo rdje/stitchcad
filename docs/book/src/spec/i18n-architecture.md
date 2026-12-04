@@ -208,6 +208,10 @@ Both shells use Fluent for grading verdicts, headings and counts. Exact
 differences and contour measurements use decimal arguments. For example, the
 XS waist difference has all its digits and its sign in both modes.
 
+The [browser draft export form](browser-capabilities.md#download-a-draft)
+uses Fluent for format names, profile settings and download labels. The
+option values and saved file names continue to identify the output format.
+
 The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
 rejects missing IDs and arguments. For example, the check catches a missing

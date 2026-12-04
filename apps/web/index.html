@@ -41,41 +41,41 @@
       </fieldset>
       <form id="export-form">
         <fieldset id="export-controls" disabled>
-          <label for="export-format">Draft format</label>
+          <label id="export-format-label" for="export-format"></label>
           <select id="export-format">
-            <option value="canonical">Pattern JSON</option>
-            <option value="dxf">DXF cut contours</option>
-            <option value="profile-dxf">Factory Profile DXF</option>
-            <option value="profile-hpgl">Factory Profile HPGL</option>
-            <option value="profile-pdf">Factory Profile PDF</option>
-            <option value="a0">PDF A0</option>
-            <option value="a3">PDF A3 tiled</option>
-            <option value="a4">PDF A4 tiled</option>
+            <option id="export-format-canonical" value="canonical"></option>
+            <option id="export-format-dxf" value="dxf"></option>
+            <option id="export-format-profile-dxf" value="profile-dxf"></option>
+            <option id="export-format-profile-hpgl" value="profile-hpgl"></option>
+            <option id="export-format-profile-pdf" value="profile-pdf"></option>
+            <option id="export-format-a0" value="a0"></option>
+            <option id="export-format-a3" value="a3"></option>
+            <option id="export-format-a4" value="a4"></option>
           </select>
           <fieldset id="export-profile-settings" hidden disabled>
-            <label for="export-profile-edition">Factory Profile edition</label>
+            <label id="export-profile-edition-label" for="export-profile-edition"></label>
             <select id="export-profile-edition" required></select>
-            <label for="export-notch-context">Notch dimensions</label>
+            <label id="export-notch-context-label" for="export-notch-context"></label>
             <select id="export-notch-context">
-              <option value="">No bound notches</option>
-              <option value="sample">Sample</option>
-              <option value="production">Production</option>
+              <option id="export-notch-none" value=""></option>
+              <option id="export-notch-sample" value="sample"></option>
+              <option id="export-notch-production" value="production"></option>
             </select>
-            <label id="export-roll-settings" hidden>Usable roll width (mm)
+            <label id="export-roll-settings" hidden><span id="export-roll-width-label"></span>
               <input id="export-roll-width" type="text" inputmode="decimal" size="8" required disabled placeholder="320">
             </label>
-            <label id="export-paper-settings" hidden>Paper layout
+            <label id="export-paper-settings" hidden><span id="export-paper-layout-label"></span>
               <select id="export-paper-layout" required disabled>
-                <option value="a0">A0</option>
-                <option value="a0_tiled">A0 tiled</option>
-                <option value="a3_tiled">A3 tiled</option>
-                <option value="a4_tiled">A4 tiled</option>
+                <option id="export-paper-a0" value="a0"></option>
+                <option id="export-paper-a0-tiled" value="a0_tiled"></option>
+                <option id="export-paper-a3-tiled" value="a3_tiled"></option>
+                <option id="export-paper-a4-tiled" value="a4_tiled"></option>
               </select>
             </label>
-            <label><input id="export-profile-replace" type="checkbox"> Replace the existing draft</label>
-            <p id="export-profile-empty" role="status" hidden>Save a Factory Profile edition to use this format.</p>
+            <label><input id="export-profile-replace" type="checkbox"> <span id="export-profile-replace-label"></span></label>
+            <p id="export-profile-empty" role="status" hidden></p>
           </fieldset>
-          <button id="prepare-export" type="submit">Prepare export</button>
+          <button id="prepare-export" type="submit"></button>
           <button id="preview-quote-pack" type="button" aria-controls="quote-pack-result" hidden disabled></button>
           <button id="save-quote-pack" type="button" aria-controls="quote-pack-downloads" hidden disabled></button>
           <button id="check-export-production" type="button" hidden disabled>Check production inputs</button>
@@ -432,7 +432,7 @@
       <div class="downloads">
         <a id="project-download" hidden download></a>
         <a id="export-file" hidden download></a>
-        <a id="export-record" hidden download>Download record</a>
+        <a id="export-record" hidden download></a>
       </div>
       <p id="backend"></p>
     </footer>

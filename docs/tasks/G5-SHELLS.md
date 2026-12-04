@@ -61,7 +61,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.3.measure.linux` `done` (1181).
 - ID: `G5-SHELLS.3.measure.linux.units` `done` (1182, D500).
 - ID: `G5-SHELLS.3.labels.linux` `done` (1184, Wayland).
-- ID: `G5-SHELLS.4` `done` (Identity, cut plan, materials, layers, labels. Edit or explain read-only. Live `.10`).
+- ID: `G5-SHELLS.4` `done` (Piece fields with read-only explanation. Live `.10`).
 - ID: `G5-SHELLS.4.list.web` `done` (1185).
 - ID: `G5-SHELLS.4.list.native` `done` (`de50b2c7`, D503 macOS 27.2.1, 5 M × 1, refused/undrafted, 7 hashes).
 - ID: `G5-SHELLS.4.select.web` `done` (1189).
@@ -78,7 +78,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.4.layer-index.web` `done` (1200).
 - ID: `G5-SHELLS.4.layer-index.native` `done` (1201).
 - ID: `G5-SHELLS.4.labels.export-parity` `done` (1202, six skirt labels once in A0 PDF).
-- ID: `G5-SHELLS.5` `done` (Size set, two grading paths, bounds and interchange. Proof `.9`/`.10`).
+- ID: `G5-SHELLS.5` `done` (Grading paths and interchange. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.5.size-set` `done` (1203).
 - ID: `G5-SHELLS.5.size-set.web` `done` (1204).
 - ID: `G5-SHELLS.5.size-set.native` `done` (1205).
@@ -210,7 +210,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.web-grading-results` `done` (1335).
 - ID: `G5-SHELLS.12.catalog.native-grading` `done` (1336).
 - ID: `G5-SHELLS.12.catalog.native-grading-results` `done` (1337).
-- ID: `G5-SHELLS.12.catalog.web-export` `pending`.
+- ID: `G5-SHELLS.12.catalog.web-export` `done` (1338).
+- ID: `G5-SHELLS.12.catalog.native-export` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -234,13 +235,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-export` | `pending` | Draft export. |
+| 1 | `G5-SHELLS.12.catalog.native-export` | `pending` | Draft export. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-grading-results
-- [x] Root cause — report title stayed English (rc=1).
-- [x] Addressed — replay verdicts, limits and 186 IDs (rc=0).
-- [x] No regression — digits, chrome and book (rc=0).
+### G5-SHELLS.12.catalog.web-export
+- [x] Root cause — width error stayed English (rc=1).
+- [x] Addressed — draft replay and 216 IDs (rc=0).
+- [x] No regression — exact HPGL, record, image and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1337.
+Seed `0e468ab0`. STITCHCAD-G1-1338.

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1338 — localize browser draft export controls
+
+Expand export labels.
+
 ## STITCHCAD-G1-1337 — localize desktop grading results
 
 Share grading verdicts.
@@ -164,13 +168,9 @@ Save the exact checked package in the project folder or refuse the whole save.
 Save the exact checked package in the project image for an eligible draft.
 
 ## STITCHCAD-G1-1298 — preview a production manifest on desktop
-
 Review the current drawing, open dependencies and exact file digests.
-
 ## STITCHCAD-G1-1297 — preview a production manifest in the browser
-
 Review the nine fields, open sources and digests before preparation.
-
 ## STITCHCAD-G1-1296 — cancel a desktop production check
 
 Stop the active check and keep the open project and writer settings.
@@ -864,15 +864,15 @@ Added the book census gate and 795 declarations. `git show 8f660fa2 -- CHANGELOG
 ## STITCHCAD-G1-0974 — re-anchor faults stranded by a refactor (D385)
 Restored mutations. 14 examples run. `git show 9c26f69c -- CHANGELOG.md`.
 ## STITCHCAD-G1-0973 — retire closed task leaves under the fixed ceiling
-Moved 67 closed leaves to record1094 and freed 885 lines. `git show 4e0f590e -- CHANGELOG.md`.
+67 leaves moved to record1094. Freed 885 lines. `git show 4e0f590e -- CHANGELOG.md`.
 ## STITCHCAD-G1-0972 — restore book publication and the G0-19 clause (D384)
-Restored book publication and isolated G0-19 builds. `git show cda4e19c -- CHANGELOG.md`.
+Book publication and isolated builds restored. `git show cda4e19c -- CHANGELOG.md`.
 ## STITCHCAD-G1-0971 — name every failing probe suite (D383)
-Failing probe paths are listed. The formula language suite passed 16/0. `git show 663098f5 -- CHANGELOG.md`.
+List probe failures. Formula suite 16/0. `git show 663098f5 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0970 — restore the sealed changelog index route (D382)
 The live changelog links only the sealed index. `git show ae0d87a7 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0969 — run the overdue daily artifact cleanup
-Guarded cleanup removed 182 regenerable paths with zero residue. `git show 7fbfe387 -- CHANGELOG.md`.
+Removed 182 regenerable paths. Zero residue. `git show 7fbfe387 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0968 — watch the RAM trend instead of stopping at a percentage
 The host monitor flags a sustained rise above 90%. `git show d688014b -- CHANGELOG.md`.
 ## STITCHCAD-G1-0967 — own the due pre-push gate

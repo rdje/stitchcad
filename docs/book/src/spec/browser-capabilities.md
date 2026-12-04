@@ -469,6 +469,11 @@ with the draft when you need its provenance. The unprofiled DXF uses the
 named cut contours from the current drawing.
 [PDF printing](pdf-output.md) · [DXF output](dxf-output.md)
 
+With [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization), the
+draft format choices, Factory Profile settings and download messages expand.
+For example, the HPGL roll-width message expands while the file name still
+records a width of **2000125** micrometres as **2000125um**.
+
 Chrome 158.0.8127.91 downloaded pattern JSON, DXF, and A0, tiled A3 and tiled A4
 PDFs from revision `1`. All five drafts and the four records matched a native
 CLI export byte for byte. Opening an undrafted project hid the previous links
