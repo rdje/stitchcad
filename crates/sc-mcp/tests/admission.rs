@@ -7514,6 +7514,123 @@ fn profile_citation_preview_preserves_the_exact_saved_field() {
 }
 
 #[test]
+fn profile_observation_preview_checks_the_saved_scope_and_preserves_history() {
+    let directory = project("profile-observation-preview");
+    let mut server = Server::start(&directory, &[]);
+    let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
+    server
+        .call("start_design", &opening())
+        .expect("open a project");
+    let base = server
+        .call("preview_profile_setup", setup)
+        .expect("profile with an open cut layer field");
+    server
+        .call("stage_profile", &compact(&base))
+        .expect("stage the base");
+    server.call("save_project", "{}").expect("save the base");
+    server.close();
+
+    let observation = r#"{
+      "schema_version":1,"id":"ev:prior",
+      "claim":{"profile_id":"cutting-room","content_version":"1.0.0","parameter":"cut_sew_swap","value":false},
+      "system":{"vendor":"Example","product":"CAD","version":"13.2"},
+      "target":"dxf-aama-named","import_settings":{"units":"mm"},
+      "artifact_hashes":{"exports/skirt.dxf":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      "procedure":"Inspect the cut layer","observer":"Synthetic fixture","date":"2026-12-04","result":"accepted"
+    }"#;
+    let ledger = format!(r#"{{"schema_version":1,"events":[{{"observation":{observation}}}]}}"#);
+    let ledger_path = directory.join("profiles/evidence.json");
+    let base_path = directory.join("profiles/cutting-room/1.0.0.json");
+    std::fs::write(&ledger_path, &ledger).expect("fixture ledger");
+    let base_bytes = std::fs::read(&base_path).expect("base bytes");
+    let observation = observation
+        .replace(
+            "\"id\":\"ev:prior\"",
+            "\"id\":\"ev:review\",\"supersedes\":\"ev:prior\"",
+        )
+        .replace("\"result\":\"accepted\"", "\"result\":\"rejected\"");
+    let request = |observation: &str| {
+        let value = parse(observation).expect("observation fixture");
+        compact(&Value::Object(BTreeMap::from([(
+            "observation".to_owned(),
+            value,
+        )])))
+    };
+
+    let mut reader = Server::start(&directory, &["--authority", "inspect"]);
+    reader.call("open_project", "{}").expect("read project");
+    assert_eq!(
+        reader
+            .call("preview_profile_observation", &request(&observation))
+            .expect_err("missing Propose authority")
+            .0,
+        "unauthorized"
+    );
+    reader.close();
+    let mut server = Server::start(&directory, &[]);
+    server.call("open_project", "{}").expect("open project");
+    let trace = server.call("trace", "{}").expect("baseline trace");
+    let checked = server
+        .call("preview_profile_observation", &request(&observation))
+        .expect("preview the corrective observation on an open field");
+    assert_eq!(
+        checked,
+        parse(&format!(
+            r#"{{"path":"profiles/evidence.json","observation":{observation}}}"#
+        ))
+        .expect("expected preview")
+    );
+    for (record, code) in [
+        (
+            observation.replace("ev:review", "ev:prior"),
+            "evidence_id_used",
+        ),
+        (
+            observation.replace("ev:prior", "ev:missing"),
+            "evidence_link_missing",
+        ),
+        (
+            observation.replace("\"value\":false", "\"value\":true"),
+            "evidence_scope_mismatch",
+        ),
+        (
+            observation.replace("1.0.0", "1.1.0"),
+            "profile_edition_missing",
+        ),
+        (
+            observation.replace("cut_sew_swap", "piece_block_required"),
+            "profile_evidence_parameter",
+        ),
+        (
+            observation.replace("13.2", "12.2"),
+            "profile_evidence_scope",
+        ),
+        (
+            observation.replace("dxf-aama-named", "pdf-a0"),
+            "profile_evidence_scope",
+        ),
+    ] {
+        assert_eq!(
+            server
+                .call("preview_profile_observation", &request(&record))
+                .expect_err("refused observation")
+                .0,
+            code
+        );
+    }
+    assert_eq!(server.call("trace", "{}").expect("after previews"), trace);
+    server
+        .call("save_project", "{}")
+        .expect("save after previews");
+    server.close();
+    assert_eq!(std::fs::read(&base_path).expect("base edition"), base_bytes);
+    assert_eq!(
+        std::fs::read_to_string(&ledger_path).expect("prior ledger"),
+        ledger
+    );
+}
+
+#[test]
 fn the_book_lists_every_tool_and_what_it_needs() {
     let chapter = include_str!("../../../docs/book/src/spec/api-and-mcp.md");
     for tool in TOOLS {

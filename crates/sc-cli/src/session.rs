@@ -36,8 +36,8 @@ use sc_core::{
 use sc_measure::DesignSources;
 use sc_profiles::{
     check_cutting_width, check_offset_knife_radius, check_succession, preview_profile_share,
-    CandidateOutcome, ContentVersion, EvidenceLedger, GeometryRejection, Parameter, Profile,
-    ProfileSharePreview, Refusal, SCHEMA_VERSION,
+    CandidateOutcome, ContentVersion, EvidenceLedger, EvidenceRecord, GeometryRejection, Parameter,
+    Profile, ProfileSharePreview, Refusal, EVIDENCE_LEDGER_PATH, SCHEMA_VERSION,
 };
 use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
@@ -3535,6 +3535,66 @@ impl<R: Repository> Running<R> {
             ),
             ("parameter".to_owned(), Value::Text(field.to_owned())),
             ("observations".to_owned(), Value::List(observations)),
+        ])))
+    }
+
+    /// Checks a new observation against its saved profile edition and the evidence ledger.
+    /// # Errors
+    /// The caller lacks the required authority, or the observation, edition or ledger link refused.
+    pub fn preview_profile_observation(&self, args: &Value) -> Result<Value, Failure> {
+        if !self.state.authorities.contains(&CommandAuthority::Propose) {
+            return Err(Failure::inspection(
+                "unauthorized",
+                "previewing a Factory Profile observation needs the Propose authority",
+            ));
+        }
+        let mut ledger = self.profile_edition_ledger()?;
+        let observation = args
+            .as_object()
+            .filter(|fields| fields.len() == 1)
+            .and_then(|fields| fields.get("observation"))
+            .ok_or_else(|| {
+                Failure::inspection("invalid_input", "Give one evidence observation.")
+            })?;
+        let record = EvidenceRecord::read(observation).map_err(|refusals| {
+            refusals.first().map_or_else(
+                || Failure::inspection("invalid_input", "The observation could not be read."),
+                Failure::from,
+            )
+        })?;
+        let scope = record.scope();
+        let profile = self.checked_profile_pin(
+            scope.profile_id(),
+            &scope.content_version().to_string(),
+            &ledger,
+        )?;
+        let field = scope.parameter();
+        if !profile
+            .parameters
+            .iter()
+            .any(|parameter| parameter.name == field)
+        {
+            return Err(Failure::inspection(
+                "profile_evidence_parameter",
+                format!("The saved profile has no field named {field}."),
+            ));
+        }
+        if !scope.matches_receiver_and_target(&profile) {
+            return Err(Failure::inspection(
+                "profile_evidence_scope",
+                "The observation must use a receiver version and artifact target accepted by the saved profile.",
+            ));
+        }
+        let observation = record.to_value();
+        ledger
+            .append(record)
+            .map_err(|error| Failure::from(&error))?;
+        Ok(Value::Object(BTreeMap::from([
+            (
+                "path".to_owned(),
+                Value::Text(EVIDENCE_LEDGER_PATH.to_owned()),
+            ),
+            ("observation".to_owned(), observation),
         ])))
     }
 

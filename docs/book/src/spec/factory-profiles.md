@@ -963,6 +963,22 @@ an older profile version. For example, version 1.3.1 can add a citation to an un
 observed under 1.3.0. That badge still applies to the exact 1.3.0 claim. A withdrawal remains
 readable by ID and changes the scoped badge to revoked when it removes the last active evidence.
 
+### Preview an observation
+
+Open the project and call `preview_profile_observation` with Inspect
+and Propose authority. Put the complete observation from the example
+above in the `observation` field. The preview checks the exact saved
+edition, declared field, receiver version and accepted target. It
+also checks that the observation ID is available and that any
+`supersedes` reference names an active record with the same scope.
+
+For example, record the result of testing the cut layer with a receiver
+while the cut layer answer is still open. The preview returns the
+canonical observation and ledger path. The observation can become a
+citation after it enters the ledger and the field matches its scope.
+The recorded outcome comes from the operator's procedure. Previewing
+makes no changes to the ledger or the saved edition.
+
 ### Evidence for restricted Booleans
 
 A Boolean choice or preference can cite an observation for a selectable
@@ -1110,6 +1126,7 @@ $ cargo test -p sc-profiles --test schema
 | `EvidenceRecord::read` | Reads an immutable observation scoped to one exact profile claim |
 | `EvidenceLedger::load` | Reads and validates the project's observation and withdrawal history |
 | `EvidenceLedger::stage` | Stages the append-only history for the project's next save |
+| `observation` | The complete typed evidence record supplied to the observation preview |
 | `profiles/evidence.json` | Project-relative evidence ledger |
 | `supersedes` | The earlier observation that a new one cites for replacement |
 | `revokes` | The active observation that a withdrawal ends |

@@ -81,6 +81,15 @@ impl ClaimScope {
         &self.value
     }
 
+    /// Checks the receiver and artifact target against the profile's supported envelope.
+    #[must_use]
+    pub fn matches_receiver_and_target(&self, profile: &Profile) -> bool {
+        self.vendor == profile.system.vendor
+            && self.product == profile.system.product
+            && profile.system.admits(&self.version)
+            && profile.accepts.contains(&self.target)
+    }
+
     fn matches_profile(&self, profile: &Profile, parameter: &Parameter) -> bool {
         let value_matches = match parameter.state {
             State::Unknown => false,
@@ -99,10 +108,7 @@ impl ClaimScope {
             && self.profile_id == profile.profile_id
             && self.content_version <= profile.content_version
             && self.parameter == parameter.name
-            && self.vendor == profile.system.vendor
-            && self.product == profile.system.product
-            && profile.system.admits(&self.version)
-            && profile.accepts.contains(&self.target)
+            && self.matches_receiver_and_target(profile)
     }
 }
 
