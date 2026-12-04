@@ -671,6 +671,23 @@ impl Shell {
             .and_then(Value::as_text)
             .unwrap_or("")
             .to_owned();
+        let format = fields
+            .and_then(|fields| fields.get("format"))
+            .and_then(Value::as_text);
+        let replace = fields.and_then(|fields| fields.get("replace"));
+        if (replace.is_some() || format.is_some_and(|format| format.starts_with("profile_")))
+            && replace != Some(&Value::Bool(true))
+        {
+            if let Some(occupied) = self.running.occupied_pattern_export_path(&path, format) {
+                self.say(
+                    format!(
+                        "{occupied} already exists. Select Replace the existing draft to continue."
+                    ),
+                    true,
+                );
+                return;
+            }
+        }
         let written = self
             .issue(step)
             .and_then(|_| self.issue(&step_named("save")));
@@ -683,9 +700,6 @@ impl Shell {
             return;
         };
         let mut file = export_file(&path, &bytes);
-        let format = fields
-            .and_then(|fields| fields.get("format"))
-            .and_then(Value::as_text);
         if format != Some("canonical") {
             let record = format!("{path}.record.json");
             let Some(contents) = self.exported_bytes(&record) else {

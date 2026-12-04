@@ -42,11 +42,24 @@
           <select id="export-format">
             <option value="canonical">Pattern JSON</option>
             <option value="dxf">DXF cut contours</option>
+            <option value="profile-dxf">Factory Profile DXF</option>
             <option value="a0">PDF A0</option>
             <option value="a3">PDF A3 tiled</option>
             <option value="a4">PDF A4 tiled</option>
           </select>
-          <button type="submit">Prepare export</button>
+          <fieldset id="export-profile-settings" hidden disabled>
+            <label for="export-profile-edition">Factory Profile edition</label>
+            <select id="export-profile-edition" required></select>
+            <label for="export-notch-context">Notch dimensions</label>
+            <select id="export-notch-context">
+              <option value="">No bound notches</option>
+              <option value="sample">Sample</option>
+              <option value="production">Production</option>
+            </select>
+            <label><input id="export-profile-replace" type="checkbox"> Replace the existing draft</label>
+            <p id="export-profile-empty" role="status" hidden>Save a Factory Profile edition to use this format.</p>
+          </fieldset>
+          <button id="prepare-export" type="submit">Prepare export</button>
         </fieldset>
       </form>
       <dl id="project" hidden>

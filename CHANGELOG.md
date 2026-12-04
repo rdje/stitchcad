@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1284 — export a pinned DXF draft in the browser
+
+Write and download the draft and record from a saved edition. Both outputs are protected (D517).
+
 ## STITCHCAD-G1-1283 — show desktop format policy
 
 Check required writer inputs by stage and open the saved field from its result.
@@ -303,16 +307,12 @@ Click a cut line or press Enter at the viewport centre to highlight its edge. We
 ## STITCHCAD-G1-1166 — keep edge and vertex searches exact at wide coordinates
 Fixed overflows in the shared viewport (D489). Wide edges keep their inclusive reach and ties, and vertex searches retain exact ordering across the full coordinate range.
 ## STITCHCAD-G1-1165 — zoom and drag on the Linux canvas
-
-GTK handles pointer input above the Vulkan drawing (D488). Weston verified anchored zoom, a drag across the controls, fit and all 13 saved file checksums.
+GTK handles input above Vulkan (D488). Weston verified anchored zoom, cross-control drag, fit and 13 saved file hashes.
 ## STITCHCAD-G1-1164 — zoom at the pointer and drag the macOS canvas
-
-The macOS wheel held a skirt seam under the pointer. A drag crossed the toolbar, and Fit pattern restored all five pieces. Both saved projects matched their original files.
+macOS verified anchored zoom, toolbar-crossing drag and fit of all five pieces. Both saved projects matched.
 ## STITCHCAD-G1-1163 — add native toolbar zoom and fit
-
-The macOS toolbar zoomed the skirt around the canvas centre and restored the fit. Both saved projects matched their original files. The controls moved into view above the canvas (D487).
+The macOS toolbar zooms at centre and restores fit. Both saved projects matched. Controls sit above the canvas (D487).
 ## STITCHCAD-G1-1162 — navigate the browser pattern with wheel, drag and keyboard
-
 Chrome centered wheel zoom on the pointer, panned outside the canvas and restored the fit. Both renderers preserved project bytes. D485 corrects the roadmap citation, and D486 brings app source into the task-tree checks.
 ## STITCHCAD-G1-1161 — verify the product browser profile
 

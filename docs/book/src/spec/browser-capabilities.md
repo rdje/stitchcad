@@ -440,14 +440,33 @@ With a drafted project open, choose **Draft format** and **Prepare export**.
 For example, choose **PDF A4 tiled** to prepare a true-scale print in several
 sheets. Use the resulting **Download** link to save the file. DXF and PDF
 also offer a **Download record** link for the companion JSON. Keep that file
-with the draft when you need its provenance. DXF uses the named cut contours
-from the current drawing. The Factory Profile release workflow has its own G5
-controls. [PDF printing](pdf-output.md) · [DXF output](dxf-output.md)
+with the draft when you need its provenance. The unprofiled DXF uses the
+named cut contours from the current drawing.
+[PDF printing](pdf-output.md) · [DXF output](dxf-output.md)
 
 Chrome 158.0.8127.91 downloaded pattern JSON, DXF, and A0, tiled A3 and tiled A4
 PDFs from revision `1`. All five drafts and the four records matched a native
 CLI export byte for byte. Opening an undrafted project hid the previous links
 and disabled export preparation.
+
+### Export a Factory Profile DXF draft
+
+With a drafted project open, choose **Factory Profile DXF** under
+**Draft format**. Select a saved edition that accepts named-layer DXF.
+For example, choose `cut-scope · 1.0.0` and select **Prepare export**.
+The saved units, dialect and cut/sew mapping govern the output. If the
+profile specifies a cutting width or knife radius, the writer checks the
+contour it will write. A blocking field produces a diagnostic in the
+status area. A permitted draft offers the DXF and its JSON record.
+
+For a cut contour with bound notches, choose **Sample** or **Production**
+under **Notch dimensions**. The production option selects the notch
+dimensions and the draft remains unapproved. For `cut-scope · 1.0.0` with
+sample dimensions, the files are `exports/factory/cut-scope/1.0.0-sample.dxf`
+and its adjacent record. Either existing file protects the destination.
+Select **Replace the existing draft** to replace those outputs. The saved
+profile and draft drawing retain their original bytes.
+[Factory Profile DXF rules](dxf-output.md)
 
 ## The product browser matrix
 

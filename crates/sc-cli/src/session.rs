@@ -3593,6 +3593,22 @@ impl<R: Repository> Running<R> {
         sc_store::FilePath::new(path).is_ok_and(|path| self.state.base.file(&path).is_some())
     }
 
+    /// Returns the first occupied output of a pattern export, including its companion when used.
+    #[must_use]
+    pub fn occupied_pattern_export_path(&self, path: &str, format: Option<&str>) -> Option<String> {
+        let record = matches!(
+            format,
+            Some(
+                "dxf" | "pdf" | "profile_dxf_draft" | "profile_hpgl_draft" | "profile_pdf_preview"
+            )
+        )
+        .then(|| format!("{path}.record.json"));
+        std::iter::once(path)
+            .chain(record.as_deref())
+            .find(|path| self.has_file(path))
+            .map(str::to_owned)
+    }
+
     fn profile_edition_ledger(&self) -> Result<EvidenceLedger, Failure> {
         if !self.state.authorities.contains(&CommandAuthority::Inspect) {
             return Err(Failure::inspection(

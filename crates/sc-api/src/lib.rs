@@ -436,22 +436,8 @@ impl Api {
         );
         let mut fields = args.as_object().cloned().unwrap_or_default();
         if !replace {
-            let companion = matches!(
-                fields.get("format").and_then(Value::as_text),
-                Some(
-                    "dxf"
-                        | "pdf"
-                        | "profile_dxf_draft"
-                        | "profile_hpgl_draft"
-                        | "profile_pdf_preview"
-                )
-            )
-            .then(|| format!("{path}.record.json"));
-            let running = self.running()?;
-            if let Some(occupied) = std::iter::once(path.as_str())
-                .chain(companion.as_deref())
-                .find(|path| running.has_file(path))
-            {
+            let format = fields.get("format").and_then(Value::as_text);
+            if let Some(occupied) = self.running()?.occupied_pattern_export_path(&path, format) {
                 return Err(ApiError::new(
                     "would_overwrite",
                     format!("{occupied} already exists: give replace true to write over it"),

@@ -147,13 +147,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-observation.web` `done` (1267, preview).
 - ID: `G5-SHELLS.6.evidence-observation.web.save` `done` (1268, exact save).
 - ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269, preview).
-- ID: `G5-SHELLS.6.evidence-observation.native.save` `done` (1270, exact disk save).
-- ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271, withdrawal preview).
-- ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272, append-only withdrawal).
-- ID: `G5-SHELLS.6.evidence-withdrawal.web` `done` (1273, browser withdrawal review).
-- ID: `G5-SHELLS.6.evidence-withdrawal.web.save` `done` (1274, exact browser save).
-- ID: `G5-SHELLS.6.evidence-withdrawal.native` `done` (1275, desktop preview).
-- ID: `G5-SHELLS.6.evidence-withdrawal.native.save` `done` (1276, exact disk save).
+- ID: `G5-SHELLS.6.evidence-observation.native.save` `done` (1270).
+- ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271, preview).
+- ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272, append only).
+- ID: `G5-SHELLS.6.evidence-withdrawal.web` `done` (1273).
+- ID: `G5-SHELLS.6.evidence-withdrawal.web.save` `done` (1274).
+- ID: `G5-SHELLS.6.evidence-withdrawal.native` `done` (1275).
+- ID: `G5-SHELLS.6.evidence-withdrawal.native.save` `done` (1276).
 - ID: `G5-SHELLS.7`
   Status: `in_review` (dashboard, live proof in .9/.10).
 - ID: `G5-SHELLS.7.profile` `done` (1277, scoped badges).
@@ -164,9 +164,10 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.7.native` `done` (1282).
 - ID: `G5-SHELLS.7.native.policy` `done` (1283, format inputs).
 - ID: `G5-SHELLS.8`
-  Status: `pending` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
-- ID: `G5-SHELLS.8.web.draft`
-  Status: `pending` (browser named DXF with a saved pin).
+  Status: `in_progress` (export wizard: formats, grading, cut/sew, blocks, settings, preview, progress and cancel).
+- ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2 output protection).
+- ID: `G5-SHELLS.8.web.hpgl`
+  Status: `pending` (pinned HPGL with usable roll width).
 - ID: `G5-SHELLS.9`
   Status: `pending` (UI/API/MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
@@ -182,13 +183,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.8.web.draft` | `pending` | First wizard export. |
+| 1 | `G5-SHELLS.8.web.hpgl` | `pending` | Plotter draft. |
 ## Acceptance Checklist
-### G5-SHELLS.7.native.policy
-- [x] Root cause — `node target/tmp/native-piece-check.eaEVrbZO/check-profile-format-policy.cjs` on `before-profile-format-policy.tsx` found no format checks (rc=1).
-- [x] Addressed — current replay checks stages, field focus and byte preservation (rc=0).
-- [x] No regression — macOS build, exact `canvas::project_tests::profile_format_policy_reads_the_pinned_edition_before_export`, dashboard replay and book pass (rc=0). Live UI in `.10`.
+### G5-SHELLS.8.web.draft
+- [x] Root cause — `node target/tmp/check-browser-profile-draft-export.mjs` on prior JS found no wizard. Prior Wasm let a repeated draft overwrite with Replace off (each rc=1, D517).
+- [x] Addressed — same replay on release Wasm matches native bytes, protects either occupied file, checks explicit replace and writes nothing for refused radius (rc=0).
+- [x] No regression — browser format-policy replay and book pass (rc=0). Native collision recheck in `.9`.
 ## Verification Log
-2026-12-04 UTC. Desktop bridge and book pass. Task cap in 1277.
+D517: Wasm skipped the MCP destination check. Both now share it. Replay protects DXF and companion through save/reopen.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1283.
+Seed `0e468ab0`. STITCHCAD-G1-1284.
