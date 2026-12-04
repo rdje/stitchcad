@@ -94,6 +94,7 @@ const profileParameterEvidenceRow = document.getElementById("profile-parameter-e
 const profileParameterClearEvidence = document.getElementById("profile-parameter-clear-evidence");
 const profileParameterPreview = document.getElementById("profile-parameter-preview");
 const profileParameterChecks = document.getElementById("profile-parameter-checks");
+const saveProfileParameter = document.getElementById("save-profile-parameter");
 const saveProfileEdition = document.getElementById("save-profile-edition");
 const savedProfileEdition = document.getElementById("saved-profile-edition");
 const cancelOpening = document.getElementById("cancel-opening");
@@ -612,6 +613,7 @@ async function start() {
   let parameterCatalog = null;
   let editableParameters = [];
   let parameterValueChoices = [];
+  let reviewedParameter = null;
 
   function clearProfilePreview() {
     reviewedProfile = null;
@@ -637,6 +639,9 @@ async function start() {
   }
 
   function clearParameterPreview() {
+    reviewedParameter = null;
+    saveProfileParameter.hidden = true;
+    saveProfileParameter.disabled = true;
     profileParameterPreview.hidden = true;
     profileParameterPreview.replaceChildren();
     profileParameterChecks.hidden = true;
@@ -870,6 +875,7 @@ async function start() {
     profileEditionControls.disabled = busy || editionChoices.length === 0;
     profileParameterButton.disabled = busy || savedProfile === null;
     profileParameterControls.disabled = busy || editableParameters.length === 0;
+    saveProfileParameter.disabled = busy || reviewedParameter === null;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
@@ -1022,7 +1028,20 @@ async function start() {
       });
       showProfilePreview(profileSetup, proposal.profile, profileParameterPreview);
       showProfileConstraintChecks(proposal.constraint_checks);
+      reviewedParameter = proposal.review;
+      saveProfileParameter.hidden = false;
       showStatus("Proposed Factory Profile edition ready.");
+    });
+  });
+
+  saveProfileParameter.addEventListener("click", async () => {
+    if (saveProfileParameter.disabled || reviewedParameter === null) return;
+    await projectOperation("Saving the reviewed parameter change…", async () => {
+      const path = await active.request("save_profile_parameter", reviewedParameter);
+      clearDownload(projectDownload);
+      await loadProfileEditions();
+      profileEditionChoice.focus();
+      showStatus("Saved in this project image · " + path);
     });
   });
 

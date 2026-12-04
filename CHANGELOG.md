@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1229 — save exact reviewed Factory Profile changes in the browser
+
+Save reviewed change adds the exact preview to the project image. The edition list refreshes, the old edition remains available, and edits after a preview require a fresh review.
+
 ## STITCHCAD-G1-1228 — preview scalar Factory Profile edits in the browser
 
 The browser previews changes to saved enum, Boolean and numeric fields and shows each target’s constraint result. Focused replay kept exact values, required explicit removal of stale citations and preserved the original project image.
@@ -350,20 +354,16 @@ The release diagnostic inventory now includes all native preflight refusals (D44
 Native preview binds a current design, profile decisions and output hashes. It exposes missing construction declarations and keeps completeness pending.
 Drafting refuses repeated piece names before editing the design (D447).
 The command and MCP references now describe draft edits and list both release tools (D446, D448).
-
 ## STITCHCAD-G1-1122 — bind production preflight to exact artifact and companion bytes
 
 Preflight reports both member paths, SHA-256 digests and byte lengths of writer output and canonical companion.
-
 ## STITCHCAD-G1-1121 — check saved PDF production inputs and true-scale layout
 
 Native PDF preflight checks the used units, allowance, material and production notches
 on the requested paper layout. The record identifies the saved pin and unapproved state.
-
 ## STITCHCAD-G1-1120 — check saved HPGL production inputs and refuse orphaned references
 
 Native HPGL preflight checks pens, production notch roles, profile limits and roll width. Production checks refuse orphaned references (D445).
-
 ## STITCHCAD-G1-1119 — check saved named DXF production inputs through native commands
 
 Native preflight checks the current candidate and production policy against the pin and returns an unapproved record and profile digest.

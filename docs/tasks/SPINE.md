@@ -50,11 +50,12 @@ mechanically-enforced form:
   Children: `.1` … `.26` (sub-leaves remain in their owning parent contracts)
 
 - ID: `SPINE.26`
-  Status: `done`
-  Evidence: D498 (`af080c8f`). Managed cutover retained the same role. `listener status --stream` reported owned and ready after stopping the direct stream (`rc=0`).
+  Status: `done` (D498, `af080c8f`). After managed cutover, same role and `listener status --stream` owned/ready (rc=0).
+- ID: `SPINE.26.handoff`
+  Status: `pending` (D513 P2 before reset).
+  Clean tree with managed ReasonBraid: `bash scripts/check_handoff.sh --idle-cua` (rc=1) counts two listener-only holders. Use OS identity and owned/managed/ready status. Keep worker checks and presence.
 - ID: `SPINE.25`
-  Status: `done`
-  Evidence: STITCHCAD-G1-1103 (`f47448b3`). GitHub About was blank, then matched the committed description (`rc=0`).
+  Status: `done` (1103, `f47448b3`). GitHub About was blank, then matched the committed description (rc=0).
 - ID: `SPINE.25.readme`
   Status: `pending`
   D441 (P2, after G4): README status still says geometry and persistence are pending. Reproduce with `git log -S 'Geometry integration,persistence' -- README.md` and compare the availability page. The old summary understates the runnable paths. Replace the stale status block with links to maintained status.

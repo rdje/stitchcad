@@ -407,6 +407,31 @@ fn reading_a_private_edition_preserves_exact_display_numbers_and_saved_bytes() {
     let stored =
         parse(std::str::from_utf8(&stored).expect("profile text")).expect("stored edition");
     assert_eq!(width(&stored), Value::Int(9_007_199_254_740_993));
+
+    let before_preview = shell.recording();
+    let proposal = shell
+        .preview_profile_parameter(
+            br#"{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.1.0","parameter":{"name":"max_cutting_width_mm","type":"f32","state":"known","value":"9007199254740995"}}"#,
+        )
+        .expect("preview the exact width");
+    let fields = proposal.as_object().expect("preview fields");
+    let review = fields["review"].as_text().expect("review token");
+    assert_eq!(
+        width(&fields["profile"]),
+        Value::Text("9007199254740995".to_owned())
+    );
+    assert_eq!(shell.recording(), before_preview);
+    let revised_path = shell
+        .save_reviewed_profile_parameter(review)
+        .expect("save the reviewed edition");
+    let mut replayed = MemoryRepository::new();
+    replay(&shell.recording(), &mut replayed).expect("replay both saves");
+    assert_eq!(file_of(&replayed, &path), file_of(&repository, &path));
+    let revised_bytes = file_of(&replayed, &revised_path);
+    assert_eq!(sc_store::sha256_hex(&revised_bytes), review);
+    let revised = parse(std::str::from_utf8(&revised_bytes).expect("revised profile text"))
+        .expect("replayed edition");
+    assert_eq!(width(&revised), Value::Int(9_007_199_254_740_995));
 }
 
 #[test]

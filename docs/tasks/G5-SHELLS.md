@@ -9,7 +9,7 @@
 - Owner: repo-local workflow
 ## Goal
 
-Build native and web shells over the Rust bus. Replace `G1-SLICE.13` at UI↔API↔MCP parity. `G4-PROFILES.14` admits G5, G6 owns lab and pilots, G7 release.
+Native and web shells over the Rust bus. Replace `G1-SLICE.13` at UI↔API↔MCP parity. `G4-PROFILES.14` admits G5. G6 owns lab/pilots, G7 release.
 ## Acceptance Criteria
 
 See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-to-leaf table.
@@ -18,8 +18,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS`
   Status: `active`
 - ID: `G5-SHELLS.1`
-  Status: `in_progress`
-  Goal: Tauri, wgpu, `sc-api` (ADR-0002), OS CI, boundaries and §10 budgets.
+  Status: `in_progress` (Tauri/wgpu, `sc-api`, ADR-0002, OS CI, boundaries and §10 budgets).
 - ID: `G5-SHELLS.1.host`
   Status: `done` (`489f8a59`, macOS, D465–D466).
 - ID: `G5-SHELLS.1.canvas`
@@ -45,8 +44,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.1.targets.verify.windows`
   Status: `done` (`dcf0e2ba`, Windows x64 check, D478).
 - ID: `G5-SHELLS.1.targets.verify.hosted`
-  Status: `blocked`
-  Goal: Windows display, hosted builds and junction check after SPINE.24 and push.
+  Status: `blocked` (Windows display, hosted builds, junction after SPINE.24 and push).
 - ID: `G5-SHELLS.2`
   Status: `done`
 - ID: `G5-SHELLS.2.open`
@@ -66,8 +64,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.2.verify`
   Status: `done` (`b91325ca`, Chrome profile measured).
 - ID: `G5-SHELLS.3`
-  Status: `in_progress`
-  Goal: viewport tools and micrometre-precise measurements through the bus (ADR-0002).
+  Status: `in_progress` (viewport and µm measurements over the bus, ADR-0002).
 - ID: `G5-SHELLS.3.nav`
   Status: `in_progress`
 - ID: `G5-SHELLS.3.nav.web`
@@ -81,8 +78,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.3.nav.native.platforms`
   Status: `done` (`2526d85b`, D488, GTK restores Wayland input).
 - ID: `G5-SHELLS.3.nav.native.verify`
-  Status: `blocked`
-  Goal: Windows pointer after `.1.targets.verify.hosted`.
+  Status: `blocked` (Windows pointer after `.1.targets.verify.hosted`).
 - ID: `G5-SHELLS.3.nav.x11`
   Status: `done` (1187, Xorg viewport proof).
 - ID: `G5-SHELLS.3.pick.range`
@@ -152,7 +148,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.4.labels.export-parity`
   Status: `done` (1202, A0 PDF has six skirt labels once each).
 - ID: `G5-SHELLS.5`
-  Status: `done` (size set, end checks, interchange, both grading paths and bounds. Broader proof `.9` and `.10`).
+  Status: `done` (size set, end checks, interchange, two grading paths and bounds. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.5.size-set`
   Status: `done` (1203, MCP size set matches release preview).
 - ID: `G5-SHELLS.5.size-set.web`
@@ -176,7 +172,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.extremes.native`
   Status: `done` (1213, native end-size verdicts and reader).
 - ID: `G5-SHELLS.5.output-atomicity`
-  Status: `done` (1214, D509, `XS Petite` refusal preserves family and digests).
+  Status: `done` (1214, D509, `XS Petite` refusal keeps family/digests).
 - ID: `G5-SHELLS.5.export.web`
   Status: `done` (1215, ten files match MCP, D510–D511 claim corrections).
 - ID: `G5-SHELLS.5.export.native`
@@ -198,52 +194,54 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.editions`
   Status: `done` (1223, checked editions via MCP).
 - ID: `G5-SHELLS.6.editions.web`
-  Status: `done` (1224, exact numbers and image kept).
+  Status: `done` (1224, exact numbers, same image).
 - ID: `G5-SHELLS.6.editions.native`
   Status: `done` (1225, exact read and stale refusal).
 - ID: `G5-SHELLS.6.parameters`
-  Status: `done` (1226, all 13 registry fields through MCP).
+  Status: `done` (1226, 13 typed MCP fields).
 - ID: `G5-SHELLS.6.parameter-preview`
   Status: `done` (1227, typed edit and constraint outcomes).
 - ID: `G5-SHELLS.6.parameter-preview.web`
   Status: `done` (1228, browser scalar preview).
 - ID: `G5-SHELLS.6.parameter-save.web`
-  Status: `pending` (save exact reviewed scalar edit).
+  Status: `done` (1229, exact browser save).
+- ID: `G5-SHELLS.6.parameter-preview.native`
+  Status: `pending` (preview scalar edits in desktop).
 - ID: `G5-SHELLS.7`
-  Status: `pending` (evidence and export dashboard with badges. Trace blocks to unknowns, fields and policy).
+  Status: `pending` (evidence/export badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
-  Status: `pending` (artifact, dialect, grading and cut/sew wizard. Honor blocks, record options, preview files, progress and cancel).
+  Status: `pending` (artifact/dialect/grading/cut-sew wizard with blocks, options record, preview, progress, cancel).
 - ID: `G5-SHELLS.9`
-  Status: `pending` (UI, API and MCP command and agent parity on all targets).
+  Status: `pending` (UI/API/MCP command and agent parity on all targets).
 - ID: `G5-SHELLS.10`
   Status: `pending`
-  Goal: pointer, keys, focus and screen-reader CI. D496 (P2): two fold clicks focused macOS WebView after undrafted→drafted, retry worked. D499 (P3): QEMU reorders drags, Xorg Shift-click kept an edge highlight.
-  D501 (P2): Chrome lookup returned regular profile (3,889 s). D504 (P2): isolated macOS lookup 631 s, timeout 15 s. Bound targeting and selection. D505 (P3): cached labels differ. Pin reload Wasm and image digests.
+  Goal: pointer, keys, focus, screen-reader CI. D496 P2 macOS WebView took two fold clicks after first draft. D499 P3 QEMU reordered drags, Xorg Shift-click kept edge highlight.
+  D501 P2 returned regular Chrome (3,889 s). D504 P2 isolated macOS lookup 631 s, timeout 15 s. Bound targeting/selection. D505 P3 pin reload Wasm/image digests for cached labels.
 - ID: `G5-SHELLS.11`
-  Status: `pending` (target versions, first run, installs, updates, rollback and unsupported-target diagnostics).
-  D491 (P3): add tab icon for Chrome's `/favicon.ico` 404. D502 (P2): managed Chrome woke shared off-checkout updater. Verify local launch.
+  Status: `pending` (target versions, first run, install, update, rollback, unsupported-target diagnostics).
+  D491 P3 tab icon for Chrome `/favicon.ico` 404. D502 P2 Chrome woke shared off-checkout updater. Verify local launch.
 - ID: `G5-SHELLS.12`
-  Status: `pending` (localize units, construction and warnings. Review safety terms, coverage, RTL grain, winding and orientation).
+  Status: `pending` (localize units, construction and warnings. Review safety, coverage, RTL grain, winding, orientation).
 - ID: `G5-SHELLS.13`
-  Status: `pending` (quote pack: quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version, date, style ID. Trace, block omissions, counts in Order).
+  Status: `pending` (quote pack quantities, fabrics, graded POM, stitch, SPI, allowances, notions, version/date/style ID. Trace, block gaps, counts in Order).
 - ID: `G5-SHELLS.14`
   Status: `pending` (runnable clause checks, blockers and G6 handoff).
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.parameter-save.web` | `pending` | Save reviewed edits. |
+| 1 | `G5-SHELLS.6.parameter-preview.native` | `pending` | Preview desktop edits. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.parameter-preview.web
+### G5-SHELLS.6.parameter-save.web
 
-- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-parameter-edit.mjs target/browser_app/piece-list.C78LVUCE/before-profile-parameter-edit.html` found no edit control (rc=1).
-- [x] Addressed — same Node command without old HTML checks exact values, citations, conflicts, unchanged Wasm project bytes (rc=0).
-- [x] No regression — MCP exact preview and Node edition read, guided save pass (rc=0).
+- [x] Root cause — Node `target/browser_app/piece-list.C78LVUCE/check-profile-parameter-save.mjs` with sibling `before-profile-parameter-save.html` found no save control (rc=1).
+- [x] Addressed — Node without old HTML: exact Wasm save digest, reopen, stale review refusal (rc=0).
+- [x] No regression — exact `reading_a_private_edition_preserves_exact_display_numbers_and_saved_bytes` and browser edit, guided save, edition replays (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: Wasm page replay, MCP preview and book pass.
+2026-12-04 UTC: Wasm save, shell replay and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1228.
+Seed `0e468ab0`. STITCHCAD-G1-1229.

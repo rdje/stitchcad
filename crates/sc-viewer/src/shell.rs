@@ -208,6 +208,7 @@ pub struct Shell {
     status: String,
     failed: bool,
     exported: Option<Exported>,
+    reviewed_parameter: Option<(String, Value)>,
 }
 
 impl Shell {
@@ -284,19 +285,21 @@ impl Shell {
             ("do".to_owned(), text("stage_profile")),
             ("profile".to_owned(), profile),
         ]));
-        let receipt = self.issue(&stage).map_err(|failure| {
-            let setup = sc_cli::profile_setup::messages();
-            sc_cli::profile_setup::save_error_key(failure.code())
-                .and_then(|key| sc_cli::profile_setup::render(setup.as_ref()?, key, None))
-                .unwrap_or_else(|| said(&failure))
-        })?;
+        let receipt = self
+            .running
+            .save_profile_edition(&stage)
+            .map_err(|failure| {
+                let setup = sc_cli::profile_setup::messages();
+                sc_cli::profile_setup::save_error_key(failure.code())
+                    .and_then(|key| sc_cli::profile_setup::render(setup.as_ref()?, key, None))
+                    .unwrap_or_else(|| said(&failure))
+            })?;
+        self.recorded.extend([stage, step_named("save")]);
         let path = receipt
             .as_object()
             .and_then(|record| record.get("result"))
             .and_then(Value::as_text)
             .ok_or_else(|| "The Factory Profile save returned no path.".to_owned())?;
-        self.issue(&step_named("save"))
-            .map_err(|failure| said(&failure))?;
         Ok(path.to_owned())
     }
 
@@ -321,15 +324,46 @@ impl Shell {
             .map_err(|failure| said(&failure))
     }
 
-    /// Previews a typed parameter change in the open project without staging the edition.
+    /// Previews a typed parameter change and retains its exact edition for an explicit save.
     ///
     /// # Errors
     /// The profile pin, proposed parameter or next edition refused.
-    pub fn preview_profile_parameter(&self, args: &Value) -> Result<Value, String> {
-        self.running
-            .preview_profile_parameter(args)
-            .map(sc_cli::profile_setup::edition_for_display)
-            .map_err(|failure| said(&failure))
+    pub fn preview_profile_parameter(&mut self, input: &[u8]) -> Result<Value, String> {
+        self.reviewed_parameter = None;
+        let invalid = || "The Factory Profile change could not be read.".to_owned();
+        let text = std::str::from_utf8(input).map_err(|_| invalid())?;
+        let args = parse(text).map_err(|_| invalid())?;
+        let proposal = self
+            .running
+            .preview_profile_parameter(&args)
+            .map_err(|failure| said(&failure))?;
+        let Value::Object(mut fields) = proposal else {
+            return Err(invalid());
+        };
+        let profile = fields.get("profile").cloned().ok_or_else(invalid)?;
+        let review = sha256_hex(profile.to_text().as_bytes());
+        fields.insert("review".to_owned(), Value::Text(review.clone()));
+        self.reviewed_parameter = Some((review, profile));
+        Ok(sc_cli::profile_setup::edition_for_display(Value::Object(
+            fields,
+        )))
+    }
+
+    /// Saves the canonical edition from the current parameter review.
+    ///
+    /// # Errors
+    /// The review is missing or stale, or the project refuses to save the edition.
+    pub fn save_reviewed_profile_parameter(&mut self, token: &str) -> Result<String, String> {
+        let Some((_, profile)) = self
+            .reviewed_parameter
+            .as_ref()
+            .filter(|(review, _)| review == token)
+        else {
+            return Err("Preview the parameter change again before saving it.".to_owned());
+        };
+        let path = self.save_factory_profile(profile.clone())?;
+        self.reviewed_parameter = None;
+        Ok(path)
     }
 
     /// Regenerates the current size set and returns its revision, size digests and seam findings.
@@ -394,6 +428,7 @@ impl Shell {
             status: "opened".to_owned(),
             failed: false,
             exported: None,
+            reviewed_parameter: None,
         })
     }
 
@@ -604,7 +639,10 @@ impl Shell {
             }
             "undo" => return self.edit(action, "undone"),
             "redo" => return self.edit(action, "redone"),
-            "reopen" => return self.edit(action, "reopened"),
+            "reopen" => {
+                self.reviewed_parameter = None;
+                return self.edit(action, "reopened");
+            }
             "save" => {
                 return match self.issue(action) {
                     Ok(_) => self.say(

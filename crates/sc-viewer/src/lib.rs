@@ -281,12 +281,12 @@ pub mod exports {
     }
 
     fn profile_edition_report(
-        run: impl FnOnce(&super::shell::Shell) -> Result<Value, String>,
+        run: impl FnOnce(&mut super::shell::Shell) -> Result<Value, String>,
     ) -> u32 {
         let result = SHELL.with(|cell| {
-            let shell = cell.borrow();
+            let mut shell = cell.borrow_mut();
             run(shell
-                .as_ref()
+                .as_mut()
                 .ok_or("Open a project before viewing its Factory Profile editions.")?)
         });
         match result {
@@ -304,7 +304,7 @@ pub mod exports {
     /// Lists private Factory Profile editions and per-file diagnostics in the open project.
     #[no_mangle]
     pub extern "C" fn sc_profile_editions_list() -> u32 {
-        profile_edition_report(super::shell::Shell::list_profile_editions)
+        profile_edition_report(|shell| shell.list_profile_editions())
     }
 
     /// Reads the private Factory Profile edition selected by the exact pin in input 1.
@@ -344,12 +344,19 @@ pub mod exports {
     /// Previews the private parameter change in input 1.
     #[no_mangle]
     pub extern "C" fn sc_profile_parameter_preview() -> u32 {
+        profile_edition_report(|shell| with_slot(1, |bytes| shell.preview_profile_parameter(bytes)))
+    }
+
+    /// Saves the canonical Factory Profile edition identified by the review token in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_parameter_save() -> u32 {
         profile_edition_report(|shell| {
             with_slot(1, |bytes| {
-                let invalid = || "The Factory Profile change could not be read.".to_owned();
-                let text = std::str::from_utf8(bytes).map_err(|_| invalid())?;
-                let args = parse(text).map_err(|_| invalid())?;
-                shell.preview_profile_parameter(&args)
+                let review = std::str::from_utf8(bytes)
+                    .map_err(|_| "The Factory Profile review could not be read.".to_owned())?;
+                shell
+                    .save_reviewed_profile_parameter(review)
+                    .map(Value::Text)
             })
         })
     }

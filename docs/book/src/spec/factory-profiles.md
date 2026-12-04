@@ -204,7 +204,8 @@ review the candidate, use `stage_profile` and `save_project` with Commit
 authority to keep it. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
 The browser uses the same checks to
-[preview a change to a saved parameter](browser-capabilities.md#preview-a-change-to-a-saved-parameter).
+[preview a change to a saved parameter](browser-capabilities.md#preview-a-change-to-a-saved-parameter)
+and [save the exact reviewed edition](browser-capabilities.md#save-the-reviewed-change).
 
 ## Public share preview
 

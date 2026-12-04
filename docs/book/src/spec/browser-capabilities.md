@@ -232,6 +232,17 @@ longer applies. The original observation stays in the project.
 Previewing leaves the open project image and guided setup intact.
 [Typed preview contract](factory-profiles.md#preview-a-parameter-change)
 
+### Save the reviewed change
+
+After reviewing the proposed values and constraint results, choose
+**Save reviewed change**. The list refreshes to include the exact new
+edition. For the drawing-units example, view `cutting-room · 1.1.0` to
+see **Centimetres** and `cutting-room · 1.0.0` to see **Millimetres**.
+If you change an input after previewing, preview again to enable saving.
+
+Use **Save project image** and **Download project image** to carry both
+editions to another session or device.
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project
