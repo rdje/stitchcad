@@ -1,6 +1,7 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
+import { shellMessage } from "./i18n";
 import { mountGtkAnnotations, mountViewport } from "./viewport";
 import "./style.css";
 
@@ -1892,7 +1893,7 @@ function QuotePackControls({ session, view, disabled, setSaving }: DraftExportCo
       const report = await invoke<string>("preview_quote_pack", { session, view });
       setPreview({ kind: "ready", display: quotePackDisplay(JSON.parse(report)) });
     } catch (error) {
-      setPreview({ kind: "failed", message: errorMessage(error, "The quote pack could not be previewed.") });
+      setPreview({ kind: "failed", message: errorMessage(error, shellMessage("quote-preview-error")) });
     } finally {
       setSaving(false);
     }
@@ -1909,8 +1910,7 @@ function QuotePackControls({ session, view, disabled, setSaving }: DraftExportCo
     } catch (error) {
       const blocked = typeof error === "object" && error !== null && "code" in error
         && error.code === "quote_pack_blocked";
-      const message = blocked ? "Preview the quote pack to see which draft fields need input."
-        : errorMessage(error, "The quote pack could not be saved.");
+      const message = blocked ? shellMessage("quote-save-blocked") : errorMessage(error, shellMessage("quote-save-error"));
       setSave({ kind: "failed", message });
     } finally {
       setSaving(false);
@@ -1919,18 +1919,18 @@ function QuotePackControls({ session, view, disabled, setSaving }: DraftExportCo
 
   return <div className="profile-review">
     <div className="quote-pack-actions">
-      <button type="button" disabled={busy} aria-controls="quote-pack-preview" onClick={previewQuote}>Preview quote pack</button>
-      <button type="button" disabled={busy} aria-controls="quote-pack-save" onClick={saveQuote}>Save quote pack</button>
+      <button type="button" disabled={busy} aria-controls="quote-pack-preview" onClick={previewQuote}>{shellMessage("quote-preview")}</button>
+      <button type="button" disabled={busy} aria-controls="quote-pack-save" onClick={saveQuote}>{shellMessage("quote-save")}</button>
     </div>
     <div id="quote-pack-save" role="status">
-      {saving && <p>Saving quote pack…</p>}
+      {saving && <p>{shellMessage("quote-saving")}</p>}
       {save.kind === "saved" && <>
-        <p>Unapproved quote pack saved in the project folder.</p>
+        <p>{shellMessage("quote-saved-project")}</p>
         <ul>{save.files.map((file) => <li key={file}><code>{file}</code></li>)}</ul>
       </>}
     </div>
     {save.kind === "failed" && <p className="error" role="alert">{save.message}</p>}
-    {running && <p role="status">Checking quote pack…</p>}
+    {running && <p role="status">{shellMessage("quote-checking")}</p>}
     {preview.kind === "failed" && <p className="error" role="alert">{preview.message}</p>}
     <section id="quote-pack-preview" className="quote-pack-preview" aria-labelledby="quote-pack-title"
       tabIndex={-1} ref={content} hidden={preview.kind !== "ready"}>

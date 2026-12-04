@@ -9,14 +9,14 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
   Status: `in_progress` (Tauri/wgpu, `sc-api` boundaries, ADR-0002, OS CI, §10 budgets).
 - ID: `G5-SHELLS.1.host` `done` (`489f8a59`, macOS, D465–D466).
 - ID: `G5-SHELLS.1.canvas` `done`
-- ID: `G5-SHELLS.1.canvas.scene` `done` (`0e6c84cd`, geometry parity, D467–D468).
-- ID: `G5-SHELLS.1.canvas.surface` `done` (`67a512e1`, macOS, D469–D471).
+- ID: `G5-SHELLS.1.canvas.scene` `done` (`0e6c84cd`, D467–D468).
+- ID: `G5-SHELLS.1.canvas.surface` `done` (`67a512e1`, D469–D471).
 - ID: `G5-SHELLS.1.targets`
   Status: `in_progress`
-- ID: `G5-SHELLS.1.targets.build` `done` (`e15383ac`, build matrix, D472).
+- ID: `G5-SHELLS.1.targets.build` `done` (`e15383ac`, D472).
 - ID: `G5-SHELLS.1.targets.surface` `done`
-- ID: `G5-SHELLS.1.targets.surface.windows` `done` (`779b502f`, DX12/reparse refusal, D473–D475).
-- ID: `G5-SHELLS.1.targets.surface.linux` `done` (`1d53e7d6`, X11, D476–D477).
+- ID: `G5-SHELLS.1.targets.surface.windows` `done` (`779b502f`, D473–D475).
+- ID: `G5-SHELLS.1.targets.surface.linux` `done` (`1d53e7d6`, D476–D477).
 - ID: `G5-SHELLS.1.targets.verify`
   Status: `blocked`
 - ID: `G5-SHELLS.1.targets.verify.wayland` `done` (`692c4991`, Wayland, five pieces at revision 0).
@@ -192,7 +192,9 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12`
   Status: `in_progress` (units, construction, alerts, reviewed pack and RTL).
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
-- ID: `G5-SHELLS.12.catalog` `pending` (D519 P2, Fluent source and lint).
+- ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2, Fluent source and lint).
+- ID: `G5-SHELLS.12.catalog.native` `done` (1319).
+- ID: `G5-SHELLS.12.catalog.web` `pending`.
 - ID: `G5-SHELLS.13`
   Status: `in_review` (G5-06, .9/.10. Order counts open).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
@@ -214,13 +216,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog` | `pending` | Fluent catalogues. |
+| 1 | `G5-SHELLS.12.catalog.web` | `pending` | Browser Fluent catalogue. |
 ## Acceptance Checklist
-### G5-SHELLS.12.rtl
-- [x] Root cause — prior launcher refused RTL preview (rc=2).
-- [x] Addressed — both launchers and `check-rtl-geometry.mjs` (rc=0).
-- [x] No regression — default pages and book census (rc=0).
+### G5-SHELLS.12.catalog.native
+- [x] Root cause — old button ignored catalogue mutation (rc=1).
+- [x] Addressed — offline build and catalogue mutation (rc=0).
+- [x] No regression — quote preview/save and book census (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1318.
+Seed `0e468ab0`. STITCHCAD-G1-1319.

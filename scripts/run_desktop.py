@@ -21,6 +21,9 @@ CHROME_FILES = (
     'package-lock.json',
     'tsconfig.json',
     'public/index.html',
+    'src/i18n.ts',
+    'src/locales/catalogs.d.ts',
+    'src/locales/en.ftl',
     'src/main.tsx',
     'src/style.css',
     'src/viewport.ts',
@@ -58,7 +61,7 @@ def build_chrome(environment, offline, rtl_preview):
         stage = Path(staging)
         for name in CHROME_FILES:
             destination = stage / name
-            destination.parent.mkdir(exist_ok=True)
+            destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / CHROME / name, destination)
         npm_cache_mode = '--offline' if offline else '--prefer-offline'
         subprocess.run(
