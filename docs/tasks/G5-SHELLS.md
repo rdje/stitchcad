@@ -89,10 +89,10 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.5.grade.web` `done` (1210).
 - ID: `G5-SHELLS.5.grade.native` `done` (1211).
 - ID: `G5-SHELLS.5.extremes.web` `done` (1212).
-- ID: `G5-SHELLS.5.extremes.native` `done` (1213, end verdicts/reader).
+- ID: `G5-SHELLS.5.extremes.native` `done` (1213).
 - ID: `G5-SHELLS.5.output-atomicity` `done` (1214, D509, `XS Petite` refusal preserves family/digests).
 - ID: `G5-SHELLS.5.export.web` `done` (1215, ten files match MCP, D510–D511 claims).
-- ID: `G5-SHELLS.5.export.native` `done` (1216, all modes, stale view/save rollback).
+- ID: `G5-SHELLS.5.export.native` `done` (1216).
 - ID: `G5-SHELLS.6`
   Status: `in_review` (Parameters, constraints, evidence and effects in both shells. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.6.questions` `done` (1217, CLI parity/D512).
@@ -104,7 +104,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.editions` `done` (1223).
 - ID: `G5-SHELLS.6.editions.web` `done` (1224).
 - ID: `G5-SHELLS.6.editions.native` `done` (1225).
-- ID: `G5-SHELLS.6.parameters` `done` (1226, 13 MCP fields).
+- ID: `G5-SHELLS.6.parameters` `done` (1226, 13 fields).
 - ID: `G5-SHELLS.6.parameter-preview` `done` (1227).
 - ID: `G5-SHELLS.6.parameter-preview.web` `done` (1228).
 - ID: `G5-SHELLS.6.parameter-save.web` `done` (1229).
@@ -206,7 +206,8 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.12.catalog.native-project` `done` (1331).
 - ID: `G5-SHELLS.12.catalog.web-pieces` `done` (1332).
 - ID: `G5-SHELLS.12.catalog.native-pieces` `done` (1333).
-- ID: `G5-SHELLS.12.catalog.web-grading` `pending`.
+- ID: `G5-SHELLS.12.catalog.web-grading` `done` (1334).
+- ID: `G5-SHELLS.12.catalog.web-grading-results` `pending`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13`
@@ -230,13 +231,13 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-grading` | `pending` | Browser grading copy. |
+| 1 | `G5-SHELLS.12.catalog.web-grading-results` | `pending` | Browser grading results. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-pieces
-- [x] Root cause — desktop cut heading skipped expansion (rc=1).
-- [x] Addressed — replay localized piece data and notices (rc=0).
-- [x] No regression — same selection IPC, exact data, desktop build and book (rc=0).
+### G5-SHELLS.12.catalog.web-grading
+- [x] Root cause — recipe completion stayed English (rc=1).
+- [x] Addressed — replay grading and DXF controls, 153 IDs (rc=0).
+- [x] No regression — same Wasm results, DXF and saved bytes, book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1333.
+Seed `0e468ab0`. STITCHCAD-G1-1334.

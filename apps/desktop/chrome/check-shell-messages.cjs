@@ -176,7 +176,8 @@ checkInlineCopy(functionScope(desktop, "QuotePackControls"));
 checkInlineCopy(functionScope(desktop, "cutInstructionFields"));
 for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows",
   "configureProjectControls", "configureViewportControls", "viewportSelection",
-  "configurePieceControls", "showPieceCut", "showPieceMaterial"]) {
+  "configurePieceControls", "showPieceCut", "showPieceMaterial",
+  "configureGradingControls", "showGrading"]) {
   checkInlineCopy(functionScope(browser, name));
 }
 const handlers = new Map([["previewQuotePack", 0], ["saveQuotePack", 0]]);

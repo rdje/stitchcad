@@ -512,7 +512,7 @@ function showPieceMaterial(choice, diagnostic, message) {
   pieceMaterialPreview.hidden = choice === undefined;
 }
 
-function showGrading(sizeSet, diagnostic) {
+function showGrading(sizeSet, diagnostic, message) {
   const sizes = document.createDocumentFragment();
   for (const {name} of sizeSet?.declared_sizes ?? []) {
     const item = document.createElement("li");
@@ -522,7 +522,7 @@ function showGrading(sizeSet, diagnostic) {
   gradingSample.textContent = sizeSet?.sample ?? "";
   gradingSizes.replaceChildren(sizes);
   gradingDetails.hidden = !sizeSet;
-  gradingNotice.textContent = sizeSet ? "" : diagnostic?.message ?? "This draft has no declared size set.";
+  gradingNotice.textContent = sizeSet ? "" : diagnostic?.message ?? message("grade-no-size-set");
   gradingNotice.hidden = Boolean(sizeSet);
 }
 
@@ -682,6 +682,21 @@ function configurePieceControls(message) {
   document.getElementById("piece-material-name-label").textContent = message("piece-material");
   document.getElementById("piece-material-revision-label").textContent = message("piece-material-revision");
   document.getElementById("piece-material-source-label").textContent = message("piece-material-source");
+}
+
+function configureGradingControls(message) {
+  gradingButton.textContent = message("grade-heading");
+  document.getElementById("grading-title").textContent = message("grade-heading");
+  document.getElementById("grading-base-label").textContent = message("grade-base-size");
+  gradingSizes.setAttribute("aria-label", message("grade-size-order"));
+  regenerateSizes.textContent = message("grade-regenerate");
+  gradeWithRules.textContent = message("grade-with-rules");
+  checkExtremeSizes.textContent = message("grade-check-extremes");
+  document.getElementById("graded-export-mode-label").textContent = message("grade-export-mode");
+  document.getElementById("graded-mode-base-plus-rules").textContent = message("grade-mode-named");
+  document.getElementById("graded-mode-embedded-rules").textContent = message("grade-mode-numbered");
+  document.getElementById("graded-mode-all-contours").textContent = message("grade-mode-all");
+  document.getElementById("prepare-graded-export").textContent = message("grade-prepare-export");
 }
 
 function configureViewportControls(message) {
@@ -880,6 +895,7 @@ async function start() {
   const shellMessage = createShellMessage("en", globalThis.FluentBundle, await catalogue.text(), pseudoPreview);
   configureProjectControls(shellMessage);
   configurePieceControls(shellMessage);
+  configureGradingControls(shellMessage);
   configureViewportControls(shellMessage);
   configureQuoteControls(shellMessage);
   const program = await WebAssembly.compileStreaming(response);
@@ -1957,7 +1973,7 @@ async function start() {
       profileEditions.hidden = true;
       profileEditionsButton.setAttribute("aria-expanded", "false");
       clearProfileEditions();
-      showGrading(opened.sizeSet, opened.sizeSetDiagnostic);
+      showGrading(opened.sizeSet, opened.sizeSetDiagnostic, shellMessage);
       showGradingResult(null);
       paint();
       showStatus(state.failed ? state.status : "", state.failed);
@@ -2118,13 +2134,13 @@ async function start() {
   }
 
   regenerateSizes.addEventListener("click", () => runGrading(
-    regenerateSizes, "regenerate", "Regenerating each size from the recipe…", "Recipe regeneration complete.",
+    regenerateSizes, "regenerate", shellMessage("grade-regenerating"), shellMessage("grade-regenerated"),
   ));
   gradeWithRules.addEventListener("click", () => runGrading(
-    gradeWithRules, "grade", "Rebuilding each size with grade rules…", "Rule grading complete.",
+    gradeWithRules, "grade", shellMessage("grade-rebuilding"), shellMessage("grade-rebuilt"),
   ));
   checkExtremeSizes.addEventListener("click", () => runGrading(
-    checkExtremeSizes, "check_extremes", "Checking the smallest and largest sizes…", "Extreme-size report ready.",
+    checkExtremeSizes, "check_extremes", shellMessage("grade-checking-extremes"), shellMessage("grade-extremes-ready"),
   ));
 
   profileButton.addEventListener("click", async () => {
@@ -2601,20 +2617,20 @@ async function start() {
     event.preventDefault();
     if (gradedExportControls.disabled) return;
     const mode = gradedExportMode.value;
-    await projectOperation("Preparing graded export…", async () => {
+    await projectOperation(shellMessage("grade-export-preparing"), async () => {
       clearGradedExports();
       const result = await active.request("act", {
         do: "export_graded", mode, semantics: "sew_as_1", path: "exports/graded-" + mode,
       });
       if (result.failed) throw new Error(result.status);
-      if (!result.files?.length) throw new Error("The graded export returned no files.");
+      if (!result.files?.length) throw new Error(shellMessage("grade-export-empty"));
       clearDownload(projectDownload);
       try {
         for (const file of result.files) {
           const link = document.createElement("a");
           const mime = file.path.endsWith(".json") ? "application/json" : "application/octet-stream";
           offerExport(link, file, mime);
-          link.textContent = "Download " + link.download;
+          link.textContent = shellMessage("grade-export-download", {file: link.download});
           gradedDownloads.append(link);
         }
       } catch (error) {

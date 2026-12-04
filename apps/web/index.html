@@ -25,7 +25,7 @@
         <button id="open-browser-copy" type="button" hidden disabled></button>
         <button id="save-browser-copy" type="button" hidden disabled></button>
         <button id="show-piece-list" type="button" aria-controls="piece-panel" aria-expanded="false" hidden></button>
-        <button id="show-grading" type="button" aria-controls="grading-panel" aria-expanded="false" hidden>Grading</button>
+        <button id="show-grading" type="button" aria-controls="grading-panel" aria-expanded="false" hidden></button>
         <button id="show-profile-editor" type="button" aria-controls="profile-editor" aria-expanded="false" hidden>Factory Profile</button>
       </div>
       <fieldset id="viewport-controls" disabled>
@@ -132,24 +132,24 @@
         </section>
       </aside>
       <aside class="workspace-panel" id="grading-panel" aria-labelledby="grading-title" hidden>
-        <h2 id="grading-title">Grading</h2>
+        <h2 id="grading-title"></h2>
         <div id="grading-details" hidden>
-          <dl id="grading-base"><dt>Base size</dt><dd id="grading-sample"></dd></dl>
-          <ol id="grading-sizes" aria-label="Declared size order" role="list"></ol>
+          <dl id="grading-base"><dt id="grading-base-label"></dt><dd id="grading-sample"></dd></dl>
+          <ol id="grading-sizes" role="list"></ol>
           <div class="grading-actions">
-            <button id="regenerate-sizes" type="button" disabled>Regenerate from recipe</button>
-            <button id="grade-with-rules" type="button" disabled>Grade with rules</button>
-            <button id="check-extreme-sizes" type="button" disabled>Check extreme sizes</button>
+            <button id="regenerate-sizes" type="button" disabled></button>
+            <button id="grade-with-rules" type="button" disabled></button>
+            <button id="check-extreme-sizes" type="button" disabled></button>
           </div>
           <form id="graded-export-form">
             <fieldset id="graded-export-controls" disabled>
-              <label for="graded-export-mode">Graded DXF mode</label>
+              <label id="graded-export-mode-label" for="graded-export-mode"></label>
               <select id="graded-export-mode">
-                <option value="base_plus_rules">Named layers + rule file (R12)</option>
-                <option value="embedded_rules">Numbered layers + rule file (R13)</option>
-                <option value="all_contours">All size contours (R13)</option>
+                <option id="graded-mode-base-plus-rules" value="base_plus_rules"></option>
+                <option id="graded-mode-embedded-rules" value="embedded_rules"></option>
+                <option id="graded-mode-all-contours" value="all_contours"></option>
               </select>
-              <button type="submit">Prepare graded export</button>
+              <button id="prepare-graded-export" type="submit"></button>
             </fieldset>
             <div class="downloads" id="graded-downloads"></div>
           </form>

@@ -161,3 +161,27 @@ piece-material-source = Source
 piece-material-unassigned = No material is assigned to this piece.
 piece-project-revision = { $path } · revision { $revision }
 piece-select-failed = The piece could not be selected.
+
+### Grading controls, operations and downloads.
+
+grade-heading = Grading
+grade-base-size = Base size
+grade-size-order = Declared size order
+grade-no-size-set = This draft has no declared size set.
+grade-regenerate = Regenerate from recipe
+grade-with-rules = Grade with rules
+grade-check-extremes = Check extreme sizes
+grade-export-mode = Graded DXF mode
+grade-mode-named = Named layers + rule file (R12)
+grade-mode-numbered = Numbered layers + rule file (R13)
+grade-mode-all = All size contours (R13)
+grade-prepare-export = Prepare graded export
+grade-regenerating = Regenerating each size from the recipe…
+grade-regenerated = Recipe regeneration complete.
+grade-rebuilding = Rebuilding each size with grade rules…
+grade-rebuilt = Rule grading complete.
+grade-checking-extremes = Checking the smallest and largest sizes…
+grade-extremes-ready = Extreme-size report ready.
+grade-export-preparing = Preparing graded export…
+grade-export-empty = The graded export returned no files.
+grade-export-download = Download { $file }

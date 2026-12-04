@@ -114,6 +114,10 @@ details. A draft without a declared set shows that the sizes are open. If a
 declared size contains an invalid input override, the panel describes it and
 the sample drawing stays available. [Grading size sets](grading.md#a-size-set)
 
+With [`--pseudo-preview`](i18n-architecture.md#7-pseudolocalization), the
+grading controls and operation notices expand. For example, **Regenerate
+from recipe** expands while the sizes still read **XS, S, M, L, XL**.
+
 ## Regenerate sizes from the recipe
 
 Choose **Regenerate from recipe** in the reference skirt's Grading panel.
@@ -158,6 +162,10 @@ Open the reference skirt and choose **Grading**. Select a **Graded DXF
 mode**, choose **Prepare graded export**, and download the files listed
 below the button. Keep each DXF, its rule file when present, and their
 records together.
+
+The expanded preview also changes the wording of the export choices and
+download labels. An all-contours export keeps its file name
+`graded-all_contours.dxf` and the matching record.
 
 | Choice | Files |
 | --- | --- |

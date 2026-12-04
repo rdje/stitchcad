@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1334 — localize browser grading controls
+
+Expand grading and export labels.
+
 ## STITCHCAD-G1-1333 — localize desktop piece inspection
 
 Share cut and material labels.
@@ -228,13 +232,9 @@ Open saved fields and inspect the evidence behind each exact claim.
 Include the writer's blocking field in CLI and MCP diagnostics.
 
 ## STITCHCAD-G1-1278 — inspect required format fields
-
 Read policy and resolution for named DXF, HPGL and PDF format inputs.
-
 ## STITCHCAD-G1-1277 — inspect profile uncertainty
-
 Read saved field states and badges for each exact observed claim.
-
 ## STITCHCAD-G1-1276 — save desktop withdrawals
 Save the reviewed event in the open project and preserve newer disk edits.
 ## STITCHCAD-G1-1275 — preview desktop withdrawals
@@ -816,7 +816,7 @@ The reference skirt drafts five pieces and produces byte-identical exports. `git
 ## STITCHCAD-G1-0998 — seam allowances:the offset engine passes its pathology corpus;G2-05 is met
 Checked per-edge widths, folds and five corner treatments with loop removal. Independent checks covered 37 cases of acute tips, loops and seam-length error. Corner shapes await domain review. Gauge 26 of 66.
 ## STITCHCAD-G1-0997 — sc-geometry:the 2D kernel,with exact predicates
-Lines, arcs and cubics use whole micrometres. Exact orientation and crossing checks match arbitrary precision over hundreds of thousands of seeds. Boundaries check closure, winding and crossings. NURBS receives a named refusal.
+Whole-µm lines, arcs and cubics. Orientation and crossings match arbitrary precision on hundreds of thousands of seeds. Boundaries check closure, winding and crossings. NURBS gets a named refusal.
 ## STITCHCAD-G1-0996 — the G1 exit review passes;the frontier moves to G2
 Checks 7 met, 0 unmet. Director approval stays open.
 ## STITCHCAD-G1-0995 — the canvas spike's verdict:WebGPU in the browser,native wgpu on the desktop;G1 reaches 7 of 7
@@ -826,7 +826,7 @@ Exact views survive 1,000 zoom round trips. Exact picks and snaps. G1-03 awaits 
 ## STITCHCAD-G1-0993 — the browser run:six steps in real Chrome,equal to native;G1-02 and G1-07 are met
 Six browser operations matched the native results. `git show 2c98f38f -- CHANGELOG.md`.
 ## STITCHCAD-G1-0992 — the license census finds no copyleft;G1-06 is met
-`bash scripts/check_licenses.sh` rejects copyleft and unreviewed licenses from Cargo metadata and checks isolated solver builds for both targets. Gauge 22 of 66.
+`bash scripts/check_licenses.sh` checks Cargo licenses and isolated solver builds on both targets. Gauge 22 of 66.
 ## STITCHCAD-G1-0991 — three runtime profiles build;a session can draw and export;G1-01 is met
 Three profiles build, draw, export and preserve unknown saved data. `git show c196bb39 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0990 — a headless command line drives the real command bus;G1-04 is met

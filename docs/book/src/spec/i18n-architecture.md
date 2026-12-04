@@ -199,7 +199,11 @@ The [browser](browser-capabilities.md#inspect-the-draft-pieces) and
 headings and cut vocabulary. For example, the message for a left piece paired
 with another keeps its companion's authored name.
 
-The desktop CI build renders quote, viewport, project and piece messages in
+The [browser grading controls](browser-capabilities.md#inspect-the-grading-size-set)
+use Fluent for operations and export choices. The declared size names, mode
+keys and download file names retain their stored values.
+
+The desktop CI build renders the implemented shell messages in
 normal and expanded mode. It checks named arguments visible at each call and
 rejects missing IDs and arguments. For example, the check catches a missing
 length in the browser's cut-edge readout and checks that a quote retains all
