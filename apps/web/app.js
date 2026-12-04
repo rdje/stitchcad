@@ -744,6 +744,10 @@ function configureDraftExportControls(message) {
   exportRecord.textContent = message("draft-download-record");
   checkExportProduction.textContent = message("production-check");
   previewExportManifest.textContent = message("production-preview");
+  prepareReleaseCandidate.textContent = message("candidate-prepare");
+  releaseTargetControls.setAttribute("aria-label", message("candidate-targets"));
+  prepareReleaseTargets.textContent = message("candidate-prepare-selected");
+  candidateDownloads.setAttribute("aria-label", message("candidate-downloads"));
 }
 
 function configureViewportControls(message) {
@@ -839,14 +843,14 @@ function offerExport(link, file, mime) {
   offerDownload(link, file.path.split("/").at(-1), bytes, mime);
 }
 
-function showCandidateDownloads(files) {
+function showCandidateDownloads(files, message) {
   try {
     for (const file of files) {
       const link = document.createElement("a");
       const relativePath = file.path.split("/").slice(2).join("/");
       const extension = relativePath.split(".").at(-1);
       const mime = {json: "application/json", pdf: "application/pdf"}[extension] ?? "application/octet-stream";
-      link.textContent = "Download " + relativePath;
+      link.textContent = message("download-file", {file: relativePath});
       offerExport(link, file, mime);
       candidateDownloads.append(link);
     }
@@ -1811,7 +1815,7 @@ async function start() {
       button.disabled = button.hidden || disabled;
     }
     const target = formats.get(exportFormat.value)?.target;
-    addReleaseTarget.textContent = releaseTargets.has(target) ? "Update candidate target" : "Add to release candidate";
+    addReleaseTarget.textContent = releaseTargets.has(target) ? shellMessage("candidate-update") : shellMessage("candidate-add");
   }
 
   function showReleaseTargets() {
@@ -1822,8 +1826,8 @@ async function start() {
       text.textContent = description;
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.textContent = "Remove";
-      remove.setAttribute("aria-label", `Remove ${label} from the candidate`);
+      remove.textContent = shellMessage("candidate-remove");
+      remove.setAttribute("aria-label", shellMessage("candidate-remove-target", {format: label}));
       remove.addEventListener("click", () => {
         if (releaseTargetControls.disabled) return;
         releaseTargets.delete(target);
@@ -2852,24 +2856,24 @@ async function start() {
 
   async function prepareCandidate(request) {
     clearProductionCheck();
-    await projectOperation("Preparing the release candidate…", async () => {
+    await projectOperation(shellMessage("candidate-preparing"), async () => {
       const {report, diagnostic} = await active.request("prepare_release", request);
       const title = document.createElement("strong");
-      title.textContent = diagnostic ? "Release candidate blocked" : "Release candidate prepared · Unapproved";
+      title.textContent = diagnostic ? shellMessage("candidate-blocked") : shellMessage("candidate-prepared");
       exportProductionResult.append(title);
       if (diagnostic) {
         showProductionDiagnostic(diagnostic);
       } else {
         clearDownload(projectDownload);
         exportProductionResult.append(evidenceDetails([
-          ["Candidate SHA-256", report.package_identity.digest],
-          ["Manifest in project", report.manifest_path],
+          [shellMessage("candidate-digest"), report.package_identity.digest],
+          [shellMessage("candidate-manifest-path"), report.manifest_path],
         ]));
       }
-      revealProductionResult("Release candidate");
+      revealProductionResult(shellMessage("candidate-region"));
       if (!diagnostic) {
         const files = await active.request("release_candidate_files", report.package_identity.digest);
-        showCandidateDownloads(files);
+        showCandidateDownloads(files, shellMessage);
       }
       showStatus("");
     });
@@ -2890,11 +2894,15 @@ async function start() {
     const settings = profileExportSettings(selection.format);
     if (!settings) return;
     const {target} = selection;
-    const label = {"dxf-aama-named": "Named DXF", plt: "HPGL", "pdf-a0": "PDF"}[target];
+    const label = {
+      "dxf-aama-named": shellMessage("candidate-format-named-dxf"),
+      plt: shellMessage("draft-format-hpgl"),
+      "pdf-a0": shellMessage("candidate-format-pdf"),
+    }[target];
     const edition = settings.factory_profile;
-    const details = [label, edition.profile_id + " · " + edition.content_version];
-    if (settings.roll_width_um) details.push(exportRollWidth.value.trim() + " mm usable");
-    if (settings.layout) details.push(settings.layout.toUpperCase().replace("_TILED", " tiled"));
+    const details = [label, shellMessage("draft-edition-choice", {profile: edition.profile_id, version: edition.content_version})];
+    if (settings.roll_width_um) details.push(shellMessage("candidate-usable-width", {width: exportRollWidth.value.trim()}));
+    if (settings.layout) details.push(exportPaperLayout.selectedOptions[0].textContent);
     releaseTargets.set(target, {request: {target, ...settings}, label, description: details.join(" · ")});
     clearProductionCheck();
     showReleaseTargets();

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1342 — localize browser release candidates
+
+Expand target controls, results and downloads.
+
 ## STITCHCAD-G1-1341 — localize desktop production review
 
 Share review controls and evidence labels.
@@ -156,28 +160,24 @@ Save ordered targets with one candidate identity.
 Save and download selected targets in order as one candidate.
 
 ## STITCHCAD-G1-1301 — download verified browser release files
-
-Download the saved manifest and its exact members after checking their digests.
-
+Verify digests before downloading the manifest and members.
 ## STITCHCAD-G1-1300 — prepare a desktop release candidate
-
-Save the exact checked package in the project folder or refuse the whole save.
-
+Save the checked package atomically in the project folder.
 ## STITCHCAD-G1-1299 — prepare a browser release candidate
 
-Save the exact checked package in the project image for an eligible draft.
+Save the checked package in the project image.
 
 ## STITCHCAD-G1-1298 — preview a production manifest on desktop
-Review the current drawing, open dependencies and exact file digests.
+Review the drawing, dependencies and exact digests.
 ## STITCHCAD-G1-1297 — preview a production manifest in the browser
 Review the nine fields, open sources and digests before preparation.
 ## STITCHCAD-G1-1296 — cancel a desktop production check
 
-Stop the active check and keep the open project and writer settings.
+Stop the check and keep the project and writer settings.
 
 ## STITCHCAD-G1-1295 — isolate desktop production checks
 
-Check the open drawing and saved profile in a separate process.
+Check the drawing and saved profile in a worker.
 
 ## STITCHCAD-G1-1294 — verify daily artifact cleanup
 

@@ -1,7 +1,7 @@
 # G5-SHELLS: application shells & validated 2D UX (roadmap gate G5)
 - `G5-SHELLS` · `active` · Owner: repo-local workflow · Created: `2026-09-29` · `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002
 ## Goal
-Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13`. After `G4-PROFILES.14`, before G6 and G7.
+Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G4-PROFILES.14`, then G6/G7.
 ## Acceptance Criteria
 §11 clause table in `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md`.
 ## Task Tree
@@ -15,12 +15,10 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.1.targets.surface` `done`
 - ID: `G5-SHELLS.1.targets.surface.windows` `done` (`779b502f`, D473–D475).
 - ID: `G5-SHELLS.1.targets.surface.linux` `done` (`1d53e7d6`, D476–D477).
-- ID: `G5-SHELLS.1.targets.verify`
-  Status: `blocked`
+- ID: `G5-SHELLS.1.targets.verify` `blocked`
 - ID: `G5-SHELLS.1.targets.verify.wayland` `done` (`692c4991`, rev 0).
 - ID: `G5-SHELLS.1.targets.verify.windows` `done` (`dcf0e2ba`, D478).
-- ID: `G5-SHELLS.1.targets.verify.hosted`
-  Status: `blocked` (Windows after SPINE.24/push).
+- ID: `G5-SHELLS.1.targets.verify.hosted` `blocked` (Windows after SPINE.24/push).
 - ID: `G5-SHELLS.2` `done`
 - ID: `G5-SHELLS.2.open` `done` (`0d6bbefb`).
 - ID: `G5-SHELLS.2.host` `done` (`6e17538d`, D480).
@@ -30,16 +28,14 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.2.persist.indexeddb` `done` (`c7c16b16`, restart, D482/D484).
 - ID: `G5-SHELLS.2.cancel` `done` (`68d9b8d9`).
 - ID: `G5-SHELLS.2.verify` `done` (`b91325ca`, Chrome).
-- ID: `G5-SHELLS.3`
-  Status: `in_progress` (viewport, µm, ADR-0002).
+- ID: `G5-SHELLS.3` `in_progress` (viewport, µm, ADR-0002).
 - ID: `G5-SHELLS.3.nav` `in_progress`
 - ID: `G5-SHELLS.3.nav.web` `done` (`e16f6cca`, D485–D486).
 - ID: `G5-SHELLS.3.nav.native` `in_progress`
 - ID: `G5-SHELLS.3.nav.native.controls` `done` (`83157996`, D487).
 - ID: `G5-SHELLS.3.nav.native.pointer` `done` (`3fbe76a2`).
 - ID: `G5-SHELLS.3.nav.native.platforms` `done` (`2526d85b`, D488 GTK Wayland).
-- ID: `G5-SHELLS.3.nav.native.verify`
-  Status: `blocked` (Windows pointer after `.1.targets.verify.hosted`).
+- ID: `G5-SHELLS.3.nav.native.verify` `blocked` (Windows pointer after `.1.targets.verify.hosted`).
 - ID: `G5-SHELLS.3.nav.x11` `done` (1187, Xorg viewport).
 - ID: `G5-SHELLS.3.pick.range` `done` (1166, D489, exact search).
 - ID: `G5-SHELLS.3.pick.web` `done` (`2373c618`).
@@ -89,8 +85,7 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.5.output-atomicity` `done` (1214, D509, `XS Petite` refusal preserves family/digests).
 - ID: `G5-SHELLS.5.export.web` `done` (1215, ten files match MCP, D510–D511 claims).
 - ID: `G5-SHELLS.5.export.native` `done` (1216).
-- ID: `G5-SHELLS.6`
-  Status: `in_review` (Parameters, constraints, evidence and effects in both shells. Proof `.9`/`.10`).
+- ID: `G5-SHELLS.6` `in_review` (Parameters, constraints, evidence, effects. Proof `.9`/`.10`).
 - ID: `G5-SHELLS.6.questions` `done` (1217, D512).
 - ID: `G5-SHELLS.6.answers` `done` (1218).
 - ID: `G5-SHELLS.6.preview.web` `done` (1219, CLI parity, images).
@@ -178,10 +173,8 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.8.web.multi` `done` (1302).
 - ID: `G5-SHELLS.8.native.multi` `done` (1303).
 - ID: `G5-SHELLS.9` `pending` (parity, D517 native recheck 1287).
-- ID: `G5-SHELLS.10`
-  Status: `pending` (pointer, keys, focus, access). D496 P2 macOS first fold two clicks. D499 P3 QEMU drags, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s; D504 P2 macOS lookup 631 vs 15 s. D505 P3 Wasm/image hashes.
-- ID: `G5-SHELLS.11`
-  Status: `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon. D502 P2 Chrome updater.
+- ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS first fold two clicks. D499 P3 QEMU drags, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
+- ID: `G5-SHELLS.11` `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon. D502 P2 Chrome updater.
 - ID: `G5-SHELLS.12` `in_progress` (units, construction, alerts, review, RTL).
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
 - ID: `G5-SHELLS.12.catalog` `in_progress` (D519 P2).
@@ -206,10 +199,10 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.12.catalog.native-export` `done` (1339).
 - ID: `G5-SHELLS.12.catalog.web-production` `done` (1340).
 - ID: `G5-SHELLS.12.catalog.native-production` `done` (1341).
+- ID: `G5-SHELLS.12.catalog.web-candidate` `done` (1342).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
-- ID: `G5-SHELLS.13`
-  Status: `in_review` (G5-06, .9/.10. Order counts open).
+- ID: `G5-SHELLS.13` `in_review` (G5-06, .9/.10. Order counts open).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
 - ID: `G5-SHELLS.13.pom` `done` (1305).
 - ID: `G5-SHELLS.13.pom.metadata` `done` (1306).
@@ -224,18 +217,17 @@ Both shells use the Rust bus for UI↔API↔MCP parity, superseding `G1-SLICE.13
 - ID: `G5-SHELLS.13.web.save` `done` (1315).
 - ID: `G5-SHELLS.13.native.preview` `done` (1316).
 - ID: `G5-SHELLS.13.native.save` `done` (1317).
-- ID: `G5-SHELLS.14`
-  Status: `pending` (G5 exit/G6 handoff).
+- ID: `G5-SHELLS.14` `pending` (G5 exit/G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-candidate` | `pending` | Candidate controls. |
+| 1 | `G5-SHELLS.12.catalog.native-candidate` | `pending` | D521 P3. 9007199254740.991 mm reads .99 in target row. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-production
-- [x] Root cause — React replay refused inline check label (rc=1).
-- [x] Addressed — 259 IDs and IPC replay (rc=0).
-- [x] No regression — worker reports match browser; book (rc=0).
+### G5-SHELLS.12.catalog.web-candidate
+- [x] Root cause — browser replay refused inline prepare label (rc=1).
+- [x] Addressed — 276 IDs and Wasm replay (rc=0).
+- [x] No regression — ten downloads, refusal, CLI and book (rc=0).
 ## Verification Log
 Rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1341.
+Seed `0e468ab0`. STITCHCAD-G1-1342.

@@ -616,6 +616,12 @@ Choose **Prepare selected targets** to check and save all selected
 files in one candidate with one manifest. A blocked target leaves the
 whole candidate unsaved. On success the verified download links include
 the manifest, each artifact and each companion.
+
+In the [expanded-text preview](i18n-architecture.md#7-pseudolocalization),
+target actions, result messages and download labels expand. For example,
+the link for `artifacts/pattern.plt` keeps that path and downloads the same
+verified bytes. The preview also keeps the candidate identity and each
+selected edition visible.
 [Combined candidate requirements](release-contract.md#3-identity-approval-and-stale-ification)
 
 ### Preview a quote pack
