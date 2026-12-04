@@ -300,6 +300,27 @@ impl Shell {
         Ok(path.to_owned())
     }
 
+    /// Lists checked private Factory Profile editions in the open project image.
+    ///
+    /// # Errors
+    /// The evidence ledger could not be read.
+    pub fn list_profile_editions(&self) -> Result<Value, String> {
+        self.running
+            .list_profile_editions()
+            .map_err(|failure| said(&failure))
+    }
+
+    /// Reads one checked private Factory Profile edition in the open project image.
+    ///
+    /// # Errors
+    /// The edition or its evidence could not be verified.
+    pub fn read_profile_edition(&self, profile_id: &str, version: &str) -> Result<Value, String> {
+        self.running
+            .read_profile_edition(profile_id, version)
+            .map(|profile| sc_cli::profile_setup::edition_for_display(&profile))
+            .map_err(|failure| said(&failure))
+    }
+
     /// Regenerates the current size set and returns its revision, size digests and seam findings.
     ///
     /// # Errors

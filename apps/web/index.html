@@ -137,6 +137,18 @@
       </aside>
       <aside class="workspace-panel" id="profile-editor" aria-labelledby="profile-editor-title" hidden>
         <h2 id="profile-editor-title">Factory Profile</h2>
+        <button id="show-profile-editions" type="button" aria-controls="profile-editions" aria-expanded="false">Saved editions</button>
+        <section id="profile-editions" aria-label="Saved editions" hidden>
+          <form id="profile-edition-form">
+            <fieldset id="profile-edition-controls" class="profile-fields" disabled>
+              <label>Edition <select id="profile-edition-choice" required></select></label>
+              <button type="submit">View edition</button>
+            </fieldset>
+          </form>
+          <p id="profile-edition-empty" role="status" hidden>No saved Factory Profile editions.</p>
+          <ul id="profile-edition-diagnostics" aria-label="Edition diagnostics" hidden></ul>
+          <section id="profile-saved-preview" class="profile-review" aria-label="Saved edition" hidden></section>
+        </section>
         <p>Set up a single-size named-layer DXF draft.</p>
         <form id="profile-form">
           <fieldset id="profile-controls" disabled>
@@ -146,7 +158,7 @@
           </fieldset>
           <p id="profile-diagnostic" role="alert" hidden></p>
         </form>
-        <section id="profile-preview" hidden></section>
+        <section id="profile-preview" class="profile-review" hidden></section>
         <button id="save-profile-edition" type="button" disabled hidden>Save reviewed edition</button>
         <p id="saved-profile-edition" role="status" hidden></p>
       </aside>

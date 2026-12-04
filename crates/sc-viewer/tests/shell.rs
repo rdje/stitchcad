@@ -349,6 +349,67 @@ fn an_undrafted_project_opens_with_its_revision_and_a_diagnostic() {
 }
 
 #[test]
+fn reading_a_private_edition_preserves_exact_display_numbers_and_saved_bytes() {
+    let setup = parse(
+        r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":false,"seam_allowance_policy":null}}"#,
+    )
+    .expect("guided answers");
+    let mut edition = sc_cli::profile_setup::preview(&setup)
+        .expect("checked edition")
+        .to_value();
+    let Value::Object(fields) = &mut edition else {
+        panic!("profile fields");
+    };
+    let Some(Value::List(parameters)) = fields.get_mut("parameters") else {
+        panic!("profile parameters");
+    };
+    parameters.push(
+        parse(r#"{"name":"max_cutting_width_mm","type":"f32","state":"known","value":9007199254740993}"#)
+            .expect("exact width"),
+    );
+
+    let mut shell = open();
+    let path = shell
+        .save_factory_profile(edition)
+        .expect("save the edition");
+    let image = shell.save_project_image().expect("project image");
+    let recording = shell.recording();
+    let inventory = shell.list_profile_editions().expect("discover editions");
+    let rows = inventory.as_object().expect("inventory fields")["editions"]
+        .as_list()
+        .expect("edition list");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        rows[0].as_object().expect("edition row")["path"].as_text(),
+        Some(path.as_str())
+    );
+    let review = shell
+        .read_profile_edition("cutting-room", "1.0.0")
+        .expect("read exact edition");
+    let width = |profile: &Value| {
+        profile.as_object().expect("edition")["parameters"]
+            .as_list()
+            .expect("parameters")
+            .last()
+            .expect("exact width")
+            .as_object()
+            .expect("width fields")["value"]
+            .clone()
+    };
+    assert_eq!(width(&review), Value::Text("9007199254740993".to_owned()));
+    assert_eq!(shell.recording(), recording);
+    assert_eq!(
+        shell.save_project_image().expect("image after browsing"),
+        image
+    );
+    let repository = image_from_text(&image).expect("saved image");
+    let stored = file_of(&repository, &path);
+    let stored =
+        parse(std::str::from_utf8(&stored).expect("profile text")).expect("stored edition");
+    assert_eq!(width(&stored), Value::Int(9_007_199_254_740_993));
+}
+
+#[test]
 fn a_browser_export_exposes_the_current_companion_when_the_writer_makes_one() {
     let mut shell = open();
     let dxf = act(

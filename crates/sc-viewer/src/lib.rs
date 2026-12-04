@@ -99,7 +99,7 @@ fn run_inner(session: &str, image: &str) -> Result<Value, Value> {
 #[allow(unsafe_code, missing_docs)]
 pub mod exports {
     use sc_cli::profile_setup;
-    use sc_store::parse;
+    use sc_store::{parse, Value};
     use std::cell::RefCell;
 
     thread_local! {
@@ -278,6 +278,56 @@ pub mod exports {
                 1
             }
         }
+    }
+
+    fn profile_edition_report(
+        run: impl FnOnce(&super::shell::Shell) -> Result<Value, String>,
+    ) -> u32 {
+        let result = SHELL.with(|cell| {
+            let shell = cell.borrow();
+            run(shell
+                .as_ref()
+                .ok_or("Open a project before viewing its Factory Profile editions.")?)
+        });
+        match result {
+            Ok(report) => {
+                set_output(report.to_text());
+                0
+            }
+            Err(reason) => {
+                set_output(reason);
+                1
+            }
+        }
+    }
+
+    /// Lists private Factory Profile editions and per-file diagnostics in the open project.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_editions_list() -> u32 {
+        profile_edition_report(super::shell::Shell::list_profile_editions)
+    }
+
+    /// Reads the private Factory Profile edition selected by the exact pin in input 1.
+    #[no_mangle]
+    pub extern "C" fn sc_profile_edition_read() -> u32 {
+        profile_edition_report(|shell| {
+            with_slot(1, |bytes| {
+                let invalid = || "Choose a profile name and exact content version.".to_owned();
+                let text = std::str::from_utf8(bytes).map_err(|_| invalid())?;
+                let pin = parse(text).map_err(|_| invalid())?;
+                let fields = pin
+                    .as_object()
+                    .filter(|fields| fields.len() == 2)
+                    .ok_or_else(invalid)?;
+                let field = |name| {
+                    fields
+                        .get(name)
+                        .and_then(Value::as_text)
+                        .ok_or_else(invalid)
+                };
+                shell.read_profile_edition(field("profile_id")?, field("content_version")?)
+            })
+        })
     }
 
     fn size_report(run: fn(&mut super::shell::Shell) -> Result<sc_store::Value, String>) -> u32 {

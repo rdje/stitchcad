@@ -142,6 +142,9 @@ the list reports the file and reason in `diagnostics` and keeps the
 other checked editions available. Reading the affected edition by pin
 returns the refusal. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
+The browser shows these choices and diagnostics in
+[Saved editions](browser-capabilities.md#view-a-saved-edition).
+
 ## Public share preview
 
 The [share preview](command-line.md#previewing-public-factory-profile-data) derives a

@@ -201,13 +201,13 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.6.editions`
   Status: `done` (1223, checked editions via MCP).
 - ID: `G5-SHELLS.6.editions.web`
-  Status: `pending` (browse browser editions).
+  Status: `done` (1224, exact numbers and image kept).
+- ID: `G5-SHELLS.6.editions.native`
+  Status: `pending` (view desktop editions).
 - ID: `G5-SHELLS.7`
-  Status: `pending`
-  Goal: dashboard for scoped evidence and export dependencies, with badges. Trace blocks to unknowns, fields and policy.
+  Status: `pending` (evidence and export dashboard with badges. Trace blocks to unknowns, fields and policy).
 - ID: `G5-SHELLS.8`
-  Status: `pending`
-  Goal: artifact, dialect, grading and cut/sew wizard. Honor blocks, record options, preview files, show progress and cancel.
+  Status: `pending` (artifact, dialect, grading and cut/sew wizard. Honor blocks, record options, preview files, progress and cancel).
 - ID: `G5-SHELLS.9`
   Status: `pending`
   Goal: prove UI, API and MCP command and agent parity on all targets.
@@ -232,18 +232,18 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.6.editions.web` | `pending` | Browse browser editions. |
+| 1 | `G5-SHELLS.6.editions.native` | `pending` | Browse desktop editions. |
 
 ## Acceptance Checklist
 
-### G5-SHELLS.6.editions
+### G5-SHELLS.6.editions.web
 
-- [x] Root cause — `python3 -I -B target/tmp/check-profile-edition-tools.py target/tmp/profile-edition-tools-before.json` found no edition tools (rc=1).
-- [x] Addressed — `cargo test -p sc-mcp --test admission private_profile_editions_are_checked_in_the_active_project -- --exact` checks staged and reopened editions, order, bad files and authority (rc=0).
-- [x] No regression — `python3 -I -B target/tmp/check-profile-preview-parity.py` matches the CLI edition without writing (rc=0).
+- [x] Root cause — `node target/browser_app/piece-list.C78LVUCE/check-profile-editions.mjs` on prior HTML found no edition control (rc=1).
+- [x] Addressed — same check orders editions, displays `9007199254740993` exactly and preserves saved bytes (rc=0).
+- [x] No regression — `node target/browser_app/piece-list.C78LVUCE/check-profile-editor-save.mjs` matches terminal bytes after reopen (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: MCP rejects list arrays. Exact MCP, schema, CLI and book pass.
+2026-12-04 UTC: release Wasm, exact shell test, page, book pass. Live proof `.10`.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1223.
+Seed `0e468ab0`. STITCHCAD-G1-1224.

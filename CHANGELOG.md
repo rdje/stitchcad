@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1224 — inspect saved Factory Profile editions in the browser
+
+The browser displays selected editions and keeps unreadable files visible beside valid ones. Focused checks confirmed exact numeric display, unchanged project bytes and a refreshed list after saving.
+
 ## STITCHCAD-G1-1223 — find private Factory Profile editions in the open project
 
 MCP lists checked editions in version order and reads the exact one selected. Focused checks covered staged and reopened editions, unreadable files, private access and unchanged project bytes.
@@ -254,20 +258,16 @@ Each inventoried pair binds the printed button centre and compensated hole span.
 ## STITCHCAD-G1-1143 — bind named DXF and HPGL labels to the checked cut plan
 
 Both machine formats and their companions use the checked material, colorway, side and pairing. Plot placement reserves the fixed-size header. D457 is closed on all three targets.
-
 ## STITCHCAD-G1-1142 — derive printed PDF labels from the checked cut plan
 
 The prepared PDF prints the declared fabric, colorway, side and pairing. It binds those lines in the companion and resolves the PDF branch of D457.
-
 ## STITCHCAD-G1-1141 — seal the reference skirt PDF candidate
 
 The replay binds five pieces, the fold and both closures in one A0 PDF. It preserves hem strokes at the page clip (D458) and separates captions from horizontal grainlines (D459).
-
 ## STITCHCAD-G1-1140 — print hook and bar placements in the prepared PDF
 
 The PDF shows both attachment marks and their directions. One inventoried
 set binds to the compensated anchors in its companion and manifest.
-
 ## STITCHCAD-G1-1139 — draw the paired zipper openings in the prepared PDF
 
 The two sewing marks bind to one inventoried zipper. The companion records

@@ -195,6 +195,20 @@ For example, after `1.0.0`, change the answers and preview `1.1.0`. Saving
 preserves the prior edition. A version conflict preserves the current
 project and reports how to correct the edition.
 
+### View a saved edition
+
+In the **Factory Profile** panel, choose **Saved editions**. Select
+`cutting-room · 1.0.0` and choose **View edition** to inspect the receiver
+and the values the project holds. Numbers keep their exact stored digits.
+If the seam allowance is still open,
+the review shows **I don’t know yet** and **Blocks release**. This view
+keeps your answers in the setup form and leaves the project image intact.
+
+The list refreshes when you open it or save another edition while it is
+expanded. Selecting another edition clears the previous view. If the
+project contains an unreadable edition, its path and reason appear beside
+the other choices. [How editions are checked](factory-profiles.md#find-a-private-edition)
+
 ## Save and reopen a project image
 
 With a project open, choose **Save project image** and then **Download project

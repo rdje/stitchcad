@@ -12,8 +12,7 @@ The saved draft and rebuilt browser worker agree on `shell` and `place on fold a
 Pattern inspection checks the same cut declarations as release preview. A retired fold keeps the drawing available and returns the cut-plan diagnostic. MCP verified an unchanged audit trace (1193).
 The browser worker sends checked fields with the opening rows. The selected piece shows the declared fields or the specific diagnostic. Missing declarations stay open, and saving preserves the checked fixture bytes (1194).
 Native previews the same checked cut description, including an absent fold (1195). Pattern inspection shares material validation with release preview, preserving saved references and open reasons through reopen and prior results after refusal (1196).
-The browser renders checked assignment metadata and keeps the revision as decimal text across the Wasm bridge. The exact test covers the largest supported revision and the worker check preserves saved bytes (1197).
-Native chrome reads the same checked projection. It retains the current assignment on a refused open and clears material details for stale or cleared selections (1198).
+Browser assignment metadata keeps the revision as decimal text across the Wasm bridge. Its exact test covers the largest revision and preserves saved bytes (1197). Native shows the same checked assignment, keeps it on refused open and clears it for stale or cleared selections (1198).
 The saved draft validates signed 32-bit assembly indices before committing the change. A mirror inherits an index unless it overrides it. Inspection keeps omitted and zero values distinct (1199).
 The browser displays the checked layer from the open draft. The worker and page checks passed for an inherited negative index, explicit zero, an unspecified layer and invalid data (1200).
 Native chrome shows the same assembly layer through pattern inspection. The focused chrome check preserves zero after a refused open and hides values from a stale selection (1201).
@@ -33,6 +32,7 @@ Browser Save reviewed edition commits through the session's versioned profile ru
 Desktop Profile Editor reuses the typed preview with or without a drawing. The macOS build and exact bridge and chrome checks passed for CLI parity, field errors and reopening. The browser preview and grading still pass (1221).
 Desktop Save reviewed edition ties the preview to the active open, including undrafted projects. The exact test preserves both editions after reopen, refuses stale sessions and same-version changes, and rolls back staged files, steps and trace on a stale save (1222).
 The active session lists checked private editions in numeric version order and reads exact pins. MCP verifies staged and reopened editions, separate unreadable and mismatched-path diagnostics and Inspect authority. The read leaves project bytes and trace intact (1223).
+Browser Saved editions reads the exact selected profile without changing its guided form or project image. Raw JavaScript JSON numbers round beyond the safe integer range. The read-only presentation uses decimal text, which the release page and exact shell test verify at 9007199254740993 (1224).
 
 ## Native canvas pointer input
 

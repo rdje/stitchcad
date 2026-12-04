@@ -62,6 +62,14 @@ const profileIdentity = document.getElementById("profile-identity");
 const profileQuestions = document.getElementById("profile-questions");
 const profileDiagnostic = document.getElementById("profile-diagnostic");
 const profilePreview = document.getElementById("profile-preview");
+const profileEditionsButton = document.getElementById("show-profile-editions");
+const profileEditions = document.getElementById("profile-editions");
+const profileEditionForm = document.getElementById("profile-edition-form");
+const profileEditionControls = document.getElementById("profile-edition-controls");
+const profileEditionChoice = document.getElementById("profile-edition-choice");
+const profileEditionEmpty = document.getElementById("profile-edition-empty");
+const profileEditionDiagnostics = document.getElementById("profile-edition-diagnostics");
+const savedProfilePreview = document.getElementById("profile-saved-preview");
 const saveProfileEdition = document.getElementById("save-profile-edition");
 const savedProfileEdition = document.getElementById("saved-profile-edition");
 const cancelOpening = document.getElementById("cancel-opening");
@@ -150,26 +158,48 @@ function showProfileFields(setup) {
   return inputs;
 }
 
-function showProfilePreview(setup, profile) {
+function profileValueLabel(value) {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (Array.isArray(value)) return value.map(profileValueLabel).join(", ");
+  if (value !== null && typeof value === "object") {
+    return Object.entries(value).map(([field, item]) => field.replaceAll("_", " ") + " " + profileValueLabel(item)).join(", ");
+  }
+  return String(value);
+}
+
+function showProfilePreview(setup, profile, preview = profilePreview) {
   const title = document.createElement("h3");
   title.textContent = profile.profile_id + " · " + profile.content_version;
   const receiver = document.createElement("p");
   const {vendor, product, version_range: versions} = profile.system;
   receiver.textContent = vendor + " " + product + " · " + versions.join(", ");
   const review = document.createElement("dl");
-  for (const question of setup.questions) {
-    const parameter = profile.parameters.find(({name}) => name === question.field);
+  const guided = preview === profilePreview;
+  for (const parameter of profile.parameters) {
+    const question = setup?.questions.find(({field}) => field === parameter.name);
     const unknown = parameter.state === "unknown";
-    const choice = question.choices.find(({value}) => value === (unknown ? null : parameter.value));
+    const choice = question?.choices.find(({value}) => value === (unknown ? null : parameter.value));
     const field = document.createElement("dt");
-    field.textContent = question.label;
+    field.textContent = question?.label ?? parameter.name.replaceAll("_", " ");
     const answer = document.createElement("dd");
-    const effect = unknown ? setup[parameter.artifact_effect] : setup.required_value;
-    answer.textContent = [choice.label, effect].filter(Boolean).join(" · ");
+    const value = choice?.label ?? (unknown ? "Unknown" : profileValueLabel(parameter.value ?? parameter.domain ?? []));
+    const effect = {
+      blocks_release: setup?.blocks_release ?? "Blocks release",
+      blocks_all: "Blocks all artifacts",
+    }[parameter.artifact_effect];
+    const state = {
+      assumed: "Assumed", preference: "Preference", choice: "Solver choice",
+    }[parameter.state];
+    const label = unknown ? effect : guided ? setup.required_value : state;
+    const defaultChoice = question?.choices.find(({value}) => value === parameter.default);
+    const fallback = parameter.default === undefined
+      ? ""
+      : "Default " + (defaultChoice?.label ?? profileValueLabel(parameter.default));
+    answer.textContent = [value, label, fallback].filter(Boolean).join(" · ");
     review.append(field, answer);
   }
-  profilePreview.replaceChildren(title, receiver, review);
-  profilePreview.hidden = false;
+  preview.replaceChildren(title, receiver, review);
+  preview.hidden = false;
 }
 
 function showPieces(pieces, selectPiece) {
@@ -511,6 +541,7 @@ async function start() {
   let profileInputs = new Map();
   let invalidProfileInput = null;
   let reviewedProfile = null;
+  let editionChoices = [];
 
   function clearProfilePreview() {
     reviewedProfile = null;
@@ -525,6 +556,49 @@ async function start() {
     invalidProfileInput?.removeAttribute("aria-invalid");
     invalidProfileInput?.removeAttribute("aria-errormessage");
     invalidProfileInput = null;
+  }
+
+  function clearSavedProfilePreview() {
+    savedProfilePreview.hidden = true;
+    savedProfilePreview.replaceChildren();
+  }
+
+  function clearProfileEditions() {
+    editionChoices = [];
+    profileEditionChoice.replaceChildren();
+    profileEditionEmpty.hidden = true;
+    profileEditionForm.hidden = true;
+    profileEditionDiagnostics.hidden = true;
+    profileEditionDiagnostics.replaceChildren();
+    clearSavedProfilePreview();
+  }
+
+  async function loadProfileEditions() {
+    clearProfileEditions();
+    const {editions, diagnostics} = await active.request("list_profile_editions");
+    editionChoices = editions;
+    if (editions.length > 0) {
+      const choose = document.createElement("option");
+      choose.value = "";
+      choose.disabled = true;
+      choose.textContent = "Choose an edition";
+      profileEditionChoice.append(choose);
+      for (const [index, edition] of editions.entries()) {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = edition.profile_id + " · " + edition.content_version;
+        profileEditionChoice.append(option);
+      }
+      profileEditionChoice.value = "";
+      profileEditionForm.hidden = false;
+    }
+    for (const {path, message} of diagnostics) {
+      const issue = document.createElement("li");
+      issue.textContent = path + " · " + message;
+      profileEditionDiagnostics.append(issue);
+    }
+    profileEditionDiagnostics.hidden = diagnostics.length === 0;
+    profileEditionEmpty.hidden = editions.length > 0;
   }
 
   function viewportBounds(element) {
@@ -603,6 +677,9 @@ async function start() {
       profileButton.hidden = false;
       profileForm.reset();
       clearProfilePreview();
+      profileEditions.hidden = true;
+      profileEditionsButton.setAttribute("aria-expanded", "false");
+      clearProfileEditions();
       showGrading(opened.sizeSet, opened.sizeSetDiagnostic);
       showGradingResult(null);
       paint();
@@ -631,6 +708,8 @@ async function start() {
     profileButton.disabled = busy || active === null;
     profileControls.disabled = busy || profileSetup === null;
     saveProfileEdition.disabled = busy || reviewedProfile === null;
+    profileEditionsButton.disabled = busy || active === null;
+    profileEditionControls.disabled = busy || editionChoices.length === 0;
     exportControls.disabled = busy || !state?.piece_count;
     openBrowserCopy.disabled = busy || !browserStorage;
     saveBrowserCopy.disabled = busy || !browserStorage || state === null;
@@ -706,6 +785,31 @@ async function start() {
     if (!profilePanel.hidden) profileInputs.get("profile_id")?.focus();
   });
 
+  profileEditionsButton.addEventListener("click", async () => {
+    if (profileEditionsButton.disabled) return;
+    profileEditions.hidden = !profileEditions.hidden;
+    profileEditionsButton.setAttribute("aria-expanded", String(!profileEditions.hidden));
+    if (profileEditions.hidden) return;
+    await projectOperation("Loading saved Factory Profile editions…", async () => {
+      await loadProfileEditions();
+      showStatus("");
+    });
+  });
+
+  profileEditionChoice.addEventListener("change", clearSavedProfilePreview);
+  profileEditionForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const edition = editionChoices[profileEditionChoice.value];
+    if (profileEditionControls.disabled || !edition) return;
+    clearSavedProfilePreview();
+    const {profile_id, content_version} = edition;
+    await projectOperation("Reading Factory Profile edition…", async () => {
+      const saved = await active.request("read_profile_edition", {profile_id, content_version});
+      showProfilePreview(profileSetup, saved, savedProfilePreview);
+      showStatus("Saved Factory Profile edition ready.");
+    });
+  });
+
   profileForm.addEventListener("input", clearProfilePreview);
   profileForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -742,6 +846,7 @@ async function start() {
       reviewedProfile = null;
       savedProfileEdition.textContent = "Saved in this project image · " + path;
       savedProfileEdition.hidden = false;
+      if (!profileEditions.hidden) await loadProfileEditions();
       showStatus("");
     });
   });

@@ -455,3 +455,25 @@ pub fn editor_preview(args: &Value) -> Value {
     };
     Value::Object(BTreeMap::from([(key.to_owned(), value)]))
 }
+
+/// Presents a saved edition using decimal text for whole numbers so a browser can display them exactly.
+///
+/// The result is a read-only presentation. The checked profile itself is the canonical edition.
+#[must_use]
+pub fn edition_for_display(profile: &Profile) -> Value {
+    fn numbers_as_text(value: Value) -> Value {
+        match value {
+            Value::Int(number) => Value::Text(number.to_string()),
+            Value::List(items) => Value::List(items.into_iter().map(numbers_as_text).collect()),
+            Value::Object(fields) => Value::Object(
+                fields
+                    .into_iter()
+                    .map(|(key, value)| (key, numbers_as_text(value)))
+                    .collect(),
+            ),
+            other => other,
+        }
+    }
+
+    numbers_as_text(profile.to_value())
+}

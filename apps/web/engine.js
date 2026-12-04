@@ -110,6 +110,15 @@ self.onmessage = async ({data}) => {
         if (wasm.sc_profile_setup_save() !== 0) throw new Error(output());
         result = output();
         break;
+      case "list_profile_editions":
+        if (wasm.sc_profile_editions_list() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
+      case "read_profile_edition":
+        send(encoder.encode(JSON.stringify(input)));
+        if (wasm.sc_profile_edition_read() !== 0) throw new Error(output());
+        result = JSON.parse(output());
+        break;
       case "save":
         if (wasm.sc_shell_save_project() !== 0) throw new Error(output());
         result = output();
