@@ -27,6 +27,7 @@ The browser grading panel uses the checked size set from its opening worker. The
 Native chrome reads the same checked size set. The macOS build, drawing-status serialization and chrome checks passed for panel switching, refused open and invalid overrides (1205).
 Browser recipe regeneration uses the session command and returns exact digests and seam findings. The release worker matched the CLI report and preserved the sample drawing and saved bytes (1206).
 Native recipe regeneration uses the session that drew the current scene. The exact test rejects an older view and proves a later disk edit cannot change the run. D507 and D508 precede rule grading (1207).
+Rule reconstruction measures dart and fold intake on the rebuilt line. The edited reference skirt grades all five sizes, with its front dart at 45 mm in M and 40 mm in XS (D507, 1208).
 
 ## Native canvas pointer input
 
@@ -115,8 +116,7 @@ An offered default stays in the declaration while its held value remains open.
 
 ## Artifact dependency traversal
 
-An iterative walk evaluates each reached input once. A derived field combines its inputs' policies, preserving preference provenance.
-A missing input or cycle in an unrelated branch has no effect on the request. The result retains every visited key for diagnostics.
+An iterative walk evaluates each reached input once. Derived fields combine input policies and retain preference provenance. Unrelated missing inputs or cycles have no effect. Every visited key is available for diagnostics.
 
 ## Artifact uncertainty matrix
 

@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1208 — measure closure intake in each graded size
+
+Rule reconstruction measures dart, tuck and pleat intake on each rebuilt sew line. The edited reference skirt grades all five sizes, and the sample still checks its declared intake.
+
 ## STITCHCAD-G1-1207 — regenerate the native size set from its recipe
 
 Native Grading uses the session that drew the sample. The macOS build and focused checks passed for the current drawing, stale requests, later disk edits and the five-size report.
@@ -62,19 +66,15 @@ Native selection shows the piece’s draft label text. The macOS build and chrom
 ## STITCHCAD-G1-1191 — preview the selected piece’s draft label text
 
 The browser shows the selected piece’s authored labels below its list. The Rust and release worker checks confirmed the exact text and an unchanged saved image. Live reload stays in G5.
-
 ## STITCHCAD-G1-1190 — select native pieces from the list
 
 Native piece selection uses the same cut outline as the browser. The macOS build and renderer test passed. D504 tracks the remaining window check.
-
 ## STITCHCAD-G1-1189 — select the browser piece outline from the list
 
 Choosing a piece highlights its full cut outline. Focused Rust and WebAssembly worker checks passed, including unchanged saved bytes. The live browser check remains in G5.
-
 ## STITCHCAD-G1-1188 — list draft pieces in the native shell
 
 The macOS window showed all five size M pieces and their cut counts. The list scrolls within the toolbar after D503. The two saved projects matched all seven original checksums.
-
 ## STITCHCAD-G1-1187 — verify the native X11 viewport
 
 Xorg passed wheel zoom, drag, fit, resize, six labels and three measurement units. The two saved projects matched all 19 original checksums.

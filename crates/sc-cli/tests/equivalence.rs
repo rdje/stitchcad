@@ -163,6 +163,38 @@ fn at_the_sample_there_is_nothing_to_find() {
 }
 
 #[test]
+fn grading_measures_the_moved_dart_after_the_sample_hip_changes() {
+    let report = report_of(&with_steps(
+        SKIRT,
+        r#"[
+            {"do":"change","token":"hip_girth","um":1000000},
+            {"do":"draft"},
+            {"do":"grade","equivalence_path":"exports/e.json"},
+            {"do":"save"}
+        ]"#,
+    ));
+    let quantities = written(&report);
+    let front_dart: Vec<_> = quantities
+        .iter()
+        .filter(|item| item["quantity"].as_text() == Some("closure skirt_front/dart"))
+        .map(|item| {
+            assert_eq!(item["by_rule"], item["by_recipe"], "{item:?}");
+            (item["size"].as_text(), item["by_rule"].as_int())
+        })
+        .collect();
+    assert_eq!(
+        front_dart,
+        [
+            (Some("XS"), Some(40_000)),
+            (Some("S"), Some(40_000)),
+            (Some("M"), Some(45_000)),
+            (Some("L"), Some(40_000)),
+            (Some("XL"), Some(40_000)),
+        ]
+    );
+}
+
+#[test]
 fn every_point_a_rule_moves_agrees_at_the_numerical_class() {
     for session in [SKIRT, BODICE, TROUSERS] {
         for item in written(&graded(session)) {

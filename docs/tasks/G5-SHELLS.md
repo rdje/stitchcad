@@ -181,7 +181,7 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 - ID: `G5-SHELLS.5.regenerate.native`
   Status: `done` (1207, native recipe report from the current drawing's session).
 - ID: `G5-SHELLS.5.rule-intake`
-  Status: `pending` (D507 P2, next). Set skirt hip to 1000 mm, draft, then `grade`. XS legs take 40 mm but `reconstruct` carries 45 mm from the base. Fix this refusal before exposing rule grading.
+  Status: `done` (1208, D507). With skirt hip at 1000 mm, `draft` then `grade` now measures XS intake at 40 mm and M at 45 mm. Previously XS carried M's declaration and refused.
 - ID: `G5-SHELLS.5.rule-evidence`
   Status: `pending` (D508 P2, after D507). Authored skirt `draft` then `grade` compared 275 quantities with 16 seam findings. Correct the book's zero-divergence claim.
 - ID: `G5-SHELLS.6`
@@ -217,16 +217,16 @@ See `git show dcf0e2ba -- docs/tasks/G5-SHELLS.md` for the roadmap §11 clause-t
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.5.rule-intake` | `pending` | Repair rule grading after edits. |
+| 1 | `G5-SHELLS.5.rule-evidence` | `pending` | Correct the skirt comparison. |
 
 ## Acceptance Checklist
 
-- [x] Root cause — prior native chrome lacks its recipe action (Node rc=1).
-- [x] Addressed — macOS build and exact open-draft regression pass (rc=0).
-- [x] No regression — native chrome matches all five digests and 35 seam findings (rc=0).
+- [x] Root cause — 1000 mm hip baseline carries 45 mm into XS and refuses (CLI rc=1).
+- [x] Addressed — edited skirt compares 40 mm at XS and 45 mm at M (rc=0).
+- [x] No regression — exact authored intake refusal and extreme sizes pass (rc=0).
 ## Verification Log
 
-2026-12-04 UTC: macOS build, exact Rust, chrome, six hashes and book pass. Live proof in `.10`.
+2026-12-04 UTC: three exact Rust checks, edited CLI replay and book pass.
 ## Commit Log
 
-Seed `0e468ab0`. STITCHCAD-G1-1207.
+Seed `0e468ab0`. STITCHCAD-G1-1208.

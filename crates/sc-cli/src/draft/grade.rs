@@ -593,6 +593,17 @@ pub fn reconstruct(
                 .and_then(Value::as_text)
                 .ok_or("a piece has a name")?
                 .to_owned();
+            if size != table.sample() {
+                // The sample's intake declaration checks its own geometry. Each graded size
+                // measures the intake between the rule-moved endpoints on its rebuilt sew line.
+                for kind in ["darts", "tucks", "pleats"] {
+                    if let Some(items) = piece.get_mut(kind).and_then(list_of) {
+                        for item in items.iter_mut().filter_map(object_of) {
+                            item.remove("intake");
+                        }
+                    }
+                }
+            }
             let Some(edges) = piece.get_mut("edges").and_then(list_of) else {
                 continue;
             };

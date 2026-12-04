@@ -100,6 +100,12 @@ A draft's `grading` says what its table is called and, for each piece, which cor
 
 **How a size is rebuilt.** Each corner goes where its rule says. A straight edge stays straight. An arc goes through its moved ends and middle, and if those three lie on a line it is drawn straight and says so. A cubic's control points move by the interpolation of its two ends. An allowance is worked out again at its own width, never graded. A notch, a seam's end and a pocket keep their place on their edge rather than their distance along it, and a balance notch keeps its share of the seam. A dart's ends, a label and a grain line have rules of their own, as any point does. A point the table does not mention moves in proportion: a corner to the corners either side of it, and anything on a straight edge along that edge.
 
+The sample's declared dart, tuck and pleat intakes are checked against its
+geometry. Each other size measures intake on its own rebuilt sew line. For
+example, with the reference skirt's base hip changed to 1000 mm, the front
+dart takes 45 mm at M and 40 mm at XS. The equivalence report compares each
+measured intake with its recipe counterpart.
+
 For each size it reports:
 
 | Field | What it holds |

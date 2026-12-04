@@ -917,6 +917,8 @@ impl<R: Repository> Session<R> {
             .as_read_from(&file)
             .map_err(|error| fail(error.to_string()))?;
         let known = self.lengths_for(step, Some(&document))?;
+        crate::draft::draft(&known, &document, &self.design_text, &self.revision_text())
+            .map_err(|reason| fail(format!("sample {}: {reason}", sizes.sample)))?;
         let mut checks = Vec::new();
         let (mut quantities, mut findings) = (Vec::new(), Vec::new());
         let ends: Vec<&(String, BTreeMap<String, i64>)> = match (at_sizes.first(), at_sizes.last())
