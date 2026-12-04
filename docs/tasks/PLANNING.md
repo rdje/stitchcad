@@ -8,6 +8,8 @@
 - Owner: repo-local workflow
 
 D497 fixed1177 (cleanup protects saved projects), D498 fixed1178 (live presence), D513 fixed1230 (handoff). [SPINE](SPINE.md). D514 fixed1235 (required sample notch value). [G5](G5-SHELLS.md).
+D515 P2, owner G5-SHELLS.6.rule-labels. Valid notch encoding and Sample notch rule templates produce unavailable checks. The solver omits both field labels and both encoding choice labels.
+Repro: MCP preview a known `notch_encoding` with `coded_point`, or preview a rule with `{"label":"sample_notch_geometry"}` in its template. Both return unavailable with the field path. The width control returns satisfied. Repair before the rule editor.
 D297 fixed0476. [workflow and independent permission](../history/window23.md#stitchcad-devnotes-part631md). D295/D296 fixed0475. [discarded context and tool scope](../history/window23.md#stitchcad-devnotes-part630md).
 D294 fixed0473. [runtime boundary](../history/window23.md#stitchcad-devnotes-part628md). D293 P0 fixed0472. [diagnosis and API](../history/window23.md#stitchcad-devnotes-part627md). D292 fixed0445. [ontology clause](../history/window23.md#stitchcad-devnotes-part625md). D290/D291 fixed0442. [reserve/setup ledger](../history/stitchcad-devnotes-part597.md).
 D289 fixed0441. [source-copy privacy](../history/stitchcad-devnotes-part593.md). D287/D288 fixed0440. [bypass/package metadata](../history/stitchcad-devnotes-part592.md). D285 runtime fixed0437; persistence/reopen issuance/order fixed0990 (G1-SLICE.10). [D285/D286 proofs](../history/stitchcad-devnotes-part591.md). D283/D284 fixed. [correction proofs](../history/stitchcad-devnotes-part581.md).
@@ -729,21 +731,13 @@ The reader and retained record bytes are preserved.
 
 D97/D83 [sealed](../history/window3.md#stitchcad-defects-part29md). The scalar parent distinguishes 128-bit canonical literals from i64 bindings. The 146-case proof agrees with the contract. Historical plans stay intact.
 
-D98 is sealed in [`stitchcad-defects-part30.md`](../history/window3.md#stitchcad-defects-part30md).
-Correction to preserved G1-0053 .1v evidence: checker due rc=1, diagnostic Make wrapper rc=0.
-Actual older-base due and HEAD no-due controls verify both commands; COMMIT.md/book now distinguish
-their statuses. Prior evidence bytes, push/CI success, authority/cadence and build behavior stay fixed.
+D98 [sealed](../history/window3.md#stitchcad-defects-part30md). G1-0053 .1v checker due rc=1, diagnostic Make rc=0. Older-base due and HEAD no-due confirm the documented distinction.
+Prior evidence, push/CI, authority, cadence and build behavior stay intact.
 
-D99 is sealed in [`stitchcad-defects-part31.md`](../history/window3.md#stitchcad-defects-part31md).
-G1-SLICE.5a.3b.3c.1 repairs the actual six-kind replay consumer and cm²/Boolean display;
-nineteen independent verdicts and nine compiled actual assertion reds verify the repair,
-with exact source restoration. No source literal or production evaluator added.
+D99 [sealed](../history/window3.md#stitchcad-defects-part31md). G1-SLICE.5a.3b.3c.1 fixes six-kind replay and cm²/Boolean display. Nineteen verdicts and nine compiled assertion reds verify it with exact source restoration.
 
-D84/D100 are sealed in [`stitchcad-defects-part32.md`](../history/window3.md#stitchcad-defects-part32md).
-G1-SLICE.5a.3b.3c.3 completes received signed-angle/scoped reference obligations: signed90/fifteen
-actual reds, angular72/math42/seven reds and exact source restoration. Canonical literals128-bit
-versus numeric bindings-i64 also reaches the corrected adjacent parent label. Original descriptions
-and prior parent/evidence bytes remain unchanged; product integration/evaluation stay future work.
+D84/D100 [sealed](../history/window3.md#stitchcad-defects-part32md). G1-SLICE.5a.3b.3c.3 closes signed-angle/scoped references: signed90/15 reds, angular72/math42/seven reds and exact restoration.
+The parent label distinguishes 128-bit literals and i64 bindings. Original evidence and descriptions are retained. Integration and evaluation remain future work.
 
 D101/D102 are sealed in [`stitchcad-defects-part33.md`](../history/window3.md#stitchcad-defects-part33md).
 G1-SLICE.5a.3c.4 restores the topic index from exact HEAD plus the intended review link; publication

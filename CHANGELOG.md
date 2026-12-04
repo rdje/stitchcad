@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1249 — preview retained Factory Profile rules by ID
+
+The rule preview accepts an ordered list of saved IDs and retains their exact conditions, templates and provenance.
+
 ## STITCHCAD-G1-1248 — preview an ordered Factory Profile rule list
 
 MCP validates replacement rules and reports constraint conflicts before save. Preview an empty list to clear the rules in a new edition.
@@ -109,15 +113,15 @@ Browser shows exact edition values and unreadable files. Saving refreshes the li
 
 ## STITCHCAD-G1-1223 — find private Factory Profile editions in the open project
 
-MCP lists checked editions in version order and reads the exact one selected. Focused checks covered staged and reopened editions, unreadable files, private access and unchanged project bytes.
+MCP lists private editions in version order, checks staged and reopened files, and reports unreadable editions without writes.
 
 ## STITCHCAD-G1-1222 — save reviewed Factory Profile editions in the desktop app
 
-The desktop saves the reviewed version in the open project folder. Its focused checks kept both editions after reopening and discarded staged work when the saved project had changed.
+Desktop saves the reviewed edition. Checks cover both editions after reopen and rollback on a stale save.
 
 ## STITCHCAD-G1-1221 — preview a Factory Profile in the desktop app
 
-The desktop previews typed factory answers for any open saved project. Focused checks matched the terminal edition, showed release blockers and kept the project files intact.
+Desktop previews typed factory answers, matches the terminal edition and shows release blockers while preserving files.
 
 ## STITCHCAD-G1-1220 — save reviewed Factory Profile editions in the browser
 
@@ -687,11 +691,9 @@ Factory Profiles persist versioned rules and validate fields, scope, units and t
 
 Numbered grading modes emit R13 handles. The post-fix ezdxf audit remains open.
 `git show e25c28e4 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1038 — enforce the generated-artifact policy in the Git index
 
 Hooks and CI refuse forced artifact additions. Existing outputs are frozen until migration. `git show aab368f4 -- CHANGELOG.md`.
-
 ## STITCHCAD-G1-1037 — complete guarded daily artifact cleanup
 
 The guarded cleanup removed three output trees and misplaced logs. The residue check passed. `git show 37748599 -- CHANGELOG.md`.
@@ -708,11 +710,9 @@ That contract accepts a change only against an immutable commit,so it now names 
 
 A fault harness built a copy of the workspace into the shared build,the D400 cause left in place. Six censuses,inventories and frozen lists had drifted,because they ran only before a push. Seven chapter censuses now run at every commit.
 Part1095 retains 26 closed spine leaves whole,because the task files had 420 bytes left.
-
 ## STITCHCAD-G1-1028 — the director's three open decisions are decided,and a DXF library nobody here wrote joins the hosted run
 
 No book is bought:the reference blocks take FreeSewing,MIT. Nothing is fetched here:Z3 and ezdxf run on the hosted runner. The PDF library evaluation is measured there before the first language pack. Pushes are due at a gate exit too.
-
 ## STITCHCAD-G1-1027 — a factory profile file is read and checked,and every mistake in it names the field to fix
 
 The roadmap's example validates,and a test reads it out of the roadmap itself. An unknown holds no value and its default only ever gets offered. The content version moves when the content does,and only then. Nothing reads a profile yet.

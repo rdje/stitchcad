@@ -474,6 +474,33 @@ edition, call `stage_profile` with its `profile` value, then call
 `save_project` with Commit authority.
 [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
 
+### Reorder saved rules by ID
+
+Choose one field to describe the proposed rule list.
+
+| Request field | What it holds |
+| --- | --- |
+| `constraints_ast` | Complete typed rules in the intended order |
+| `rule_ids` | IDs to retain from the exact base edition, in the intended order |
+
+For example, retain these two guided DXF rules and put the version
+rule first.
+
+```json
+{
+  "profile_id": "cutting-room",
+  "content_version": "1.0.0",
+  "next_content_version": "1.1.0",
+  "rule_ids": ["factory-dxf-version", "factory-drawing-units"]
+}
+```
+
+Give each retained ID once. Rules left out of the list are removed
+from the proposed edition. StitchCAD copies each retained rule's
+exact condition, explanation template and provenance from the base
+edition. Review the new order and its constraint checks before
+staging and saving. [API tool list](api-and-mcp.md#the-tools-and-what-each-needs)
+
 ## Solving the scalar rules
 
 Call `solve_constraints` with a target and the solver's work limit. A call for

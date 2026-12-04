@@ -6875,6 +6875,113 @@ fn profile_rule_preview_checks_the_ordered_ast_without_staging_it() {
 }
 
 #[test]
+fn profile_rule_preview_by_id_preserves_exact_saved_rules() {
+    let directory = project("profile-rule-order");
+    let mut server = Server::start(&directory, &[]);
+    let setup = r#"{"profile_id":"cutting-room","content_version":"1.0.0","vendor":"Example","product":"CAD","receiver_version":"13.x","answers":{"units":"mm","dxf_version_target":"r12","cut_sew_swap":null,"seam_allowance_policy":"excluded"}}"#;
+    server
+        .call("start_design", &opening())
+        .expect("open a project");
+    let mut base = server
+        .call("preview_profile_setup", setup)
+        .expect("guided base edition");
+    let Value::Object(reply) = &mut base else {
+        panic!("preview reply");
+    };
+    let Some(Value::Object(profile)) = reply.get_mut("profile") else {
+        panic!("base profile");
+    };
+    let Some(Value::List(parameters)) = profile.get_mut("parameters") else {
+        panic!("profile parameters");
+    };
+    parameters.push(
+        parse(r#"{"name":"max_cutting_width_mm","type":"f32","state":"known","value":"1500.25"}"#)
+            .expect("width"),
+    );
+    let Some(Value::List(rules)) = profile.get_mut("constraints_ast") else {
+        panic!("profile rules");
+    };
+    rules.push(parse(r#"{"ast_version":1,"id":"wide-rule","scope":"profile","status":"hard","provenance":["Exact test value"],"template":[{"label":"max_cutting_width_mm"},{"text":" has a receiver limit."}],"condition":{"op":"compare","relation":"le","left":{"terms":[{"parameter":"max_cutting_width_mm","coefficient":"1/3"}],"constant":0,"unit":"mm"},"right":{"terms":[],"constant":9007199254740993,"unit":"mm"}}}"#).expect("exact rule"));
+    server
+        .call("stage_profile", &compact(&base))
+        .expect("stage rules");
+    server.call("save_project", "{}").expect("save the base");
+    let trace = server.call("trace", "{}").expect("before previews");
+    let base_path = directory.join("profiles/cutting-room/1.0.0.json");
+    let next_path = directory.join("profiles/cutting-room/1.1.0.json");
+    let base_bytes = std::fs::read_to_string(&base_path).expect("base bytes");
+    let original = parse(&base_bytes).expect("saved base");
+    let original = original.as_object().expect("profile fields");
+    let original_rules = original["constraints_ast"].as_list().expect("saved rules");
+    let request = |ids: &str| {
+        format!(
+            r#"{{"profile_id":"cutting-room","content_version":"1.0.0","next_content_version":"1.1.0","rule_ids":{ids}}}"#
+        )
+    };
+    let selected = r#"["wide-rule","factory-drawing-units"]"#;
+    let preview = server
+        .call("preview_profile_rules", &request(selected))
+        .expect("preview reordered retained rules");
+    let proposed = &preview.as_object().expect("review fields")["profile"];
+    let candidate = proposed.as_object().expect("proposed edition");
+    let kept = candidate["constraints_ast"]
+        .as_list()
+        .expect("retained rules");
+    assert_eq!(
+        kept,
+        &[
+            original_rules.last().expect("wide rule").clone(),
+            original_rules[0].clone()
+        ]
+    );
+    for (field, value) in original {
+        if field != "constraints_ast" && field != "content_version" {
+            assert_eq!(candidate[field], *value, "{field}");
+        }
+    }
+
+    for (request, code) in [
+        (request(r#"["missing"]"#), "profile_constraint_unknown"),
+        (
+            request(r#"["wide-rule","wide-rule"]"#),
+            "profile_constraint_duplicate",
+        ),
+        (request(r#"["wide-rule",true]"#), "invalid_input"),
+        (request(r#""wide-rule""#), "invalid_input"),
+        (
+            format!(
+                r#"{},"constraints_ast":[]}}"#,
+                request(selected).trim_end_matches('}')
+            ),
+            "invalid_input",
+        ),
+    ] {
+        let error = server
+            .call("preview_profile_rules", &request)
+            .expect_err("invalid rule selection");
+        assert_eq!(error.0, code);
+    }
+    assert_eq!(server.call("trace", "{}").expect("after previews"), trace);
+    assert!(!next_path.exists());
+    let stage = Value::Object(BTreeMap::from([("profile".to_owned(), proposed.clone())]));
+    server
+        .call("stage_profile", &compact(&stage))
+        .expect("stage the reviewed edition");
+    server
+        .call("save_project", "{}")
+        .expect("save retained rules");
+    server.close();
+    assert_eq!(
+        std::fs::read_to_string(base_path).expect("base bytes"),
+        base_bytes
+    );
+    let saved = std::fs::read_to_string(next_path).expect("saved candidate");
+    assert_eq!(saved, proposed.to_text());
+    assert!(saved.contains("\"constant\": 9007199254740993"));
+    assert!(saved.contains("\"coefficient\": \"1/3\""));
+}
+
+#[test]
 fn the_book_lists_every_tool_and_what_it_needs() {
     let chapter = include_str!("../../../docs/book/src/spec/api-and-mcp.md");
     for tool in TOOLS {

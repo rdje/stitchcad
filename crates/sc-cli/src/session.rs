@@ -3576,15 +3576,54 @@ impl<R: Repository> Running<R> {
         )
     }
 
-    /// Previews a complete ordered rule list on a new edition of an exact private profile.
+    /// Previews an ordered AST or retained rule IDs on a new edition of an exact private profile.
     ///
     /// # Errors
     /// Either required authority, the pinned edition, the proposed rules or the content version refused.
     pub fn preview_profile_rules(&self, args: &Value) -> Result<Value, Failure> {
+        if args
+            .as_object()
+            .is_some_and(|fields| fields.contains_key("rule_ids"))
+        {
+            return self.preview_profile_edit(
+                args,
+                "rule_ids",
+                "Give the exact profile pin, the next content version and the ordered rule IDs to retain.",
+                |mut candidate, value| {
+                    let ids = value.as_list().ok_or_else(|| {
+                        Failure::inspection("invalid_input", "Give rule_ids as a list of rule names.")
+                    })?;
+                    let existing: BTreeMap<_, _> = candidate
+                        .rules
+                        .iter()
+                        .map(|rule| (rule.id.as_str(), rule))
+                        .collect();
+                    candidate.rules = ids
+                        .iter()
+                        .enumerate()
+                        .map(|(index, id)| {
+                            let id = id.as_text().ok_or_else(|| {
+                                Failure::inspection(
+                                    "invalid_input",
+                                    format!("rule_ids[{index}] must be a rule name."),
+                                )
+                            })?;
+                            existing.get(id).copied().cloned().ok_or_else(|| {
+                                Failure::inspection(
+                                    "profile_constraint_unknown",
+                                    format!("rule_ids[{index}]: the pinned edition has no rule named {id}."),
+                                )
+                            })
+                        })
+                        .collect::<Result<_, _>>()?;
+                    Ok(candidate.to_value())
+                },
+            );
+        }
         self.preview_profile_edit(
             args,
             "constraints_ast",
-            "Give the exact profile pin, the next content version and the complete rule list.",
+            "Give the exact profile pin, the next content version and the complete rule list or rule IDs.",
             |candidate, rules| {
                 let Value::Object(mut fields) = candidate.to_value() else {
                     return Err(Failure::inspection(
