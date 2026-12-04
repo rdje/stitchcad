@@ -4926,15 +4926,20 @@ fn release_manifest_preview_binds_revisioned_body_to_garment_ease() {
         parse(&format!(r#"{{"id":"0000000000000000000000000A","source":"0000000000000000000000000b","revision":7,"mappings":{mappings}}}"#))
             .expect("ease declaration")
     };
-    let mappings = |waist_ease, provenance| {
+    let mappings = |waist_ease, optional_fields: &str| {
         format!(
-            r#"[{{"body":"waist_girth","garment_pom":"garment_waist","ease":"{waist_ease}","fit":"semi"{provenance}}},
+            r#"[{{"body":"waist_girth","garment_pom":"garment_waist","ease":"{waist_ease}","fit":"semi"{optional_fields}}},
           {{"body":"hip_girth","garment_pom":"garment_hip","ease":"ease_hip","fit":"semi"}}]"#
         )
     };
+    let instructions = r#"{"landmarks":["finished waist","finished waist"],
+        "procedure":"Measure around the closed waist without stretching.","tolerance_um":3000}"#;
     fields.insert(
         "release_ease".to_owned(),
-        scope(&mappings("ease_waist", "")),
+        scope(&mappings(
+            "ease_waist",
+            &format!(r#", "measurement":{instructions}"#),
+        )),
     );
     let write = |server: &mut Server, fields: &std::collections::BTreeMap<String, Value>| {
         server.call("draft_pattern", &compact(&Value::Object(fields.clone())))
@@ -5001,6 +5006,25 @@ fn release_manifest_preview_binds_revisioned_body_to_garment_ease() {
             gap.as_object().expect("gap")["field"].as_text() != Some("inputs.ease_set")
         }));
     let amounts = known["mappings"].as_list().expect("mappings");
+    let instructions = parse(instructions).expect("measurement instructions");
+    assert_eq!(
+        amounts[0].as_object().expect("waist")["measurement"],
+        instructions
+    );
+    let quote = server
+        .call("preview_quote_pack", "{}")
+        .expect("quote preview");
+    let poms = quote.as_object().expect("transcript")["result"]
+        .as_object()
+        .expect("quote")["points_of_measure"]
+        .as_object()
+        .expect("POM chart");
+    let steps = poms["instructions"].as_object().expect("POM instructions");
+    assert_eq!(steps["garment_waist"], instructions);
+    assert_eq!(
+        steps["garment_hip"],
+        parse(r#"{"state":"unknown"}"#).expect("open instructions")
+    );
     for (record, body, ease, pom) in [
         (&amounts[0], 740_000, 0, 740_000),
         (&amounts[1], 980_000, 40_000, 1_020_000),

@@ -821,11 +821,36 @@ points measured on grade-rule geometry belong to their own measurement sources.
 An absent or empty ease mapping list leaves the POM section open. An invalid
 size input or mapping returns a diagnostic naming the affected size.
 
+Add measurement instructions to a mapping when the factory needs to check
+the target. This entry names two garment landmarks, a procedure, and a
+symmetric tolerance in whole micrometres. For a circumference, both
+landmark names can identify the same level.
+
+```json
+{
+  "body": "waist_girth",
+  "garment_pom": "garment_waist",
+  "ease": "ease_waist",
+  "fit": "semi",
+  "measurement": {
+    "landmarks": ["finished waist", "finished waist"],
+    "procedure": "Measure around the closed waist without stretching.",
+    "tolerance_um": 3000
+  }
+}
+```
+
+The preview displays these instructions once beside the size chart. A
+mapping can supply a recipe target while its missing instructions remain
+open and appear in `blocking_fields`. A malformed instruction is refused.
+
 | Field | What it holds |
 | --- | --- |
 | `points_of_measure` | Garment POM targets by size, or an open state |
 | `recipe_regeneration` | Each target was evaluated with that size's recipe inputs |
 | `measurements_um` | A garment binding and its target in whole micrometres |
+| `measurement` | Optional authored landmarks, procedure and tolerance for one garment POM |
+| `tolerance_um` | Maximum permitted difference on either side of the target in whole micrometres |
 
 ### Previewing the release manifest
 

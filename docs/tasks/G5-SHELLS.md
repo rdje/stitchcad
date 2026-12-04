@@ -155,7 +155,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.6.evidence-withdrawal.native` `done` (1275).
 - ID: `G5-SHELLS.6.evidence-withdrawal.native.save` `done` (1276).
 - ID: `G5-SHELLS.7`
-  Status: `in_review` (live proof .9/.10).
+  Status: `in_review` (.9/.10).
 - ID: `G5-SHELLS.7.profile` `done` (1277).
 - ID: `G5-SHELLS.7.policy` `done` (1278).
 - ID: `G5-SHELLS.7.policy.geometry` `done` (1279).
@@ -164,7 +164,7 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
 - ID: `G5-SHELLS.7.native` `done` (1282).
 - ID: `G5-SHELLS.7.native.policy` `done` (1283).
 - ID: `G5-SHELLS.8`
-  Status: `in_review` (UI proof .9/.10).
+  Status: `in_review` (.9/.10).
 - ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2).
 - ID: `G5-SHELLS.8.web.hpgl` `done` (1285).
 - ID: `G5-SHELLS.8.web.pdf` `done` (1286).
@@ -195,20 +195,21 @@ UI↔API↔MCP parity over the Rust bus replaces `G1-SLICE.13` in both shells. E
   Status: `in_progress` (quote pack: quantities, fabric, graded POM, stitch/SPI, allowances, notions, version/date/style. Trace, blockers, Order counts).
 - ID: `G5-SHELLS.13.inventory` `done` (1304).
 - ID: `G5-SHELLS.13.pom` `done` (1305).
-- ID: `G5-SHELLS.13.pom.metadata`
+- ID: `G5-SHELLS.13.pom.metadata` `done` (1306).
+- ID: `G5-SHELLS.13.sewing`
   Status: `pending`.
 - ID: `G5-SHELLS.14`
   Status: `pending` (clause checks, blockers, G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.13.pom.metadata` | `pending` | POM instructions. |
+| 1 | `G5-SHELLS.13.sewing` | `pending` | Stitch type and SPI. |
 ## Acceptance Checklist
-### G5-SHELLS.13.pom
-- [x] Root cause — `check_quote_pom.py` found no size chart on the prior CLI (rc=1).
-- [x] Addressed — same replay matched three recipe targets and caught an invalid size override (rc=0).
-- [x] No regression — MCP material test, single-size and empty-chart CLI cases, book census (rc=0).
+### G5-SHELLS.13.pom.metadata
+- [x] Root cause — prior CLI refused measurement instructions (rc=1).
+- [x] Addressed — `check_quote_pom_metadata.py`: exact instructions and open or malformed cases (rc=0).
+- [x] No regression — MCP ease test through save/reopen, book census (rc=0).
 ## Verification Log
-Recipe targets available. Measured grade-rule POMs open.
+Recipe POMs and instructions. Measured rule POMs open.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1305.
+Seed `0e468ab0`. STITCHCAD-G1-1306.

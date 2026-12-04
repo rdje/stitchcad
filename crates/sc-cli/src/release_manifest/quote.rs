@@ -1,5 +1,7 @@
 //! Read-only quote pack content from the current drawing and its recipe.
-use super::{declared_ease_scope, fields, object, open, piece_material_preview, text};
+use super::{
+    declared_ease_scope, fields, object, open, piece_material_preview, text, DeclarationScope,
+};
 use crate::{design::Input, draft::Lengths, family::Size};
 use sc_artifacts::Pattern;
 use sc_profiles::State;
@@ -10,7 +12,7 @@ pub(crate) fn quote_inventory(
     drawing: &Pattern,
     materials: Option<&Value>,
     drafting: &str,
-    measurements: Option<Value>,
+    measurements: Option<DeclarationScope>,
 ) -> Value {
     let mut blocking_fields = Vec::new();
     let pieces: Vec<_> = drawing
@@ -50,9 +52,16 @@ pub(crate) fn quote_inventory(
     } else {
         State::Unknown
     };
-    if measurements.is_none() {
-        blocking_fields.push(text("release_ease.mappings"));
-    }
+    let measurements = match measurements {
+        Some(chart) => {
+            blocking_fields.extend(chart.unresolved.into_iter().map(Value::Text));
+            chart.record
+        }
+        None => {
+            blocking_fields.push(text("release_ease.mappings"));
+            open()
+        }
+    };
     object([
         (
             "design_revision",
@@ -69,7 +78,7 @@ pub(crate) fn quote_inventory(
         ("inventory_state", text(state.token())),
         ("package_completeness", text("pending")),
         ("pieces", Value::List(pieces)),
-        ("points_of_measure", measurements.unwrap_or_else(open)),
+        ("points_of_measure", measurements),
         ("blocking_fields", Value::List(blocking_fields)),
     ])
 }
@@ -78,7 +87,7 @@ pub(crate) fn quote_pom_chart(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
     mut evaluated: impl FnMut(&Size) -> Result<(Vec<Input>, Lengths), String>,
-) -> Result<Option<Value>, String> {
+) -> Result<Option<DeclarationScope>, String> {
     if !description.contains_key("release_ease") {
         return Ok(None);
     }
@@ -95,6 +104,8 @@ pub(crate) fn quote_pom_chart(
         }]
     };
     let mut source = None;
+    let mut instructions = BTreeMap::new();
+    let mut unresolved = Vec::new();
     let mut rows = Vec::with_capacity(sizes.len());
     for size in &sizes {
         let at_size = |message: String| format!("size {}: {message}", size.name);
@@ -112,33 +123,40 @@ pub(crate) fn quote_pom_chart(
         if mappings.is_empty() {
             return Ok(None);
         }
-        let measurements = mappings
-            .iter()
-            .map(|mapping| {
-                let record = mapping.as_object().ok_or("the quote needs a POM record")?;
-                let name = record
-                    .get("garment_pom")
-                    .and_then(Value::as_text)
-                    .ok_or("the quote needs a named garment POM")?;
-                let um = record
-                    .get("garment_pom_um")
-                    .and_then(Value::as_int)
-                    .ok_or("the quote needs a garment POM in whole micrometres")?;
-                Ok((name.to_owned(), Value::Int(um)))
-            })
-            .collect::<Result<BTreeMap<_, _>, &str>>()?;
+        let mut measurements = BTreeMap::new();
+        for mapping in mappings {
+            let record = mapping.as_object().ok_or("the quote needs a POM record")?;
+            let name = record
+                .get("garment_pom")
+                .and_then(Value::as_text)
+                .ok_or("the quote needs a named garment POM")?;
+            let um = record
+                .get("garment_pom_um")
+                .and_then(Value::as_int)
+                .ok_or("the quote needs a garment POM in whole micrometres")?;
+            measurements.insert(name.to_owned(), Value::Int(um));
+            if rows.is_empty() {
+                let measurement = record.get("measurement").cloned().unwrap_or_else(|| {
+                    unresolved.push(format!("release_ease.mappings[{name}].measurement"));
+                    open()
+                });
+                instructions.insert(name.to_owned(), measurement);
+            }
+        }
         rows.push(object([
             ("size", text(&size.name)),
             ("measurements_um", Value::Object(measurements)),
         ]));
         source.get_or_insert_with(|| Value::Object(fields(scope, &["id", "source", "revision"])));
     }
-    Ok(source.map(|source| {
-        object([
+    Ok(source.map(|source| DeclarationScope {
+        record: object([
             ("state", text(State::Known.token())),
             ("method", text("recipe_regeneration")),
             ("source", source),
             ("sizes", Value::List(rows)),
-        ])
+            ("instructions", Value::Object(instructions)),
+        ]),
+        unresolved,
     }))
 }

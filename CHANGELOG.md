@@ -7,6 +7,10 @@ retained under stable logical paths through the public reader.
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1306 — preview authored POM measurement instructions
+
+Preserve landmarks, measurement procedures and exact tolerances beside the size chart.
+
 ## STITCHCAD-G1-1305 — preview recipe POM targets by size
 
 Evaluate declared garment measurements in size order and retain ease provenance.
@@ -587,17 +591,13 @@ Review answers, retain unknowns and explain DXF rules (`31273cc4`).
 ## STITCHCAD-G1-1078 — preserve saved design identities when opening projects
 Reopen with the saved design identity (`7294e0ca`).
 ## STITCHCAD-G1-1077 — refuse saves from stale project sessions
-
-Stale sessions preserve a newer save. Reopening refreshes the session (`21265fa5`).
+Preserve newer saves and refresh on reopen (`21265fa5`).
 ## STITCHCAD-G1-1076 — stage validated Factory Profile versions through the shared command
-
-The shared command stages validated claims for ordinary project save and preserves prior editions (`6ee539e1`).
+Stage validated claims and keep prior editions (`6ee539e1`).
 ## STITCHCAD-G1-1075 — compose notch geometry for the candidates that emit cut marks
-
-Named drafts apply sourced notch settings to candidates emitting cut marks (`bdee2097`).
+Apply sourced notch settings to candidates with cut marks (`bdee2097`).
 ## STITCHCAD-G1-1074 — apply composed material shrinkage in named DXF drafts
-
-Named drafts apply sourced X/Y shrinkage when selected and preserve open observations (`db9003f1`).
+Apply sourced X/Y shrinkage and retain open observations (`db9003f1`).
 ## STITCHCAD-G1-1073 — compose cut settings and rule inputs for the requested draft
 
 Named DXF limits layer composition to allowance, cutting limits and applicable rule inputs (`4c8d7ec4`).

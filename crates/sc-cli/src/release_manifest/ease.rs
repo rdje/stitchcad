@@ -5,6 +5,7 @@ use sc_artifacts::Pattern;
 use sc_core::ontology::EntityId;
 use sc_profiles::State;
 use sc_store::Value;
+use sc_units::Length;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) fn declared_ease_scope<'lengths>(
@@ -80,11 +81,12 @@ fn read_mapping<'a>(
         .get("compression_provenance")
         .map(|value| entity(Some(value), "compression provenance id"))
         .transpose()?;
-    if fields.len() != 4 + usize::from(compression.is_some()) {
-        return Err(
-            "an ease mapping has body, garment_pom, ease, fit and optional compression_provenance"
-                .to_owned(),
-        );
+    let measurement = fields
+        .get("measurement")
+        .map(read_measurement)
+        .transpose()?;
+    if fields.len() != 4 + usize::from(compression.is_some()) + usize::from(measurement.is_some()) {
+        return Err("an ease mapping has body, garment_pom, ease, fit and optional compression_provenance and measurement".to_owned());
     }
     let body_um = measurements
         .iter()
@@ -132,7 +134,36 @@ fn read_mapping<'a>(
             Value::Text(provenance.to_string()),
         );
     }
+    if let Some(measurement) = measurement {
+        record.insert("measurement".to_owned(), measurement.clone());
+    }
     Ok((pom, Value::Object(record)))
+}
+
+fn read_measurement(value: &Value) -> Result<&Value, &'static str> {
+    let fields = value.as_object().ok_or("measurement must be an object")?;
+    let landmarks = fields
+        .get("landmarks")
+        .and_then(Value::as_list)
+        .ok_or("measurement.landmarks must name two garment landmarks")?;
+    let nonblank = |value: &Value| value.as_text().is_some_and(|text| !text.trim().is_empty());
+    if landmarks.len() != 2 || !landmarks.iter().all(nonblank) {
+        return Err("measurement.landmarks must name two garment landmarks");
+    }
+    if !fields.get("procedure").is_some_and(nonblank) {
+        return Err("measurement.procedure must describe how to measure the garment");
+    }
+    let tolerance = fields
+        .get("tolerance_um")
+        .and_then(Value::as_int)
+        .filter(|&value| value >= 0 && Length::from_micrometres(value).is_ok());
+    if tolerance.is_none() {
+        return Err("measurement.tolerance_um must be a nonnegative length in whole micrometres");
+    }
+    if fields.len() != 3 {
+        return Err("measurement has landmarks, procedure and tolerance_um");
+    }
+    Ok(value)
 }
 
 fn entity(value: Option<&Value>, role: &str) -> Result<EntityId, String> {
