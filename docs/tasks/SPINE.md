@@ -125,16 +125,20 @@ mechanically-enforced form:
   Status: `done` (1451, D552, G2-07). The draft refuses duplicate names before a repeated Piece can receive an identity. Full push gates remain open.
 
 - ID: `SPINE.24.history.scratch-fixtures` `done` (1452, D554). Evidence: `git show a85bb570:docs/tasks/SPINE.md`.
-- ID: `SPINE.24.history.book-routes` `done` (1453, D553). Verified introduction, availability and command routes.
+- ID: `SPINE.24.history.book-routes` `done` (1453, D553). Evidence: `git show f2ab38d6:docs/tasks/SPINE.md`.
 - ID: `SPINE.24.history.glossary` `done` (1457, D555). Generate the A–Z index and guard the staged marker.
 - ID: `SPINE.24.history.glossary-history` `done` (1459, D555/D559). Candidate 4e190358 preserves all 64 affected slices and excludes all 20 embedded-output blobs from the outgoing range.
-- ID: `SPINE.24.history.publish` `pending`. Finish the full push gates and adopt the audited candidate after explicit local Git authorization. Publish through a fast-forward and record hosted job and step verdicts.
+- ID: `SPINE.24.history.publish`
+  Status: `pending`
+  Goal: finish full gates, adopt after local Git authorization, fast-forward and verify hosted jobs.
 - ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
 - ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
 - ID: `SPINE.24.history.notch-example` `done` (1462, D562). Check numbered notch fields by group code.
 - ID: `SPINE.24.history.formula-fixture-residue` `done` (1463, D563). Clear retired images from five reused fixture trees.
 - ID: `SPINE.24.history.cleanup-fixture-pin` `done` (1464, D564). Compare the protected inspector exactly.
-- ID: `SPINE.24.history.cleanup-frontier` `pending` (D565). The continuity probe still requires the old `- Next` row and exact index leaf. Verify the canonical current child.
+- ID: `SPINE.24.history.cleanup-frontier`
+  Status: `done` (1465)
+  Goal: accept the current resume pointer and its canonical indexed parent (D565).
 - ID: `SPINE.24.history.workflow-index` `done` (1458, D559). The staged guard refuses both generated workflow tables. The current book source passes.
 - ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored G5 metadata. Evidence: `git show a5fe5d94:docs/tasks/SPINE.md`.
 - ID: `SPINE.24.history.release-state` `done` (1455, D557). Explicit state rules. Evidence: `git show fe365842:docs/tasks/SPINE.md`.
@@ -513,6 +517,11 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.cleanup-frontier
+- [x] **ROOT CAUSE (WHY + WHERE)** — continuity refused the current inline resume pointer as missing (rc=1).
+- [x] **ADDRESSED (verified)** — current publication child, historical pointer and next G5 owner resolve. Fifteen refusals and four compiled omissions pass (rc=0).
+- [x] **NO REGRESSION** — the complete cleanup fixture verified three sealed records, predecessor order and 17 physical controls (rc=0).
+
 ### SPINE.24.history.cleanup-fixture-pin
 - [x] **ROOT CAUSE (WHY + WHERE)** — the probe required inspector bytes from 0645 and rejected 1293 protections (rc=1).
 - [x] **ADDRESSED (verified)** — `git diff --exit-code fe801139 --` the inspector is empty. The fixture accepts those bytes and refuses four omissions (rc=0).
@@ -552,11 +561,6 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 - [x] **ROOT CAUSE (WHY + WHERE)** — `run_glossary_census.sh --emit-index` reproduced all 311 tracked rows exactly (15683 bytes, rc=0). Raw mdBook was also used by G0-19.
 - [x] **ADDRESSED (verified)** — `scripts/run_make.sh book` and the G0-19 command published all 311 links. The independent HTML check matched every label and target in generated order (rc=0).
 - [x] **NO REGRESSION** — glossary probes passed 43 cases and the builder contract passed 21 omission controls (rc=0). `check_artifact_index.sh --self-test` accepted the new alternate index and refused the carried index and forced output (rc=0).
-
-### SPINE.24.history.book-routes
-- [x] **ROOT CAUSE (WHY + WHERE)** — `make probes` returned `TEXT_STATUS: intro G1 scope` after f47448b3 removed the obsolete sentence (rc=2).
-- [x] **ADDRESSED (verified)** — `run_book_publication_probes.sh` passed 51 controls including both broken routes. Native search passed 14 cases (rc=0).
-- [x] **NO REGRESSION** — `capture_mutation` and `omission_controls` passed both copied routes and 13 guarded omission controls (rc=0).
 
 ### SPINE.24.history.duplicate-piece
 - [x] **ROOT CAUSE (WHY + WHERE)** — `make check` failed: drawing returned `draft` for `front_drafted_twice` after the binding map reused the name (make rc=2).

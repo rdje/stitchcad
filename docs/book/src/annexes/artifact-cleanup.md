@@ -94,6 +94,9 @@ stores and both family guards. It pins all five family prefixes.
 The fixture probe also compares the inspector byte for byte with the reviewed saved-project and
 managed-listener protections. Its omission controls check both project-marker guards, the retained
 proof guard and the listener store.
+Its continuity check verifies retained archive bytes, the order of earlier tasks and the current
+resume pointer. For example, the task index can name a pre-push activity while `MEMORY.md` names
+its specific publication leaf. That leaf must have a unique canonical owner in the tree.
 
 A new retained proof workspace must use one of these families or receive an explicit protected
 root before creation. Every actual cleanup still requires frozen-plan review and preservation

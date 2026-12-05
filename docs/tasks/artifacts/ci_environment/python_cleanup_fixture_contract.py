@@ -784,6 +784,21 @@ def real_controls():
     print('fixture real consumer: original15 cases/11 in-memory guard reds pass; six source inputs exact; fixture residue zero; no project cleanup apply')
 
 
+def frontier_pointers(memory, index):
+    pattern = r'\bNext `?([A-Z][A-Z0-9-]*(?:\.[A-Za-z0-9_-]+)+)`?(?=[:\s.,]|$)'
+    pointers = [pointer for line in memory.splitlines() if line.startswith('- ')
+                for pointer in re.findall(pattern, line)]
+    assert pointers, 'fixture next frontier pointer missing'
+    assert len(pointers) == 1, 'fixture next frontier pointer ambiguous'
+    frontier = pointers[0]
+    family = frontier.split('.', 1)[0]
+    rows = [line for line in index.splitlines() if line.startswith('| [`' + family + '`]')]
+    assert len(rows) == 1, 'fixture indexed frontier row missing or ambiguous'
+    suffix = re.search(r'`(\.[^`]+)`', rows[0])
+    assert suffix, 'fixture indexed frontier missing'
+    return frontier, family + suffix[1], rows[0]
+
+
 def continuity_controls(*, observe=None):
     reader = ROOT / 'scripts/history_archive.py'
     task_reader = ROOT / 'docs/tasks/artifacts/live_doc_size/maintained_reference.py'
@@ -838,16 +853,8 @@ def continuity_controls(*, observe=None):
     expected, current = headers(old), headers(read(tree).decode())
     assert len(current) == len(set(current)), 'fixture duplicate task node'
     assert [value for value in current if value in expected] == expected, 'fixture predecessor task graph changed'
-    pointer = re.search(r'^- Next ([A-Za-z0-9_.-]+)', read('MEMORY.md').decode(), re.M)
-    assert pointer, 'fixture next frontier pointer missing'
-    frontier = pointer[1]
-    family = frontier.split('.', 1)[0]
-    index = read('docs/TASK_TREE.md').decode()
-    row = next(line for line in index.splitlines() if line.startswith('| [`' + family + '`]'))
-    suffix = re.search(r'`(\.[^`]+)`', row)
-    assert suffix, 'fixture indexed frontier missing'
-    indexed = family + suffix[1]
-    assert frontier == indexed, 'fixture next frontier pointers disagree'
+    frontier, indexed, _ = frontier_pointers(read('MEMORY.md').decode(), read('docs/TASK_TREE.md').decode())
+    assert frontier == indexed or frontier.startswith(indexed + '.'), 'fixture next frontier pointers disagree'
     tasks = runpy.run_path(str(task_reader))
     sources = tasks['current_tasks'](ROOT, frontier)
     PROFILE['plan_producer'](ROOT, sources=tuple(ROOT / name for name in sources))
@@ -859,7 +866,7 @@ def continuity_controls(*, observe=None):
     assert '`.5b.4c.h2.b.p.o.a21`' in next(line for line in old_index.splitlines() if line.startswith('| [`G1-SLICE`]'))
     assert '`G1-SLICE.5b.4c.h2.b.p.o.a22.2`' in next(line for line in old_activity.splitlines() if line.startswith('| current |'))
     print('fixture continuity:three exact0224 records/source intervals/public reads; prior logical bytes/windows and predecessor task order preserved')
-    print('fixture frontier:current index/MEMORY/unique linked canonical owner agree; historical D34 index.a21/tree.a22.2 retained; broader PLANNING.5 stays open')
+    print(f'fixture frontier: {frontier} belongs to {indexed} and has one linked canonical owner; historical D34 retained')
 
 
 def continuity_refusals():
@@ -907,11 +914,10 @@ def continuity_refusals():
         paths = git(['git', 'ls-tree', '-r', '--name-only', BEFORE, '--', 'docs/history', '.doctrine/history_archive'], cwd=ROOT, text=True).splitlines()
         prior = next(path for path in paths if path.startswith('docs/history/stitchcad-'))
         index = (ROOT / 'docs/TASK_TREE.md').read_text()
-        frontier = re.search(r'^- Next ([A-Za-z0-9_.-]+)', (ROOT / 'MEMORY.md').read_text(), re.M)[1]
-        suffix = frontier[len(frontier.split('.', 1)[0]):]
+        frontier, indexed, family_row = frontier_pointers((ROOT / 'MEMORY.md').read_text(), index)
+        suffix = indexed[len(indexed.split('.', 1)[0]):]
         anchor = '`' + suffix + '`'
         # Only the frontier family's row: another family's frontier may share this suffix, as every gate's `.1` does.
-        family_row = next(line for line in index.splitlines() if line.startswith('| [`' + frontier.split('.', 1)[0] + '`]'))
         assert family_row.count(anchor) == 1
         cases = [
             (record, lambda data: data + b'corrupt', 'fixture sealed record changed'),
@@ -924,6 +930,10 @@ def continuity_refusals():
                 ('duplicate', 'fixture duplicate task node'))],
             ('docs/TASK_TREE.md', lambda data: data.replace(family_row.encode(), family_row.replace(anchor, '`' + suffix + '.fault`', 1).encode(), 1),
              'fixture next frontier pointers disagree'),
+            ('MEMORY.md', lambda data: data.replace(b'Next ', b'Later '), 'fixture next frontier pointer missing'),
+            ('MEMORY.md', lambda data: data + f'\n- Next {frontier}\n'.encode(), 'fixture next frontier pointer ambiguous'),
+            ('MEMORY.md', lambda data: data.replace(frontier.encode(), (frontier + '.unknown-owner').encode(), 1),
+             'fixture current canonical owner missing'),
         ]
         for path, change, reason in cases:
             refuses(continuity_controls, path, change, reason)
@@ -946,7 +956,7 @@ def continuity_refusals():
             ("assert current == previous, ('fixture prior archive bytes changed', path)", 1),
             ("assert new['windows'][:len(old['windows'])] == old['windows'], 'fixture prior windows changed'", 2),
             ("assert [value for value in current if value in expected] == expected, 'fixture predecessor task graph changed'", 6),
-            ("assert frontier == indexed, 'fixture next frontier pointers disagree'", 9),
+            ("assert frontier == indexed or frontier.startswith(indexed + '.'), 'fixture next frontier pointers disagree'", 9),
         ):
             assert body.count(anchor) == 1
             namespace = dict(globals())
@@ -960,7 +970,7 @@ def continuity_refusals():
                 raise AssertionError('fixture continuity guard omission missed')
     finally:
         subprocess.run, subprocess.check_output = originals
-    print('fixture continuity:12 independent refusals/four compiled guard-omission assertion reds; retained data unchanged')
+    print(f'fixture continuity: {len(cases) + 2} independent refusals and four compiled guard omissions; retained data unchanged')
 
 
 if __name__ == '__main__':

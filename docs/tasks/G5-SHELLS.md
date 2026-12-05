@@ -155,7 +155,9 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.matrix.book` `done` (1433, D539).
 - ID: `G5-SHELLS.9.metadata.atomic-adapters` `in_progress` (persist and expose the registry's material, measurement and notch group, preview, replay and history).
 - ID: `G5-SHELLS.9.metadata.atomic-adapters.material-source` `done` (1434, D540).
-- ID: `G5-SHELLS.9.metadata.atomic-adapters.notch-source` `in_progress` (bind typed notch identity and anchor to persisted draft geometry).
+- ID: `G5-SHELLS.9.metadata.atomic-adapters.notch-source`
+  Status: `in_progress`
+  Goal: bind typed notch identity and anchor to persisted draft geometry.
 - ID: `G5-SHELLS.9.metadata.atomic-adapters.notch-inspection` `done` (1435, D542).
 - ID: `G5-SHELLS.9.metadata.atomic-adapters.notch-reserve` `pending` (D541). Session construction supplies an empty identity reserve. Bind a finite, nonreusing reserve before enabling AddNotch previews and commits.
 - ID: `G5-SHELLS.9.matrix.build-cache` `done` (1429, D526).
