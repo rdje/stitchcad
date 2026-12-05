@@ -69,7 +69,7 @@ impl CommandOperationLimits {
     }
     /// Admit the complete original group, counting submitted aliases rather than silently deduping.
     /// Target demand counts one Measurement, selected Material Pieces or one Notch-owning Piece.
-    /// A draft replacement counts its document and any authored Piece rows as targets.
+    /// A draft replacement counts its document, authored rows, and any submitted Pieces and copies.
     /// Unavailable SplitSeamSpan/CloseDart handlers contribute no implemented metadata target demand;
     /// their submitted member still counts, and admission supplies no handler availability.
     /// # Errors
@@ -110,12 +110,18 @@ impl CommandOperationLimits {
                     (1, 0, 0, evidence)
                 }
                 MutationPayload::AddNotch(_) => (1, 0, 0, 0),
-                MutationPayload::ChangeDrafting(change) => (
-                    1 + change.authored_draft_pieces().map_or(0, <[_]>::len),
-                    1,
-                    change.document().len(),
-                    0,
-                ),
+                MutationPayload::ChangeDrafting(change) => {
+                    let structural_targets = change.structure().map_or(0, |structure| {
+                        structure.pieces().pieces().len() + structure.cut_plan().copies().len()
+                    });
+                    (
+                        1 + change.authored_draft_pieces().map_or(0, <[_]>::len)
+                            + structural_targets,
+                        1,
+                        change.document().len(),
+                        0,
+                    )
+                }
                 MutationPayload::AssignMaterial(assignment) => {
                     let targets = assignment.pieces().pieces().len();
                     match assignment.material() {

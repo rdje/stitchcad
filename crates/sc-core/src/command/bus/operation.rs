@@ -174,6 +174,20 @@ pub(super) fn admit_length_replacement<H: DesignResourceSource>(
     Ok(())
 }
 
+pub(super) fn admit_draft_replacement<H: DesignResourceSource>(
+    state: &DesignGarment<H>,
+    limits: DesignResourceLimits,
+    document: &str,
+    rows: Option<&[crate::ontology::AuthoredDraftPiece]>,
+    structure: Option<&crate::design::DesignStructure>,
+) -> Result<(), CommandControlError> {
+    let mut meter = DesignResourceMeter::new(limits);
+    crate::design::charge_garment_draft_replacement(state, document, rows, structure, &mut meter)
+        .map_err(CommandControlError::Model)?;
+    meter.finish().map_err(CommandControlError::Model)?;
+    Ok(())
+}
+
 pub(super) fn admit_material_assignment<H: DesignResourceSource>(
     state: &DesignGarment<H>,
     limits: DesignResourceLimits,

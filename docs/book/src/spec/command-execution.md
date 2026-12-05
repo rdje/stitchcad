@@ -1,8 +1,8 @@
 # Implemented command execution
 
 The [command-layer contract](command-layer.md) defines the complete intended surface. This page
-describes the private owner, metadata query and individual or grouped Measurement/Material/Notch
-metadata inspect-previews and atomic in-memory metadata-group commits.
+describes the private owner, metadata query, individual and grouped mutation previews, and atomic
+in-memory commits for Measurement, Material, Notch and Draft changes.
 
 ## First executable read and private ownership
 
@@ -12,7 +12,7 @@ borrow, replacement method or commit token. Construction moves the original aggr
 reconstructing held references. This is an in-process owner; it does not authenticate a transport.
 
 execute currently implements GetPieceList; is_available describes that entry point. commit_group
-implements the three metadata mutations with finite edit capacity and explicit operation/model/retained policies. Handler availability
+implements those four mutations with finite edit capacity and explicit operation, model and retained policies. Handler availability
 is independent of the17-command typed catalog. Each execute call freshly authorizes, then checks
 the requested Design and exact revision against the private owner. Authorization failures preserve
 their original typed cause. DesignMismatch and RevisionMismatch retain the command and both actual
@@ -75,11 +75,41 @@ before its candidate clone, counting resulting owned evidence in place of the ol
 AssignMaterial [admits selected resulting reasons](command-operation-control.md#exact-prospective-selected-material-resources)
 before Piece/reason/model copies, preserving unselected fields and original target errors.
 
+## Actual draft replacement
+
+An in-process drafting host can submit the source document, its typed authored
+rows and the validated structure prepared for the current Design and revision.
+For example, a source edit that adds a panel can publish its Piece boundary and
+named cut copy in the same commit.
+
+```rust
+let payload = MutationPayload::ChangeDrafting(ChangeDrafting::with_structure(
+    document,
+    authored_rows,
+    proposed_structure,
+));
+```
+
+Core checks the candidate's Design, revision and canonical inputs against the
+current snapshot. It validates the submitted Pieces, copies and topology with
+the current material catalog, sewing graph, landmarks and garment components.
+Identity claims on the unused command reserve are refused.
+
+| Draft preview field | Meaning |
+| --- | --- |
+| `structure_changed` | Piece, copy or topology inventory differs. |
+| `changed` | Source, authored rows or structural inventory differs. |
+
+The commit publishes the validated source and structure together. An authorized
+`GetPieceList` at the new revision sees the new panel. Undo restores the previous
+snapshot and Redo restores the panel and its same cut copy. Saved-draft adapters
+currently preview their composed model separately in draft inspection.
+[Inspect a saved draft](command-line.md#inspect-a-saved-draft)
+
 ## Actual Material assignment preview
 
 CommandBus::preview now accepts AssignMaterial under fresh inspect authority; commit permission is
-unnecessary. With all three policies, is_preview_available reports the three metadata handlers,
-separately from is_available. All three prepare metadata; recipe/geometry execution remains separate.
+unnecessary. With all three policies, is_preview_available reports the four mutation handlers.
 The request carries the actual Design, actor, exact revision, retry key and explicit Piece selection.
 Constructing it grants no authority. With a supported actual garment and trusted provider:
 

@@ -75,6 +75,7 @@ impl CloseDart {
 pub struct ChangeDrafting {
     document: String,
     authored_draft_pieces: Option<Vec<crate::ontology::AuthoredDraftPiece>>,
+    structure: Option<Box<crate::design::DesignStructure>>,
 }
 
 impl ChangeDrafting {
@@ -84,6 +85,7 @@ impl ChangeDrafting {
         Self {
             document,
             authored_draft_pieces: None,
+            structure: None,
         }
     }
 
@@ -96,6 +98,22 @@ impl ChangeDrafting {
         Self {
             document,
             authored_draft_pieces: Some(pieces),
+            structure: None,
+        }
+    }
+
+    /// Submit a complete structural replacement prepared for the current Design and revision.
+    /// Existing canonical declarations, material catalog and sewing sources remain authoritative.
+    #[must_use]
+    pub fn with_structure(
+        document: String,
+        pieces: Vec<crate::ontology::AuthoredDraftPiece>,
+        structure: crate::design::DesignStructure,
+    ) -> Self {
+        Self {
+            document,
+            authored_draft_pieces: Some(pieces),
+            structure: Some(Box::new(structure)),
         }
     }
 
@@ -109,6 +127,12 @@ impl ChangeDrafting {
     #[must_use]
     pub fn authored_draft_pieces(&self) -> Option<&[crate::ontology::AuthoredDraftPiece]> {
         self.authored_draft_pieces.as_deref()
+    }
+
+    /// Exact submitted structural candidate, when present.
+    #[must_use]
+    pub fn structure(&self) -> Option<&crate::design::DesignStructure> {
+        self.structure.as_deref()
     }
 }
 

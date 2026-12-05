@@ -1,4 +1,5 @@
 //! Net actual group differences; per-step reports define the permitted semantic footprint only.
+use super::difference::DraftingChange;
 use super::{
     difference, CommandDifferenceError, CommandGroupPreviewStep, CommandLengthChange,
     CommandMaterialChange, CommandPreview,
@@ -7,7 +8,7 @@ use crate::{
     design::{DesignGarment, DesignReferenceHost},
     ontology::{Notch, SewingLandmark},
 };
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Exact net metadata changes, omitting values restored to their original state.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -49,15 +50,23 @@ pub(super) fn between<H: DesignReferenceHost + PartialEq>(
     after: &DesignGarment<H>,
     steps: &[CommandGroupPreviewStep],
 ) -> Result<CommandGroupDifference, CommandDifferenceError> {
-    let allows_drafting_change = steps.iter().any(|step| {
-        step.replay_of().is_none()
-            && matches!(step.report(), CommandPreview::Drafting(report) if report.changed)
-    });
+    let drafting_change = steps
+        .iter()
+        .filter(|step| step.replay_of().is_none())
+        .filter_map(|step| match step.report() {
+            CommandPreview::Drafting(report) if report.structure_changed => {
+                Some(DraftingChange::Structure)
+            }
+            CommandPreview::Drafting(report) if report.changed => Some(DraftingChange::Source),
+            _ => None,
+        })
+        .max()
+        .unwrap_or(DraftingChange::None);
     difference::unchanged_noncanonical_context_at_revision(
         before,
         after,
         before.inputs().revision(),
-        allows_drafting_change,
+        drafting_change,
     )?;
     let mut length_ids = BTreeSet::new();
     let mut piece_ids = BTreeSet::new();
@@ -101,30 +110,50 @@ pub(super) fn between<H: DesignReferenceHost + PartialEq>(
     }
     let originals = before.inputs().structure().pieces().pieces();
     let candidates = after.inputs().structure().pieces().pieces();
-    if originals.len() != candidates.len() {
-        return Err(CommandDifferenceError::Pieces);
-    }
     let mut materials = Vec::new();
-    for (original, candidate) in originals.iter().zip(candidates) {
-        if original.id() != candidate.id() {
+    if drafting_change == DraftingChange::Structure {
+        let candidates: BTreeMap<_, _> =
+            candidates.iter().map(|piece| (piece.id(), piece)).collect();
+        materials.extend(
+            originals
+                .iter()
+                .filter(|piece| piece_ids.contains(&piece.id()))
+                .filter_map(|original| {
+                    let candidate = candidates.get(&original.id())?;
+                    let before = &original.definition().material;
+                    let after = &candidate.definition().material;
+                    (before != after).then(|| CommandMaterialChange {
+                        piece: original.id(),
+                        before: before.clone(),
+                        after: after.clone(),
+                    })
+                }),
+        );
+    } else {
+        if originals.len() != candidates.len() {
             return Err(CommandDifferenceError::Pieces);
         }
-        if original.definition().material != candidate.definition().material {
-            if !piece_ids.contains(&original.id()) {
+        for (original, candidate) in originals.iter().zip(candidates) {
+            if original.id() != candidate.id() {
                 return Err(CommandDifferenceError::Pieces);
             }
-            materials.push(CommandMaterialChange {
-                piece: original.id(),
-                before: original.definition().material.clone(),
-                after: candidate.definition().material.clone(),
-            });
-        }
-        if original
-            .with_material_assignment(candidate.definition().material.clone())
-            .as_ref()
-            != Ok(candidate)
-        {
-            return Err(CommandDifferenceError::Pieces);
+            if original.definition().material != candidate.definition().material {
+                if !piece_ids.contains(&original.id()) {
+                    return Err(CommandDifferenceError::Pieces);
+                }
+                materials.push(CommandMaterialChange {
+                    piece: original.id(),
+                    before: original.definition().material.clone(),
+                    after: candidate.definition().material.clone(),
+                });
+            }
+            if original
+                .with_material_assignment(candidate.definition().material.clone())
+                .as_ref()
+                != Ok(candidate)
+            {
+                return Err(CommandDifferenceError::Pieces);
+            }
         }
     }
     let expected: Vec<_> = before

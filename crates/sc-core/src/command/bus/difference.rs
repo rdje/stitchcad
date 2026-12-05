@@ -49,6 +49,13 @@ impl fmt::Display for CommandDifferenceError {
 }
 impl std::error::Error for CommandDifferenceError {}
 
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum DraftingChange {
+    None,
+    Source,
+    Structure,
+}
+
 // Each pair of exhaustive patterns deliberately has no `..`: adding any owned definition field
 // requires an explicit comparison decision here. Only Pieces/landmarks are compared separately.
 pub(super) fn unchanged_context<H: DesignReferenceHost + PartialEq>(
@@ -66,14 +73,19 @@ pub(super) fn unchanged_noncanonical_context<H: DesignReferenceHost + PartialEq>
     before: &DesignGarment<H>,
     after: &DesignGarment<H>,
 ) -> Result<(), CommandDifferenceError> {
-    unchanged_noncanonical_context_at_revision(before, after, before.inputs().revision(), false)
+    unchanged_noncanonical_context_at_revision(
+        before,
+        after,
+        before.inputs().revision(),
+        DraftingChange::None,
+    )
 }
 
 pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost + PartialEq>(
     before: &DesignGarment<H>,
     after: &DesignGarment<H>,
     expected_revision: &DesignRevision,
-    allow_drafting_change: bool,
+    drafting_change: DraftingChange,
 ) -> Result<(), CommandDifferenceError> {
     let DesignGarmentDefinition {
         sewing: _,
@@ -97,7 +109,7 @@ pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost 
         drafting,
     } = after.definition();
     if original != (pockets, notions, closures, layers, hems, constructions)
-        || (!allow_drafting_change
+        || (drafting_change == DraftingChange::None
             && (original_drafting != drafting
                 || before.authored_draft_pieces() != after.authored_draft_pieces()))
     {
@@ -167,7 +179,7 @@ pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost 
         cut_plan,
         topology,
     } = before.inputs().structure().definition();
-    let original = (id, cut_plan, topology);
+    let (original_id, original_plan, original_topology) = (id, cut_plan, topology);
     let DesignStructureDefinition {
         id,
         revision,
@@ -176,7 +188,11 @@ pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost 
         cut_plan,
         topology,
     } = after.inputs().structure().definition();
-    if original != (id, cut_plan, topology) || revision != expected_revision {
+    if original_id != id
+        || revision != expected_revision
+        || (drafting_change != DraftingChange::Structure
+            && (original_plan != cut_plan || original_topology != topology))
+    {
         return Err(CommandDifferenceError::StructuralContext);
     }
     Ok(())

@@ -141,12 +141,9 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - D530 P2 fixed in `.inventory.cut`. MCP fixtures repeated stale saved IDs after adding pieces (c92272ea, rc=101). Authored-only requests reach unequal quantity and undeclared material checks (rc=0).
 - Two closed structural projection leaves (1411–12): `git show 66113735:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread` `done` (D531, authored openings and separated runs).
-- ID: `G5-SHELLS.9.draft-structure.inventory.spread-openings` `done` (1413).
-- ID: `G5-SHELLS.9.draft-structure.inventory.spread-runs` `done` (1414).
-- ID: `G5-SHELLS.9.draft-structure.inventory.copies` `done` (1415, D57 named copies).
-- ID: `G5-SHELLS.9.draft-structure.inventory.material-catalog` `done` (1416).
-- ID: `G5-SHELLS.9.draft-structure.inventory.candidate-root` `done` (1417).
-- ID: `G5-SHELLS.9.draft-structure.inventory.command-payload` `pending` (D524, bound draft model replacement and resource admission).
+- Closed inventory leaves through 1417 and D57 proof: `git show eacf035a:docs/tasks/G5-SHELLS.md`.
+- ID: `G5-SHELLS.9.draft-structure.inventory.command-payload` `done` (1418, D524).
+- ID: `G5-SHELLS.9.draft-structure.inventory.command-materials` `pending` (draft-owned material bindings).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -179,13 +176,16 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.command-payload` | `pending` | Admit the exact draft structure for atomic publication. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.command-materials` | `pending` | Admit draft-owned material declarations for session publication. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.candidate-root
-- [x] Root cause — references lacked a composed input model (MCP missing key, rc=101).
-- [x] Addressed — native candidate validates four copies, one material and 24 Piece endpoints (MCP rc=0).
-- [x] No regression — retired fold leaves candidate open. Spread, mirror and material checks pass (rc=0).
+### G5-SHELLS.9.draft-structure.inventory.command-payload
+- [x] Root cause — draft command lacked a structural payload (E0599, rc=101).
+- [x] Addressed — `design_inputs_contract command_bus::draft_structure` publishes a Piece and copy through history (rc=0).
+- [x] No regression — exact model admission, reserve cursor, request policy, group commit and authored-row history pass (22 focused cases, rc=0).
+
+D532 closed. A proposed copy claimed an unused command ID. The reserve fixture
+reproduced acceptance (rc=101). Both preview and commit now refuse (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1417.
+Seed `0e468ab0`. STITCHCAD-G1-1418.

@@ -98,6 +98,7 @@ impl IdentityReserve {
         let remaining = self.identities.iter().skip(self.consumed);
         let initial_len = remaining.len();
         IdentityStage {
+            identities: &self.identities,
             remaining,
             initial_len,
         }
@@ -117,10 +118,33 @@ impl IdentityReserve {
 
 // An iterator owns its position and borrows immutable values. No Clone contract can alias a cursor.
 pub(super) struct IdentityStage<'a> {
+    identities: &'a [EntityId],
     remaining: core::iter::Skip<core::slice::Iter<'a, EntityId>>,
     initial_len: usize,
 }
 impl IdentityStage<'_> {
+    pub(super) fn check_unused<H: DesignReferenceHost>(
+        &self,
+        garment: &DesignGarment<H>,
+    ) -> Result<(), CommandIdentityError> {
+        if self.remaining.len() == 0 {
+            return Ok(());
+        }
+        let unused_start = self.identities.len() - self.remaining.len();
+        for (identity, owner) in garment.identities() {
+            if let Ok(index) = self.identities.binary_search(&identity) {
+                if index >= unused_start {
+                    return Err(CommandIdentityError::AlreadyOwned {
+                        identity,
+                        index,
+                        owner,
+                    });
+                }
+            }
+        }
+        Ok(())
+    }
+
     // Clone only the concrete standard borrowed iterator, never an external ID provider or backing.
     // Repeated peeks leave this cursor and the original reserve unchanged.
     pub(super) fn peek_next_id(&self) -> Result<EntityId, IdError> {

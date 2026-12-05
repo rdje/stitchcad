@@ -11,7 +11,7 @@ use super::{
 };
 use crate::design::{
     DesignGarment, DesignGarmentDefinition, DesignInputs, DesignInputsDefinition, DesignSewing,
-    DesignSewingDefinition,
+    DesignSewingDefinition, DesignStructure,
 };
 use crate::ontology::AuthoredDraftPiece;
 use crate::value::LengthDeclaration;
@@ -61,6 +61,13 @@ fn charge_inputs_projected<H: DesignResourceSource>(
         sources,
         references,
     } = inputs.resource_definition();
+    let structure = match projection {
+        ResourceProjection::Drafting {
+            structure: Some(replacement),
+            ..
+        } => replacement,
+        _ => structure,
+    };
     super::structure::charge_structure_projected(structure, projection, sink)?;
     charge_parameter_resources(parameters, sink)?;
     charge_recipe_document_resources(recipe, sink)?;
@@ -139,6 +146,10 @@ fn charge_garment_projected<H: DesignResourceSource>(
         constructions,
         drafting,
     } = garment.resource_definition();
+    let (drafting, rows) = match projection {
+        ResourceProjection::Drafting { document, rows, .. } => (document, rows),
+        _ => (drafting.as_str(), garment.authored_draft_pieces()),
+    };
     sink.charge_text(
         drafting,
         DesignResourceLocation {
@@ -148,7 +159,7 @@ fn charge_garment_projected<H: DesignResourceSource>(
             index: None,
         },
     )?;
-    if let Some(pieces) = garment.authored_draft_pieces() {
+    if let Some(pieces) = rows {
         charge_authored_draft_pieces(
             pieces,
             DesignResourceLocation {
@@ -167,6 +178,24 @@ fn charge_garment_projected<H: DesignResourceSource>(
     charge_layer_inventory_resources(layers, sink)?;
     charge_hem_inventory_resources(hems, sink)?;
     charge_construction_inventory_resources(constructions, sink)
+}
+
+pub(crate) fn charge_garment_draft_replacement<H: DesignResourceSource>(
+    garment: &DesignGarment<H>,
+    document: &str,
+    rows: Option<&[AuthoredDraftPiece]>,
+    structure: Option<&DesignStructure>,
+    sink: &mut dyn DesignResourceSink,
+) -> Result<(), DesignResourceLimitError> {
+    charge_garment_projected(
+        garment,
+        ResourceProjection::Drafting {
+            document,
+            rows,
+            structure,
+        },
+        sink,
+    )
 }
 
 // The caller has resolved a real Measurement binding and checked this exact canonical identity.

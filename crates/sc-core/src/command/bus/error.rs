@@ -43,6 +43,8 @@ pub enum CommandPreviewError<E> {
     },
     /// The private staged reserve contains no unused identity.
     Identity(IdError),
+    /// A structural draft claims an identity from the command bus's unused reserve.
+    DraftIdentityReserve(Box<super::CommandIdentityError>),
     /// Original born-valid anchor/ownership cause for the proposed semantic Notch.
     Notch(NotchError),
     /// Exact actual candidate comparison found an unpermitted semantic change.
@@ -80,6 +82,7 @@ impl<E: fmt::Display> fmt::Display for CommandPreviewError<E> {
                 write!(f, "preview Piece {piece} absent at selection {index}")
             }
             Self::Identity(e) => write!(f, "preview identity: {e}"),
+            Self::DraftIdentityReserve(e) => write!(f, "preview draft identity: {e}"),
             Self::Notch(e) => write!(f, "preview Notch: {e}"),
             Self::Difference(e) => write!(f, "preview difference: {e}"),
             Self::Piece { piece, issue } => write!(f, "preview Piece {piece}: {issue}"),
@@ -103,6 +106,7 @@ impl<E: std::error::Error + 'static> std::error::Error for CommandPreviewError<E
             Self::CanonicalInputs(e) => Some(e.as_ref()),
             Self::MissingPiece { .. } => None,
             Self::Identity(e) => Some(e),
+            Self::DraftIdentityReserve(e) => Some(e.as_ref()),
             Self::Notch(e) => Some(e),
             Self::Difference(e) => Some(e),
             Self::Piece { issue, .. } => Some(issue),

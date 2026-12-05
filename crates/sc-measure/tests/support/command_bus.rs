@@ -56,6 +56,8 @@ impl Host {
 
 #[path = "command_bus/control.rs"]
 mod control;
+#[path = "command_bus/draft_structure.rs"]
+mod draft_structure;
 #[path = "command_bus/group_commit.rs"]
 mod group_commit;
 #[path = "command_bus/group_preview.rs"]

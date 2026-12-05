@@ -95,9 +95,9 @@ pub use parameters::{
 };
 pub use pockets::DesignPocketOpeningDeclaration;
 pub(crate) use resource::{
-    charge_authored_draft_pieces, charge_garment_length_replacement,
-    charge_garment_material_assignment, charge_garment_notch_append,
-    charge_garment_successor_revision,
+    charge_authored_draft_pieces, charge_garment_draft_replacement,
+    charge_garment_length_replacement, charge_garment_material_assignment,
+    charge_garment_notch_append, charge_garment_successor_revision,
 };
 pub use resource::{
     charge_buttonhole_operation_resources, charge_canonical_input_resources,

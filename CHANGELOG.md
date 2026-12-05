@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1418 — admit structural draft replacement
+
 ## STITCHCAD-G1-1417 — validate the composed draft model
 
 ## STITCHCAD-G1-1416 — bind material observations
@@ -826,7 +828,6 @@ Pre-push gate ownership and hosted checks. `git show 87db5807 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0966 — reconcile producer inventory before push (D381)
 Producer inventory and its local environment reconciled for 370 sources. `git show 41f2a095 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0965 — save requested handoff-ready pause
-Verified clean pause with the placement reference pointer. `git show 6d1d4fdc -- CHANGELOG.md`.
 ## STITCHCAD-G1-0964 — correct cache-inclusive RAM refusal (D380)
 Verified cache-adjusted historical RAM diagnostic. `git show a47d761f -- CHANGELOG.md`.
 ## STITCHCAD-G1-0963 — record authorized run and tighter RAM ceiling

@@ -61,7 +61,7 @@ pub(super) fn charge_structure_projected(
         },
     )?;
     let (length, material) = match projection {
-        ResourceProjection::Current => (None, None),
+        ResourceProjection::Current | ResourceProjection::Drafting { .. } => (None, None),
         ResourceProjection::Length(replacement) => (Some(replacement), None),
         ResourceProjection::AppendedNotch(_) => (None, None),
         ResourceProjection::SuccessorRevision(_) => (None, None),

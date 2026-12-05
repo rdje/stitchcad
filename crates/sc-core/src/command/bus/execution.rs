@@ -854,8 +854,13 @@ fn at_revision<H: DesignReferenceHost + Clone + PartialEq>(
     after
         .validate_current()
         .map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;
-    difference::unchanged_noncanonical_context_at_revision(before, &after, &revision, false)
-        .map_err(CommandPreviewError::Difference)?;
+    difference::unchanged_noncanonical_context_at_revision(
+        before,
+        &after,
+        &revision,
+        difference::DraftingChange::None,
+    )
+    .map_err(CommandPreviewError::Difference)?;
     if before.inputs().inputs() != after.inputs().inputs() {
         return Err(CommandPreviewError::Difference(
             super::CommandDifferenceError::CanonicalInputs,

@@ -29,9 +29,9 @@ mod topology;
 pub use canonical::charge_canonical_input_resources;
 pub(crate) use canonical::charge_length_declaration_resources;
 pub(crate) use composition::{
-    charge_authored_draft_pieces, charge_garment_length_replacement,
-    charge_garment_material_assignment, charge_garment_notch_append,
-    charge_garment_successor_revision,
+    charge_authored_draft_pieces, charge_garment_draft_replacement,
+    charge_garment_length_replacement, charge_garment_material_assignment,
+    charge_garment_notch_append, charge_garment_successor_revision,
 };
 pub use composition::{
     charge_design_garment_resources, charge_design_input_resources, charge_design_sewing_resources,
@@ -58,6 +58,11 @@ pub use topology::charge_topology_resources;
 #[derive(Clone, Copy)]
 pub(super) enum ResourceProjection<'a> {
     Current,
+    Drafting {
+        document: &'a str,
+        rows: Option<&'a [crate::ontology::AuthoredDraftPiece]>,
+        structure: Option<&'a super::DesignStructure>,
+    },
     Length(&'a crate::value::LengthDeclaration),
     AppendedNotch(&'a crate::ontology::Notch),
     SuccessorRevision(&'a crate::command::DesignRevision),

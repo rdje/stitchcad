@@ -52,7 +52,7 @@ impl<H: DesignResourceSource + Clone + PartialEq> PreparationBase<'_, H> {
             }
             MutationPayload::AssignMaterial(assignment) => self.prepare_material(assignment),
             MutationPayload::AddNotch(addition) => self.prepare_notch(*addition, identities),
-            MutationPayload::ChangeDrafting(change) => self.prepare_drafting(change),
+            MutationPayload::ChangeDrafting(change) => self.prepare_drafting(change, identities),
             _ => Err(CommandPreviewError::Command(Box::new(
                 CommandBusError::HandlerUnavailable { command },
             ))),
