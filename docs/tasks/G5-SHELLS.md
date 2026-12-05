@@ -193,7 +193,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.native-legend` `done` (1383).
 - ID: `G5-SHELLS.12.catalog.web-profile-lint` `done` (1384).
 - ID: `G5-SHELLS.12.catalog.native-artifact-effect` `done` (1391, D519).
-- ID: `G5-SHELLS.12.catalog.web-artifact-effect` `pending` (D519).
+- ID: `G5-SHELLS.12.catalog.web-artifact-effect` `done` (1392, D519).
+- ID: `G5-SHELLS.12.catalog.profile-values` `pending` (D519, Boolean labels).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `done` (G5-06).
@@ -208,13 +209,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.web-artifact-effect` | `pending` | Localize browser policy labels (D519). |
+| 1 | `G5-SHELLS.10.panel-height` | `pending` | Give native review panels room (D523). |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.native-artifact-effect
-- [x] Root cause — native artifact effects stay English in expanded replay (rc=1).
-- [x] Addressed — review, uncertainty and format replays render both effects through Fluent (rc=0).
-- [x] No regression — English text and typed effects agree. TypeScript, 504 messages and book (rc=0).
+### G5-SHELLS.12.catalog.web-artifact-effect
+- [x] Root cause — browser effects remained English in three expanded Wasm replays (rc=1).
+- [x] Addressed — both labels expand in edition, uncertainty and format views (rc=0).
+- [x] No regression — normal/expanded replay bytes and requests match baseline. Catalogue, markup and book (rc=0).
 ## Verification Log
 Rule POMs open. Quote count 9007199254741018 exact. Gauge 48/66, G5 1/6.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1391.
+Seed `0e468ab0`. STITCHCAD-G1-1392.

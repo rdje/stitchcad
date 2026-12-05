@@ -315,8 +315,10 @@ function profileValueLabel(value) {
   return String(value);
 }
 
-function artifactEffectLabel(effect, setup) {
-  return {blocks_release: setup?.blocks_release ?? "Blocks release", blocks_all: "Blocks all artifacts"}[effect];
+function artifactEffectLabel(effect, message) {
+  if (effect === "blocks_all") return message("profile-parameter-block-all");
+  if (effect === "blocks_release") return message("profile-parameter-block-release");
+  return undefined;
 }
 
 function ruleExplanation(explanations, id) {
@@ -344,7 +346,7 @@ function showProfilePreview(message, setup, profile, preview = profilePreview, t
     field.textContent = question?.label ?? parameter.name.replaceAll("_", " ");
     const answer = document.createElement("dd");
     const value = choice?.label ?? (unknown ? message("profile-review-unknown") : profileValueLabel(parameter.value ?? []));
-    const effect = artifactEffectLabel(parameter.artifact_effect, setup);
+    const effect = artifactEffectLabel(parameter.artifact_effect, message);
     const label = unknown ? effect : guided ? setup.required_value : states[parameter.state];
     const defaultChoice = question?.choices.find(({value}) => value === parameter.default);
     const fallback = parameter.default === undefined
@@ -1240,7 +1242,7 @@ async function start() {
       if (Object.hasOwn(parameter, "value")) details.push([shellMessage("profile-uncertainty-value"), profileValueLabel(parameter.value)]);
       if (Object.hasOwn(parameter, "default")) details.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default)]);
       if (resolution) details.push([shellMessage("profile-uncertainty-resolution"), shellMessage("profile-format-resolution", {resolution})]);
-      const effect = artifactEffectLabel(parameter.artifact_effect, profileSetup);
+      const effect = artifactEffectLabel(parameter.artifact_effect, shellMessage);
       if (effect) details.push([shellMessage("profile-uncertainty-effect"), effect]);
       if (preferenceBadge) details.push([shellMessage("profile-review-preference"), shellMessage("profile-format-preference")]);
       row.append(title);
@@ -1285,7 +1287,7 @@ async function start() {
       if (Object.hasOwn(parameter, "default")) rows.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default)]);
       if (parameter.domain?.length) rows.push([shellMessage("profile-uncertainty-allowed"), profileValueLabel(parameter.domain)]);
       if (parameter.resolve === "ask_human") rows.push([shellMessage("profile-uncertainty-resolution"), shellMessage("profile-uncertainty-ask")]);
-      const effect = artifactEffectLabel(parameter.artifact_effect, profileSetup);
+      const effect = artifactEffectLabel(parameter.artifact_effect, shellMessage);
       if (effect) rows.push([shellMessage("profile-uncertainty-effect"), effect]);
       if (parameter.provenance) rows.push([shellMessage("profile-uncertainty-provenance"), parameter.provenance]);
       if (parameter.evidence?.length) rows.push([shellMessage("profile-uncertainty-citations"), parameter.evidence.join(", ")]);

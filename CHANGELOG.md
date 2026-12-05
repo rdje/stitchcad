@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1392 — localize browser artifact effects
+
 ## STITCHCAD-G1-1391 — localize desktop artifact effects
 
 ## STITCHCAD-G1-1390 — bind and verify desktop quote counts (D522)
@@ -167,13 +169,12 @@ Preview unapproved.
 ## STITCHCAD-G1-1290 — browser DXF, HPGL and PDF checks with blockers and unapproved digests
 ## STITCHCAD-G1-1289 — desktop pinned true-scale A0/tiled A0/A3/A4 PDF and record
 ## STITCHCAD-G1-1288 — desktop pinned HPGL and record with exact width
-## STITCHCAD-G1-1287 — desktop pinned named DXF and record atomically; refusal preserves prior files
-## STITCHCAD-G1-1286 — browser pinned true-scale A0/tiled A0/A3/A4 PDF and record downloads
-## STITCHCAD-G1-1285 — browser pinned HPGL and record downloads with exact width
+## STITCHCAD-G1-1287 — atomic desktop pinned DXF and record (prior files retained on refusal)
+## STITCHCAD-G1-1286 — browser pinned true-scale A0/tiled A0/A3/A4 PDF and record
+## STITCHCAD-G1-1285 — browser pinned HPGL and record with exact width
 ## STITCHCAD-G1-1284 — browser pinned DXF and atomic record (D517)
-## STITCHCAD-G1-1283 — show desktop format policy
-Check writer inputs by stage and open the saved field.
-## STITCHCAD-G1-1282 — show desktop uncertainty and evidence
+## STITCHCAD-G1-1283 — desktop writer policy checks by stage and field
+## STITCHCAD-G1-1282 — desktop uncertainty and evidence
 Inspect saved fields and exact evidence claims.
 ## STITCHCAD-G1-1281 — show browser format policy
 Check each writer stage and open the saved field.

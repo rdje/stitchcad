@@ -184,7 +184,7 @@ for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows",
   "configurePieceControls", "showPieceCut", "showPieceMaterial",
   "configureProfileSetupControls", "configureProfileParameterControls", "configureProfileTargetControls",
   "configureProfileRuleControls", "configureProfileRequirementControls", "configureProfileCitationControls",
-  "configureProfileObservationControls", "configureProfileWithdrawalControls",
+  "configureProfileObservationControls", "configureProfileWithdrawalControls", "artifactEffectLabel",
   "configureDraftExportControls",
   "configureGradingControls", "showGrading", "showGradeComparison", "showExtremeChecks", "showGradingResult"]) {
   checkInlineCopy(functionScope(browser, name));

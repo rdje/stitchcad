@@ -255,7 +255,7 @@ The [browser](factory-profiles.md#check-format-inputs-in-the-browser) and
 [desktop](factory-profiles.md#check-format-inputs-on-desktop) format checks
 expand stage labels, policy decisions and the action that opens a saved
 field. The selected writer and policy stage keep their stored keys.
-On desktop, **Blocks release** and **Blocks all artifacts** expand in the
+In both shells, **Blocks release** and **Blocks all artifacts** expand in the
 edition review, uncertainty dashboard and format check. Each uses the
 same labels as the parameter editor.
 
