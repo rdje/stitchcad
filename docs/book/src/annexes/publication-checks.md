@@ -45,10 +45,12 @@ with the complete build inputs before producing;missing or unsafe tool inputs re
 
 An exclusive temporary root is chosen and planned under `target/scratch/` before creation.
 The child receives prepared repository-local Cargo, Rustup, build and scratch stores; valid caller
-store choices and unrelated variables survive. It runs the existing argument vector and book root:
+store choices and unrelated variables survive. The guarded build inserts the native workflow table and
+the glossary A–Z index into a private copy before passing that source to the renderer. Both the
+normal build and the G0 publication check use the guarded entry point.
 
-```text
-target/cargo-home/bin/mdbook build docs/book
+```bash
+scripts/run_make.sh book
 ```
 
 Only the child's configuration redirects output to the private root and disables creation of

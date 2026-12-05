@@ -39,6 +39,13 @@ ROOT = Path(__file__).resolve().parents[4]
 SOURCE = Path("docs/book/src")
 HTML = Path("docs/book/book")
 MAP = Path("docs/tasks/artifacts/book_publication/status.tsv")
+WORKFLOW_CHAPTER = Path("spec/command-workflows.md")
+GLOSSARY_CHAPTER = Path("spec/glossary.md")
+GLOSSARY_CENSUS = ROOT / "docs/tasks/artifacts/glossary/run_glossary_census.sh"
+GLOSSARY_MARKER = "<!-- glossary-index -->"
+WORKFLOW_TABLES = (
+    ("<!-- native-workflows -->", "sc-core", "command_workflows"),
+)
 LEARNING = [
     "learn/design-to-pattern.md", "learn/measurements-and-fit.md",
     "learn/pieces-and-assembly.md", "learn/sizes-and-grading.md",
@@ -271,7 +278,7 @@ def build_inputs(root):
     PROFILE["producer_path"](ROOT, root)
     PROFILE["workspace"](root)
     config = root / "docs/book/book.toml"
-    PROFILE["plan_producer"](ROOT, sources=(*CORE, config))
+    PROFILE["plan_producer"](ROOT, sources=(*CORE, config, GLOSSARY_CENSUS))
     _, tool_inputs = renderer()
     # The current public configuration has metadata and one built-in HTML renderer. New path or
     # command options need their own input/delegation plan before this boundary can accept them.
@@ -315,7 +322,12 @@ def build_inputs(root):
     for chapter in chapters((root / SOURCE / "SUMMARY.md").read_text()):
         PROFILE["producer_path"](ROOT, root / SOURCE / chapter)
         require(root / SOURCE / chapter in files, "BOOK_AUTHORITY", "unplanned or missing summary chapter")
-    return folders, (config, *files, *tool_inputs)
+    workflow_chapter = root / SOURCE / WORKFLOW_CHAPTER
+    require(workflow_chapter in files, "BOOK_AUTHORITY", "missing workflow chapter")
+    workflow_lines = workflow_chapter.read_text().splitlines()
+    for marker, _, _ in WORKFLOW_TABLES:
+        require(workflow_lines.count(marker) == 1, "BOOK_WORKFLOWS", f"expected one {marker}")
+    return folders, (config, GLOSSARY_CENSUS, *files, *tool_inputs)
 
 
 def publication_environment(*, create=False):
@@ -352,6 +364,48 @@ def publication_plan(root, stage=None):
     return folders, files
 
 
+def stage_book_source(root, destination, environment):
+    """Expand generated chapter sections in an owned copy of the book sources."""
+    source = root / SOURCE
+    target = destination / "src"
+    config = root / "docs/book/book.toml"
+    folders, files = source_tree(source)
+    PROFILE["plan_producer"](ROOT, sources=(*CORE, config, *files),
+                             directories=(destination, *(target / folder.relative_to(source) for folder in folders)),
+                             output_files=(destination / "book.toml", *(target / file.relative_to(source) for file in files)))
+    destination.mkdir()
+    shutil.copyfile(config, destination / "book.toml")
+    shutil.copytree(source, target)
+    chapter = target / WORKFLOW_CHAPTER
+    markdown = chapter.read_text()
+    for marker, package, example in WORKFLOW_TABLES:
+        result = subprocess.run(
+            ["cargo", "run", "--quiet", "--locked", "-j", "1", "-p", package, "--example", example],
+            cwd=ROOT, env=environment, capture_output=True, text=True,
+        )
+        table = result.stdout.strip()
+        require(result.returncode == 0 and table.startswith("| Workflow |"),
+                "BOOK_WORKFLOWS", f"{example}: {result.stderr.strip()}")
+        markdown = markdown.replace(marker, table, 1)
+    PROFILE["plan_producer"](ROOT, sources=(*CORE, chapter), mutable_sources=(chapter,), output_files=(chapter,))
+    chapter.write_text(markdown)
+
+    glossary_source = source / GLOSSARY_CHAPTER
+    part_folder = glossary_source.with_suffix("")
+    parts = tuple(file for file in files if file.is_relative_to(part_folder) and file.suffix == ".md")
+    PROFILE["plan_producer"](ROOT, sources=(*CORE, GLOSSARY_CENSUS, glossary_source, *parts))
+    result = subprocess.run(["bash", str(GLOSSARY_CENSUS), "--emit-index"], cwd=ROOT,
+                            env=dict(environment, GLOSSARY_ROOT=str(root)), capture_output=True, text=True)
+    index = result.stdout.rstrip("\n")
+    require(result.returncode == 0 and index.startswith("- ["), "BOOK_GLOSSARY",
+            result.stderr.strip() or "index generator returned no entries")
+    glossary = target / GLOSSARY_CHAPTER
+    PROFILE["plan_producer"](ROOT, sources=(*CORE, glossary), mutable_sources=(glossary,), output_files=(glossary,))
+    markdown = glossary.read_text()
+    require(markdown.splitlines().count(GLOSSARY_MARKER) == 1, "BOOK_GLOSSARY", "expected one index marker")
+    glossary.write_text(markdown.replace(GLOSSARY_MARKER, index, 1))
+
+
 def build(root):
     """Render privately, enumerate dynamic output, then publish to the existing public destination."""
     try:
@@ -362,10 +416,14 @@ def build(root):
         with temporary_root(prefix="book-builder-", dir=ROOT / "target/scratch") as stage:
             build_inputs(root)
             publication_plan(root)
-            environment = dict(publication_environment(create=True), MDBOOK_LOG="warn", RUST_LOG="warn",
-                               MDBOOK_BUILD__BUILD_DIR=json.dumps(str(stage)), MDBOOK_BUILD__CREATE_MISSING="false")
+            book = stage / "source"
+            output = stage / "rendered"
+            environment = publication_environment(create=True)
+            stage_book_source(root, book, environment)
+            environment.update(MDBOOK_LOG="warn", RUST_LOG="warn",
+                               MDBOOK_BUILD__BUILD_DIR=json.dumps(str(output)), MDBOOK_BUILD__CREATE_MISSING="false")
             executable, _ = renderer()
-            result = subprocess.run([executable, "build", "docs/book"], cwd=root, env=environment,
+            result = subprocess.run([executable, "build", str(book)], cwd=root, env=environment,
                                     capture_output=True, text=True)
             diagnostic = result.stdout + result.stderr
             require(result.returncode == 0, "BOOK_BUILD", diagnostic.strip())
@@ -382,11 +440,11 @@ def build(root):
             require(not warnings, "BOOK_BUILD_WARNING", "\n".join(warnings))
             require(build_inputs(root) == (input_dirs, inputs) and all(hashlib.sha256(file.read_bytes()).digest() == digest
                     for file, digest in identities.items()), "BOOK_AUTHORITY", "builder changed publication inputs")
-            publication_plan(root, stage)
+            publication_plan(root, output)
             if (root / HTML).exists():
                 shutil.rmtree(root / HTML)
-            publication_plan(root, stage)
-            shutil.copytree(stage, root / HTML)
+            publication_plan(root, output)
+            shutil.copytree(output, root / HTML)
         return diagnostic
     except (PROFILE["Refusal"], OSError, UnicodeError, subprocess.SubprocessError) as error:
         raise PublicationError("BOOK_AUTHORITY: " + str(error)) from None

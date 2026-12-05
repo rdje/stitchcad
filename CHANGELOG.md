@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1395 — reproduce the empty bus piece inventory (D524)
+
 ## STITCHCAD-G1-1394 — localize displayed profile Booleans
 
 ## STITCHCAD-G1-1393 — expand native details panels (D523)
@@ -182,13 +184,9 @@ Preview unapproved.
 ## STITCHCAD-G1-1281 — browser writer policy checks by stage and field
 ## STITCHCAD-G1-1280 — browser uncertainty and exact evidence
 
-## STITCHCAD-G1-1279 — link export refusals to fields
-
-Name the blocking field in CLI and MCP diagnostics.
-## STITCHCAD-G1-1278 — inspect required format fields
-Read policy and resolution for named DXF, HPGL and PDF format inputs.
-## STITCHCAD-G1-1277 — inspect profile uncertainty
-Read saved field states and badges for each exact observed claim.
+## STITCHCAD-G1-1279 — link CLI and MCP export refusals to fields
+## STITCHCAD-G1-1278 — show DXF, HPGL and PDF input policy and resolution
+## STITCHCAD-G1-1277 — show saved uncertainty states and exact claim badges
 ## STITCHCAD-G1-1276 — save desktop withdrawals
 Save the reviewed event in the open project and preserve newer disk edits.
 ## STITCHCAD-G1-1275 — preview desktop withdrawals

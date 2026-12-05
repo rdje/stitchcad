@@ -172,7 +172,12 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.8.web.package` `done` (1301).
 - ID: `G5-SHELLS.8.web.multi` `done` (1302).
 - ID: `G5-SHELLS.8.native.multi` `done` (1303).
-- ID: `G5-SHELLS.9` `pending` (parity, D517 native recheck 1287).
+- ID: `G5-SHELLS.9` `in_progress` (parity, D517 native recheck 1287).
+- ID: `G5-SHELLS.9.bridge-repro` `done` (1395, D524).
+- ID: `G5-SHELLS.9.draft-structure` `pending` (D524 P1; preserve piece/edge identity, cut, material and revision).
+- ID: `G5-SHELLS.9.inspect` `pending` (typed inspection through API, MCP and shells).
+- ID: `G5-SHELLS.9.metadata` `pending` (atomic edits and history through adapters).
+- ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
 - ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS fold 2 clicks. D499 P3 QEMU drag, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.10.panel-height` `in_review` (1393, D523).
 - ID: `G5-SHELLS.10.panel-height.verify` `pending` (live resize/focus).
@@ -186,13 +191,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.retention-2` `done` (1363).
 - 13 closed catalogue leaves (1364–1376): `git show e365efd630b5f499accd6f30ca60981cddb15a5c:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.12.catalog.retention-3` `done` (1377).
-- ID: `G5-SHELLS.12.catalog.native-observation-review` `done` (1378).
-- ID: `G5-SHELLS.12.catalog.web-withdrawal-inputs` `done` (1379).
-- ID: `G5-SHELLS.12.catalog.native-withdrawal-inputs` `done` (1380).
-- ID: `G5-SHELLS.12.catalog.web-withdrawal-review` `done` (1381).
-- ID: `G5-SHELLS.12.catalog.native-withdrawal-review` `done` (1382).
-- ID: `G5-SHELLS.12.catalog.native-legend` `done` (1383).
-- ID: `G5-SHELLS.12.catalog.web-profile-lint` `done` (1384).
+- 7 closed catalogue leaves (1378–1384): `git show 3151a103974c45c7509e8f9dadf5f1a92d0be819:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.12.catalog.native-artifact-effect` `done` (1391, D519).
 - ID: `G5-SHELLS.12.catalog.web-artifact-effect` `done` (1392, D519).
 - ID: `G5-SHELLS.12.catalog.profile-values` `done` (1394, D519).
@@ -200,23 +199,18 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `done` (G5-06).
 - 14 closed quote leaves (1304–1317): `git show e365efd630b5f499accd6f30ca60981cddb15a5c:docs/tasks/G5-SHELLS.md`.
-- ID: `G5-SHELLS.13.order-counts.contract` `done` (1385).
-- ID: `G5-SHELLS.13.order-counts.wasm` `done` (1386).
-- ID: `G5-SHELLS.13.order-counts.web` `done` (1387).
-- ID: `G5-SHELLS.13.order-counts.native-transport` `done` (1388).
-- ID: `G5-SHELLS.13.order-counts.native` `done` (1389).
-- ID: `G5-SHELLS.13.order-counts.verify` `done` (1390, D522).
+- Six closed order count leaves (1385–1390, D522): `git show 3151a103974c45c7509e8f9dadf5f1a92d0be819:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.14` `pending` (G5 exit/G6 handoff).
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9` | `pending` | Verify workflow parity. |
+| 1 | `G5-SHELLS.9.draft-structure` | `pending` | Bridge saved draft authorship and the bus inventory (D524). |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.profile-values
-- [x] Root cause — expanded desktop and Wasm replays left Boolean labels in English (rc=1).
-- [x] Addressed — shared Yes/No messages in both shells and renderer lint (rc=0).
-- [x] No regression — exact saved images, typed values, TypeScript, 505 IDs and book (rc=0).
+### G5-SHELLS.9.bridge-repro
+- [x] Root cause — run evaluate and draft for the reference skirt; exact-revision GetPieceList returned 0 versus 5 drawn pieces (rc=101).
+- [x] Addressed — session build starts with an empty PieceInventory; ChangeDrafting replaces only its document. Bridge and adapter checks have owners.
+- [x] No regression — removed the temporary test. Core workflow contract, book and gauge pass (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1394.
+Seed `0e468ab0`. STITCHCAD-G1-1395.

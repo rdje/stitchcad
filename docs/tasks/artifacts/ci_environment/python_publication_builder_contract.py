@@ -62,13 +62,21 @@ def before_control():
 
 def book(label):
     root = WORK / label
-    config, summary, chapter, stale = (root / path for path in (
-        'docs/book/book.toml', 'docs/book/src/SUMMARY.md', 'docs/book/src/intro.md', 'docs/book/book/stale.css'))
-    PROFILE['prepare_producer'](ROOT, sources=CORE, directories=tuple({path.parent for path in (config, summary, chapter, stale)}),
-                                output_files=(config, summary, chapter, stale))
+    config, summary, chapter, workflow, glossary, part, stale = (root / path for path in (
+        'docs/book/book.toml', 'docs/book/src/SUMMARY.md', 'docs/book/src/intro.md',
+        'docs/book/src/spec/command-workflows.md', 'docs/book/src/spec/glossary.md',
+        'docs/book/src/spec/glossary/model.md', 'docs/book/book/stale.css'))
+    files = (config, summary, chapter, workflow, glossary, part, stale)
+    PROFILE['prepare_producer'](ROOT, sources=CORE, directories=tuple({path.parent for path in files}),
+                                output_files=files)
     config.write_bytes((ROOT / 'docs/book/book.toml').read_bytes())
-    summary.write_text('# Summary\n\n- [Introduction](intro.md)\n')
+    summary.write_text('# Summary\n\n- [Introduction](intro.md)\n- [Workflows](spec/command-workflows.md)\n'
+                       '- [Glossary](spec/glossary.md)\n')
     chapter.write_text('# Introduction\n\nA controlled publication.\n')
+    workflow.write_text('# Workflows\n\n<!-- native-workflows -->\n')
+    glossary.write_text('# Glossary\n\n## The terms, A–Z\n\n<!-- glossary-index -->\n')
+    part.write_text('# Model\n\n| Term | Meaning | Object | Also called | Token |\n'
+                    '| --- | --- | --- | --- | --- |\n| Sample term | A fixture entry | model | — | — |\n')
     stale.write_text('old output\n')
     return root
 
@@ -87,11 +95,15 @@ def capture(label, script=None, *, result='success'):
         PROFILE['prepare_producer'](ROOT, sources=CORE, directories=(folder,), output_files=(folder / 'old.txt', file))
         (folder / 'old.txt').write_text('old directory output')
         file.write_text('old file output')
-    inputs = {root / 'docs/book/book.toml', root / 'docs/book/src/SUMMARY.md', root / 'docs/book/src/intro.md',
+    config = root / 'docs/book/book.toml'
+    book_source = root / 'docs/book/src'
+    source_files = ('SUMMARY.md', 'intro.md', 'spec/command-workflows.md', 'spec/glossary.md', 'spec/glossary/model.md')
+    glossary_census = ROOT / 'docs/tasks/artifacts/glossary/run_glossary_census.sh'
+    inputs = {config, *(book_source / file for file in source_files), glossary_census,
               ROOT / 'scripts/book_tool.py', PROFILE_SOURCE, ROOT / 'target/cargo-home/bin/mdbook'}
     frozen = {path: path.read_bytes() for path in (*CORE, *inputs)}
     before = snapshot(html)
-    originals = subprocess.run, shutil.rmtree, shutil.copytree, Path.mkdir
+    originals = subprocess.run, shutil.rmtree, shutil.copytree, Path.mkdir, shutil.copyfile, Path.write_text
     real_profile = ns['PROFILE']
     saved = dict(os.environ)
     stores = {name: str(WORK / 'caller-stores' / name.lower()) for name in PROFILE['STORES']}
@@ -100,9 +112,11 @@ def capture(label, script=None, *, result='success'):
                       GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0='core.worktree', GIT_CONFIG_VALUE_0=str(WORK))
     os.environ.update(stores, PUBLICATION_BUILDER_CALLER='preserved', **git_values)
     planned, activated, rendered, published, removed = [], [], [], [], []
-    declared_files, declared_inputs, declared_dirs = set(), set(), set()
+    declared_inputs = set()
     latest, checkpoint = {}, 0
     stages = set()
+    workflows = [('sc-core', 'command_workflows')]
+    compiled = []
 
     def direct():
         return sys._getframe(2).f_globals is ns
@@ -110,8 +124,6 @@ def capture(label, script=None, *, result='success'):
     def plan(selected_root, **kwargs):
         assert selected_root == ROOT
         declared_inputs.update(kwargs.get('sources', ()))
-        declared_dirs.update(kwargs.get('directories', ()))
-        declared_files.update(kwargs.get('output_files', ()))
         planned.append(kwargs)
         latest.clear(); latest.update(kwargs)
         return real_profile['plan_producer'](selected_root, **kwargs)
@@ -123,28 +135,47 @@ def capture(label, script=None, *, result='success'):
         return real_profile['environment_for'](selected_root, variables, create=create)
 
     def child(argv, **kwargs):
-        if argv[:1] != [str(ROOT / 'target/cargo-home/bin/mdbook')]:
-            environment = kwargs['env']
-            assert not set(git_values) & set(environment), 'publication index query inherited unrelated Git authority'
-            assert environment['GIT_CONFIG_NOSYSTEM'] == '1' and environment['GIT_CONFIG_GLOBAL'] == os.devnull
-            assert environment['GIT_OPTIONAL_LOCKS'] == '0' and environment['GIT_LITERAL_PATHSPECS'] == '1'
-            return originals[0](argv, **kwargs)
-        assert argv == [str(ROOT / 'target/cargo-home/bin/mdbook'), 'build', 'docs/book'] and kwargs['cwd'] == root
-        assert inputs <= declared_inputs and activated, 'publication builder unprepared dispatch'
         environment = kwargs['env']
-        assert not set(git_values) & set(environment), 'publication renderer inherited unrelated Git authority'
+        assert not set(git_values) & set(environment), 'publication index query inherited unrelated Git authority'
+        assert environment['GIT_CONFIG_NOSYSTEM'] == '1' and environment['GIT_CONFIG_GLOBAL'] == os.devnull
+        assert environment['GIT_OPTIONAL_LOCKS'] == '0' and environment['GIT_LITERAL_PATHSPECS'] == '1'
+        if argv[0] == 'git':
+            return originals[0](argv, **kwargs)
+        assert inputs <= declared_inputs and activated, 'publication builder unprepared dispatch'
         assert all(environment.get(key) == value for key, value in stores.items()), 'publication builder caller stores reset'
         assert environment['PUBLICATION_BUILDER_CALLER'] == 'preserved'
+        if argv[0] == 'cargo':
+            package, example = workflows[len(compiled)]
+            assert argv == ['cargo', 'run', '--quiet', '--locked', '-j', '1', '-p', package, '--example', example]
+            assert kwargs['cwd'] == ROOT
+            compiled.append(example)
+            return subprocess.CompletedProcess(argv, 0, f'| Workflow |\n| --- |\n| {example} |\n', '')
+        if argv[0] == 'bash':
+            assert argv == ['bash', str(glossary_census), '--emit-index'] and kwargs['cwd'] == ROOT
+            assert environment['GLOSSARY_ROOT'] == str(root)
+            assert {glossary_census, book_source / 'spec/glossary.md', book_source / 'spec/glossary/model.md'} <= set(
+                latest.get('sources', ()))
+            return originals[0](argv, **kwargs)
         assert environment['MDBOOK_LOG'] == environment['RUST_LOG'] == 'warn'
         assert environment.get('MDBOOK_BUILD__CREATE_MISSING') == 'false', 'publication builder source creation enabled'
         stage = Path(json.loads(environment['MDBOOK_BUILD__BUILD_DIR']))
-        assert stage.is_relative_to(ROOT / 'target/scratch') and stage in stages
-        assert stage in declared_dirs, 'publication stage outside directory plan'
-        files = stage / 'intro.html', stage / 'css/generated.css'
-        PROFILE['prepare_producer'](ROOT, sources=CORE, directories=(files[1].parent,), output_files=files)
+        source = stage.parent / 'source'
+        assert stage.name == 'rendered' and stage.parent in stages
+        assert argv == [str(ROOT / 'target/cargo-home/bin/mdbook'), 'build', str(source)] and kwargs['cwd'] == root
+        assert compiled == [example for _, example in workflows]
+        chapter = (source / 'src/spec/command-workflows.md').read_text()
+        assert all(f'| {example} |' in chapter for example in compiled)
+        assert '<!-- native-workflows -->' not in chapter
+        glossary = (source / 'src/spec/glossary.md').read_text()
+        assert '- [Sample term](glossary/model.md)' in glossary and '<!-- glossary-index -->' not in glossary
+        files = (stage / 'intro.html', stage / 'css/generated.css', stage / 'spec/command-workflows.html',
+                 stage / 'spec/glossary.html')
+        PROFILE['prepare_producer'](ROOT, sources=CORE, directories=tuple(file.parent for file in files), output_files=files)
         if result != 'missing-output':
             files[0].write_text('<h1 id="intro">Controlled</h1>')
         files[1].write_text('body { color: black; }')
+        files[2].write_text('<h1 id="workflows">Workflows</h1>')
+        files[3].write_text('<h1 id="glossary">Glossary</h1>')
         if result == 'input-change':
             selected = root / 'docs/book/src/intro.md'
             PROFILE['plan_producer'](ROOT, sources=(*CORE, selected), mutable_sources=(selected,), output_files=(selected,))
@@ -158,8 +189,11 @@ def capture(label, script=None, *, result='success'):
 
     def mkdir(path, *args, **kwargs):
         if direct():
-            assert path in declared_dirs and activated, 'publication temporary creation without plan'
-            stages.add(path)
+            assert path in latest.get('directories', ()) and activated, 'publication temporary creation without plan'
+            if path.parent == ROOT / 'target/scratch':
+                stages.add(path)
+            else:
+                assert path.parent in stages and path.name == 'source'
         return originals[3](path, *args, **kwargs)
 
     def ready(stage):
@@ -183,17 +217,37 @@ def capture(label, script=None, *, result='success'):
 
     def copy(source, destination, *args, **kwargs):
         if direct():
-            assert Path(source) in stages and Path(destination) == html
-            ready(Path(source)); published.append(Path(destination))
+            source, destination = Path(source), Path(destination)
+            if source == book_source:
+                assert destination.name == 'src' and destination.parent.parent in stages
+                assert {source / file for file in source_files} <= set(latest.get('sources', ()))
+                assert {destination / file for file in source_files} <= set(latest.get('output_files', ()))
+            else:
+                assert source.parent in stages and source.name == 'rendered' and destination == html
+                ready(source); published.append(destination)
         return originals[2](source, destination, *args, **kwargs)
+
+    def copy_file(source, destination, *args, **kwargs):
+        if direct():
+            assert Path(source) == config and Path(source) in latest.get('sources', ())
+            assert Path(destination) in latest.get('output_files', ()), 'publication staged copy outputs omitted'
+        return originals[4](source, destination, *args, **kwargs)
+
+    def write(path, *args, **kwargs):
+        if direct():
+            assert path in latest.get('mutable_sources', ()) and path in latest.get('output_files', ()), (
+                'publication staged chapter rewrite lacks authority')
+        return originals[5](path, *args, **kwargs)
 
     try:
         ns['PROFILE'] = dict(real_profile, plan_producer=plan, environment_for=environment)
         subprocess.run, shutil.rmtree, shutil.copytree, Path.mkdir = child, remove, copy, mkdir
+        shutil.copyfile, Path.write_text = copy_file, write
         if result in ('success', 'shape-change'):
             assert ns['build'](root) == ''
             assert published == removed == [html]
-            assert {path.relative_to(html).as_posix() for path in html.rglob('*') if path.is_file()} == {'intro.html', 'css/generated.css'}
+            assert {path.relative_to(html).as_posix() for path in html.rglob('*') if path.is_file()} == {
+                'intro.html', 'css/generated.css', 'spec/command-workflows.html', 'spec/glossary.html'}
         else:
             try:
                 ns['build'](root)
@@ -214,7 +268,7 @@ def capture(label, script=None, *, result='success'):
         assert os.environ['PUBLICATION_BUILDER_CALLER'] == 'preserved'
         assert all(os.environ[key] == value for key, value in git_values.items())
     finally:
-        subprocess.run, shutil.rmtree, shutil.copytree, Path.mkdir = originals
+        subprocess.run, shutil.rmtree, shutil.copytree, Path.mkdir, shutil.copyfile, Path.write_text = originals
         os.environ.clear(); os.environ.update(saved)
         if result == 'input-change':
             selected = root / 'docs/book/src/intro.md'
@@ -231,7 +285,8 @@ def capture(label, script=None, *, result='success'):
                 PROFILE['plan_producer'](ROOT, sources=(*CORE, *files), directories=folders, output_files=files)
                 shutil.rmtree(stage)
         assert all(path.read_bytes() == data for path, data in frozen.items() if path in CORE)
-    print('publication builder capture:', result, len(planned), 'plans; original argv/cwd/warnings; complete inputs/generated files; exact source/store bytes; temporary cleanup')
+    print('publication builder capture:', result, len(planned),
+          'plans; private source and renderer argv; complete inputs/generated files; exact source/store bytes')
 
 
 def physical_controls():
@@ -513,9 +568,14 @@ def omission_controls():
          'sources=CORE, output_files=generated_files', 'publication generated input plan omitted'),
         ('source-creation', 'MDBOOK_BUILD__CREATE_MISSING="false"', 'MDBOOK_BUILD__CREATE_MISSING="true"',
          'publication builder source creation enabled'),
-        ('stores', 'dict(publication_environment(create=True), MDBOOK_LOG=',
-         'dict({key: value for key, value in publication_environment(create=True).items() if key not in PROFILE["STORES"]}, MDBOOK_LOG=',
+        ('stores', '            environment = publication_environment(create=True)\n',
+         '            environment = {key: value for key, value in publication_environment(create=True).items()\n'
+         '                           if key not in PROFILE["STORES"]}\n',
          'publication builder caller stores reset'),
+        ('copy-inputs', 'output_files=(destination / "book.toml", *(target / file.relative_to(source) for file in files)))',
+         'output_files=())', 'publication staged copy outputs omitted'),
+        ('table-write', '    PROFILE["plan_producer"](ROOT, sources=(*CORE, chapter), mutable_sources=(chapter,), output_files=(chapter,))\n',
+         '', 'publication staged chapter rewrite lacks authority'),
     )
     for label, before, after, reason in faults:
         assert source.count(before) == 1, label
@@ -526,7 +586,7 @@ def omission_controls():
         else:
             raise AssertionError(('publication builder omission escaped', label))
         reds += 1
-    print('publication builder: five actual input/generated-input/file/source-creation/store guard assertion reds; no native child')
+    print('publication builder: seven actual input/output/source-creation/store/copy/rewrite assertion reds')
     before = '                   if not key.upper().startswith("GIT_")'
     assert source.count(before) == 1
     try:
@@ -553,10 +613,10 @@ def omission_controls():
          'publication builder failure accepted'),
         ('exit-status', '            require(result.returncode == 0, "BOOK_BUILD", diagnostic.strip())\n', '', 'failure',
          'publication builder failure accepted'),
-        ('publish-recheck', '            publication_plan(root, stage)\n            shutil.copytree',
+        ('publish-recheck', '            publication_plan(root, output)\n            shutil.copytree',
          '            shutil.copytree', 'success', 'publication effect recheck omitted'),
         ('teardown-plan', '            PROFILE["plan_producer"](ROOT, sources=(*CORE, *files), directories=folders,\n                                     output_files=files)\n',
-         '', 'success', 'publication effect recheck omitted'),
+         '', 'success', 'publication generated file plan omitted'),
     ):
         assert source.count(before) == 1, label
         try:

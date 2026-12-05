@@ -6,17 +6,14 @@ use sc_core::command::{
 };
 use std::collections::BTreeSet;
 
-const BOOK: &str = include_str!("../../../docs/book/src/spec/command-workflows.md");
+#[path = "../examples/command_workflows.rs"]
+mod native_example;
 
 #[test]
-fn generated_book_registry_matches_all_public_declarations_without_missing_or_stale_rows() {
-    let table = BOOK
-        .split_once("<!-- native-workflows:start -->")
-        .expect("generated table start")
-        .1
-        .split_once("<!-- native-workflows:end -->")
-        .expect("generated table end")
-        .0;
+fn generated_registry_matches_all_public_declarations_without_missing_or_stale_rows() {
+    let mut markdown = Vec::new();
+    native_example::write_catalog(&mut markdown).expect("native catalog renders");
+    let table = String::from_utf8(markdown).expect("Markdown text");
     let rows = table
         .lines()
         .filter(|line| line.starts_with("| "))

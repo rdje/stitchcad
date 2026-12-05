@@ -22,7 +22,7 @@
 #                   cited clause heading; a `roadmap §n` / `ADR-n` citation exists in ROADMAP.md;
 #                   a `LEAF` citation names a leaf some tree declares
 #   R2 safety       the terms roadmap §7.6 and ADR-0004 name as safety-relevant still carry their ⚠
-#   I1 index        the glossary's A–Z index equals the index derived from the parts, both directions
+#   I1 index        the glossary source holds one marker for the A–Z index generated during publication
 #   C1 coverage     every machine token the specification chapters use (the glossary excluded) is
 #                   accounted for: owned or cross-referenced by the glossary, declared by the chapter
 #                   that uses it (first cell of one of its table rows), or exempted below with a reason.
@@ -46,12 +46,32 @@
 #
 # Usage:  bash docs/tasks/artifacts/glossary/run_glossary_census.sh
 #         bash docs/tasks/artifacts/glossary/run_glossary_census.sh --emit-index
+#         bash docs/tasks/artifacts/glossary/run_glossary_census.sh --check-index-source < docs/book/src/spec/glossary.md
 #         GLOSSARY_ROOT=<dir> bash docs/tasks/artifacts/glossary/run_glossary_census.sh
 # Output: per-section tables, then
 #         `glossary census: <terms> terms / <parts> parts / <tokens> tokens / <failures> failure(s)`
 #         exit 1 on any failure, exit 2 when an input is missing.
 set -uo pipefail
 export LC_ALL=C
+
+check_index_source() {
+  awk '
+    /^## The terms, A–Z$/ { sections++; section = 1; next }
+    /^## / { section = 0 }
+    /^<!-- glossary-index -->$/ { markers++; placed += section; next }
+    section && NF { contents = 1 }
+    END {
+      if (sections != 1 || markers != 1 || placed != 1 || contents) {
+        print "  x glossary A–Z source must contain only one index marker" > "/dev/stderr"
+        exit 1
+      }
+    }'
+}
+
+if [ "${1:-}" = "--check-index-source" ]; then
+  check_index_source
+  exit $?
+fi
 
 ROOT="${GLOSSARY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 cd "$ROOT" || { echo "glossary census: REFUSED — cannot enter $ROOT" >&2; exit 2; }
@@ -63,6 +83,41 @@ PARTS_DIR="$SPEC/glossary"
 ROADMAP="ROADMAP.md"
 TASKS="docs/tasks"
 
+part_files() { find "$PARTS_DIR" -name '*.md' -type f | LC_ALL=C sort; }
+
+glossary_entries() {
+  local parts
+  parts="$(part_files)" || return
+  [ -n "$parts" ] || return 1
+  while IFS= read -r part; do
+    awk -F'|' -v part="$part" '
+      function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
+      /^\|/ {
+        t = trim($2)
+        if (t == "Term" || t ~ /^:?-+:?$/) next
+        if (NF != 7) { printf "%s\t%d\tARITY\t%d\t\t\t\n", part, NR, NF - 2; next }
+        printf "%s\t%d\t%s\t%s\t%s\t%s\t%s\n", part, NR, t, trim($3), trim($4), trim($5), trim($6)
+      }' "$part" || return
+  done <<< "$parts"
+}
+
+[ -f "$GLOSSARY" ] || { echo "glossary census: REFUSED — $GLOSSARY not found" >&2; exit 2; }
+[ -d "$PARTS_DIR" ] || { echo "glossary census: REFUSED — $PARTS_DIR not found" >&2; exit 2; }
+
+if [ "${1:-}" = "--emit-index" ]; then
+  check_index_source < "$GLOSSARY" || exit 1
+  glossary_entries | awk -F'\t' '
+    $3 == "ARITY" { invalid = 1; next }
+    {
+      term = $3; sub(/ ⚠$/, "", term); gsub(/`/, "", term)
+      n = split($1, path, "/"); printf "%s\tglossary/%s\n", term, path[n]
+    }
+    END { if (invalid) exit 1 }
+  ' | LC_ALL=C sort -f | awk -F'\t' '{ printf "- [%s](%s)\n", $1, $2 }'
+  exit $?
+fi
+
+[ -f "$ROADMAP" ] || { echo "glossary census: REFUSED — $ROADMAP not found" >&2; exit 2; }
 SCRATCH="$(mktemp -d)"
 trap 'rm -rf "$SCRATCH"' EXIT
 
@@ -102,8 +157,6 @@ landmark	ontology §2.1: a factory dispute about a measurement is a dispute abou
 EOF
 
 ENTRIES="$SCRATCH/entries.tsv"
-INDEX_DERIVED="$SCRATCH/index_derived.tsv"
-INDEX_TRACKED="$SCRATCH/index_tracked.tsv"
 GLOSSARY_TOKENS="$SCRATCH/tokens_glossary.txt"
 EXEMPT_TOKENS="$SCRATCH/tokens_exempt.txt"
 USED_PAIRS="$SCRATCH/tokens_used.tsv"
@@ -115,17 +168,10 @@ LEAVES="$SCRATCH/leaves.txt"
 ADRS="$SCRATCH/adrs.txt"
 MD_FILES="$SCRATCH/md_files.txt"
 
-for f in "$GLOSSARY" "$ROADMAP"; do
-  [ -f "$f" ] || { echo "glossary census: REFUSED — $f not found" >&2; exit 2; }
-done
-[ -d "$PARTS_DIR" ] || { echo "glossary census: REFUSED — $PARTS_DIR not found" >&2; exit 2; }
-
 fails=0
 bad() { printf '  x %s\n' "$1" >&2; fails=$((fails + 1)); }
 # count_lines: a line count that never doubles on grep's exit status (DEV_NOTES 2026-09-04 lesson)
 count_lines() { local n; n=$(grep -c . "$1"); printf '%s' "${n:-0}"; }
-
-part_files() { find "$PARTS_DIR" -name '*.md' -type f | LC_ALL=C sort; }
 
 # ── lookup tables, built once, so no rule shells out per cell ─────────────────────────────────
 {
@@ -142,30 +188,10 @@ grep -ohE 'ADR-[0-9]+' "$ROADMAP" | LC_ALL=C sort -u > "$ADRS"
 find "$BOOK_SRC" -name '*.md' -type f | LC_ALL=C sort > "$MD_FILES"
 
 # ── the entry stream: part TAB line TAB term TAB meaning TAB object TAB also-called TAB token ──
-for p in $(part_files); do
-  awk -F'|' -v part="$p" '
-    function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
-    /^\|/ {
-      t = trim($2)
-      if (t == "Term" || t ~ /^:?-+:?$/) next
-      if (NF != 7) { printf "%s\t%d\tARITY\t%d\t\t\t\n", part, NR, NF - 2; next }
-      printf "%s\t%d\t%s\t%s\t%s\t%s\t%s\n", part, NR, t, trim($3), trim($4), trim($5), trim($6)
-    }' "$p"
-done > "$ENTRIES"
+glossary_entries > "$ENTRIES" || exit 1
 
 terms_total=$(awk -F'\t' '$3 != "ARITY"' "$ENTRIES" | grep -c .)
 parts_total=$(part_files | grep -c .)
-
-# the derived A–Z index: term (⚠ and backticks stripped) TAB its part, in reading order
-awk -F'\t' '$3 != "ARITY" {
-  term = $3; sub(/ ⚠$/, "", term); gsub(/`/, "", term)
-  n = split($1, seg, "/"); printf "%s\tglossary/%s\n", term, seg[n]
-}' "$ENTRIES" | LC_ALL=C sort -f > "$INDEX_DERIVED"
-
-if [ "${1:-}" = "--emit-index" ]; then
-  awk -F'\t' '{ printf "- [%s](%s)\n", $1, $2 }' "$INDEX_DERIVED"
-  exit 0
-fi
 
 echo "=== glossary census ==="
 
@@ -369,19 +395,13 @@ r2_n=${r2_out##*COUNT }
 [ -n "${r2_out%%COUNT*}" ] && printf '%s' "${r2_out%%COUNT*}"
 fails=$((fails + r2_n))
 
-# ── I1 the A–Z index agrees with the parts ────────────────────────────────────────────────────
+# ── I1 only the generator's marker belongs in the chapter source ────────────────────────────
 echo "-- I1 the A–Z index"
-awk '/^## /{s = 0} /^## The terms, A–Z/{s = 1; next} s && /^- \[/{
-       match($0, /\[[^]]*\]/); t = substr($0, RSTART + 1, RLENGTH - 2)
-       rest = substr($0, RSTART + RLENGTH)
-       match(rest, /\(([^)]*)\)/); p = substr(rest, RSTART + 1, RLENGTH - 2)
-       printf "%s\t%s\n", t, p }' "$GLOSSARY" | LC_ALL=C sort -f > "$INDEX_TRACKED"
-drift=0
-while IFS= read -r l; do [ -n "$l" ] && { bad "defined in a part but missing from the A–Z index: $l"; drift=$((drift + 1)); }; done \
-  < <(comm -23 <(LC_ALL=C sort "$INDEX_DERIVED") <(LC_ALL=C sort "$INDEX_TRACKED"))
-while IFS= read -r l; do [ -n "$l" ] && { bad "in the A–Z index but defined by no part: $l"; drift=$((drift + 1)); }; done \
-  < <(comm -13 <(LC_ALL=C sort "$INDEX_DERIVED") <(LC_ALL=C sort "$INDEX_TRACKED"))
-echo "  indexed: $(count_lines "$INDEX_TRACKED") · derived: $(count_lines "$INDEX_DERIVED") · drift: $drift"
+if check_index_source < "$GLOSSARY"; then
+  echo "  source marker present; index generated during publication"
+else
+  fails=$((fails + 1))
+fi
 
 # ── C1 token coverage in the specification set ────────────────────────────────────────────────
 echo "-- C1 every machine token the spec set uses is accounted for"

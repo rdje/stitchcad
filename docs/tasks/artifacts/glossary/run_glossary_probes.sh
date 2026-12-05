@@ -8,13 +8,13 @@
 # tree is never mutated.
 #
 #   REAL-1          the census passes on this repository as it stands
-#   REAL-2          `--emit-index` reproduces the tracked A–Z index byte for byte, so the index cannot
-#                   drift from the parts it is derived from
+#   REAL-2          `--emit-index` derives every entry and follows a changed glossary part
 #   DUP-TOKEN       two entries owning one token is refused (T2 — one token, one meaning)
 #   DANGLING-REF    a `→` cross-reference to a token nothing owns is refused (T3)
 #   DEAD-CLAUSE     a canonical-object cell citing a clause the chapter does not have is refused (R1)
 #   SAFETY-LOST     a safety-relevant term that lost its ⚠ is refused (R2)
-#   INDEX-DRIFT     a term defined in a part but missing from the A–Z index is refused (I1)
+#   INDEX-STORED    a generated row in the authored chapter is refused (I1)
+#   INDEX-MARKER    the missing generation marker is refused (I1)
 #   UNDECLARED      a machine token used by a chapter and declared nowhere is refused (C1)
 #   ARITY           an entry row with the wrong cell count is refused (S1)
 #   MISSING         a root with no glossary REFUSES (exit 2) rather than reporting green over nothing
@@ -57,13 +57,16 @@ fi
 
 # ---------------------------------------------------------------- REAL-2: the index is derived, not typed
 D="$WORK/index"; mkroot "$D"
-tracked="$(awk '/^## /{s=0} /^## The terms, A–Z/{s=1; next} s && /^- \[/' "$D/docs/book/src/spec/glossary.md")"
-emitted="$(GLOSSARY_ROOT="$D" bash "$CENSUS" --emit-index)"
-if [ -n "$emitted" ] && [ "$tracked" = "$emitted" ]; then
-  ok REAL-2 "--emit-index reproduces the tracked A–Z index byte for byte ($(grep -c . <<<"$emitted") entries)"
+terms="$(sed -nE 's/^glossary census: ([0-9]+) terms.*/\1/p' <<<"$out")"
+entry='- [net line](glossary/recipe-and-pieces.md)'
+emitted="$(GLOSSARY_ROOT="$D" bash "$CENSUS" --emit-index)"; rc=$?
+sedfile "$D/docs/book/src/spec/glossary/recipe-and-pieces.md" '/^| net line ⚠ |/d'
+changed="$(GLOSSARY_ROOT="$D" bash "$CENSUS" --emit-index)"; changed_rc=$?
+if [ "$rc" -eq 0 ] && [ "$changed_rc" -eq 0 ] && [ "$(grep -c . <<<"$emitted")" = "$terms" ] \
+   && grep -Fxq -- "$entry" <<<"$emitted" && [ "$changed" = "$(grep -Fxv -- "$entry" <<<"$emitted")" ]; then
+  ok REAL-2 "--emit-index covers all $terms terms and drops exactly the deleted term"
 else
-  bad REAL-2 "the tracked index and the derived index differ, so one of them is hand-carried" \
-      "$(diff <(printf '%s\n' "$tracked") <(printf '%s\n' "$emitted") | head -10)"
+  bad REAL-2 "the derived index did not match the glossary census and the single-term edit" ""
 fi
 
 # ---------------------------------------------------------------- DUP-TOKEN (T2)
@@ -106,14 +109,25 @@ else
   bad SAFETY-LOST "a safety-relevant term lost its mark and the census did not notice (exit=$rc)" "$out"
 fi
 
-# ---------------------------------------------------------------- INDEX-DRIFT (I1)
-D="$WORK/indexdrift"; mkroot "$D"
-sedfile "$D/docs/book/src/spec/glossary.md" '/^- \[net line\]/d'
+# ---------------------------------------------------------------- INDEX-STORED (I1)
+D="$WORK/index-stored"; mkroot "$D"
+sedfile "$D/docs/book/src/spec/glossary.md" '/^<!-- glossary-index -->$/a\
+- [net line](glossary/recipe-and-pieces.md)'
 out="$(run "$D")"; rc=$?
-if [ "$rc" -eq 1 ] && grep -q 'missing from the A–Z index: net line' <<<"$out"; then
-  ok INDEX-DRIFT "a term dropped from the A–Z index is refused by name (exit=$rc)"
+if [ "$rc" -eq 1 ] && grep -q 'glossary A–Z source must contain only one index marker' <<<"$out"; then
+  ok INDEX-STORED "a generated row in the authored chapter is refused (exit=$rc)"
 else
-  bad INDEX-DRIFT "index drift was not refused (exit=$rc)" "$out"
+  bad INDEX-STORED "a generated row in the authored chapter was accepted (exit=$rc)" "$out"
+fi
+
+# ---------------------------------------------------------------- INDEX-MARKER (I1)
+D="$WORK/index-marker"; mkroot "$D"
+sedfile "$D/docs/book/src/spec/glossary.md" '/^<!-- glossary-index -->$/d'
+out="$(run "$D")"; rc=$?
+if [ "$rc" -eq 1 ] && grep -q 'glossary A–Z source must contain only one index marker' <<<"$out"; then
+  ok INDEX-MARKER "the missing generation marker is refused (exit=$rc)"
+else
+  bad INDEX-MARKER "the missing generation marker was accepted (exit=$rc)" "$out"
 fi
 
 # ---------------------------------------------------------------- UNDECLARED (C1)

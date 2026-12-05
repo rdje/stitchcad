@@ -2,8 +2,11 @@
 use sc_core::command::CommandWorkflowId;
 use std::io::{self, Write};
 
-fn main() -> io::Result<()> {
-    let mut out = io::stdout().lock();
+/// Write the native registry table to a caller-provided stream.
+///
+/// # Errors
+/// Returns an error if the stream cannot be written.
+pub fn write_catalog(mut out: impl Write) -> io::Result<()> {
     writeln!(
         out,
         "| Workflow | Steps | Commands | Classes | Permissions |"
@@ -41,4 +44,9 @@ fn main() -> io::Result<()> {
         )?;
     }
     Ok(())
+}
+
+#[cfg(not(test))]
+fn main() -> io::Result<()> {
+    write_catalog(io::stdout().lock())
 }
