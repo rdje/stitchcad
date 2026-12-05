@@ -1,7 +1,8 @@
 //! Native save and load preserve full semantics: the roadmap's §13 obligation, on the reference skirt, through the real program.
 #![allow(clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
 use sc_artifacts::{compare, from_canonical_text, Comparison};
-use sc_cli::replay;
+use sc_cli::{replay, Caller, Running};
+use sc_core::command::CommandAuthority;
 use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -58,6 +59,56 @@ fn saved_file(disk: &MemoryRepository, name: &str) -> String {
 
 fn result_of(record: &Value) -> Value {
     record.as_object().expect("a record")["result"].clone()
+}
+
+#[test]
+fn inspect_only_caller_reads_the_reopened_draft_without_a_drawing() {
+    let mut disk = first_save();
+    let before = disk.image().clone();
+    let session = with_steps("[]");
+    let caller = Caller {
+        agent: true,
+        authorities: vec![CommandAuthority::Inspect],
+    };
+    let request = parse(r#"{"do":"inspect_draft_pieces"}"#).expect("inspection step");
+    {
+        let mut running = Running::open_as(&session, &mut disk, &caller).expect("opens");
+        let unopened = running
+            .step(&request)
+            .expect_err("no authored draft")
+            .to_value();
+        assert_eq!(
+            unopened.as_object().expect("diagnostic")["failed"].as_text(),
+            Some("no_draft")
+        );
+        running
+            .step(&parse(r#"{"do":"reopen"}"#).expect("reopen step"))
+            .expect("reopens");
+        let before_trace = running.trace();
+        assert!(running.pattern().is_none());
+        let record = running.step(&request).expect("inspects saved source");
+        let result = result_of(&record);
+        let fields = result.as_object().expect("piece report");
+        assert_eq!(fields["style"].as_text(), Some("reference_skirt"));
+        assert_eq!(fields["release_materials"], Value::Null);
+        let pieces = fields["pieces"].as_list().expect("pieces");
+        assert_eq!(pieces.len(), 5);
+        let left = pieces
+            .iter()
+            .filter_map(Value::as_object)
+            .find(|piece| piece["name"].as_text() == Some("skirt_back_left"))
+            .expect("left back piece");
+        assert_eq!(left["quantity"].as_int(), Some(1));
+        assert_eq!(left["mirror_of"].as_text(), Some("skirt_back_right"));
+        assert_eq!(left["cut_instructions"], Value::Null);
+        assert!(running.pattern().is_none());
+        assert_eq!(running.trace(), before_trace);
+        assert_eq!(
+            result_of(&running.step(&request).expect("reads again")),
+            result
+        );
+    }
+    assert_eq!(disk.image(), &before);
 }
 
 #[test]

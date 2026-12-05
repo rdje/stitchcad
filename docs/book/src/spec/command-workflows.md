@@ -67,8 +67,11 @@ open in the [parity table contract](command-layer.md#8-workflow-parity-and-the-t
 
 Drawing and assembly layer inspection use the same authored piece names
 and mirror sources. For example, a mirrored back piece with no layer of
-its own inherits the source back's layer. The typed structural inventory
-still needs to carry the authored pieces at the current revision.
+its own inherits the source back's layer. The session can also return
+those names, quantities and mirror sources after reopening, before
+drawing. This read follows the authored description and preserves open
+cut and material declarations. The typed structural inventory remains
+open. [Inspect a saved draft](command-line.md#inspect-a-saved-draft)
 
 The actual native acceptance follows every registered stage through CommandBus using complete real
 DesignSources, canonical inputs and the supported garment fixture. It checks the declared metadata

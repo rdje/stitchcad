@@ -20,7 +20,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 /// How the shell reaches each step a session can take. The book prints this table, and a test holds the two together.
-pub const COVERAGE: [(&str, &str); 33] = [
+pub const COVERAGE: [(&str, &str); sc_cli::STEPS.len()] = [
     (
         "evaluate",
         "On opening and after every edit, for the values panel",
@@ -73,6 +73,7 @@ pub const COVERAGE: [(&str, &str); 33] = [
         "Not offered: it draws the schematic that predates drafting",
     ),
     ("draft", "On opening and after every edit"),
+    ("inspect_draft_pieces", "Available in session replay"),
     ("export_pattern", "The export buttons"),
     (
         "check_profile_release",

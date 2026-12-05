@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1397 — inspect saved draft pieces before drawing
+
 ## STITCHCAD-G1-1396 — share authored piece reads
 
 ## STITCHCAD-G1-1395 — reproduce the empty bus piece inventory (D524)
@@ -189,10 +191,8 @@ Preview unapproved.
 ## STITCHCAD-G1-1279 — link CLI and MCP export refusals to fields
 ## STITCHCAD-G1-1278 — show DXF, HPGL and PDF input policy and resolution
 ## STITCHCAD-G1-1277 — show saved uncertainty states and exact claim badges
-## STITCHCAD-G1-1276 — save desktop withdrawals
-Save the reviewed event in the open project and preserve newer disk edits.
-## STITCHCAD-G1-1275 — preview desktop withdrawals
-Open withdrawal review from an active row or a known observation ID.
+## STITCHCAD-G1-1276 — save desktop withdrawals, preserving newer disk edits
+## STITCHCAD-G1-1275 — desktop withdrawal review by active row or observation ID
 ## STITCHCAD-G1-1274 — save browser withdrawals
 Save the reviewed event and reopen its original evidence as withdrawn.
 ## STITCHCAD-G1-1273 — preview browser withdrawals

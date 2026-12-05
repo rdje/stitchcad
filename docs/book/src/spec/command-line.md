@@ -82,7 +82,22 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
 | `reopen` | Rebuilds the Design from the saved project, checking that its identity matches the session |
 | `draft` | Draws the pattern pieces from the evaluated lengths. Explicit pieces install or update the draft description. With no `pieces`, it redraws the current description |
+| `inspect_draft_pieces` | Reads the current draft's authored piece names, quantities and mirror sources without drawing |
 | `export_pattern` | Adds the drafted pattern to the project and reports its digest. It supports canonical, DXF, PDF and pinned Factory Profile exports. The next `save` writes the files |
+
+## Inspect a saved draft
+
+After reopening a saved project, add `{"do":"inspect_draft_pieces"}` to
+read its authored inventory at the current revision. For example, the
+reference skirt has five pieces. The `skirt_back_left` row has quantity
+1 and names `skirt_back_right` as its mirror source. The report carries
+the draft's style, size, any piece cutting instructions and the authored
+material declarations. A missing declaration appears as null. The step
+needs inspection authority and writes no project files.
+
+| Code | Meaning |
+| --- | --- |
+| `no_draft` | The current session has no authored draft to inspect |
 
 ## An edit, an undo, and a saved project
 

@@ -69,6 +69,7 @@ This table is every step a session can take, and how the shell reaches it. A tes
 | `solve` | Not offered: nothing in the shell states a constraint yet |
 | `render` | Not offered: it draws the schematic that predates drafting |
 | `draft` | On opening and after every edit |
+| `inspect_draft_pieces` | Available in session replay |
 | `export_pattern` | The export buttons |
 | `check_profile_release` | The Check production inputs button |
 | `preview_release_manifest` | Available through the API and MCP |

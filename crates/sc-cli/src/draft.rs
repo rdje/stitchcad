@@ -98,6 +98,33 @@ fn draft_pieces(
     }))
 }
 
+pub(super) fn inspect_draft_pieces(description: &Fields) -> Result<Value, String> {
+    let rows = draft_pieces(description)?
+        .map(|piece| {
+            let piece = piece?;
+            let mirror = piece
+                .mirror_of
+                .map_or(Value::Null, |name| Value::Text(name.to_owned()));
+            let cut = piece.fields.get("cut_instructions").cloned().unwrap_or(Value::Null);
+            Ok(Value::Object(BTreeMap::from([
+                ("name".to_owned(), Value::Text(piece.name.to_owned())),
+                ("quantity".to_owned(), Value::Int(i64::from(piece.quantity()?))),
+                ("mirror_of".to_owned(), mirror),
+                ("cut_instructions".to_owned(), cut),
+            ])))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(Value::Object(BTreeMap::from([
+        ("style".to_owned(), required(description, "style")?.clone()),
+        ("size".to_owned(), required(description, "size")?.clone()),
+        ("pieces".to_owned(), Value::List(rows)),
+        (
+            "release_materials".to_owned(),
+            description.get("release_materials").cloned().unwrap_or(Value::Null),
+        ),
+    ])))
+}
+
 // Assembly metadata follows the authored pieces and their already-drawn mirror sources.
 pub(super) fn assembly_layers(description: &Fields) -> Result<BTreeMap<String, i32>, String> {
     let mut layers = BTreeMap::new();

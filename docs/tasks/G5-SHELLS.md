@@ -176,6 +176,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.bridge-repro` `done` (1395, D524).
 - ID: `G5-SHELLS.9.draft-structure` `in_progress` (D524 P1; preserve piece/edge identity, cut, material and revision).
 - ID: `G5-SHELLS.9.draft-structure.piece-records` `done` (1396).
+- ID: `G5-SHELLS.9.draft-structure.source-inspection` `done` (1397).
 - ID: `G5-SHELLS.9.inspect` `pending` (typed inspection through API, MCP and shells).
 - ID: `G5-SHELLS.9.metadata` `pending` (atomic edits and history through adapters).
 - ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
@@ -205,13 +206,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure` | `in_progress` | Bridge draft and bus inventories. |
+| 1 | `G5-SHELLS.9.inspect` | `pending` | Expose saved draft inspection through API/MCP. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.piece-records
-- [x] Root cause — Git and rg show separate piece-name/mirror readers in drawing and layers (rc=0).
-- [x] Addressed — share one authored list in both paths; mirror reference test rc=0.
-- [x] No regression — MCP layer order, legacy draft/refusal and book checks (rc=0).
+### G5-SHELLS.9.draft-structure.source-inspection
+- [x] Root cause — earlier session step registry omitted reads before drawing (git/rg rc=1).
+- [x] Addressed — Inspect-only agent reads five reopened pieces with no drawing or trace change (rc=0).
+- [x] No regression — CLI source order and 13 digests, step census and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1396.
+Seed `0e468ab0`. STITCHCAD-G1-1397.

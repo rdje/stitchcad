@@ -24,8 +24,9 @@ use sc_core::{
         CommandAuthority, CommandAuthoritySnapshot, CommandAuthoritySource, CommandBus,
         CommandGrant, CommandGrantStatus, CommandGroupId, CommandHistoryDirection,
         CommandHistoryRequest, CommandId, CommandIdempotencyKey, CommandMutation,
-        CommandMutationContext, CommandMutationGroup, CommandOperationLimits, CommandScope,
-        DesignRevision, MutationPayload,
+        CommandMutationContext, CommandMutationGroup, CommandOperationLimits, CommandQuery,
+        CommandRequest, CommandScope, CommandSnapshotContext, DesignRevision, MutationPayload,
+        QueryPayload,
     },
     design::{DesignInputs, DesignResourceLimits},
     ontology::{EntityId, SelectedProfilePin, SelectedProfilePinDefinition},
@@ -566,6 +567,31 @@ impl<R: Repository> Session<R> {
             Value::List(repairs.iter().map(sc_artifacts::Repair::to_value).collect()),
         );
         Ok(Value::Object(result))
+    }
+
+    fn inspect_draft_pieces(
+        &self,
+        step: usize,
+        fields: &BTreeMap<String, Value>,
+    ) -> Result<Value, Failure> {
+        if fields.keys().any(|key| key != "do") {
+            return Err(Failure::at(
+                step,
+                "invalid_input",
+                "inspect_draft_pieces takes no arguments",
+            ));
+        }
+        let query = CommandRequest::Query(CommandQuery::new(
+            CommandSnapshotContext::new(self.design, self.actor, self.revision()),
+            QueryPayload::GetPieceList,
+        ));
+        self.bus
+            .execute(&query)
+            .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
+        let document = self
+            .document()
+            .ok_or_else(|| Failure::at(step, "no_draft", "the design has no authored draft"))?;
+        crate::draft::inspect_draft_pieces(&document).map_err(|error| Failure::at(step, "draft", error))
     }
 
     // Every size of the set, each a fresh evaluation of the recipe with nothing inherited from another. It changes nothing in the Design.
@@ -3283,7 +3309,7 @@ fn read_profile_withdrawal(input: &Value) -> Result<RevocationRecord, Failure> {
 }
 
 /// The steps a session can take. Anything else is refused by name.
-pub const STEPS: [&str; 33] = [
+pub const STEPS: [&str; 34] = [
     "evaluate",
     "preview",
     "closures",
@@ -3303,6 +3329,7 @@ pub const STEPS: [&str; 33] = [
     "solve",
     "render",
     "draft",
+    "inspect_draft_pieces",
     "export_pattern",
     "check_profile_release",
     "preview_release_manifest",
@@ -3391,6 +3418,7 @@ fn required(step: &str) -> Option<CommandAuthority> {
         | "closures"
         | "walk"
         | "references"
+        | "inspect_draft_pieces"
         | "preview_quote_pack"
         | "preview_profile_share" => Some(CommandAuthority::Inspect),
         "preview" => Some(CommandAuthority::Propose),
@@ -3611,6 +3639,7 @@ impl<R: Repository> Running<R> {
             "solve" => solve(step, &state.inputs, item)?,
             "render" => state.render(step, item)?,
             "draft" => state.draft(step, item)?,
+            "inspect_draft_pieces" => state.inspect_draft_pieces(step, item)?,
             "export_pattern" => state.export_pattern(step, item)?,
             "check_profile_release" => state.check_profile_release(step, item)?.into_report(),
             "preview_release_manifest" => state.preview_release_manifest(step, item)?,
