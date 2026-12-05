@@ -69,7 +69,7 @@ impl CommandOperationLimits {
     }
     /// Admit the complete original group, counting submitted aliases rather than silently deduping.
     /// Target demand counts one Measurement, selected Material Pieces or one Notch-owning Piece.
-    /// A draft replacement counts its document, authored rows, and any submitted Pieces and copies.
+    /// A draft replacement counts its document, authored rows, and submitted Pieces, copies and Materials.
     /// Unavailable SplitSeamSpan/CloseDart handlers contribute no implemented metadata target demand;
     /// their submitted member still counts, and admission supplies no handler availability.
     /// # Errors
@@ -114,9 +114,13 @@ impl CommandOperationLimits {
                     let structural_targets = change.structure().map_or(0, |structure| {
                         structure.pieces().pieces().len() + structure.cut_plan().copies().len()
                     });
+                    let materials = change
+                        .materials()
+                        .map_or(0, |replacement| replacement.inventory.materials().len());
                     (
                         1 + change.authored_draft_pieces().map_or(0, <[_]>::len)
-                            + structural_targets,
+                            + structural_targets
+                            + materials,
                         1,
                         change.document().len(),
                         0,

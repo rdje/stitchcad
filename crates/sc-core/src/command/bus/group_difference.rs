@@ -54,6 +54,9 @@ pub(super) fn between<H: DesignReferenceHost + PartialEq>(
         .iter()
         .filter(|step| step.replay_of().is_none())
         .filter_map(|step| match step.report() {
+            CommandPreview::Drafting(report) if report.materials_changed => {
+                Some(DraftingChange::Model)
+            }
             CommandPreview::Drafting(report) if report.structure_changed => {
                 Some(DraftingChange::Structure)
             }
@@ -83,14 +86,36 @@ pub(super) fn between<H: DesignReferenceHost + PartialEq>(
             CommandPreview::Drafting(_) => {}
         }
     }
+    let original = before.inputs().inputs();
+    let candidate = after.inputs().inputs();
+    let (original_lengths, candidate_lengths, original_scalars, candidate_scalars) =
+        if drafting_change == DraftingChange::Model {
+            let before = before
+                .draft_material_base()
+                .ok_or(CommandDifferenceError::CanonicalInputs)?;
+            let after = after
+                .draft_material_base()
+                .ok_or(CommandDifferenceError::CanonicalInputs)?;
+            (before.lengths, after.lengths, before.scalars, after.scalars)
+        } else {
+            (
+                original.lengths(),
+                candidate.lengths(),
+                original.scalars(),
+                candidate.scalars(),
+            )
+        };
+    if original_lengths.len() != candidate_lengths.len()
+        || original_scalars != candidate_scalars
+        || original.logicals() != candidate.logicals()
+    {
+        return Err(CommandDifferenceError::CanonicalInputs);
+    }
     let mut lengths = Vec::new();
-    let mut normalized = after.inputs().inputs().clone();
-    for original in before.inputs().inputs().lengths() {
-        let candidate = after
-            .inputs()
-            .inputs()
-            .length(original.id())
-            .ok_or(CommandDifferenceError::CanonicalInputs)?;
+    for (original, candidate) in original_lengths.iter().zip(candidate_lengths) {
+        if original.id() != candidate.id() {
+            return Err(CommandDifferenceError::CanonicalInputs);
+        }
         if original != candidate {
             if !length_ids.contains(&original.id()) {
                 return Err(CommandDifferenceError::CanonicalInputs);
@@ -99,19 +124,12 @@ pub(super) fn between<H: DesignReferenceHost + PartialEq>(
                 before: original.clone(),
                 after: candidate.clone(),
             });
-            normalized = normalized
-                .with_length_declaration(original.clone())
-                .map_err(|_| CommandDifferenceError::CanonicalInputs)?;
         }
-    }
-    // Full equality also checks dedicated inventory identity/order, general scalars and their order.
-    if &normalized != before.inputs().inputs() {
-        return Err(CommandDifferenceError::CanonicalInputs);
     }
     let originals = before.inputs().structure().pieces().pieces();
     let candidates = after.inputs().structure().pieces().pieces();
     let mut materials = Vec::new();
-    if drafting_change == DraftingChange::Structure {
+    if drafting_change >= DraftingChange::Structure {
         let candidates: BTreeMap<_, _> =
             candidates.iter().map(|piece| (piece.id(), piece)).collect();
         materials.extend(

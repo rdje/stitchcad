@@ -14,7 +14,7 @@ the first CommandOperationLimitError. They perform no model, registry, authority
 | Unit | What counts |
 | --- | --- |
 | members | every original submitted member, including an exact retry alias |
-| targets | one Measurement, selected Material Pieces, one Notch-owning Piece, or the replacement draft document, authored rows, structural Pieces and cut copies |
+| targets | one Measurement, selected Material Pieces, one Notch-owning Piece, or the replacement draft document, authored rows, structural Pieces, cut copies and submitted catalog entries |
 | reason_bytes | exact UTF-8 unresolved reason bytes per selected Piece, plus the draft source and any retained text in its authored rows |
 | evidence_references | Known-state evidence references in each submitted Measurement replacement, including aliases |
 
@@ -43,12 +43,13 @@ per submitted assignment member. The alias still counts for input admission; run
 remain separate. The native contract case admits exactly 3 members, 5 targets, 8 reason bytes and no evidence references.
 
 A draft replacement charges one target for the source and one for each submitted
-row, structural Piece and cut copy. A proposal with two rows, two Pieces and
-three copies charges eight targets. The byte limit includes the original source
+row, structural Piece, cut copy and submitted catalog entry. A proposal with
+two rows, two Pieces, three copies and one catalog entry charges nine targets.
+The byte limit includes the original source
 and the retained row text. For example, the colorway `écru` adds five bytes for
 its typed field. The model meter also walks the exact proposed document and
 inventory with the retained current context before the candidate is copied.
-The request resource meter includes the owned structure and its topology.
+The request resource meter includes the owned structure, topology and catalog.
 
 Member-count excess is checked first. Then each original member checks targets, reason bytes and
 evidence references in that order.

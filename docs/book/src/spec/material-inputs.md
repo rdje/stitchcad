@@ -89,6 +89,32 @@ piece assignment written in the draft. The versioned source owns the material's
 property declarations. The preview carries the assignment and marks each unresolved
 piece. [Draft material references](command-line.md#previewing-the-release-manifest)
 
+## Draft-owned materials
+
+The in-process draft edit can publish a material with its Piece assignment.
+For example, adding draft linen appends one catalog entry, its dedicated width
+declaration, and Boolean declarations for nap, directional print, stripes and
+checks, in that order. Each property retains an outstanding observation from
+the material's source. If the Design already has a material catalog, the draft
+materials and their declarations follow those existing entries.
+
+```rust
+let payload = ChangeDrafting::with_materials(
+    document,
+    authored_rows,
+    proposed_structure,
+    complete_catalog,
+    1,
+);
+```
+
+Core verifies the catalog and declarations outside the draft and checks whether
+the Piece assignments resolve in the proposed model. Withdrawing the linen
+requires an updated catalog, canonical inputs and assignments in the same edit.
+Use a draft material count of zero after withdrawing the last draft material.
+The [command execution guide](command-execution.md#actual-draft-replacement)
+describes previews and history for these edits.
+
 ## Layer assignments
 
 LayerInventory::material_assignments(&materials, &canonical) checks all current Materials, then

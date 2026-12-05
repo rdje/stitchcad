@@ -36,6 +36,8 @@ impl DesignSizeSetReference {
 
 mod closures;
 mod constructions;
+mod draft_materials;
+pub(crate) use draft_materials::DraftMaterialBase;
 mod garment;
 mod garment_declarations;
 mod garment_scope;

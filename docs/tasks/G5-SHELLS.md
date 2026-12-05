@@ -143,7 +143,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread` `done` (D531, authored openings and separated runs).
 - Closed inventory leaves through 1417 and D57 proof: `git show eacf035a:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.inventory.command-payload` `done` (1418, D524).
-- ID: `G5-SHELLS.9.draft-structure.inventory.command-materials` `pending` (draft-owned material bindings).
+- ID: `G5-SHELLS.9.draft-structure.inventory.command-materials` `done` (1419).
+- ID: `G5-SHELLS.9.draft-structure.inventory.session-model` `pending` (D524, publish/reflow/reopen).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -176,16 +177,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.command-materials` | `pending` | Admit draft-owned material declarations for session publication. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.session-model` | `pending` | Use the bound model in native draft edits and history. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.command-payload
-- [x] Root cause — draft command lacked a structural payload (E0599, rc=101).
-- [x] Addressed — `design_inputs_contract command_bus::draft_structure` publishes a Piece and copy through history (rc=0).
-- [x] No regression — exact model admission, reserve cursor, request policy, group commit and authored-row history pass (22 focused cases, rc=0).
+### G5-SHELLS.9.draft-structure.inventory.command-materials
+- [x] Root cause — `draft_materials_publish_and_withdraw_only_their_own_properties` lacked a catalog command (E0599, rc=101).
+- [x] Addressed — that fixture publishes and withdraws five draft-owned properties (rc=0).
+- [x] No regression — Measurement bypass and reserved-ID commit produce their typed refusals. Group, policy, authored-history and scoped Clippy checks pass (25 focused cases, rc=0).
 
-D532 closed. A proposed copy claimed an unused command ID. The reserve fixture
-reproduced acceptance (rc=101). Both preview and commit now refuse (rc=0).
+D532 proof at d356f7a4. The 1419 fixture enables the journal and checks the exact commit refusal (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1418.
+Seed `0e468ab0`. STITCHCAD-G1-1419.

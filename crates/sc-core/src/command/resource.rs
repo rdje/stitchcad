@@ -3,8 +3,8 @@ use super::{CommandHistoryRequest, CommandMutationGroup, MutationPayload};
 use crate::{
     design::{
         charge_authored_draft_pieces, charge_design_structure_resources,
-        charge_length_declaration_resources, DesignResourceLimitError, DesignResourceLocation,
-        DesignResourceScope, DesignResourceSink,
+        charge_length_declaration_resources, charge_material_inventory_resources,
+        DesignResourceLimitError, DesignResourceLocation, DesignResourceScope, DesignResourceSink,
     },
     ontology::{EntityId, MaterialAssignment},
 };
@@ -68,6 +68,10 @@ pub fn charge_command_mutation_group_resources(
                 }
                 if let Some(structure) = change.structure() {
                     charge_design_structure_resources(structure, sink)?;
+                }
+                if let Some(materials) = change.materials() {
+                    fixed(&materials.count);
+                    charge_material_inventory_resources(&materials.inventory, sink)?;
                 }
             }
             MutationPayload::ChangeMeasurement(change) => {

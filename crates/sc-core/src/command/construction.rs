@@ -76,6 +76,13 @@ pub struct ChangeDrafting {
     document: String,
     authored_draft_pieces: Option<Vec<crate::ontology::AuthoredDraftPiece>>,
     structure: Option<Box<crate::design::DesignStructure>>,
+    materials: Option<Box<DraftMaterialReplacement>>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct DraftMaterialReplacement {
+    pub(crate) inventory: crate::ontology::MaterialInventory,
+    pub(crate) count: usize,
 }
 
 impl ChangeDrafting {
@@ -86,6 +93,7 @@ impl ChangeDrafting {
             document,
             authored_draft_pieces: None,
             structure: None,
+            materials: None,
         }
     }
 
@@ -99,6 +107,7 @@ impl ChangeDrafting {
             document,
             authored_draft_pieces: Some(pieces),
             structure: None,
+            materials: None,
         }
     }
 
@@ -114,7 +123,34 @@ impl ChangeDrafting {
             document,
             authored_draft_pieces: Some(pieces),
             structure: Some(Box::new(structure)),
+            materials: None,
         }
+    }
+
+    /// Submit the complete catalog and canonical inputs with the source-owned material suffix.
+    /// For each drafted material, append its outstanding width and four flag declarations
+    /// in material order. Core checks that every declaration outside this scope is preserved.
+    #[must_use]
+    pub fn with_materials(
+        document: String,
+        pieces: Vec<crate::ontology::AuthoredDraftPiece>,
+        structure: crate::design::DesignStructure,
+        inventory: crate::ontology::MaterialInventory,
+        draft_material_count: usize,
+    ) -> Self {
+        Self {
+            document,
+            authored_draft_pieces: Some(pieces),
+            structure: Some(Box::new(structure)),
+            materials: Some(Box::new(DraftMaterialReplacement {
+                inventory,
+                count: draft_material_count,
+            })),
+        }
+    }
+
+    pub(crate) fn materials(&self) -> Option<&DraftMaterialReplacement> {
+        self.materials.as_deref()
     }
 
     /// The document this installs.

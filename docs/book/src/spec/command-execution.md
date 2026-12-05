@@ -92,13 +92,19 @@ let payload = MutationPayload::ChangeDrafting(ChangeDrafting::with_structure(
 
 Core checks the candidate's Design, revision and canonical inputs against the
 current snapshot. It validates the submitted Pieces, copies and topology with
-the current material catalog, sewing graph, landmarks and garment components.
-Identity claims on the unused command reserve are refused.
+the material catalog, sewing graph, landmarks and garment components.
+Identity claims on the unused command reserve are refused. For draft-owned
+material edits, `ChangeDrafting::with_materials` also accepts the complete
+catalog and the number of draft materials appended to it. Each appended material
+owns one outstanding width and four outstanding flag declarations. The command
+checks the prior catalog and canonical declarations outside that scope.
+[Material property inputs](material-inputs.md#draft-owned-materials)
 
 | Draft preview field | Meaning |
 | --- | --- |
 | `structure_changed` | Piece, copy or topology inventory differs. |
-| `changed` | Source, authored rows or structural inventory differs. |
+| `materials_changed` | Draft material catalog or its canonical properties differ. |
+| `changed` | Source, authored rows, structure or draft materials differ. |
 
 The commit publishes the validated source and structure together. An authorized
 `GetPieceList` at the new revision sees the new panel. Undo restores the previous

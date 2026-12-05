@@ -180,10 +180,13 @@ pub(super) fn admit_draft_replacement<H: DesignResourceSource>(
     document: &str,
     rows: Option<&[crate::ontology::AuthoredDraftPiece]>,
     structure: Option<&crate::design::DesignStructure>,
+    materials: Option<&crate::ontology::MaterialInventory>,
 ) -> Result<(), CommandControlError> {
     let mut meter = DesignResourceMeter::new(limits);
-    crate::design::charge_garment_draft_replacement(state, document, rows, structure, &mut meter)
-        .map_err(CommandControlError::Model)?;
+    crate::design::charge_garment_draft_replacement(
+        state, document, rows, structure, materials, &mut meter,
+    )
+    .map_err(CommandControlError::Model)?;
     meter.finish().map_err(CommandControlError::Model)?;
     Ok(())
 }

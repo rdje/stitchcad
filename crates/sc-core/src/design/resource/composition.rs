@@ -13,7 +13,7 @@ use crate::design::{
     DesignGarment, DesignGarmentDefinition, DesignInputs, DesignInputsDefinition, DesignSewing,
     DesignSewingDefinition, DesignStructure,
 };
-use crate::ontology::AuthoredDraftPiece;
+use crate::ontology::{AuthoredDraftPiece, MaterialInventory};
 use crate::value::LengthDeclaration;
 
 pub(crate) fn charge_authored_draft_pieces(
@@ -61,12 +61,13 @@ fn charge_inputs_projected<H: DesignResourceSource>(
         sources,
         references,
     } = inputs.resource_definition();
-    let structure = match projection {
+    let (structure, materials) = match projection {
         ResourceProjection::Drafting {
-            structure: Some(replacement),
+            structure: candidate,
+            materials: catalog,
             ..
-        } => replacement,
-        _ => structure,
+        } => (candidate.unwrap_or(structure), catalog.unwrap_or(materials)),
+        _ => (structure, materials),
     };
     super::structure::charge_structure_projected(structure, projection, sink)?;
     charge_parameter_resources(parameters, sink)?;
@@ -185,6 +186,7 @@ pub(crate) fn charge_garment_draft_replacement<H: DesignResourceSource>(
     document: &str,
     rows: Option<&[AuthoredDraftPiece]>,
     structure: Option<&DesignStructure>,
+    materials: Option<&MaterialInventory>,
     sink: &mut dyn DesignResourceSink,
 ) -> Result<(), DesignResourceLimitError> {
     charge_garment_projected(
@@ -193,6 +195,7 @@ pub(crate) fn charge_garment_draft_replacement<H: DesignResourceSource>(
             document,
             rows,
             structure,
+            materials,
         },
         sink,
     )

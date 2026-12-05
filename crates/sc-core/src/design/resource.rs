@@ -62,6 +62,7 @@ pub(super) enum ResourceProjection<'a> {
         document: &'a str,
         rows: Option<&'a [crate::ontology::AuthoredDraftPiece]>,
         structure: Option<&'a super::DesignStructure>,
+        materials: Option<&'a crate::ontology::MaterialInventory>,
     },
     Length(&'a crate::value::LengthDeclaration),
     AppendedNotch(&'a crate::ontology::Notch),

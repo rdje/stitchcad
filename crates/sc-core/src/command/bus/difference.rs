@@ -54,6 +54,7 @@ pub(super) enum DraftingChange {
     None,
     Source,
     Structure,
+    Model,
 }
 
 // Each pair of exhaustive patterns deliberately has no `..`: adding any owned definition field
@@ -135,7 +136,7 @@ pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost 
         recipe,
         formula_sources,
         semantic_recipe,
-        materials,
+        materials: original_materials,
         sources,
         references,
     } = before.inputs().definition();
@@ -144,7 +145,6 @@ pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost 
         recipe,
         formula_sources,
         semantic_recipe,
-        materials,
         sources,
         references,
     );
@@ -164,10 +164,24 @@ pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost 
             recipe,
             formula_sources,
             semantic_recipe,
-            materials,
             sources,
             references,
         )
+    {
+        return Err(CommandDifferenceError::InputContext);
+    }
+    if drafting_change == DraftingChange::Model {
+        let before = before
+            .draft_material_base()
+            .ok_or(CommandDifferenceError::InputContext)?;
+        let after = after
+            .draft_material_base()
+            .ok_or(CommandDifferenceError::InputContext)?;
+        if before.materials != after.materials {
+            return Err(CommandDifferenceError::InputContext);
+        }
+    } else if original_materials != materials
+        || before.draft_material_count() != after.draft_material_count()
     {
         return Err(CommandDifferenceError::InputContext);
     }
@@ -190,7 +204,7 @@ pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost 
     } = after.inputs().structure().definition();
     if original_id != id
         || revision != expected_revision
-        || (drafting_change != DraftingChange::Structure
+        || (drafting_change < DraftingChange::Structure
             && (original_plan != cut_plan || original_topology != topology))
     {
         return Err(CommandDifferenceError::StructuralContext);

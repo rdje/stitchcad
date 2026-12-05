@@ -1,7 +1,7 @@
 //! Exact implemented garment ownership over one actual sewing/input root; currentness is separate.
 use super::{
     DesignInputs, DesignInputsError, DesignReferenceHost, DesignSewing, DesignSewingError,
-    DesignSewingPosition,
+    DesignSewingPosition, DraftMaterialBase,
 };
 use crate::ontology::{
     AuthoredDraftPiece, ClosureInventory, ClosureInventoryError, ClosureInventoryPosition,
@@ -65,6 +65,8 @@ pub enum DesignGarmentPosition {
 pub enum DesignGarmentError<E> {
     /// Authored rows require the accompanying draft source.
     DraftSourceMissing,
+    /// Draft-owned properties need the complete source-bound width and flag declarations.
+    DraftMaterialBindings,
     /// Independently valid components claim the same actual owned identity.
     DuplicateIdentity {
         /// Repeated owned identity.
@@ -94,7 +96,8 @@ pub enum DesignGarmentError<E> {
 impl<E: fmt::Display> fmt::Display for DesignGarmentError<E> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::DraftSourceMissing => write!(f, "authored pieces need a draft source"),
+            Self::DraftSourceMissing => write!(f, "authored metadata needs a draft source"),
+            Self::DraftMaterialBindings => write!(f, "invalid draft-owned material declarations"),
             Self::DuplicateIdentity {
                 identity,
                 first,
@@ -117,7 +120,9 @@ impl<E: fmt::Display> fmt::Display for DesignGarmentError<E> {
 impl<E: std::error::Error + 'static> std::error::Error for DesignGarmentError<E> {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Self::DraftSourceMissing | Self::DuplicateIdentity { .. } => None,
+            Self::DraftSourceMissing
+            | Self::DraftMaterialBindings
+            | Self::DuplicateIdentity { .. } => None,
             Self::Inputs(issue) => Some(issue.as_ref()),
             Self::Sewing(issue) => Some(issue.as_ref()),
             Self::Pockets(issue) => Some(issue.as_ref()),
@@ -150,14 +155,17 @@ impl<E: std::error::Error + 'static> std::error::Error for DesignGarmentError<E>
 pub struct DesignGarment<H> {
     definition: DesignGarmentDefinition<H>,
     authored_draft_pieces: Option<Vec<AuthoredDraftPiece>>,
+    draft_material_count: usize,
 }
 impl<H> DesignGarment<H> {
     // Exhaustive private ownership view: a new root field requires an accounting decision.
-    pub(crate) const fn resource_definition(&self) -> &DesignGarmentDefinition<H> {
+    pub(crate) fn resource_definition(&self) -> &DesignGarmentDefinition<H> {
         let Self {
             definition,
             authored_draft_pieces: _,
+            draft_material_count,
         } = self;
+        super::resource::fixed_value(draft_material_count);
         definition
     }
 }
@@ -183,7 +191,7 @@ impl<H: DesignReferenceHost> DesignGarment<H> {
     pub fn new(
         definition: DesignGarmentDefinition<H>,
     ) -> Result<Self, DesignGarmentError<H::Error>> {
-        Self::new_with_draft_pieces(definition, None)
+        Self::new_with_draft(definition, None, 0)
     }
 
     /// Own the exact authored rows alongside their source and the current garment.
@@ -193,20 +201,27 @@ impl<H: DesignReferenceHost> DesignGarment<H> {
         definition: DesignGarmentDefinition<H>,
         pieces: Vec<AuthoredDraftPiece>,
     ) -> Result<Self, DesignGarmentError<H::Error>> {
-        Self::new_with_draft_pieces(definition, Some(pieces))
+        Self::new_with_draft(definition, Some(pieces), 0)
     }
 
-    pub(crate) fn new_with_draft_pieces(
+    pub(crate) fn new_with_draft(
         definition: DesignGarmentDefinition<H>,
         authored_draft_pieces: Option<Vec<AuthoredDraftPiece>>,
+        draft_material_count: usize,
     ) -> Result<Self, DesignGarmentError<H::Error>> {
-        if definition.drafting.is_empty() && authored_draft_pieces.is_some() {
+        if definition.drafting.is_empty()
+            && (authored_draft_pieces.is_some() || draft_material_count != 0)
+        {
             return Err(DesignGarmentError::DraftSourceMissing);
         }
         let state = Self {
             definition,
             authored_draft_pieces,
+            draft_material_count,
         };
+        state
+            .draft_material_base()
+            .ok_or(DesignGarmentError::DraftMaterialBindings)?;
         state.validate_owned_inputs()?;
         Ok(state)
     }
@@ -215,13 +230,31 @@ impl<H: DesignReferenceHost> DesignGarment<H> {
         &self,
         definition: DesignGarmentDefinition<H>,
     ) -> Result<Self, DesignGarmentError<H::Error>> {
-        Self::new_with_draft_pieces(definition, self.authored_draft_pieces.clone())
+        Self::new_with_draft(
+            definition,
+            self.authored_draft_pieces.clone(),
+            self.draft_material_count,
+        )
     }
 
     /// Authored draft rows in source order, when provided by the drafting host.
     #[must_use]
     pub fn authored_draft_pieces(&self) -> Option<&[AuthoredDraftPiece]> {
         self.authored_draft_pieces.as_deref()
+    }
+
+    /// Number of source-bound materials at the end of the current material catalog.
+    #[must_use]
+    pub const fn draft_material_count(&self) -> usize {
+        self.draft_material_count
+    }
+
+    pub(crate) fn draft_material_base(&self) -> Option<DraftMaterialBase<'_>> {
+        DraftMaterialBase::checked(
+            self.inputs().inputs(),
+            self.inputs().materials(),
+            self.draft_material_count,
+        )
     }
     /// Exact original definition; shared access grants no replacement or mutator.
     #[must_use]
