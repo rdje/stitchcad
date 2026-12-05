@@ -250,6 +250,11 @@ docs/tasks/artifacts/ci_environment/numerical_fixture_alias_contract.py	output	G
 docs/tasks/artifacts/ci_environment/platform_dispatch_contract.py	output	G1-SLICE.5b.4c.h2.b.p.o.a42
 docs/tasks/artifacts/ci_environment/platform_runtime_contract.py	output	G1-SLICE.5b.4c.h2.b.p.o.a42
 scripts/book_tool.py	delegate	G1-SLICE.5b.4c.h2.b.p.o.a43
+scripts/check_quote_markup.py	reference	G1-SLICE.5b.4c.h2.b.p.v
+conformance/reference-skirt/prepare_pdf.py	reference	G1-SLICE.5b.4c.h2.b.p.v
+scripts/run_browser.py	delegate	G1-SLICE.5b.4c.h2.b.p.o.a43
+scripts/run_desktop.py	delegate	G1-SLICE.5b.4c.h2.b.p.o.a43
+docs/tasks/artifacts/constraint_oracle/prove_propagation_control.py	delegate	G1-SLICE.5b.4c.h2.b.p.o.a43
 docs/tasks/artifacts/book_publication/book_tool_contract.py	output	G1-SLICE.5b.4c.h2.b.p.o.a43
 docs/tasks/artifacts/book_publication/search_field_probe.py	output	G1-SLICE.5b.4c.h2.b.p.o.a43
 docs/tasks/artifacts/book_publication/search_query_contract.py	native	G1-SLICE.5b.4c.h2.b.p.o.f.n17

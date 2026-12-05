@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1445 — reconcile the pre-push producer census
+
 ## STITCHCAD-G1-1444 — retire generated agent capture records
 
 ## STITCHCAD-G1-1443 — regenerate the development-viewer capture locally
@@ -873,6 +875,4 @@ List probe failures. Formula suite 16/0. `git show 663098f5 -- CHANGELOG.md`.
 The live changelog links only the sealed index. `git show ae0d87a7 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0969 — run the overdue daily artifact cleanup
 Removed 182 regenerable paths. Zero residue. `git show 7fbfe387 -- CHANGELOG.md`.
-## STITCHCAD-G1-0968 — watch the RAM trend instead of stopping at a percentage
-The host monitor flags a sustained rise above 90%. `git show d688014b -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

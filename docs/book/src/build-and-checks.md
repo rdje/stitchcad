@@ -232,6 +232,12 @@ source symlinks and nested Git boundaries. Its existing diagnostic suite watches
 Python file/effect ledgers and bounded audit groups accompany source roles. The seam context's
 nested build.rs is an ordinary Rust module,inventoried conservatively;it has no Cargo build entry.
 
+The source census covers the application and conformance directories. It includes
+the desktop workflow and manifests, both launchers, the quote markup reader, and
+the reference skirt PDF recipe. The Python ledgers record which entries launch
+tools and which read source. `python3 -I -B docs/tasks/artifacts/ci_environment/producer_census.py`
+checks that every source in the inventory has a registered entry.
+
 A pre-repair capture of the actual size-membership mutation body stops at its first directory write
 with all five store exports absent, before any source mutation or compiler invocation. This confirms
 the original standalone gap owned by D156 .h2.b.p. Use the guarded Make launcher for current workflows while

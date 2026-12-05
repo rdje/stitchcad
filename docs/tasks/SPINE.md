@@ -99,8 +99,7 @@ mechanically-enforced form:
   Status: `done` (1444, D547). Captures use fresh local directories. Three saved sessions replay exactly.
 
 - ID: `SPINE.24.prepush-inventory`
-  Status: `pending`
-  Goal: D548 (P1 before gate). `producer_census.py` refuses rc=2 for desktop.yml, check_quote_markup.py, run_browser.py and run_desktop.py. Register the four tracked producers and retry.
+  Status: `done` (1445, D548). Eight sources and the Python ledgers reconcile. D156 runtime review stays deferred.
 
 - ID: `SPINE.24.prepush-format`
   Status: `pending` (D544, P1 before full gate).
@@ -400,7 +399,7 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.prepush-inventory` | `pending` | Reconcile the producer census before the full gate. |
+| 0 | `SPINE.24.prepush-format` | `pending` | Repair the MCP formatting before the full gate. |
 | 0–6 | Foundational checks | `done` | `98088687:docs/tasks/SPINE.md` |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
@@ -417,8 +416,8 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 | guarded | `SPINE.22` | `pending` | D67: require fresh/scoped lesson decisions; current lessons use explicit fresh questions until enforced |
 | done | `SPINE.19.2` | `done` | D65/D68: exact self-contained history retention; unchanged decoded/resident bounds |
 | done | `SPINE.19.2v` | `done` | exact head/jobs/steps successful; resume G1 .4a.3 |
-| — | `SPINE.19.1` | `done` | taken at D49's trigger rather than waited for: `PLANNING.md` was at 95 % of its byte ceiling, so the 44 closed defects were sealed and the live census is now the open set |
-| — | `SPINE.19` | `pending` | the archive verifier is ledger-agnostic (D40, found by the first non-changelog rollover). Deferred behind product work: the digest leg already covers every segment, so silent content drift is caught and only the coverage and pointer claims are not |
+| — | `SPINE.19.1` | `done` | D49 opened at 95% of the planning budget. `24832e62:docs/tasks/SPINE.md` |
+| — | `SPINE.19` | `pending` | Archive coverage and pointer claims (D40). Deferred behind product work. |
 | done | `SPINE.23v` | `done` | exact head/jobs/guard log success; G1 namespace resumes |
 | done | `SPINE.21b` | `done` | due cleanup discharged; product G1 .5b.1 resumes |
 | — | `SPINE.21` | `done` | Recurring cleanup. `76ca03ef:docs/tasks/SPINE.md` |
@@ -491,12 +490,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.conformance.agent-receipts
-- [x] Root cause — nine generated records matched the index (119744 bytes, cmp rc=0). Old cleanup paths accepted the run name verbatim.
-- [x] Addressed — all three CLI replays match exact stored digests. Offline capture passes and duplicate or malformed names refuse (rc=2).
-- [x] No regression — four agent gate cases pass after removal (rc=0). All three original startup records had 18 StitchCAD tools and distinct transcripts.
+### SPINE.24.prepush-inventory
+- [x] Root cause — `producer_census.py` refused four missing rows (rc=2). The independent Git census exposed four omitted paths under apps and conformance.
+- [x] Addressed — `producer_census_contract.py` passes 413 paths, 480 source controls, 122 Python effect paths and 265 file paths (rc=0).
+- [x] No regression — quote markup checks ten controls and the skirt recipe emits the A0 step. Book render and censuses pass (rc=0).
 
-Earlier migration checks: `git show bdf275d9:docs/tasks/SPINE.md`.
+Earlier migration checks: `git show 24832e62:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census

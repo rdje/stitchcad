@@ -1,18 +1,23 @@
 path	kind	owner	review
 .githooks/commit-msg	delegate	G1-SLICE.5b.4c.h2.b.s	Whole shell source/heredoc bodies retained; early dispatcher, temporary/output and fixture selectors audit pending.
 .githooks/pre-commit	delegate	G1-SLICE.5b.4c.h2.b.s	Whole shell source/heredoc bodies retained; early dispatcher, temporary/output and fixture selectors audit pending.
+.github/workflows/desktop.yml	platform	G5-SHELLS.1.targets.build	CI prepares local stores, builds the desktop app and checks the Windows junction guard and solver dependency graph.
 .github/workflows/determinism.yml	platform	G2-2D.12	Declarative public build/output contract;runs the determinism tests on three operating systems and writes nothing outside the runner.
 .github/workflows/doctrines.yml	platform	G1-SLICE.5b.4c.h2.b.s	Declarative public build/output contract; destination audit pending.
 .github/workflows/rust.yml	profile	G1-SLICE.5b.4c.h2.b.v	Explicit CI prepare/install/verify contract already observed at 8f87a10; local standalone audit separate.
 Cargo.toml	platform	G1-SLICE.5b.4c.h2.b.s	Declarative public build/output contract; destination audit pending.
 Makefile	platform	G1-SLICE.5b.4c.h2.b.s	Declarative public build/output contract; destination audit pending.
+apps/desktop/Cargo.toml	platform	G5-SHELLS.1.targets.build	Desktop package dependencies and its local compatibility patch.
+apps/desktop/build.rs	platform	G5-SHELLS.1.targets.build	Declares local desktop asset inputs and delegates platform setup to the public Tauri build API.
+apps/desktop/compat/option-ext/Cargo.toml	platform	G5-SHELLS.1.targets.build	Unpublished compatibility crate manifest for the desktop dependency graph.
+conformance/reference-skirt/prepare_pdf.py	reference	G2-2D.5	Reads the authored skirt session and emits a PDF release replay recipe on stdout.
 crates/sc-artifacts/Cargo.toml	platform	G2-2D.4	Declarative public build/output contract; destination audit pending.
 crates/sc-grading/Cargo.toml	platform	G3-GRADING.7	Declarative public build/output contract; destination audit pending.
 crates/sc-profiles/Cargo.toml	platform	G4-PROFILES.1	Declarative public build/output contract; destination audit pending.
 scripts/check_golden_suites.sh	delegate	G3-GRADING.12	Runs the offset corpus and graded goldens through the local environment; writes only under target.
 docs/tasks/artifacts/grading/prove_goldens_catch_a_mutation.sh	delegate	G3-GRADING.12	Mutates a copy of the tree under target and restores it; touches nothing else.
-docs/tasks/artifacts/dxf_oracle/read_with_ezdxf.py	profile	G2-2D.4.third-party-reader	Generates current DXF through Cargo and checks it with ezdxf. Run files stay in target/dxf_oracle.
-docs/tasks/artifacts/constraint_oracle/prove_propagation_control.py	profile	G4-PROFILES.4.control	Copies the kernel and oracle into target/constraint_mutation with an isolated Cargo build.
+docs/tasks/artifacts/dxf_oracle/read_with_ezdxf.py	delegate	G2-2D.4.third-party-reader	Generates current DXF through Cargo and checks it with ezdxf. Run files stay in target/dxf_oracle.
+docs/tasks/artifacts/constraint_oracle/prove_propagation_control.py	delegate	G4-PROFILES.4.control	Copies the kernel and oracle into target/constraint_mutation with an isolated Cargo build.
 docs/tasks/artifacts/grading/independent_reader/compare_with_recipe.py	delegate	G3-GRADING.8	Compares a reader's output with the recipe; reads what it is given and writes nothing.
 docs/tasks/artifacts/grading/independent_reader/read_rul_independently.py	delegate	G3-GRADING.8	Kept verbatim as a separate agent wrote it;writes one file beside itself,which the runner places under target.
 docs/tasks/artifacts/grading/independent_reader/run_independent_reader.sh	delegate	G3-GRADING.8	Runs a separately written reader and a comparison on frozen files; writes only under target/independent-reader.
@@ -403,4 +408,7 @@ docs/tasks/artifacts/book_publication/search_query_contract.py	native	G1-SLICE.5
 docs/tasks/artifacts/live_doc_size/book_integrity_contract.py	output	G1-SLICE.5b.4c.h2.b.p.o.a36	Focused unbounded-book growth/structure fixtures under target; no nested repository or book authority record.
 docs/tasks/artifacts/live_doc_size/task_source_contract.py	output	G1-SLICE.5b.4c.h2.b.p.o.a37	Non-book canonical task/history graph preservation retained after book-authority retirement;read-only native Git/archive consumers.
 scripts/macos_memory.py	reference	G1-SLICE.5f.2.dependencies.semantic.binding.garment.relations.closures.placements.references.memory-accounting	Read-only vm_stat/sysctl sampling, cache-adjusted estimate and frozen self-test; no stores, persistent files or job dispatch.
+scripts/check_quote_markup.py	reference	G5-SHELLS.13	Reads one HTML source and checks quote controls and localizable text. Reports through stdout or stderr.
+scripts/run_browser.py	delegate	G5-SHELLS.2	Guards build and profile paths, builds Wasm and stages a local site. Runs npm and an optional browser against the loopback server.
+scripts/run_desktop.py	delegate	G5-SHELLS.9.matrix.build-cache	Guards desktop assets and build stores, stages chrome and launches Cargo with the desktop target. Supports build-only mode.
 docs/tasks/artifacts/drafting_dependencies/plan_sources.py	native	G1-SLICE.5b.4c.h2.b.p.o.f.n17	Focused Cargo library build and rustc metadata controls under guarded target/drafting_dependency_plan;enter_producer activates local stores and refuses linked outputs before any child. Full D156 integration remains owned.

@@ -517,6 +517,7 @@ Whole0226 task/lesson retained in [part298](../history/window11.md#stitchcad-dev
   Review:complete sources plan every store/output through the profile before dispatch;fixtures stay
   under target/book_tool_contracts and target/book_search_*. Final runtime locality stays with .p.v.
   Also owns,from 1029 (D414),three later scripts:the grading reader pair,run as a copy under target/independent-reader,and the DXF oracle,writing only under target/dxf_oracle.
+  D548 assigns the application launchers and propagation control here for inventory coverage. Runtime evidence stays in their owning gates and D156.
 
 ## Ordered native file-destination repairs
 
