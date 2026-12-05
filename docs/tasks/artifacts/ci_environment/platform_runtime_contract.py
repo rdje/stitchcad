@@ -173,8 +173,12 @@ def exercise(label, *, script=SCRIPT, failure=None, diagnose=False):
                 if failure == 'compile-failure':
                     self.returncode = 101
             elif arguments[:1] == ['bash']:
-                assert arguments == ['bash', 'scripts/check_handoff.sh', '--idle-cua']
+                assert arguments == ['bash', 'scripts/check_handoff.sh', '--idle-cua', '--managed-reasonbraid'], (
+                    'platform managed-listener census omitted')
                 self.stdout = 'handoff: OK\nSIMULATED process census;not a real handoff verdict\n'
+                if failure == 'handoff-blocked':
+                    self.returncode = 1
+                    self.stdout = 'handoff: BLOCKED — SIMULATED active project process\n'
                 if failure == 'temp-replaced':
                     displaced = base / 'displaced-temporary'
                     PROFILE['plan_producer'](ROOT, directories=(displaced,))
@@ -254,6 +258,8 @@ def exercise(label, *, script=SCRIPT, failure=None, diagnose=False):
                 assert isinstance(error, KeyboardInterrupt)
             elif failure == 'version-drift':
                 assert str(error) == 'tool version changed during capture'
+            elif failure == 'handoff-blocked':
+                assert str(error) == 'project process census is not clear;inspect handoff.log'
             elif failure == 'temp-replaced':
                 assert str(error) == 'owned temporary root changed before sealing'
         assert len(killed) == len(processes), 'platform owned child group cleanup omitted'
@@ -282,7 +288,7 @@ def main():
         return
     exercise('complete')
     for failure in ('compile-failure', 'dependency-drift', 'surviving-fixture', 'interrupt', 'version-drift',
-                    'temp-replaced', 'log-symlink'):
+                    'handoff-blocked', 'temp-replaced', 'log-symlink'):
         exercise(failure, failure=failure)
     faults = (
         ('temp-environment', "    environment['MAKE_TMPDIR'] = str(TEMP)\n", ''),
@@ -292,6 +298,7 @@ def main():
         ('source-plan', 'sources=tuple(sources)', 'sources=()'),
         ('restore', '        wrong.write_bytes(original)\n', '        pass\n'),
         ('session', 'start_new_session=True', 'start_new_session=False'),
+        ('managed-listener', ", '--managed-reasonbraid'", ''),
     )
     for label, old, new in faults:
         assert old in SCRIPT, label
@@ -304,12 +311,13 @@ def main():
                 'fixture-mutable': 'platform copied fixture mutable plan omitted',
                 'file-plan': 'platform complete output plan omitted',
                 'source-plan': 'platform source plan omitted',
+                'managed-listener': 'platform managed-listener census omitted',
             }
             if label in expected:
                 assert expected[label] in str(error), (label, error)
         else:
             raise AssertionError('actual full-platform body omission survived: ' + label)
-    print('platform runtime:actual full-entry success/7 failure paths/7 actual body omissions;'
+    print('platform runtime:actual full-entry success/8 failure paths/8 actual body omissions;'
           'complete plans/caller stores/argv/source+fixture restoration/temp seal/latest;'
           'SIMULATED compiler/browser;no numerical verdict;rc=0')
 

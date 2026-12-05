@@ -451,7 +451,8 @@ unsafe_code = "forbid"
     ambient_after = ambient_census(ambient)
     added_ambient = sorted(set(ambient_after) - set(ambient_before))
     assert not added_ambient, ('new ambient Chrome temporary entries require investigation', added_ambient)
-    handoff = command(['bash', 'scripts/check_handoff.sh', '--idle-cua'], RUN / 'handoff.log', environment)
+    handoff = command(['bash', 'scripts/check_handoff.sh', '--idle-cua', '--managed-reasonbraid'],
+                      RUN / 'handoff.log', environment)
     assert handoff.returncode == 0 and 'handoff: OK' in handoff.stdout, 'project process census is not clear;inspect handoff.log'
     assert digest(executable) == browser_digest, 'browser launcher changed during capture'
     def temp_census(directory):

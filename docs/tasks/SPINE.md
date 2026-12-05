@@ -140,6 +140,7 @@ mechanically-enforced form:
   Status: `done` (1465)
   Goal: accept the current resume pointer and its canonical indexed parent (D565).
 - ID: `SPINE.24.history.irrational-lock` `done` (1466, D566). Preserve the workspace's dependency pins in the numeric adapter.
+- ID: `SPINE.24.history.irrational-handoff` `done` (1469, D569). Admit the verified managed listener without allowing other jobs to publish acceptance.
 - ID: `SPINE.24.history.search-capture-inputs` `done` (1467, D567). Verify the glossary generator hash in the capture fixture.
 - ID: `SPINE.24.history.search-capture-parity`
   Status: `pending` (D568, P2, after G5 registered metadata lanes)
@@ -523,6 +524,11 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.irrational-handoff
+- [x] **ROOT CAUSE (WHY + WHERE)** — the actual idle-only census blocked both managed listener PIDs (rc=1). The managed census admitted the pair and still refused active verification jobs (rc=1).
+- [x] **ADDRESSED (verified)** — platform runtime fixture requires the managed census and rejects an actual body omission (rc=0).
+- [x] **NO REGRESSION** — eight failure paths include a blocked census with no accepted report. Eight omissions and the 31-check plan pass (rc=0).
+
 ### SPINE.24.history.search-capture-inputs
 - [x] **ROOT CAUSE (WHY + WHERE)** — capture recorded 154 hashes. The fixture expected 153 and omitted only the glossary generator (rc=1).
 - [x] **ADDRESSED (verified)** — the independent fixture hashes the generator. An actual manifest omission now fails (rc=0).
@@ -563,10 +569,7 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 - [x] **ADDRESSED (verified)** — offset contract 3/3 and lookup unit 1/1 pass (rc=0). Duplicate ID leaves the ledger intact. Ambiguity names indices 0 and 2.
 - [x] **NO REGRESSION** — tagged declaration contract 5/5 passes (rc=0).
 
-### SPINE.24.history.glossary-history
-- [x] **ROOT CAUSE (WHY + WHERE)** — original slices 1395–1432 carried 19 outgoing registry blobs. Original 1421 carried one glossary blob. Both producers matched the stored outputs byte for byte.
-- [x] **ADDRESSED (verified)** — `git rev-list --objects` found zero of those 20 blobs in 11011 outgoing objects at 4e190358. All 64 author, committer, timestamp and message records matched. Only three task-tree evidence files differed at the tip.
-- [x] **NO REGRESSION** — candidate 7af2dc80 rendered 310 glossary links in order and all three native rows using the compiled native producer. The shape control and 43 glossary probes passed. Full historical builder replay reaches the pre-existing D553 status failure fixed in 1453.
+D555/D559 unpublished history audit: `git show 5fdb06dd:docs/tasks/SPINE.md`.
 
 D559 generated workflow guard checks: `git show 4e190358:docs/tasks/SPINE.md`.
 

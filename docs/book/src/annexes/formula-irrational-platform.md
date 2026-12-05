@@ -119,10 +119,10 @@ python3 -I -B docs/tasks/artifacts/formula_structure/irrational_platform.py --pl
 python3 -I -B docs/tasks/artifacts/formula_structure/irrational_platform.py
 ```
 
-The actual capture requires a clear project process census;finish other project jobs first.
-The census looks every three seconds for about a minute and blames only a process present on every
-look,so a terminal's passing read of the repository does not fail the capture. A file held open
-throughout still blocks it.
+Finish other project jobs before the actual capture. The census recognizes the checkout-local
+ReasonBraid listener when its supervisor and worker have the expected locks and its stream is ready.
+It checks every three seconds for about a minute and blocks on a project process that holds a file
+throughout. Brief terminal reads can finish between observations.
 Installed OS/browser launchers are read-only external tool dependencies. Project sources,
 generated workspaces,dependency stores,profiles,captures and scratch stay on the repository
 volume with repository-relative persisted paths. The final adapter passes strict affected
@@ -457,10 +457,11 @@ inputs remain read-only and must retain their exact digests.
 
 The full-entry watcher uses modeled compiler/browser children and labels its receipts accordingly.
 It checks complete plans before activation,caller stores,child arguments/tool identities,exact
-copy restoration,temporary-root identity and sealing,and atomic latest publication. Six failure
-paths cover compilation failure,a surviving bad expectation,interruption,version drift,temporary
-root replacement and a linked late log destination. Six actual Python-body omissions calibrate
-its checks. No failed path can publish acceptance;the linked-log case refuses before activation.
+copy restoration, temporary-root identity and sealing, and atomic latest publication. Eight failure
+paths cover compilation failure, dependency drift, a surviving bad expectation, interruption,
+version drift, a blocked process census, temporary-root replacement and a linked late log destination.
+Eight actual Python-body omissions calibrate these checks. Acceptance requires a successful census.
+The linked-log case refuses before activation.
 
 This completes the scoped tangent/platform effects review. Fresh actual tangent/resource kernel
 faults and fresh native/Chrome platform execution pass below. Complete transitive compiler/
