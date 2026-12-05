@@ -98,6 +98,11 @@ receipts. A rejected plan remains evidence and cannot authorize a later run;fixe
 plan after their commit. The latest completed cleanup date changes only after actual safe removal
 and an immediate independent residue census.
 
+A copied book can still hold a retired source asset. On an unexpected-entry refusal, match the
+specific copy to the published source and verify it is an ignored, locally owned output before
+removing it. The December 5 repair removed ten exact screenshot copies and verified that the
+recipe, inline-context and formula-structure checks could run again.
+
 ## Process evidence is required
 
 Before deleting anything, apply runs the project-owned scripts/check_handoff.sh. The canonical

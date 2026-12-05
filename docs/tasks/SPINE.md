@@ -127,6 +127,13 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.duplicate-piece`
   Status: `done` (1451, D552, G2-07). The draft refuses duplicate names before a repeated Piece can receive an identity. Full push gates remain open.
 
+- ID: `SPINE.24.history.scratch-fixtures` `done` (1452, D554). Retired screenshot copies removed after exact comparison with 9bbc0bff. All three affected entry checks pass.
+- ID: `SPINE.24.history.book-routes` `pending` (D553). Publication refuses the current introduction's missing obsolete G1 sentence. Verify the canonical availability routes.
+- ID: `SPINE.24.history.glossary` `pending` (D555). Generate the 311-row A–Z index in the book build and protect the staged source.
+- ID: `SPINE.24.history.glossary-history` `pending` (D555). Outgoing 8ca623ea introduces the generated index blob. Verify a clean publication range before push.
+- ID: `SPINE.24.history.tree-coverage` `pending` (D556). `make probes` reports G5 unowned after metadata compaction. Restore recognized ownership.
+- ID: `SPINE.24.history.release-state` `pending` (D557). `make probes` accepts the STATE-UNRULED fixture. Find why it fails to prove the missing disposition.
+
 - ID: `SPINE.6`
   Status: `done`
   Goal:completed;[whole scope/proofs](../history/stitchcad-devnotes-part1095.md).
@@ -500,6 +507,11 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.scratch-fixtures
+- [x] Root cause — `make probes` failed on an unexpected copied-book entry (rc=2). Ten ignored PNGs matched the retired 53091-byte Git blob exactly.
+- [x] Fix — the targeted same-volume check removed exactly 530910 bytes. Immediate selected-path residue was zero.
+- [x] Verified — `python_recipe_fixture_contract.py` passed six actual dispatches. `inline_context_contract.py` passed 13 verdicts and `formula_structure.py` passed 16 contracts and two end-to-end cases. All exited 0.
+
 ### SPINE.24.history.duplicate-piece
 - [x] **ROOT CAUSE (WHY + WHERE)** — `make check` failed: drawing returned `draft` for `front_drafted_twice` after the binding map reused the name (make rc=2).
 - [x] **ADDRESSED (verified)** — `cargo test -p sc-cli --test mutants` verified the `duplicate_piece` code and piece name. 7 passed, rc=0.
@@ -512,29 +524,7 @@ D550 staged-draft guard checks: `git show dcfdff69:docs/tasks/SPINE.md`.
 Earlier migration checks: `git show f7180ffa:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
-### `SPINE.19.2v` — observed archive CI and post-commit immutable-window refusal
-
-- [x] **REPRODUCE / ISSUE** — COMMIT.md's exceptional push requires observed runner proof;
-  `gh api .../actions/runs?head_sha=ebed2c506fd3e22e8099c6d21f98695fd024ad80` returned exactly
-  doctrines 36931196049 and Rust 36931196050 for that head, rc=0.
-- [x] **ROOT CAUSE (WHY + WHERE)** — local archive evidence alone cannot prove runner prerequisites
-  or doctrine portability. `gh api .../runs/36931196049/jobs` → completed success job110600555955,
-  including prerequisite and enforcer; Rust jobs endpoint → completed success job110600556738,
-  including strict format/clippy/tests/WASM. Every setup/run/post/complete step successful, rc=0.
-- [x] **FIX** — observed exact head/jobs/steps after clean push and recorded the verdict here and
-  in book/live resume records. Prior checklist relocates unchanged to SPINE-evidence.
-- [x] **ADDRESSED (verified)** — post-commit `check_archive_retention.sh --self-test` → `27 pass /
-  0 fail`, including a changed committed catalog refusal; `history_archive.sh verify-retention` →
-  67 logical records / 4 working Markdown / 5625 decoded lines / 459910 decoded B / 186520 resident B,
-  rc=0. Existing decoded/resident bounds unchanged; source proof previously recorded in .19.2.
-- [x] **NO REGRESSION** — doc-only acknowledgement; book, tree/glossary census and staged gate are
-  green: book warning-free; tree census 13 trees/6 siblings/0 unowned/orphans/deadlinks, glossary
-  310 terms/9 parts/0 failures, exit=0. Staged gate checked before commit. ebed2c5's strict 325
-  tests, WASM and full 23 suites remain captured proof;
-  observed remote strict/WASM and archive enforcer successful. No code or retained-window changes.
-- [x] **LOCKSTEP** — .19.2v closes, Memory/TASK_TREE resumes product G1 .4a.3. LIVE_STATUS areas
-  unchanged: G1 5/18, four structural families; nine open / 58 sealed defects; G0 unapproved.
-  promotion: declined (observed-verdict acknowledgement; archive decision already retrievable).
+Early hosted archive verification: `git show cb31f1f0:docs/tasks/SPINE.md`.
 
 ### `SPINE.19.1` — the closed defects are sealed, so the open ones are what a reader meets
 

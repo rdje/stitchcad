@@ -38,4 +38,4 @@ Full guide:docs/book/src/annexes/artifact-cleanup.md. Probe controls never apply
 
 ## Latest cleanup
 
-- 2026-12-04 UTC, SPINE.21.20261204. Removed 3 trees and 35 strays (80,086,498 bytes). All 38 paths were absent. Verified 19 log copies in `target/history-proof-cleanup-20261204/` and the live listener.
+- 2026-12-05 UTC, SPINE.24.history.scratch-fixtures. Removed 10 exact copies of a retired screenshot (530,910 bytes). Immediate residue was zero and all three affected entry checks passed.
