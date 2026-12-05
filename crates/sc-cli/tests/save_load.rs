@@ -4,15 +4,16 @@ use sc_artifacts::{compare, from_canonical_text, Comparison};
 use sc_cli::{replay, Caller, Running};
 use sc_core::command::CommandAuthority;
 use sc_core::ontology::EntityId;
-use sc_store::{parse, FilePath, MemoryRepository, ProjectStore, Repository, Value};
+use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, ProjectStore, Repository, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "support/skirt_exports.rs"]
+mod skirt_exports;
+use skirt_exports::{CANONICAL_SHA256, DXF_SHA256};
+
 const SKIRT: &str = include_str!("../../../conformance/reference-skirt/session.json");
-const GOLDEN: &str =
-    include_str!("../../../conformance/goldens/reference-skirt/reference-skirt.canonical.json");
-const DXF: &str = include_str!("../../../conformance/goldens/reference-skirt/reference-skirt.dxf");
 
 // The skirt's own opening, with other steps. Its `draft` steps name nothing unless the test says so.
 fn with_steps(steps: &str) -> Value {
@@ -585,8 +586,14 @@ fn a_reopened_project_draws_the_same_bytes_with_no_pieces_named() {
         ),
         &mut disk,
     );
-    assert_eq!(saved_file(&disk, "again/skirt.json"), GOLDEN);
-    assert_eq!(saved_file(&disk, "again/skirt.dxf"), DXF);
+    assert_eq!(
+        sha256_hex(saved_file(&disk, "again/skirt.json").as_bytes()),
+        CANONICAL_SHA256
+    );
+    assert_eq!(
+        sha256_hex(saved_file(&disk, "again/skirt.dxf").as_bytes()),
+        DXF_SHA256
+    );
 }
 
 #[test]
@@ -609,7 +616,10 @@ fn reopening_ignores_what_the_session_file_says_and_keeps_what_the_project_saved
         }
     }
     run(&session, &mut disk);
-    assert_eq!(saved_file(&disk, "again/skirt.json"), GOLDEN);
+    assert_eq!(
+        sha256_hex(saved_file(&disk, "again/skirt.json").as_bytes()),
+        CANONICAL_SHA256
+    );
 }
 
 #[test]
@@ -839,8 +849,8 @@ fn a_literal_written_in_another_unit_changes_nothing() {
     replay(&parse(&rewritten).expect("valid"), &mut disk)
         .unwrap_or_else(|failure| panic!("{failure:?}"));
     assert_eq!(
-        file(&disk, "exports/reference-skirt.canonical.json"),
-        GOLDEN
+        sha256_hex(file(&disk, "exports/reference-skirt.canonical.json").as_bytes()),
+        CANONICAL_SHA256
     );
     // An inch is exactly 25.4 mm, so a metric literal and an inch literal of one length are one design.
     let inches = SKIRT.replace(

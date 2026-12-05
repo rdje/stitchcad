@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1439 — retire the generated skirt exports
+
 ## STITCHCAD-G1-1438 — retire the generated trousers exports
 
 ## STITCHCAD-G1-1437 — retire the generated bodice exports
@@ -867,5 +869,4 @@ The host monitor flags a sustained rise above 90%. `git show d688014b -- CHANGEL
 Pre-push gate ownership and hosted checks. `git show 87db5807 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0966 — reconcile producer inventory before push (D381)
 Producer inventory and its local environment reconciled for 370 sources. `git show 41f2a095 -- CHANGELOG.md`.
-## STITCHCAD-G1-0965 — save requested handoff-ready pause
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

@@ -404,8 +404,7 @@ naming the expert who reviews them.
 
 ## 13. Drafted through the command line
 
-`conformance/reference-skirt/session.json` is this chapter as a session, and `cargo test -p sc-cli --test skirt` holds it to §12. Its files are frozen at
-`conformance/goldens/reference-skirt/`. Every §4 value comes from the recipe, and the drawn pieces are measured against the numbers above.
+`conformance/reference-skirt/session.json` is this chapter as a session. `cargo test -p sc-cli --test skirt` checks the regenerated canonical JSON, DXF and both export records against frozen SHA-256 digests. The same suite changes the hip girth and verifies that the comparison names the affected piece and field. Every §4 value comes from the recipe, and the drawn pieces are measured against the numbers above.
 
 ### Prepare the complete reference PDF candidate
 

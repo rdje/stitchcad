@@ -7,8 +7,8 @@ uses checked cut-plan text for each piece block. Its provenance companion binds
 each printed string to the corresponding piece under `cut_labels`.
 [The interchange chapter](interchange-dialects.md) says why interchange is a closed list of targets rather than one format with options.
 
-The reference skirt's named file is checked byte for byte against its reference under
-`conformance/goldens/reference-skirt/`. [Graded exports](grading.md#the-three-modes) also produce
+The reference skirt's named file is regenerated from `conformance/reference-skirt/session.json`
+and checked against its frozen SHA-256 digest. [Graded exports](grading.md#the-three-modes) also produce
 numbered R13 files. Those files assign hexadecimal handles in serialization order to the layer
 table, its entries, and all drawing records, including vertices and block delimiters.
 `$HANDSEED` records the next unused handle. See Autodesk's [symbol table group codes](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-8427DD38-7B1F-4B7F-BF66-21ADD1F41295.htm)

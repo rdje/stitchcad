@@ -5,12 +5,12 @@ use sc_artifacts::{
     compare, from_canonical_text, judge_pattern, to_canonical_text, Comparison, Expectations,
 };
 use sc_cli::replay;
-use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
+use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, Value};
 use std::path::{Path, PathBuf};
 
 const DECLARED: &str = include_str!("../../../conformance/reference-skirt/expectations.json");
-const GOLDEN: &str =
-    include_str!("../../../conformance/goldens/reference-skirt/reference-skirt.canonical.json");
+const REFERENCE_SESSION: &str = include_str!("../../../conformance/reference-skirt/session.json");
+const REFERENCE_SHA256: &str = "9bb1de1f03dbcb120786580c246f6277a47186d2424716d014153e3d90bb6f4e";
 // T2 of the units chapter: 10 micrometres for internal geometry, the class of a re-flattened curve. It applies to every line the book pins, which is every line.
 const TOLERANCE: i64 = 10;
 
@@ -119,6 +119,18 @@ fn each_session_drew_what_the_fixture_declares() {
 
 #[test]
 fn each_session_golden_matches_within_the_declared_tolerance() {
+    let mut disk = MemoryRepository::new();
+    replay(
+        &parse(REFERENCE_SESSION).expect("reference session"),
+        &mut disk,
+    )
+    .expect("replays reference");
+    let reference = disk
+        .read(&FilePath::new("exports/reference-skirt.canonical.json").expect("a path"))
+        .expect("reads reference")
+        .expect("the reference export");
+    assert_eq!(sha256_hex(&reference), REFERENCE_SHA256);
+    let reference = String::from_utf8(reference).expect("reference text");
     let mut wrong = Vec::new();
     for run in runs() {
         // A label's place and punctuation are free, and its words are the judge's above, so the comparison is of everything else.
@@ -135,7 +147,7 @@ fn each_session_golden_matches_within_the_declared_tolerance() {
             to_canonical_text(&pattern)
         };
         match compare(
-            &without_labels(GOLDEN),
+            &without_labels(&reference),
             &without_labels(&replayed(&run)),
             TOLERANCE,
         )

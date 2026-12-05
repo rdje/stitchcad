@@ -1,4 +1,4 @@
-//! The reference skirt, drafted through the command line: the book's §12 obligations, and its frozen goldens.
+//! The reference skirt, drafted through the command line: the book's §12 obligations and frozen export digests.
 #![allow(
     clippy::expect_used,
     clippy::panic,
@@ -9,19 +9,15 @@
 use sc_artifacts::{compare, from_canonical_text, Comparison, DrawnPiece, MarkKind, Pattern};
 use sc_cli::replay;
 use sc_geometry::{segment_crossing, Point, SegmentCrossing};
-use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
+use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, Value};
 use std::collections::BTreeMap;
 use std::process::Command;
 
+#[path = "support/skirt_exports.rs"]
+mod skirt_exports;
+use skirt_exports::{CANONICAL_SHA256, DXF_SHA256};
+
 const SESSION: &str = include_str!("../../../conformance/reference-skirt/session.json");
-const GOLDEN_CANONICAL: &str =
-    include_str!("../../../conformance/goldens/reference-skirt/reference-skirt.canonical.json");
-const GOLDEN_DXF: &str =
-    include_str!("../../../conformance/goldens/reference-skirt/reference-skirt.dxf");
-const GOLDEN_DXF_RECORD: &str =
-    include_str!("../../../conformance/goldens/reference-skirt/reference-skirt.dxf.record.json");
-const GOLDEN_PDF_RECORD: &str =
-    include_str!("../../../conformance/goldens/reference-skirt/reference-skirt.pdf.record.json");
 
 fn run() -> MemoryRepository {
     let mut disk = MemoryRepository::new();
@@ -321,38 +317,36 @@ fn notches_sit_where_the_book_puts_them() {
 }
 
 #[test]
-fn the_export_equals_its_frozen_goldens_byte_for_byte() {
+fn the_exports_match_their_frozen_digests() {
     let disk = run();
-    let canonical =
-        String::from_utf8(file(&disk, "exports/reference-skirt.canonical.json")).expect("text");
-    // Semantic first, so a real change names its piece and field.
-    assert_eq!(
-        compare(GOLDEN_CANONICAL, &canonical, 0).expect("both read"),
-        Comparison::Identical
-    );
-    assert_eq!(
-        String::from_utf8(file(&disk, "exports/reference-skirt.dxf")).expect("text"),
-        GOLDEN_DXF
-    );
-    assert_eq!(
-        String::from_utf8(file(&disk, "exports/reference-skirt.dxf.record.json")).expect("text"),
-        GOLDEN_DXF_RECORD
-    );
-    assert_eq!(
-        String::from_utf8(file(&disk, "exports/reference-skirt.pdf.record.json")).expect("text"),
-        GOLDEN_PDF_RECORD
-    );
+    for (name, digest) in [
+        ("exports/reference-skirt.canonical.json", CANONICAL_SHA256),
+        ("exports/reference-skirt.dxf", DXF_SHA256),
+        (
+            "exports/reference-skirt.dxf.record.json",
+            "147f17f8c8b2c783302c5d48f12e2abb8cdafc52c6956c06bdf5b9a2705bfdd1",
+        ),
+        (
+            "exports/reference-skirt.pdf.record.json",
+            "40af6163779ca03e28d232d28ae4a128258c25cf3b57b767065ffcef7a77b343",
+        ),
+    ] {
+        assert_eq!(sha256_hex(&file(&disk, name)), digest, "{name}");
+    }
 }
 
 #[test]
-fn the_golden_catches_a_changed_measurement_naming_the_piece() {
+fn comparison_catches_a_changed_measurement_naming_the_piece() {
+    let reference = file(&run(), "exports/reference-skirt.canonical.json");
+    assert_eq!(sha256_hex(&reference), CANONICAL_SHA256);
+    let reference = String::from_utf8(reference).expect("reference text");
     let text = SESSION.replace("\"um\": 980000", "\"um\": 980100");
     let mut disk = MemoryRepository::new();
     replay(&parse(&text).expect("valid"), &mut disk)
         .unwrap_or_else(|failure| panic!("{failure:?}"));
     let canonical =
         String::from_utf8(file(&disk, "exports/reference-skirt.canonical.json")).expect("text");
-    let Comparison::Different(found) = compare(GOLDEN_CANONICAL, &canonical, 0).expect("both read")
+    let Comparison::Different(found) = compare(&reference, &canonical, 0).expect("both read")
     else {
         panic!("a changed hip girth must change the pattern");
     };

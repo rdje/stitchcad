@@ -73,8 +73,7 @@ mechanically-enforced form:
   Status: `done` (1436, D543). The authored two-piece test preserves the frozen length and digest. Its regeneratable file is out of the index.
 
 - ID: `SPINE.24.conformance.reference-goldens`
-  Status: `in_progress`
-  Goal: migrate the reference garment outputs while retaining exact or independently checked conformance.
+  Status: `done` (1437–1439). Three reference suites regenerate and check their exact outputs.
 
 - ID: `SPINE.24.conformance.bodice-golden`
   Status: `done` (1437). All four generated bodice files removed after verified regeneration.
@@ -83,8 +82,15 @@ mechanically-enforced form:
   Status: `done` (1438). Trousers replay and reopen preserve frozen digests and reader checks.
 
 - ID: `SPINE.24.conformance.skirt-golden`
+  Status: `done` (1439). Frozen digests, reopen and agent comparison pass from the authored session.
+
+- ID: `SPINE.24.conformance.grading-golden`
   Status: `pending`
-  Goal: retire skirt exports with replay, save/reopen, comparison and agent checks intact.
+  Goal: retire generated grading tables and rule export with frozen and mutation checks intact.
+
+- ID: `SPINE.24.prepush-format`
+  Status: `pending` (D544, P1 before full gate).
+  `cargo fmt -p sc-mcp -- --check` returns 1 (20 diffs in admission.rs). Format the test and rerun its affected cases.
 
 - ID: `SPINE.24.archive`
   Status: `pending`
@@ -380,20 +386,18 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.conformance.skirt-golden` | `pending` | Migrate the skirt exports with their checks intact. |
-| 0–6 | Foundational checks | `done` | Earlier frontier: `git show 98088687:docs/tasks/SPINE.md`. |
+| 0 | `SPINE.24.conformance.grading-golden` | `pending` | Migrate grading baselines. |
+| 0–6 | Foundational checks | `done` | `98088687:docs/tasks/SPINE.md` |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
 | 8 | `SPINE.4` | `active` | split into `.4.1`–`.4.3`; the doctrine is adopted, the data plane and the checker follow |
 | 8a–b | `SPINE.4.1`–`.4.2` | `done` | `git show 719ebf09:docs/tasks/SPINE.md` |
 | 8c | `SPINE.4.3` | `done` | declared ceilings are enforced now; D13 closed |
-| 8d | `SPINE.4.4` | `done` | the maxline target is derived from the binding table shape's cell budget (275 B), not from prose; the ceiling rises to 440 B by record, and D42's split is performed here |
-| 8e | `SPINE.4.5` | `done` | taken inside `G0-CONTRACT.4c`: a debt baseline names the revision it was measured at, and a stale one is refused — containment trigger 3, fired by the first roadmap amendment and discharged locally |
+| 8d–e | `SPINE.4.4`–`.4.5` | `done` | Cell budgets and stale baseline refusal. `cec785e8:docs/tasks/SPINE.md` |
 | 9 | `SPINE.5` | `pending` | toolbox rows are honest only once the instruments are in use |
 | 10 | `SPINE.13` | `pending` | roadmap navigation + per-section bounds: the `maintained_reference` debt |
 | 11 | `SPINE.14` | `done` | taken before `.4.3`: the ledger had to be inside its window before a baseline could be declared honestly |
-| 12 | `SPINE.15` | `done` | D22 settled against a rendered page: a raw pipe in a code span splits the cell and the rightmost cell is dropped, so the convention is escape-always; both prose-derived maxline targets re-derived from their shapes |
-| — | `SPINE.20` | `done` | taken immediately after `.15` on the director's instruction to act on the findings: the convention is now a gate (`TABLE-CODE-PIPE`), because a rule that lives only in `COMMIT.md` is a suggestion and what it prevents is a silently dropped column in the book the director reads |
+| 12 | `SPINE.15`, `.20` | `done` | Table pipe rendering and enforcement. `cec785e8:docs/tasks/SPINE.md` |
 | — | `SPINE.17` | `done` | taken out of order: a director-approved rule is recorded when it is made |
 | — | `SPINE.18` | `done` | taken immediately after: `.17` shipped a trigger that fired on itself |
 | guarded | `SPINE.22` | `pending` | D67: require fresh/scoped lesson decisions; current lessons use explicit fresh questions until enforced |
@@ -473,12 +477,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.conformance.trousers-golden
-- [x] Root cause — trousers tests embedded generated exports. All four saved outputs match the index (212585 bytes, cmp rc=0).
-- [x] Addressed — authored replay matches four frozen digests, reads fresh DXF/PDF and compares two runs (rc=0).
-- [x] No regression — the reopened session draws the frozen canonical digest (rc=0).
+### SPINE.24.conformance.skirt-golden
+- [x] Root cause — four embedded skirt exports match the index (54708 bytes, cmp rc=0).
+- [x] Addressed — skirt replay, digest and mutation suite passes after removal (19 cases, rc=0).
+- [x] No regression — save/reopen (18) and agent gate (4) pass. G2 table checks resolve all eight rows (parse rc=0).
 
-Canonical and bodice checks: `git show 15e0d440:docs/tasks/SPINE.md`.
+Earlier migration checks: `git show cec785e8:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census
