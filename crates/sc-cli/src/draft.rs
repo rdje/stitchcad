@@ -64,17 +64,45 @@ fn required<'a>(fields: &'a Fields, name: &str) -> Result<&'a Value, String> {
         .ok_or_else(|| format!("a piece needs {name}"))
 }
 
-// Assembly metadata follows the authored pieces and their already-drawn mirror sources.
-pub(super) fn assembly_layers(description: &Fields) -> Result<BTreeMap<String, i32>, String> {
+struct DraftPiece<'a> {
+    name: &'a str,
+    mirror_of: Option<&'a str>,
+    fields: &'a Fields,
+}
+
+impl DraftPiece<'_> {
+    fn quantity(&self) -> Result<u32, String> {
+        required(self.fields, "quantity")?
+            .as_int()
+            .and_then(|quantity| u32::try_from(quantity).ok())
+            .ok_or_else(|| "quantity must be a small whole number".to_owned())
+    }
+}
+
+fn draft_pieces(
+    description: &Fields,
+) -> Result<impl ExactSizeIterator<Item = Result<DraftPiece<'_>, String>>, String> {
     let pieces = required(description, "pieces")?
         .as_list()
         .ok_or("pieces must be a list")?;
-    let mut layers = BTreeMap::new();
-    for piece in pieces {
+    Ok(pieces.iter().map(|piece| {
         let fields = piece.as_object().ok_or("a piece must be an object")?;
         let name = required(fields, "name")?
             .as_text()
             .ok_or("name must be text")?;
+        Ok(DraftPiece {
+            name,
+            mirror_of: fields.get("mirror_of").and_then(Value::as_text),
+            fields,
+        })
+    }))
+}
+
+// Assembly metadata follows the authored pieces and their already-drawn mirror sources.
+pub(super) fn assembly_layers(description: &Fields) -> Result<BTreeMap<String, i32>, String> {
+    let mut layers = BTreeMap::new();
+    for piece in draft_pieces(description)? {
+        let DraftPiece { name, mirror_of, fields } = piece?;
         let layer = if let Some(value) = fields.get("layer_index") {
             let index = value
                 .as_int()
@@ -82,10 +110,7 @@ pub(super) fn assembly_layers(description: &Fields) -> Result<BTreeMap<String, i
                 .ok_or_else(|| format!("{name}: layer_index must be a signed 32-bit integer"))?;
             Some(index)
         } else {
-            fields
-                .get("mirror_of")
-                .and_then(Value::as_text)
-                .and_then(|source| layers.get(source).copied())
+            mirror_of.and_then(|source| layers.get(source).copied())
         };
         if let Some(layer) = layer {
             layers.insert(name.to_owned(), layer);
@@ -2016,39 +2041,34 @@ fn draw(
     };
     let style = text_of(description, "style")?;
     let size = text_of(description, "size")?;
-    let listed = required(description, "pieces")?
-        .as_list()
-        .ok_or("pieces must be a list")?;
-    let mut pieces: Vec<DrawnPiece> = Vec::with_capacity(listed.len());
+    let listed = draft_pieces(description)?;
+    let mut pieces = Vec::<DrawnPiece>::with_capacity(listed.len());
     let mut tables: Tables = BTreeMap::new();
     let mut book = Book::default();
     let mut radius_rejection = None;
     for item in listed {
-        let fields = item.as_object().ok_or("a piece must be an object")?;
-        let name = text_of(fields, "name")?;
-        if tables.contains_key(&name) {
+        let authored = item?;
+        let DraftPiece { name, mirror_of, fields } = authored;
+        if tables.contains_key(name) {
             return Err(format!("more than one piece is named {name}"));
         }
-        let quantity = required(fields, "quantity")?
-            .as_int()
-            .and_then(|number| u32::try_from(number).ok())
-            .ok_or("quantity must be a small whole number")?;
-        let piece = if let Some(source) = fields.get("mirror_of").and_then(Value::as_text) {
+        let quantity = authored.quantity()?;
+        let piece = if let Some(source) = mirror_of {
             let original = pieces
                 .iter()
                 .find(|piece| piece.name == source)
                 .ok_or_else(|| format!("no piece before {name} is named {source}"))?;
             if let Some((edges, mirrored)) = tables.get(source) {
                 let copy = (edges.clone(), !*mirrored);
-                tables.insert(name.clone(), copy);
+                tables.insert(name.to_owned(), copy);
             }
             DrawnPiece {
                 quantity,
-                ..mirror(original, &name, labels(lengths, fields, &size)?)?
+                ..mirror(original, name, labels(lengths, fields, &size)?)?
             }
         } else {
-            let moved_corners = moves.get(&name).map_or(&[][..], Vec::as_slice);
-            let (edges, spreads) = boundary(lengths, fields, &name, moved_corners)
+            let moved_corners = moves.get(name).map_or(&[][..], Vec::as_slice);
+            let (edges, spreads) = boundary(lengths, fields, name, moved_corners)
                 .map_err(|error| format!("{name}: {error}"))?;
             let net = Outline::new(edges.curves.clone())
                 .map_err(|error| error.to_string())
@@ -2071,9 +2091,9 @@ fn draw(
                 return Err(format!("{name} needs one grainline"));
             };
             let mut cut = offset.points().to_vec();
-            let notches = notches_of(lengths, fields, &edges, &name, &mut cut, &moved, &mut book)
+            let notches = notches_of(lengths, fields, &edges, name, &mut cut, &moved, &mut book)
                 .map_err(|error| format!("{name}: {error}"))?;
-            let grade_points = grade_points_of(lengths, fields, &edges, &name, &mut book)
+            let grade_points = grade_points_of(lengths, fields, &edges, name, &mut book)
                 .map_err(|error| format!("{name}: {error}"))?;
             let sew = net.polyline(TOLERANCE);
             let mut internal = Vec::new();
@@ -2085,9 +2105,9 @@ fn draw(
             }
             let closures = closures(lengths, fields, &sew, &mut internal)
                 .map_err(|error| format!("{name}: {error}"))?;
-            tables.insert(name.clone(), (edges, false));
+            tables.insert(name.to_owned(), (edges, false));
             DrawnPiece {
-                name,
+                name: name.to_owned(),
                 size: size.clone(),
                 quantity,
                 cut,

@@ -65,6 +65,11 @@ pattern. D524 owns connecting the authored draft to the structural inventory
 and proving the resulting read through the adapters. This workflow remains
 open in the [parity table contract](command-layer.md#8-workflow-parity-and-the-table-that-proves-it).
 
+Drawing and assembly layer inspection use the same authored piece names
+and mirror sources. For example, a mirrored back piece with no layer of
+its own inherits the source back's layer. The typed structural inventory
+still needs to carry the authored pieces at the current revision.
+
 The actual native acceptance follows every registered stage through CommandBus using complete real
 DesignSources, canonical inputs and the supported garment fixture. It checks the declared metadata
 group, exact preview/publication, identity issuance, accepted replay, current Piece reads and complete

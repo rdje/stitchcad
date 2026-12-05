@@ -174,7 +174,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.8.native.multi` `done` (1303).
 - ID: `G5-SHELLS.9` `in_progress` (parity, D517 native recheck 1287).
 - ID: `G5-SHELLS.9.bridge-repro` `done` (1395, D524).
-- ID: `G5-SHELLS.9.draft-structure` `pending` (D524 P1; preserve piece/edge identity, cut, material and revision).
+- ID: `G5-SHELLS.9.draft-structure` `in_progress` (D524 P1; preserve piece/edge identity, cut, material and revision).
+- ID: `G5-SHELLS.9.draft-structure.piece-records` `done` (1396).
 - ID: `G5-SHELLS.9.inspect` `pending` (typed inspection through API, MCP and shells).
 - ID: `G5-SHELLS.9.metadata` `pending` (atomic edits and history through adapters).
 - ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
@@ -204,13 +205,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure` | `pending` | Bridge saved draft authorship and the bus inventory (D524). |
+| 1 | `G5-SHELLS.9.draft-structure` | `in_progress` | Bridge draft and bus inventories. |
 ## Acceptance Checklist
-### G5-SHELLS.9.bridge-repro
-- [x] Root cause — run evaluate and draft for the reference skirt; exact-revision GetPieceList returned 0 versus 5 drawn pieces (rc=101).
-- [x] Addressed — session build starts with an empty PieceInventory; ChangeDrafting replaces only its document. Bridge and adapter checks have owners.
-- [x] No regression — removed the temporary test. Core workflow contract, book and gauge pass (rc=0).
+### G5-SHELLS.9.draft-structure.piece-records
+- [x] Root cause — Git and rg show separate piece-name/mirror readers in drawing and layers (rc=0).
+- [x] Addressed — share one authored list in both paths; mirror reference test rc=0.
+- [x] No regression — MCP layer order, legacy draft/refusal and book checks (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1395.
+Seed `0e468ab0`. STITCHCAD-G1-1396.
