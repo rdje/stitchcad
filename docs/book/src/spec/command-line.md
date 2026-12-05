@@ -82,7 +82,7 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
 | `reopen` | Rebuilds the Design from the saved project, checking that its identity matches the session |
 | `draft` | Draws the pattern pieces from the evaluated lengths. Explicit pieces install or update the draft description. With no `pieces`, it redraws the current description |
-| `inspect_draft_pieces` | Reads the current draft's authored piece names, quantities and mirror sources without drawing |
+| `inspect_draft_pieces` | Reads the current draft's authored piece identities, names, quantities and mirror sources without drawing |
 | `export_pattern` | Adds the drafted pattern to the project and reports its digest. It supports canonical, DXF, PDF and pinned Factory Profile exports. The next `save` writes the files |
 
 ## Inspect a saved draft
@@ -94,6 +94,13 @@ reference skirt has five pieces. The `skirt_back_left` row has quantity
 the draft's style, size, any piece cutting instructions and the authored
 material declarations. A missing declaration appears as null. The step
 needs inspection authority and writes no project files.
+
+Each row has an `id` assigned when its piece is authored. For example,
+moving `waistband` earlier in the authored list keeps its ID. Undo and
+Redo restore the original bindings. Removing a piece and adding another
+under the same name issues a new ID. A saved draft from before identity
+assignment shows null until an authored draft change gives its pieces IDs.
+[Project files and save behavior](project-store.md#what-a-drafted-garment-saves)
 
 | Code | Meaning |
 | --- | --- |

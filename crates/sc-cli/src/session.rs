@@ -3,7 +3,7 @@ use crate::artifact_profile::{
     compose_named_fields, production_policy_fields, require_release_references, write_profile_hpgl,
     write_profile_pdf, DraftComposition, DraftShrinkage, DxfProfileInputs, ProfilePlotPolicy,
 };
-use crate::design::{build, declaration, Identities, Input};
+use crate::design::{build, declaration, Identities, Input, DYNAMIC_ID_BASE};
 use crate::outline::svg;
 use crate::release_manifest::{
     artifact_requests, candidate_path, check_attachments, check_candidate, declared_cut_scope,
@@ -211,6 +211,11 @@ struct FactoryDraftRequest<'a> {
     pin: SelectedProfilePin,
     profile: Profile,
     cut_labels: Option<&'a BTreeMap<String, String>>,
+}
+
+struct SavedDraft {
+    text: String,
+    document: BTreeMap<String, Value>,
 }
 
 struct FactoryProfileSelection<'a> {
@@ -422,7 +427,7 @@ impl<R: Repository> Session<R> {
         let known = self.lengths_for(step, Some(&document))?;
         crate::draft::draft(&known, &document, &self.design_text, &self.revision_text())
             .map_err(fail)?;
-        self.commit_document(step, Value::Object(document).to_text())?;
+        self.commit_document(step, document)?;
         Ok(Value::Text(self.revision_text()))
     }
 
@@ -483,7 +488,7 @@ impl<R: Repository> Session<R> {
                 now.unexplained
             )));
         }
-        self.commit_document(step, Value::Object(document).to_text())?;
+        self.commit_document(step, document)?;
         let mut result = BTreeMap::new();
         result.insert("moved_um".to_owned(), Value::Int(moved));
         result.insert("before".to_owned(), was.to_value());
@@ -502,7 +507,7 @@ impl<R: Repository> Session<R> {
         let pattern =
             crate::draft::draft(&known, &document, &self.design_text, &self.revision_text())
                 .map_err(|message| Failure::at(step, word, message))?;
-        self.commit_document(step, Value::Object(document).to_text())?;
+        self.commit_document(step, document)?;
         let mut result = BTreeMap::new();
         result.insert("revision".to_owned(), Value::Text(self.revision_text()));
         result.insert(
@@ -1451,6 +1456,19 @@ impl<R: Repository> Session<R> {
         sc_store::parse(text).ok()?.as_object().cloned()
     }
 
+    fn saved_document(project: &Project) -> Result<Option<SavedDraft>, String> {
+        let path = FilePath::new("draft.json").map_err(|error| error.to_string())?;
+        let Some(bytes) = project.file(&path) else {
+            return Ok(None);
+        };
+        let text = String::from_utf8_lossy(bytes).into_owned();
+        let Value::Object(document) = sc_store::parse(&text).map_err(|error| error.to_string())?
+        else {
+            return Err("draft.json must hold an object".to_owned());
+        };
+        Ok(Some(SavedDraft { text, document }))
+    }
+
     // The first drawing starts the design's own history: it is part of creating the design, so it takes no revision, and what came before it cannot be undone past it.
     fn install_document(&mut self, step: usize, text: &str) -> Result<(), Failure> {
         let fail = |message: String| Failure::at(step, "draft", message);
@@ -1472,28 +1490,71 @@ impl<R: Repository> Session<R> {
             text,
         )
         .map_err(fail)?;
-        let authorities = self.authorities.clone();
-        self.bus = new_bus(
+        let mut bus = new_bus(
             garment,
             self.design,
             self.actor,
             self.identities,
-            &authorities,
+            &self.authorities,
         )
         .map_err(fail)?;
-        self.bus
-            .resume_issuance(maximum, sequence)
+        bus.resume_issuance(maximum, sequence)
             .map_err(|error| fail(error.to_string()))?;
+        self.bus = bus;
         self.undo.clear();
         self.redo.clear();
         Ok(())
     }
 
-    // A later edit to how the garment is drawn is a command like any other.
-    fn commit_document(&mut self, step: usize, text: String) -> Result<(), Failure> {
-        let group_id = CommandGroupId::from_entity_id(self.fresh_id());
-        let revision = self.revision();
-        let context = self.context(group_id, revision);
+    // The draft source and its identities become one snapshot. Preparing or refusing an edit issues nothing.
+    fn commit_document(
+        &mut self,
+        step: usize,
+        document: BTreeMap<String, Value>,
+    ) -> Result<(), Failure> {
+        let previous = self.document();
+        let fail = |error| Failure::at(step, "draft", error);
+        let saved = if previous.is_none() && project_design(&self.base) == Some(self.design) {
+            Self::saved_document(&self.base).map_err(fail)?
+        } else {
+            None
+        };
+        let binding_source = if let Some(saved) = &saved {
+            crate::draft::validate_piece_ids(&saved.document, self.design, self.next_id)
+                .map_err(fail)?;
+            Some(&saved.document)
+        } else {
+            previous.as_ref()
+        };
+        let mut next_id = self.next_id;
+        let mut issue = || {
+            next_id = next_id
+                .checked_add(1)
+                .ok_or("the identity counter is exhausted")?;
+            Ok(self.identities.nth(next_id))
+        };
+        let document =
+            crate::draft::bind_piece_ids(document, binding_source, &mut issue).map_err(fail)?;
+        if previous.as_ref() == Some(&document) {
+            return Ok(());
+        }
+        let text = Value::Object(document).to_text();
+        if previous.is_none() {
+            self.install_document(step, &text)?;
+            self.next_id = next_id;
+            return Ok(());
+        }
+
+        let exhausted = |reason: String| Failure::at(step, "refused", reason);
+        let group_id = CommandGroupId::from_entity_id(issue().map_err(exhausted)?);
+        let key = CommandIdempotencyKey::from_entity_id(issue().map_err(exhausted)?);
+        let context = CommandMutationContext::new(
+            self.design,
+            self.actor,
+            self.revision(),
+            key,
+            Some(group_id),
+        );
         let payload = MutationPayload::ChangeDrafting(ChangeDrafting::new(text));
         let group =
             CommandMutationGroup::new(group_id, vec![CommandMutation::new(context, payload)])
@@ -1501,6 +1562,7 @@ impl<R: Repository> Session<R> {
         self.bus
             .commit_group(&group)
             .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
+        self.next_id = next_id;
         self.undo.push(group);
         self.redo.clear();
         self.pattern = None;
@@ -1547,11 +1609,8 @@ impl<R: Repository> Session<R> {
                 .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?;
         }
         drop(prospective);
-        let text = Value::Object(description.clone()).to_text();
-        if self.bus.state().definition().drafting.is_empty() {
-            self.install_document(step, &text)?;
-        } else if self.bus.state().definition().drafting != text {
-            self.commit_document(step, text)?;
+        if fields.contains_key("pieces") {
+            self.commit_document(step, description.clone())?;
         }
         let pattern = crate::draft::draft(
             &known,
@@ -2929,12 +2988,7 @@ impl<R: Repository> Session<R> {
     fn reopen(&mut self, step: usize) -> Result<Value, Failure> {
         let fail = |message: String| Failure::at(step, "reopen", message);
         let saved = self.store.load().map_err(|error| fail(error.to_string()))?;
-        let saved_design = saved
-            .project
-            .field("design")
-            .and_then(Value::as_text)
-            .and_then(|identity| identity.parse().ok());
-        if saved_design != Some(self.design) {
+        if project_design(&saved.project) != Some(self.design) {
             return Err(fail(
                 "the saved project belongs to a different design".to_owned(),
             ));
@@ -2955,32 +3009,20 @@ impl<R: Repository> Session<R> {
             .ok_or_else(|| fail("the project has no recipe.formula".to_owned()))?;
         let recipe = String::from_utf8_lossy(recipe).into_owned();
         // A project saved before anything was drafted has no description, and a draft then says so.
-        let drafting = match saved.project.file(&path("draft.json").map_err(fail)?) {
-            Some(bytes) => {
-                let text = String::from_utf8_lossy(bytes).into_owned();
-                let parsed = sc_store::parse(&text).map_err(|error| fail(error.to_string()))?;
-                if parsed.as_object().is_none() {
-                    return Err(fail("draft.json must hold an object".to_owned()));
-                }
-                text
-            }
-            None => String::new(),
-        };
-        let counter = |name: &str| -> Result<u128, String> {
-            saved
-                .project
-                .field(name)
-                .and_then(Value::as_text)
-                .and_then(|text| text.parse().ok())
-                .ok_or_else(|| format!("the project has no whole number {name}"))
-        };
+        let drafting = Self::saved_document(&saved.project).map_err(fail)?;
+        let counter = |name| project_counter(&saved.project, name);
         let revision = DesignRevision::from_counter(counter("revision").map_err(fail)?);
         let maximum =
             DesignRevision::from_counter(counter("maximum_issued_revision").map_err(fail)?);
         let sequence = DesignRevision::from_counter(counter("audit_sequence").map_err(fail)?);
         let next_id = counter("identities_issued").map_err(fail)?;
+        if let Some(draft) = &drafting {
+            crate::draft::validate_piece_ids(&draft.document, self.design, next_id)
+                .map_err(fail)?;
+        }
         // Undo does not cross a reopen yet, but revisions and audit numbers carry on and are never reissued.
-        let garment = build(self.design, revision, &inputs, &recipe, &drafting).map_err(fail)?;
+        let text = drafting.as_ref().map_or("", |draft| draft.text.as_str());
+        let garment = build(self.design, revision, &inputs, &recipe, text).map_err(fail)?;
         let mut bus = new_bus(
             garment,
             self.design,
@@ -2995,7 +3037,7 @@ impl<R: Repository> Session<R> {
         self.bus = bus;
         self.inputs = inputs;
         self.recipe = recipe;
-        self.next_id = next_id;
+        self.next_id = self.next_id.max(next_id);
         self.pattern = None;
         self.undo.clear();
         self.redo.clear();
@@ -3003,6 +3045,18 @@ impl<R: Repository> Session<R> {
         self.base = saved.project;
         Ok(Value::Text(self.revision_text()))
     }
+}
+
+fn project_design(project: &Project) -> Option<EntityId> {
+    project.field("design")?.as_text()?.parse().ok()
+}
+
+fn project_counter(project: &Project, name: &str) -> Result<u128, String> {
+    project
+        .field(name)
+        .and_then(Value::as_text)
+        .and_then(|text| text.parse().ok())
+        .ok_or_else(|| format!("the project has no whole number {name}"))
 }
 
 // A size, and every length a session can name there.
@@ -3538,6 +3592,13 @@ impl<R: Repository> Running<R> {
             Err(ProjectError::NoProject) => (Project::new(), None),
             Err(error) => return Err(Failure::session(error.to_string())),
         };
+        let next_id = if project_design(&base) == Some(design) {
+            project_counter(&base, "identities_issued")
+                .unwrap_or(DYNAMIC_ID_BASE)
+                .max(DYNAMIC_ID_BASE)
+        } else {
+            DYNAMIC_ID_BASE
+        };
         let state = Session {
             identities,
             design,
@@ -3546,7 +3607,7 @@ impl<R: Repository> Running<R> {
             inputs,
             undo: Vec::new(),
             redo: Vec::new(),
-            next_id: 1 << 32,
+            next_id,
             store,
             base,
             saved_digest,

@@ -3,6 +3,7 @@
 use sc_artifacts::{compare, from_canonical_text, Comparison};
 use sc_cli::{replay, Caller, Running};
 use sc_core::command::CommandAuthority;
+use sc_core::ontology::EntityId;
 use sc_store::{parse, FilePath, MemoryRepository, ProjectStore, Repository, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -108,6 +109,180 @@ fn inspect_only_caller_reads_the_reopened_draft_without_a_drawing() {
             result
         );
     }
+    assert_eq!(disk.image(), &before);
+}
+
+#[test]
+fn saved_piece_ids_survive_edits_reordering_and_history() {
+    let session = parse(SKIRT).expect("valid reference session");
+    let steps = session.as_object().expect("session")["steps"]
+        .as_list()
+        .expect("steps");
+    let authored = steps
+        .iter()
+        .find(|step| step.as_object().expect("step")["do"].as_text() == Some("draft"))
+        .expect("authored draft step");
+    let mut expanded = authored.as_object().expect("draft definition").clone();
+    let Some(Value::List(pieces)) = expanded.get_mut("pieces") else {
+        panic!("pieces in source order");
+    };
+    let mut spare = pieces
+        .last()
+        .expect("interfacing piece")
+        .as_object()
+        .expect("a piece")
+        .clone();
+    spare.insert(
+        "name".to_owned(),
+        Value::Text("spare_interfacing".to_owned()),
+    );
+    pieces.push(Value::Object(spare));
+    pieces.swap(3, 4);
+    let expanded = Value::Object(expanded);
+    let named = |text| parse(text).expect("step");
+    let inspect = named(r#"{"do":"inspect_draft_pieces"}"#);
+
+    let mut disk = MemoryRepository::new();
+    let inspect_ids = |running: &mut Running<&mut MemoryRepository>| {
+        let report = result_of(&running.step(&inspect).expect("inspect draft"));
+        report.as_object().expect("draft")["pieces"]
+            .as_list()
+            .expect("pieces")
+            .iter()
+            .map(|row| {
+                let piece = row.as_object().expect("piece");
+                let name = piece["name"].as_text().expect("name").to_owned();
+                let id = piece
+                    .get("id")
+                    .and_then(Value::as_text)
+                    .expect("issued piece identity");
+                (name, id.parse::<EntityId>().expect("canonical identity"))
+            })
+            .collect::<BTreeMap<_, _>>()
+    };
+    let saved_ids = {
+        let mut running = Running::open(&session, &mut disk).expect("open session");
+        running.step(authored).expect("author first draft");
+        let first = inspect_ids(&mut running);
+        assert_eq!(first.len(), 5);
+        assert_eq!(
+            first
+                .values()
+                .collect::<std::collections::BTreeSet<_>>()
+                .len(),
+            5
+        );
+        running.step(authored).expect("redraw identical source");
+        assert_eq!(running.revision(), "0");
+        assert_eq!(inspect_ids(&mut running), first);
+
+        let mut forged = expanded.as_object().expect("expanded draft").clone();
+        forged.insert(
+            "piece_identities".to_owned(),
+            Value::Object(BTreeMap::new()),
+        );
+        let before = running.project_snapshot().expect("snapshot");
+        running
+            .step(&Value::Object(forged))
+            .expect_err("caller identities are refused");
+        assert!(running.project_snapshot().expect("same snapshot") == before);
+
+        running.step(&expanded).expect("add and reorder pieces");
+        let changed = inspect_ids(&mut running);
+        assert_eq!(changed.len(), 6);
+        assert!(first.iter().all(|(name, id)| changed.get(name) == Some(id)));
+        running.step(&named(r#"{"do":"undo"}"#)).expect("undo edit");
+        assert_eq!(inspect_ids(&mut running), first);
+        running.step(&named(r#"{"do":"redo"}"#)).expect("redo edit");
+        assert_eq!(inspect_ids(&mut running), changed);
+
+        running.step(authored).expect("remove spare piece");
+        assert_eq!(inspect_ids(&mut running), first);
+        running.step(&expanded).expect("author a new spare piece");
+        let replaced = inspect_ids(&mut running);
+        assert_ne!(replaced["spare_interfacing"], changed["spare_interfacing"]);
+        running
+            .step(&named(r#"{"do":"save"}"#))
+            .expect("save identities");
+        replaced
+    };
+    {
+        let mut reopened = Running::open(&session, &mut disk).expect("open saved session");
+        reopened.step(&named(r#"{"do":"reopen"}"#)).expect("reopen");
+        assert!(reopened.pattern().is_none());
+        assert_eq!(inspect_ids(&mut reopened), saved_ids);
+    }
+    {
+        let mut running = Running::open(&session, &mut disk).expect("open another replay");
+        running
+            .step(authored)
+            .expect("replace the saved draft source");
+        let retained = inspect_ids(&mut running);
+        assert_eq!(retained.len(), 5);
+        assert!(retained
+            .iter()
+            .all(|(name, id)| saved_ids.get(name) == Some(id)));
+        running
+            .step(&named(r#"{"do":"save"}"#))
+            .expect("save the retained pieces");
+    }
+    let mut running = Running::open(&session, &mut disk).expect("open a replay after removal");
+    running.step(&expanded).expect("author a replacement piece");
+    assert_ne!(
+        inspect_ids(&mut running)["spare_interfacing"],
+        saved_ids["spare_interfacing"]
+    );
+}
+
+#[test]
+fn a_legacy_draft_remains_readable_without_issuing_piece_ids() {
+    let mut disk = first_save();
+    let (mut store, _) = ProjectStore::open(&mut disk).expect("open store");
+    let mut project = store.load().expect("load project").project;
+    let draft_path = FilePath::new("draft.json").expect("draft path");
+    let draft =
+        std::str::from_utf8(project.file(&draft_path).expect("draft file")).expect("draft source");
+    let Value::Object(mut legacy) = parse(draft).expect("draft document") else {
+        panic!("a draft is an object");
+    };
+    assert!(legacy.remove("piece_identities").is_some());
+    project
+        .set_file(draft_path, Value::Object(legacy).to_text())
+        .expect("legacy draft");
+    store.save(&project).expect("install legacy fixture");
+    let before = disk.image().clone();
+    let transcript = run(
+        &with_steps(
+            r#"[{"do":"reopen"},{"do":"inspect_draft_pieces"},{"do":"draft"},{"do":"save"}]"#,
+        ),
+        &mut disk,
+    );
+    let report = result_of(&transcript[1]);
+    let pieces = report.as_object().expect("draft")["pieces"]
+        .as_list()
+        .expect("pieces");
+    assert_eq!(pieces.len(), 5);
+    assert!(pieces
+        .iter()
+        .all(|row| row.as_object().expect("piece")["id"] == Value::Null));
+    assert_eq!(result_of(&transcript[3]).as_text(), Some("unchanged"));
+    assert_eq!(disk.image(), &before);
+}
+
+#[test]
+fn a_saved_piece_id_must_fit_the_issuance_counter() {
+    let mut disk = first_save();
+    let (mut store, _) = ProjectStore::open(&mut disk).expect("open store");
+    let mut project = store.load().expect("load project").project;
+    project.set_field("identities_issued", Value::Text("4294967296".to_owned()));
+    store.save(&project).expect("install bad counter");
+    let before = disk.image().clone();
+    let failure =
+        replay(&with_steps(r#"[{"do":"reopen"}]"#), &mut disk).expect_err("reopen refusal");
+    assert!(failure
+        .to_value()
+        .to_text()
+        .contains("the saved counter did not issue the identity"));
     assert_eq!(disk.image(), &before);
 }
 

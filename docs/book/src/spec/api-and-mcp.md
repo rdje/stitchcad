@@ -32,7 +32,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `check_constraint` | `inspect` | Checks an input against a limit |
 | `draft_pattern` | `generate` | Draws the pieces, as [the command line](command-line.md) describes them |
 | `describe_pattern` | `inspect` | Piece names, extents, notches, labels, cut plan, material assignments, assembly layers and size set |
-| `inspect_draft_pieces` | `inspect` | Authored piece names, cut quantities, mirror sources, cutting instructions and material declarations |
+| `inspect_draft_pieces` | `inspect` | Authored piece identities, names, cut quantities, mirror sources, cutting instructions and material declarations |
 | `preview_quote_pack` | `inspect` | [Quote pack preview](command-line.md#preview-the-quote-pack-inventory) with production inputs, authored issue data and optional order counts |
 | `export_quote_pack` | `generate` | [Stages quote JSON and printable HTML](command-line.md#save-a-checked-quote-pack) with the same optional order counts |
 | `describe_closures` | `inspect` | Each dart, tuck, pleat and gather, and what closing it removes |

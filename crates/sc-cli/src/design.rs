@@ -26,6 +26,8 @@ use sc_measure::{
 use sc_units::{Length, Unit};
 use std::fmt::Display;
 
+pub(crate) const DYNAMIC_ID_BASE: u128 = 1 << 32;
+
 /// One measurement a session supplies: its name in the recipe and its value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Input {

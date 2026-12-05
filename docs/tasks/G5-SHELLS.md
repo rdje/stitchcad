@@ -154,8 +154,9 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure` `in_progress` (D524 P1; preserve piece/edge identity, cut, material and revision).
 - ID: `G5-SHELLS.9.draft-structure.piece-records` `done` (1396).
 - ID: `G5-SHELLS.9.draft-structure.source-inspection` `done` (1397).
-- ID: `G5-SHELLS.9.draft-structure.identity` `pending` (stable saved piece IDs).
+- ID: `G5-SHELLS.9.draft-structure.identity` `done` (1402, stable saved piece IDs).
 - ID: `G5-SHELLS.9.draft-structure.identity.reopen` `done` (1401, D527, atomic restore).
+- ID: `G5-SHELLS.9.draft-structure.edge-bindings` `pending` (bind piece-scoped edge references in structural ledger).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -188,13 +189,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.identity` | `pending` | Bind saved piece identities. |
+| 1 | `G5-SHELLS.9.draft-structure.edge-bindings` | `pending` | Connect drafted edges to structural ledger. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.identity.reopen
-- [x] Root cause — reopen set inputs and cleared drawing before checking saved counters (test rc=101).
-- [x] Addressed — validate a local candidate before replacing the live bus, inputs or history (8 reopen tests rc=0).
-- [x] No regression — invalid counters preserve draft/undo, successful save-open-save stays byte-identical and book passes (rc=0).
+### G5-SHELLS.9.draft-structure.identity
+- [x] Root cause — the authored piece read had no identity (test rc=101).
+- [x] Addressed — allocate and retain IDs through reorder, undo, redo, replacement and reopen (3 identity tests rc=0).
+- [x] No regression — 8 reopen tests, exact replay, API/MCP equality and legacy bytes (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1401.
+Seed `0e468ab0`. STITCHCAD-G1-1402.

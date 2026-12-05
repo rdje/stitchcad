@@ -16,11 +16,13 @@ mod equivalence;
 mod extremes;
 mod grade;
 mod modes;
+mod piece_identity;
 use edges::{Answer, Edges, Held, Located};
 pub use equivalence::{classes, compare_size, FORMAT, NUMERICAL};
 pub use extremes::{checks_on, Check};
 pub use grade::{derive_table, reconstruct, Conflict};
 pub use modes::{curve_counts, nest_at, rule_points, without_mirrors};
+pub(super) use piece_identity::{bind_piece_ids, validate_piece_ids};
 
 /// The geometric tolerance for internal drafting, in micrometres: the 10 µm class of the units chapter.
 pub const TOLERANCE: i64 = 10;
@@ -99,14 +101,19 @@ fn draft_pieces(
 }
 
 pub(super) fn inspect_draft_pieces(description: &Fields) -> Result<Value, String> {
+    let identities = piece_identity::saved_piece_ids(description)?;
     let rows = draft_pieces(description)?
         .map(|piece| {
             let piece = piece?;
+            let identity = identities
+                .get(piece.name)
+                .map_or(Value::Null, |id| Value::Text(id.to_string()));
             let mirror = piece
                 .mirror_of
                 .map_or(Value::Null, |name| Value::Text(name.to_owned()));
             let cut = piece.fields.get("cut_instructions").cloned().unwrap_or(Value::Null);
             Ok(Value::Object(BTreeMap::from([
+                ("id".to_owned(), identity),
                 ("name".to_owned(), Value::Text(piece.name.to_owned())),
                 ("quantity".to_owned(), Value::Int(i64::from(piece.quantity()?))),
                 ("mirror_of".to_owned(), mirror),

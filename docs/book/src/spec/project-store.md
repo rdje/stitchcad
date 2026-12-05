@@ -228,7 +228,15 @@ assert_eq!(disk.read(&path("extensions/other.bin")).expect("reads"), Some(vec![0
 | --- | --- |
 | `inputs.json` | Every measurement and allowance, in whole micrometres |
 | `recipe.formula` | The construction recipe, in its own text |
-| `draft.json` | How to draw each piece, by the names of those lengths |
+| `draft.json` | How to draw each piece by named lengths, plus its identity bindings |
+
+| Draft field | What it holds |
+| --- | --- |
+| `piece_identities` | Stable piece IDs keyed by authored name |
+
+StitchCAD assigns piece IDs when a draft is authored or edited. A normal reopen
+or redraw leaves legacy files without identity bindings readable and byte-identical.
+[Inspect the saved identities](command-line.md#inspect-a-saved-draft)
 
 **The drawing itself is not saved,** because derived data is never authoritative: reopening draws it again, and it comes out to the same bytes. So two designs whose pieces have identical contours and different recipes stay two designs. One whose width follows an input moves when that input changes, and one that states the same number does not. A file a factory receives cannot show that difference, and the project can.
 
