@@ -658,8 +658,8 @@ impl OpenProject {
 #[cfg(test)]
 mod project_tests {
     use super::{
-        open_saved_project, unavailable_drawing, DraftExportArtifact, DraftExportRequest,
-        DrawingStatus, GradingPath, OpenProject, ReleaseCandidateRequest,
+        inspected_draft, open_saved_project, unavailable_drawing, DraftExportArtifact,
+        DraftExportRequest, DrawingStatus, GradingPath, OpenProject, ReleaseCandidateRequest,
     };
     use crate::production_check;
     use sc_store::{parse, DirectoryRepository, FilePath, MemoryRepository, Repository, Value};
@@ -726,8 +726,16 @@ mod project_tests {
             open_saved_project(&fixture.root, &fixture.relative).expect("open saved draft");
         let before = sc_viewer::project_to_image(&api.local_project_snapshot().expect("snapshot"))
             .expect("project image");
-        let status = unavailable_drawing(&mut api, "drawing unavailable".to_owned());
-        let DrawingStatus::Unavailable { message, authored: Some(draft) } = status else {
+        let status = unavailable_drawing(
+            &mut api,
+            &summary.revision,
+            "drawing unavailable".to_owned(),
+        );
+        let DrawingStatus::Unavailable {
+            message,
+            authored: Some(draft),
+        } = status
+        else {
             panic!("the authored list remains available");
         };
         assert_eq!(message, "drawing unavailable");
@@ -737,6 +745,7 @@ mod project_tests {
         assert_eq!(draft.pieces[2].name, "skirt_back_left");
         assert_eq!(draft.pieces[2].mirror_of.as_deref(), Some("skirt_back_right"));
         assert_eq!(draft.pieces[2].quantity, 1);
+        assert!(draft.pieces.iter().all(|piece| piece.cut_copies.is_empty()));
         assert_eq!(
             sc_viewer::project_to_image(&api.local_project_snapshot().expect("snapshot"))
                 .expect("project image"),
@@ -744,11 +753,63 @@ mod project_tests {
         );
 
         let (empty, _) = project_fixture("empty-authored-list", false);
-        let (_, mut api) = open_saved_project(&empty.root, &empty.relative).expect("open project");
+        let (summary, mut api) =
+            open_saved_project(&empty.root, &empty.relative).expect("open project");
         assert!(matches!(
-            unavailable_drawing(&mut api, "no draft".to_owned()),
+            unavailable_drawing(&mut api, &summary.revision, "no draft".to_owned()),
             DrawingStatus::Unavailable { authored: None, .. }
         ));
+    }
+
+    #[test]
+    fn named_cut_copies_remain_available_without_graphics() {
+        let fixture = empty_fixture("published-copies");
+        let repository = DirectoryRepository::new(&fixture.path).expect("project files");
+        let session = parse(
+            r#"{
+          "format":1,"design":"01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "inputs":[{"token":"w","um":90000},{"token":"h","um":60000}],
+          "recipe":"let a: length = 10 mm\n",
+          "steps":[{
+            "do":"draft","style":"panel","size":"M","pieces":[{
+              "name":"panel","quantity":2,"start":["zero","zero"],"layer_index":2,
+              "edges":[
+                {"name":"bottom","to":["w","zero"],"width":"zero","corner":"miter"},
+                {"name":"right","to":["w","h"],"width":"zero","corner":"miter"},
+                {"name":"top","to":["zero","h"],"width":"zero","corner":"miter"},
+                {"name":"left","to":["zero","zero"],"width":"zero","corner":"miter"}],
+              "grain":[[["a","a"],["a","h"]]],
+              "cut_copies":[{"name":"first cloth","orientation":"authored"},
+                            {"name":"second cloth","orientation":"reflected"}],
+              "cut_instructions":{"cutting_side":"face","mirroring":"mirrored_pairs",
+                "fold_edge":null,"fabric":"Main cloth","colorway":"natural"}
+            }],
+            "release_materials":{"declarations":[{
+              "id":"0000000000000000000000000A","source":"0000000000000000000000000B",
+              "revision":7,"name":"Main cloth"}],
+              "assignments":{"panel":{"material_id":"0000000000000000000000000A"}}}
+          },{"do":"save"}]
+        }"#,
+        )
+        .expect("bound panel");
+        sc_cli::replay(&session, repository).expect("save the panel");
+        let (summary, mut api) =
+            open_saved_project(&fixture.root, &fixture.relative).expect("open panel");
+        assert!(inspected_draft(&mut api, "999").is_none());
+        let status = unavailable_drawing(
+            &mut api,
+            &summary.revision,
+            "drawing unavailable".to_owned(),
+        );
+        let record = serde_json::to_value(status).expect("webview receipt");
+        let copies = record["authored"]["pieces"][0]["cut_copies"]
+            .as_array()
+            .expect("named copies");
+        assert_eq!(copies.len(), 2);
+        assert_eq!(copies[0]["name"], "first cloth");
+        assert_eq!(copies[0]["orientation"], "authored");
+        assert_eq!(copies[1]["name"], "second cloth");
+        assert_eq!(copies[1]["orientation"], "reflected");
     }
 
     #[test]
@@ -2776,13 +2837,38 @@ fn publish_annotations(input: &Webview, labels: &[ViewportLabel<'_>]) {
     }
 }
 
-fn unavailable_drawing(api: &mut Api, message: String) -> DrawingStatus {
+fn inspected_draft(api: &mut Api, revision: &str) -> Option<AuthoredDraft> {
     let args = Value::Object(BTreeMap::new());
-    let authored = api.call("inspect_draft_pieces", &args).ok().and_then(|record| {
-        let result = record.as_object()?.get("result")?;
-        serde_json::from_str::<AuthoredDraft>(&result.to_text()).ok()
-    });
-    DrawingStatus::Unavailable { message, authored }
+    let response = api.call("inspect_draft_pieces", &args).ok()?;
+    let record = response.as_object()?;
+    if record.get("revision")?.as_text()? != revision {
+        return None;
+    }
+    let result = record.get("result")?;
+    let mut draft: AuthoredDraft = serde_json::from_str(&result.to_text()).ok()?;
+    if let Some(model) = draft
+        .published_model
+        .take()
+        .filter(|model| model.state == "known")
+    {
+        let mut copies = BTreeMap::<_, Vec<_>>::new();
+        for copy in model.copies {
+            copies.entry(copy.piece_id.clone()).or_default().push(copy);
+        }
+        for piece in &mut draft.pieces {
+            if let Some(id) = &piece.id {
+                piece.cut_copies = copies.remove(id).unwrap_or_default();
+            }
+        }
+    }
+    Some(draft)
+}
+
+fn unavailable_drawing(api: &mut Api, revision: &str, message: String) -> DrawingStatus {
+    DrawingStatus::Unavailable {
+        message,
+        authored: inspected_draft(api, revision),
+    }
 }
 
 pub(super) async fn open(
@@ -2809,7 +2895,7 @@ pub(super) async fn open(
     let (mut summary, mut api, drawing) = async_runtime::spawn_blocking(move || {
         let (mut summary, mut api) = open_saved_project(&root, &path)?;
         if let Some(message) = graphics_error {
-            summary.drawing = Some(unavailable_drawing(&mut api, message));
+            summary.drawing = Some(unavailable_drawing(&mut api, &summary.revision, message));
             return Ok((summary, api, None));
         }
         let args = Value::Object(BTreeMap::new());
@@ -2866,6 +2952,15 @@ pub(super) async fn open(
                         Some((name, i32::try_from(index).ok()?))
                     })
                     .collect();
+                let mut copies = inspected_draft(&mut api, &summary.revision)
+                    .map(|draft| {
+                        draft
+                            .pieces
+                            .into_iter()
+                            .map(|piece| (piece.name, piece.cut_copies))
+                            .collect::<BTreeMap<_, _>>()
+                    })
+                    .unwrap_or_default();
                 let pattern = api.drawn_pattern().map_err(|error| error.message)?;
                 let scene =
                     PatternScene::from_pattern(pattern).map_err(|error| error.to_string())?;
@@ -2887,6 +2982,7 @@ pub(super) async fn open(
                             .map(|label| label.text.clone())
                             .collect(),
                         cut_instructions: cut_pieces.remove(&piece.name),
+                        cut_copies: copies.remove(&piece.name).unwrap_or_default(),
                         material_assignment,
                     });
                 }
@@ -2937,7 +3033,7 @@ pub(super) async fn open(
                 Some(view)
             }
             Err(message) => {
-                summary.drawing = Some(unavailable_drawing(&mut api, message));
+                summary.drawing = Some(unavailable_drawing(&mut api, &summary.revision, message));
                 None
             }
         }

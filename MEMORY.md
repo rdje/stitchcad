@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A; overwrite-only)
 
 - Derive HEAD/ahead from Git;push cadence400 per COMMIT.md.
-- Next G5-SHELLS.9.draft-structure.inventory.native-inspection for D524. CLI/API/MCP read the published inventory. Show validated copies in desktop, then browser. D519/D523 and Windows open. D526/D528/D534 before matrix. G4.10/G4.12 physical/expert, hosted G4.4/D416 after SPINE.24 and push.
+- Next G5-SHELLS.9.draft-structure.inventory.browser-inspection for D524. Desktop shows validated copies in the Piece inspector and fallback. D519/D523 and Windows open. D526/D528/D534 before matrix. G4.10/G4.12 physical/expert, hosted G4.4/D416 after SPINE.24 and push.
 - PNT active by director request2026-11-06. Director ruling2026-11-06:input checks on hold,all in on features (decision_product-work-takes-the-frontier.md). Stay on the roadmap through G6,commercial CAD parked:same decision. Pushed224a9805;hosted green.
 - Held,not cancelled:.5f.2 dependency/check/verify leaves are blocked;target/record-draft keeps the uncompiled .references.record drafts.
 - RAM:observe the trend,flag only a sustained rise above90%;no percentage stops work (docs/decisions/decision_ram-trend.md).

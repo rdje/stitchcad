@@ -129,6 +129,8 @@ input:focus-visible, button:focus-visible { outline: 2px solid #1b5b4b; outline-
 .piece-cut-preview dl > div, .piece-material-preview dl > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .3rem; }
 .piece-cut-preview dt, .piece-material-preview dt { color: #53665b; }
 .piece-cut-preview dd, .piece-material-preview dd { margin: 0; }
+.piece-cut-preview h3 { margin: .55rem 0 .25rem; font-size: .85rem; }
+.piece-copy-list { margin: .25rem 0 0; padding-inline-start: 1.1rem; text-align: start; font-variant-numeric: normal; overflow-wrap: anywhere; }
 .grading-panel h2 { margin: 0 0 .4rem; font-size: .9rem; }
 .grading-panel dl { display: flex; gap: .6rem; margin: 0; }
 .grading-panel dt { color: #53665b; }

@@ -77,14 +77,45 @@ enum DrawingStatus {
 struct AuthoredDraft {
     size: String,
     pieces: Vec<AuthoredPiece>,
+    #[serde(skip_serializing)]
+    published_model: Option<PublishedDraftModel>,
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 #[derive(Debug, Deserialize, Serialize)]
 struct AuthoredPiece {
+    #[serde(skip_serializing)]
+    id: Option<String>,
     name: String,
     quantity: u32,
     mirror_of: Option<String>,
+    #[serde(skip_deserializing, skip_serializing_if = "Vec::is_empty")]
+    cut_copies: Vec<DraftCutCopy>,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+#[derive(Debug, Deserialize)]
+struct PublishedDraftModel {
+    state: String,
+    copies: Vec<DraftCutCopy>,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+#[derive(Debug, Deserialize, Serialize)]
+struct DraftCutCopy {
+    id: String,
+    #[serde(skip_serializing)]
+    piece_id: String,
+    name: String,
+    orientation: DraftCopyOrientation,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum DraftCopyOrientation {
+    Authored,
+    Reflected,
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
@@ -190,6 +221,8 @@ struct DraftPiece {
     layer_index: Option<i32>,
     labels: Vec<String>,
     cut_instructions: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    cut_copies: Vec<DraftCutCopy>,
     material_assignment: Option<serde_json::Value>,
 }
 

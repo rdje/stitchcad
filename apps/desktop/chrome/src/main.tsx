@@ -14,6 +14,7 @@ type CheckedCut = {
 type MaterialAssignment =
   | { state: "known"; name: string; revision: string; source: string }
   | { state: "unknown"; reason?: string };
+type CutCopy = { id: string; name: string; orientation: "authored" | "reflected" };
 type DraftPiece = {
   name: string;
   size: string;
@@ -21,11 +22,12 @@ type DraftPiece = {
   layer_index: number | null;
   labels: string[];
   cut_instructions: CheckedCut | { state: "unknown" } | null;
+  cut_copies?: CutCopy[];
   material_assignment: MaterialAssignment | null;
 };
 type AuthoredDraft = {
   size: string;
-  pieces: { name: string; quantity: number; mirror_of: string | null }[];
+  pieces: { name: string; quantity: number; mirror_of: string | null; cut_copies?: CutCopy[] }[];
 };
 type Drawing =
   | {
@@ -357,6 +359,21 @@ function cutInstructionFields(cut: CheckedCut) {
     [shellMessage("piece-label-fabric"), cut.label.fabric],
     [shellMessage("piece-colorway"), cut.label.colorway],
   ];
+}
+
+function CutCopyList({ copies }: { copies?: CutCopy[] }) {
+  if (!copies?.length) return null;
+  return (
+    <ul className="piece-copy-list" aria-label={shellMessage("piece-cut-copies")}>
+      {copies.map(({ id, name, orientation }) => (
+        <li key={id}>{shellMessage("piece-cut-copy", {
+          name,
+          orientation: orientation === "authored"
+            ? shellMessage("piece-copy-authored") : shellMessage("piece-copy-reflected"),
+        })}</li>
+      ))}
+    </ul>
+  );
 }
 
 function ExtremeSizeChecks({ through, checks }: ExtremeReport) {
@@ -2572,7 +2589,7 @@ function App() {
                     <th scope="row">{piece.name}</th>
                     <td>{authored.size}</td>
                     <td>{piece.mirror_of}</td>
-                    <td>{piece.quantity}</td>
+                    <td>{piece.quantity}<CutCopyList copies={piece.cut_copies} /></td>
                   </tr>)}
                 </tbody>
               </table>
@@ -2628,6 +2645,12 @@ function App() {
                     <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
                   ))}</dl>
                 ) : <p>{cutNotice ?? shellMessage("piece-cut-undeclared")}</p>}
+                {currentPiece?.cut_copies?.length ? (
+                  <>
+                    <h3>{shellMessage("piece-cut-copies")}</h3>
+                    <CutCopyList copies={currentPiece.cut_copies} />
+                  </>
+                ) : null}
               </section>
               <section className="piece-material-preview" id="piece-material-preview"
                 aria-labelledby="piece-material-title" hidden={!currentPiece}>

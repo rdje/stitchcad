@@ -142,7 +142,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.inventory.command-materials` `done` (1419).
 - ID: `G5-SHELLS.9.draft-structure.inventory.session-model` `done` (1420, publish/reflow/reopen).
 - ID: `G5-SHELLS.9.draft-structure.inventory.inspect-model` `done` (1421).
-- ID: `G5-SHELLS.9.draft-structure.inventory.native-inspection` `pending` (D524, desktop).
+- ID: `G5-SHELLS.9.draft-structure.inventory.native-inspection` `done` (1422).
+- ID: `G5-SHELLS.9.draft-structure.inventory.browser-inspection` `pending` (D524, browser).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - Closed inspect leaves (1398–1400, D525): `git show 2262fb3d:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.metadata` `pending` (atomic edits and history through adapters).
@@ -174,15 +175,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.native-inspection` | `pending` | Show validated copy information in the desktop Piece inspector. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.browser-inspection` | `pending` | Show the same copy records in the browser Piece inspector. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.inspect-model
-- [x] Root cause — MCP cut-scope fixture lacked `published_model` before drawing (missing key, rc=101).
-- [x] Addressed — Inspect-only API and MCP agree on the saved revision, names, IDs and 24 registrations (rc=0).
-- [x] No regression — exact borrowed ownership, retired fold and legacy saved reads pass (10 focused cases, rc=0).
+### G5-SHELLS.9.draft-structure.inventory.native-inspection
+- [x] Root cause — desktop fallback discarded published copy rows (named copy fixture rc=101).
+- [x] Addressed — native fixture sees both names and orientations at the authorized revision (rc=0).
+- [x] No regression — legacy fallback, offline desktop build and normal/pseudo rendering pass (rc=0).
 
 D533 closed in 1420. Evidence: `git show 922331b1:docs/tasks/G5-SHELLS.md`.
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1421.
+Seed `0e468ab0`. STITCHCAD-G1-1422.

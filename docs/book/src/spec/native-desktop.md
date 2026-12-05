@@ -203,8 +203,9 @@ If the desktop opens the project and its drawing is unavailable, choose
 **Piece list** to see **Authored draft pieces** in saved order. For example,
 the reference skirt's left back row names the right back as its mirror
 source and shows a cut quantity of one. Use the caption to check the
-project and revision. The row selection for highlighting an outline is
-available when the drawing is ready.
+project and revision. When the saved structural model validates, each
+row also shows its named cut copies. The row selection for highlighting
+an outline is available when the drawing is ready.
 [Saved draft inspection](api-and-mcp.md#inspect-a-saved-draft)
 
 After selecting a piece, scroll below the rows to **Draft label text**. For
@@ -218,6 +219,12 @@ panel can show **Face up** on its named fabric fold, and a paired piece can
 show its hand and companion. The label fabric and colorway also come from
 those declarations. An undeclared piece stays open. If a named fold is
 missing, the canvas stays available and the panel shows its diagnostic.
+
+**Named cut copies** appears in the selected piece's cut instructions
+when the published model has copies for that piece. For example, a
+two-copy panel can show **first cloth · Authored** and **second cloth ·
+Reflected** in their saved order. The list comes from the same
+revision as the piece.
 
 **Material assignment** shows the checked material name, exact revision and
 source. For example, the panel for **Main cloth** shows revision **7** and
