@@ -306,11 +306,11 @@ function showProfileFields(setup) {
   return inputs;
 }
 
-function profileValueLabel(value) {
-  if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (Array.isArray(value)) return value.map(profileValueLabel).join(", ");
+function profileValueLabel(value, message) {
+  if (typeof value === "boolean") return value ? message("profile-evidence-yes") : message("profile-evidence-no");
+  if (Array.isArray(value)) return value.map((item) => profileValueLabel(item, message)).join(", ");
   if (value !== null && typeof value === "object") {
-    return Object.entries(value).map(([field, item]) => field.replaceAll("_", " ") + " " + profileValueLabel(item)).join(", ");
+    return Object.entries(value).map(([field, item]) => field.replaceAll("_", " ") + " " + profileValueLabel(item, message)).join(", ");
   }
   return String(value);
 }
@@ -345,16 +345,16 @@ function showProfilePreview(message, setup, profile, preview = profilePreview, t
     const field = document.createElement("dt");
     field.textContent = question?.label ?? parameter.name.replaceAll("_", " ");
     const answer = document.createElement("dd");
-    const value = choice?.label ?? (unknown ? message("profile-review-unknown") : profileValueLabel(parameter.value ?? []));
+    const value = choice?.label ?? (unknown ? message("profile-review-unknown") : profileValueLabel(parameter.value ?? [], message));
     const effect = artifactEffectLabel(parameter.artifact_effect, message);
     const label = unknown ? effect : guided ? setup.required_value : states[parameter.state];
     const defaultChoice = question?.choices.find(({value}) => value === parameter.default);
     const fallback = parameter.default === undefined
       ? ""
-      : message("profile-review-default", {value: defaultChoice?.label ?? profileValueLabel(parameter.default)});
+      : message("profile-review-default", {value: defaultChoice?.label ?? profileValueLabel(parameter.default, message)});
     const allowed = !guided && parameter.domain?.length
       ? message("profile-review-allowed", {values: parameter.domain.map((item) =>
-        question?.choices.find(({value}) => value === item)?.label ?? profileValueLabel(item)).join(", ")})
+        question?.choices.find(({value}) => value === item)?.label ?? profileValueLabel(item, message)).join(", ")})
       : "";
     const source = parameter.provenance ? message("profile-review-source", {source: parameter.provenance}) : "";
     const evidence = parameter.evidence?.length ? message("profile-review-evidence", {ids: parameter.evidence.join(", ")}) : "";
@@ -1239,8 +1239,8 @@ async function start() {
       const label = labels.get(parameter.name) ?? parameter.name.replaceAll("_", " ");
       title.textContent = shellMessage("profile-format-field", {field: label, disposition});
       const details = [];
-      if (Object.hasOwn(parameter, "value")) details.push([shellMessage("profile-uncertainty-value"), profileValueLabel(parameter.value)]);
-      if (Object.hasOwn(parameter, "default")) details.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default)]);
+      if (Object.hasOwn(parameter, "value")) details.push([shellMessage("profile-uncertainty-value"), profileValueLabel(parameter.value, shellMessage)]);
+      if (Object.hasOwn(parameter, "default")) details.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default, shellMessage)]);
       if (resolution) details.push([shellMessage("profile-uncertainty-resolution"), shellMessage("profile-format-resolution", {resolution})]);
       const effect = artifactEffectLabel(parameter.artifact_effect, shellMessage);
       if (effect) details.push([shellMessage("profile-uncertainty-effect"), effect]);
@@ -1283,9 +1283,9 @@ async function start() {
       summary.textContent = shellMessage("profile-uncertainty-field", {field: label, state: parameter.state});
       details.append(summary);
       const rows = [];
-      if (Object.hasOwn(parameter, "value")) rows.push([shellMessage("profile-uncertainty-value"), profileValueLabel(parameter.value)]);
-      if (Object.hasOwn(parameter, "default")) rows.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default)]);
-      if (parameter.domain?.length) rows.push([shellMessage("profile-uncertainty-allowed"), profileValueLabel(parameter.domain)]);
+      if (Object.hasOwn(parameter, "value")) rows.push([shellMessage("profile-uncertainty-value"), profileValueLabel(parameter.value, shellMessage)]);
+      if (Object.hasOwn(parameter, "default")) rows.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default, shellMessage)]);
+      if (parameter.domain?.length) rows.push([shellMessage("profile-uncertainty-allowed"), profileValueLabel(parameter.domain, shellMessage)]);
       if (parameter.resolve === "ask_human") rows.push([shellMessage("profile-uncertainty-resolution"), shellMessage("profile-uncertainty-ask")]);
       const effect = artifactEffectLabel(parameter.artifact_effect, shellMessage);
       if (effect) rows.push([shellMessage("profile-uncertainty-effect"), effect]);
@@ -1307,7 +1307,7 @@ async function start() {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     summary.textContent = shellMessage("profile-evidence-claim", {
-      badge: observationBadges[badge], value: profileValueLabel(claim.value),
+      badge: observationBadges[badge], value: profileValueLabel(claim.value, shellMessage),
       vendor: system.vendor, product: system.product, version: system.version,
     });
     const targetLabel = parameterCatalog.artifact_targets.find(({value}) => value === target)?.label ?? target;
@@ -1415,7 +1415,7 @@ async function start() {
       const description = document.createElement("small");
       description.id = "profile-observation-" + index;
       description.textContent = shellMessage("profile-citation-observation", {
-        status, result, value: profileValueLabel(claim.value),
+        status, result, value: profileValueLabel(claim.value, shellMessage),
         receiver: [system.vendor, system.product, system.version].join(" "), target, observer, date, procedure,
       });
       checkbox.setAttribute("aria-describedby", description.id);
@@ -1485,7 +1485,7 @@ async function start() {
   function observationDetails(observation, field) {
     const {claim, system, target, observer, date, procedure, result, supersedes} = observation;
     const targetLabel = parameterCatalog?.artifact_targets.find(({value}) => value === target)?.label ?? target;
-    const observed = field?.choices.find(({value}) => value === claim.value)?.label ?? profileValueLabel(claim.value);
+    const observed = field?.choices.find(({value}) => value === claim.value)?.label ?? profileValueLabel(claim.value, shellMessage);
     const rows = [
       [shellMessage("profile-editions-edition"), claim.profile_id + " · " + claim.content_version],
       [shellMessage("profile-citation-field"), field?.label ?? claim.parameter.replaceAll("_", " ")],
@@ -1719,7 +1719,7 @@ async function start() {
     if (parameterAllowedValues === undefined) return;
 
     for (const [index, value] of parameterAllowedValues.entries()) {
-      const label = numeric ? profileValueLabel(value) : spec.choices.find((choice) => choice.value === value).label;
+      const label = numeric ? profileValueLabel(value, shellMessage) : spec.choices.find((choice) => choice.value === value).label;
       const row = document.createElement("li");
       row.textContent = label;
       row.tabIndex = -1;
@@ -1779,7 +1779,7 @@ async function start() {
 
   function showParameterOptions(spec, domain, unknown, value) {
     if (spec.kind === "f32") {
-      parameterValueChoices = domain.map((value) => ({label: profileValueLabel(value), value}));
+      parameterValueChoices = domain.map((value) => ({label: profileValueLabel(value, shellMessage), value}));
     } else {
       parameterValueChoices = domain.length === 0 ? spec.choices
         : domain.map((value) => spec.choices.find((choice) => choice.value === value));
@@ -1831,7 +1831,7 @@ async function start() {
     profileParameterPens.hidden = !showPens;
     profileParameterPens.disabled = !showPens;
     if (showPens) showPenParameter(value, label);
-    profileParameterNumber.value = showNumber && value !== undefined ? profileValueLabel(value) : "";
+    profileParameterNumber.value = showNumber && value !== undefined ? profileValueLabel(value, shellMessage) : "";
     showParameterOptions(spec, domain, unknown, value);
     profileParameterEffectRow.hidden = !unknown;
     profileParameterSourceRow.hidden = state !== "preference";
@@ -2060,7 +2060,7 @@ async function start() {
     } else {
       const choices = Object.entries(report.factory_candidate_fields ?? {})
         .filter(([, parameter]) => Object.hasOwn(parameter, "value"))
-        .map(([name, parameter]) => [name.replaceAll("_", " "), profileValueLabel(parameter.value)]);
+        .map(([name, parameter]) => [name.replaceAll("_", " "), profileValueLabel(parameter.value, shellMessage)]);
       exportProductionResult.append(evidenceDetails([
         [shellMessage("production-profile"), shellMessage("draft-edition-choice", {
           profile: edition.profile_id, version: edition.content_version,

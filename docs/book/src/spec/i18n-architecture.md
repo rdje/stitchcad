@@ -265,6 +265,9 @@ editors expand field groups, answer states and preview and save controls.
 The typed values and edition pins passed to the preview and save stay exact.
 Both editors also expand default, artifact effect, preference source and
 evidence controls. The preview keeps the selected values and authored source.
+In both shells, displayed Boolean values in reviews and diagnostics use
+the catalogue's **Yes** and **No**. For example, the saved cut/sew switch
+can display an expanded **No** while the project still stores `false`.
 The [browser](browser-capabilities.md#edit-allowed-values) and
 [desktop](native-desktop.md#edit-allowed-values) allowed-value lists
 expand add, move and remove actions. The values retain their exact digits,

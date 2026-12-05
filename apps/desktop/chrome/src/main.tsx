@@ -1862,7 +1862,7 @@ function ProfileConstraintChecks({ checks }: { checks: ProfileConstraintCheck[] 
 }
 
 function profileValueLabel(value: ProfileValue): string {
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "boolean") return value ? shellMessage("profile-evidence-yes") : shellMessage("profile-evidence-no");
   if (Array.isArray(value)) return value.map(profileValueLabel).join(", ");
   if (typeof value === "object") {
     return Object.entries(value).map(([field, item]) => field.replaceAll("_", " ") + " " + profileValueLabel(item)).join(", ");

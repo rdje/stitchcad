@@ -62,7 +62,8 @@ function isStructuralLiteral(node) {
   }
   return ts.isPropertyAccessExpression(callee) && argument === 0
     && (["request", "addEventListener", "setAttribute", "createElement", "getElementById"].includes(callee.name.text)
-      || (callee.name.text === "join" && node.text === ", "));
+      || (callee.name.text === "join" && node.text === ", ")
+      || (callee.name.text === "replaceAll" && node.text === "_"));
 }
 
 function useMessage(id, origin) {
@@ -176,7 +177,8 @@ for (const file of [quote, desktop, desktopViewport, browser]) checkMessages(fil
 for (const name of ["quoteBlocker", "quotePackDisplay"]) {
   checkInlineCopy(functionScope(quote, name));
 }
-for (const name of ["QuotePackControls", "cutInstructionFields", "ExtremeSizeChecks", "GradingResults", "profileArtifactEffect"]) {
+for (const name of ["QuotePackControls", "cutInstructionFields", "ExtremeSizeChecks", "GradingResults",
+  "profileArtifactEffect", "profileValueLabel"]) {
   checkInlineCopy(functionScope(desktop, name));
 }
 for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows",
@@ -184,7 +186,7 @@ for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows",
   "configurePieceControls", "showPieceCut", "showPieceMaterial",
   "configureProfileSetupControls", "configureProfileParameterControls", "configureProfileTargetControls",
   "configureProfileRuleControls", "configureProfileRequirementControls", "configureProfileCitationControls",
-  "configureProfileObservationControls", "configureProfileWithdrawalControls", "artifactEffectLabel",
+  "configureProfileObservationControls", "configureProfileWithdrawalControls", "artifactEffectLabel", "profileValueLabel",
   "configureDraftExportControls",
   "configureGradingControls", "showGrading", "showGradeComparison", "showExtremeChecks", "showGradingResult"]) {
   checkInlineCopy(functionScope(browser, name));
