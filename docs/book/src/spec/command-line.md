@@ -134,10 +134,19 @@ live edges created by that operation, with local tags zero and one.
 
 | Field | What it holds |
 | --- | --- |
-| `net_topology` | Design, revision, ordered operations and live net edges |
+| `net_topology` | Design, revision, ordered operations, live net edges and piece boundaries |
 | `live_edges` | Each live edge's creating operation ID and local tag |
+| `piece_boundaries` | Each piece's ID, name and boundary in authored piece order |
+| `segments` | Cyclic boundary runs with creating operation ID, tag and direction in the edge's original frame. A run with no authored edge identity appears as null |
+| `fold_edge_ref` | The current straight zero-allowance fold edge's creating operation ID and tag. An absent, invalid or retired fold appears as null |
 | `first_length_um` | First source arc length for a merge at this revision |
 | `second_length_um` | Second source arc length for a merge at this revision |
+
+The skirt back's mirrored boundary traverses the source IDs in reverse
+cyclic order and reverses each direction. A merge of adjacent curves
+appears once as an edge run. A slash-and-spread opening appears as a null
+segment until an authored identity can cover it. The drawing and its
+carrier diagnostics remain available.
 
 ## An edit, an undo, and a saved project
 

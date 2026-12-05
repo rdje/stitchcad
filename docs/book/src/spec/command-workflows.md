@@ -83,7 +83,11 @@ edge references, and a mirror uses its source's declaration and edit IDs.
 Re-evaluating the recipe can change the lengths used by a merge while its
 operation identity stays fixed. The references report joins the bound source
 ledgers for one drawn revision and shows the merge lengths for that revision.
-The typed structural inventory remains open.
+Its piece rows now follow each drawn boundary and identify a valid fold from
+the same edge table. For example, deleting the named fold leaves a drawable
+piece with an open fold reference and a release diagnostic. A slash-and-spread
+opening stays visible as a boundary gap in identity coverage. The complete
+structural Piece and physical copy inventories remain open.
 [Inspect a saved draft](command-line.md#inspect-a-saved-draft)
 
 The actual native acceptance follows every registered stage through CommandBus using complete real

@@ -6,8 +6,8 @@ use sc_artifacts::{
     SeamSide, Text, WALK_TOLERANCE,
 };
 use sc_core::ontology::{
-    AuthoredDeclaration, AuthoredDraftPiece, EntityId, IdentityLedger, NotchProfileBindings,
-    TopologyEdit,
+    AuthoredDeclaration, AuthoredDraftPiece, DirectedEdge, Direction, EdgeRef, EntityId,
+    IdentityLedger, NotchProfileBindings, TopologyEdit,
 };
 use sc_geometry::{segment_stays_inside, Corner, Curve, Offset, Outline, Point};
 use sc_profiles::{check_cut_intersections, GeometryRejection};
@@ -368,7 +368,7 @@ pub(super) fn check_fold_edge(
                 declaration,
                 operations.get(name).map(Vec::as_slice),
             )?;
-            let line = edges.require_fold(edge)?;
+            let (_, line) = edges.require_fold(edge)?;
             return if mirrored {
                 Ok(Line {
                     from: mirrored_point(line.to)?,
@@ -1354,7 +1354,15 @@ pub(super) fn references(
     revision: &str,
 ) -> Result<Value, String> {
     let drawn = drawing(lengths, description, design, revision, None)?;
-    let topology = drawn.bound_net_ledger(description)?;
+    let topology = match drawn.bound_net_ledger(description)? {
+        Some(ledger) => Some(net_topology_report(
+            &ledger,
+            drawn.bound_piece_boundaries(description)?,
+            design,
+            revision,
+        )),
+        None => None,
+    };
     let mut result = BTreeMap::from([
         ("references".to_owned(), Value::List(drawn.references)),
         (
@@ -1363,15 +1371,27 @@ pub(super) fn references(
         ),
     ]);
     if let Some(topology) = topology {
-        result.insert(
-            "net_topology".to_owned(),
-            net_topology_report(&topology, design, revision),
-        );
+        result.insert("net_topology".to_owned(), topology);
     }
     Ok(Value::Object(result))
 }
 
-fn net_topology_report(ledger: &IdentityLedger, design: &str, revision: &str) -> Value {
+fn edge_reference_fields(edge: EdgeRef) -> Fields {
+    BTreeMap::from([
+        (
+            "creator".to_owned(),
+            Value::Text(edge.creator().to_string()),
+        ),
+        ("tag".to_owned(), Value::Int(i64::from(edge.tag().get()))),
+    ])
+}
+
+fn net_topology_report(
+    ledger: &IdentityLedger,
+    boundaries: Vec<PieceBoundary>,
+    design: &str,
+    revision: &str,
+) -> Value {
     let operations = ledger
         .journal()
         .iter()
@@ -1413,15 +1433,16 @@ fn net_topology_report(ledger: &IdentityLedger, design: &str, revision: &str) ->
             Value::List(
                 ledger
                     .live_edges()
-                    .map(|edge| {
-                        Value::Object(BTreeMap::from([
-                            (
-                                "creator".to_owned(),
-                                Value::Text(edge.creator().to_string()),
-                            ),
-                            ("tag".to_owned(), Value::Int(i64::from(edge.tag().get()))),
-                        ]))
-                    })
+                    .map(|edge| Value::Object(edge_reference_fields(edge)))
+                    .collect(),
+            ),
+        ),
+        (
+            "piece_boundaries".to_owned(),
+            Value::List(
+                boundaries
+                    .into_iter()
+                    .map(PieceBoundary::into_record)
                     .collect(),
             ),
         ),
@@ -2243,7 +2264,72 @@ struct Drawing {
     radius_rejection: Option<GeometryRejection>,
 }
 
+struct PieceBoundary {
+    id: Option<EntityId>,
+    name: String,
+    segments: Vec<Option<DirectedEdge>>,
+    fold_edge: Option<EdgeRef>,
+}
+
+impl PieceBoundary {
+    fn into_record(self) -> Value {
+        let segments = self
+            .segments
+            .into_iter()
+            .map(|segment| {
+                segment.map_or(Value::Null, |segment| {
+                    let direction = match segment.direction {
+                        Direction::Original => "original",
+                        Direction::Reversed => "reversed",
+                    };
+                    let mut fields = edge_reference_fields(segment.edge);
+                    fields.insert("direction".to_owned(), Value::Text(direction.to_owned()));
+                    Value::Object(fields)
+                })
+            })
+            .collect();
+        Value::Object(BTreeMap::from([
+            (
+                "id".to_owned(),
+                self.id.map_or(Value::Null, |id| Value::Text(id.to_string())),
+            ),
+            ("name".to_owned(), Value::Text(self.name)),
+            ("segments".to_owned(), Value::List(segments)),
+            (
+                "fold_edge_ref".to_owned(),
+                self.fold_edge
+                    .map_or(Value::Null, |edge| Value::Object(edge_reference_fields(edge))),
+            ),
+        ]))
+    }
+}
+
 impl Drawing {
+    fn bound_piece_boundaries(&self, description: &Fields) -> Result<Vec<PieceBoundary>, String> {
+        authored_draft_pieces(description)?
+            .into_iter()
+            .map(|row| {
+                let (edges, mirrored) = self
+                    .edge_tables
+                    .get(&row.name)
+                    .ok_or_else(|| format!("no boundary for {}", row.name))?;
+                let fold_edge = match row.cut_instructions {
+                    AuthoredDeclaration::Declared(cut) => cut
+                        .fold_edge
+                        .and_then(|name| edges.require_fold(&name).ok())
+                        .map(|(edge, _)| edge),
+                    AuthoredDeclaration::Invalid | AuthoredDeclaration::Omitted => None,
+                };
+                Ok(PieceBoundary {
+                    id: row.id,
+                    name: row.name,
+                    segments: edges.boundary_runs(*mirrored)?,
+                    fold_edge,
+                })
+            })
+            .collect()
+    }
+
     fn bound_net_ledger(&self, description: &Fields) -> Result<Option<IdentityLedger>, String> {
         let edits = piece_identity::edge_edit_operations(description)?;
         if edits.is_empty() {

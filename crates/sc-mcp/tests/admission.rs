@@ -4246,6 +4246,34 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     );
     assert_eq!(left["cutting_side"].as_text(), Some("wrong_side"));
 
+    let boundary_from = |report: Value| {
+        let topology = report.as_object().expect("transcript")["result"]
+            .as_object()
+            .expect("references")["net_topology"]
+            .as_object()
+            .expect("topology");
+        topology["piece_boundaries"]
+            .as_list()
+            .expect("piece boundaries")
+            .iter()
+            .filter_map(Value::as_object)
+            .find(|row| row["name"].as_text() == Some("panel"))
+            .expect("panel boundary")
+            .clone()
+    };
+    let boundary = boundary_from(
+        server
+            .call("list_references", "{}")
+            .expect("lists live fold"),
+    );
+    let fold = boundary["fold_edge_ref"].as_object().expect("bound fold");
+    assert!(boundary["segments"]
+        .as_list()
+        .expect("segments")
+        .iter()
+        .filter_map(Value::as_object)
+        .any(|segment| segment["creator"] == fold["creator"] && segment["tag"] == fold["tag"]));
+
     let trace = server.call("trace", "{}").expect("audit before refusal");
     let Value::Object(ref mut description) = draft else {
         panic!("drawing description must be an object");
@@ -4278,6 +4306,12 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     let edited = server
         .call("describe_pattern", "{}")
         .expect("keeps the edited geometry available");
+    let boundary = boundary_from(
+        server
+            .call("list_references", "{}")
+            .expect("lists edited edges"),
+    );
+    assert_eq!(boundary["fold_edge_ref"], Value::Null);
     let edited = edited.as_object().expect("piece summary");
     assert_eq!(edited["cut_plan"], Value::Null);
     let diagnostic = edited["cut_plan_diagnostic"]

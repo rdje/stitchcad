@@ -991,6 +991,24 @@ fn a_slash_and_spread_carries_a_reference_with_the_cloth_it_turned() {
     .expect("draws");
     let spread = seen(&mut running);
     assert!(spread.repairs.is_empty(), "{:?}", spread.repairs);
+    let report = result(&step(&mut running, r#"{"do":"references"}"#).expect("references"));
+    let topology = report.as_object().expect("report")["net_topology"]
+        .as_object()
+        .expect("topology");
+    let piece = topology["piece_boundaries"]
+        .as_list()
+        .and_then(|pieces| pieces.first())
+        .and_then(Value::as_object)
+        .expect("piece boundary");
+    let segments = piece["segments"].as_list().expect("segments");
+    assert_eq!(
+        segments
+            .iter()
+            .filter(|segment| **segment == Value::Null)
+            .count(),
+        1,
+        "the spread adds one opening without an authored edge identity"
+    );
     // The chain from the slash's end to the pivot turns `left`'s lower part, `bottom` and `right`'s lower part. `top` is on the part that stays.
     let bottom = ("p".to_owned(), "notch on_bottom".to_owned());
     let (was, now) = (

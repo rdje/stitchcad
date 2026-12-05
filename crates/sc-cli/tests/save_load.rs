@@ -353,6 +353,44 @@ fn saved_boundary_declarations_are_distinct_and_mirrors_share_their_source() {
         .map(|edge| edge["tag"].as_int().expect("local tag"))
         .collect();
     assert_eq!(fragments, [0, 1]);
+    let boundaries = topology["piece_boundaries"].as_list().expect("piece order");
+    let row = |name| {
+        boundaries
+            .iter()
+            .filter_map(Value::as_object)
+            .find(|row| row["name"].as_text() == Some(name))
+            .expect("piece boundary row")
+    };
+    assert_eq!(
+        boundaries
+            .iter()
+            .filter_map(Value::as_object)
+            .filter_map(|row| row["name"].as_text())
+            .collect::<Vec<_>>(),
+        [
+            "skirt_front",
+            "skirt_back_right",
+            "skirt_back_left",
+            "waistband",
+            "waistband_interfacing",
+        ]
+    );
+    assert_ne!(row("skirt_back_right")["id"], row("skirt_back_left")["id"]);
+    let right = row("skirt_back_right")["segments"]
+        .as_list()
+        .expect("right back");
+    let left = row("skirt_back_left")["segments"]
+        .as_list()
+        .expect("left back");
+    assert_eq!(right.len(), left.len());
+    for (right, left) in right.iter().rev().zip(left) {
+        let right = right.as_object().expect("right back edge");
+        let left = left.as_object().expect("left back edge");
+        assert_eq!(right["creator"], left["creator"]);
+        assert_eq!(right["tag"], left["tag"]);
+        assert_eq!(right["direction"].as_text(), Some("original"));
+        assert_eq!(left["direction"].as_text(), Some("reversed"));
+    }
 
     let history = run(
         &with_steps(

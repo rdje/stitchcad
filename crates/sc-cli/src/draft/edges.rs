@@ -8,8 +8,8 @@ use super::{
 };
 use sc_artifacts::Line;
 use sc_core::ontology::{
-    DeterministicIdGenerator, Direction, EdgeRef, EntityId, IdError, IdGenerator, IdentityLedger,
-    LocalTag, OffsetInterval, Param, Rational, Resolution, ResolvedRef, SplitSide,
+    DeterministicIdGenerator, DirectedEdge, Direction, EdgeRef, EntityId, IdError, IdGenerator,
+    IdentityLedger, LocalTag, OffsetInterval, Param, Rational, Resolution, ResolvedRef, SplitSide,
 };
 use sc_geometry::{Allowance, Corner, Curve, Point};
 use sc_store::Value;
@@ -25,6 +25,8 @@ struct Run {
     name: Option<String>,
     // Whether the edge's own frame runs against the boundary, after a reverse.
     flipped: bool,
+    // Whether the edge ran against the boundary when its identity was created.
+    born_flipped: bool,
     live: bool,
     // Its length when it stopped being live, which is the frame its references were written against.
     last_length: i64,
@@ -113,11 +115,27 @@ mod bound_declaration_tests {
             &lengths,
             description.as_object().expect("boundary"),
             Some(declaration),
-            Some(&[EntityId::from_bits(3)]),
+            Some(&[EntityId::from_bits(3), EntityId::from_bits(4)]),
         )
         .expect("bind the boundary");
         let original = edges.runs.first().expect("original edge").edge;
         assert_eq!(original, EdgeRef::new(declaration, LocalTag::FIRST));
+        let reverse = sc_store::parse(r#"{"edge":"bottom"}"#).expect("a reverse");
+        edges
+            .reverse(
+                reverse.as_object().expect("reverse fields"),
+                "reverse bottom".to_owned(),
+            )
+            .expect("reverse bound edge");
+        assert_eq!(
+            edges
+                .boundary_runs(false)
+                .expect("original source direction"),
+            [Some(DirectedEdge {
+                edge: original,
+                direction: Direction::Original,
+            })],
+        );
         edges
             .split(
                 split.as_object().expect("split fields"),
@@ -125,11 +143,21 @@ mod bound_declaration_tests {
             )
             .expect("split bound edge");
         let operation = edges.ledger.journal().last().expect("split journal entry");
-        assert_eq!(operation.operation(), EntityId::from_bits(3));
+        assert_eq!(operation.operation(), EntityId::from_bits(4));
         assert!(matches!(
             operation.edit(), sc_core::ontology::TopologyEdit::Split { source, .. }
             if *source == original
         ));
+        let expected = [1, 0].map(|tag| {
+            Some(DirectedEdge {
+                edge: EdgeRef::new(operation.operation(), LocalTag::new(tag)),
+                direction: Direction::Reversed,
+            })
+        });
+        assert_eq!(
+            edges.boundary_runs(false).expect("reversed split order"),
+            expected
+        );
     }
 
     #[test]
@@ -165,6 +193,13 @@ mod bound_declaration_tests {
                 .expect("bound merge");
             let entry = edges.ledger.journal().last().expect("merge journal entry");
             assert_eq!(entry.operation(), operation);
+            assert_eq!(
+                edges.boundary_runs(false).expect("merged run"),
+                [Some(DirectedEdge {
+                    edge: EdgeRef::new(operation, LocalTag::FIRST),
+                    direction: Direction::Original,
+                }),]
+            );
             assert!(
                 matches!(entry.edit(), sc_core::ontology::TopologyEdit::Merge {
                 first_length: first, second_length: second, ..
@@ -372,6 +407,7 @@ impl Edges {
                     edge,
                     name,
                     flipped: false,
+                    born_flipped: false,
                     live: true,
                     last_length: 0,
                 });
@@ -507,6 +543,7 @@ impl Edges {
             edge,
             name: Some(name.to_owned()),
             flipped,
+            born_flipped: flipped,
             live: true,
             last_length: 0,
         });
@@ -529,8 +566,47 @@ impl Edges {
             .map(|(index, _)| index)
     }
 
-    pub(super) fn require_fold(&self, name: &str) -> Result<Line, String> {
-        let mut owned = self.owned(self.live(name)?);
+    pub(super) fn boundary_runs(
+        &self,
+        mirrored: bool,
+    ) -> Result<Vec<Option<DirectedEdge>>, String> {
+        let mut boundary = Vec::new();
+        let mut previous = None;
+        for owner in self.owners.iter().copied() {
+            if owner.is_some() && owner == previous {
+                continue;
+            }
+            let directed = owner
+                .map(|index| {
+                    let run = self
+                        .runs
+                        .get(index)
+                        .filter(|run| run.live)
+                        .ok_or("a boundary run has no live edge")?;
+                    let direction = if run.born_flipped ^ mirrored {
+                        Direction::Reversed
+                    } else {
+                        Direction::Original
+                    };
+                    Ok::<_, &str>(DirectedEdge {
+                        edge: run.edge,
+                        direction,
+                    })
+                })
+                .transpose()?;
+            boundary.push(directed);
+            previous = owner;
+        }
+        if mirrored {
+            boundary.reverse();
+        }
+        Ok(boundary)
+    }
+
+    pub(super) fn require_fold(&self, name: &str) -> Result<(EdgeRef, Line), String> {
+        let run = self.live(name)?;
+        let edge = self.runs.get(run).ok_or("no such edge")?.edge;
+        let mut owned = self.owned(run);
         let straight = || format!("the fold edge {name} must be one straight boundary run");
         let first = owned.next().ok_or_else(straight)?;
         let Some(Curve::Line { from, to }) = self.curves.get(first) else {
@@ -548,10 +624,13 @@ impl Edges {
                 "the fold edge {name} must have zero seam allowance"
             ));
         }
-        Ok(Line {
-            from: *from,
-            to: *to,
-        })
+        Ok((
+            edge,
+            Line {
+                from: *from,
+                to: *to,
+            },
+        ))
     }
 
     // One edge's line in boundary order: its chords, each with the allowance of the curve it came from.
