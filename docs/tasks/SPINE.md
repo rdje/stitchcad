@@ -113,8 +113,8 @@ mechanically-enforced form:
 - ID: `SPINE.24.history`
   Status: `in_progress`
   Goal: inspect unpublished Git history before the next push and inventory remaining generated artifacts.
-  At 4005a6d0, 415 outgoing commits touched 322 added or modified paths. Zero ignored or output-suffix candidates.
-  Detached checkout at 4005a6d0: `prepare` restored 62 files, then 0. `verify-retention` and Git-free `list` checked 1550 records, rc=0. Test worktree removed.
+  Before reconstruction, 415 outgoing commits touched 322 added or modified paths. Zero ignored or output-suffix candidates.
+  The original 1450 checkout restored 62 files, then 0. `verify-retention` and Git-free `list` checked 1550 records, rc=0. Equivalent archive sources at 4005a6d0.
   Acceptance: account for artifacts added and later removed, record any unavailable historical replay,
     and coordinate any published-history rewrite explicitly. Remove the transitional index exceptions when migration is complete.
 
@@ -130,7 +130,8 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.scratch-fixtures` `done` (1452, D554). Retired screenshot copies removed after exact comparison with 9bbc0bff. All three affected entry checks pass.
 - ID: `SPINE.24.history.book-routes` `done` (1453, D553). The introduction points to availability, which links the command references and feature matrix. The probe checks those routes.
 - ID: `SPINE.24.history.glossary` `done` (1457, D555). The guarded book build generates the A–Z index. The staged guard permits the marker and refuses carried rows.
-- ID: `SPINE.24.history.glossary-history` `pending` (D555/D559). Outgoing 8ca623ea carries the generated glossary. Nineteen workflow chapters carry the generated registry, starting at 7af2dc80. Verify an isolated publication candidate and retain authored content and evidence references.
+- ID: `SPINE.24.history.glossary-history` `done` (1459, D555/D559). Candidate 4e190358 preserves all 64 affected slices and excludes all 20 embedded-output blobs from the outgoing range.
+- ID: `SPINE.24.history.publish` `pending`. Finish the full push gates and adopt the audited candidate after explicit local Git authorization. Publish through a fast-forward and record hosted job and step verdicts.
 - ID: `SPINE.24.history.workflow-index` `done` (1458, D559). The staged guard refuses both generated workflow tables. The current book source passes.
 - ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored the G5 tree header that declares its identity and roadmap lane.
 - ID: `SPINE.24.history.release-state` `done` (1455, D557). C3 requires one explicit rule for each ontology state. An incidental mention of a state cannot satisfy the check.
@@ -509,8 +510,13 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.glossary-history
+- [x] **ROOT CAUSE (WHY + WHERE)** — original slices 1395–1432 carried 19 outgoing registry blobs. Original 1421 carried one glossary blob. Both producers matched the stored outputs byte for byte.
+- [x] **ADDRESSED (verified)** — `git rev-list --objects` found zero of those 20 blobs in 11011 outgoing objects at 4e190358. All 64 author, committer, timestamp and message records matched. Only three task-tree evidence files differed at the tip.
+- [x] **NO REGRESSION** — candidate 7af2dc80 rendered 310 glossary links in order and all three native rows using the compiled native producer. The shape control and 43 glossary probes passed. Full historical builder replay reaches the pre-existing D553 status failure fixed in 1453.
+
 ### SPINE.24.history.workflow-index
-- [x] **ROOT CAUSE (WHY + WHERE)** — `command_workflows` stdout matched each carried table byte for byte in all 19 changed chapters from 7af2dc80 through ccb8695d (rc=0). Editing authored prose made each full blob outgoing.
+- [x] **ROOT CAUSE (WHY + WHERE)** — `command_workflows` stdout matched all 19 carried tables in the original history (rc=0). Editing authored prose made each full blob outgoing.
 - [x] **ADDRESSED (verified)** — the staged predicate refused actual native and adapter stdout. `check_artifact_index.sh --self-test` refused the published workflow chapter staged over the current source (rc=0).
 - [x] **NO REGRESSION** — the alternate index accepted the current authored chapter and still refused a forced ignored path and the carried glossary index (rc=0).
 

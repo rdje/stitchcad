@@ -752,6 +752,9 @@ example invocations and the renderer's private input path.
 The builder also derives the glossary's A–Z links from its part tables in the private source copy.
 Git tracks the definitions and the insertion markers. The staged artifact check refuses a carried
 glossary index or generated native and adapter tables in the workflow chapter.
+Before a push, the history audit also checks outgoing objects for earlier copies of those outputs.
+For example, an authored paragraph edit can create a new chapter object that still carries a
+generated table. Publication regenerates the table from the workflow example.
 
 ## Formula documentation currency
 

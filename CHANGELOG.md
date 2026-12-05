@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1459 — verify the artifact-free outgoing book history (D555/D559)
+
 ## STITCHCAD-G1-1458 — refuse carried workflow tables in the staged chapter (D559)
 
 ## STITCHCAD-G1-1457 — generate the glossary index at publication (D555)
