@@ -41,7 +41,6 @@ import sys
 LEGACY_BASE = '88a6a1cbe92a1c1546291472778eb891c7af4c22'
 LEGACY_PATHS = (
     '.doctrine/history_archive',
-    'conformance/goldens/canonical-two-pieces.json',
     'conformance/goldens/graded',
     'conformance/goldens/grading/digests.tsv',
     'conformance/goldens/grading/reference-skirt/base_plus_rules.rul',

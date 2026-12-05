@@ -10,6 +10,7 @@ use sc_core::ontology::{
     EntityId, NotchDimensionBindings, NotchProfileBindings, ProfileParameterRef,
 };
 use sc_geometry::Point;
+use sc_store::sha256_hex;
 use std::num::NonZeroU8;
 
 fn p(x: i64, y: i64) -> Point {
@@ -332,14 +333,16 @@ fn a_text_that_is_not_a_pattern_is_refused() {
     }
 }
 
-// A frozen file, so a run on another system or another day that writes different bytes fails. Hosted CI runs this on Linux.
-const GOLDEN: &str = include_str!("../../../conformance/goldens/canonical-two-pieces.json");
-
 #[test]
-fn the_form_equals_its_frozen_golden_byte_for_byte() {
-    assert_eq!(to_canonical_text(&pattern(vec![front(), back()])), GOLDEN);
+fn the_form_matches_the_frozen_canonical_digest() {
+    let canonical = to_canonical_text(&pattern(vec![front(), back()]));
+    assert_eq!(canonical.len(), 3426);
     assert_eq!(
-        compare(GOLDEN, GOLDEN, 0).expect("reads"),
+        sha256_hex(canonical.as_bytes()),
+        "f625f247c3bb2ac3778abdfd2bab9983f3c02174072bec4b34a4a14ea92680ec"
+    );
+    assert_eq!(
+        compare(&canonical, &canonical, 0).expect("reads"),
         Comparison::Identical
     );
 }

@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1436 — retire the generated canonical fixture
+
 ## STITCHCAD-G1-1435 — inspect the published semantic notches
 
 ## STITCHCAD-G1-1434 — persist the current material intent
@@ -864,5 +866,4 @@ Producer inventory and its local environment reconciled for 370 sources. `git sh
 ## STITCHCAD-G1-0965 — save requested handoff-ready pause
 ## STITCHCAD-G1-0964 — correct cache-inclusive RAM refusal (D380)
 ## STITCHCAD-G1-0963 — record authorized run and tighter RAM ceiling
-## STITCHCAD-G1-0962 — specify bounded placement reference execution
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

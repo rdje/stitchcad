@@ -70,9 +70,11 @@ A golden check should accept the first two, and it decides by the tolerance clas
 
 ## How it is checked
 
-Run `cargo test -p sc-artifacts`. It shuffles pieces, marks and starting points and requires one form, reads every form back to an equal pattern, and changes one
-field at a time, requiring that field and no other to be reported. It also compares the form byte for byte with a frozen file, `conformance/goldens/canonical-two-pieces.json`,
-which hosted CI checks on Linux at each push. That Linux run has not happened yet, so two platforms are not shown until it does.
+Run `cargo test -p sc-artifacts --test canonical`. It shuffles pieces,
+marks and starting points, checks round trips, and reports which field
+changed. The two-piece fixture builds its canonical text from the authored
+Rust pattern and checks its length and SHA-256 against the frozen
+expectation. The generated JSON is produced by the test.
 
 ## Names used in this chapter
 

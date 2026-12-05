@@ -65,9 +65,16 @@ mechanically-enforced form:
   Evidence: `git show aab368f4 -- docs/tasks/SPINE.md`.
 
 - ID: `SPINE.24.conformance`
-  Status: `pending`
+  Status: `in_progress`
   Goal: migrate the remaining generated conformance exports, reports, and book screenshot before the next push.
-  Order: first D416's numbered DXF fixtures, then other outputs. Keep hand-authored inputs and independent assertions.
+  Order: D416's numbered fixtures already moved out of Git in e25c28e4. Migrate the remaining exports and keep authored inputs and independent assertions.
+
+- ID: `SPINE.24.conformance.canonical-golden`
+  Status: `done` (1436, D543). The authored two-piece test preserves the frozen length and digest. Its regeneratable file is out of the index.
+
+- ID: `SPINE.24.conformance.reference-goldens`
+  Status: `pending`
+  Goal: migrate the reference garment outputs while retaining exact or independently checked conformance.
 
 - ID: `SPINE.24.archive`
   Status: `pending`
@@ -77,6 +84,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history`
   Status: `pending`
   Goal: inspect unpublished Git history before the next push and inventory remaining generated artifacts.
+  At 98088687, the AMT census of 400 outgoing commits finds 293 paths, zero ignored and zero binary/output suffix candidates. The index guard reports 59 frozen legacy entries.
   Acceptance: account for artifacts added and later removed, record any unavailable historical replay,
     and coordinate any published-history rewrite explicitly. Remove the transitional index exceptions when migration is complete.
 
@@ -362,14 +370,8 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.6` | `done` | taken out of order: it repaired a dirty-tree defect found on the first `make check` |
-| 0 | `SPINE.7` | `done` | taken in frontier order: D15 had to be measured before it could be owned |
-| 1 | `SPINE.8` | `done` | landed in frontier order: every code commit from here on is judged by it |
-| 2 | `SPINE.9` | `done` | landed in frontier order: it protects the layer-B index from the documented maintenance command |
-| 3 | `SPINE.10` | `done` | landed in frontier order: one entry point, scratch on this volume |
-| 4 | `SPINE.1` | `done` | identity landed: README, book identity, the `spec/` part, and a clean `make book` |
-| 5 | `SPINE.2` | `done` | cleanup ran and the cadence now has a record a next session can read |
-| 6 | `SPINE.3` | `done` | both policies are repository-owned now, so later slices write under them |
+| 0 | `SPINE.24.conformance.reference-goldens` | `pending` | Retire the reference garment outputs before the due push. |
+| 0–6 | Foundational checks | `done` | Earlier frontier: `git show 98088687:docs/tasks/SPINE.md`. |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
 | 8 | `SPINE.4` | `active` | split into `.4.1`–`.4.3`; the doctrine is adopted, the data plane and the checker follow |
@@ -462,10 +464,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.21.managed
-- [x] Root cause — strict handoff blocked the listener pair and the prior protected-store fixture admitted its log (both rc=1).
-- [x] Addressed — cleanup attestation controls pass with exact flag dispatch and protected-store pruning (rc=0, 4 dispatch faults rejected).
-- [x] No regression — original cleanup body comparator, blocked/clear fixtures and rendered book pass (rc=0).
+### SPINE.24.conformance.canonical-golden
+- [x] Root cause — the canonical test included a tracked generated JSON. The index and local file compare exactly (3426 bytes, cmp rc=0).
+- [x] Addressed — the authored pattern regenerates the same length and SHA-256, with nine canonical cases passing (rc=0).
+- [x] No regression — the real artifact index reports 58 frozen entries (rc=0) and a forced re-addition in an alternate index is refused (rc=1).
+
+Managed cleanup evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### SPINE.26.handoff
 - [x] Root cause — `bash scripts/check_handoff.sh --idle-cua` counted the managed pair (rc=1).
