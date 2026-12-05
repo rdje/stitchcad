@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1458 — refuse carried workflow tables in the staged chapter (D559)
+
 ## STITCHCAD-G1-1457 — generate the glossary index at publication (D555)
 
 ## STITCHCAD-G1-1456 — verify the private book builder inputs (D558)
@@ -886,6 +888,4 @@ Roadmap ownership restored. `git show 7ba05987 -- CHANGELOG.md`.
 Input checks held. `git show 09d49e6f -- CHANGELOG.md`.
 ## STITCHCAD-G1-0976 — record the measured distance to the G1 exit (D387)
 Measured G1 exit progress at 6/18 clauses. `git show 8620b30b -- CHANGELOG.md`.
-## STITCHCAD-G1-0975 — declare every book name and check at each commit (D386)
-Added the book census gate and 795 declarations. `git show 8f660fa2 -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

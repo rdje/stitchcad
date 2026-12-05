@@ -750,8 +750,8 @@ the copied chapter before inserting the workflow tables. The builder fixture che
 example invocations and the renderer's private input path.
 
 The builder also derives the glossary's A–Z links from its part tables in the private source copy.
-Git tracks the definitions and the insertion marker. The staged artifact check refuses a generated
-index carried in the glossary chapter.
+Git tracks the definitions and the insertion markers. The staged artifact check refuses a carried
+glossary index or generated native and adapter tables in the workflow chapter.
 
 ## Formula documentation currency
 

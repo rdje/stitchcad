@@ -12,7 +12,7 @@ Notes cells here stay short — this is a bounded snapshot, not a journal.
 | --- | --- | --- |
 | Discipline spine (bedrock 0.6.1) | Done | memory · task-trees · commit workflow · doctrine gates (`make gate`) · probe suites (`make probes`) · mdBook |
 | Roadmap → task-trees (`PLANNING`) | Done | The coverage census finds all 10 lanes in 13 trees with 20 evidence siblings. Zero unowned lanes, orphans or dead links. |
-| Repo identity & policy (`SPINE`) | In Progress | GitHub About verified and 1550 archive records recover. The glossary index is generated during the book build. Outgoing history and final push gates remain open. |
+| Repo identity & policy (`SPINE`) | In Progress | GitHub About verified and 1550 archive records recover. The index guard covers glossary and workflow outputs. Outgoing history and final push gates remain open. |
 | Adopted policy set | Done | README/claim policies and non-book containment enforced. Director2026-11-04 removes all book size/growth limits;structural checks remain |
 | Defect census | In Progress | D156 audits deferred;D223/D263 owned;D285 reopen owned;D250/D293–D299/D303–D333/D335–D386 fixed;D334 P2 scheduled;D300 scope corrected;D302 recurrence fixed0767;D387 ruled2026-11-06:input checks on hold;D390 fixed0980;D391 fixed0981;D301 paired P1 owned |
 | G0 — product & semantic contract | Mostly Done | Contract reviewed; D239 detached-approval boundary adopted and checked. Evaluation-seat exception remains; human closure **unapproved**. Exit census18 met/1 not met |
