@@ -141,6 +141,7 @@ mechanically-enforced form:
   Goal: accept the current resume pointer and its canonical indexed parent (D565).
 - ID: `SPINE.24.history.irrational-lock` `done` (1466, D566). Preserve the workspace's dependency pins in the numeric adapter.
 - ID: `SPINE.24.history.irrational-handoff` `done` (1469, D569). Admit the verified managed listener without allowing other jobs to publish acceptance.
+- ID: `SPINE.24.history.cadence-fixture` `done` (1470, D570). Supply a controlled upstream for isolated cadence fixtures.
 - ID: `SPINE.24.history.search-capture-inputs` `done` (1467, D567). Verify the glossary generator hash in the capture fixture.
 - ID: `SPINE.24.history.search-capture-parity`
   Status: `pending` (D568, P2, after G5 registered metadata lanes)
@@ -524,6 +525,11 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.cadence-fixture
+- [x] **ROOT CAUSE (WHY + WHERE)** — the 0-commit fixture used the isolated branch's absent upstream and refused (rc=1).
+- [x] **ADDRESSED (verified)** — controlled upstream resolves to HEAD. All 19 checks and four body faults pass with no upstream (rc=0).
+- [x] **NO REGRESSION** — two real count checks pass. The unwrapped checker still refuses an unspecified base on this branch (rc=2).
+
 ### SPINE.24.history.irrational-handoff
 - [x] **ROOT CAUSE (WHY + WHERE)** — the actual idle-only census blocked both managed listener PIDs (rc=1). The managed census admitted the pair and still refused active verification jobs (rc=1).
 - [x] **ADDRESSED (verified)** — platform runtime fixture requires the managed census and rejects an actual body omission (rc=0).
@@ -549,10 +555,7 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 - [x] **ADDRESSED (verified)** — `git diff --exit-code fe801139 --` the inspector is empty. The fixture accepts those bytes and refuses four omissions (rc=0).
 - [x] **NO REGRESSION** — the original fixture AST and root selector controls pass (rc=0). D565 owns the later continuity failure.
 
-### SPINE.24.history.formula-fixture-residue
-- [x] **ROOT CAUSE (WHY + WHERE)** — `make probes` exited 2 after two suites hit `unexpected copied-book fixture entry`. Five planners refused the old image.
-- [x] **ADDRESSED (verified)** — seven copies matched 9bbc0bff byte for byte. Removed 371637 bytes. Five plans passed after removal (rc=0).
-- [x] **NO REGRESSION** — input context and formula input passed, including 130 contracts, three end-to-end refusals and zero image residue (rc=0).
+D563 fixture residue and replay evidence: `git show 4c2a3daf:docs/tasks/SPINE.md`.
 
 ### SPINE.24.history.notch-example
 - [x] **ROOT CAUSE (WHY + WHERE)** — the notch doctest expected adjacent type and layer groups after e25c28e4 added handles. `make check` failed (rc=2).

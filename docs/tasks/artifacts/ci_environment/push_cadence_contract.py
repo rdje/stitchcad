@@ -24,7 +24,11 @@ git() {
   if [ "$1" = rev-parse ]; then
     [ "$PUSH_CADENCE_MODE:$2" != root-failure:--show-toplevel ] || return 27
     [ "$PUSH_CADENCE_MODE:${3:-}" != branch-failure:HEAD ] || return 27
-    [ "$PUSH_CADENCE_MODE:${3:-}" != upstream-failure:--symbolic-full-name ] || return 27
+    if [ "${2:-}" = --abbrev-ref ] && [ "${3:-}" = --symbolic-full-name ] && [ "${4:-}" = '@{upstream}' ]; then
+      [ "$PUSH_CADENCE_MODE" != upstream-failure ] || return 27
+      printf '%s\n' HEAD
+      return 0
+    fi
   fi
   command git "$@"
 }

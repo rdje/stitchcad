@@ -186,11 +186,13 @@ Pushes follow the director2026-10-04 ruling:400 unpushed commits, with an earlie
 by explicit request. CI/doctrine/hook changes have no automatic exception. The read-only
 checker exits0 below cadence,1 when due,2 if Git metadata/count cannot be verified. It never pushes;
 Make prints the verdict while deliberately ignoring that diagnostic exit status. Use
-`PUSH_DUE_BASE=<revision>` for a historical comparison. Run full checks/gate/probes before a push,
-then inspect the exact commit's CI jobs and every step; local checks supply no runner verdict.
-Cadence controls run in the existing environment probe suite:19 verdicts and four actual checker-body
-faults. Boundary/failure counts are simulated; two integrations use real Git counts, including a
-historical comparison containing formerly exceptional paths. No source or Git metadata is mutated.
+`PUSH_DUE_BASE=<revision>` for a historical comparison or a branch without upstream tracking.
+For example, `PUSH_DUE_BASE=origin/main bash scripts/check_push_due.sh` compares the current branch
+with the local remote-tracking ref. Run full checks, gate and probes before a push. Then inspect
+the exact commit's CI jobs and steps for the hosted verdict.
+Cadence controls run in the environment probe suite, with 19 verdicts and four checker-body
+faults. Controlled comparisons use a fixture upstream so isolated branches can run the suite.
+Two integrations use real Git counts, including a historical comparison of formerly exceptional paths.
 
 `make probes` ends by naming every failing suite by path. Read that line, not a count of failure
 marks in the log: a suite running under `set -e` can stop at its first failing step and print no
