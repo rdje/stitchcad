@@ -130,12 +130,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9` `in_progress` (parity, D517 native recheck 1287).
 - ID: `G5-SHELLS.9.bridge-repro` `done` (1395, D524).
 - ID: `G5-SHELLS.9.draft-structure` `in_review` (D524 P1; model and inspection implemented, parity pending).
-- Four closed authored-row and identity leaves (1396–97, 1401–02, D527): `git show c92272ea:docs/tasks/G5-SHELLS.md`.
+- Closed D524/D527/D529/D530 leaves (1396–1412): `git show 4e17b22f:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings` `in_progress` (bind piece-scoped edge references in structural ledger).
-- Five closed edge leaves (1403–07, D529, merge lengths scoped to revision): `git show c92272ea:docs/tasks/G5-SHELLS.md`.
-- Three closed authored inventory leaves (1408–10): `git show 43fb8693:docs/tasks/G5-SHELLS.md`.
-- D530 fixed (1410, stale MCP fixture IDs): `git show 2262fb3d:docs/tasks/G5-SHELLS.md`.
-- Two closed structural projection leaves (1411–12): `git show 66113735:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread` `done` (D531, authored openings and separated runs).
 - Closed inventory leaves through 1417 and D57 proof: `git show eacf035a:docs/tasks/G5-SHELLS.md`.
 - D524 published model and shell leaves (1418–1423): `git show 4e17b22f:docs/tasks/G5-SHELLS.md`.
@@ -143,7 +139,9 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - Closed inspect leaves (1398–1400, D525): `git show 2262fb3d:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.metadata` `in_progress` (atomic edits and history through adapters).
 - ID: `G5-SHELLS.9.metadata.history-report` `done` (1424, D535/D536).
-- ID: `G5-SHELLS.9.metadata.reflow-parity` `pending` (D524, compare explicit model edit and history).
+- ID: `G5-SHELLS.9.metadata.reflow-parity` `done` (1425, CLI/API/MCP).
+- ID: `G5-SHELLS.9.metadata.dev-shell` `pending` (D524, viewer edits and replay).
+- ID: `G5-SHELLS.9.metadata.stale-diagnostic` `pending` (D537 P2 before matrix). The reflow fixture submits revision 2 after Undo to 1. All three adapters refuse without mutation, but expose `refused`, losing the command-layer §5 distinction and intervening command context. Carry the typed refusal to callers.
 - ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
 - ID: `G5-SHELLS.9.matrix.build-cache` `pending` (D526 P2 before matrix). Workspace shell test after native used the shared unversioned `libsc_viewer.rlib` with a different `sc_store` identity (E0308, rc=101). `rustc -Zls=root` shows distinct metadata. Isolated target works. Split producer stores and prove sequential builds.
 - ID: `G5-SHELLS.9.matrix.cli-format` `pending` (D528 P3 before matrix). `cargo fmt -p sc-cli -- --check` rc=1 in draft, session and two quote files. Same formatter delta at e83ce4a7. Normalize residuals before full gate.
@@ -172,17 +170,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.metadata.reflow-parity` | `pending` | Compare published draft snapshots after edits, history and reopen. |
+| 1 | `G5-SHELLS.9.metadata.dev-shell` | `pending` | Verify viewer edits and replay against the published model. |
 ## Acceptance Checklist
-### G5-SHELLS.9.metadata.history-report
-- [x] Root cause — the 257th edit omitted the bus eviction report (D535, session fixture rc=101).
-- [x] Addressed — exact dropped Undo and ordered discarded Redo IDs appear in reply and trace (rc=0).
-- [x] No regression — CLI lib, MCP replay and cut-scope checks pass (9 cases, rc=0).
+### G5-SHELLS.9.metadata.reflow-parity
+- [x] Root cause — the shared panel fixture without an assembly layer reported an open inventory (rc=101).
+- [x] Addressed — `published_panel_reflows_through_cli_api_and_mcp_at_the_same_revisions` checks identity, revision and identical saved bytes (rc=0).
+- [x] No regression — saved cut scope and agent recording replay pass (2 cases, rc=0).
 
-D533 closed in 1420. Evidence: `git show 922331b1:docs/tasks/G5-SHELLS.md`.
-D536 fixed. CLI lib tests passed a row slice to the snapshot API (E0308).
-Raw inspection now uses the shared encoder (CLI lib rc=0).
+D533: `git show 922331b1:docs/tasks/G5-SHELLS.md`. D535/D536: `git show 7f01d162:docs/tasks/G5-SHELLS.md`.
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1424.
+Seed `0e468ab0`. STITCHCAD-G1-1425.

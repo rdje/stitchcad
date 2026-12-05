@@ -215,6 +215,13 @@ reply and trace carry the group IDs from that edit's command receipt.
 | Artifact overwrites | An existing drawing or its companion is protected until the caller says `replace` | `an_existing_artifact_is_not_overwritten_unless_asked` and `profile_hpgl_export_uses_the_saved_pens_and_protects_the_companion` |
 | Disconnect and retry | Killed mid-edit, only unsaved work is gone. A revision is not issued twice, and a stale edit is refused | `a_disconnect_loses_only_what_was_not_saved_and_a_retry_carries_on` |
 | Command-state parity | What a caller did replays through the command line to the same bytes | `what_a_caller_did_replays_through_the_command_line_to_the_same_files` |
+| Published panel reflow | CLI, API and MCP agree on inspection after a preview, edit, Undo, Redo and reopen. The saved design and canonical drawing match byte for byte | `published_panel_reflows_through_cli_api_and_mcp_at_the_same_revisions` |
+
+For example, widening a saved panel from 90 to 110 mm retains its Piece
+and physical copy IDs. A zero width leaves its published inventory
+open while keeping the authored panel readable. Undo brings back the
+validated inventory, and Redo returns to the open result. A change
+with a mismatched `expect_revision` is refused before publication.
 
 ```text
 $ cargo test -p sc-mcp --test admission
@@ -292,6 +299,7 @@ Those three are every session run. **The first failed, and that was the book's f
 | `nothing_outside_the_project_and_the_book_can_be_reached` | A test in `sc-mcp` |
 | `text_in_the_data_stays_data` | A test in `sc-mcp` |
 | `what_a_caller_did_replays_through_the_command_line_to_the_same_files` | A test in `sc-mcp` |
+| `published_panel_reflows_through_cli_api_and_mcp_at_the_same_revisions` | The saved panel reflow and history test in `sc-mcp` |
 | `sonnet-1` | The first passing session |
 | `haiku-1` | The second passing session |
 | `claude-sonnet-5-5` | A pinned model id |

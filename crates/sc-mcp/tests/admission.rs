@@ -2,7 +2,7 @@
 //! disconnect and retry, and command-state parity. The roadmap's §7.8 names each of these, and a profile is usable only when they pass.
 #![allow(clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
 use sc_api::{Api, TOOLS};
-use sc_cli::{replay, Caller, STEPS};
+use sc_cli::{replay, saved_session_opening, Caller, Running, STEPS};
 use sc_mcp::compact;
 use sc_store::{parse, DirectoryRepository, Repository, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -6405,6 +6405,187 @@ fn a_disconnect_loses_only_what_was_not_saved_and_a_retry_carries_on() {
         .expect_err("stale");
     assert_eq!(code, "refused");
     retried.close();
+}
+
+#[test]
+fn published_panel_reflows_through_cli_api_and_mcp_at_the_same_revisions() {
+    let panel = parse(
+        r#"{
+          "format":1,"design":"01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "inputs":[{"token":"w","um":90000},{"token":"h","um":60000}],
+          "recipe":"let a: length = 10 mm\n",
+          "steps":[
+            {"do":"draft","style":"panel","size":"M","pieces":[{
+              "name":"panel","quantity":1,"start":["zero","zero"],"layer_index":2,
+              "edges":[
+                {"name":"bottom","to":["w","zero"],"width":"zero","corner":"miter"},
+                {"name":"right","to":["w","h"],"width":"zero","corner":"miter"},
+                {"name":"top","to":["zero","h"],"width":"zero","corner":"miter"},
+                {"name":"left","to":["zero","zero"],"width":"zero","corner":"miter"}],
+              "grain":[[["a","a"],["a","h"]]],
+              "cut_copies":[{"name":"one","orientation":"authored"}],
+              "cut_instructions":{"cutting_side":"face","mirroring":"single",
+                "fold_edge":null,"fabric":"Main cloth","colorway":"natural"}
+            }],"release_materials":{
+              "declarations":[{"id":"0000000000000000000000000A",
+                "source":"0000000000000000000000000B","revision":7,"name":"Main cloth"}],
+              "assignments":{"panel":{"material_id":"0000000000000000000000000A"}}
+            }},
+            {"do":"save"}
+          ]
+        }"#,
+    )
+    .expect("bound panel fixture");
+    let paths = [
+        project("bound-panel-reflow-cli"),
+        project("bound-panel-reflow-api"),
+        project("bound-panel-reflow-mcp"),
+    ];
+    let repository = |path| DirectoryRepository::new(path).expect("project files");
+    for path in &paths {
+        replay(&panel, repository(path)).expect("same saved design in each project");
+    }
+
+    let mut disk = repository(&paths[0]);
+    let opening = saved_session_opening(&mut disk).expect("saved CLI session");
+    let mut cli = Running::open(&Value::Object(opening), disk).expect("CLI session");
+    cli.step(&parse(r#"{"do":"reopen"}"#).expect("reopen step"))
+        .expect("CLI opens the saved project");
+    let mut api = Api::new(Caller::local_human(), &paths[1], None).expect("local API");
+    api.call("open_project", &parse("{}").expect("empty arguments"))
+        .expect("API opens the saved project");
+    let mut mcp = Server::start(&paths[2], &[]);
+    mcp.call("open_project", "{}")
+        .expect("MCP opens the saved project");
+
+    let mut call = |verb: &str, tool: &str, arguments: &str| {
+        let args = parse(arguments).expect("tool arguments");
+        let mut step = args.as_object().expect("arguments object").clone();
+        step.insert("do".to_owned(), Value::Text(verb.to_owned()));
+        let cli = cli
+            .step(&Value::Object(step))
+            .map_err(|error| error.code().to_owned());
+        let api = api.call(tool, &args).map_err(|error| error.code.to_owned());
+        let mcp = mcp.call(tool, arguments).map_err(|(code, _)| code);
+        assert_eq!(api, cli, "API {tool}");
+        assert_eq!(mcp, cli, "MCP {tool}");
+        cli
+    };
+    let inspect = |report: Value, revision: &str| {
+        let fields = report.as_object().expect("inspection transcript");
+        assert_eq!(fields["revision"].as_text(), Some(revision));
+        fields["result"].as_object().expect("inventory").clone()
+    };
+    let inventory = |report: &BTreeMap<String, Value>| {
+        report["published_model"]
+            .as_object()
+            .expect("published model")
+            .clone()
+    };
+    let initial = inspect(
+        call("inspect_draft_pieces", "inspect_draft_pieces", "{}").expect("initial inspection"),
+        "0",
+    );
+    let known = inventory(&initial);
+    assert_eq!(known["state"].as_text(), Some("known"));
+    assert_eq!(known["copies"].as_list().expect("copies").len(), 1);
+    let preview = call("preview", "preview_change", r#"{"token":"w","um":110000}"#)
+        .expect("preview without applying");
+    assert_eq!(
+        preview.as_object().expect("preview transcript")["result"]
+            .as_object()
+            .expect("preview fields")["committed"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        inspect(
+            call("inspect_draft_pieces", "inspect_draft_pieces", "{}").expect("preview inspection"),
+            "0",
+        ),
+        initial
+    );
+    for (verb, tool, arguments, revision, state) in [
+        (
+            "change",
+            "change_measurement",
+            r#"{"token":"w","um":110000,"expect_revision":"0"}"#,
+            "1",
+            "known",
+        ),
+        (
+            "change",
+            "change_measurement",
+            r#"{"token":"w","um":0,"expect_revision":"1"}"#,
+            "2",
+            "unknown",
+        ),
+        ("undo", "undo", "{}", "1", "known"),
+        ("redo", "redo", "{}", "2", "unknown"),
+        ("undo", "undo", "{}", "1", "known"),
+    ] {
+        call(verb, tool, arguments).expect("accepted edit or history operation");
+        let report = inspect(
+            call("inspect_draft_pieces", "inspect_draft_pieces", "{}").expect("current inspection"),
+            revision,
+        );
+        assert_eq!(report["pieces"], initial["pieces"]);
+        let published = inventory(&report);
+        assert_eq!(published["state"].as_text(), Some(state));
+        if state == "known" {
+            assert_eq!(published, known);
+        } else {
+            assert_eq!(published["copies"], Value::List(Vec::new()));
+            assert_eq!(published["endpoint_registrations"], Value::Int(0));
+        }
+    }
+    assert_eq!(
+        call(
+            "change",
+            "change_measurement",
+            r#"{"token":"w","um":120000,"expect_revision":"2"}"#
+        )
+        .expect_err("stale edit"),
+        "refused"
+    );
+    call("save", "save_project", "{}").expect("saves the reflowed panel");
+    call("reopen", "reopen_project", "{}").expect("reopens the reflowed panel");
+    assert_eq!(
+        inspect(
+            call("inspect_draft_pieces", "inspect_draft_pieces", "{}")
+                .expect("reopened inspection"),
+            "1",
+        ),
+        initial
+    );
+    call("draft", "draft_pattern", "{}").expect("redraws with saved measurements");
+    call(
+        "export_pattern",
+        "export_pattern",
+        r#"{"format":"canonical","path":"exports/panel.json"}"#,
+    )
+    .expect("same exported digest");
+    call("save", "save_project", "{}").expect("saves the export");
+    mcp.close();
+
+    let read = |path: &Path, name| std::fs::read(path.join(name)).expect("saved file");
+    for name in [
+        "project.json",
+        "inputs.json",
+        "recipe.formula",
+        "draft.json",
+        "exports/panel.json",
+    ] {
+        let expected = read(&paths[0], name);
+        assert_eq!(read(&paths[1], name), expected, "API {name}");
+        assert_eq!(read(&paths[2], name), expected, "MCP {name}");
+    }
+    let inputs = read(&paths[0], "inputs.json");
+    let inputs =
+        parse(std::str::from_utf8(&inputs).expect("canonical input text")).expect("saved inputs");
+    assert_eq!(
+        inputs,
+        parse(r#"[{"token":"w","um":110000},{"token":"h","um":60000}]"#).expect("reflowed inputs")
+    );
 }
 
 #[test]
