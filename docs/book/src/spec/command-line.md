@@ -145,6 +145,7 @@ live edges created by that operation, with local tags zero and one.
 | `copies` | The validated physical copy rows in authored order |
 | `piece_id` | The pattern Piece that owns a physical copy |
 | `orientation` | A copy in its authored or reflected orientation |
+| `material_catalog` | Validated material references with their saved declaration and observation identities |
 | `first_length_um` | First source arc length for a merge at this revision |
 | `second_length_um` | Second source arc length for a merge at this revision |
 
@@ -189,6 +190,13 @@ keeps those identities. Separately drafted left and right pieces each
 use authored orientation for their physical copies. A missing copy
 list leaves the plan open. The draft keeps its quantity, including large
 values, without expanding it into physical copies.
+
+The material catalog includes every declared material, including spare
+cloth that has yet to be assigned. A release material reference gives
+an identity, source, edition and name. The catalog retains open
+observations for width, nap, directional print, stripes and checks.
+For example, assigning Main cloth to a facing keeps those five
+observations open until the corresponding facts are recorded.
 
 ## An edit, an undo, and a saved project
 

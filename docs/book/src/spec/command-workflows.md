@@ -97,6 +97,9 @@ structural result for the represented revision. Binding that result to the
 command snapshot remains open. The fixture's declared physical copies pass
 CutPlan validation and keep their identities through a reorder, history
 and reopen. The report preserves authored and reflected orientations.
+Assigned and spare materials both retain their exact declared identities
+and source editions. The catalog validates their canonical property
+declarations with outstanding observations for the absent properties.
 [Inspect a saved draft](command-line.md#inspect-a-saved-draft)
 
 The actual native acceptance follows every registered stage through CommandBus using complete real

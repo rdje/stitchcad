@@ -38,32 +38,14 @@ pub(crate) fn declared_material_scope(
     drawing: &Pattern,
     description: &BTreeMap<String, Value>,
 ) -> Result<Option<DeclarationScope>, String> {
-    let Some(scope) = description.get("release_materials") else {
+    let Some(MaterialSources {
+        declarations,
+        assignments,
+    }) = material_sources(description)?
+    else {
         return Ok(None);
     };
-    let scope = scope
-        .as_object()
-        .ok_or("release_materials must be an object")?;
-    let declared = scope
-        .get("declarations")
-        .and_then(Value::as_list)
-        .ok_or("release_materials.declarations must list the materials")?;
-    let assignments = scope
-        .get("assignments")
-        .and_then(Value::as_object)
-        .ok_or("release_materials.assignments must name the pieces")?;
-    if scope.len() != 2 {
-        return Err("release_materials has declarations and assignments".to_owned());
-    }
-
-    let mut declarations = BTreeMap::new();
-    for (index, declaration) in declared.iter().enumerate() {
-        let (id, material) = read_material(declaration)
-            .map_err(|error| format!("release_materials.declarations[{index}]: {error}"))?;
-        if declarations.insert(id, material).is_some() {
-            return Err(format!("material {id} is declared more than once"));
-        }
-    }
+    let declarations: BTreeMap<_, _> = declarations.into_iter().map(|row| (row.id, row)).collect();
 
     let pieces: BTreeSet<_> = drawing.pieces.iter().map(|piece| &piece.name).collect();
     if let Some(piece) = assignments.keys().find(|piece| !pieces.contains(piece)) {
@@ -108,7 +90,7 @@ pub(crate) fn declared_material_scope(
     let used = declarations
         .into_iter()
         .filter(|(id, _)| used.contains(id))
-        .map(|(id, declaration)| (id.to_string(), declaration))
+        .map(|(id, declaration)| (id.to_string(), Value::Object(declaration.record_fields())))
         .collect();
     let state = if unresolved_pieces.is_empty() {
         State::Known
@@ -126,7 +108,71 @@ pub(crate) fn declared_material_scope(
     }))
 }
 
-fn read_material(value: &Value) -> Result<(EntityId, Value), &'static str> {
+pub(crate) struct MaterialSources<'a> {
+    pub(crate) declarations: Vec<MaterialSource<'a>>,
+    assignments: &'a BTreeMap<String, Value>,
+}
+
+pub(crate) struct MaterialSource<'a> {
+    pub(crate) id: EntityId,
+    pub(crate) source: EntityId,
+    revision: i64,
+    pub(crate) name: &'a str,
+}
+
+impl MaterialSource<'_> {
+    pub(crate) fn record_fields(&self) -> BTreeMap<String, Value> {
+        BTreeMap::from([
+            ("source".to_owned(), Value::Text(self.source.to_string())),
+            ("revision".to_owned(), Value::Int(self.revision)),
+            ("name".to_owned(), text(self.name)),
+        ])
+    }
+}
+
+pub(crate) fn material_sources(
+    description: &BTreeMap<String, Value>,
+) -> Result<Option<MaterialSources<'_>>, String> {
+    let Some(scope) = description.get("release_materials") else {
+        return Ok(None);
+    };
+    let scope = scope
+        .as_object()
+        .ok_or("release_materials must be an object")?;
+    let declared = scope
+        .get("declarations")
+        .and_then(Value::as_list)
+        .ok_or("release_materials.declarations must list the materials")?;
+    let assignments = scope
+        .get("assignments")
+        .and_then(Value::as_object)
+        .ok_or("release_materials.assignments must name the pieces")?;
+    if scope.len() != 2 {
+        return Err("release_materials has declarations and assignments".to_owned());
+    }
+    let mut seen = BTreeSet::new();
+    let declarations = declared
+        .iter()
+        .enumerate()
+        .map(|(index, declaration)| {
+            let material = read_material(declaration)
+                .map_err(|error| format!("release_materials.declarations[{index}]: {error}"))?;
+            if !seen.insert(material.id) {
+                return Err(format!(
+                    "material {} is declared more than once",
+                    material.id
+                ));
+            }
+            Ok(material)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(Some(MaterialSources {
+        declarations,
+        assignments,
+    }))
+}
+
+fn read_material(value: &Value) -> Result<MaterialSource<'_>, &'static str> {
     let fields = value
         .as_object()
         .ok_or("a material declaration must be an object")?;
@@ -145,14 +191,12 @@ fn read_material(value: &Value) -> Result<(EntityId, Value), &'static str> {
     if fields.len() != 4 {
         return Err("a material declaration has id, source, revision and name");
     }
-    Ok((
+    Ok(MaterialSource {
         id,
-        object([
-            ("source", Value::Text(source.to_string())),
-            ("revision", Value::Int(revision)),
-            ("name", text(name)),
-        ]),
-    ))
+        source,
+        revision,
+        name,
+    })
 }
 
 pub(crate) fn read_material_assignment(value: &Value) -> Result<MaterialAssignment, &'static str> {

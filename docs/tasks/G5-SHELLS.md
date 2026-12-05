@@ -145,7 +145,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread-openings` `done` (1413).
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread-runs` `done` (1414).
 - ID: `G5-SHELLS.9.draft-structure.inventory.copies` `done` (1415, D57 named copies).
-- ID: `G5-SHELLS.9.draft-structure.inventory.material-catalog` `pending` (D524, bind material references before command publication).
+- ID: `G5-SHELLS.9.draft-structure.inventory.material-catalog` `done` (1416).
+- ID: `G5-SHELLS.9.draft-structure.inventory.candidate-root` `pending` (D524, compose validated Pieces, copies, topology and material declarations in one model).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -178,13 +179,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.material-catalog` | `pending` | Validate assigned material IDs with open properties. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.candidate-root` | `pending` | Compose a complete candidate at the represented revision. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.copies
-- [x] Root cause — the structural inspection lacked a physical plan (MCP missing key, rc=101).
-- [x] Addressed — four named copies preserve orientation and identity through reorder, undo, redo and reopen (MCP rc=0).
-- [x] No regression — quantity 4294967295 stays open without expansion. Saved identity and spread tests pass (rc=0).
+### G5-SHELLS.9.draft-structure.inventory.material-catalog
+- [x] Root cause — the draft lacked canonical material properties (MCP missing catalog, rc=101).
+- [x] Addressed — both materials retain five open properties and their identities after reassignment (MCP rc=0).
+- [x] No regression — undeclared assignments refuse, copy/fold and Inspect parity cases pass (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1415.
+Seed `0e468ab0`. STITCHCAD-G1-1416.

@@ -238,6 +238,7 @@ assert_eq!(disk.read(&path("extensions/other.bin")).expect("reads"), Some(vec![0
 | `spread_openings` | Ordered operation IDs for authored slash-and-spread openings keyed by source piece name |
 | `spread_splits` | Ordered operation IDs reserved for splitting a source edge at an authored spread |
 | `cut_copy_identities` | Physical copy IDs keyed by piece name and authored copy name |
+| `material_property_bindings` | Stable declaration and outstanding observation IDs keyed by material and property |
 
 StitchCAD assigns piece IDs when a draft is authored or edited. A normal reopen
 or redraw leaves legacy files without identity bindings readable and byte-identical.
@@ -259,6 +260,11 @@ An explicit piece copy list stores each name and orientation with the
 draft. Its saved IDs follow the copy names through reordering and
 reopen. An omitted list stays open in the copy plan. Save and reopen
 preserve the authored quantity independently of that plan.
+
+Material references keep their saved property bindings when a piece's
+assignment changes. Each required property has a separate outstanding
+observation. Save and reopen preserve the material source edition and
+those identities.
 
 **The drawing itself is not saved,** because derived data is never authoritative: reopening draws it again, and it comes out to the same bytes. So two designs whose pieces have identical contours and different recipes stay two designs. One whose width follows an input moves when that input changes, and one that states the same number does not. A file a factory receives cannot show that difference, and the project can.
 

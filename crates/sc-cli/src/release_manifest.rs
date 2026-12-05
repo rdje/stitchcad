@@ -17,7 +17,7 @@ mod quote_document;
 mod sewing;
 pub(super) use cut::{declared_cut_scope, read_cut_instructions};
 pub(super) use ease::declared_ease_scope;
-pub(super) use material::{declared_material_scope, read_material_assignment};
+pub(super) use material::{declared_material_scope, material_sources, read_material_assignment};
 pub use material::piece_material_preview;
 pub(super) use notions::notion_scope;
 pub(super) use package::{

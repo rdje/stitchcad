@@ -3879,6 +3879,7 @@ fn saved_draft_arguments(directory: &Path) -> Value {
         "spread_openings",
         "spread_splits",
         "cut_copy_identities",
+        "material_property_bindings",
     ] {
         description.remove(field);
     }
@@ -4033,6 +4034,27 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
             entry.as_object().expect("source")["field"].as_text()
                 == Some("inputs.materials.assignments[facing]")
         }));
+    let catalog_now = |server: &mut Server| {
+        let report = server.call("list_references", "{}").expect("material catalog");
+        report.as_object().expect("transcript")["result"]
+            .as_object().expect("references")["net_topology"]
+            .as_object().expect("topology")["material_catalog"]
+            .as_object().expect("canonical material catalog").clone()
+    };
+    let catalog = catalog_now(&mut server);
+    assert_eq!(catalog["state"].as_text(), Some("known"));
+    let materials = catalog["materials"].as_list().expect("declared materials");
+    assert_eq!(materials.len(), 2, "the unassigned material stays available");
+    let cloth = materials[0].as_object().expect("main cloth");
+    assert_eq!(cloth["id"].as_text(), Some(material_id));
+    assert_eq!(cloth["revision"].as_int(), Some(7));
+    let properties = cloth["properties"].as_object().expect("pending observations");
+    assert_eq!(properties.len(), 5);
+    for property in properties.values() {
+        let property = property.as_object().expect("property state");
+        assert_eq!(property["state"].as_text(), Some("unknown"));
+        assert_ne!(property["id"], property["observation"]);
+    }
 
     let trace = server.call("trace", "{}").expect("audit before refusal");
     let Value::Object(ref mut scope_fields) = scope else {
@@ -4084,6 +4106,7 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     server
         .call("draft_pattern", &compact(&draft))
         .expect("records the facing assignment");
+    assert_eq!(catalog_now(&mut server), catalog);
     let complete = server
         .call("preview_release_manifest", &request)
         .expect("previews the complete assignments");

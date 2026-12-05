@@ -19,6 +19,7 @@ mod edges;
 mod equivalence;
 mod extremes;
 mod grade;
+mod material_catalog;
 mod modes;
 mod piece_copies;
 mod piece_identity;
@@ -1420,6 +1421,7 @@ pub(super) fn references(
                 boundaries,
                 inventory,
                 copy_plan,
+                material_catalog::record(description),
                 design,
                 revision,
             ))
@@ -1454,6 +1456,7 @@ fn net_topology_report(
     boundaries: Vec<PieceBoundary>,
     inventory: Result<PieceInventory, String>,
     copy_plan: Value,
+    material_catalog: Value,
     design: &str,
     revision: &str,
 ) -> Value {
@@ -1516,6 +1519,7 @@ fn net_topology_report(
             structural_inventory_record(inventory),
         ),
         ("cut_copy_plan".to_owned(), copy_plan),
+        ("material_catalog".to_owned(), material_catalog),
     ]))
 }
 
