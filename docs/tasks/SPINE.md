@@ -124,7 +124,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.duplicate-piece`
   Status: `done` (1451, D552, G2-07). The draft refuses duplicate names before a repeated Piece can receive an identity. Full push gates remain open.
 
-- ID: `SPINE.24.history.scratch-fixtures` `done` (1452, D554). Removed exact retired screenshot copies. Three entry checks pass.
+- ID: `SPINE.24.history.scratch-fixtures` `done` (1452, D554). Evidence: `git show a85bb570:docs/tasks/SPINE.md`.
 - ID: `SPINE.24.history.book-routes` `done` (1453, D553). Verified introduction, availability and command routes.
 - ID: `SPINE.24.history.glossary` `done` (1457, D555). Generate the A–Z index and guard the staged marker.
 - ID: `SPINE.24.history.glossary-history` `done` (1459, D555/D559). Candidate 4e190358 preserves all 64 affected slices and excludes all 20 embedded-output blobs from the outgoing range.
@@ -132,6 +132,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
 - ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
 - ID: `SPINE.24.history.notch-example` `done` (1462, D562). Check numbered notch fields by group code.
+- ID: `SPINE.24.history.formula-fixture-residue` `done` (1463, D563). Clear retired images from five reused fixture trees.
 - ID: `SPINE.24.history.workflow-index` `done` (1458, D559). The staged guard refuses both generated workflow tables. The current book source passes.
 - ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored the G5 tree header that declares its identity and roadmap lane.
 - ID: `SPINE.24.history.release-state` `done` (1455, D557). C3 requires one explicit rule for each ontology state. An incidental mention of a state cannot satisfy the check.
@@ -510,6 +511,11 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.formula-fixture-residue
+- [x] **ROOT CAUSE (WHY + WHERE)** — `make probes` exited 2 after two suites hit `unexpected copied-book fixture entry`. Five planners refused the old image.
+- [x] **ADDRESSED (verified)** — seven copies matched 9bbc0bff byte for byte. Removed 371637 bytes. Five plans passed after removal (rc=0).
+- [x] **NO REGRESSION** — input context and formula input passed, including 130 contracts, three end-to-end refusals and zero image residue (rc=0).
+
 ### SPINE.24.history.notch-example
 - [x] **ROOT CAUSE (WHY + WHERE)** — the notch doctest expected adjacent type and layer groups after e25c28e4 added handles. `make check` failed (rc=2).
 - [x] **ADDRESSED (verified)** — `--doc notch_examples` passed 1/1 after checking the layer and measurements by group code (rc=0).
@@ -553,11 +559,6 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 - [x] **ROOT CAUSE (WHY + WHERE)** — `make probes` returned `TEXT_STATUS: intro G1 scope` after f47448b3 removed the obsolete sentence (rc=2).
 - [x] **ADDRESSED (verified)** — `run_book_publication_probes.sh` passed 51 controls including both broken routes. Native search passed 14 cases (rc=0).
 - [x] **NO REGRESSION** — `capture_mutation` and `omission_controls` passed both copied routes and 13 guarded omission controls (rc=0).
-
-### SPINE.24.history.scratch-fixtures
-- [x] Root cause — `make probes` failed on an unexpected copied-book entry (rc=2). Ten ignored PNGs matched the retired 53091-byte Git blob exactly.
-- [x] Fix — the targeted same-volume check removed exactly 530910 bytes. Immediate selected-path residue was zero.
-- [x] Verified — `python_recipe_fixture_contract.py` passed six actual dispatches. `inline_context_contract.py` passed 13 verdicts and `formula_structure.py` passed 16 contracts and two end-to-end cases. All exited 0.
 
 ### SPINE.24.history.duplicate-piece
 - [x] **ROOT CAUSE (WHY + WHERE)** — `make check` failed: drawing returned `draft` for `front_drafted_twice` after the binding map reused the name (make rc=2).

@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1463 — clear retired assets from reused formula fixtures (D563)
+
 ## STITCHCAD-G1-1462 — verify numbered notch fields in the executable example (D562)
 
 ## STITCHCAD-G1-1461 — submit authored fields in MCP draft fixtures (D561)

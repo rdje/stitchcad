@@ -100,8 +100,9 @@ and an immediate independent residue census.
 
 A copied book can still hold a retired source asset. On an unexpected-entry refusal, match the
 specific copy to the published source and verify it is an ignored, locally owned output before
-removing it. The December 5 repair removed ten exact screenshot copies and verified that the
-recipe, inline-context and formula-structure checks could run again.
+removing it. The December 5 repairs removed exact screenshot copies from reused recipe,
+inline-context and formula fixture trees. The input, scalar, binding, replay and signed-angle plans
+all passed after removal. The formula-input probes passed 130 contracts and three end-to-end cases.
 
 ## Process evidence is required
 

@@ -38,4 +38,4 @@ Full guide:docs/book/src/annexes/artifact-cleanup.md. Probe controls never apply
 
 ## Latest cleanup
 
-- 2026-12-05 UTC, SPINE.24.history.scratch-fixtures. Removed 10 exact copies of a retired screenshot (530,910 bytes). Immediate residue was zero and all three affected entry checks passed.
+- 2026-12-05 UTC, SPINE.24.history.formula-fixture-residue. Removed seven verified screenshot copies (371,637 bytes). Five fixture plans passed and the post-run census found zero residue in their trees.
