@@ -152,14 +152,20 @@ fn order_quantities(order: &Fields, out: &mut String) -> Result<(), String> {
         row(
             out,
             "td",
-            [text(count, "size")?, &integer(count, "quantity")?.to_string()],
+            [
+                text(count, "size")?,
+                &integer(count, "quantity")?.to_string(),
+            ],
         );
     }
     out.push_str("</tbody><tfoot>");
     row(
         out,
         "th",
-        ["Total garments", &integer(order, "total_quantity")?.to_string()],
+        [
+            "Total garments",
+            &integer(order, "total_quantity")?.to_string(),
+        ],
     );
     out.push_str("</tfoot></table>\n");
     Ok(())

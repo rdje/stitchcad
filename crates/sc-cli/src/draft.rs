@@ -138,10 +138,9 @@ pub(super) fn authored_draft_pieces(
                 material: match material_assignments {
                     None => AuthoredDeclaration::Omitted,
                     Some(None) => AuthoredDeclaration::Invalid,
-                    Some(Some(assignments)) => authored_declaration(
-                        assignments.get(piece.name),
-                        read_material_assignment,
-                    ),
+                    Some(Some(assignments)) => {
+                        authored_declaration(assignments.get(piece.name), read_material_assignment)
+                    }
                 },
             })
         })
@@ -246,7 +245,10 @@ fn inspect_authored_draft_pieces(
         ("pieces".to_owned(), Value::List(rows)),
         (
             "release_materials".to_owned(),
-            description.get("release_materials").cloned().unwrap_or(Value::Null),
+            description
+                .get("release_materials")
+                .cloned()
+                .unwrap_or(Value::Null),
         ),
     ]))
 }
@@ -289,7 +291,11 @@ fn published_model_record(
 pub(super) fn assembly_layers(description: &Fields) -> Result<BTreeMap<String, i32>, String> {
     let mut layers = BTreeMap::new();
     for piece in draft_pieces(description)? {
-        let DraftPiece { name, mirror_of, fields } = piece?;
+        let DraftPiece {
+            name,
+            mirror_of,
+            fields,
+        } = piece?;
         let layer = if let Some(value) = fields.get("layer_index") {
             let index = value
                 .as_int()
@@ -1483,11 +1489,7 @@ pub(super) fn references(
                 piece_structure::model_record(candidate.map(|model| model.inputs)),
             );
             Some(net_topology_report(
-                &ledger,
-                boundaries,
-                design,
-                revision,
-                reports,
+                &ledger, boundaries, design, revision, reports,
             ))
         }
         None => None,
@@ -1583,7 +1585,10 @@ fn net_topology_report(
 fn structural_inventory_record(inventory: &Result<PieceInventory, String>) -> Value {
     let fields = match inventory {
         Ok(inventory) => BTreeMap::from([
-            ("state".to_owned(), Value::Text(State::Known.token().to_owned())),
+            (
+                "state".to_owned(),
+                Value::Text(State::Known.token().to_owned()),
+            ),
             (
                 "piece_ids".to_owned(),
                 Value::List(
@@ -1596,7 +1601,10 @@ fn structural_inventory_record(inventory: &Result<PieceInventory, String>) -> Va
             ),
         ]),
         Err(reason) => BTreeMap::from([
-            ("state".to_owned(), Value::Text(State::Unknown.token().to_owned())),
+            (
+                "state".to_owned(),
+                Value::Text(State::Unknown.token().to_owned()),
+            ),
             ("reason".to_owned(), Value::Text(reason.clone())),
         ]),
     };
@@ -2501,8 +2509,9 @@ impl PieceBoundary {
             ("segments".to_owned(), Value::List(segments)),
             (
                 "fold_edge_ref".to_owned(),
-                self.fold_edge
-                    .map_or(Value::Null, |edge| Value::Object(edge_reference_fields(edge))),
+                self.fold_edge.map_or(Value::Null, |edge| {
+                    Value::Object(edge_reference_fields(edge))
+                }),
             ),
         ]))
     }
@@ -2624,7 +2633,11 @@ fn draw(
     let mut radius_rejection = None;
     for item in listed {
         let authored = item?;
-        let DraftPiece { name, mirror_of, fields } = authored;
+        let DraftPiece {
+            name,
+            mirror_of,
+            fields,
+        } = authored;
         if tables.contains_key(name) {
             return Err(format!("more than one piece is named {name}"));
         }

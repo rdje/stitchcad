@@ -2351,7 +2351,9 @@ impl<R: Repository> Session<R> {
             .get("order_quantities")
             .map(|counts| quote_order_quantities(counts, &description))
             .transpose()
-            .map_err(|error| Failure::at(step, "invalid_input", error).with_field("order_quantities"))?;
+            .map_err(|error| {
+                Failure::at(step, "invalid_input", error).with_field("order_quantities")
+            })?;
         let materials = declared_material_scope(drawing, &description)
             .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
         let measurements = quote_pom_chart(drawing, &description, |size| {
@@ -5260,19 +5262,23 @@ mod tests {
         front.insert("quantity".to_owned(), Value::Int(2));
         front.insert(
             "cut_instructions".to_owned(),
-            step(r#"{
+            step(
+                r#"{
                 "cutting_side":"wrong_side", "mirroring":"mirrored_pairs",
                 "fold_edge":null, "fabric":"Main cloth", "colorway":"Natural"
-            }"#),
+            }"#,
+            ),
         );
         replacement.insert(
             "release_materials".to_owned(),
-            step(r#"{
+            step(
+                r#"{
                 "declarations":[{"id":"0000000000000000000000000A",
                     "source":"0000000000000000000000000B","revision":7,"name":"Main cloth"}],
                 "assignments":{"skirt_front":{"material_id":"0000000000000000000000000A"},
                     "skirt_back_left":{"unresolved":"Choose lining"}}
-            }"#),
+            }"#,
+            ),
         );
         let front = modified.first_mut().expect("front row");
         front.quantity = 2;
@@ -5284,7 +5290,9 @@ mod tests {
             colorway: "Natural".to_owned(),
         });
         front.material = AuthoredDeclaration::Declared(MaterialAssignment::Assigned(
-            "0000000000000000000000000A".parse().expect("material identity"),
+            "0000000000000000000000000A"
+                .parse()
+                .expect("material identity"),
         ));
         modified
             .iter_mut()

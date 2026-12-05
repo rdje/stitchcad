@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1430 — format the CLI before the parity checks
+
 ## STITCHCAD-G1-1429 — isolate the desktop Cargo build
 
 ## STITCHCAD-G1-1428 — preserve the stale revision diagnostic
@@ -857,5 +859,4 @@ Producer inventory and its local environment reconciled for 370 sources. `git sh
 ## STITCHCAD-G1-0960 — bind complete original Closure placement sources
 ## STITCHCAD-G1-0959 — compose complete original Closure placement work
 ## STITCHCAD-G1-0958 — bind original Closure instance and canonical notion members
-## STITCHCAD-G1-0957 — retain complete closed protocols before physical relations
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

@@ -49,7 +49,9 @@ pub(crate) fn quote_order_quantities(
     counts: &Value,
     description: &BTreeMap<String, Value>,
 ) -> Result<Value, String> {
-    let counts = counts.as_object().ok_or("order_quantities must be an object")?;
+    let counts = counts
+        .as_object()
+        .ok_or("order_quantities must be an object")?;
     if counts.is_empty() {
         return Err("order_quantities must name at least one size".to_owned());
     }
@@ -70,7 +72,10 @@ pub(crate) fn quote_order_quantities(
             .as_int()
             .filter(|quantity| *quantity > 0)
             .ok_or_else(|| {
-                format!("order_quantities for {} must be a positive whole number", size.name)
+                format!(
+                    "order_quantities for {} must be a positive whole number",
+                    size.name
+                )
             })?;
         total = total
             .checked_add(quantity)

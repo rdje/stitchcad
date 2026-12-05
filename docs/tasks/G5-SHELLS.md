@@ -143,7 +143,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.metadata.stale-diagnostic` `done` (1428, D537).
 - ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
 - ID: `G5-SHELLS.9.matrix.build-cache` `done` (1429, D526).
-- ID: `G5-SHELLS.9.matrix.cli-format` `pending` (D528 P3 before matrix). `cargo fmt -p sc-cli -- --check` rc=1 in draft, session and two quote files. Same formatter delta at e83ce4a7. Normalize residuals before full gate.
+- ID: `G5-SHELLS.9.matrix.cli-format` `done` (1430, D528).
 - ID: `G5-SHELLS.9.matrix.cli-lint` `pending` (D534 P2 before matrix). Strict CLI Clippy rc=101 at 2262fb3d and 1420: one needless knife borrow and three profile rule indices. Repair before full CI.
 - ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS fold 2 clicks. D499 P3 QEMU drag, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.10.panel-height` `in_review` (1393, D523).
@@ -169,15 +169,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.matrix.cli-format` | `pending` | Clear the existing CLI formatter failures before the matrix. |
+| 1 | `G5-SHELLS.9.matrix.cli-lint` | `pending` | Fix baseline CLI lint failures before the parity checks. |
 ## Acceptance Checklist
-### G5-SHELLS.9.matrix.build-cache
-- [x] Root cause — desktop and workspace shared unversioned libsc_viewer.rlib, leaving mismatched sc_store identities (E0308, rc=101; `git show 3d8940c1:docs/tasks/G5-SHELLS.md`).
-- [x] Addressed — macOS offline launcher with CARGO_TARGET_DIR=target produced the executable under target/desktop/cargo. Workspace shell tests immediately afterward passed (2 cases, rc=0).
-- [x] No regression — G5-06 native quote recipe passes in the separate target (2 cases, rc=0). Both viewer rlibs exist as distinct files.
+### G5-SHELLS.9.matrix.cli-format
+- [x] Root cause — `cargo fmt -p sc-cli -- --check` found 18 hunks across five files on f1c7c50a (rc=1).
+- [x] Addressed — the pinned formatter is clean for sc-cli after formatting only those files (rc=0).
+- [x] No regression — seven CLI lib cases and the MCP quote order-count case pass (rc=0).
 
 D533: `git show 922331b1:docs/tasks/G5-SHELLS.md`. D535/D536: `git show 7f01d162:docs/tasks/G5-SHELLS.md`.
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1429.
+Seed `0e468ab0`. STITCHCAD-G1-1430.
