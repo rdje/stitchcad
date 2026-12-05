@@ -431,6 +431,7 @@ pack**. The report uses the open design revision. For example, expand
 **Measurement instructions** to see where to measure and the allowed
 tolerance. The other sections show cut quantities and fabrics, stitch
 settings, per-edge allowances and placed notions.
+Scroll inside **Export draft** to see lower controls and review sections.
 
 **Quote pack needs input** names each draft field that still needs attention.
 For example, a missing stitch declaration names its seam. A complete quote

@@ -174,6 +174,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.8.native.multi` `done` (1303).
 - ID: `G5-SHELLS.9` `pending` (parity, D517 native recheck 1287).
 - ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS fold 2 clicks. D499 P3 QEMU drag, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
+- ID: `G5-SHELLS.10.panel-height` `pending` (D523 P2. macOS 1080×740, Export draft: 96 px scroll region hides most review. Fixed 196 px chrome. Verify resize/focus).
 - ID: `G5-SHELLS.11` `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon. D502 P2 Chrome updater.
 - ID: `G5-SHELLS.12` `in_progress` (units, construction, alerts, review, RTL).
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
@@ -191,7 +192,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.12.catalog.native-withdrawal-review` `done` (1382).
 - ID: `G5-SHELLS.12.catalog.native-legend` `done` (1383).
 - ID: `G5-SHELLS.12.catalog.web-profile-lint` `done` (1384).
-- ID: `G5-SHELLS.12.catalog.native-artifact-effect` `pending` (inline policy labels, D519).
+- ID: `G5-SHELLS.12.catalog.native-artifact-effect` `done` (1391, D519).
+- ID: `G5-SHELLS.12.catalog.web-artifact-effect` `pending` (D519).
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `done` (G5-06).
@@ -206,13 +208,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.12.catalog.native-artifact-effect` | `pending` | Localize desktop artifact policy labels (D519). |
+| 1 | `G5-SHELLS.12.catalog.web-artifact-effect` | `pending` | Localize browser policy labels (D519). |
 ## Acceptance Checklist
-### G5-SHELLS.13.order-counts.verify
-- [x] Root cause — live macOS Export draft ignored counts because the fieldset ref was unbound. Render-aware replay rc=1.
-- [x] Addressed — bind the ref. Live macOS save matches CLI, MCP and Wasm replay bytes and preserves the draft (rc=0).
-- [x] No regression — quote tests check required content, prior bytes, stale saves and conflicts. Book and gauge pass (rc=0).
+### G5-SHELLS.12.catalog.native-artifact-effect
+- [x] Root cause — native artifact effects stay English in expanded replay (rc=1).
+- [x] Addressed — review, uncertainty and format replays render both effects through Fluent (rc=0).
+- [x] No regression — English text and typed effects agree. TypeScript, 504 messages and book (rc=0).
 ## Verification Log
 Rule POMs open. Quote count 9007199254741018 exact. Gauge 48/66, G5 1/6.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1390.
+Seed `0e468ab0`. STITCHCAD-G1-1391.

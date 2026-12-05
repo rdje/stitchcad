@@ -176,7 +176,7 @@ for (const file of [quote, desktop, desktopViewport, browser]) checkMessages(fil
 for (const name of ["quoteBlocker", "quotePackDisplay"]) {
   checkInlineCopy(functionScope(quote, name));
 }
-for (const name of ["QuotePackControls", "cutInstructionFields", "ExtremeSizeChecks", "GradingResults"]) {
+for (const name of ["QuotePackControls", "cutInstructionFields", "ExtremeSizeChecks", "GradingResults", "profileArtifactEffect"]) {
   checkInlineCopy(functionScope(desktop, name));
 }
 for (const name of ["configureQuoteControls", "showQuotePack", "quoteRows",

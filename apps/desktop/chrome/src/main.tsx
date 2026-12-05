@@ -152,7 +152,6 @@ type ProfileSetup = {
   questions: { field: string; label: string; prompt: string; choices: ProfileChoice[] }[];
   choose_answer: string;
   required_value: string;
-  blocks_release: string;
 };
 type ProfileValue = string | boolean | ProfileValue[] | { [field: string]: ProfileValue };
 type ProfileParameterState = "known" | "unknown" | "assumed" | "preference" | "choice";
@@ -682,7 +681,7 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
             saveObservation={(review) => saveReview("save_profile_observation", review)}
             saveWithdrawal={(review) => saveReview("save_profile_withdrawal", review)} />
           <ProfileUncertaintyDashboard key={JSON.stringify(["uncertainty", session, view.profile.profile_id, view.profile.content_version])}
-            setup={setup} session={session} profileId={view.profile.profile_id}
+            session={session} profileId={view.profile.profile_id}
             contentVersion={view.profile.content_version} disabled={disabled} />
         </>}
       </>}
@@ -691,9 +690,8 @@ function SavedProfileEditions({ session, setup, disabled, revision, setSaving, r
   </>;
 }
 
-function ProfileUncertaintyDashboard({ session, setup, profileId, contentVersion, disabled }: {
+function ProfileUncertaintyDashboard({ session, profileId, contentVersion, disabled }: {
   session: string;
-  setup: ProfileSetup | null;
   profileId: string;
   contentVersion: string;
   disabled: boolean;
@@ -727,20 +725,19 @@ function ProfileUncertaintyDashboard({ session, setup, profileId, contentVersion
       {expanded && load.kind === "loading" && <p role="status">{shellMessage("profile-uncertainty-loading")}</p>}
       {expanded && load.kind === "failed" && <p className="error" role="alert">{load.message}</p>}
       {expanded && load.kind === "ready" && <>
-        <ProfileFormatPolicy options={load.report.format_options} catalog={load.catalog} setup={setup}
+        <ProfileFormatPolicy options={load.report.format_options} catalog={load.catalog}
           session={session} profileId={profileId} contentVersion={contentVersion} disabled={disabled} />
         {load.report.fields.length === 0 && <p role="status">{shellMessage("profile-uncertainty-empty")}</p>}
         {load.report.fields.map(({ parameter, evidence_scopes }) => <ProfileUncertaintyField key={parameter.name}
-          parameter={parameter} scopes={evidence_scopes} catalog={load.catalog} setup={setup} />)}
+          parameter={parameter} scopes={evidence_scopes} catalog={load.catalog} />)}
       </>}
     </section>
   </>;
 }
 
-function ProfileFormatPolicy({ options, catalog, setup, session, profileId, contentVersion, disabled }: {
+function ProfileFormatPolicy({ options, catalog, session, profileId, contentVersion, disabled }: {
   options: ProfileFormatOption[];
   catalog: ParameterCatalog;
-  setup: ProfileSetup | null;
   session: string;
   profileId: string;
   contentVersion: string;
@@ -792,14 +789,13 @@ function ProfileFormatPolicy({ options, catalog, setup, session, profileId, cont
     </form> : <p role="status">{shellMessage("profile-format-empty")}</p>}
     {busy && <p role="status">{shellMessage("profile-format-checking")}</p>}
     {check.kind === "failed" && <p className="error" role="alert">{check.message}</p>}
-    {check.kind === "ready" && <ProfileFormatDecisions fields={check.report.format_fields} catalog={catalog} setup={setup} />}
+    {check.kind === "ready" && <ProfileFormatDecisions fields={check.report.format_fields} catalog={catalog} />}
   </details>;
 }
 
-function ProfileFormatDecisions({ fields, catalog, setup }: {
+function ProfileFormatDecisions({ fields, catalog }: {
   fields: ProfileFormatDecision[];
   catalog: ParameterCatalog;
-  setup: ProfileSetup | null;
 }) {
   return <section id="profile-format-policy-result" aria-label={shellMessage("profile-format-result")} aria-live="polite">
     <ul>{fields.map(({ parameter, disposition, preference_badge, resolution }) => {
@@ -809,7 +805,7 @@ function ProfileFormatDecisions({ fields, catalog, setup }: {
       if (parameter.value !== undefined) rows.push([shellMessage("profile-uncertainty-value"), profileValueLabel(parameter.value)]);
       if (parameter.default !== undefined) rows.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default)]);
       if (resolution) rows.push([shellMessage("profile-uncertainty-resolution"), shellMessage("profile-format-resolution", {resolution})]);
-      const effect = profileArtifactEffect(parameter.artifact_effect, setup);
+      const effect = profileArtifactEffect(parameter.artifact_effect);
       if (effect) rows.push([shellMessage("profile-uncertainty-effect"), effect]);
       if (preference_badge) rows.push([shellMessage("profile-review-preference"), shellMessage("profile-format-preference")]);
       return <li key={parameter.name}>
@@ -827,11 +823,10 @@ function ProfileFormatDecisions({ fields, catalog, setup }: {
   </section>;
 }
 
-function ProfileUncertaintyField({ parameter, scopes, catalog, setup }: {
+function ProfileUncertaintyField({ parameter, scopes, catalog }: {
   parameter: ProfileParameter;
   scopes: ProfileEvidenceScope[];
   catalog: ParameterCatalog;
-  setup: ProfileSetup | null;
 }) {
   const label = catalog.parameters.find(({ field }) => field === parameter.name)?.label ?? parameter.name.replaceAll("_", " ");
   const rows: [string, string][] = [];
@@ -839,7 +834,7 @@ function ProfileUncertaintyField({ parameter, scopes, catalog, setup }: {
   if (parameter.default !== undefined) rows.push([shellMessage("profile-uncertainty-default"), profileValueLabel(parameter.default)]);
   if (parameter.domain?.length) rows.push([shellMessage("profile-uncertainty-allowed"), profileValueLabel(parameter.domain)]);
   if (parameter.resolve === "ask_human") rows.push([shellMessage("profile-uncertainty-resolution"), shellMessage("profile-uncertainty-ask")]);
-  const effect = profileArtifactEffect(parameter.artifact_effect, setup);
+  const effect = profileArtifactEffect(parameter.artifact_effect);
   if (effect) rows.push([shellMessage("profile-uncertainty-effect"), effect]);
   if (parameter.provenance) rows.push([shellMessage("profile-uncertainty-provenance"), parameter.provenance]);
   if (parameter.evidence?.length) rows.push([shellMessage("profile-uncertainty-citations"), parameter.evidence.join(", ")]);
@@ -1875,9 +1870,9 @@ function profileValueLabel(value: ProfileValue): string {
   return value;
 }
 
-function profileArtifactEffect(effect: ProfileParameter["artifact_effect"], setup: ProfileSetup | null): string | undefined {
-  if (effect === "blocks_all") return "Blocks all artifacts";
-  if (effect === "blocks_release") return setup?.blocks_release ?? "Blocks release";
+function profileArtifactEffect(effect: ProfileParameter["artifact_effect"]): string | undefined {
+  if (effect === "blocks_all") return shellMessage("profile-parameter-block-all");
+  if (effect === "blocks_release") return shellMessage("profile-parameter-block-release");
   return undefined;
 }
 
@@ -1904,7 +1899,7 @@ function ProfileEditionReview({
           const unknown = parameter.state === "unknown";
           const choice = question?.choices.find(({ value }) => value === (unknown ? null : parameter.value));
           const value = choice?.label ?? (unknown ? shellMessage("profile-review-unknown") : profileValueLabel(parameter.value ?? []));
-          const effect = profileArtifactEffect(parameter.artifact_effect, setup);
+          const effect = profileArtifactEffect(parameter.artifact_effect);
           const label = unknown ? effect : saved || proposed ? profileStateLabels[parameter.state] : setup?.required_value;
           const defaultChoice = question?.choices.find(({ value }) => value === parameter.default);
           const fallback = parameter.default === undefined ? ""
