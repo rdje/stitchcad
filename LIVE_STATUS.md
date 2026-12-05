@@ -12,7 +12,7 @@ Notes cells here stay short — this is a bounded snapshot, not a journal.
 | --- | --- | --- |
 | Discipline spine (bedrock 0.6.1) | Done | memory · task-trees · commit workflow · doctrine gates (`make gate`) · probe suites (`make probes`) · mdBook |
 | Roadmap → task-trees (`PLANNING`) | Done | All 10 lanes owned — 13 trees and linked evidence siblings, `0 unowned / 0 orphan(s) / 0 dead link(s)`, derived by `run_tree_coverage_census.sh` and watched by its probes |
-| Repo identity & policy (`SPINE`) | In Progress | GitHub About and Dec 4 cleanup verified. Producer census and MCP formatting pass. D549 holds the push for the cold archive source decision. Local recovery matches all 1550 records. |
+| Repo identity & policy (`SPINE`) | In Progress | GitHub About and Dec 4 cleanup verified. Checkout archive recovery matches all 1550 records. Archive outputs are local. Pre-push checks remain. |
 | Adopted policy set | Done | README/claim policies and non-book containment enforced. Director2026-11-04 removes all book size/growth limits;structural checks remain |
 | Defect census | In Progress | D156 audits deferred;D223/D263 owned;D285 reopen owned;D250/D293–D299/D303–D333/D335–D386 fixed;D334 P2 scheduled;D300 scope corrected;D302 recurrence fixed0767;D387 ruled2026-11-06:input checks on hold;D390 fixed0980;D391 fixed0981;D301 paired P1 owned |
 | G0 — product & semantic contract | Mostly Done | Contract reviewed; D239 detached-approval boundary adopted and checked. Evaluation-seat exception remains; human closure **unapproved**. Exit census18 met/1 not met |

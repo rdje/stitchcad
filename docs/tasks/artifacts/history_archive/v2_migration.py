@@ -352,9 +352,7 @@ def append(work, owner, *, seal=False, source_root=ROOT):
     records, pressure = reader['inventory'](source_root)
     original = {path.relative_to(source_root).as_posix(): path.read_bytes() for path in sources
                 if path.is_relative_to(source_root / 'docs/history') or path.is_relative_to(source_root / '.doctrine/history_archive')}
-    for path, data in original.items():
-        bound = source_bound(path, reader)
-        require(reader['_git_blob'](ROOT, revision, path, bound) == data, 'source drift: ' + path)
+    require(original == reader['committed_archive_files'](ROOT, revision), 'source archive drift')
     names = reader['_git_paths'](ROOT, revision)
     created = subprocess.check_output(['git', '-C', str(ROOT), 'show', '-s', '--format=%cs', revision],
                                       env=reader['metadata_environment'](ROOT)).decode().strip()

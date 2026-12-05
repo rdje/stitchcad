@@ -35,10 +35,7 @@ def main():
     frozen = {path: path.read_bytes() for path in sources}
     revision = api['_head_revision'](ROOT)
     profile['plan_producer'](ROOT, sources=sources)
-    names = subprocess.check_output(['git', '-C', str(ROOT), 'ls-tree', '-r', '--name-only', revision,
-                                     '--', 'docs/history', '.doctrine/history_archive'],
-                                    env=api['metadata_environment'](ROOT)).decode().splitlines()
-    contents = {name: api['_git_blob'](ROOT, revision, name, producer['source_bound'](name, api)) for name in names}
+    contents = api['committed_archive_files'](ROOT, revision)
     profile['plan_producer'](ROOT, sources=sources)
     ledger = subprocess.check_output(['git', '-C', str(ROOT), 'show', revision + ':CHANGELOG.md'],
                                     env=api['metadata_environment'](ROOT))

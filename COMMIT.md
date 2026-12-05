@@ -113,9 +113,8 @@ inputs and canonical documentation. Declare output destinations in `.gitignore` 
 outputs in ignored repository-derived storage on the same volume.
 
 Pre-commit and CI run `scripts/check_artifact_index.sh` against the Git index. Forced additions
-of ignored paths are refused. SPINE.24 owns migration of the existing tracked output families.
-The transition check holds each existing legacy artifact to its recorded path and blob until
-its replacement workflow can regenerate outputs and preserve unique source data.
+of ignored paths are refused. SPINE.24 records the migration of the tracked output families.
+Prepare the historical archive with `bash scripts/history_archive.sh prepare` in a fresh checkout.
 
 Before any push, inspect unpublished history with
 `git log --name-status --no-renames --diff-filter=AMT @{u}..HEAD` as well as the final index.

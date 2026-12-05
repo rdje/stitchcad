@@ -52,6 +52,7 @@ The stable channel is declared in `rust-toolchain.toml`.
 
 ```bash
 python3 -I -B scripts/local_environment.py -- git config core.hooksPath .githooks
+bash scripts/history_archive.sh prepare  # restore the historical archive once per checkout
 scripts/run_make.sh toolchain  # local channel/components, once per clone
 python3 -I -B scripts/book_tool.py install  # published local mdBook and native field check
 scripts/run_make.sh check      # fmt --check + strict Clippy + native tests

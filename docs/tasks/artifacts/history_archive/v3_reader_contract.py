@@ -89,6 +89,36 @@ def bounded_text(size):
     return (b'x' * 399 + b'\n') * (size // 400) + b'x' * (size % 400)
 
 
+def recovery_controls(api, profile, work, files, records, sources):
+    cold = work / 'fresh-checkout'
+    drafts = {name: data for name, data in files.items() if api['SEGMENT'].fullmatch(name)}
+    outputs = [cold / name for name in drafts]
+    profile['enter_producer'](ROOT, sources=sources, output_files=outputs,
+                              directories=(cold / 'docs/history',))
+    for path in outputs:
+        path.write_bytes(drafts[path.relative_to(cold).as_posix()])
+    command = [sys.executable, '-I', '-B', str(READER), '--root', str(cold)]
+    unprepared = subprocess.run([*command, 'verify'], capture_output=True)
+    assert unprepared.returncode != 0 and b'missing file: windows.json' in unprepared.stderr
+    assert api['prepare_archive'](cold) == (len(files) - len(drafts), len(records))
+    assert api['prepare_archive'](cold) == (0, len(records))
+    assert api['inventory'](cold)[0] == records
+    assert {name: (cold / name).read_bytes() for name in files} == files
+
+    missing = cold / MASTER
+    missing.unlink()
+    changed = cold / 'docs/history/window30.md'
+    changed.write_bytes(changed.read_bytes() + b'conflicting local copy\n')
+    refusal = subprocess.run([*command, 'prepare'], capture_output=True)
+    assert refusal.returncode != 0 and b'local archive differs from the published source' in refusal.stderr
+    assert not missing.exists() and changed.read_bytes().endswith(b'conflicting local copy\n')
+    changed.write_bytes(files['docs/history/window30.md'])
+    assert api['prepare_archive'](cold) == (1, len(records))
+    offline = {**os.environ, 'PATH': str(work / 'no-git')}
+    assert subprocess.check_output([*command, 'list'], env=offline).decode().splitlines() == sorted(records)
+    print('archive recovery: fresh, repeated, conflicting, resumed and offline controls passed')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', nargs='?', default='.')
@@ -385,6 +415,8 @@ def main():
         count += 1
         print('generation control %02d: %s OK' % (count, label), flush=True)
     assert all(path.read_bytes() == data for path, data in frozen.items()), 'original source drift'
+    if source == ROOT:
+        recovery_controls(api, profile, work, current_files, current_records, sources)
     print('v3 reader: %d physical controls/0 failures; profile-free inventory, Git-free CLI, native tar/tree hashes and full materialization exact' % count)
     print('owned fixtures retained: ' + work.relative_to(ROOT).as_posix())
 

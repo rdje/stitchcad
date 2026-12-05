@@ -187,9 +187,10 @@ try:
     resign_catalog_fixture(root, catalog)
     success(command(root, 'verify'))
     checks += 1
-    prior = subprocess.run(['git', 'show', 'HEAD:' + MASTER], cwd=ROOT, capture_output=True)
-    committed = [] if prior.returncode else groups(json.loads(prior.stdout), lambda path:
-        subprocess.check_output(['git', 'show', 'HEAD:' + path], cwd=ROOT))
+    reader = runpy.run_path(str(READER))
+    prior, baseline = reader['_committed_master'](ROOT)
+    committed = [] if prior is None else groups(json.loads(prior.stdout), lambda path:
+        subprocess.check_output(['git', 'show', baseline + ':' + path], cwd=ROOT))
     if any(newest_path in group['windows'] for group in committed):
         result = command(root, 'verify-retention')
         sealed = json.loads(prior.stdout)['version'] == 3 and any(newest_path in group['windows'] for group in committed[:-1])

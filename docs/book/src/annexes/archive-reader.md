@@ -1,7 +1,18 @@
 # Historical archive reader
 
 Records keep stable logical names after packing. Python3.9+ validates the complete archive before
-list/read/materialize with its standard library; retrieval needs no historical Git or network.
+list/read/materialize with its standard library. Prepare the archive once after checkout using
+the published recovery revision in your local Git history.
+
+```bash
+bash scripts/history_archive.sh prepare
+```
+
+Use a full clone or unshallow an existing clone if preparation reports that revision
+`9bbc0bffa24640a5b722f5062bc98fa187e3aa63` is missing. Preparation verifies a complete
+candidate and restores missing backing files and catalogs to ignored repository-local paths.
+Re-running it verifies the restored files. A conflicting local file stops preparation.
+Listing, reading and materializing the prepared archive work offline, even without Git.
 
 ```bash
 bash scripts/history_archive.sh list
@@ -16,20 +27,6 @@ order beneath a fresh destination; repeating it refuses overwrite:
 bash scripts/history_archive.sh materialize target/history-review
 # ARCHIVE-RETENTION: REFUSED — destination exists; overwrite refused
 ```
-
-## Archive migration preflight
-
-The 32 tracked backing files match the published `9bbc0bff` revision. A local
-copy with no Git metadata verified and materialized the same 1,550 logical
-records. A copy containing only the retained Markdown failed at `windows.json`.
-All 27 source revisions declared in the manifests are available locally.
-
-The archive retention contract makes ordinary retrieval a read-only operation
-with the backing files already present. The migration needs a choice about how
-a fresh checkout gets those files. One-time recovery from the published
-revision preserves the verified bytes and permits offline reads after setup.
-Offline retrieval from a fresh checkout requires an archive source that ships
-with it. The pre-push migration is waiting on that choice.
 
 ## Read completed G5 catalogue work
 
@@ -121,10 +118,11 @@ bash scripts/history_archive.sh verify-retention
 bash scripts/history_archive.sh prove-source window11
 ```
 
-Proofs need local Git objects. Children validate inputs, clear repository/config overrides and disable
-optional locks, preserving stores/caller state. Committed windows retain exact Git bytes. Initial absence
-needs an independent successful HEAD-tree query; failed observation/unavailable/unreadable metadata
-refuses. Initial source reconstruction remains required.
+Proofs need local Git objects. Children validate inputs and clear repository and configuration
+overrides. The retention check compares restored windows and catalogs against the published
+revision and checks authored drafts against HEAD. Keep authored drafts in Git until a replacement
+has a published source. The retention check rejects a commit that removes a draft whose only
+replacement is a local archive output.
 
 The receipt continuity check also exercises the staged400-byte task-line boundary with ASCII and
 UTF-8, reconstructs the original whole D209 receipt after whitespace folding, and compares its sealed

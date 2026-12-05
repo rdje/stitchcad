@@ -107,9 +107,9 @@ def main():
         with git_snapshot(revision, unreadable_master=True):
             assert old['guard_committed'](v1) is None
             refusal('D244 present fixture master', lambda: ns['guard_committed'](v1), 'committed HEAD metadata unavailable')
-        needle = "'ls-tree', '--full-tree', '--name-only', 'HEAD'"
+        needle = "'ls-tree', '--full-tree', '--name-only',\n                             revision"
         assert source.count(needle) == 1
-        broken = module(source.replace(needle, "'ls-tree', '--name-only', 'HEAD'", 1))
+        broken = module(source.replace(needle, "'ls-tree', '--name-only', revision", 1))
         with git_snapshot(revision, unreadable_master=True):
             try:
                 refusal('D244 compiled root scope omission', lambda: broken['guard_committed'](v1), 'committed HEAD metadata unavailable')
@@ -143,7 +143,7 @@ def main():
         rewrite(v2, dummy_name, dummy)
         golden = {**copied, **records, dummy_name: dummy}
         current_master, git_blob, git_paths, head = (ns[name] for name in ('_committed_master', '_git_blob', '_git_paths', '_head_revision'))
-        ns['_committed_master'] = lambda _root: subprocess.CompletedProcess([], 0, copied[MASTER], b'')
+        ns['_committed_master'] = lambda _root: (subprocess.CompletedProcess([], 0, copied[MASTER], b''), 'HEAD')
         ns['_git_blob'] = lambda _root, _revision, path, maximum: golden[path]
         ns['_git_paths'] = lambda _root, _revision: {raw, dummy_name}
         ns['_head_revision'] = lambda _root: revision

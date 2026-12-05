@@ -33,10 +33,7 @@ def main():
     assert not work.exists()
     revision = api['_head_revision'](ROOT)
     profile['plan_producer'](ROOT, sources=sources)
-    names = subprocess.check_output(['git', '-C', str(ROOT), 'ls-tree', '-r', '--name-only', revision,
-                                      '--', 'docs/history', '.doctrine/history_archive'],
-                                     env=api['metadata_environment'](ROOT)).decode().splitlines()
-    current = {name: api['_git_blob'](ROOT, revision, name, producer['source_bound'](name, api)) for name in names}
+    current = api['committed_archive_files'](ROOT, revision)
     engine = api['generation_reader']()
     cases = []
     refusal_count = 0

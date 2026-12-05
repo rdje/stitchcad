@@ -16,6 +16,8 @@ jobs:
         run: python3 -c 'import sys; assert sys.version_info >= (3, 9), "history reader needs Python 3.9+"'
       - name: Make spine scripts executable
         run: chmod +x scripts/*.sh knowledge-map/scripts/*.sh .githooks/pre-commit .githooks/commit-msg || true
+      - name: Prepare the historical archive
+        run: bash scripts/history_archive.sh prepare
       - name: Run the doctrine enforcer
         run: scripts/check_doctrines.sh
       - name: Prove the artifact index guard

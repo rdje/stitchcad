@@ -23,7 +23,8 @@ readers retain4000000 decoded/resident bytes,60000 decoded lines and their origi
 All existing record, manifest, payload, catalog and opaque legacy backing bytes remain immutable.
 The v2 master is preserved byte-exact as generation1's control. Ordinary retrieval remains entirely
 local, self-contained and independent of historical Git objects. Git is used only for explicit
-committed/source proofs. No archive evidence is replaced by a conditional Git locator.
+committed/source proofs. The [checkout recovery decision](decision_archive_checkout_recovery.md)
+adds one-time preparation and preserves the exact evidence for offline retrieval.
 
 The root v3 index has at most8 generation descriptors, at most8192 bytes and exact identities for
 the generation controls and a domain-separated tree digest covering every indexed physical file.

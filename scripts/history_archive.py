@@ -18,8 +18,12 @@ import runpy
 import subprocess
 import sys
 import tarfile
+import tempfile
 
 MASTER = '.doctrine/history_archive/windows.json'
+RECOVERY_REVISION = '9bbc0bffa24640a5b722f5062bc98fa187e3aa63'
+RECOVERY_POLICY = 'docs/decisions/decision_archive_checkout_recovery.md'
+ARCHIVE_DIRS = ('.doctrine/history_archive', 'docs/history', 'docs/history/payloads')
 MAX_BYTES = 4_000_000
 MAX_LINES = 60_000
 TAR_BYTES = 8 * 1024 * 1024
@@ -530,13 +534,18 @@ def backing_sources(root, profile):
     return tuple(sources)
 
 
+def archive_git_environment():
+    environment = {name: value for name, value in os.environ.items() if not name.startswith('GIT_')}
+    environment.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
+                       GIT_OPTIONAL_LOCKS='0', GIT_LITERAL_PATHSPECS='1', GIT_TERMINAL_PROMPT='0',
+                       GIT_NO_LAZY_FETCH='1')
+    return environment
+
+
 def metadata_environment(root):
     root = archive_root(root)
     backing_sources(root, load_profile())
-    environment = {name: value for name, value in os.environ.items() if not name.startswith('GIT_')}
-    environment.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
-                       GIT_OPTIONAL_LOCKS='0', GIT_LITERAL_PATHSPECS='1', GIT_TERMINAL_PROMPT='0')
-    return environment
+    return archive_git_environment()
 
 
 def materialization_plan(profile, root, destination, records, *, activate=False):
@@ -596,6 +605,10 @@ def flat_legacy_catalogs(root):
 
 
 def _git_blob(root, revision, path, maximum):
+    return read_archive_blob(root, revision, path, maximum, metadata_environment(root))
+
+
+def read_archive_blob(root, revision, path, maximum, environment):
     require(revision == 'HEAD' or (type(revision) is str and REV.fullmatch(revision)), 'invalid source revision')
     text(path, 200)
     require(path == MASTER or SEGMENT.fullmatch(path) or
@@ -603,7 +616,6 @@ def _git_blob(root, revision, path, maximum):
             re.fullmatch(r'\.doctrine/history_archive/window[1-9][0-9]*\.json', path) or
             re.fullmatch(r'docs/history/window[1-9][0-9]*\.md', path) or
             re.fullmatch(r'docs/history/payloads/[0-9a-f]{64}\.tar\.gz', path), 'invalid source path')
-    environment = metadata_environment(root)
     object_name = revision + ':' + path
     size = subprocess.run(['git', '-C', str(root), 'cat-file', '-s', object_name],
                           capture_output=True, check=True, env=environment).stdout
@@ -612,6 +624,110 @@ def _git_blob(root, revision, path, maximum):
                           capture_output=True, check=True, env=environment).stdout
     require(len(data) == int(size), 'Git source size mismatch')
     return data
+
+
+def archive_tree_paths(root, revision, environment):
+    require(REV.fullmatch(revision), 'invalid archive snapshot revision')
+    raw = subprocess.check_output(['git', '-C', str(root), 'ls-tree', '-r', '-z', revision, '--',
+                                   ARCHIVE_DIRS[0], ARCHIVE_DIRS[1]], env=environment)
+    require(len(raw) <= 1048576, 'Git archive path inventory bound exceeded')
+    paths = set()
+    for entry in raw.split(b'\0')[:-1]:
+        metadata, name = entry.split(b'\t', 1)
+        require(metadata.startswith(b'100644 blob '), 'non-regular archive source in Git')
+        paths.add(name.decode('ascii'))
+    return paths
+
+
+def recovery_blob_bound(path):
+    if re.fullmatch(r'\.doctrine/history_archive/generation[1-8]\.json', path):
+        return 8192
+    return 160000 if path.endswith('.md') else _backing_limit(path)
+
+
+def recovery_files(root, environment):
+    available = subprocess.run(['git', '-C', str(root), 'cat-file', '-e', RECOVERY_REVISION + '^{commit}'],
+                               capture_output=True, env=environment)
+    require(available.returncode == 0, 'archive recovery needs local Git revision ' + RECOVERY_REVISION)
+    paths = archive_tree_paths(root, RECOVERY_REVISION, environment)
+    return {path: read_archive_blob(root, RECOVERY_REVISION, path, recovery_blob_bound(path), environment)
+            for path in sorted(paths) if not SEGMENT.fullmatch(path)}
+
+
+def archive_baseline(root, revision, environment):
+    """Find the stored master or the checkout's explicitly adopted recovery source."""
+    result = subprocess.run(['git', '-C', str(root), 'ls-tree', '--full-tree', '--name-only',
+                             revision, '--', MASTER, RECOVERY_POLICY], capture_output=True,
+                            check=False, env=environment)
+    require(result.returncode == 0, 'committed HEAD metadata unavailable')
+    paths = result.stdout.decode().splitlines()
+    if MASTER in paths:
+        return revision
+    if RECOVERY_POLICY in paths:
+        return RECOVERY_REVISION
+    return None
+
+
+def committed_archive_files(root, revision):
+    """Read exact retained backing and checked-in drafts for a committed archive snapshot."""
+    environment = metadata_environment(root)
+    paths = archive_tree_paths(root, revision, environment)
+    if MASTER in paths:
+        return {path: read_archive_blob(root, revision, path, recovery_blob_bound(path), environment)
+                for path in sorted(paths)}
+    require(archive_baseline(root, revision, environment) == RECOVERY_REVISION,
+            'committed archive metadata unavailable')
+    return {**recovery_files(root, environment),
+            **{path: read_archive_blob(root, revision, path, 160000, environment)
+               for path in sorted(paths) if SEGMENT.fullmatch(path)}}
+
+
+def prepare_archive(root):
+    """Verify a complete candidate, then publish only missing files without overwrite."""
+    profile = load_profile()
+    files = recovery_files(PROJECT, archive_git_environment())
+    require(MASTER in files, 'published archive master missing')
+    drafts = {}
+    for folder in ARCHIVE_DIRS:
+        relative = (root / folder).relative_to(PROJECT).as_posix()
+        folder_path = profile['directory'](PROJECT, relative, missing_ok=True)
+        if not folder_path.exists():
+            continue
+        for path in folder_path.iterdir():
+            name = path.relative_to(root).as_posix()
+            if name == ARCHIVE_DIRS[-1]:
+                continue  # Validated separately as a directory.
+            path = local_path(root, name)
+            require(path.is_file() and path.stat().st_nlink == 1, 'unsafe archive file: ' + name)
+            if SEGMENT.fullmatch(name):
+                drafts[name] = bounded_read(path, 160000)
+                require(len(drafts) <= 192, 'working Markdown count bound exceeded')
+            else:
+                require(name in files and bounded_read(path, recovery_blob_bound(name)) == files[name],
+                        'local archive differs from the published source: ' + name)
+    missing = [name for name in files if not local_path(root, name).exists()]
+    if missing:
+        scratch = profile['directory'](PROJECT, 'target/scratch', create=True)
+        with tempfile.TemporaryDirectory(prefix='archive-recovery.', dir=scratch) as temporary:
+            stage = Path(temporary)
+            for name, data in {**files, **drafts}.items():
+                path = stage / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            inventory(stage)
+            # Install the master last, after all data it references is in place.
+            for name in sorted(missing, key=lambda path: path == MASTER):
+                output = local_path(root, name)
+                profile['directory'](PROJECT, output.parent.relative_to(PROJECT).as_posix(), create=True)
+                staged = stage / name
+                try:
+                    os.link(staged, output)
+                except FileExistsError:
+                    require(bounded_read(local_path(root, name), recovery_blob_bound(name)) == files[name],
+                            'local archive differs from the published source: ' + name)
+                staged.unlink()
+    records, _pressure = inventory(root)
+    return len(missing), len(records)
 
 
 def _git_paths(root, revision):
@@ -713,7 +829,9 @@ def _v2_source_proof(root, window):
         return len(expected), 0, 0
     manifest = manifests[path]
     revision = manifest['source_revision']
-    original = json.loads(_git_blob(root, revision, MASTER, 8192), object_pairs_hook=no_duplicate_keys)
+    baseline = archive_baseline(root, revision, metadata_environment(root))
+    require(baseline is not None, 'committed archive metadata unavailable')
+    original = json.loads(_git_blob(root, baseline, MASTER, 8192), object_pairs_hook=no_duplicate_keys)
     if type(original.get('version')) is int and original['version'] == 1:
         legacy_catalogs = {row['path'] for row in flat_legacy_catalogs(root)}
         expected = _v1_source_snapshot(root, revision, backings, legacy_catalogs)
@@ -776,7 +894,7 @@ def _guard_raw_records(root):
         require(records[path] == _git_blob(root, revision, path, 160000), 'committed raw record changed')
 
 
-def _guard_v3(root, old, saved_master):
+def _guard_v3(root, old, saved_master, baseline):
     """Keep sealed controls byte-exact and permit only ordered active-window/generation growth."""
     engine = generation_reader()
     document, _data, groups = engine['describe'](root, globals())
@@ -790,7 +908,7 @@ def _guard_v3(root, old, saved_master):
         require(prior[:-1] == document['generations'][:len(prior) - 1], 'committed generation seal changed')
         prior_windows = []
         for index, row in enumerate(prior):
-            original = _git_blob(root, 'HEAD', row['path'], 8192)
+            original = _git_blob(root, baseline, row['path'], 8192)
             require((original.count(b'\n'), len(original), digest(original)) ==
                     (row['lines'], row['bytes'], row['sha256']), 'committed generation control identity mismatch')
             previous = json.loads(original, object_pairs_hook=no_duplicate_keys)
@@ -802,27 +920,32 @@ def _guard_v3(root, old, saved_master):
                 require(groups[index][2] == original, 'committed sealed control changed')
             prior_windows.extend(previous['windows'])
     for path in prior_windows:
-        original = _git_blob(root, 'HEAD', path, 65536)
+        original = _git_blob(root, baseline, path, 65536)
         require(bounded_read(local_path(root, path), 65536) == original, 'committed manifest changed')
         manifest = json.loads(original, object_pairs_hook=no_duplicate_keys)
         for retained in (manifest['payload'], manifest['catalog']):
             bound = 1048576 if retained == manifest['payload'] else 160000
-            require(bounded_read(local_path(root, retained), bound) == _git_blob(root, 'HEAD', retained, bound),
+            require(bounded_read(local_path(root, retained), bound) == _git_blob(root, baseline, retained, bound),
                     'committed retained file changed')
 
 
 def _extended_cli():
     """Explicit added operations; original ordinary CLI stays unchanged below this adapter."""
-    if not any(value in ('read-backing', 'prove-source', '-h', '--help') for value in sys.argv[1:]):
+    if not any(value in ('prepare', 'read-backing', 'prove-source', '-h', '--help') for value in sys.argv[1:]):
         return False
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=Path)
-    parser.add_argument('command', choices=['verify', 'verify-retention', 'list', 'read', 'materialize', 'prove-source', 'read-backing'])
+    parser.add_argument('command', choices=['prepare', 'verify', 'verify-retention', 'list', 'read', 'materialize', 'prove-source', 'read-backing'])
     parser.add_argument('argument', nargs='?')
     args = parser.parse_args()
-    if args.command not in ('read-backing', 'prove-source'):
+    if args.command not in ('prepare', 'read-backing', 'prove-source'):
         return False
     root = archive_root(args.root)
+    if args.command == 'prepare':
+        require(args.argument is None, 'unexpected argument')
+        installed, records = prepare_archive(root)
+        print('archive: prepared %d missing files; verified %d logical records' % (installed, records))
+        return True
     if args.command == 'read-backing':
         backings = backing_inventory(root)
         require(args.argument in backings, 'unknown backing identity')
@@ -842,18 +965,21 @@ def _committed_master(root):
     root = archive_root(root)
     result = subprocess.run(['git', '-C', str(root), 'show', 'HEAD:' + MASTER], capture_output=True,
                             check=False, env=metadata_environment(root))
-    if result.returncode:
-        absence = subprocess.run(['git', '-C', str(root), 'ls-tree', '--full-tree', '--name-only', 'HEAD', '--', MASTER],
-                                 capture_output=True, check=False, env=metadata_environment(root))
-        require(absence.returncode == 0 and absence.stdout == b'', 'committed HEAD metadata unavailable')
-        return  # independently observed first transition; source reconstruction is separately proved
-    return result
+    if not result.returncode:
+        return result, 'HEAD'
+    baseline = archive_baseline(root, 'HEAD', metadata_environment(root))
+    require(baseline != 'HEAD', 'committed HEAD metadata unavailable')
+    if baseline is None:
+        return None, None  # Independently observed first transition.
+    recovered = subprocess.run(['git', '-C', str(root), 'show', baseline + ':' + MASTER],
+                               capture_output=True, check=True, env=metadata_environment(root))
+    return recovered, baseline
 
 
 def guard_committed(root):
     """Preserve every committed byte, including an explicit validated v1-to-v2 relocation."""
     root = archive_root(root)
-    result = _committed_master(root)
+    result, baseline = _committed_master(root)
     if result is None:
         return
     old = json.loads(result.stdout, object_pairs_hook=no_duplicate_keys)
@@ -862,8 +988,14 @@ def guard_committed(root):
     current = master(root)
     document, _ = load_json(root, MASTER, 8192)
     if _uses_v3_document(document):
-        _guard_v3(root, old, result.stdout)
+        _guard_v3(root, old, result.stdout, baseline)
         _guard_raw_records(root)
+        if baseline == RECOVERY_REVISION and root == PROJECT:
+            removed = subprocess.check_output(['git', '-C', str(root), 'diff', '--cached', '--no-renames', '--diff-filter=D',
+                                               '--name-only', '-z', '--', 'docs/history'],
+                                              env=metadata_environment(root)).decode().split('\0')
+            require(not any(SEGMENT.fullmatch(path) for path in removed),
+                    'retain authored archive drafts in Git until their replacement has a published source')
         return
     if _uses_v2(root):
         _guard_v2(root, old, result.stdout)

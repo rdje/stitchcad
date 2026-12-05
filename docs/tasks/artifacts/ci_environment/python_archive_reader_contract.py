@@ -319,7 +319,8 @@ def metadata_cases(source=None):
             return subprocess.CompletedProcess(command, 128, b'', b'controlled unavailable HEAD')
         if command[3] == 'show':
             return subprocess.CompletedProcess(command, 128, b'', b'controlled unreadable object')
-        assert command == ['git', '-C', str(ROOT), 'ls-tree', '--full-tree', '--name-only', 'HEAD', '--', ns['MASTER']]
+        assert command == ['git', '-C', str(ROOT), 'ls-tree', '--full-tree', '--name-only', 'HEAD', '--',
+                           ns['MASTER'], ns['RECOVERY_POLICY']]
         return subprocess.CompletedProcess(command, 0, b'' if situation == 'absent' else ns['MASTER'].encode() + b'\n')
 
     try:
@@ -460,7 +461,7 @@ def omission_controls():
         else:
             raise AssertionError('archive body fault survived: ' + label)
     cases = (
-        ("require(absence.returncode == 0 and absence.stdout == b'', 'committed HEAD metadata unavailable')", 'pass', 'archive metadata failure admitted'),
+        ("require(result.returncode == 0, 'committed HEAD metadata unavailable')", 'pass', 'archive metadata failure admitted'),
         ("if not name.startswith('GIT_')", 'if True', 'archive metadata Git scope omitted'),
     )
     for before, after, reason in cases:
