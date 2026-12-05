@@ -1,10 +1,10 @@
 //! The `local-stdio` profile's admission tests, on the real program through its real pipes: unauthorized access, scope escape, human-only approval, injected data, artifact overwrites,
 //! disconnect and retry, and command-state parity. The roadmap's §7.8 names each of these, and a profile is usable only when they pass.
 #![allow(clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
-use sc_api::TOOLS;
-use sc_cli::{replay, STEPS};
+use sc_api::{Api, TOOLS};
+use sc_cli::{replay, Caller, STEPS};
 use sc_mcp::compact;
-use sc_store::{parse, DirectoryRepository, Value};
+use sc_store::{parse, DirectoryRepository, Repository, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
@@ -252,6 +252,74 @@ fn every_step_of_the_bus_is_reachable_or_named_as_not() {
     for step in &offered {
         assert!(STEPS.contains(step), "{step} is not a step");
     }
+}
+
+#[test]
+fn inspect_only_callers_read_the_same_authored_pieces_before_drawing() {
+    let directory = project("authored-draft-inspection");
+    let repository = || DirectoryRepository::new(&directory).expect("project files");
+    let mut session = skirt();
+    replay(&session, repository()).expect("saves the reference skirt");
+    let snapshot = || {
+        let disk = repository();
+        disk.list()
+            .expect("project paths")
+            .into_iter()
+            .map(|path| {
+                let bytes = disk.read(&path).expect("reads project file").expect("file exists");
+                (path, bytes)
+            })
+            .collect::<BTreeMap<_, _>>()
+    };
+    let before = snapshot();
+    let Value::Object(fields) = &mut session else {
+        panic!("session fields");
+    };
+    fields.insert(
+        "steps".to_owned(),
+        parse(r#"[{"do":"reopen"},{"do":"inspect_draft_pieces"}]"#).expect("inspection steps"),
+    );
+    let replayed = replay(&session, repository()).expect("reads authored pieces");
+    let expected = &replayed.as_list().expect("transcript")[1];
+
+    let mut caller = Caller::local_human();
+    caller.agent = true;
+    caller.authorities.retain(|authority| authority.token() == "inspect");
+    let mut api = Api::new(caller, &directory, None).expect("local API");
+    assert_eq!(
+        api.call("inspect_draft_pieces", &Value::Null)
+            .expect_err("inspection takes an object")
+            .code,
+        "invalid_input"
+    );
+    let empty = parse("{}").expect("empty arguments");
+    api.call("open_project", &empty).expect("opens saved skirt");
+    assert_eq!(
+        &api.call("inspect_draft_pieces", &empty).expect("local inspection"),
+        expected
+    );
+
+    let mut inspector = Server::start(&directory, &["--authority", "inspect"]);
+    inspector.call("open_project", "{}").expect("opens saved skirt");
+    let trace = inspector.call("trace", "{}").expect("open trace");
+    assert_eq!(
+        inspector.call("describe_pattern", "{}").expect_err("no drawing").0,
+        "no_drawing"
+    );
+    assert_eq!(
+        &inspector.call("inspect_draft_pieces", "{}").expect("local MCP inspection"),
+        expected
+    );
+    assert_eq!(inspector.call("trace", "{}").expect("trace after read"), trace);
+    inspector.close();
+
+    let mut proposer = Server::start(&directory, &["--authority", "propose"]);
+    assert_eq!(
+        proposer.call("inspect_draft_pieces", "{}").expect_err("Inspect is required").0,
+        "unauthorized"
+    );
+    proposer.close();
+    assert_eq!(snapshot(), before);
 }
 
 fn factory_profile(version: &str, units: &str) -> String {

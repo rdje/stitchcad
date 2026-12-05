@@ -73,7 +73,7 @@ pub const COVERAGE: [(&str, &str); sc_cli::STEPS.len()] = [
         "Not offered: it draws the schematic that predates drafting",
     ),
     ("draft", "On opening and after every edit"),
-    ("inspect_draft_pieces", "Available in session replay"),
+    ("inspect_draft_pieces", "Available through the API and MCP"),
     ("export_pattern", "The export buttons"),
     (
         "check_profile_release",
