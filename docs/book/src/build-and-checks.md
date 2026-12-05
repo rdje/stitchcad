@@ -745,6 +745,10 @@ availability counts with the clause tables.
 The roadmap coverage census reads the tree ID and roadmap lane as distinct metadata fields. The
 G5 tree uses those fields, so its work counts in the ownership census.
 
+The book builder plans its private source copy before creating it. It checks write authority for
+the copied chapter before inserting the workflow tables. The builder fixture checks both Cargo
+example invocations and the renderer's private input path.
+
 ## Formula documentation currency
 
 The publication probes watch current scope in nine formula annexes against public expression,

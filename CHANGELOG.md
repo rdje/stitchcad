@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1456 — verify the private book builder inputs (D558)
+
 ## STITCHCAD-G1-1455 — verify explicit release state rules (D557)
 
 ## STITCHCAD-G1-1454 — restore G5 tree metadata for the coverage census (D556)
@@ -884,6 +886,4 @@ Input checks held. `git show 09d49e6f -- CHANGELOG.md`.
 Measured G1 exit progress at 6/18 clauses. `git show 8620b30b -- CHANGELOG.md`.
 ## STITCHCAD-G1-0975 — declare every book name and check at each commit (D386)
 Added the book census gate and 795 declarations. `git show 8f660fa2 -- CHANGELOG.md`.
-## STITCHCAD-G1-0974 — re-anchor faults stranded by a refactor (D385)
-Restored mutations. 14 examples run. `git show 9c26f69c -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

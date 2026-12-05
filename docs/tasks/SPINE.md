@@ -133,6 +133,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.glossary-history` `pending` (D555). Outgoing 8ca623ea introduces the generated index blob. Verify a clean publication range before push.
 - ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored the G5 tree header that declares its identity and roadmap lane.
 - ID: `SPINE.24.history.release-state` `done` (1455, D557). C3 requires one explicit rule for each ontology state. An incidental mention of a state cannot satisfy the check.
+- ID: `SPINE.24.history.book-builder` `done` (1456, D558). Copy and generated-table writes have exact staging plans. The builder fixture exercises the current workflow and renderer invocations.
 
 - ID: `SPINE.6`
   Status: `done`
@@ -507,6 +508,11 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.book-builder
+- [x] **ROOT CAUSE (WHY + WHERE)** — `python_publication_builder_contract.py --shape` refused `missing workflow chapter` (rc=1). The old fixture omitted the generated workflow source and private renderer input.
+- [x] **ADDRESSED (verified)** — repeat shape and full builder contract verified exact private inputs, both workflow children, 18 physical refusals and 21 guard omission controls (rc=0).
+- [x] **NO REGRESSION** — `scripts/run_make.sh book` published the complete book (rc=0).
+
 ### SPINE.24.history.release-state
 - [x] **ROOT CAUSE (WHY + WHERE)** — `run_release_contract_probes.sh` accepted STATE-UNRULED because C3 found `preference` in later prose (24 passed, 1 failed, rc=1).
 - [x] **ADDRESSED (verified)** — `run_release_contract_probes.sh` refused the missing and duplicate state rules (both rc=1).
@@ -540,46 +546,7 @@ Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 Early hosted archive verification: `git show cb31f1f0:docs/tasks/SPINE.md`.
 
-### `SPINE.19.1` — the closed defects are sealed, so the open ones are what a reader meets
-
-- [x] **REPRODUCE / ISSUE** — `wc -lc docs/tasks/PLANNING.md` → `1133 93378` against a `tasks_collection`
-  per-part health of `800` / `65 536` and a ceiling of `1200` / `98 304`: 95 % of the ceiling, with the
-  census section alone at `sed -n '/^## Defects found/,/^## Decisions/p' docs/tasks/PLANNING.md | wc -c` →
-  `69 898` bytes at `HEAD`, of which the closed entries were `50 292` (the sum over the 44 entries this
-  slice sealed). Every closed defect added to it permanently, and the next one any slice logged would have
-  blocked a commit.
-- [x] **ROOT CAUSE (WHY + WHERE)** — D46 named it and `SPINE.19` owns the durable fix, but the deferral's
-  premise ("the file is inside every ceiling today") had expired: `grep -c '^- \*\*D[0-9]'
-  docs/tasks/PLANNING.md` → `51` entries, of which reading each owner line classifies `44` as fixed. The
-  classification has to be read rather than parsed, which is D38 — the states are prose — and is the reason
-  the seal also fixes D38's harm: with only open entries live, the count a reader needs is the count of rows
-  in the file.
-- [x] **ADDRESSED (verified)** — `44` closed entries sealed into `docs/history/stitchcad-defects-part1.md`
-  (`624` lines / `53 323` bytes / `sha256:1897bde0…`), in the census's own order, with the descriptor
-  contract's byte rule honoured: `TMPDIR=$PWD/target/scratch bash
-  docs/tasks/artifacts/changelog/run_changelog_ledger_probes.sh` → `probes: 9 pass / 0 fail`, `REAL` at
-  `32 verdicts, 0 failures`, so the new segment's digest reproduces under the standing `DESCRIPTOR` rule.
-  `PLANNING.md` → `515` lines / `40 606` bytes, inside its health on both axes. Nothing lost and nothing in
-  two places: `grep -c '^- \*\*D[0-9]'` over the two files → `7` live and `44` sealed, `51` in total, and
-  `comm -12` over the two id lists is empty.
-- [x] **NO REGRESSION** — `make gate` → `=== all doctrines green ===`; `make probes` → `20 suite(s) green`;
-  `bash scripts/check_live_doc_size.sh` → `OK — 17 surfaces, 15 routes, 111 files measured`, with
-  `tasks_collection` falling from `1133` / `93 378` to `991` / `92 650` at the collection maximum and no new
-  warning; the tree-coverage census still reports `10 lanes / 13 trees / 3 sibling(s) / 0 unowned /
-  0 orphan(s) / 0 dead link(s)`, so the new history segment is not mistaken for a task-tree sibling. One
-  defect in this slice's own work was found and fixed before committing: the first seal wrote the descriptor
-  without the content (a missing concatenation), which the `DESCRIPTOR` rule caught as a `1`-byte segment —
-  the arm that proves the digest leg is load-bearing.
-- [x] **FIX** — sealed the closed entries; rewrote the census's intro to say the section holds the OPEN set,
-  name the segment with its identity, and give the two commands that derive the counts instead of a
-  hand-kept pair; recorded in D46 that its remedy is executed and in D38 that the harm is reduced by
-  structure; created this leaf so `.19` keeps the durable half (a ledger-agnostic verifier and a segment
-  registry) undiluted.
-- [x] **LOCKSTEP** — this leaf and checklist, `SPINE.19`'s status note, the tree's frontier, three logs;
-  `docs/tasks/PLANNING.md` (D46, D38, D49), `LIVE_STATUS.md` and `CHANGELOG.md` in this commit.
-  `MEMORY.md` and `docs/TASK_TREE.md` are unchanged: no product frontier moved. Lesson promotion:
-  declined (no new dated lesson — the reusable rule, "seal at the trigger rather than at the breach", is
-  already D49's recorded trigger and this leaf is its second discharge).
+First closed-defect archive checks: `git show 2a81f4ec:docs/tasks/SPINE.md`.
 
 ## Verification Log
 
