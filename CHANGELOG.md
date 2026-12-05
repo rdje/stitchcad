@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1446 — format the MCP admission tests
+
 ## STITCHCAD-G1-1445 — reconcile the pre-push producer census
 
 ## STITCHCAD-G1-1444 — retire generated agent capture records

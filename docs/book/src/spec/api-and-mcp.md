@@ -230,6 +230,8 @@ the command-line diagnostic, including the available audit changes.
 $ cargo test -p sc-mcp --test admission
 ```
 
+Run `cargo fmt -p sc-mcp -- --check` to check formatting for the MCP server and its integration tests.
+
 **What this does not show.** That a text-based instruction cannot influence an LLM: "stays data" holds for this server, which acts on nothing it reads, and what an agent does with a sentence it read is the agent's. Resource limits: a host can send as much as it likes. A file edited on disk outside a commit is not detected, as [the store](project-store.md) says.
 
 ## The agent gate

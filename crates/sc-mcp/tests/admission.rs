@@ -266,7 +266,10 @@ fn inspect_only_callers_read_the_same_authored_pieces_before_drawing() {
             .expect("project paths")
             .into_iter()
             .map(|path| {
-                let bytes = disk.read(&path).expect("reads project file").expect("file exists");
+                let bytes = disk
+                    .read(&path)
+                    .expect("reads project file")
+                    .expect("file exists");
                 (path, bytes)
             })
             .collect::<BTreeMap<_, _>>()
@@ -284,7 +287,9 @@ fn inspect_only_callers_read_the_same_authored_pieces_before_drawing() {
 
     let mut caller = Caller::local_human();
     caller.agent = true;
-    caller.authorities.retain(|authority| authority.token() == "inspect");
+    caller
+        .authorities
+        .retain(|authority| authority.token() == "inspect");
     let mut api = Api::new(caller, &directory, None).expect("local API");
     assert_eq!(
         api.call("inspect_draft_pieces", &Value::Null)
@@ -295,27 +300,41 @@ fn inspect_only_callers_read_the_same_authored_pieces_before_drawing() {
     let empty = parse("{}").expect("empty arguments");
     api.call("open_project", &empty).expect("opens saved skirt");
     assert_eq!(
-        &api.call("inspect_draft_pieces", &empty).expect("local inspection"),
+        &api.call("inspect_draft_pieces", &empty)
+            .expect("local inspection"),
         expected
     );
 
     let mut inspector = Server::start(&directory, &["--authority", "inspect"]);
-    inspector.call("open_project", "{}").expect("opens saved skirt");
+    inspector
+        .call("open_project", "{}")
+        .expect("opens saved skirt");
     let trace = inspector.call("trace", "{}").expect("open trace");
     assert_eq!(
-        inspector.call("describe_pattern", "{}").expect_err("no drawing").0,
+        inspector
+            .call("describe_pattern", "{}")
+            .expect_err("no drawing")
+            .0,
         "no_drawing"
     );
     assert_eq!(
-        &inspector.call("inspect_draft_pieces", "{}").expect("local MCP inspection"),
+        &inspector
+            .call("inspect_draft_pieces", "{}")
+            .expect("local MCP inspection"),
         expected
     );
-    assert_eq!(inspector.call("trace", "{}").expect("trace after read"), trace);
+    assert_eq!(
+        inspector.call("trace", "{}").expect("trace after read"),
+        trace
+    );
     inspector.close();
 
     let mut proposer = Server::start(&directory, &["--authority", "propose"]);
     assert_eq!(
-        proposer.call("inspect_draft_pieces", "{}").expect_err("Inspect is required").0,
+        proposer
+            .call("inspect_draft_pieces", "{}")
+            .expect_err("Inspect is required")
+            .0,
         "unauthorized"
     );
     proposer.close();
@@ -4035,20 +4054,32 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
                 == Some("inputs.materials.assignments[facing]")
         }));
     let catalog_now = |server: &mut Server| {
-        let report = server.call("list_references", "{}").expect("material catalog");
+        let report = server
+            .call("list_references", "{}")
+            .expect("material catalog");
         report.as_object().expect("transcript")["result"]
-            .as_object().expect("references")["net_topology"]
-            .as_object().expect("topology")["material_catalog"]
-            .as_object().expect("canonical material catalog").clone()
+            .as_object()
+            .expect("references")["net_topology"]
+            .as_object()
+            .expect("topology")["material_catalog"]
+            .as_object()
+            .expect("canonical material catalog")
+            .clone()
     };
     let catalog = catalog_now(&mut server);
     assert_eq!(catalog["state"].as_text(), Some("known"));
     let materials = catalog["materials"].as_list().expect("declared materials");
-    assert_eq!(materials.len(), 2, "the unassigned material stays available");
+    assert_eq!(
+        materials.len(),
+        2,
+        "the unassigned material stays available"
+    );
     let cloth = materials[0].as_object().expect("main cloth");
     assert_eq!(cloth["id"].as_text(), Some(material_id));
     assert_eq!(cloth["revision"].as_int(), Some(7));
-    let properties = cloth["properties"].as_object().expect("pending observations");
+    let properties = cloth["properties"]
+        .as_object()
+        .expect("pending observations");
     assert_eq!(properties.len(), 5);
     for property in properties.values() {
         let property = property.as_object().expect("property state");
@@ -4206,14 +4237,17 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     }
     description.insert(
         "release_materials".to_owned(),
-        parse(r#"{
+        parse(
+            r#"{
           "declarations":[{"id":"0000000000000000000000000A",
             "source":"0000000000000000000000000B","revision":7,"name":"Main cloth"}],
           "assignments":{
             "panel":{"material_id":"0000000000000000000000000A"},
             "left":{"unresolved":"Choose left cloth"},
             "right":{"material_id":"0000000000000000000000000A"}}
-        }"#).expect("material declarations"),
+        }"#,
+        )
+        .expect("material declarations"),
     );
     server
         .call("draft_pattern", &compact(&draft))
@@ -4359,7 +4393,9 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
             .call("list_references", "{}")
             .expect("lists live fold"),
     );
-    let inventory = topology["structural_inventory"].as_object().expect("validated pieces");
+    let inventory = topology["structural_inventory"]
+        .as_object()
+        .expect("validated pieces");
     assert_eq!(inventory["state"].as_text(), Some("known"), "{inventory:?}");
     let piece_ids = topology["piece_boundaries"]
         .as_list()
@@ -4391,7 +4427,9 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     assert_eq!(row(2)["orientation"].as_text(), Some("authored"));
     assert_eq!(row(3)["orientation"].as_text(), Some("authored"));
     assert_ne!(row(2)["piece_id"], row(3)["piece_id"]);
-    let candidate = topology["model_candidate"].as_object().expect("composed model");
+    let candidate = topology["model_candidate"]
+        .as_object()
+        .expect("composed model");
     assert_eq!(candidate["state"].as_text(), Some("known"));
     assert_eq!(candidate["endpoint_registrations"].as_int(), Some(24));
     assert_eq!(candidate["material_count"].as_int(), Some(1));
@@ -4407,7 +4445,10 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
 
     let copy_plan_now = |server: &mut Server| {
         let topology = topology_from(server.call("list_references", "{}").expect("copy plan"));
-        topology["cut_copy_plan"].as_object().expect("copy plan").clone()
+        topology["cut_copy_plan"]
+            .as_object()
+            .expect("copy plan")
+            .clone()
     };
     let original = Value::List(copies.to_vec());
     let mut reordered = copies.to_vec();
@@ -4426,14 +4467,22 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
         panic!("the panel has copy declarations");
     };
     names.swap(0, 1);
-    server.call("draft_pattern", &compact(&draft)).expect("reorders copies");
+    server
+        .call("draft_pattern", &compact(&draft))
+        .expect("reorders copies");
     assert_eq!(copy_plan_now(&mut server)["copies"], reordered);
-    server.call("undo", "{}").expect("restores initial copy order");
+    server
+        .call("undo", "{}")
+        .expect("restores initial copy order");
     assert_eq!(copy_plan_now(&mut server)["copies"], original);
     server.call("redo", "{}").expect("restores new copy order");
     assert_eq!(copy_plan_now(&mut server)["copies"], reordered);
-    server.call("save_project", "{}").expect("saves copy identities");
-    server.call("reopen_project", "{}").expect("reopens copy identities");
+    server
+        .call("save_project", "{}")
+        .expect("saves copy identities");
+    server
+        .call("reopen_project", "{}")
+        .expect("reopens copy identities");
     assert_eq!(copy_plan_now(&mut server)["copies"], reordered);
 
     let Value::Object(mut very_large) = draft.clone() else {
@@ -4451,14 +4500,22 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
         panic!("panel needs cut instructions");
     };
     cut.insert("mirroring".to_owned(), Value::Text("single".to_owned()));
-    server.call("draft_pattern", &compact(&Value::Object(very_large)))
+    server
+        .call("draft_pattern", &compact(&Value::Object(very_large)))
         .expect("retains the declared large quantity");
     let open = copy_plan_now(&mut server);
     assert_eq!(open["state"].as_text(), Some("unknown"));
-    assert_eq!(open["reason"].as_text(), Some("panel: give the physical cut copies"));
-    server.call("undo", "{}").expect("restores the explicit copies");
+    assert_eq!(
+        open["reason"].as_text(),
+        Some("panel: give the physical cut copies")
+    );
+    server
+        .call("undo", "{}")
+        .expect("restores the explicit copies");
     assert_eq!(copy_plan_now(&mut server)["copies"], reordered);
-    server.call("draft_pattern", "{}").expect("draws the restored plan");
+    server
+        .call("draft_pattern", "{}")
+        .expect("draws the restored plan");
 
     let trace = server.call("trace", "{}").expect("audit before refusal");
     let Value::Object(ref mut description) = draft else {
@@ -4497,7 +4554,9 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
             .call("list_references", "{}")
             .expect("lists edited edges"),
     );
-    let inventory = topology["structural_inventory"].as_object().expect("open inventory");
+    let inventory = topology["structural_inventory"]
+        .as_object()
+        .expect("open inventory");
     assert_eq!(inventory["state"].as_text(), Some("unknown"));
     let open = published_from(
         &server
@@ -4513,7 +4572,10 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
         topology["model_candidate"].as_object().expect("open model")["state"].as_text(),
         Some("unknown")
     );
-    assert!(inventory["reason"].as_text().expect("fold diagnostic").contains("place_fold"));
+    assert!(inventory["reason"]
+        .as_text()
+        .expect("fold diagnostic")
+        .contains("place_fold"));
     let boundary = boundary_from(&topology);
     assert_eq!(boundary["fold_edge_ref"], Value::Null);
     let edited = edited.as_object().expect("piece summary");

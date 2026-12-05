@@ -102,13 +102,13 @@ mechanically-enforced form:
   Status: `done` (1445, D548). Eight sources and the Python ledgers reconcile. D156 runtime review stays deferred.
 
 - ID: `SPINE.24.prepush-format`
-  Status: `pending` (D544, P1 before full gate).
-  `cargo fmt -p sc-mcp -- --check` returns 1 (20 diffs in admission.rs). Format the test and rerun its affected cases.
+  Status: `done` (1446, D544). Package formatting and three affected admission cases pass.
 
 - ID: `SPINE.24.archive`
   Status: `pending`
   Goal: replace tracked archive payloads and derived manifests with local regeneration while preserving unique authored records.
   Order: before the next archive rollover or push, whichever comes first. Verify exact authored data and normal readers.
+  The 32 backing files (2816611 bytes) match published 9bbc0bff. Check the self-contained reader contract before migration.
 
 - ID: `SPINE.24.history`
   Status: `pending`
@@ -399,7 +399,7 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.prepush-format` | `pending` | Repair the MCP formatting before the full gate. |
+| 0 | `SPINE.24.archive` | `pending` | Preserve archive retrieval and migrate generated backing files. |
 | 0–6 | Foundational checks | `done` | `98088687:docs/tasks/SPINE.md` |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
@@ -490,12 +490,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.prepush-inventory
-- [x] Root cause — `producer_census.py` refused four missing rows (rc=2). The independent Git census exposed four omitted paths under apps and conformance.
-- [x] Addressed — `producer_census_contract.py` passes 413 paths, 480 source controls, 122 Python effect paths and 265 file paths (rc=0).
-- [x] No regression — quote markup checks ten controls and the skirt recipe emits the A0 step. Book render and censuses pass (rc=0).
+### SPINE.24.prepush-format
+- [x] Root cause — `cargo fmt -p sc-mcp -- --check` reports 20 diffs in admission.rs (rc=1).
+- [x] Addressed — package formatter check passes. The formatted HEAD source matches the repaired file (cmp rc=0).
+- [x] No regression — three affected admission cases pass (rc=0), covering draft inspection, materials and cut instructions.
 
-Earlier migration checks: `git show 24832e62:docs/tasks/SPINE.md`.
+Earlier migration checks: `git show d170a9cc:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census
