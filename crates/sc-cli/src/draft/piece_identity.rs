@@ -1,5 +1,6 @@
 //! Identity bindings held with the authored draft and restored with its history.
 
+use super::piece_copies::{bind_copy_ids, saved_copy_ids, COPY_IDENTITIES};
 use super::{draft_pieces, edges::topology_edits, slash_spreads, Fields};
 use crate::design::DYNAMIC_ID_BASE;
 use sc_core::ontology::EntityId;
@@ -11,15 +12,16 @@ const EDGE_DECLARATIONS: &str = "edge_declarations";
 const EDGE_EDIT_OPERATIONS: &str = "edge_edit_operations";
 const SPREAD_OPENINGS: &str = "spread_openings";
 const SPREAD_SPLITS: &str = "spread_splits";
-const IDENTITY_FIELDS: [&str; 5] = [
+const IDENTITY_FIELDS: [&str; 6] = [
     PIECE_IDS,
     EDGE_DECLARATIONS,
     EDGE_EDIT_OPERATIONS,
     SPREAD_OPENINGS,
     SPREAD_SPLITS,
+    COPY_IDENTITIES,
 ];
 
-fn canonical_id(value: &Value) -> Option<EntityId> {
+pub(super) fn canonical_id(value: &Value) -> Option<EntityId> {
     let text = value.as_text()?;
     let id = text.parse::<EntityId>().ok()?;
     (id.to_string() == text).then_some(id)
@@ -174,12 +176,16 @@ pub(crate) fn validate_draft_ids(
     let splits = splits
         .into_iter()
         .flat_map(|(name, operations)| operations.into_iter().map(move |id| (name, id)));
+    let copies = saved_copy_ids(document)?
+        .into_iter()
+        .flat_map(|(name, ids)| ids.into_values().map(move |id| (name, id)));
     for (name, id) in saved_piece_ids(document)?
         .into_iter()
         .chain(declarations)
         .chain(edits)
         .chain(openings)
         .chain(splits)
+        .chain(copies)
     {
         let ordinal = id.as_bits().wrapping_sub(design.as_bits());
         if ordinal <= DYNAMIC_ID_BASE || ordinal > issued {
@@ -371,5 +377,6 @@ pub(crate) fn bind_draft_ids(
         document.insert(SPREAD_OPENINGS.to_owned(), Value::Object(openings));
         document.insert(SPREAD_SPLITS.to_owned(), Value::Object(splits));
     }
+    bind_copy_ids(&mut document, previous, &mut fresh)?;
     Ok(document)
 }

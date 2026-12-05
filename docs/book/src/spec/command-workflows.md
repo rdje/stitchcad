@@ -94,7 +94,9 @@ and mirrored pair fixture also passes the core Piece and
 PieceInventory constructors, with the original piece IDs and explicit
 layer, cutting and material declarations. The reference report carries the
 structural result for the represented revision. Binding that result to the
-command snapshot and the physical copy plan remains open.
+command snapshot remains open. The fixture's declared physical copies pass
+CutPlan validation and keep their identities through a reorder, history
+and reopen. The report preserves authored and reflected orientations.
 [Inspect a saved draft](command-line.md#inspect-a-saved-draft)
 
 The actual native acceptance follows every registered stage through CommandBus using complete real

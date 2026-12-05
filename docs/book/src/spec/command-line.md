@@ -141,6 +141,10 @@ live edges created by that operation, with local tags zero and one.
 | `fold_edge_ref` | The current straight zero-allowance fold edge's creating operation ID and tag. An absent, invalid or retired fold appears as null |
 | `structural_inventory` | `known` when every structural Piece validates. Otherwise `unknown` with the first reason |
 | `piece_ids` | The validated structural Piece identities in drawing order |
+| `cut_copy_plan` | Explicit physical copies validated against the structural inventory, or the first open requirement |
+| `copies` | The validated physical copy rows in authored order |
+| `piece_id` | The pattern Piece that owns a physical copy |
+| `orientation` | A copy in its authored or reflected orientation |
 | `first_length_um` | First source arc length for a merge at this revision |
 | `second_length_um` | Second source arc length for a merge at this revision |
 
@@ -166,6 +170,25 @@ such. Retiring the panel's fold makes this inventory unknown while the
 drawing stays available. Construction lines that lack edge identities
 also leave the inventory unknown. A known structural inventory records
 the Piece validation before physical copy-plan and release checks.
+
+Within a piece, name every physical copy when you want a complete
+copy plan. For example, a piece with quantity two and mirrored-pair
+cut instructions can declare the following copies.
+
+```json
+{
+  "cut_copies": [
+    { "name": "left cloth", "orientation": "authored" },
+    { "name": "right cloth", "orientation": "reflected" }
+  ]
+}
+```
+
+Each name receives a saved identity on authoring. Reordering the rows
+keeps those identities. Separately drafted left and right pieces each
+use authored orientation for their physical copies. A missing copy
+list leaves the plan open. The draft keeps its quantity, including large
+values, without expanding it into physical copies.
 
 ## An edit, an undo, and a saved project
 

@@ -3872,7 +3872,14 @@ fn saved_draft_arguments(directory: &Path) -> Value {
         panic!("drawing description must be an object");
     };
     // Authoring requests carry draft fields. The session binds their identities.
-    for field in ["piece_identities", "edge_declarations", "edge_edit_operations"] {
+    for field in [
+        "piece_identities",
+        "edge_declarations",
+        "edge_edit_operations",
+        "spread_openings",
+        "spread_splits",
+        "cut_copy_identities",
+    ] {
         description.remove(field);
     }
     Value::Object(description)
@@ -4145,10 +4152,16 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     fold.insert("name".to_owned(), Value::Text("place_fold".to_owned()));
     fold.insert("width".to_owned(), Value::Text("zero".to_owned()));
     panel.insert("layer_index".to_owned(), Value::Int(-2));
+    panel.insert("quantity".to_owned(), Value::Int(2));
+    panel.insert(
+        "cut_copies".to_owned(),
+        parse(r#"[{"name":"first","orientation":"authored"},{"name":"second","orientation":"reflected"}]"#)
+            .expect("copy declarations"),
+    );
     panel.insert(
         "cut_instructions".to_owned(),
         parse(
-            r#"{"cutting_side":"face","mirroring":"single","fold_edge":"place_fold",
+            r#"{"cutting_side":"face","mirroring":"mirrored_pairs","fold_edge":"place_fold",
             "fabric":"Main cloth","colorway":"natural"}"#,
         )
         .expect("panel instructions"),
@@ -4160,6 +4173,7 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
         pieces.push(
             parse(&format!(
                 r#"{{"name":"{name}","mirror_of":"{source}","quantity":1,
+              "cut_copies":[{{"name":"one","orientation":"authored"}}],
               "cut_instructions":{{"cutting_side":"wrong_side","mirroring":{{
                 "handedness":"{handedness}","companion":"{companion}"}},"fold_edge":null,
                 "fabric":"Main cloth","colorway":"natural"}}}}"#
@@ -4290,6 +4304,20 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
         .map(|row| row.as_object().expect("boundary")["id"].clone())
         .collect();
     assert_eq!(inventory["piece_ids"], Value::List(piece_ids));
+    let copy_plan = topology["cut_copy_plan"].as_object().expect("checked copy plan");
+    assert_eq!(copy_plan["state"].as_text(), Some("known"));
+    let copies = copy_plan["copies"].as_list().expect("physical copies");
+    assert_eq!(copies.len(), 4);
+    let row = |index: usize| copies[index].as_object().expect("copy");
+    assert_eq!(row(0)["name"].as_text(), Some("first"));
+    assert_eq!(row(0)["orientation"].as_text(), Some("authored"));
+    assert_eq!(row(1)["name"].as_text(), Some("second"));
+    assert_eq!(row(1)["orientation"].as_text(), Some("reflected"));
+    assert_ne!(row(0)["id"], row(1)["id"]);
+    assert_eq!(row(0)["piece_id"], row(1)["piece_id"]);
+    assert_eq!(row(2)["orientation"].as_text(), Some("authored"));
+    assert_eq!(row(3)["orientation"].as_text(), Some("authored"));
+    assert_ne!(row(2)["piece_id"], row(3)["piece_id"]);
     let boundary = boundary_from(&topology);
     let fold = boundary["fold_edge_ref"].as_object().expect("bound fold");
     assert!(boundary["segments"]
@@ -4298,6 +4326,61 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
         .iter()
         .filter_map(Value::as_object)
         .any(|segment| segment["creator"] == fold["creator"] && segment["tag"] == fold["tag"]));
+
+    let copy_plan_now = |server: &mut Server| {
+        let topology = topology_from(server.call("list_references", "{}").expect("copy plan"));
+        topology["cut_copy_plan"].as_object().expect("copy plan").clone()
+    };
+    let original = Value::List(copies.to_vec());
+    let mut reordered = copies.to_vec();
+    reordered.swap(0, 1);
+    let reordered = Value::List(reordered);
+    let Value::Object(ref mut description) = draft else {
+        panic!("drawing description must be an object");
+    };
+    let Some(Value::List(pieces)) = description.get_mut("pieces") else {
+        panic!("drawing description must have pieces");
+    };
+    let Some(Value::Object(panel)) = pieces.first_mut() else {
+        panic!("the panel is a piece");
+    };
+    let Some(Value::List(names)) = panel.get_mut("cut_copies") else {
+        panic!("the panel has copy declarations");
+    };
+    names.swap(0, 1);
+    server.call("draft_pattern", &compact(&draft)).expect("reorders copies");
+    assert_eq!(copy_plan_now(&mut server)["copies"], reordered);
+    server.call("undo", "{}").expect("restores initial copy order");
+    assert_eq!(copy_plan_now(&mut server)["copies"], original);
+    server.call("redo", "{}").expect("restores new copy order");
+    assert_eq!(copy_plan_now(&mut server)["copies"], reordered);
+    server.call("save_project", "{}").expect("saves copy identities");
+    server.call("reopen_project", "{}").expect("reopens copy identities");
+    assert_eq!(copy_plan_now(&mut server)["copies"], reordered);
+
+    let Value::Object(mut very_large) = draft.clone() else {
+        panic!("drawing description must be an object");
+    };
+    let Some(Value::List(pieces)) = very_large.get_mut("pieces") else {
+        panic!("drawing description must have pieces");
+    };
+    let Some(Value::Object(panel)) = pieces.first_mut() else {
+        panic!("the panel is a piece");
+    };
+    panel.insert("quantity".to_owned(), Value::Int(i64::from(u32::MAX)));
+    panel.remove("cut_copies");
+    let Some(Value::Object(cut)) = panel.get_mut("cut_instructions") else {
+        panic!("panel needs cut instructions");
+    };
+    cut.insert("mirroring".to_owned(), Value::Text("single".to_owned()));
+    server.call("draft_pattern", &compact(&Value::Object(very_large)))
+        .expect("retains the declared large quantity");
+    let open = copy_plan_now(&mut server);
+    assert_eq!(open["state"].as_text(), Some("unknown"));
+    assert_eq!(open["reason"].as_text(), Some("panel: give the physical cut copies"));
+    server.call("undo", "{}").expect("restores the explicit copies");
+    assert_eq!(copy_plan_now(&mut server)["copies"], reordered);
+    server.call("draft_pattern", "{}").expect("draws the restored plan");
 
     let trace = server.call("trace", "{}").expect("audit before refusal");
     let Value::Object(ref mut description) = draft else {

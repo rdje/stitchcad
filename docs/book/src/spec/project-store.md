@@ -237,6 +237,7 @@ assert_eq!(disk.read(&path("extensions/other.bin")).expect("reads"), Some(vec![0
 | `edge_edit_operations` | Ordered identities of authored topology edits keyed by source piece name |
 | `spread_openings` | Ordered operation IDs for authored slash-and-spread openings keyed by source piece name |
 | `spread_splits` | Ordered operation IDs reserved for splitting a source edge at an authored spread |
+| `cut_copy_identities` | Physical copy IDs keyed by piece name and authored copy name |
 
 StitchCAD assigns piece IDs when a draft is authored or edited. A normal reopen
 or redraw leaves legacy files without identity bindings readable and byte-identical.
@@ -253,6 +254,11 @@ both. A measurement can move the opening while retaining them. A slash
 at a joint between edges needs only the opening operation for that
 revision. Replacing the authored slash assigns new IDs. Legacy redraws
 keep the saved source bytes.
+
+An explicit piece copy list stores each name and orientation with the
+draft. Its saved IDs follow the copy names through reordering and
+reopen. An omitted list stays open in the copy plan. Save and reopen
+preserve the authored quantity independently of that plan.
 
 **The drawing itself is not saved,** because derived data is never authoritative: reopening draws it again, and it comes out to the same bytes. So two designs whose pieces have identical contours and different recipes stay two designs. One whose width follows an input moves when that input changes, and one that states the same number does not. A file a factory receives cannot show that difference, and the project can.
 

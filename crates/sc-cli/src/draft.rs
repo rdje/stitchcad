@@ -20,6 +20,7 @@ mod equivalence;
 mod extremes;
 mod grade;
 mod modes;
+mod piece_copies;
 mod piece_identity;
 mod piece_structure;
 use edges::{Answer, Edges, Held, Located};
@@ -1409,10 +1410,16 @@ pub(super) fn references(
                 &boundaries,
                 &ledger,
             );
+            let copy_plan = piece_copies::record(
+                inventory.as_ref()
+                    .map_err(Clone::clone)
+                    .and_then(|pieces| piece_copies::cut_plan(description, pieces)),
+            );
             Some(net_topology_report(
                 &ledger,
                 boundaries,
                 inventory,
+                copy_plan,
                 design,
                 revision,
             ))
@@ -1446,6 +1453,7 @@ fn net_topology_report(
     ledger: &IdentityLedger,
     boundaries: Vec<PieceBoundary>,
     inventory: Result<PieceInventory, String>,
+    copy_plan: Value,
     design: &str,
     revision: &str,
 ) -> Value {
@@ -1507,6 +1515,7 @@ fn net_topology_report(
             "structural_inventory".to_owned(),
             structural_inventory_record(inventory),
         ),
+        ("cut_copy_plan".to_owned(), copy_plan),
     ]))
 }
 

@@ -137,16 +137,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - Four closed authored-row and identity leaves (1396–97, 1401–02, D527): `git show c92272ea:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings` `in_progress` (bind piece-scoped edge references in structural ledger).
 - Five closed edge leaves (1403–07, D529, merge lengths scoped to revision): `git show c92272ea:docs/tasks/G5-SHELLS.md`.
-- ID: `G5-SHELLS.9.draft-structure.inventory` `done` (1409, typed rows).
-- ID: `G5-SHELLS.9.draft-structure.inventory.query-source` `done` (1408, authorized snapshot source).
-- ID: `G5-SHELLS.9.draft-structure.inventory.cut` `done` (1410).
+- Three closed authored inventory leaves (1408–10): `git show 43fb8693:docs/tasks/G5-SHELLS.md`.
 - D530 P2 fixed in `.inventory.cut`. MCP fixtures repeated stale saved IDs after adding pieces (c92272ea, rc=101). Authored-only requests reach unequal quantity and undeclared material checks (rc=0).
 - ID: `G5-SHELLS.9.draft-structure.inventory.boundary` `done` (1411).
 - ID: `G5-SHELLS.9.draft-structure.inventory.candidate` `done` (1412, complete fixture).
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread` `done` (D531, authored openings and separated runs).
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread-openings` `done` (1413).
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread-runs` `done` (1414).
-- ID: `G5-SHELLS.9.draft-structure.inventory.copies` `pending` (D524, stable physical copies and bounded materialization).
+- ID: `G5-SHELLS.9.draft-structure.inventory.copies` `done` (1415, D57 named copies).
+- ID: `G5-SHELLS.9.draft-structure.inventory.material-catalog` `pending` (D524, bind material references before command publication).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -179,13 +178,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.copies` | `pending` | Validate physical copy identities and directions. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.material-catalog` | `pending` | Validate assigned material IDs with open properties. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.spread-runs
-- [x] Root cause — five edge IDs described six boundary runs (reference case rc=101).
-- [x] Addressed — all six bind, the exact split reports two candidates and both IDs survive history (rc=0).
-- [x] No regression — three geometry cases, legacy reopening and MCP fold checks pass (rc=0).
+### G5-SHELLS.9.draft-structure.inventory.copies
+- [x] Root cause — the structural inspection lacked a physical plan (MCP missing key, rc=101).
+- [x] Addressed — four named copies preserve orientation and identity through reorder, undo, redo and reopen (MCP rc=0).
+- [x] No regression — quantity 4294967295 stays open without expansion. Saved identity and spread tests pass (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1414.
+Seed `0e468ab0`. STITCHCAD-G1-1415.
