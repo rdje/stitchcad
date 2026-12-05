@@ -901,6 +901,23 @@ impl IdentityLedger {
             })
     }
 
+    fn require_unused_operation(&self, operation: EntityId) -> Result<(), LedgerError> {
+        if self
+            .journal
+            .iter()
+            .any(|entry| entry.operation() == operation)
+        {
+            return Err(LedgerError::OperationAlreadyRecorded { operation });
+        }
+        Ok(())
+    }
+
+    fn fresh_operation(&self, ids: &mut impl IdGenerator) -> Result<EntityId, LedgerError> {
+        let operation = ids.next_id().map_err(LedgerError::IdGeneration)?;
+        self.require_unused_operation(operation)?;
+        Ok(operation)
+    }
+
     /// Record explicit output tags for an already identified canonical operation,including replay.
     /// This does not issue an operation identity or call an IdGenerator. The host supplies the
     /// canonical identity and remains responsible for allocation authority/global namespace checks.
@@ -929,13 +946,7 @@ impl IdentityLedger {
                 return Err(LedgerError::DuplicateLocalTag { tag: *tag });
             }
         }
-        if self
-            .journal
-            .iter()
-            .any(|entry| entry.operation() == operation)
-        {
-            return Err(LedgerError::OperationAlreadyRecorded { operation });
-        }
+        self.require_unused_operation(operation)?;
         let edges = tags
             .iter()
             .map(|tag| EdgeRef::new(operation, *tag))
@@ -961,6 +972,7 @@ impl IdentityLedger {
     /// [`MAX_EDGES_PER_OPERATION`].
     ///
     /// An injected allocator refusal returns [`LedgerError::IdGeneration`] before state changes.
+    /// An already recorded operation returns [`LedgerError::OperationAlreadyRecorded`].
     pub fn declare_edges(
         &mut self,
         ids: &mut impl IdGenerator,
@@ -972,7 +984,7 @@ impl IdentityLedger {
         if count > MAX_EDGES_PER_OPERATION {
             return Err(LedgerError::TooManyEdges { count });
         }
-        let operation = ids.next_id().map_err(LedgerError::IdGeneration)?;
+        let operation = self.fresh_operation(ids)?;
         let mut edges = Vec::new();
         for slot in 0..count {
             // `count` is bounded by `MAX_EDGES_PER_OPERATION`, far inside `u32`, so the conversion
@@ -1000,6 +1012,7 @@ impl IdentityLedger {
     /// is `0` or `1`.
     ///
     /// An injected allocator refusal returns [`LedgerError::IdGeneration`] before state changes.
+    /// An already recorded operation returns [`LedgerError::OperationAlreadyRecorded`].
     pub fn split(
         &mut self,
         ids: &mut impl IdGenerator,
@@ -1012,7 +1025,7 @@ impl IdentityLedger {
         if at == Param::START || at == Param::END {
             return Err(LedgerError::SplitAtEndpoint { at });
         }
-        let operation = ids.next_id().map_err(LedgerError::IdGeneration)?;
+        let operation = self.fresh_operation(ids)?;
         let fragments = SplitFragments {
             first: EdgeRef::new(operation, LocalTag::FIRST),
             second: EdgeRef::new(operation, LocalTag::new(1)),
@@ -1046,6 +1059,7 @@ impl IdentityLedger {
     /// sides name one edge, [`LedgerError::NonPositiveLength`] for a length that is zero or negative.
     ///
     /// An injected allocator refusal returns [`LedgerError::IdGeneration`] before state changes.
+    /// An already recorded operation returns [`LedgerError::OperationAlreadyRecorded`].
     pub fn merge(
         &mut self,
         ids: &mut impl IdGenerator,
@@ -1075,7 +1089,7 @@ impl IdentityLedger {
                 length: second_length,
             });
         }
-        let operation = ids.next_id().map_err(LedgerError::IdGeneration)?;
+        let operation = self.fresh_operation(ids)?;
         let merged = EdgeRef::new(operation, LocalTag::FIRST);
         self.live.remove(&first);
         self.live.remove(&second);
@@ -1102,6 +1116,7 @@ impl IdentityLedger {
     /// [`LedgerError::NotLive`] when `edge` is not live.
     ///
     /// An injected allocator refusal returns [`LedgerError::IdGeneration`] before state changes.
+    /// An already recorded operation returns [`LedgerError::OperationAlreadyRecorded`].
     pub fn reverse(
         &mut self,
         ids: &mut impl IdGenerator,
@@ -1110,7 +1125,7 @@ impl IdentityLedger {
         if !self.is_live(edge) {
             return Err(LedgerError::NotLive { edge });
         }
-        let operation = ids.next_id().map_err(LedgerError::IdGeneration)?;
+        let operation = self.fresh_operation(ids)?;
         self.push(operation, TopologyEdit::Reverse { edge });
         Ok(operation)
     }
@@ -1124,6 +1139,7 @@ impl IdentityLedger {
     /// [`LedgerError::NotLive`] when `edge` is not live.
     ///
     /// An injected allocator refusal returns [`LedgerError::IdGeneration`] before state changes.
+    /// An already recorded operation returns [`LedgerError::OperationAlreadyRecorded`].
     pub fn delete(
         &mut self,
         ids: &mut impl IdGenerator,
@@ -1132,7 +1148,7 @@ impl IdentityLedger {
         if !self.is_live(edge) {
             return Err(LedgerError::NotLive { edge });
         }
-        let operation = ids.next_id().map_err(LedgerError::IdGeneration)?;
+        let operation = self.fresh_operation(ids)?;
         self.live.remove(&edge);
         self.push(operation, TopologyEdit::Delete { edge });
         Ok(operation)
@@ -1154,6 +1170,7 @@ impl IdentityLedger {
     /// refused earlier, by [`OffsetInterval::new`].)
     ///
     /// An injected allocator refusal returns [`LedgerError::IdGeneration`] before state changes.
+    /// An already recorded operation returns [`LedgerError::OperationAlreadyRecorded`].
     pub fn offset(
         &mut self,
         ids: &mut impl IdGenerator,
@@ -1179,7 +1196,7 @@ impl IdentityLedger {
                 });
             }
         }
-        let operation = ids.next_id().map_err(LedgerError::IdGeneration)?;
+        let operation = self.fresh_operation(ids)?;
         let mut fragments = Vec::with_capacity(intervals.len());
         for (slot, interval) in intervals.iter().enumerate() {
             // Bounded above, as in `declare_edges`: the conversion cannot fail, and the map keeps the

@@ -109,3 +109,40 @@ fn fresh_ledger_replay_is_identical_and_all_recorded_operations_remain_reserved_
     assert_eq!(a, before);
     assert!(a.is_live(source));
 }
+
+#[test]
+fn generated_edits_cannot_reuse_operation_ids_already_in_the_ledger() {
+    let (mut ledger, source) = fixture();
+    let mut ids = DeterministicIdGenerator::from_start(500);
+    let second = *ledger
+        .declare_edges(&mut ids, 1)
+        .expect("second edge declaration")
+        .first()
+        .expect("one edge");
+    let reverse = ledger.reverse(&mut ids, second).expect("reverse");
+    let length = sc_units::Length::from_micrometres(100).expect("a length");
+    let interval = OffsetInterval::new(Param::START, Param::END).expect("full interval");
+    let before = ledger.clone();
+    for operation in [source.creator(), reverse] {
+        let reused = || DeterministicIdGenerator::from_start(operation.as_bits());
+        let expected = || LedgerError::OperationAlreadyRecorded { operation };
+        assert_eq!(ledger.declare_edges(&mut reused(), 1), Err(expected()));
+        assert_eq!(ledger, before);
+        assert_eq!(ledger.split(&mut reused(), source, half()), Err(expected()));
+        assert_eq!(ledger, before);
+        assert_eq!(
+            ledger.merge(&mut reused(), source, length, second, length),
+            Err(expected())
+        );
+        assert_eq!(ledger, before);
+        assert_eq!(ledger.reverse(&mut reused(), source), Err(expected()));
+        assert_eq!(ledger, before);
+        assert_eq!(ledger.delete(&mut reused(), source), Err(expected()));
+        assert_eq!(ledger, before);
+        assert_eq!(
+            ledger.offset(&mut reused(), source, &[interval]),
+            Err(expected())
+        );
+        assert_eq!(ledger, before);
+    }
+}

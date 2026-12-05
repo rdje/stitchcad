@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1403 — refuse reused topology operation IDs
+
 ## STITCHCAD-G1-1402 — persist authored piece identities
 
 ## STITCHCAD-G1-1401 — keep the working draft when reopen is refused
@@ -217,8 +219,7 @@ Preview unapproved.
 ## STITCHCAD-G1-1263 — save exact cited evidence editions in the browser
 ## STITCHCAD-G1-1262 — preview citation IDs and exact fields
 ## STITCHCAD-G1-1261 — list scoped profile evidence and status in MCP
-## STITCHCAD-G1-1260 — compact completed task statuses
-The task reader preserves both formats and the cap.
+## STITCHCAD-G1-1260 — compact completed task statuses and retain both formats
 ## STITCHCAD-G1-1259 — check evidence against Boolean domains
 D516. Refuse citations outside an explicit domain. Append a corrected edition.
 ## STITCHCAD-G1-1258 — create length rules on desktop

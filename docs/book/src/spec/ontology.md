@@ -32,6 +32,16 @@ IdError::Exhausted on every later call. It never wraps to zero or repeats an ear
 An explicit from_start(0) still begins a separate deterministic sequence at zero; new() begins at1.
 Production clock/entropy sources remain injected rather than read by domain code.
 
+Each topology journal reserves the identity of every recorded operation.
+For example, if a second generator starts at the ID of an earlier edge
+declaration, a split from that generator returns `OperationAlreadyRecorded`
+and leaves the live edges and registered references intact. The same guard
+applies to operations such as reversing an edge and retiring it.
+
+| Topology error | Meaning |
+| --- | --- |
+| `OperationAlreadyRecorded` | An operation ID is already reserved by this journal |
+
 ```rust
 use sc_core::ontology::{DeterministicIdGenerator, EntityId, IdError, IdGenerator};
 let mut ids = DeterministicIdGenerator::from_start(u128::MAX);
