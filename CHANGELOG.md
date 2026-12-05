@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1457 — generate the glossary index at publication (D555)
+
 ## STITCHCAD-G1-1456 — verify the private book builder inputs (D558)
 
 ## STITCHCAD-G1-1455 — verify explicit release state rules (D557)

@@ -129,8 +129,8 @@ mechanically-enforced form:
 
 - ID: `SPINE.24.history.scratch-fixtures` `done` (1452, D554). Retired screenshot copies removed after exact comparison with 9bbc0bff. All three affected entry checks pass.
 - ID: `SPINE.24.history.book-routes` `done` (1453, D553). The introduction points to availability, which links the command references and feature matrix. The probe checks those routes.
-- ID: `SPINE.24.history.glossary` `pending` (D555). Generate the 311-row A–Z index in the book build and protect the staged source.
-- ID: `SPINE.24.history.glossary-history` `pending` (D555). Outgoing 8ca623ea introduces the generated index blob. Verify a clean publication range before push.
+- ID: `SPINE.24.history.glossary` `done` (1457, D555). The guarded book build generates the A–Z index. The staged guard permits the marker and refuses carried rows.
+- ID: `SPINE.24.history.glossary-history` `pending` (D555). Outgoing 8ca623ea introduces a generated blob. At f43a80f2 the affected linear range has 36 unsigned commits. Verify an isolated publication candidate and retain the authored content and evidence references.
 - ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored the G5 tree header that declares its identity and roadmap lane.
 - ID: `SPINE.24.history.release-state` `done` (1455, D557). C3 requires one explicit rule for each ontology state. An incidental mention of a state cannot satisfy the check.
 - ID: `SPINE.24.history.book-builder` `done` (1456, D558). Copy and generated-table writes have exact staging plans. The builder fixture exercises the current workflow and renderer invocations.
@@ -507,6 +507,11 @@ the director rather than patched here (session directive §21: other repositorie
 ## Acceptance Checklist
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
+
+### SPINE.24.history.glossary
+- [x] **ROOT CAUSE (WHY + WHERE)** — `run_glossary_census.sh --emit-index` reproduced all 311 tracked rows exactly (15683 bytes, rc=0). Raw mdBook was also used by G0-19.
+- [x] **ADDRESSED (verified)** — `scripts/run_make.sh book` and the G0-19 command published all 311 links. The independent HTML check matched every label and target in generated order (rc=0).
+- [x] **NO REGRESSION** — glossary probes passed 43 cases and the builder contract passed 21 omission controls (rc=0). `check_artifact_index.sh --self-test` accepted the new alternate index and refused the carried index and forced output (rc=0).
 
 ### SPINE.24.history.book-builder
 - [x] **ROOT CAUSE (WHY + WHERE)** — `python_publication_builder_contract.py --shape` refused `missing workflow chapter` (rc=1). The old fixture omitted the generated workflow source and private renderer input.

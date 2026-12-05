@@ -749,6 +749,10 @@ The book builder plans its private source copy before creating it. It checks wri
 the copied chapter before inserting the workflow tables. The builder fixture checks both Cargo
 example invocations and the renderer's private input path.
 
+The builder also derives the glossary's A–Z links from its part tables in the private source copy.
+Git tracks the definitions and the insertion marker. The staged artifact check refuses a generated
+index carried in the glossary chapter.
+
 ## Formula documentation currency
 
 The publication probes watch current scope in nine formula annexes against public expression,

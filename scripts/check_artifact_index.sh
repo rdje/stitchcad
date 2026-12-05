@@ -23,7 +23,16 @@ if [ "${1:-}" = "--self-test" ] && [ "$#" -eq 1 ]; then
     printf '%s\n' "$finding" >&2
     exit 1
   fi
-  echo "artifact index self-test: clean index passed and forced entry refused"
+  git update-index --force-remove -- "$output"
+  glossary="docs/book/src/spec/glossary.md"
+  legacy_blob="$(git rev-parse "9bbc0bffa24640a5b722f5062bc98fa187e3aa63:$glossary")"
+  git update-index --cacheinfo "100644,$legacy_blob,$glossary"
+  if finding="$(bash scripts/check_artifact_index.sh 2>&1)" ||
+     ! grep -Fxq "artifact index: generated glossary index in '$glossary'" <<< "$finding"; then
+    printf '%s\n' "$finding" >&2
+    exit 1
+  fi
+  echo "artifact index self-test: clean index passed; forced output and embedded glossary index refused"
   exit 0
 fi
 if [ "$#" -ne 0 ]; then
@@ -45,12 +54,17 @@ try:
     rules = git('show', ':0:.gitignore').splitlines()
     patterns = [b'--exclude=' + rule for rule in rules if rule and not rule.startswith(b'#')]
     blocked = set(git('ls-files', '--cached', '--ignored', '-z', *patterns).split(b'\0')) - {b''}
+    glossary = 'docs/book/src/spec/glossary.md'
+    check = subprocess.run(['bash', 'docs/tasks/artifacts/glossary/run_glossary_census.sh', '--check-index-source'],
+                           input=git('show', f':0:{glossary}'), capture_output=True)
 except (OSError, ValueError, subprocess.CalledProcessError) as error:
     sys.exit(f'artifact index: unable to inspect staged inputs: {error}')
 
-if blocked:
-    for path in sorted(blocked):
-        print(f'artifact index: remove generated or ignored path {os.fsdecode(path)!r}', file=sys.stderr)
+for path in sorted(blocked):
+    print(f'artifact index: remove generated or ignored path {os.fsdecode(path)!r}', file=sys.stderr)
+if check.returncode != 0:
+    print(f'artifact index: generated glossary index in {glossary!r}', file=sys.stderr)
+if blocked or check.returncode != 0:
     sys.exit(1)
 
 print('artifact index: no ignored paths tracked')
