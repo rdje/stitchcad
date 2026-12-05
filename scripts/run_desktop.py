@@ -15,6 +15,7 @@ import zlib
 ROOT = Path(__file__).resolve().parent.parent
 CHROME = Path('apps/desktop/chrome')
 DESKTOP = Path('target/desktop')
+DESKTOP_CARGO = DESKTOP / 'cargo'
 SHARED_CHROME = tuple(Path('crates/sc-viewer/shell') / name for name in ('annotations.js', 'i18n.js', 'quote.js'))
 CHROME_FILES = (
     'check-shell-messages.cjs',
@@ -131,11 +132,13 @@ def main():
         }
     environment = local['enter_producer'](
         ROOT,
-        directories=(DESKTOP, DESKTOP / 'web', DESKTOP / 'npm-cache', runtime, *linux_stores.values()),
+        directories=(DESKTOP, DESKTOP_CARGO, DESKTOP / 'web', DESKTOP / 'npm-cache',
+                     runtime, *linux_stores.values()),
         output_files=tuple(DESKTOP / name for name in DESKTOP_OUTPUTS),
         sources=tuple(CHROME / name for name in CHROME_FILES) + SHARED_CHROME
         + (Path('apps/web/app.js'), Path('apps/web/index.html'), Path('scripts/check_quote_markup.py')),
     )
+    environment['CARGO_TARGET_DIR'] = str(ROOT / DESKTOP_CARGO)
     environment.update((name, str(ROOT / path)) for name, path in linux_stores.items())
     if os.name == 'nt':
         environment.update(TEMP=environment['TMPDIR'], TMP=environment['TMPDIR'])

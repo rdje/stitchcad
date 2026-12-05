@@ -17,8 +17,12 @@ python3 -I -B scripts/run_desktop.py
 The first build resolves the locked Cargo and npm packages into local caches.
 To build without opening a window, add `--build-only`. Add `--offline` when
 the local caches already contain the locked packages. The desktop build and
-the CLI have independent dependency declarations. Build products and WebView
-data live under `target/`. Tauri generates its ignored capability schemas under
+the CLI have independent dependency declarations. The launcher keeps native
+Cargo products under `target/desktop/cargo/` so they can coexist with
+workspace CLI and viewer builds. Set `CARGO_TARGET_DIR=target/desktop/cargo`
+when running desktop Cargo tests through the
+[local producer profile](../build-and-checks.md#local-producer-profile).
+WebView data lives under `target/`. Tauri generates its ignored capability schemas under
 `apps/desktop/gen/`. On macOS, the WebView uses an ephemeral data store.
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 [Tauri WebView configuration](https://v2.tauri.app/reference/config/#windowconfig)

@@ -142,7 +142,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.metadata.dev-shell.recovery` `done` (1427, D538).
 - ID: `G5-SHELLS.9.metadata.stale-diagnostic` `done` (1428, D537).
 - ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
-- ID: `G5-SHELLS.9.matrix.build-cache` `pending` (D526 P2 before matrix). Workspace shell test after native used the shared unversioned `libsc_viewer.rlib` with a different `sc_store` identity (E0308, rc=101). `rustc -Zls=root` shows distinct metadata. Isolated target works. Split producer stores and prove sequential builds.
+- ID: `G5-SHELLS.9.matrix.build-cache` `done` (1429, D526).
 - ID: `G5-SHELLS.9.matrix.cli-format` `pending` (D528 P3 before matrix). `cargo fmt -p sc-cli -- --check` rc=1 in draft, session and two quote files. Same formatter delta at e83ce4a7. Normalize residuals before full gate.
 - ID: `G5-SHELLS.9.matrix.cli-lint` `pending` (D534 P2 before matrix). Strict CLI Clippy rc=101 at 2262fb3d and 1420: one needless knife borrow and three profile rule indices. Repair before full CI.
 - ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS fold 2 clicks. D499 P3 QEMU drag, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
@@ -169,15 +169,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.matrix.build-cache` | `pending` | Isolate native and workspace producers before running adapter checks. |
+| 1 | `G5-SHELLS.9.matrix.cli-format` | `pending` | Clear the existing CLI formatter failures before the matrix. |
 ## Acceptance Checklist
-### G5-SHELLS.9.metadata.stale-diagnostic
-- [x] Root cause — the CLI test received generic `refused` for a revision mismatch (rc=101).
-- [x] Addressed — CLI and MCP tests check exact requested/current revisions, ordered group history, and API wire parity (rc=0).
-- [x] No regression — four focused cases include reopen, authority and unchanged reflowed exports (rc=0).
+### G5-SHELLS.9.matrix.build-cache
+- [x] Root cause — desktop and workspace shared unversioned libsc_viewer.rlib, leaving mismatched sc_store identities (E0308, rc=101; `git show 3d8940c1:docs/tasks/G5-SHELLS.md`).
+- [x] Addressed — macOS offline launcher with CARGO_TARGET_DIR=target produced the executable under target/desktop/cargo. Workspace shell tests immediately afterward passed (2 cases, rc=0).
+- [x] No regression — G5-06 native quote recipe passes in the separate target (2 cases, rc=0). Both viewer rlibs exist as distinct files.
 
 D533: `git show 922331b1:docs/tasks/G5-SHELLS.md`. D535/D536: `git show 7f01d162:docs/tasks/G5-SHELLS.md`.
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1428.
+Seed `0e468ab0`. STITCHCAD-G1-1429.

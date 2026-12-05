@@ -43,7 +43,7 @@ G5-02	exit	full UX spec	-	-	unbuilt	-	-	G5-SHELLS.8
 G5-03	exit	workflow parity table	-	-	unbuilt	-	-	G5-SHELLS.9
 G5-04	exit	supported OS/browser matrix	-	-	unbuilt	-	-	G5-SHELLS.11
 G5-05	exit	i18n first complete	-	-	unbuilt	-	-	G5-SHELLS.12
-G5-06	exit	minimum tech pack	apps/desktop/src/canvas.rs	cargo test --locked --offline -j1 --manifest-path apps/desktop/Cargo.toml --bin stitchcad-desktop quote_	instrument	-	saved JSON and printable HTML cover cuts and fabrics,graded POMs,stitch/SPI,edge allowances,notions and issue;macOS save matches CLI,MCP and browser Wasm replay	G5-SHELLS.13
+G5-06	exit	minimum tech pack	apps/desktop/src/canvas.rs	CARGO_TARGET_DIR=target/desktop/cargo python3 -I -B scripts/local_environment.py -- cargo test --locked --offline -j1 --manifest-path apps/desktop/Cargo.toml --bin stitchcad-desktop quote_	instrument	-	saved JSON and printable HTML cover cuts and fabrics,graded POMs,stitch/SPI,edge allowances,notions and issue;macOS save matches CLI,MCP and browser Wasm replay	G5-SHELLS.13
 G6-01	exit	real import-filter validation,manual repair documented	-	-	director	commercial CAD is parked until StitchCAD is feature complete,by the director's ruling of 2026-11-06	-	G6-CONFORMANCE.2
 G6-02	exit	physical plotter	-	-	director	a physical plotter and a printed pattern	-	G6-CONFORMANCE.4
 G6-03	exit	factory pilot loop	-	-	director	a factory willing to run a pilot	-	G6-CONFORMANCE.5
