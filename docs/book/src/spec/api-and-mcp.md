@@ -236,13 +236,15 @@ $ cargo test -p sc-mcp --test admission
 
 G2 asks whether an LLM agent given only MCP and the docs can produce a semantically equal instance of [the reference skirt](reference-skirt.md), in two independent sessions with pinned models. So a session was started with no built-in tool, no settings, no instruction file and an empty working directory, and given this server, this book, and one short request. What it was really given is read from the session's own first record, because a model asked what tools it has will sometimes guess. One did.
 
-An agent's report that it succeeded counts for nothing. `cargo test -p sc-mcp --test agent_gate` judges what it left: the command-line path replays its recording to the bytes it was handed, [the judge](mutation-tests.md) reads the drawing against the fixture's declaration, and the result is compared with the frozen skirt within T2, 10 µm, with a label's place and punctuation left free and its words judged. That test needs no model, so a model's nondeterminism cannot block anything, and it runs anywhere.
+`cargo test -p sc-mcp --test agent_gate` replays the saved commands from all three sessions and checks each canonical export against its frozen SHA-256 digest. The two passing designs also go through [the independent judge](mutation-tests.md) and a comparison with the reference skirt at T2, 10 µm. The judge reads the label words. Their positions and punctuation can vary. The tests run offline.
 
 | Session | Model | Calls | Cost | Refused calls | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| The first reading, kept in `conformance/agent-gate-history/` | `claude-sonnet-5-5` | 16 | $0.62 | 1 | Failed: it drew every size right, and different darts and notch depths |
+| `first-reading` | `claude-sonnet-5-5` | 16 | $0.62 | 1 | Failed. It drew every size correctly and drew different darts and notch depths |
 | `sonnet-1` | `claude-sonnet-5-5` | 15 | $0.49 | 0 | Passed |
 | `haiku-1` | `claude-haiku-5-5` | 16 | $0.11 | 0 | Passed |
+
+The recorded startup facts list 18 tools from the StitchCAD server in each session. The three transcripts are distinct. Their original reports and transcripts are available in the published `9bbc0bff` revision under `conformance/agent-gate` and `conformance/agent-gate-history`. New captures use a fresh name and write their records under `target/agent_gate/<run>/record/`. Replaying an existing session exercises the recorded commands without calling a model.
 
 Those three are every session run. **The first failed, and that was the book's fault.** The chapter promises that a reader can draft the garment "without asking a question", and the reader had to decide nine things. Most importantly, it cut each dart out of the boundary, where this project's own session marks it with internal lines, and nothing in the book said which. It also pointed out that the book asks for a colorway on every label and this project's own session had none. So [the skirt's chapter](reference-skirt.md) now pins the drawing, with a test holding each position against it, and then the two sessions above ran on that book, with its small remaining gaps fixed between them.
 

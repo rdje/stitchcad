@@ -13,7 +13,7 @@
 # command-line path (`G2-01`) is the gate that must hold, and LLM nondeterminism never blocks it.
 #
 # Usage:  bash docs/tasks/artifacts/agent_gate/run_agent_gate.sh RUN MODEL
-# Output: conformance/agent-gate/RUN/, holding the prompt, the session's record, the agent's recording and what it wrote. Exit 0 when the session ended and left a recording.
+# Output: target/agent_gate/RUN/record/, holding the prompt, session facts, recording and export. Use a fresh run name for each capture.
 set -uo pipefail
 export LC_ALL=C
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT" || exit 1
@@ -21,21 +21,35 @@ RUN="${1:?a run name}"
 MODEL="${2:?a model id}"
 BUDGET="${3:-6}"
 STORE="$ROOT/target/agent_gate/$RUN"
-RECORD="$ROOT/conformance/agent-gate/$RUN"
-python3 -I -B scripts/local_environment.py -- cargo build -q -p sc-mcp -p sc-cli || { echo "agent gate: it does not build" >&2; exit 1; }
-rm -rf "$STORE" "$RECORD"
-mkdir -p "$STORE/work" "$STORE/project" "$RECORD"
+RECORD="$STORE/record"
+case "$RUN" in
+  .|..|*[!a-zA-Z0-9._-]*) echo "agent gate: use a single run name with letters, digits, dot, underscore or hyphen" >&2; exit 2 ;;
+esac
+if ! python3 -I -B scripts/local_environment.py --verify >/dev/null 2>&1; then
+  exec python3 -I -B scripts/local_environment.py -- bash docs/tasks/artifacts/agent_gate/run_agent_gate.sh "$@"
+fi
+python3 -I -B - <<'PY' || exit 2
+import pathlib
+import runpy
+
+root = pathlib.Path.cwd()
+local = runpy.run_path(str(root / "scripts/local_environment.py"))
+local["enter_producer"](root, directories=("target/agent_gate",))
+PY
+mkdir "$STORE" || { echo "agent gate: use a fresh output directory" >&2; exit 2; }
+mkdir "$STORE/work" "$STORE/project" "$RECORD" || exit 1
+cargo build -q -p sc-mcp -p sc-cli || { echo "agent gate: it does not build" >&2; exit 1; }
 cat > "$RECORD/prompt.txt" <<'PROMPT'
 Using only the tools of the stitchcad server, and the book those tools let you read, draft the reference skirt exactly as the book's chapter on it specifies, in size M.
 
 Start a new design. When every piece is drawn, export it in canonical form to exports/agent.json, and save the project. Then say what you did, and anything in the book you found ambiguous or had to decide for yourself.
 PROMPT
-python3 -I -B - "$ROOT" "$STORE" > "$STORE/mcp.json" <<'PY'
+python3 -I -B - "$ROOT" "$STORE" "$CARGO_TARGET_DIR" > "$STORE/mcp.json" <<'PY'
 import json
 import sys
 
-root, store = sys.argv[1:3]
-print(json.dumps({"mcpServers": {"stitchcad": {"command": root + "/target/debug/stitchcad-mcp", "args": [
+root, store, build = sys.argv[1:4]
+print(json.dumps({"mcpServers": {"stitchcad": {"command": build + "/debug/stitchcad-mcp", "args": [
     "--project", store + "/project", "--book", root + "/docs/book/src", "--recording", store + "/recording.json"]}}}))
 PY
 cd "$STORE/work" || exit 1

@@ -65,9 +65,7 @@ mechanically-enforced form:
   Evidence: `git show aab368f4 -- docs/tasks/SPINE.md`.
 
 - ID: `SPINE.24.conformance`
-  Status: `in_progress`
-  Goal: migrate the remaining generated conformance exports, reports, and book screenshot before the next push.
-  Order: D416's numbered fixtures already moved out of Git in e25c28e4. Migrate the remaining exports and keep authored inputs and independent assertions.
+  Status: `done` (1444). Conformance files regenerate from retained inputs. D416's numbered fixtures moved in e25c28e4.
 
 - ID: `SPINE.24.conformance.canonical-golden`
   Status: `done` (1436, D543). The authored two-piece test preserves the frozen length and digest. Its regeneratable file is out of the index.
@@ -98,9 +96,11 @@ mechanically-enforced form:
   Status: `done` (1443). Fresh WebGPU capture stays with the browser check outputs.
 
 - ID: `SPINE.24.conformance.agent-receipts`
+  Status: `done` (1444, D547). Captures use fresh local directories. Three saved sessions replay exactly.
+
+- ID: `SPINE.24.prepush-inventory`
   Status: `pending`
-  Goal: retire generated agent records while preserving authored sessions and historical findings.
-  D547: the producer passes an unchecked run name into its cleanup paths. Require one safe component and create a fresh local output directory.
+  Goal: D548 (P1 before gate). `producer_census.py` refuses rc=2 for desktop.yml, check_quote_markup.py, run_browser.py and run_desktop.py. Register the four tracked producers and retry.
 
 - ID: `SPINE.24.prepush-format`
   Status: `pending` (D544, P1 before full gate).
@@ -400,7 +400,7 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.conformance.agent-receipts` | `pending` | Retain agent inputs and replay checks. |
+| 0 | `SPINE.24.prepush-inventory` | `pending` | Reconcile the producer census before the full gate. |
 | 0–6 | Foundational checks | `done` | `98088687:docs/tasks/SPINE.md` |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
@@ -491,12 +491,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.conformance.viewer-capture
-- [x] Root cause — `cmp` matched the 53091-byte tracked browser capture with its index blob (rc=0).
-- [x] Addressed — Chrome 158 passed 27 checks and `file` confirms its fresh 1200×746 PNG (rc=0).
-- [x] No regression — the mdBook renders the chapter with the capture recipe, and its censuses pass (rc=0).
+### SPINE.24.conformance.agent-receipts
+- [x] Root cause — nine generated records matched the index (119744 bytes, cmp rc=0). Old cleanup paths accepted the run name verbatim.
+- [x] Addressed — all three CLI replays match exact stored digests. Offline capture passes and duplicate or malformed names refuse (rc=2).
+- [x] No regression — four agent gate cases pass after removal (rc=0). All three original startup records had 18 StitchCAD tools and distinct transcripts.
 
-Earlier migration checks: `git show 7c7a3401:docs/tasks/SPINE.md`.
+Earlier migration checks: `git show bdf275d9:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census
