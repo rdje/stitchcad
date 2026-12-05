@@ -742,6 +742,9 @@ The publication probe checks that the introduction reaches the availability page
 availability page links the command references and feature matrix. The roadmap checker compares the
 availability counts with the clause tables.
 
+The roadmap coverage census reads the tree ID and roadmap lane as distinct metadata fields. The
+G5 tree uses those fields, so its work counts in the ownership census.
+
 ## Formula documentation currency
 
 The publication probes watch current scope in nine formula annexes against public expression,

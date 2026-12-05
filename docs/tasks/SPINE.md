@@ -131,7 +131,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.book-routes` `done` (1453, D553). The introduction points to availability, which links the command references and feature matrix. The probe checks those routes.
 - ID: `SPINE.24.history.glossary` `pending` (D555). Generate the 311-row A–Z index in the book build and protect the staged source.
 - ID: `SPINE.24.history.glossary-history` `pending` (D555). Outgoing 8ca623ea introduces the generated index blob. Verify a clean publication range before push.
-- ID: `SPINE.24.history.tree-coverage` `pending` (D556). `make probes` reports G5 unowned after metadata compaction. Restore recognized ownership.
+- ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored the G5 tree header that declares its identity and roadmap lane.
 - ID: `SPINE.24.history.release-state` `pending` (D557). `make probes` accepts the STATE-UNRULED fixture. Find why it fails to prove the missing disposition.
 
 - ID: `SPINE.6`
@@ -506,6 +506,10 @@ the director rather than patched here (session directive §21: other repositorie
 ## Acceptance Checklist
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
+
+### SPINE.24.history.tree-coverage
+- [x] Root cause — `run_tree_coverage_probes.sh` reported G5 unowned after 68f9c4b4 removed its tree metadata (6 passed, 3 failed).
+- [x] Verified — `run_tree_coverage_census.sh` found 10 lanes, 13 trees and 20 siblings with zero gaps. All nine coverage probes passed (rc=0).
 
 ### SPINE.24.history.book-routes
 - [x] **ROOT CAUSE (WHY + WHERE)** — `make probes` returned `TEXT_STATUS: intro G1 scope` after f47448b3 removed the obsolete sentence (rc=2).

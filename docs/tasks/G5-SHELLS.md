@@ -1,5 +1,14 @@
 # G5-SHELLS: application shells & validated 2D UX (roadmap gate G5)
-- `G5-SHELLS` · `active` · Owner: repo-local workflow · Created: `2026-09-29` · `ROADMAP.md` §11 G5, §§2.8, 4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002
+
+## Metadata
+
+- Tree ID: `G5-SHELLS`
+- Status: `active`
+- Roadmap lane: `ROADMAP.md` §11 gate **G5 — Application shells & validated 2D UX** (sources: §§2.8,
+  4.2, 7.3, 7.5, 7.6, 7.8 and ADR-0002)
+- Created: `2026-09-29`
+- Owner: repo-local workflow
+
 ## Goal
 Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G4-PROFILES.14`, then G6/G7.
 ## Acceptance Criteria

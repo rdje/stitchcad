@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1454 — restore G5 tree metadata for the coverage census (D556)
+
 ## STITCHCAD-G1-1453 — check the book's current availability routes (D553)
 
 ## STITCHCAD-G1-1452 — remove retired screenshot copies from formula fixtures (D554)
@@ -882,6 +884,4 @@ Measured G1 exit progress at 6/18 clauses. `git show 8620b30b -- CHANGELOG.md`.
 Added the book census gate and 795 declarations. `git show 8f660fa2 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0974 — re-anchor faults stranded by a refactor (D385)
 Restored mutations. 14 examples run. `git show 9c26f69c -- CHANGELOG.md`.
-## STITCHCAD-G1-0973 — retire closed task leaves under the fixed ceiling
-67 leaves moved to record1094. Freed 885 lines. `git show 4e0f590e -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.
