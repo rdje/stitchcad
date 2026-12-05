@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1424 — report discarded history
+
 ## STITCHCAD-G1-1423 — show named copies in the browser inspector
 
 ## STITCHCAD-G1-1422 — show named copies in the desktop inspector
@@ -842,7 +844,6 @@ Producer inventory and its local environment reconciled for 370 sources. `git sh
 ## STITCHCAD-G1-0963 — record authorized run and tighter RAM ceiling
 ## STITCHCAD-G1-0962 — specify bounded placement reference execution
 ## STITCHCAD-G1-0961 — save director-requested clean pause
-Verified clean pause after source joins. `git show 42f9b475 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0960 — bind complete original Closure placement sources
 Stable source and finite-work joins. `git show d539e866 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0959 — compose complete original Closure placement work

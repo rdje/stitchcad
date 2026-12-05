@@ -199,6 +199,10 @@ An agent holds what it was started with, and can do nothing more. The grant that
 
 **Every mutation names who made it.** `trace` lists each step with the agent that took it and the person it acts for, and the bus records both on every command.
 
+When an edit evicts an undo group or discards a redo branch, the tool
+reply and trace carry the group IDs from that edit's command receipt.
+[History fields](command-line.md#reopening-keeps-the-revision-count)
+
 ## What the local-stdio profile admits
 
 | Roadmap §7.8 asks about | What holds | The test |

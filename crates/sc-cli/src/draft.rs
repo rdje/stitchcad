@@ -163,8 +163,20 @@ pub(super) fn inspect_draft_pieces(
     description: &Fields,
     snapshot: CommandPieceList<'_>,
 ) -> Result<Value, String> {
+    let mut report = inspect_authored_draft_pieces(description, snapshot.authored_draft_pieces())?;
+    report.insert(
+        "published_model".to_owned(),
+        published_model_record(description, snapshot)?,
+    );
+    Ok(Value::Object(report))
+}
+
+fn inspect_authored_draft_pieces(
+    description: &Fields,
+    authored: Option<&[AuthoredDraftPiece]>,
+) -> Result<Fields, String> {
     let decoded;
-    let authored = match snapshot.authored_draft_pieces() {
+    let authored = match authored {
         Some(pieces) => pieces,
         None => {
             decoded = authored_draft_pieces(description)?;
@@ -228,7 +240,7 @@ pub(super) fn inspect_draft_pieces(
             ])))
         })
         .collect::<Result<Vec<_>, String>>()?;
-    Ok(Value::Object(BTreeMap::from([
+    Ok(BTreeMap::from([
         ("style".to_owned(), required(description, "style")?.clone()),
         ("size".to_owned(), required(description, "size")?.clone()),
         ("pieces".to_owned(), Value::List(rows)),
@@ -236,11 +248,7 @@ pub(super) fn inspect_draft_pieces(
             "release_materials".to_owned(),
             description.get("release_materials").cloned().unwrap_or(Value::Null),
         ),
-        (
-            "published_model".to_owned(),
-            published_model_record(description, snapshot)?,
-        ),
-    ])))
+    ]))
 }
 
 fn published_model_record(
@@ -2762,12 +2770,10 @@ mod tests {
         assert_eq!(panel.material, AuthoredDeclaration::Invalid);
         assert_eq!(facing.cut_instructions, AuthoredDeclaration::Omitted);
         assert_eq!(facing.material, AuthoredDeclaration::Omitted);
-        let inspected = inspect_draft_pieces(description, Some(&rows)).expect("raw inspection");
+        let inspected =
+            inspect_authored_draft_pieces(description, Some(&rows)).expect("raw inspection");
         assert_eq!(
-            inspected
-                .as_object()
-                .expect("inspection object")
-                .get("release_materials"),
+            inspected.get("release_materials"),
             description.get("release_materials"),
         );
     }

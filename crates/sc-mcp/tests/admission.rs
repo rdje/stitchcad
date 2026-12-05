@@ -6428,6 +6428,29 @@ fn what_a_caller_did_replays_through_the_command_line_to_the_same_files() {
         .expect("changes");
     server.call("undo", "{}").expect("undoes");
     server.call("redo", "{}").expect("redoes");
+    server
+        .call("undo", "{}")
+        .expect("creates a redo alternative");
+    let branch = server
+        .call(
+            "change_measurement",
+            r#"{"token":"hip_girth","um":1010000}"#,
+        )
+        .expect("commits a different branch");
+    let history = &branch.as_object().expect("change transcript")["history"];
+    let fields = history.as_object().expect("discarded redo report");
+    assert_eq!(fields["dropped_undo"], Value::Null);
+    assert_eq!(
+        fields["discarded_redo"]
+            .as_list()
+            .expect("redo entries")
+            .len(),
+        1
+    );
+    assert_eq!(
+        server.call("redo", "{}").expect_err("discarded branch").0,
+        "nothing_to_change"
+    );
     server.call("draft_pattern", "{}").expect("draws again");
     server
         .call(
@@ -6444,6 +6467,10 @@ fn what_a_caller_did_replays_through_the_command_line_to_the_same_files() {
     server.call("save_project", "{}").expect("saves");
     let trace = server.call("trace", "{}").expect("a trace");
     let steps = trace.as_list().expect("a list");
+    assert!(steps
+        .iter()
+        .filter_map(Value::as_object)
+        .any(|entry| entry.get("history") == Some(history)));
     assert!(
         steps
             .iter()

@@ -476,6 +476,18 @@ assert_eq!(revision(5), "3"); // 2 was already issued, so the next edit is 3
 
 **Undo does not cross a reopen yet.** A reopened Design starts with empty undo and redo stacks.
 
+An accepted edit reports evicted or discarded entries in its
+`history` field. At the 256-edit limit, the next edit identifies the
+oldest evicted group. After Undo, a new edit identifies the groups from
+the former Redo branch in their redo order. The same information is
+available in the session trace.
+
+| History field | Meaning |
+| --- | --- |
+| `history` | Present on an edit that evicts Undo or discards Redo entries |
+| `dropped_undo` | Exact evicted group ID, or null |
+| `discarded_redo` | Exact former Redo group IDs in application order |
+
 ## A drawing and a file
 
 `render` draws from the evaluated values, in the page's frame: x to the right and y down, in whole micrometres, so

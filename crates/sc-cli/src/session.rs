@@ -23,11 +23,11 @@ use sc_core::{
     command::{
         ArtifactStage, ChangeDrafting, ChangeMeasurement, CommandActorClaim, CommandAuditSequence,
         CommandAuthority, CommandAuthoritySnapshot, CommandAuthoritySource, CommandBus,
-        CommandGrant, CommandGrantStatus, CommandGroupId, CommandHistoryDirection,
-        CommandHistoryRequest, CommandId, CommandIdempotencyKey, CommandMutation,
-        CommandMutationContext, CommandMutationGroup, CommandOperationLimits, CommandQuery,
-        CommandRequest, CommandResult, CommandScope, CommandSnapshotContext, DesignRevision,
-        MutationPayload, QueryPayload,
+        CommandGrant, CommandGrantStatus, CommandGroupId, CommandHistoryChange,
+        CommandHistoryDirection, CommandHistoryRequest, CommandId, CommandIdempotencyKey,
+        CommandMutation, CommandMutationContext, CommandMutationGroup, CommandOperationLimits,
+        CommandQuery, CommandRequest, CommandResult, CommandScope, CommandSnapshotContext,
+        DesignRevision, MutationPayload, QueryPayload,
     },
     design::{DesignGarment, DesignInputs, DesignResourceLimits, DesignSewing},
     ontology::{
@@ -194,6 +194,7 @@ struct Session<R: Repository> {
     inputs: Vec<Input>,
     undo: VecDeque<CommandMutationGroup>,
     redo: Vec<CommandMutationGroup>,
+    history_change: Option<CommandHistoryChange>,
     next_id: u128,
     store: ProjectStore<R>,
     // What the project holds beyond what this session authors, so a save keeps unknown fields and files.
@@ -297,19 +298,23 @@ impl<R: Repository> Session<R> {
         }
         let group = CommandMutationGroup::new(group_id, mutations)
             .map_err(|error| refused(error.to_string()))?;
-        self.bus
+        let accepted = self
+            .bus
             .commit_group(&group)
             .map_err(|error| refused(error.to_string()))?;
         self.inputs = inputs;
         self.next_id = next_id;
-        self.record_edit(group);
+        self.record_edit(group, accepted.entry().commit().history());
         self.pattern = None;
         Ok(Value::Text(self.revision_text()))
     }
 
-    fn record_edit(&mut self, group: CommandMutationGroup) {
-        if self.undo.len() == UNDO_DEPTH {
+    fn record_edit(&mut self, group: CommandMutationGroup, history: &CommandHistoryChange) {
+        if history.dropped_undo().is_some() {
             self.undo.pop_front();
+        }
+        if history.dropped_undo().is_some() || !history.discarded_redo().is_empty() {
+            self.history_change = Some(history.clone());
         }
         self.undo.push_back(group);
         self.redo.clear();
@@ -421,7 +426,7 @@ impl<R: Repository> Session<R> {
         self.revision().to_string()
     }
 
-    fn record_trace(&mut self, what: &str, step: usize) {
+    fn record_trace(&mut self, what: &str, step: usize, history: Option<Value>) {
         let mut record = BTreeMap::new();
         record.insert("do".to_owned(), Value::Text(what.to_owned()));
         record.insert(
@@ -442,6 +447,9 @@ impl<R: Repository> Session<R> {
             CommandActorClaim::Agent { .. } => "agent",
         };
         record.insert("actor".to_owned(), Value::Text(kind.to_owned()));
+        if let Some(history) = history {
+            record.insert("history".to_owned(), history);
+        }
         self.trace.push(Value::Object(record));
     }
 
@@ -1729,11 +1737,12 @@ impl<R: Repository> Session<R> {
         let group =
             CommandMutationGroup::new(group_id, vec![CommandMutation::new(context, payload)])
                 .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
-        self.bus
+        let accepted = self
+            .bus
             .commit_group(&group)
             .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
         self.next_id = next_id;
-        self.record_edit(group);
+        self.record_edit(group, accepted.entry().commit().history());
         self.pattern = None;
         Ok(())
     }
@@ -3256,6 +3265,27 @@ fn has_draft_model(garment: &DesignGarment<DesignSources>) -> bool {
         || !garment.inputs().structure().pieces().pieces().is_empty()
 }
 
+fn history_record(history: CommandHistoryChange) -> Value {
+    let group_id = |group: CommandGroupId| Value::Text(group.entity_id().to_string());
+    Value::Object(BTreeMap::from([
+        (
+            "dropped_undo".to_owned(),
+            history.dropped_undo().map_or(Value::Null, group_id),
+        ),
+        (
+            "discarded_redo".to_owned(),
+            Value::List(
+                history
+                    .discarded_redo()
+                    .iter()
+                    .copied()
+                    .map(group_id)
+                    .collect(),
+            ),
+        ),
+    ]))
+}
+
 fn draft_model_change(
     text: String,
     pieces: Vec<AuthoredDraftPiece>,
@@ -3857,6 +3887,7 @@ impl<R: Repository> Running<R> {
             inputs,
             undo: VecDeque::new(),
             redo: Vec::new(),
+            history_change: None,
             next_id,
             store,
             base,
@@ -3889,6 +3920,7 @@ impl<R: Repository> Running<R> {
     pub fn step(&mut self, item: &Value) -> Result<Value, Failure> {
         let step = self.next;
         let state = &mut self.state;
+        state.history_change = None;
         let verb = item
             .as_object()
             .and_then(|fields| fields.get("do"))
@@ -3983,22 +4015,28 @@ impl<R: Repository> Running<R> {
             "step".to_owned(),
             Value::Int(i64::try_from(step).unwrap_or(i64::MAX)),
         );
+        let history = state.history_change.take().map(history_record);
+        if let Some(history) = &history {
+            record.insert("history".to_owned(), history.clone());
+        }
         self.next += 1;
-        if matches!(
-            what,
-            "change"
-                | "undo"
-                | "redo"
-                | "save"
-                | "reopen"
-                | "draft"
-                | "export_pattern"
-                | "export_quote_pack"
-                | "stage_profile"
-                | "stage_profile_observation"
-                | "stage_profile_withdrawal"
-        ) {
-            self.state.record_trace(what, step);
+        if history.is_some()
+            || matches!(
+                what,
+                "change"
+                    | "undo"
+                    | "redo"
+                    | "save"
+                    | "reopen"
+                    | "draft"
+                    | "export_pattern"
+                    | "export_quote_pack"
+                    | "stage_profile"
+                    | "stage_profile_observation"
+                    | "stage_profile_withdrawal"
+            )
+        {
+            self.state.record_trace(what, step, history);
         }
         Ok(Value::Object(record))
     }
@@ -4909,12 +4947,30 @@ mod tests {
         )
         .expect("fixture session");
         let mut running = Running::open(&session, sc_store::MemoryRepository::new()).expect("open");
+        let mut first_group = None;
         for width in 2..=(UNDO_DEPTH + 2) {
             let change = sc_store::parse(&format!(
                 r#"{{"do":"change","token":"width","um":{width}}}"#
             ))
             .expect("change step");
-            running.step(&change).expect("accepted history entry");
+            let record = running.step(&change).expect("accepted history entry");
+            let fields = record.as_object().expect("change transcript");
+            if width == 2 {
+                first_group = running
+                    .state
+                    .undo
+                    .front()
+                    .map(|group| group.id().entity_id().to_string());
+            }
+            if width == UNDO_DEPTH + 2 {
+                let history = fields
+                    .get("history")
+                    .and_then(Value::as_object)
+                    .expect("reported history loss");
+                assert_eq!(history["dropped_undo"].as_text(), first_group.as_deref());
+            } else {
+                assert!(!fields.contains_key("history"));
+            }
         }
         let undo = sc_store::parse(r#"{"do":"undo"}"#).expect("undo step");
         for _ in 0..UNDO_DEPTH {
@@ -4924,6 +4980,28 @@ mod tests {
         let error = running.step(&undo).expect_err("history window exhausted");
         assert_eq!(error.code(), "nothing_to_change");
         assert_eq!(running.state.next_id, next_id);
+        let redo = running
+            .state
+            .redo
+            .iter()
+            .rev()
+            .map(|group| Value::Text(group.id().entity_id().to_string()))
+            .collect::<Vec<_>>();
+        assert_eq!(redo.len(), UNDO_DEPTH);
+        let changed =
+            sc_store::parse(r#"{"do":"change","token":"width","um":500}"#).expect("new branch");
+        let result = running.step(&changed).expect("commit new branch");
+        let result = result.as_object().expect("change transcript");
+        let history = result["history"].as_object().expect("branch report");
+        assert_eq!(history["dropped_undo"], Value::Null);
+        assert_eq!(history["discarded_redo"], Value::List(redo));
+        let traced = running
+            .state
+            .trace
+            .last()
+            .and_then(Value::as_object)
+            .expect("trace");
+        assert_eq!(traced["history"], result["history"]);
     }
 
     #[test]
