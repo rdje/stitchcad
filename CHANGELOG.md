@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1423 — show named copies in the browser inspector
+
 ## STITCHCAD-G1-1422 — show named copies in the desktop inspector
 
 ## STITCHCAD-G1-1421 — inspect the published draft model

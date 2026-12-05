@@ -25,6 +25,8 @@ const pieceLabelEmpty = document.getElementById("piece-label-empty");
 const pieceCutPreview = document.getElementById("piece-cut-preview");
 const pieceCutFields = document.getElementById("piece-cut-fields");
 const pieceCutNotice = document.getElementById("piece-cut-notice");
+const pieceCutCopies = document.getElementById("piece-cut-copies");
+const pieceCutCopyList = document.getElementById("piece-cut-copy-list");
 const pieceMaterialPreview = document.getElementById("piece-material-preview");
 const pieceMaterialFields = document.getElementById("piece-material-fields");
 const pieceMaterialName = document.getElementById("piece-material-name");
@@ -417,6 +419,17 @@ function showProfileConstraintChecks(message, checks) {
   profileChangeChecks.hidden = checks.length === 0;
 }
 
+function cutCopyItems(copies, message) {
+  const items = document.createDocumentFragment();
+  for (const {name, orientation} of copies) {
+    const item = document.createElement("li");
+    item.textContent = message("piece-cut-copy", {name, orientation: orientation === "authored"
+      ? message("piece-copy-authored") : message("piece-copy-reflected")});
+    items.append(item);
+  }
+  return items;
+}
+
 function showPieces({pieces, authored, name: path, state}, selectPiece, message) {
   const entries = authored?.pieces ?? pieces;
   pieceTitle.textContent = authored ? message("piece-authored-heading") : message("piece-heading");
@@ -442,6 +455,13 @@ function showPieces({pieces, authored, name: path, state}, selectPiece, message)
       const source = document.createElement("td");
       source.textContent = piece.mirror_of ?? "";
       row.append(source);
+      if (piece.cut_copies?.length) {
+        const copies = document.createElement("ul");
+        copies.className = "piece-copy-list";
+        copies.setAttribute("aria-label", message("piece-cut-copies"));
+        copies.append(cutCopyItems(piece.cut_copies, message));
+        quantity.append(copies);
+      }
     } else {
       const choice = document.createElement("button");
       choice.type = "button";
@@ -455,6 +475,7 @@ function showPieces({pieces, authored, name: path, state}, selectPiece, message)
         layerIndex: piece.layer_index,
         labels: piece.labels,
         cutInstructions: piece.cut_instructions,
+        cutCopies: piece.cut_copies,
         material: piece.material_assignment,
       });
     }
@@ -512,6 +533,9 @@ function showPieceCut(choice, diagnostic, message) {
   pieceCutFields.hidden = !checked;
   pieceCutNotice.textContent = checked ? "" : diagnostic?.message ?? message("piece-cut-undeclared");
   pieceCutNotice.hidden = checked;
+  const copies = choice?.cutCopies ?? [];
+  pieceCutCopyList.replaceChildren(cutCopyItems(copies, message));
+  pieceCutCopies.hidden = copies.length === 0;
   pieceCutPreview.hidden = choice === undefined;
 }
 
@@ -708,6 +732,7 @@ function configurePieceControls(message) {
   document.getElementById("piece-label-title").textContent = message("piece-draft-labels");
   pieceLabelEmpty.textContent = message("piece-labels-empty");
   document.getElementById("piece-cut-title").textContent = message("piece-cut-instructions");
+  document.getElementById("piece-cut-copies-title").textContent = message("piece-cut-copies");
   document.getElementById("piece-material-title").textContent = message("piece-material-assignment");
   document.getElementById("piece-material-name-label").textContent = message("piece-material");
   document.getElementById("piece-material-revision-label").textContent = message("piece-material-revision");

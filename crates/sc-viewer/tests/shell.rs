@@ -401,10 +401,63 @@ fn an_undrawable_saved_draft_retains_authored_pieces() {
     assert_eq!(rows.len(), 5);
     let front = rows[0].as_object().expect("front row");
     assert_eq!(front["name"].as_text(), Some("skirt_front"));
+    assert!(!front.contains_key("cut_copies"));
     let mirror = rows[2].as_object().expect("left back row");
     assert_eq!(mirror["name"].as_text(), Some("skirt_back_left"));
     assert_eq!(mirror["mirror_of"].as_text(), Some("skirt_back_right"));
     assert_eq!(mirror["quantity"].as_int(), Some(1));
+    assert_eq!(viewer.project_snapshot_image().expect("snapshot"), image);
+}
+
+#[test]
+fn opening_a_bound_draft_returns_named_cut_copies() {
+    let session = parse(
+        r#"{
+      "format":1,"design":"01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "inputs":[{"token":"w","um":90000},{"token":"h","um":60000}],
+      "recipe":"let a: length = 10 mm\n",
+      "steps":[{
+        "do":"draft","style":"panel","size":"M","pieces":[{
+          "name":"panel","quantity":2,"start":["zero","zero"],"layer_index":2,
+          "edges":[
+            {"name":"bottom","to":["w","zero"],"width":"zero","corner":"miter"},
+            {"name":"right","to":["w","h"],"width":"zero","corner":"miter"},
+            {"name":"top","to":["zero","h"],"width":"zero","corner":"miter"},
+            {"name":"left","to":["zero","zero"],"width":"zero","corner":"miter"}],
+          "grain":[[["a","a"],["a","h"]]],
+          "cut_copies":[{"name":"first cloth","orientation":"authored"},
+                        {"name":"second cloth","orientation":"reflected"}],
+          "cut_instructions":{"cutting_side":"face","mirroring":"mirrored_pairs",
+            "fold_edge":null,"fabric":"Main cloth","colorway":"natural"}
+        }],
+        "release_materials":{"declarations":[{
+          "id":"0000000000000000000000000A","source":"0000000000000000000000000B",
+          "revision":7,"name":"Main cloth"}],
+          "assignments":{"panel":{"material_id":"0000000000000000000000000A"}}}
+      },{"do":"save"}]
+    }"#,
+    )
+    .expect("bound panel");
+    let mut repository = MemoryRepository::new();
+    replay(&session, &mut repository).expect("save the panel");
+    let image = image_to_text(&repository);
+    let viewer = Shell::open_project(&image, SIZE).expect("open the bound panel");
+    let recording = viewer.recording();
+    let state = viewer.opening_state();
+    let state = state.as_object().expect("opening state");
+    let row = state["piece_list"].as_list().expect("pieces in name order")[0]
+        .as_object()
+        .expect("panel");
+    let copies = row["cut_copies"].as_list().expect("named copies");
+    assert_eq!(copies.len(), 2);
+    let first = copies[0].as_object().expect("first copy");
+    let second = copies[1].as_object().expect("second copy");
+    assert_ne!(first["id"], second["id"]);
+    assert_eq!(first["name"].as_text(), Some("first cloth"));
+    assert_eq!(first["orientation"].as_text(), Some("authored"));
+    assert_eq!(second["name"].as_text(), Some("second cloth"));
+    assert_eq!(second["orientation"].as_text(), Some("reflected"));
+    assert_eq!(viewer.recording(), recording);
     assert_eq!(viewer.project_snapshot_image().expect("snapshot"), image);
 }
 

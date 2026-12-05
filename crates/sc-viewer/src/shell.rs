@@ -183,6 +183,34 @@ fn number(value: usize) -> Value {
     Value::Int(i64::try_from(value).unwrap_or(i64::MAX))
 }
 
+fn cut_copies_by_piece(draft: &Value) -> Option<BTreeMap<String, Vec<Value>>> {
+    let draft = draft.as_object()?;
+    let model = draft.get("published_model")?.as_object()?;
+    if model.get("state")?.as_text()? != "known" {
+        return None;
+    }
+    let names: BTreeMap<_, _> = draft
+        .get("pieces")?
+        .as_list()?
+        .iter()
+        .filter_map(|row| {
+            let piece = row.as_object()?;
+            Some((piece.get("id")?.as_text()?, piece.get("name")?.as_text()?))
+        })
+        .collect();
+    let mut copies = BTreeMap::<_, Vec<_>>::new();
+    for row in model.get("copies")?.as_list()? {
+        let piece_id = row.as_object()?.get("piece_id")?.as_text()?;
+        if let Some(name) = names.get(piece_id) {
+            copies
+                .entry((*name).to_owned())
+                .or_default()
+                .push(row.clone());
+        }
+    }
+    Some(copies)
+}
+
 // A step's own diagnostic, as the status line says it.
 fn said(failure: &Failure) -> String {
     let value = failure.to_value();
@@ -1140,12 +1168,33 @@ impl Shell {
     #[must_use]
     pub fn opening_state(&self) -> Value {
         let mut fields = self.view_state();
-        let pattern = if let Some(authored) = &self.authored_draft {
-            fields.insert("authored_draft".to_owned(), authored.clone());
+        let pattern = if self.authored_draft.is_some() {
             None
         } else {
             self.running.pattern()
         };
+        let current = pattern.and_then(|_| self.running.inspect_draft_pieces().ok());
+        let mut copies = self
+            .authored_draft
+            .as_ref()
+            .or(current.as_ref())
+            .and_then(cut_copies_by_piece)
+            .unwrap_or_default();
+        if let Some(Value::Object(mut authored)) = self.authored_draft.clone() {
+            if let Some(Value::List(rows)) = authored.get_mut("pieces") {
+                for row in rows {
+                    let Value::Object(piece) = row else { continue };
+                    if let Some(piece_copies) = piece
+                        .get("name")
+                        .and_then(Value::as_text)
+                        .and_then(|name| copies.remove(name))
+                    {
+                        piece.insert("cut_copies".to_owned(), Value::List(piece_copies));
+                    }
+                }
+            }
+            fields.insert("authored_draft".to_owned(), Value::Object(authored));
+        }
         let cut_plan = pattern.map_or(Ok(None), |_| self.running.draft_cut_plan());
         let cut_pieces = cut_plan
             .as_ref()
@@ -1161,7 +1210,7 @@ impl Shell {
             .into_iter()
             .flat_map(|pattern| pattern.pieces_in_name_order())
             .map(|piece| {
-                Value::Object(BTreeMap::from([
+                let mut row = BTreeMap::from([
                     ("name".to_owned(), text(&piece.name)),
                     ("size".to_owned(), text(&piece.size)),
                     ("quantity".to_owned(), Value::Int(i64::from(piece.quantity))),
@@ -1188,7 +1237,11 @@ impl Shell {
                             .and_then(|scope| piece_material_preview(scope, &piece.name))
                             .unwrap_or(Value::Null),
                     ),
-                ]))
+                ]);
+                if let Some(piece_copies) = copies.remove(&piece.name) {
+                    row.insert("cut_copies".to_owned(), Value::List(piece_copies));
+                }
+                Value::Object(row)
             })
             .collect();
         fields.insert("piece_list".to_owned(), Value::List(piece_list));

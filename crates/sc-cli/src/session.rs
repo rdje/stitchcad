@@ -4695,6 +4695,14 @@ impl<R: Repository> Running<R> {
         Ok((drawing, description))
     }
 
+    /// Reads the authored draft and published inventory at the authorized revision.
+    ///
+    /// # Errors
+    /// The caller cannot inspect, or the Design has no readable draft source.
+    pub fn inspect_draft_pieces(&self) -> Result<Value, Failure> {
+        self.state.inspect_draft_pieces(self.next, &BTreeMap::new())
+    }
+
     /// Checks the current draft's declared cut plan without preparing an artifact.
     /// Returns `None` when no piece declares cut instructions.
     ///

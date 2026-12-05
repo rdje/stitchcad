@@ -129,7 +129,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - Eighteen closed release leaves (1284–92, 1295–1303, D517): `git show 42f25e20:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9` `in_progress` (parity, D517 native recheck 1287).
 - ID: `G5-SHELLS.9.bridge-repro` `done` (1395, D524).
-- ID: `G5-SHELLS.9.draft-structure` `in_progress` (D524 P1; preserve piece/edge identity, cut, material and revision).
+- ID: `G5-SHELLS.9.draft-structure` `in_review` (D524 P1; model and inspection implemented, parity pending).
 - Four closed authored-row and identity leaves (1396–97, 1401–02, D527): `git show c92272ea:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings` `in_progress` (bind piece-scoped edge references in structural ledger).
 - Five closed edge leaves (1403–07, D529, merge lengths scoped to revision): `git show c92272ea:docs/tasks/G5-SHELLS.md`.
@@ -143,7 +143,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.inventory.session-model` `done` (1420, publish/reflow/reopen).
 - ID: `G5-SHELLS.9.draft-structure.inventory.inspect-model` `done` (1421).
 - ID: `G5-SHELLS.9.draft-structure.inventory.native-inspection` `done` (1422).
-- ID: `G5-SHELLS.9.draft-structure.inventory.browser-inspection` `pending` (D524, browser).
+- ID: `G5-SHELLS.9.draft-structure.inventory.browser-inspection` `done` (1423).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - Closed inspect leaves (1398–1400, D525): `git show 2262fb3d:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.metadata` `pending` (atomic edits and history through adapters).
@@ -175,15 +175,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.browser-inspection` | `pending` | Show the same copy records in the browser Piece inspector. |
+| 1 | `G5-SHELLS.9.metadata` | `pending` | Verify atomic metadata edits and history through adapters. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.native-inspection
-- [x] Root cause — desktop fallback discarded published copy rows (named copy fixture rc=101).
-- [x] Addressed — native fixture sees both names and orientations at the authorized revision (rc=0).
-- [x] No regression — legacy fallback, offline desktop build and normal/pseudo rendering pass (rc=0).
+### G5-SHELLS.9.draft-structure.inventory.browser-inspection
+- [x] Root cause — `opening_a_bound_draft_returns_named_cut_copies` lacked the copy key (rc=101).
+- [x] Addressed — fixture reads names and orientations without editing or recording (rc=0).
+- [x] No regression — three Rust cases and fresh Wasm DOM replay preserve fallback and clear stale selection (rc=0).
 
 D533 closed in 1420. Evidence: `git show 922331b1:docs/tasks/G5-SHELLS.md`.
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1422.
+Seed `0e468ab0`. STITCHCAD-G1-1423.

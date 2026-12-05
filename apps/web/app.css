@@ -122,6 +122,8 @@ dd { margin: 0; overflow-wrap: anywhere; }
 #show-piece-list[aria-expanded="true"], #show-grading[aria-expanded="true"] { background: #dce8df; }
 #piece-label-preview, #piece-cut-preview, #piece-material-preview { margin-top: .9rem; }
 #piece-label-title, #piece-cut-title, #piece-material-title { margin: 0 0 .4rem; font-size: .9rem; }
+#piece-cut-copies-title { margin: .55rem 0 .25rem; font-size: .85rem; }
+.piece-copy-list { margin: .25rem 0 0; padding-inline-start: 1.1rem; text-align: start; font-variant-numeric: normal; overflow-wrap: anywhere; }
 #piece-label-lines { padding-inline-start: 1.2rem; }
 #piece-label-lines, #piece-label-empty { margin: 0; overflow-wrap: anywhere; }
 #piece-label-lines li { white-space: pre-wrap; }

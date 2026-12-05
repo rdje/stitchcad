@@ -90,6 +90,13 @@ reference skirt has fold label text and reports its cut instructions as
 undeclared. If the named fold edge cannot be found, the browser keeps the drawing
 available and shows the cut-plan diagnostic.
 
+When the saved structural model contains named cut copies, **Cut
+instructions** shows each copy's name and orientation for the selected
+piece. For example, a two-copy panel can show **first cloth · Authored**
+and **second cloth · Reflected**. The browser reads the copy list from
+the inspected revision. The authored fallback shows those same names
+when the validated copies are available.
+
 **Material assignment** shows the material name, exact revision and source
 for the selected piece. A panel assigned to **Main cloth** shows revision
 **7** and the source identifier. A facing with an open assignment can show
