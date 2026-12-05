@@ -116,11 +116,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.6.targets` `done` (1245).
 - ID: `G5-SHELLS.6.targets.web` `done` (1246).
 - ID: `G5-SHELLS.6.targets.native` `done` (1247).
-- ID: `G5-SHELLS.6.rules` `done` (1248, rule order).
-- ID: `G5-SHELLS.6.rule-order` `done` (1249, rules by ID).
-- ID: `G5-SHELLS.6.rule-labels` `done` (1250, D515).
-- ID: `G5-SHELLS.6.rule-order.web` `done` (1251).
-- ID: `G5-SHELLS.6.rule-order.native` `done` (1252).
+- Five closed rule-order leaves (1248–52, D515): `git show 2262fb3d:docs/tasks/G5-SHELLS.md`.
 - Six closed rule leaves (1253–58): `git show 3cb17b11:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2).
 - ID: `G5-SHELLS.6.compact-task-status` `done` (1260).
@@ -138,21 +134,21 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings` `in_progress` (bind piece-scoped edge references in structural ledger).
 - Five closed edge leaves (1403–07, D529, merge lengths scoped to revision): `git show c92272ea:docs/tasks/G5-SHELLS.md`.
 - Three closed authored inventory leaves (1408–10): `git show 43fb8693:docs/tasks/G5-SHELLS.md`.
-- D530 P2 fixed in `.inventory.cut`. MCP fixtures repeated stale saved IDs after adding pieces (c92272ea, rc=101). Authored-only requests reach unequal quantity and undeclared material checks (rc=0).
+- D530 fixed (1410, stale MCP fixture IDs): `git show 2262fb3d:docs/tasks/G5-SHELLS.md`.
 - Two closed structural projection leaves (1411–12): `git show 66113735:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread` `done` (D531, authored openings and separated runs).
 - Closed inventory leaves through 1417 and D57 proof: `git show eacf035a:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.inventory.command-payload` `done` (1418, D524).
 - ID: `G5-SHELLS.9.draft-structure.inventory.command-materials` `done` (1419).
-- ID: `G5-SHELLS.9.draft-structure.inventory.session-model` `pending` (D524, publish/reflow/reopen).
+- ID: `G5-SHELLS.9.draft-structure.inventory.session-model` `done` (1420, publish/reflow/reopen).
+- ID: `G5-SHELLS.9.draft-structure.inventory.inspect-model` `pending` (D524, authorized adapter read).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
-- ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
-- ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
-- ID: `G5-SHELLS.9.inspect.browser` `done` (1400, focused).
+- Closed inspect leaves (1398–1400, D525): `git show 2262fb3d:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.metadata` `pending` (atomic edits and history through adapters).
 - ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
 - ID: `G5-SHELLS.9.matrix.build-cache` `pending` (D526 P2 before matrix). Workspace shell test after native used the shared unversioned `libsc_viewer.rlib` with a different `sc_store` identity (E0308, rc=101). `rustc -Zls=root` shows distinct metadata. Isolated target works. Split producer stores and prove sequential builds.
 - ID: `G5-SHELLS.9.matrix.cli-format` `pending` (D528 P3 before matrix). `cargo fmt -p sc-cli -- --check` rc=1 in draft, session and two quote files. Same formatter delta at e83ce4a7. Normalize residuals before full gate.
+- ID: `G5-SHELLS.9.matrix.cli-lint` `pending` (D534 P2 before matrix). Strict CLI Clippy rc=101 at 2262fb3d and 1420: one needless knife borrow and three profile rule indices. Repair before full CI.
 - ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS fold 2 clicks. D499 P3 QEMU drag, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.10.panel-height` `in_review` (1393, D523).
 - ID: `G5-SHELLS.10.panel-height.verify` `pending` (live resize/focus).
@@ -177,15 +173,16 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.session-model` | `pending` | Use the bound model in native draft edits and history. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.inspect-model` | `pending` | Read the published model through the saved-draft adapters. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.command-materials
-- [x] Root cause — `draft_materials_publish_and_withdraw_only_their_own_properties` lacked a catalog command (E0599, rc=101).
-- [x] Addressed — that fixture publishes and withdraws five draft-owned properties (rc=0).
-- [x] No regression — Measurement bypass and reserved-ID commit produce their typed refusals. Group, policy, authored-history and scoped Clippy checks pass (25 focused cases, rc=0).
+### G5-SHELLS.9.draft-structure.inventory.session-model
+- [x] Root cause — native initial draft exposed zero structural Pieces, copies or materials (session contract rc=101).
+- [x] Addressed — named copies and bound materials publish, reflow, clear when open, and return on Undo/reopen (session contract rc=0).
+- [x] No regression — CLI state, seam edits, frozen exports and MCP cut scope pass (26 focused cases, rc=0).
 
-D532 proof at d356f7a4. The 1419 fixture enables the journal and checks the exact commit refusal (rc=0).
+D533 closed. After 257 edits, Undo beyond the core window returned `refused`
+(rc=101). The session bounds its history and returns `nothing_to_change` (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1419.
+Seed `0e468ab0`. STITCHCAD-G1-1420.

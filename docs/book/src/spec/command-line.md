@@ -206,7 +206,18 @@ For the folded panel and reciprocal pair example, the model candidate
 contains four named physical copies and 24 endpoint registrations on
 the current ledger. The draft's existing measurements and recipe stay
 in the model. The reference report shows the candidate at the current
-revision. Publishing it as the working command snapshot is separate.
+revision. When the draft validates, the session publishes the Pieces,
+copies and material catalog together at that revision. The same
+command snapshot holds the authored source and the validated inventory.
+
+For example, widening a fully bound panel keeps the panel and copy
+identities while re-evaluating the geometry. A width that makes the
+draft impossible to draw leaves the derived inventory open at that
+revision. The authored panel and its intended copy stay available for
+inspection and repair. Undo restores the previous validated snapshot.
+Replacing the panel with a draft that omits its copy list likewise
+leaves the derived inventory open. Reopening recomposes it from the
+saved measurements, recipe and draft bindings.
 
 ## An edit, an undo, and a saved project
 

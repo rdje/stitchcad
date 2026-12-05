@@ -108,8 +108,10 @@ checks the prior catalog and canonical declarations outside that scope.
 
 The commit publishes the validated source and structure together. An authorized
 `GetPieceList` at the new revision sees the new panel. Undo restores the previous
-snapshot and Redo restores the panel and its same cut copy. Saved-draft adapters
-currently preview their composed model separately in draft inspection.
+snapshot and Redo restores the panel and its same cut copy. The native session
+uses the measured inputs and authored draft bindings to publish the composed
+model during draft edits and measurement changes. Reopen rebuilds the saved
+revision from those inputs.
 [Inspect a saved draft](command-line.md#inspect-a-saved-draft)
 
 ## Actual Material assignment preview

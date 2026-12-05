@@ -4,6 +4,7 @@ use crate::artifact_profile::{
     write_profile_pdf, DraftComposition, DraftShrinkage, DxfProfileInputs, ProfilePlotPolicy,
 };
 use crate::design::{build, declaration, Identities, Input, DYNAMIC_ID_BASE};
+use crate::draft::{DraftModel, Drawing};
 use crate::outline::svg;
 use crate::release_manifest::{
     artifact_requests, candidate_path, check_attachments, check_candidate, declared_cut_scope,
@@ -28,7 +29,7 @@ use sc_core::{
         CommandRequest, CommandResult, CommandScope, CommandSnapshotContext, DesignRevision,
         MutationPayload, QueryPayload,
     },
-    design::{DesignInputs, DesignResourceLimits},
+    design::{DesignGarment, DesignInputs, DesignResourceLimits, DesignSewing},
     ontology::{
         AuthoredDraftPiece, EntityId, IdError, SelectedProfilePin, SelectedProfilePinDefinition,
     },
@@ -36,6 +37,7 @@ use sc_core::{
         FormulaCheckedStatementKind, FormulaRecipeExecutionLimits, FormulaScalarExecutionContext,
         FormulaSizeContext, FormulaToleranceContext,
     },
+    value::LengthDeclaration,
 };
 use sc_measure::DesignSources;
 use sc_profiles::{
@@ -45,7 +47,7 @@ use sc_profiles::{
 };
 use sc_store::{FilePath, Project, ProjectError, ProjectStore, Repository, Value};
 use sc_units::Length;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::num::{NonZeroU64, NonZeroUsize};
 use std::time::{Duration, SystemTime};
 
@@ -190,7 +192,7 @@ struct Session<R: Repository> {
     actor: CommandActorClaim,
     bus: CommandBus<DesignSources, LocalOperator>,
     inputs: Vec<Input>,
-    undo: Vec<CommandMutationGroup>,
+    undo: VecDeque<CommandMutationGroup>,
     redo: Vec<CommandMutationGroup>,
     next_id: u128,
     store: ProjectStore<R>,
@@ -233,22 +235,8 @@ struct FactoryProfileSelection<'a> {
 }
 
 impl<R: Repository> Session<R> {
-    fn fresh_id(&mut self) -> EntityId {
-        self.next_id += 1;
-        self.identities.nth(self.next_id)
-    }
-
     fn revision(&self) -> DesignRevision {
         self.bus.state().inputs().revision().clone()
-    }
-
-    fn context(
-        &mut self,
-        group: CommandGroupId,
-        revision: DesignRevision,
-    ) -> CommandMutationContext {
-        let key = CommandIdempotencyKey::from_entity_id(self.fresh_id());
-        CommandMutationContext::new(self.design, self.actor, revision, key, Some(group))
     }
 
     fn change(
@@ -268,26 +256,111 @@ impl<R: Repository> Session<R> {
         let ordinal = u128::try_from(at).unwrap_or(0);
         let replacement = declaration(self.identities, ordinal, value)
             .map_err(|message| Failure::at(step, "invalid_value", message))?;
-        let group_id = CommandGroupId::from_entity_id(self.fresh_id());
         let revision = expected.unwrap_or_else(|| self.revision());
-        let context = self.context(group_id, revision);
+        let mut inputs = self.inputs.clone();
+        if let Some(input) = inputs.get_mut(at) {
+            input.value = value;
+        }
+        let draft = if revision == self.revision() {
+            self.reflow_draft(step, &inputs, &replacement)?
+        } else {
+            None
+        };
+        let mut next_id = self.next_id;
+        let refused = |message| Failure::at(step, "refused", message);
+        let mut issue = || {
+            self.identities
+                .issue(&mut next_id)
+                .map_err(|error| refused(error.to_string()))
+        };
+        let group_id = CommandGroupId::from_entity_id(issue()?);
+        let mut context = || -> Result<_, Failure> {
+            let key = CommandIdempotencyKey::from_entity_id(issue()?);
+            Ok(CommandMutationContext::new(
+                self.design,
+                self.actor,
+                revision.clone(),
+                key,
+                Some(group_id),
+            ))
+        };
         let payload = MutationPayload::ChangeMeasurement(ChangeMeasurement::new(
             self.identities.measurement(ordinal),
             replacement,
         ));
-        let group =
-            CommandMutationGroup::new(group_id, vec![CommandMutation::new(context, payload)])
-                .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
+        let mut mutations = vec![CommandMutation::new(context()?, payload)];
+        if let Some(draft) = draft {
+            mutations.push(CommandMutation::new(
+                context()?,
+                MutationPayload::ChangeDrafting(draft),
+            ));
+        }
+        let group = CommandMutationGroup::new(group_id, mutations)
+            .map_err(|error| refused(error.to_string()))?;
         self.bus
             .commit_group(&group)
-            .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
-        if let Some(input) = self.inputs.get_mut(at) {
-            input.value = value;
-        }
-        self.undo.push(group);
-        self.redo.clear();
+            .map_err(|error| refused(error.to_string()))?;
+        self.inputs = inputs;
+        self.next_id = next_id;
+        self.record_edit(group);
         self.pattern = None;
         Ok(Value::Text(self.revision_text()))
+    }
+
+    fn record_edit(&mut self, group: CommandMutationGroup) {
+        if self.undo.len() == UNDO_DEPTH {
+            self.undo.pop_front();
+        }
+        self.undo.push_back(group);
+        self.redo.clear();
+    }
+
+    fn reflow_draft(
+        &self,
+        step: usize,
+        inputs: &[Input],
+        replacement: &LengthDeclaration,
+    ) -> Result<Option<ChangeDrafting>, Failure> {
+        let base = self.bus.state();
+        let (Some(document), Some(rows)) = (self.document(), base.authored_draft_pieces()) else {
+            return Ok(None);
+        };
+        let fail = |message| Failure::at(step, "draft", message);
+        let canonical = base
+            .inputs()
+            .inputs()
+            .with_length_declaration(replacement.clone())
+            .map_err(|error| fail(error.to_string()))?;
+        let model = self
+            .solved(step, inputs, Some(&document))
+            .and_then(|solved| {
+                self.evaluated(step, &solved)
+                    .map(|result| known_lengths(&solved, &result))
+            })
+            .ok()
+            .and_then(|known| {
+                crate::draft::drawing(
+                    &known,
+                    &document,
+                    &self.design_text,
+                    &self.revision_text(),
+                    None,
+                )
+                .ok()
+            })
+            .and_then(|drawing| drawing.model(&document, base, &canonical).ok());
+        let model = match model {
+            Some(model) => model,
+            None if has_draft_model(base) => {
+                crate::draft::clear_draft_model(base, &canonical).map_err(fail)?
+            }
+            None => return Ok(None),
+        };
+        Ok(Some(draft_model_change(
+            base.definition().drafting.clone(),
+            rows.to_vec(),
+            model,
+        )))
     }
 
     fn history(
@@ -296,8 +369,8 @@ impl<R: Repository> Session<R> {
         direction: CommandHistoryDirection,
     ) -> Result<Value, Failure> {
         let (name, source) = match direction {
-            CommandHistoryDirection::Undo => ("undo", self.undo.pop()),
-            CommandHistoryDirection::Redo => ("redo", self.redo.pop()),
+            CommandHistoryDirection::Undo => ("undo", self.undo.back()),
+            CommandHistoryDirection::Redo => ("redo", self.redo.last()),
         };
         let original = source.ok_or_else(|| {
             Failure::at(
@@ -306,7 +379,12 @@ impl<R: Repository> Session<R> {
                 format!("there is nothing to {name}"),
             )
         })?;
-        let key = CommandIdempotencyKey::from_entity_id(self.fresh_id());
+        let mut next_id = self.next_id;
+        let key = CommandIdempotencyKey::from_entity_id(
+            self.identities
+                .issue(&mut next_id)
+                .map_err(|error| Failure::at(step, "refused", error.to_string()))?,
+        );
         let context = CommandMutationContext::new(
             self.design,
             self.actor,
@@ -319,9 +397,10 @@ impl<R: Repository> Session<R> {
         self.bus
             .apply_history(&request)
             .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
+        self.next_id = next_id;
         match direction {
-            CommandHistoryDirection::Undo => self.redo.push(original),
-            CommandHistoryDirection::Redo => self.undo.push(original),
+            CommandHistoryDirection::Undo => self.redo.extend(self.undo.pop_back()),
+            CommandHistoryDirection::Redo => self.undo.extend(self.redo.pop()),
         }
         self.sync_inputs();
         self.pattern = None;
@@ -434,14 +513,15 @@ impl<R: Repository> Session<R> {
         let document = self.document_with(step, "balance_notches", Value::Object(entry))?;
         let candidate = self.prepare_document(step, document)?;
         let known = self.lengths_for(step, Some(&candidate.document))?;
-        crate::draft::draft(
+        let drawing = crate::draft::drawing(
             &known,
             &candidate.document,
             &self.design_text,
             &self.revision_text(),
+            None,
         )
         .map_err(fail)?;
-        self.commit_document(step, &candidate)?;
+        self.commit_document(step, &candidate, &drawing)?;
         Ok(Value::Text(self.revision_text()))
     }
 
@@ -478,11 +558,12 @@ impl<R: Repository> Session<R> {
         entry.remove("limit_um");
         let document = self.document_with(step, "trues", Value::Object(entry))?;
         let candidate = self.prepare_document(step, document)?;
-        let after = crate::draft::draft(
+        let after = crate::draft::drawing(
             &known,
             &candidate.document,
             &self.design_text,
             &self.revision_text(),
+            None,
         )
         .map_err(fail)?;
         let report =
@@ -493,7 +574,7 @@ impl<R: Repository> Session<R> {
                     .find(|item| item.seam == name)
                     .ok_or_else(|| fail(format!("no seam is named {name}")))
             };
-        let (was, now) = (report(&before)?, report(&after)?);
+        let (was, now) = (report(&before)?, report(&after.pattern)?);
         let moved = was.unexplained.abs();
         if moved > limit {
             return Err(fail(format!(
@@ -507,7 +588,7 @@ impl<R: Repository> Session<R> {
                 now.unexplained
             )));
         }
-        self.commit_document(step, &candidate)?;
+        self.commit_document(step, &candidate, &after)?;
         let mut result = BTreeMap::new();
         result.insert("moved_um".to_owned(), Value::Int(moved));
         result.insert("before".to_owned(), was.to_value());
@@ -524,20 +605,22 @@ impl<R: Repository> Session<R> {
     ) -> Result<Value, Failure> {
         let candidate = self.prepare_document(step, document)?;
         let known = self.lengths_for(step, Some(&candidate.document))?;
-        let pattern = crate::draft::draft(
+        let drawing = crate::draft::drawing(
             &known,
             &candidate.document,
             &self.design_text,
             &self.revision_text(),
+            None,
         )
         .map_err(|message| Failure::at(step, word, message))?;
-        self.commit_document(step, &candidate)?;
+        self.commit_document(step, &candidate, &drawing)?;
         let mut result = BTreeMap::new();
         result.insert("revision".to_owned(), Value::Text(self.revision_text()));
         result.insert(
             "repairs".to_owned(),
             Value::List(
-                pattern
+                drawing
+                    .pattern
                     .repairs
                     .iter()
                     .map(sc_artifacts::Repair::to_value)
@@ -591,7 +674,7 @@ impl<R: Repository> Session<R> {
             &document,
             &self.design_text,
             &self.revision_text(),
-            self.bus.state().inputs(),
+            self.bus.state(),
         )
         .map_err(fail)
     }
@@ -1394,6 +1477,16 @@ impl<R: Repository> Session<R> {
         from: &[Input],
         description: Option<&BTreeMap<String, Value>>,
     ) -> Result<Vec<Input>, Failure> {
+        self.solved_with_recipe(step, from, description, &self.recipe)
+    }
+
+    fn solved_with_recipe(
+        &self,
+        step: usize,
+        from: &[Input],
+        description: Option<&BTreeMap<String, Value>>,
+        recipe: &str,
+    ) -> Result<Vec<Input>, Failure> {
         let mut inputs = from.to_vec();
         let Some(description) = description else {
             return Ok(inputs);
@@ -1405,7 +1498,7 @@ impl<R: Repository> Session<R> {
         const KEPT: usize = 8;
         let key = format!(
             "{from:?}|{}|{}",
-            self.recipe,
+            recipe,
             Value::Object(description.clone()).to_text()
         );
         if let Some(answer) = self.fits_solved.borrow().get(&key) {
@@ -1413,7 +1506,7 @@ impl<R: Repository> Session<R> {
         }
         let fail = |message: String| Failure::at(step, "fit", message);
         // A closure has to hold at the answer. It need not hold at every value tried on the way there.
-        let recipe = without_asserts(&self.recipe);
+        let recipe = without_asserts(recipe);
         for item in listed {
             let item = item
                 .as_object()
@@ -1513,6 +1606,7 @@ impl<R: Repository> Session<R> {
         step: usize,
         text: &str,
         pieces: Vec<AuthoredDraftPiece>,
+        structural: Option<DraftModel>,
     ) -> Result<(), Failure> {
         let fail = |message: String| Failure::at(step, "draft", message);
         let maximum = self
@@ -1534,6 +1628,10 @@ impl<R: Repository> Session<R> {
             Some(pieces),
         )
         .map_err(fail)?;
+        let garment = match structural {
+            Some(model) => restore_draft_model(garment, model).map_err(fail)?,
+            None => garment,
+        };
         let mut bus = new_bus(
             garment,
             self.design,
@@ -1585,19 +1683,36 @@ impl<R: Repository> Session<R> {
         })
     }
 
-    fn commit_document(&mut self, step: usize, candidate: &PreparedDraft) -> Result<(), Failure> {
+    fn commit_document(
+        &mut self,
+        step: usize,
+        candidate: &PreparedDraft,
+        drawing: &Drawing,
+    ) -> Result<(), Failure> {
         if !candidate.changed {
             return Ok(());
         }
         let text = Value::Object(candidate.document.clone()).to_text();
         let pieces = crate::draft::authored_draft_pieces(&candidate.document)
             .map_err(|error| Failure::at(step, "draft", error))?;
+        let base = self.bus.state();
+        let canonical = base.inputs().inputs();
+        let structural = drawing.model(&candidate.document, base, canonical).ok();
         let mut next_id = candidate.next_id;
-        if self.bus.state().definition().drafting.is_empty() {
-            self.install_document(step, &text, pieces)?;
+        if base.definition().drafting.is_empty() {
+            self.install_document(step, &text, pieces, structural)?;
             self.next_id = next_id;
             return Ok(());
         }
+        let change = match structural {
+            Some(model) => draft_model_change(text, pieces, model),
+            None if has_draft_model(base) => {
+                let cleared = crate::draft::clear_draft_model(base, canonical)
+                    .map_err(|message| Failure::at(step, "draft", message))?;
+                draft_model_change(text, pieces, cleared)
+            }
+            None => ChangeDrafting::with_draft_pieces(text, pieces),
+        };
 
         let exhausted = |reason: IdError| Failure::at(step, "refused", reason.to_string());
         let mut issue = || self.identities.issue(&mut next_id).map_err(exhausted);
@@ -1610,8 +1725,7 @@ impl<R: Repository> Session<R> {
             key,
             Some(group_id),
         );
-        let payload =
-            MutationPayload::ChangeDrafting(ChangeDrafting::with_draft_pieces(text, pieces));
+        let payload = MutationPayload::ChangeDrafting(change);
         let group =
             CommandMutationGroup::new(group_id, vec![CommandMutation::new(context, payload)])
                 .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
@@ -1619,8 +1733,7 @@ impl<R: Repository> Session<R> {
             .commit_group(&group)
             .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
         self.next_id = next_id;
-        self.undo.push(group);
-        self.redo.clear();
+        self.record_edit(group);
         self.pattern = None;
         Ok(())
     }
@@ -1649,40 +1762,43 @@ impl<R: Repository> Session<R> {
             })?;
         let known = self.lengths_for(step, Some(description))?;
         // Refused here, before anything changes, if it cannot be drawn.
-        let prospective = crate::draft::draft(
+        let prospective = crate::draft::drawing(
             &known,
             description,
             &self.design_text,
             &self.revision_text(),
+            None,
         )
         .map_err(fail)?;
         crate::draft::assembly_layers(description)
             .map_err(|error| Failure::at(step, "layer_index_invalid", error))?;
-        declared_material_scope(&prospective, description)
+        declared_material_scope(&prospective.pattern, description)
             .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
         quote_issue(description)
             .map_err(|error| Failure::at(step, "quote_issue_invalid", error))?;
         if let Some(candidate) = &candidate {
-            declared_ease_scope(&prospective, description, &self.inputs, || Ok(&known))
-                .map_err(|error| Failure::at(step, "release_ease_scope_invalid", error))?;
-            declared_cut_scope(&prospective, description, |piece, edge| {
-                crate::draft::check_fold_edge(&known, description, &prospective, piece, edge)
+            declared_ease_scope(&prospective.pattern, description, &self.inputs, || {
+                Ok(&known)
+            })
+            .map_err(|error| Failure::at(step, "release_ease_scope_invalid", error))?;
+            declared_cut_scope(&prospective.pattern, description, |piece, edge| {
+                crate::draft::check_fold_edge(
+                    &known,
+                    description,
+                    &prospective.pattern,
+                    piece,
+                    edge,
+                )
             })
             .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
-            check_attachments(&prospective, description)
+            check_attachments(&prospective.pattern, description)
                 .map_err(|error| Failure::at(step, "release_sewing_scope_invalid", error))?;
-            notion_scope(&prospective, description, || Ok(&known))
+            notion_scope(&prospective.pattern, description, || Ok(&known))
                 .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?;
-            self.commit_document(step, candidate)?;
+            self.commit_document(step, candidate, &prospective)?;
         }
-        drop(prospective);
-        let pattern = crate::draft::draft(
-            &known,
-            description,
-            &self.design_text,
-            &self.revision_text(),
-        )
-        .map_err(fail)?;
+        let mut pattern = prospective.pattern;
+        pattern.revision = self.revision_text();
         let text = sc_artifacts::to_canonical_text(&pattern);
         let digest = sc_store::sha256_hex(text.as_bytes());
         let pieces = pattern
@@ -3090,6 +3206,27 @@ impl<R: Repository> Session<R> {
             .as_ref()
             .and_then(|draft| crate::draft::authored_draft_pieces(&draft.document).ok());
         let garment = build(self.design, revision, &inputs, &recipe, text, pieces).map_err(fail)?;
+        let model = drafting.as_ref().and_then(|draft| {
+            let solved = self
+                .solved_with_recipe(step, &inputs, Some(&draft.document), &recipe)
+                .ok()?;
+            let evaluated = self.tried(step, &solved, &recipe).ok()?;
+            let drawing = crate::draft::drawing(
+                &known_lengths(&solved, &evaluated),
+                &draft.document,
+                &self.design_text,
+                &garment.inputs().revision().to_string(),
+                None,
+            )
+            .ok()?;
+            drawing
+                .model(&draft.document, &garment, garment.inputs().inputs())
+                .ok()
+        });
+        let garment = match model {
+            Some(model) => restore_draft_model(garment, model).map_err(fail)?,
+            None => garment,
+        };
         let mut bus = new_bus(
             garment,
             self.design,
@@ -3112,6 +3249,45 @@ impl<R: Repository> Session<R> {
         self.base = saved.project;
         Ok(Value::Text(self.revision_text()))
     }
+}
+
+fn has_draft_model(garment: &DesignGarment<DesignSources>) -> bool {
+    garment.draft_material_count() != 0
+        || !garment.inputs().structure().pieces().pieces().is_empty()
+}
+
+fn draft_model_change(
+    text: String,
+    pieces: Vec<AuthoredDraftPiece>,
+    model: DraftModel,
+) -> ChangeDrafting {
+    ChangeDrafting::with_materials(
+        text,
+        pieces,
+        model.inputs.structure().clone(),
+        model.inputs.materials().clone(),
+        model.material_count,
+    )
+}
+
+fn restore_draft_model(
+    garment: DesignGarment<DesignSources>,
+    model: DraftModel,
+) -> Result<DesignGarment<DesignSources>, String> {
+    let rows = garment
+        .authored_draft_pieces()
+        .ok_or("a draft model needs authored pieces")?;
+    let mut definition = garment.definition().clone();
+    let mut sewing = definition.sewing.definition().clone();
+    sewing.inputs = model.inputs;
+    definition.sewing = DesignSewing::new(sewing).map_err(|error| error.to_string())?;
+    let garment =
+        DesignGarment::with_authored_draft_model(definition, rows.to_vec(), model.material_count)
+            .map_err(|error| error.to_string())?;
+    garment
+        .validate_current()
+        .map_err(|error| error.to_string())?;
+    Ok(garment)
 }
 
 fn project_design(project: &Project) -> Option<EntityId> {
@@ -3679,7 +3855,7 @@ impl<R: Repository> Running<R> {
             actor,
             bus,
             inputs,
-            undo: Vec::new(),
+            undo: VecDeque::new(),
             redo: Vec::new(),
             next_id,
             store,
@@ -4714,6 +4890,147 @@ mod tests {
     #![allow(clippy::expect_used, clippy::panic)]
     use super::*;
     use sc_core::command::CommandResumeError;
+
+    #[test]
+    fn session_undo_stops_at_the_core_history_window() {
+        let session = sc_store::parse(
+            r#"{
+            "format":1,"design":"01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "inputs":[{"token":"width","um":1}],"recipe":""
+        }"#,
+        )
+        .expect("fixture session");
+        let mut running = Running::open(&session, sc_store::MemoryRepository::new()).expect("open");
+        for width in 2..=(UNDO_DEPTH + 2) {
+            let change = sc_store::parse(&format!(
+                r#"{{"do":"change","token":"width","um":{width}}}"#
+            ))
+            .expect("change step");
+            running.step(&change).expect("accepted history entry");
+        }
+        let undo = sc_store::parse(r#"{"do":"undo"}"#).expect("undo step");
+        for _ in 0..UNDO_DEPTH {
+            running.step(&undo).expect("accepted undo");
+        }
+        let next_id = running.state.next_id;
+        let error = running.step(&undo).expect_err("history window exhausted");
+        assert_eq!(error.code(), "nothing_to_change");
+        assert_eq!(running.state.next_id, next_id);
+    }
+
+    #[test]
+    fn structural_draft_is_current_across_reflow_replacement_and_reopen() {
+        let value = |text| sc_store::parse(text).expect("fixture JSON");
+        let session = value(
+            r#"{
+            "format":1,"design":"01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "inputs":[{"token":"w","um":90000},{"token":"h","um":60000}],
+            "recipe":"let a: length = 10 mm\n"
+        }"#,
+        );
+        let draft = value(
+            r#"{
+            "do":"draft","style":"panel","size":"M","pieces":[{
+                "name":"panel","quantity":1,"start":["zero","zero"],"layer_index":2,
+                "edges":[
+                    {"name":"bottom","to":["w","zero"],"width":"zero","corner":"miter"},
+                    {"name":"right","to":["w","h"],"width":"zero","corner":"miter"},
+                    {"name":"top","to":["zero","h"],"width":"zero","corner":"miter"},
+                    {"name":"left","to":["zero","zero"],"width":"zero","corner":"miter"}],
+                "grain":[[["a","a"],["a","h"]]],
+                "cut_copies":[{"name":"one","orientation":"authored"}],
+                "cut_instructions":{"cutting_side":"face","mirroring":"single",
+                    "fold_edge":null,"fabric":"Main cloth","colorway":"natural"}
+            }],
+            "release_materials":{
+                "declarations":[{"id":"0000000000000000000000000A",
+                    "source":"0000000000000000000000000B","revision":7,"name":"Main cloth"}],
+                "assignments":{"panel":{"material_id":"0000000000000000000000000A"}}
+            }
+        }"#,
+        );
+        let mut running = Running::open(&session, sc_store::MemoryRepository::new()).expect("open");
+        let snapshot = |running: &Running<sc_store::MemoryRepository>| {
+            let state = &running.state;
+            let request = CommandRequest::Query(CommandQuery::new(
+                CommandSnapshotContext::new(state.design, state.actor, state.revision()),
+                QueryPayload::GetPieceList,
+            ));
+            let CommandResult::PieceList(list) = state
+                .bus
+                .execute(&request)
+                .expect("authorized structural inventory");
+            let structure = state.bus.state().inputs().structure();
+            (
+                list.pieces()
+                    .iter()
+                    .map(|piece| piece.id())
+                    .collect::<Vec<_>>(),
+                structure
+                    .cut_plan()
+                    .copies()
+                    .iter()
+                    .map(|copy| copy.definition().id)
+                    .collect::<Vec<_>>(),
+                state.bus.state().draft_material_count(),
+                structure.topology().registration_count(),
+            )
+        };
+        running.step(&draft).expect("publish initial panel");
+        let closed = snapshot(&running);
+        assert_eq!(
+            (closed.0.len(), closed.1.len(), closed.2, closed.3),
+            (1, 1, 1, 8)
+        );
+        assert_eq!(running.state.revision(), DesignRevision::initial());
+        running
+            .step(&value(r#"{"do":"change","token":"w","um":110000}"#))
+            .expect("reflow");
+        assert_eq!(snapshot(&running), closed);
+
+        running
+            .step(&value(r#"{"do":"change","token":"w","um":0}"#))
+            .expect("hold unworkable input");
+        let open = snapshot(&running);
+        assert_eq!((open.0.len(), open.1.len(), open.2, open.3), (0, 0, 0, 0));
+        running
+            .step(&value(r#"{"do":"undo"}"#))
+            .expect("restore closed drawing");
+        assert_eq!(snapshot(&running), closed);
+        running
+            .step(&value(r#"{"do":"redo"}"#))
+            .expect("restore open drawing");
+        assert_eq!(snapshot(&running), open);
+        running
+            .step(&value(r#"{"do":"undo"}"#))
+            .expect("restore width");
+
+        let Value::Object(mut incomplete) = draft else {
+            panic!("draft object")
+        };
+        let Some(Value::List(pieces)) = incomplete.get_mut("pieces") else {
+            panic!("authored pieces")
+        };
+        let Some(Value::Object(piece)) = pieces.first_mut() else {
+            panic!("panel")
+        };
+        piece.remove("cut_copies");
+        running
+            .step(&Value::Object(incomplete))
+            .expect("publish incomplete copy plan");
+        assert_eq!(snapshot(&running), open);
+        running
+            .step(&value(r#"{"do":"undo"}"#))
+            .expect("restore validated model");
+        assert_eq!(snapshot(&running), closed);
+        running
+            .step(&value(r#"{"do":"save"}"#))
+            .expect("save authored files");
+        running
+            .step(&value(r#"{"do":"reopen"}"#))
+            .expect("recompose saved model");
+        assert_eq!(snapshot(&running), closed);
+    }
 
     #[test]
     fn authored_core_rows_survive_draft_replacement_reopen_and_history() {

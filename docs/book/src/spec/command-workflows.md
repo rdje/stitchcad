@@ -64,8 +64,10 @@ a mirrored pair and explicitly leave the back fabric unresolved. Undo restores
 the prior quantities and declarations. Redo and reopen recover the pair and
 the exact unresolved reason. When a declaration is malformed, the typed row
 records that state and the saved-draft report retains the original source.
-D524 owns the bridge into the complete structural Piece inventory and the
-cross-adapter metadata proof.
+The native session publishes the validated structural Piece inventory when
+the boundary, physical copies and material declarations resolve. A measurement
+edit reconstructs the model at its new revision. History restores the model
+at the selected revision. D524 owns the cross-adapter metadata proof.
 [Parity table contract](command-layer.md#8-workflow-parity-and-the-table-that-proves-it)
 
 The draft source now comes from the same authorized `GetPieceList` result

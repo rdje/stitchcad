@@ -266,9 +266,13 @@ assignment changes. Each required property has a separate outstanding
 observation. Save and reopen preserve the material source edition and
 those identities.
 
+On reopen, the session composes the validated Piece inventory, named copies
+and materials from the saved inputs and bindings. The project keeps the
+authored fields as the source for that revision.
+
 **The drawing itself is not saved,** because derived data is never authoritative: reopening draws it again, and it comes out to the same bytes. So two designs whose pieces have identical contours and different recipes stay two designs. One whose width follows an input moves when that input changes, and one that states the same number does not. A file a factory receives cannot show that difference, and the project can.
 
-Saving what was loaded writes nothing and leaves every byte, in any locale and time zone. Revisions carry on across a reopen, and none is issued twice. Undo history does not cross one, and an `undo` right after a reopen says there is nothing to undo.
+Saving what was loaded writes nothing and leaves every byte, in any locale and time zone. Revisions carry on across a reopen, and none is issued twice. The current session keeps up to 256 reversible edits. An `undo` after that window is exhausted or immediately after reopening reports that there is nothing to undo.
 
 A reopen replaces the working draft only after the saved state and its counters pass
 validation. For example, if the saved revision exceeds its issuance counter, the

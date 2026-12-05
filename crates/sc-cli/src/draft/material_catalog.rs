@@ -2,6 +2,7 @@
 use super::{piece_identity::canonical_id, Fields};
 use crate::release_manifest::material_sources;
 use sc_core::{
+    design::DesignGarment,
     ontology::{
         EntityId, Material, MaterialDefinition, MaterialInventory, MaterialProperty,
         MaterialPropertyDeclaration,
@@ -12,6 +13,7 @@ use sc_core::{
         ScalarInputState,
     },
 };
+use sc_measure::DesignSources;
 use sc_profiles::State;
 use sc_store::Value;
 use std::collections::BTreeMap;
@@ -145,14 +147,34 @@ pub(super) fn bind_properties(
     Ok(())
 }
 
+pub(super) struct DraftCatalog {
+    pub(super) inputs: CanonicalInputs,
+    pub(super) materials: MaterialInventory,
+    pub(super) draft_count: usize,
+}
+
+fn before_draft<T>(items: &[T], draft_count: usize) -> Result<&[T], String> {
+    items
+        .len()
+        .checked_sub(draft_count)
+        .and_then(|end| items.get(..end))
+        .ok_or_else(|| "invalid existing draft material scope".to_owned())
+}
+
 pub(super) fn build(
     description: &Fields,
-    base: &CanonicalInputs,
-) -> Result<(CanonicalInputs, MaterialInventory), String> {
+    base: &DesignGarment<DesignSources>,
+    canonical: &CanonicalInputs,
+) -> Result<DraftCatalog, String> {
     let sources = material_sources(description)?;
     let bindings = saved_bindings(description)?;
-    let mut lengths = base.lengths().to_vec();
-    let mut scalars = base.scalars().to_vec();
+    let prior_count = base.draft_material_count();
+    let flag_count = prior_count
+        .checked_mul(PROPERTIES.len() - 1)
+        .ok_or("invalid existing draft flag scope")?;
+    let mut lengths = before_draft(canonical.lengths(), prior_count)?.to_vec();
+    let mut scalars = before_draft(canonical.scalars(), flag_count)?.to_vec();
+    let mut materials = before_draft(base.inputs().materials().materials(), prior_count)?.to_vec();
     let mut definitions = Vec::new();
     for row in sources.into_iter().flat_map(|scope| scope.declarations) {
         let &[width, nap, directional_print, striped, checked] = bindings
@@ -198,15 +220,19 @@ pub(super) fn build(
             shrinkage: None,
         });
     }
-    let inputs = CanonicalInputs::with_logicals(lengths, scalars, base.logicals().clone())
+    let inputs = CanonicalInputs::with_logicals(lengths, scalars, canonical.logicals().clone())
         .map_err(|error| error.to_string())?;
-    let materials = definitions
-        .into_iter()
-        .map(|definition| Material::new(definition, &inputs).map_err(|error| error.to_string()))
-        .collect::<Result<Vec<_>, _>>()?;
-    let inventory =
+    let draft_count = definitions.len();
+    for definition in definitions {
+        materials.push(Material::new(definition, &inputs).map_err(|error| error.to_string())?);
+    }
+    let materials =
         MaterialInventory::new(materials, &inputs).map_err(|error| error.to_string())?;
-    Ok((inputs, inventory))
+    Ok(DraftCatalog {
+        inputs,
+        materials,
+        draft_count,
+    })
 }
 
 fn material_records(
@@ -263,14 +289,11 @@ fn material_records(
         .collect()
 }
 
-pub(super) fn record(
-    description: &Fields,
-    catalog: &Result<(CanonicalInputs, MaterialInventory), String>,
-) -> Value {
+pub(super) fn record(description: &Fields, catalog: &Result<DraftCatalog, String>) -> Value {
     let records = catalog
         .as_ref()
         .map_err(Clone::clone)
-        .and_then(|(inputs, inventory)| material_records(description, inputs, inventory));
+        .and_then(|catalog| material_records(description, &catalog.inputs, &catalog.materials));
     let fields = match records {
         Ok(materials) => BTreeMap::from([
             (

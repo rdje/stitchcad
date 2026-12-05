@@ -204,6 +204,17 @@ impl<H: DesignReferenceHost> DesignGarment<H> {
         Self::new_with_draft(definition, Some(pieces), 0)
     }
 
+    /// Restore a validated draft model with its authored rows and material ownership.
+    /// # Errors
+    /// Returns missing source, invalid draft bindings or the original garment construction cause.
+    pub fn with_authored_draft_model(
+        definition: DesignGarmentDefinition<H>,
+        pieces: Vec<AuthoredDraftPiece>,
+        draft_material_count: usize,
+    ) -> Result<Self, DesignGarmentError<H::Error>> {
+        Self::new_with_draft(definition, Some(pieces), draft_material_count)
+    }
+
     pub(crate) fn new_with_draft(
         definition: DesignGarmentDefinition<H>,
         authored_draft_pieces: Option<Vec<AuthoredDraftPiece>>,

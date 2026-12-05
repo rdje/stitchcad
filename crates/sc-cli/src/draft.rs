@@ -5,11 +5,12 @@ use sc_artifacts::{
     ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam,
     SeamSide, Text, WALK_TOLERANCE,
 };
-use sc_core::design::DesignInputs;
+use sc_core::design::{DesignGarment, DesignInputs};
 use sc_core::ontology::{
-    AuthoredDeclaration, AuthoredDraftPiece, DirectedEdge, Direction, EdgeRef, EntityId,
+    AuthoredDeclaration, AuthoredDraftPiece, CutPlan, DirectedEdge, Direction, EdgeRef, EntityId,
     IdentityLedger, NotchProfileBindings, PieceInventory, TopologyEdit,
 };
+use sc_core::value::CanonicalInputs;
 use sc_geometry::{segment_stays_inside, Corner, Curve, Offset, Outline, Point};
 use sc_measure::DesignSources;
 use sc_profiles::{check_cut_intersections, GeometryRejection, State};
@@ -1402,49 +1403,37 @@ pub(super) fn references(
     description: &Fields,
     design: &str,
     revision: &str,
-    base: &DesignInputs<DesignSources>,
+    base: &DesignGarment<DesignSources>,
 ) -> Result<Value, String> {
     let drawn = drawing(lengths, description, design, revision, None)?;
     let topology = match drawn.bound_net_ledger(description)? {
         Some(ledger) => {
             let boundaries = drawn.bound_piece_boundaries(description)?;
-            let inventory = piece_structure::structural_inventory(
-                &drawn.pattern,
+            let components = drawn.model_components(
                 description,
                 &boundaries,
                 &ledger,
+                base,
+                base.inputs().inputs(),
             );
-            let copy_plan = inventory
-                .as_ref()
-                .map_err(Clone::clone)
-                .and_then(|pieces| piece_copies::cut_plan(description, pieces));
-            let catalog = material_catalog::build(description, base.inputs());
             let mut reports = BTreeMap::from([
                 (
                     "structural_inventory".to_owned(),
-                    structural_inventory_record(&inventory),
+                    structural_inventory_record(&components.pieces),
                 ),
-                ("cut_copy_plan".to_owned(), piece_copies::record(&copy_plan)),
+                (
+                    "cut_copy_plan".to_owned(),
+                    piece_copies::record(&components.copies),
+                ),
                 (
                     "material_catalog".to_owned(),
-                    material_catalog::record(description, &catalog),
+                    material_catalog::record(description, &components.catalog),
                 ),
             ]);
-            let candidate = inventory.and_then(|pieces| {
-                let (cut_plan, _) = copy_plan?;
-                let (inputs, materials) = catalog?;
-                piece_structure::model_candidate(
-                    base,
-                    inputs,
-                    materials,
-                    pieces,
-                    cut_plan,
-                    ledger.clone(),
-                )
-            });
+            let candidate = components.compose(base.inputs(), ledger.clone());
             reports.insert(
                 "model_candidate".to_owned(),
-                piece_structure::model_record(candidate),
+                piece_structure::model_record(candidate.map(|model| model.inputs)),
             );
             Some(net_topology_report(
                 &ledger,
@@ -1567,7 +1556,7 @@ fn structural_inventory_record(inventory: &Result<PieceInventory, String>) -> Va
     Value::Object(fields)
 }
 
-fn drawing(
+pub(super) fn drawing(
     lengths: &Lengths,
     description: &Fields,
     design: &str,
@@ -2374,12 +2363,61 @@ pub fn solve_fit(
 }
 
 // A drawing, and what each reference in it came to.
-struct Drawing {
-    pattern: Pattern,
+pub(super) struct Drawing {
+    pub(super) pattern: Pattern,
     edge_tables: Tables,
     references: Vec<Value>,
     open_seams: Vec<String>,
     radius_rejection: Option<GeometryRejection>,
+}
+
+pub(super) struct DraftModel {
+    pub(super) inputs: DesignInputs<DesignSources>,
+    pub(super) material_count: usize,
+}
+
+struct DraftComponents<'a> {
+    pieces: Result<PieceInventory, String>,
+    copies: Result<(CutPlan, Vec<&'a str>), String>,
+    catalog: Result<material_catalog::DraftCatalog, String>,
+}
+
+impl DraftComponents<'_> {
+    fn compose(
+        self,
+        base: &DesignInputs<DesignSources>,
+        ledger: IdentityLedger,
+    ) -> Result<DraftModel, String> {
+        let pieces = self.pieces?;
+        let (copies, _) = self.copies?;
+        let catalog = self.catalog?;
+        let inputs = piece_structure::model_candidate(
+            base,
+            catalog.inputs,
+            catalog.materials,
+            pieces,
+            copies,
+            ledger,
+        )?;
+        Ok(DraftModel {
+            inputs,
+            material_count: catalog.draft_count,
+        })
+    }
+}
+
+pub(super) fn clear_draft_model(
+    base: &DesignGarment<DesignSources>,
+    canonical: &CanonicalInputs,
+) -> Result<DraftModel, String> {
+    DraftComponents {
+        pieces: PieceInventory::new(vec![]).map_err(|error| error.to_string()),
+        copies: CutPlan::new(vec![], &[])
+            .map(|plan| (plan, vec![]))
+            .map_err(|error| error.to_string()),
+        catalog: material_catalog::build(&Fields::new(), base, canonical),
+    }
+    .compose(base.inputs(), IdentityLedger::new())
 }
 
 struct PieceBoundary {
@@ -2424,6 +2462,42 @@ impl PieceBoundary {
 }
 
 impl Drawing {
+    pub(super) fn model(
+        &self,
+        description: &Fields,
+        base: &DesignGarment<DesignSources>,
+        canonical: &CanonicalInputs,
+    ) -> Result<DraftModel, String> {
+        let ledger = self
+            .bound_net_ledger(description)?
+            .ok_or("no saved boundary ledger")?;
+        let boundaries = self.bound_piece_boundaries(description)?;
+        self.model_components(description, &boundaries, &ledger, base, canonical)
+            .compose(base.inputs(), ledger)
+    }
+
+    fn model_components<'a>(
+        &self,
+        description: &'a Fields,
+        boundaries: &[PieceBoundary],
+        ledger: &IdentityLedger,
+        base: &DesignGarment<DesignSources>,
+        canonical: &CanonicalInputs,
+    ) -> DraftComponents<'a> {
+        let pieces =
+            piece_structure::structural_inventory(&self.pattern, description, boundaries, ledger);
+        let copies = pieces
+            .as_ref()
+            .map_err(Clone::clone)
+            .and_then(|pieces| piece_copies::cut_plan(description, pieces));
+        let catalog = material_catalog::build(description, base, canonical);
+        DraftComponents {
+            pieces,
+            copies,
+            catalog,
+        }
+    }
+
     fn bound_piece_boundaries(&self, description: &Fields) -> Result<Vec<PieceBoundary>, String> {
         authored_draft_pieces(description)?
             .into_iter()
