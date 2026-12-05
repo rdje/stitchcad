@@ -164,7 +164,8 @@ def capture_fixture(label, script=None):
 def cases():
     names = ['unregistered chapter', 'missing indexed chapter', 'missing source target',
              'missing source anchor', 'missing rendered chapter', 'missing rendered anchor',
-             'stale G0 status', 'missing public MTM API', 'missing formula proof boundary',
+             'missing availability route', 'missing command reference', 'missing public MTM API',
+             'missing formula proof boundary',
              'stale statement contract count', 'missing statement contract marker']
     ns = module()
     names += ['retired formula claim:%s:%d' % (chapter, ordinal)
@@ -283,7 +284,7 @@ def omission_controls(root):
     )
     for before, after, reason in faults:
         assert script.count(before) == 1
-        expect_red(lambda: capture_mutation(root, 'stale G0 status', script.replace(before, after, 1)), reason)
+        expect_red(lambda: capture_mutation(root, 'missing availability route', script.replace(before, after, 1)), reason)
     for name, before, after in (
         ('retired formula claim:syntax:0', '        mutation_plan(path, activate=True)\n        path.write_text(intro +', '        path.write_text(intro +'),
         ('missing source target', '        mutation_plan(selected, activate=True)\n        with (source / "introduction.md").open("a") as stream:\n            stream.write("\\n[Missing](missing-chapter.md)\\n")', '        with (source / "introduction.md").open("a") as stream:\n            stream.write("\\n[Missing](missing-chapter.md)\\n")'),
@@ -778,7 +779,7 @@ if __name__ == '__main__':
         root = capture_fixture('positive')
         for name in cases():
             capture_mutation(root, name)
-        capture_mutation(root, 'stale G0 status', relative=True)
+        capture_mutation(root, 'missing availability route', relative=True)
         print('publication mutation captures:', len(cases()), 'branches; one relative-root positive; complete inputs/mutable/files/stores; exact restoration')
         omission_controls(root)
         physical_controls()

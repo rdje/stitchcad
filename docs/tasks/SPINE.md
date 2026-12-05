@@ -128,7 +128,7 @@ mechanically-enforced form:
   Status: `done` (1451, D552, G2-07). The draft refuses duplicate names before a repeated Piece can receive an identity. Full push gates remain open.
 
 - ID: `SPINE.24.history.scratch-fixtures` `done` (1452, D554). Retired screenshot copies removed after exact comparison with 9bbc0bff. All three affected entry checks pass.
-- ID: `SPINE.24.history.book-routes` `pending` (D553). Publication refuses the current introduction's missing obsolete G1 sentence. Verify the canonical availability routes.
+- ID: `SPINE.24.history.book-routes` `done` (1453, D553). The introduction points to availability, which links the command references and feature matrix. The probe checks those routes.
 - ID: `SPINE.24.history.glossary` `pending` (D555). Generate the 311-row A–Z index in the book build and protect the staged source.
 - ID: `SPINE.24.history.glossary-history` `pending` (D555). Outgoing 8ca623ea introduces the generated index blob. Verify a clean publication range before push.
 - ID: `SPINE.24.history.tree-coverage` `pending` (D556). `make probes` reports G5 unowned after metadata compaction. Restore recognized ownership.
@@ -506,6 +506,11 @@ the director rather than patched here (session directive §21: other repositorie
 ## Acceptance Checklist
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
+
+### SPINE.24.history.book-routes
+- [x] **ROOT CAUSE (WHY + WHERE)** — `make probes` returned `TEXT_STATUS: intro G1 scope` after f47448b3 removed the obsolete sentence (rc=2).
+- [x] **ADDRESSED (verified)** — `run_book_publication_probes.sh` passed 51 controls including both broken routes. Native search passed 14 cases (rc=0).
+- [x] **NO REGRESSION** — `capture_mutation` and `omission_controls` passed both copied routes and 13 guarded omission controls (rc=0).
 
 ### SPINE.24.history.scratch-fixtures
 - [x] Root cause — `make probes` failed on an unexpected copied-book entry (rc=2). Ten ignored PNGs matched the retired 53091-byte Git blob exactly.

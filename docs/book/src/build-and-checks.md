@@ -738,6 +738,10 @@ bash scripts/check_roadmap_lock.sh --self-test
 The lock cannot tell whether a commit really advances the clause it names. That stays the author's
 judgment, which is why the gauge counts clauses met rather than commits.
 
+The publication probe checks that the introduction reaches the availability page and that the
+availability page links the command references and feature matrix. The roadmap checker compares the
+availability counts with the clause tables.
+
 ## Formula documentation currency
 
 The publication probes watch current scope in nine formula annexes against public expression,

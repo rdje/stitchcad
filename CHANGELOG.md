@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1453 — check the book's current availability routes (D553)
+
 ## STITCHCAD-G1-1452 — remove retired screenshot copies from formula fixtures (D554)
 
 ## STITCHCAD-G1-1451 — name duplicate draft pieces (D552)

@@ -226,7 +226,8 @@ def mutation_target(root, name):
         "missing source anchor": SOURCE / "introduction.md",
         "missing rendered chapter": HTML / "learn/design-to-pattern.html",
         "missing rendered anchor": HTML / "introduction.html",
-        "stale G0 status": SOURCE / "introduction.md",
+        "missing availability route": SOURCE / "introduction.md",
+        "missing command reference": SOURCE / "availability.md",
         "missing public MTM API": Path("crates/sc-measure/src/mtm_chart.rs"),
     }
     if name not in paths:
@@ -707,9 +708,10 @@ def check(root):
                 "STATUS_ROADMAP", section)
     intro = (source / "introduction.md").read_text()
     availability = (source / "availability.md").read_text()
-    require("G1 executable foundations are in progress." in intro, "TEXT_STATUS", "intro G1 scope")
-    require("not a finished drafting application" in intro and "not a claim that a feature ships today" in availability,
-            "TEXT_STATUS", "existing libraries versus future specification")
+    require("availability.md" in chapters(intro), "TEXT_STATUS", "introduction must link to availability.md")
+    availability_routes = {"spec/command-line.md", "spec/api-and-mcp.md", "spec/feature-matrix.md"}
+    require(availability_routes <= set(chapters(availability)), "TEXT_STATUS",
+            "availability must link to the command references and feature matrix")
     formula_scope(root)
     return PublicationResult(len(registered), len(current_rows), source_links, rendered_links)
 
@@ -754,12 +756,13 @@ def fixture(root, destination):
         shutil.copy2(root / file, target)
 
 
-def replace(file, old, new):
+def replace(file, old, new, *, all_matches=False):
     mutation_plan(file)
     text = file.read_text()
-    require(text.count(old) == 1, "FIXTURE_ANCHOR", old)
+    matches = text.count(old)
+    require(matches > 0 if all_matches else matches == 1, "FIXTURE_ANCHOR", old)
     mutation_plan(file, activate=True)
-    file.write_text(text.replace(old, new, 1))
+    file.write_text(text.replace(old, new, matches if all_matches else 1))
 
 
 def currency_refusal(checker, root):
@@ -823,8 +826,10 @@ def mutate(root, name):
         mutation_plan(selected, activate=True)
         with (root / HTML / "introduction.html").open("a") as stream:
             stream.write('<a href="availability.html#absent-section">Missing</a>')
-    elif name == "stale G0 status":
-        replace(source / "introduction.md", "G1 executable foundations are in progress.", "The project is in gate G0.")
+    elif name == "missing availability route":
+        replace(selected, "](availability.md)", "](topic-index.md)", all_matches=True)
+    elif name == "missing command reference":
+        replace(selected, "](spec/api-and-mcp.md)", "](topic-index.md)", all_matches=True)
     elif name == "missing public MTM API":
         replace(root / "crates/sc-measure/src/mtm_chart.rs", "pub struct MtmChart {", "pub struct RetiredChart {")
     else:
@@ -865,7 +870,8 @@ def main():
         "missing source anchor": "SOURCE_ANCHOR",
         "missing rendered chapter": "RENDER_CHAPTER",
         "missing rendered anchor": "RENDER_ANCHOR",
-        "stale G0 status": "TEXT_STATUS",
+        "missing availability route": "TEXT_STATUS",
+        "missing command reference": "TEXT_STATUS",
         "missing public MTM API": "API_STATUS",
     }
     for chapter, claims in FORMULA_SCOPE.items():
