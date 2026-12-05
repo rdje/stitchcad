@@ -8,8 +8,8 @@ use super::{
 };
 use sc_artifacts::Line;
 use sc_core::ontology::{
-    DeterministicIdGenerator, Direction, EdgeRef, EntityId, IdGenerator, IdentityLedger, LocalTag,
-    OffsetInterval, Param, Rational, Resolution, ResolvedRef, SplitSide,
+    DeterministicIdGenerator, Direction, EdgeRef, EntityId, IdError, IdGenerator, IdentityLedger,
+    LocalTag, OffsetInterval, Param, Rational, Resolution, ResolvedRef, SplitSide,
 };
 use sc_geometry::{Allowance, Corner, Curve, Point};
 use sc_store::Value;
@@ -73,11 +73,66 @@ enum Settled {
     },
 }
 
+#[derive(Clone, Debug)]
+struct EdgeOperationIds {
+    local: DeterministicIdGenerator,
+    declaration: Option<EntityId>,
+}
+
+impl IdGenerator for EdgeOperationIds {
+    fn next_id(&mut self) -> Result<EntityId, IdError> {
+        let id = self.local.next_id()?;
+        if self.declaration == Some(id) {
+            self.local.next_id()
+        } else {
+            Ok(id)
+        }
+    }
+}
+
+#[cfg(test)]
+mod bound_declaration_tests {
+    #![allow(clippy::expect_used)]
+    use super::*;
+
+    #[test]
+    fn a_bound_declaration_creates_the_edge_the_split_references() {
+        let lengths = BTreeMap::from([("zero".to_owned(), 0), ("side".to_owned(), 10_000)]);
+        let description = sc_store::parse(
+            r#"{"start":["zero","zero"],"edges":[{"name":"bottom","to":["side","zero"],"width":"zero","corner":"miter"}]}"#,
+        )
+        .expect("an edge declaration");
+        let split = sc_store::parse(r#"{"edge":"bottom","at":"1/2","into":["near","far"]}"#)
+            .expect("a split");
+        let declaration = EntityId::from_bits(2);
+        let mut edges = Edges::describe(
+            &lengths,
+            description.as_object().expect("boundary"),
+            Some(declaration),
+        )
+        .expect("bind the boundary");
+        let original = edges.runs.first().expect("original edge").edge;
+        assert_eq!(original, EdgeRef::new(declaration, LocalTag::FIRST));
+        edges
+            .split(
+                split.as_object().expect("split fields"),
+                "split bottom".to_owned(),
+            )
+            .expect("split bound edge");
+        let operation = edges.ledger.journal().last().expect("split journal entry");
+        assert_ne!(operation.operation(), declaration);
+        assert!(matches!(
+            operation.edit(), sc_core::ontology::TopologyEdit::Split { source, .. }
+            if *source == original
+        ));
+    }
+}
+
 /// A piece's boundary as it is being described: its curves, each one's allowance, and which edge each one is part of.
 #[derive(Clone, Debug)]
 pub(super) struct Edges {
     ledger: IdentityLedger,
-    ids: DeterministicIdGenerator,
+    ids: EdgeOperationIds,
     runs: Vec<Run>,
     pub(super) curves: Vec<Curve>,
     pub(super) allowances: Vec<Allowance>,
@@ -151,7 +206,11 @@ fn distance_to_line(line: &[Point], at: (f64, f64)) -> f64 {
 
 impl Edges {
     /// A boundary from a piece's description, every edge declared in the ledger.
-    pub(super) fn describe(lengths: &Lengths, fields: &Fields) -> Result<Self, String> {
+    pub(super) fn describe(
+        lengths: &Lengths,
+        fields: &Fields,
+        declaration: Option<EntityId>,
+    ) -> Result<Self, String> {
         let start = super::point(lengths, required(fields, "start")?)?;
         let listed = required(fields, "edges")?
             .as_list()
@@ -189,7 +248,10 @@ impl Edges {
             from = to;
         }
         let mut ledger = IdentityLedger::new();
-        let mut ids = DeterministicIdGenerator::new();
+        let mut ids = EdgeOperationIds {
+            local: DeterministicIdGenerator::new(),
+            declaration,
+        };
         let mut runs = Vec::with_capacity(names.len());
         let mut seen = BTreeSet::new();
         if !names.is_empty() {
@@ -197,7 +259,8 @@ impl Edges {
                 .map(|slot| u32::try_from(slot).map(LocalTag::new))
                 .collect::<Result<_, _>>()
                 .map_err(|_| "a piece has too many edges".to_owned())?;
-            let operation = ids.next_id().map_err(|error| error.to_string())?;
+            let local_declaration = ids.local.next_id().map_err(|error| error.to_string())?;
+            let operation = declaration.unwrap_or(local_declaration);
             let edges = ledger
                 .declare_tagged_edges(operation, &tags)
                 .map_err(|error| error.to_string())?;

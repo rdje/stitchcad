@@ -102,7 +102,7 @@ pub fn curve_counts(
             .as_text()
             .ok_or("a piece has a name")?;
         for (_, lengths) in at_sizes {
-            let (edges, _) = boundary(lengths, item, name, &[])?;
+            let (edges, _) = boundary(lengths, item, name, &[], None)?;
             let here = counts.entry(name.to_owned()).or_default();
             if here.is_empty() {
                 here.resize(edges.curves.len(), 1);
@@ -136,7 +136,7 @@ pub fn nest_at(
         let name = required(item, "name")?
             .as_text()
             .ok_or("a piece has a name")?;
-        let (edges, _) = boundary(lengths, item, name, &[])?;
+        let (edges, _) = boundary(lengths, item, name, &[], None)?;
         let wanted = counts.get(name).ok_or("a piece has no counts")?;
         let mut net = Vec::new();
         for (curve, segments) in edges.curves.iter().zip(wanted) {

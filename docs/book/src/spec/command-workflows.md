@@ -70,9 +70,10 @@ and mirror sources. For example, a mirrored back piece with no layer of
 its own inherits the source back's layer. The session can also return
 those names, quantities and mirror sources after reopening, before
 drawing. This read follows the authored description and preserves open
-cut and material declarations. Authoring now binds each piece to an ID
-that the saved source and draft history carry together. The typed
-structural inventory remains open.
+cut and material declarations. The saved source holds a piece ID and its
+original boundary declaration. Drawing uses the declaration when creating
+edge references, and a mirror uses its source's declaration. Later edit IDs
+and the typed structural inventory remain open.
 [Inspect a saved draft](command-line.md#inspect-a-saved-draft)
 
 The actual native acceptance follows every registered stage through CommandBus using complete real

@@ -133,12 +133,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.6.evidence-citations` `done` (1262).
 - ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263).
 - ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264).
-- ID: `G5-SHELLS.6.evidence-observation` `done` (1265).
-- ID: `G5-SHELLS.6.evidence-observation.save` `done` (1266).
-- ID: `G5-SHELLS.6.evidence-observation.web` `done` (1267).
-- ID: `G5-SHELLS.6.evidence-observation.web.save` `done` (1268).
-- ID: `G5-SHELLS.6.evidence-observation.native` `done` (1269).
-- ID: `G5-SHELLS.6.evidence-observation.native.save` `done` (1270).
+- Six closed evidence observation leaves (1265–70): `git show 3440d24c:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271).
 - ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272).
 - ID: `G5-SHELLS.6.evidence-withdrawal.web` `done` (1273).
@@ -156,8 +151,10 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.source-inspection` `done` (1397).
 - ID: `G5-SHELLS.9.draft-structure.identity` `done` (1402, stable saved piece IDs).
 - ID: `G5-SHELLS.9.draft-structure.identity.reopen` `done` (1401, D527, atomic restore).
-- ID: `G5-SHELLS.9.draft-structure.edge-bindings` `pending` (bind piece-scoped edge references in structural ledger).
+- ID: `G5-SHELLS.9.draft-structure.edge-bindings` `in_progress` (bind piece-scoped edge references in structural ledger).
+- ID: `G5-SHELLS.9.draft-structure.edge-bindings.declarations` `done` (1404).
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings.operation-reuse` `done` (1403, D529).
+- ID: `G5-SHELLS.9.draft-structure.edge-bindings.edits` `pending` (bind authored split/merge/reverse/delete operations).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -190,13 +187,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.edge-bindings` | `pending` | Connect drafted edges to structural ledger. |
+| 1 | `G5-SHELLS.9.draft-structure.edge-bindings.edits` | `pending` | Bind authored edge edits. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.edge-bindings.operation-reuse
-- [x] Root cause — a fresh generator issued an existing edge under operation 1 (contract rc=101).
-- [x] Addressed — six generated edit paths refuse creation or noncreating operation reuse before changing topology (4 contract tests rc=0).
-- [x] No regression — 31 core fold tests, mirrored references and mdBook all pass (rc=0).
+### G5-SHELLS.9.draft-structure.edge-bindings.declarations
+- [x] Root cause — saved pieces exposed no declaration and net edge generators all began at 1 (saved boundary test rc=101).
+- [x] Addressed — distinct saved declarations create actual net edges and survive split/reopen; mirrors share their source (2 focused tests rc=0).
+- [x] No regression — preserved carrier positions, golden drawing bytes, legacy project bytes and API/MCP equality (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1403.
+Seed `0e468ab0`. STITCHCAD-G1-1404.

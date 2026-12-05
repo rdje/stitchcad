@@ -4,7 +4,7 @@ use sc_artifacts::{
     ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam,
     SeamSide, Text, WALK_TOLERANCE,
 };
-use sc_core::ontology::NotchProfileBindings;
+use sc_core::ontology::{EntityId, NotchProfileBindings};
 use sc_geometry::{segment_stays_inside, Corner, Curve, Offset, Outline, Point};
 use sc_profiles::{check_cut_intersections, GeometryRejection};
 use sc_store::Value;
@@ -22,7 +22,7 @@ pub use equivalence::{classes, compare_size, FORMAT, NUMERICAL};
 pub use extremes::{checks_on, Check};
 pub use grade::{derive_table, reconstruct, Conflict};
 pub use modes::{curve_counts, nest_at, rule_points, without_mirrors};
-pub(super) use piece_identity::{bind_piece_ids, validate_piece_ids};
+pub(super) use piece_identity::{bind_draft_ids, validate_draft_ids};
 
 /// The geometric tolerance for internal drafting, in micrometres: the 10 µm class of the units chapter.
 pub const TOLERANCE: i64 = 10;
@@ -102,18 +102,29 @@ fn draft_pieces(
 
 pub(super) fn inspect_draft_pieces(description: &Fields) -> Result<Value, String> {
     let identities = piece_identity::saved_piece_ids(description)?;
+    let mut declarations = piece_identity::edge_declarations(description)?;
     let rows = draft_pieces(description)?
         .map(|piece| {
             let piece = piece?;
             let identity = identities
                 .get(piece.name)
                 .map_or(Value::Null, |id| Value::Text(id.to_string()));
+            let declaration = declarations
+                .get(piece.mirror_of.unwrap_or(piece.name))
+                .copied();
+            if let Some(operation) = declaration {
+                declarations.insert(piece.name, operation);
+            }
             let mirror = piece
                 .mirror_of
                 .map_or(Value::Null, |name| Value::Text(name.to_owned()));
             let cut = piece.fields.get("cut_instructions").cloned().unwrap_or(Value::Null);
             Ok(Value::Object(BTreeMap::from([
                 ("id".to_owned(), identity),
+                (
+                    "edge_declaration".to_owned(),
+                    declaration.map_or(Value::Null, |id| Value::Text(id.to_string())),
+                ),
                 ("name".to_owned(), Value::Text(piece.name.to_owned())),
                 ("quantity".to_owned(), Value::Int(i64::from(piece.quantity()?))),
                 ("mirror_of".to_owned(), mirror),
@@ -170,8 +181,9 @@ fn boundary(
     fields: &Fields,
     piece: &str,
     moved_corners: &[(Point, Point)],
+    declaration: Option<EntityId>,
 ) -> Result<(Edges, Vec<Spread>), String> {
-    let mut edges = Edges::describe(lengths, fields)?;
+    let mut edges = Edges::describe(lengths, fields, declaration)?;
     edges.edit_all(lengths, fields, piece)?;
     let mut spreads = Vec::new();
     if let Some(listed) = fields.get("slash_spreads").and_then(Value::as_list) {
@@ -254,7 +266,10 @@ pub(super) fn check_fold_edge(
                 .ok_or("the mirror needs an earlier source")?;
         } else {
             let corners = moves.get(name).map_or(&[][..], Vec::as_slice);
-            let (edges, _) = boundary(lengths, fields, name, corners)?;
+            let declaration = piece_identity::edge_declarations(description)?
+                .get(name)
+                .copied();
+            let (edges, _) = boundary(lengths, fields, name, corners, declaration)?;
             let line = edges.require_fold(edge)?;
             return if mirrored {
                 Ok(Line {
@@ -2076,6 +2091,7 @@ fn draw(
     let style = text_of(description, "style")?;
     let size = text_of(description, "size")?;
     let listed = draft_pieces(description)?;
+    let declarations = piece_identity::edge_declarations(description)?;
     let mut pieces = Vec::<DrawnPiece>::with_capacity(listed.len());
     let mut tables: Tables = BTreeMap::new();
     let mut book = Book::default();
@@ -2102,8 +2118,14 @@ fn draw(
             }
         } else {
             let moved_corners = moves.get(name).map_or(&[][..], Vec::as_slice);
-            let (edges, spreads) = boundary(lengths, fields, name, moved_corners)
-                .map_err(|error| format!("{name}: {error}"))?;
+            let (edges, spreads) = boundary(
+                lengths,
+                fields,
+                name,
+                moved_corners,
+                declarations.get(name).copied(),
+            )
+            .map_err(|error| format!("{name}: {error}"))?;
             let net = Outline::new(edges.curves.clone())
                 .map_err(|error| error.to_string())
                 .map_err(|error| format!("{name}: {error}"))?;

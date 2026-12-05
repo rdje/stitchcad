@@ -233,9 +233,12 @@ assert_eq!(disk.read(&path("extensions/other.bin")).expect("reads"), Some(vec![0
 | Draft field | What it holds |
 | --- | --- |
 | `piece_identities` | Stable piece IDs keyed by authored name |
+| `edge_declarations` | Original boundary operation IDs keyed by source piece name |
 
 StitchCAD assigns piece IDs when a draft is authored or edited. A normal reopen
 or redraw leaves legacy files without identity bindings readable and byte-identical.
+A mirrored piece carries its own piece ID and uses the boundary declaration of
+its source. Reopening preserves the declaration before geometry is drawn.
 [Inspect the saved identities](command-line.md#inspect-a-saved-draft)
 
 **The drawing itself is not saved,** because derived data is never authoritative: reopening draws it again, and it comes out to the same bytes. So two designs whose pieces have identical contours and different recipes stay two designs. One whose width follows an input moves when that input changes, and one that states the same number does not. A file a factory receives cannot show that difference, and the project can.

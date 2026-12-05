@@ -102,6 +102,15 @@ under the same name issues a new ID. A saved draft from before identity
 assignment shows null until an authored draft change gives its pieces IDs.
 [Project files and save behavior](project-store.md#what-a-drafted-garment-saves)
 
+| Field | What the row reports |
+| --- | --- |
+| `edge_declaration` | Operation that declares the original boundary, or null for a legacy draft with no binding |
+
+For example, the reference skirt's left back and right back share one
+boundary declaration. The front has a different declaration. Re-evaluating
+measurements keeps these references. Changing the ordered boundary roles
+creates a new declaration.
+
 | Code | Meaning |
 | --- | --- |
 | `no_draft` | The current session has no authored draft to inspect |

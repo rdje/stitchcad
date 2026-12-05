@@ -235,6 +235,54 @@ fn saved_piece_ids_survive_edits_reordering_and_history() {
 }
 
 #[test]
+fn saved_boundary_declarations_are_distinct_and_mirrors_share_their_source() {
+    let mut disk = first_save();
+    let before = disk.image().clone();
+    let transcript = run(
+        &with_steps(
+            r#"[{"do":"reopen"},{"do":"inspect_draft_pieces"},{"do":"draft"},{"do":"save"}]"#,
+        ),
+        &mut disk,
+    );
+    let report = result_of(&transcript[1]);
+    let operation = |report: &Value, name| {
+        report.as_object().expect("draft report")["pieces"]
+            .as_list()
+            .expect("authored pieces")
+            .iter()
+            .filter_map(Value::as_object)
+            .find(|row| row["name"].as_text() == Some(name))
+            .and_then(|row| row.get("edge_declaration"))
+            .and_then(Value::as_text)
+            .expect("bound original edge declaration")
+            .parse::<EntityId>()
+            .expect("canonical operation identity")
+    };
+    let front = operation(&report, "skirt_front");
+    let back = operation(&report, "skirt_back_right");
+    assert_ne!(front, back);
+    assert_eq!(operation(&report, "skirt_back_left"), back);
+    assert_ne!(
+        operation(&report, "waistband"),
+        operation(&report, "waistband_interfacing")
+    );
+    assert_eq!(result_of(&transcript[3]).as_text(), Some("unchanged"));
+    assert_eq!(disk.image(), &before);
+
+    let revised = run(
+        &with_steps(
+            r#"[
+            {"do":"reopen"},
+            {"do":"edit_edge","piece":"skirt_front","op":"split","edge":"cf","at":"1/2","into":["cf_a","cf_b"]},
+            {"do":"save"},{"do":"reopen"},{"do":"inspect_draft_pieces"}
+        ]"#,
+        ),
+        &mut disk,
+    );
+    assert_eq!(operation(&result_of(&revised[4]), "skirt_front"), front);
+}
+
+#[test]
 fn a_legacy_draft_remains_readable_without_issuing_piece_ids() {
     let mut disk = first_save();
     let (mut store, _) = ProjectStore::open(&mut disk).expect("open store");
@@ -246,6 +294,7 @@ fn a_legacy_draft_remains_readable_without_issuing_piece_ids() {
         panic!("a draft is an object");
     };
     assert!(legacy.remove("piece_identities").is_some());
+    assert!(legacy.remove("edge_declarations").is_some());
     project
         .set_file(draft_path, Value::Object(legacy).to_text())
         .expect("legacy draft");

@@ -1520,7 +1520,7 @@ impl<R: Repository> Session<R> {
             None
         };
         let binding_source = if let Some(saved) = &saved {
-            crate::draft::validate_piece_ids(&saved.document, self.design, self.next_id)
+            crate::draft::validate_draft_ids(&saved.document, self.design, self.next_id)
                 .map_err(fail)?;
             Some(&saved.document)
         } else {
@@ -1534,7 +1534,7 @@ impl<R: Repository> Session<R> {
             Ok(self.identities.nth(next_id))
         };
         let document =
-            crate::draft::bind_piece_ids(document, binding_source, &mut issue).map_err(fail)?;
+            crate::draft::bind_draft_ids(document, binding_source, &mut issue).map_err(fail)?;
         if previous.as_ref() == Some(&document) {
             return Ok(());
         }
@@ -3017,7 +3017,7 @@ impl<R: Repository> Session<R> {
         let sequence = DesignRevision::from_counter(counter("audit_sequence").map_err(fail)?);
         let next_id = counter("identities_issued").map_err(fail)?;
         if let Some(draft) = &drafting {
-            crate::draft::validate_piece_ids(&draft.document, self.design, next_id)
+            crate::draft::validate_draft_ids(&draft.document, self.design, next_id)
                 .map_err(fail)?;
         }
         // Undo does not cross a reopen yet, but revisions and audit numbers carry on and are never reissued.
