@@ -331,12 +331,14 @@ The four dispositions are a closed vocabulary:
 | `sidecar` | exported with a provenance sidecar naming the unresolved value and what it would change |
 | `block` | not exported until the value is resolved or a recorded human disposition exists |
 
-The rules around the matrix are what make it a contract rather than a table:
+| Value state | Disposition rule |
+| --- | --- |
+| `known` | `permit` with no uncertainty qualifier |
+| `preference` | `permit` with its provenance badged |
+| `assumed` | `badge` with the assumption carried in the manifest |
+| `derived` | Apply the strictest disposition of its inputs |
+| `unknown` | Apply the matrix for the affected category and requested artifact |
 
-- **The other four states are fixed.** `known` is `permit`; `preference` is `permit` with its provenance
-  badged; `assumed` is `badge` with the assumption in the manifest; `derived` takes the **strictest**
-  disposition of its inputs, so a derived value can never be more exportable than what it was computed
-  from.
 - **The dependency closure is computed per requested artifact.** An unknown that cannot affect the
   artifact being exported does not block it, and the closure that decided this is recorded with the
   package — an irrelevant unknown blocking an unrelated export is a defect, and so is a relevant one

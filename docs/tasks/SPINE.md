@@ -132,7 +132,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.glossary` `pending` (D555). Generate the 311-row A–Z index in the book build and protect the staged source.
 - ID: `SPINE.24.history.glossary-history` `pending` (D555). Outgoing 8ca623ea introduces the generated index blob. Verify a clean publication range before push.
 - ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored the G5 tree header that declares its identity and roadmap lane.
-- ID: `SPINE.24.history.release-state` `pending` (D557). `make probes` accepts the STATE-UNRULED fixture. Find why it fails to prove the missing disposition.
+- ID: `SPINE.24.history.release-state` `done` (1455, D557). C3 requires one explicit rule for each ontology state. An incidental mention of a state cannot satisfy the check.
 
 - ID: `SPINE.6`
   Status: `done`
@@ -506,6 +506,11 @@ the director rather than patched here (session directive §21: other repositorie
 ## Acceptance Checklist
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
+
+### SPINE.24.history.release-state
+- [x] **ROOT CAUSE (WHY + WHERE)** — `run_release_contract_probes.sh` accepted STATE-UNRULED because C3 found `preference` in later prose (24 passed, 1 failed, rc=1).
+- [x] **ADDRESSED (verified)** — `run_release_contract_probes.sh` refused the missing and duplicate state rules (both rc=1).
+- [x] **NO REGRESSION** — the same suite accepted the real chapter and unrelated prose control. All 26 probes passed (rc=0).
 
 ### SPINE.24.history.tree-coverage
 - [x] Root cause — `run_tree_coverage_probes.sh` reported G5 unowned after 68f9c4b4 removed its tree metadata (6 passed, 3 failed).

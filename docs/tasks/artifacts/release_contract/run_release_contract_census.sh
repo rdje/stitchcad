@@ -292,10 +292,17 @@ for r in mapped:
         bad("C3 §8's tuning table quotes %r as a roadmap §8.2 row, and the roadmap has no such row" % r)
         c3 += 1
 onto_states = [debacktick(r[0]) for r in table_in(ON["5"], "State")[1] if r]
-body8 = "\n".join(CH["8"])
+_, state_rules = table_in(CH["8"], "Value state")
+ruled_states = [debacktick(row[0]) for row in state_rules
+                if len(row) == 2 and norm(row[1]) not in ("", "—")]
 for st in onto_states:
-    if "`%s`" % st not in body8 and st not in body8:
+    rules = ruled_states.count(st)
+    if rules == 0:
         bad("C3 the ontology declares the state `%s` and §8 never dispositions it" % st); c3 += 1
+    elif rules > 1:
+        bad("C3 §8 repeats the disposition for state `%s`" % st); c3 += 1
+for st in sorted(set(ruled_states) - set(onto_states)):
+    bad("C3 §8 dispositions state `%s` outside the ontology" % st); c3 += 1
 print("-- C3 the matrix covers the roadmap's classes, its example rows and every state")
 print("  matrix: %d row(s) × %d artifact class(es) · ontology states: %d · breaches: %d"
       % (len(m_rows), len(chapter_classes), len(onto_states), c3))

@@ -20,6 +20,7 @@
 #   CLASS-GAP          an artifact class column renamed → C3
 #   TUNING-GAP         a row of the §8.2 tuning table dropped → C3
 #   STATE-UNRULED      an ontology state §8 stops dispositioning → C3
+#   STATE-DUPLICATE    a state disposition repeated in §8 → C3
 #   DISPOSITION-NEW    a matrix cell carrying a word the vocabulary does not declare → C4
 #   DISPOSITION-UNUSED a declared disposition no cell carries → C4
 #   DIAGNOSTIC         a token named that neither §9 nor the envelope declares → C5
@@ -195,14 +196,25 @@ fi
 
 # ---------------------------------------------------------------- STATE-UNRULED (C3)
 B="$(book state_unruled)"
-mutate "$(CH "$B")" '`known` is `permit`; `preference` is `permit` with its provenance' \
-  '`known` is `permit`; a house default is `permit` with its provenance' \
-  || bad STATE-UNRULED "the mutation did not apply" ""
+droprow "$(CH "$B")" '| `preference` | `permit`' || bad STATE-UNRULED "the mutation did not apply" ""
 out="$(run "$B")"; rc=$?
 if [ "$rc" -eq 1 ] && grep -q 'the ontology declares the state `preference` and §8 never dispositions it' <<<"$out"; then
   ok STATE-UNRULED "an uncertainty state the matrix stops ruling on is refused (exit=$rc)"
 else
   bad STATE-UNRULED "an undispositioned state was accepted (exit=$rc)" "$out"
+fi
+
+# ---------------------------------------------------------------- STATE-DUPLICATE (C3)
+B="$(book state_duplicate)"
+row="$(grep -m1 '^| `preference` | `permit`' "$(CH "$B")")"
+if [ -z "$row" ] || ! mutate "$(CH "$B")" "$row" "$row"$'\n'"$row"; then
+  bad STATE-DUPLICATE "the mutation did not apply" ""
+fi
+out="$(run "$B")"; rc=$?
+if [ "$rc" -eq 1 ] && grep -q '§8 repeats the disposition for state `preference`' <<<"$out"; then
+  ok STATE-DUPLICATE "a repeated disposition is refused by state (exit=$rc)"
+else
+  bad STATE-DUPLICATE "a repeated disposition was accepted (exit=$rc)" "$out"
 fi
 
 # ---------------------------------------------------------------- DISPOSITION-NEW (C4)
