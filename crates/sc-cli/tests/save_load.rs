@@ -176,15 +176,31 @@ fn saved_piece_ids_survive_edits_reordering_and_history() {
         assert_eq!(running.revision(), "0");
         assert_eq!(inspect_ids(&mut running), first);
 
-        let mut forged = expanded.as_object().expect("expanded draft").clone();
-        forged.insert(
-            "piece_identities".to_owned(),
-            Value::Object(BTreeMap::new()),
-        );
         let before = running.project_snapshot().expect("snapshot");
+        for field in ["piece_identities", "edge_declarations"] {
+            let mut forged = expanded.as_object().expect("expanded draft").clone();
+            forged.insert(field.to_owned(), Value::Null);
+            let refusal = running
+                .step(&Value::Object(forged))
+                .expect_err("caller identities are refused");
+            assert!(refusal
+                .to_value()
+                .to_text()
+                .contains(&format!("the session assigns {field}")));
+        }
+        assert!(running.project_snapshot().expect("same snapshot") == before);
+
+        let mut invalid = expanded.as_object().expect("expanded draft").clone();
+        let Some(Value::List(pieces)) = invalid.get_mut("pieces") else {
+            panic!("expanded pieces");
+        };
+        let Some(Value::Object(spare)) = pieces.last_mut() else {
+            panic!("spare piece");
+        };
+        spare.insert("edges".to_owned(), Value::List(Vec::new()));
         running
-            .step(&Value::Object(forged))
-            .expect_err("caller identities are refused");
+            .step(&Value::Object(invalid))
+            .expect_err("invalid drawing is refused");
         assert!(running.project_snapshot().expect("same snapshot") == before);
 
         running.step(&expanded).expect("add and reorder pieces");

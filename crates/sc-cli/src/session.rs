@@ -29,7 +29,7 @@ use sc_core::{
         QueryPayload,
     },
     design::{DesignInputs, DesignResourceLimits},
-    ontology::{EntityId, SelectedProfilePin, SelectedProfilePinDefinition},
+    ontology::{EntityId, IdError, SelectedProfilePin, SelectedProfilePinDefinition},
     recipe::{
         FormulaCheckedStatementKind, FormulaRecipeExecutionLimits, FormulaScalarExecutionContext,
         FormulaSizeContext, FormulaToleranceContext,
@@ -216,6 +216,12 @@ struct FactoryDraftRequest<'a> {
 struct SavedDraft {
     text: String,
     document: BTreeMap<String, Value>,
+}
+
+struct PreparedDraft {
+    document: BTreeMap<String, Value>,
+    next_id: u128,
+    changed: bool,
 }
 
 struct FactoryProfileSelection<'a> {
@@ -424,10 +430,16 @@ impl<R: Repository> Session<R> {
         let mut entry = fields.clone();
         entry.remove("do");
         let document = self.document_with(step, "balance_notches", Value::Object(entry))?;
-        let known = self.lengths_for(step, Some(&document))?;
-        crate::draft::draft(&known, &document, &self.design_text, &self.revision_text())
-            .map_err(fail)?;
-        self.commit_document(step, document)?;
+        let candidate = self.prepare_document(step, document)?;
+        let known = self.lengths_for(step, Some(&candidate.document))?;
+        crate::draft::draft(
+            &known,
+            &candidate.document,
+            &self.design_text,
+            &self.revision_text(),
+        )
+        .map_err(fail)?;
+        self.commit_document(step, &candidate)?;
         Ok(Value::Text(self.revision_text()))
     }
 
@@ -463,9 +475,14 @@ impl<R: Repository> Session<R> {
         entry.remove("do");
         entry.remove("limit_um");
         let document = self.document_with(step, "trues", Value::Object(entry))?;
-        let after =
-            crate::draft::draft(&known, &document, &self.design_text, &self.revision_text())
-                .map_err(fail)?;
+        let candidate = self.prepare_document(step, document)?;
+        let after = crate::draft::draft(
+            &known,
+            &candidate.document,
+            &self.design_text,
+            &self.revision_text(),
+        )
+        .map_err(fail)?;
         let report =
             |pattern: &sc_artifacts::Pattern| -> Result<sc_artifacts::WalkReport, Failure> {
                 sc_artifacts::walk(pattern)
@@ -488,7 +505,7 @@ impl<R: Repository> Session<R> {
                 now.unexplained
             )));
         }
-        self.commit_document(step, document)?;
+        self.commit_document(step, &candidate)?;
         let mut result = BTreeMap::new();
         result.insert("moved_um".to_owned(), Value::Int(moved));
         result.insert("before".to_owned(), was.to_value());
@@ -503,11 +520,16 @@ impl<R: Repository> Session<R> {
         word: &'static str,
         document: BTreeMap<String, Value>,
     ) -> Result<Value, Failure> {
-        let known = self.lengths_for(step, Some(&document))?;
-        let pattern =
-            crate::draft::draft(&known, &document, &self.design_text, &self.revision_text())
-                .map_err(|message| Failure::at(step, word, message))?;
-        self.commit_document(step, document)?;
+        let candidate = self.prepare_document(step, document)?;
+        let known = self.lengths_for(step, Some(&candidate.document))?;
+        let pattern = crate::draft::draft(
+            &known,
+            &candidate.document,
+            &self.design_text,
+            &self.revision_text(),
+        )
+        .map_err(|message| Failure::at(step, word, message))?;
+        self.commit_document(step, &candidate)?;
         let mut result = BTreeMap::new();
         result.insert("revision".to_owned(), Value::Text(self.revision_text()));
         result.insert(
@@ -1506,12 +1528,12 @@ impl<R: Repository> Session<R> {
         Ok(())
     }
 
-    // The draft source and its identities become one snapshot. Preparing or refusing an edit issues nothing.
-    fn commit_document(
-        &mut self,
+    // Validate the same identities the drawing and its committed source will use.
+    fn prepare_document(
+        &self,
         step: usize,
         document: BTreeMap<String, Value>,
-    ) -> Result<(), Failure> {
+    ) -> Result<PreparedDraft, Failure> {
         let previous = self.document();
         let fail = |error| Failure::at(step, "draft", error);
         let saved = if previous.is_none() && project_design(&self.base) == Some(self.design) {
@@ -1527,27 +1549,36 @@ impl<R: Repository> Session<R> {
             previous.as_ref()
         };
         let mut next_id = self.next_id;
-        let mut issue = || {
-            next_id = next_id
-                .checked_add(1)
-                .ok_or("the identity counter is exhausted")?;
-            Ok(self.identities.nth(next_id))
-        };
-        let document =
-            crate::draft::bind_draft_ids(document, binding_source, &mut issue).map_err(fail)?;
-        if previous.as_ref() == Some(&document) {
+        let document = crate::draft::bind_draft_ids(document, binding_source, || {
+            self.identities
+                .issue(&mut next_id)
+                .map_err(|error| error.to_string())
+        })
+        .map_err(fail)?;
+        let changed = previous.as_ref() != Some(&document);
+        Ok(PreparedDraft {
+            document,
+            next_id,
+            changed,
+        })
+    }
+
+    fn commit_document(&mut self, step: usize, candidate: &PreparedDraft) -> Result<(), Failure> {
+        if !candidate.changed {
             return Ok(());
         }
-        let text = Value::Object(document).to_text();
-        if previous.is_none() {
+        let text = Value::Object(candidate.document.clone()).to_text();
+        let mut next_id = candidate.next_id;
+        if self.bus.state().definition().drafting.is_empty() {
             self.install_document(step, &text)?;
             self.next_id = next_id;
             return Ok(());
         }
 
-        let exhausted = |reason: String| Failure::at(step, "refused", reason);
-        let group_id = CommandGroupId::from_entity_id(issue().map_err(exhausted)?);
-        let key = CommandIdempotencyKey::from_entity_id(issue().map_err(exhausted)?);
+        let exhausted = |reason: IdError| Failure::at(step, "refused", reason.to_string());
+        let mut issue = || self.identities.issue(&mut next_id).map_err(exhausted);
+        let group_id = CommandGroupId::from_entity_id(issue()?);
+        let key = CommandIdempotencyKey::from_entity_id(issue()?);
         let context = CommandMutationContext::new(
             self.design,
             self.actor,
@@ -1572,49 +1603,57 @@ impl<R: Repository> Session<R> {
     // A step naming its pieces draws those, and they become how the design is drawn. One naming none draws what the design holds.
     fn draft(&mut self, step: usize, fields: &BTreeMap<String, Value>) -> Result<Value, Failure> {
         let fail = |message: String| Failure::at(step, "draft", message);
-        let description = if fields.contains_key("pieces") {
+        let candidate = if fields.contains_key("pieces") {
             let mut own = fields.clone();
             own.remove("do");
-            own
+            Some(self.prepare_document(step, own)?)
         } else {
-            self.document().ok_or_else(|| {
-                fail("a draft names its pieces, and this project has saved none".to_owned())
-            })?
+            None
         };
-        let known = self.lengths_for(step, Some(&description))?;
+        let saved = if candidate.is_none() {
+            self.document()
+        } else {
+            None
+        };
+        let description = candidate
+            .as_ref()
+            .map(|candidate| &candidate.document)
+            .or(saved.as_ref())
+            .ok_or_else(|| {
+                fail("a draft names its pieces, and this project has saved none".to_owned())
+            })?;
+        let known = self.lengths_for(step, Some(description))?;
         // Refused here, before anything changes, if it cannot be drawn.
         let prospective = crate::draft::draft(
             &known,
-            &description,
+            description,
             &self.design_text,
             &self.revision_text(),
         )
         .map_err(fail)?;
-        crate::draft::assembly_layers(&description)
+        crate::draft::assembly_layers(description)
             .map_err(|error| Failure::at(step, "layer_index_invalid", error))?;
-        declared_material_scope(&prospective, &description)
+        declared_material_scope(&prospective, description)
             .map_err(|error| Failure::at(step, "release_material_scope_invalid", error))?;
-        quote_issue(&description)
+        quote_issue(description)
             .map_err(|error| Failure::at(step, "quote_issue_invalid", error))?;
-        if fields.contains_key("pieces") {
-            declared_ease_scope(&prospective, &description, &self.inputs, || Ok(&known))
+        if let Some(candidate) = &candidate {
+            declared_ease_scope(&prospective, description, &self.inputs, || Ok(&known))
                 .map_err(|error| Failure::at(step, "release_ease_scope_invalid", error))?;
-            declared_cut_scope(&prospective, &description, |piece, edge| {
-                crate::draft::check_fold_edge(&known, &description, &prospective, piece, edge)
+            declared_cut_scope(&prospective, description, |piece, edge| {
+                crate::draft::check_fold_edge(&known, description, &prospective, piece, edge)
             })
             .map_err(|error| Failure::at(step, "release_cut_scope_invalid", error))?;
-            check_attachments(&prospective, &description)
+            check_attachments(&prospective, description)
                 .map_err(|error| Failure::at(step, "release_sewing_scope_invalid", error))?;
-            notion_scope(&prospective, &description, || Ok(&known))
+            notion_scope(&prospective, description, || Ok(&known))
                 .map_err(|error| Failure::at(step, "release_notions_scope_invalid", error))?;
+            self.commit_document(step, candidate)?;
         }
         drop(prospective);
-        if fields.contains_key("pieces") {
-            self.commit_document(step, description.clone())?;
-        }
         let pattern = crate::draft::draft(
             &known,
-            &description,
+            description,
             &self.design_text,
             &self.revision_text(),
         )

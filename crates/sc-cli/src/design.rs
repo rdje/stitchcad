@@ -9,9 +9,9 @@ use sc_core::{
     },
     name::MachineToken,
     ontology::{
-        ClosureInventory, ConstructionInventory, CutPlan, EntityId, HemInventory, IdentityLedger,
-        LayerInventory, MaterialInventory, NotionPlacementInventory, PieceInventory,
-        PocketInventory, SewingGraph, SewingGraphDefinition,
+        ClosureInventory, ConstructionInventory, CutPlan, EntityId, HemInventory, IdError,
+        IdentityLedger, LayerInventory, MaterialInventory, NotionPlacementInventory,
+        PieceInventory, PocketInventory, SewingGraph, SewingGraphDefinition,
     },
     recipe::{FormulaRecipeDocument, FormulaSourceLimits, FormulaSources, SemanticRecipe},
     value::{CanonicalInputs, LengthDeclaration, LengthDeclarationDefinition, LengthState},
@@ -51,6 +51,11 @@ impl Identities {
     /// The nth identity under this design.
     pub const fn nth(self, ordinal: u128) -> EntityId {
         EntityId::from_bits(self.base.wrapping_add(ordinal))
+    }
+
+    pub(crate) fn issue(self, ordinal: &mut u128) -> Result<EntityId, IdError> {
+        *ordinal = ordinal.checked_add(1).ok_or(IdError::Exhausted)?;
+        Ok(self.nth(*ordinal))
     }
 
     // Each input owns a fixed block of identities.

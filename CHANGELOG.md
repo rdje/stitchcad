@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1405 — validate drafts with their candidate identities
+
 ## STITCHCAD-G1-1404 — bind authored boundary declarations
 
 ## STITCHCAD-G1-1403 — refuse reused topology operation IDs
@@ -227,12 +229,9 @@ D516. Refuse citations outside an explicit domain. Append a corrected edition.
 ## STITCHCAD-G1-1258 — save reviewed desktop millimetre limits in a new edition
 ## STITCHCAD-G1-1257 — review and save exact browser millimetre limits
 ## STITCHCAD-G1-1256 — preview scoped MCP millimetre limits and retain rules
-## STITCHCAD-G1-1255 — create choice rules on desktop
-Save a checked choice rule in a new edition.
-## STITCHCAD-G1-1254 — create choice rules in the browser
-Review field, scope, source and checks before saving.
-## STITCHCAD-G1-1253 — preview guided choice rules
-MCP appends hard choice rules and checks conflicts.
+## STITCHCAD-G1-1255 — save checked desktop choice rules in a new edition
+## STITCHCAD-G1-1254 — review field, scope, source and checks for browser choice rules
+## STITCHCAD-G1-1253 — preview hard choice rules and check conflicts in MCP
 ## STITCHCAD-G1-1252 — reorder or remove saved profile rules on desktop
 Desktop saves exact rules in a new edition.
 ## STITCHCAD-G1-1251 — reorder or remove saved profile rules in the browser

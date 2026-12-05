@@ -134,12 +134,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.6.evidence-citations.web` `done` (1263).
 - ID: `G5-SHELLS.6.evidence-citations.native` `done` (1264).
 - Six closed evidence observation leaves (1265–70): `git show 3440d24c:docs/tasks/G5-SHELLS.md`.
-- ID: `G5-SHELLS.6.evidence-withdrawal` `done` (1271).
-- ID: `G5-SHELLS.6.evidence-withdrawal.save` `done` (1272).
-- ID: `G5-SHELLS.6.evidence-withdrawal.web` `done` (1273).
-- ID: `G5-SHELLS.6.evidence-withdrawal.web.save` `done` (1274).
-- ID: `G5-SHELLS.6.evidence-withdrawal.native` `done` (1275).
-- ID: `G5-SHELLS.6.evidence-withdrawal.native.save` `done` (1276).
+- Six closed evidence withdrawal leaves (1271–76): `git show a2ec32c0:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.7` `in_review` (.9/.10).
 - Seven closed profile leaves (1277–83): `git show e83ce4a7:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.8` `in_review` (.9/.10).
@@ -155,6 +150,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings.declarations` `done` (1404).
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings.operation-reuse` `done` (1403, D529).
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings.edits` `pending` (bind authored split/merge/reverse/delete operations).
+- ID: `G5-SHELLS.9.draft-structure.edge-bindings.candidate` `done` (1405, bound proposal before drawing).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -189,11 +185,11 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 | --- | --- | --- | --- |
 | 1 | `G5-SHELLS.9.draft-structure.edge-bindings.edits` | `pending` | Bind authored edge edits. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.edge-bindings.declarations
-- [x] Root cause — saved pieces exposed no declaration and net edge generators all began at 1 (saved boundary test rc=101).
-- [x] Addressed — distinct saved declarations create actual net edges and survive split/reopen; mirrors share their source (2 focused tests rc=0).
-- [x] No regression — preserved carrier positions, golden drawing bytes, legacy project bytes and API/MCP equality (rc=0).
+### G5-SHELLS.9.draft-structure.edge-bindings.candidate
+- [x] Root cause — drawing read supplied identity metadata before draft ownership validation (regression rc=101).
+- [x] Addressed — draw and commit one bound candidate, with refusal leaving the live snapshot and counter intact (4 saved draft tests rc=0).
+- [x] No regression — split carriers, balance notch, truing, exact saved redraw and book pass (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1404.
+Seed `0e468ab0`. STITCHCAD-G1-1405.

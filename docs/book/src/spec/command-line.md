@@ -111,6 +111,11 @@ boundary declaration. The front has a different declaration. Re-evaluating
 measurements keeps these references. Changing the ordered boundary roles
 creates a new declaration.
 
+A draft edit is checked against the identities it would save. If the
+candidate cannot be drawn, the current draft and its identities stay
+available. For example, a new piece with an empty boundary is refused
+before it receives a saved identity.
+
 | Code | Meaning |
 | --- | --- |
 | `no_draft` | The current session has no authored draft to inspect |
