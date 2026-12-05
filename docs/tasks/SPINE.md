@@ -73,8 +73,15 @@ mechanically-enforced form:
   Status: `done` (1436, D543). The authored two-piece test preserves the frozen length and digest. Its regeneratable file is out of the index.
 
 - ID: `SPINE.24.conformance.reference-goldens`
-  Status: `pending`
+  Status: `in_progress`
   Goal: migrate the reference garment outputs while retaining exact or independently checked conformance.
+
+- ID: `SPINE.24.conformance.bodice-golden`
+  Status: `done` (1437). All four generated bodice files removed after verified regeneration.
+
+- ID: `SPINE.24.conformance.trousers-golden`
+  Status: `pending`
+  Goal: regenerate trousers outputs from its authored session and preserve frozen and independent assertions.
 
 - ID: `SPINE.24.archive`
   Status: `pending`
@@ -370,13 +377,12 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.conformance.reference-goldens` | `pending` | Retire the reference garment outputs before the due push. |
+| 0 | `SPINE.24.conformance.trousers-golden` | `pending` | Migrate the trousers exports with their checks intact. |
 | 0–6 | Foundational checks | `done` | Earlier frontier: `git show 98088687:docs/tasks/SPINE.md`. |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
 | 8 | `SPINE.4` | `active` | split into `.4.1`–`.4.3`; the doctrine is adopted, the data plane and the checker follow |
-| 8a | `SPINE.4.1` | `done` | the rules are in-repo, so `.4.2`/`.4.3` choose numbers under a stated contract |
-| 8b | `SPINE.4.2` | `done` | the data plane exists and three surfaces were trimmed before their targets were set |
+| 8a–b | `SPINE.4.1`–`.4.2` | `done` | `git show 719ebf09:docs/tasks/SPINE.md` |
 | 8c | `SPINE.4.3` | `done` | declared ceilings are enforced now; D13 closed |
 | 8d | `SPINE.4.4` | `done` | the maxline target is derived from the binding table shape's cell budget (275 B), not from prose; the ceiling rises to 440 B by record, and D42's split is performed here |
 | 8e | `SPINE.4.5` | `done` | taken inside `G0-CONTRACT.4c`: a debt baseline names the revision it was measured at, and a stale one is refused — containment trigger 3, fired by the first roadmap amendment and discharged locally |
@@ -464,17 +470,13 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.conformance.canonical-golden
-- [x] Root cause — the canonical test included a tracked generated JSON. The index and local file compare exactly (3426 bytes, cmp rc=0).
-- [x] Addressed — the authored pattern regenerates the same length and SHA-256, with nine canonical cases passing (rc=0).
-- [x] No regression — the real artifact index reports 58 frozen entries (rc=0) and a forced re-addition in an alternate index is refused (rc=1).
+### SPINE.24.conformance.bodice-golden
+- [x] Root cause — bodice checks embedded generated exports. Index and working files match across all four outputs (276654 bytes, cmp rc=0).
+- [x] Addressed — authored session regenerates all four frozen digests, with independent DXF/PDF and collar layer checks (3 cases, rc=0).
+- [x] No regression — the three graded sample digests pass in the family case and the index reports 54 legacy entries (rc=0).
 
-Managed cleanup evidence: `git show 98088687:docs/tasks/SPINE.md`.
-
-### SPINE.26.handoff
-- [x] Root cause — `bash scripts/check_handoff.sh --idle-cua` counted the managed pair (rc=1).
-- [x] Addressed — `bash scripts/check_handoff.sh --idle-cua --managed-reasonbraid` cleared (rc=0). A held checkout file blocked until release.
-- [x] No regression — `python3 -I -B docs/tasks/artifacts/handoff/contract.py`, 65 fixtures/36 guard faults (rc=0 on 3.9/3.14).
+Two-piece migration checks: `git show 719ebf09:docs/tasks/SPINE.md`.
+Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census
 

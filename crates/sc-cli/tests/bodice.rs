@@ -10,15 +10,15 @@ use sc_artifacts::{
     from_canonical_text, judge_dxf, judge_pdf_square, to_canonical_text, MarkKind, Pattern,
 };
 use sc_cli::{replay, Running};
-use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
+use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, Value};
 use std::collections::BTreeMap;
+
+#[path = "support/bodice_canonical.rs"]
+mod bodice_canonical;
+use bodice_canonical::BODICE_CANONICAL_SHA256;
 
 const SESSION: &str = include_str!("../../../conformance/reference-bodice/session.json");
 const BOOK: &str = include_str!("../../../docs/book/src/spec/reference-bodice.md");
-const GOLDEN_CANONICAL: &str =
-    include_str!("../../../conformance/goldens/reference-bodice/reference-bodice.canonical.json");
-const GOLDEN_DXF: &str =
-    include_str!("../../../conformance/goldens/reference-bodice/reference-bodice.dxf");
 // Twice T2: two lines each within T2 of one curve can differ by this much.
 const WALK_TOLERANCE: i64 = 20;
 const PIECES: [&str; 7] = [
@@ -37,6 +37,18 @@ fn fields_of(value: &Value) -> &BTreeMap<String, Value> {
 
 fn session() -> Value {
     parse(SESSION).expect("valid")
+}
+
+fn exported_bodice() -> MemoryRepository {
+    let mut disk = MemoryRepository::new();
+    replay(&session(), &mut disk).expect("replays");
+    disk
+}
+
+fn exported_file(disk: &MemoryRepository, name: &str) -> Vec<u8> {
+    disk.read(&FilePath::new(name).expect("a path"))
+        .expect("reads")
+        .unwrap_or_else(|| panic!("{name} was not exported"))
 }
 
 // The session up to its steps, then its draft, so that a test can change what it draws.
@@ -885,7 +897,10 @@ fn a_design_saved_and_opened_again_draws_the_same_bytes_by_solving_again() {
     step(&mut running, r#"{"do":"reopen"}"#).expect("reopens");
     step(&mut running, r#"{"do":"draft"}"#).expect("draws what was saved");
     let pattern = running.pattern().expect("drawn");
-    assert_eq!(to_canonical_text(pattern), GOLDEN_CANONICAL);
+    assert_eq!(
+        sha256_hex(to_canonical_text(pattern).as_bytes()),
+        BODICE_CANONICAL_SHA256
+    );
 }
 
 // Each measurement moved a long way on its own. It closes and walks, or the recipe refuses it by the name of the closure it broke, and nothing in between is a drawing with a seam that does not meet.
@@ -971,38 +986,41 @@ fn a_notch_type_that_comes_later_is_refused_by_name_and_a_drill_outside_the_piec
 }
 
 #[test]
-fn the_export_equals_its_frozen_goldens_byte_for_byte_and_replays_the_same() {
-    let run = || {
-        let mut disk = MemoryRepository::new();
-        replay(&session(), &mut disk).expect("replays");
-        disk
-    };
-    let (first, second) = (run(), run());
-    let file = |disk: &MemoryRepository, name: &str| {
-        disk.read(&FilePath::new(name).expect("a path"))
-            .expect("reads")
-            .unwrap_or_else(|| panic!("{name} was not exported"))
-    };
-    for name in [
-        "exports/reference-bodice.canonical.json",
-        "exports/reference-bodice.dxf",
-        "exports/reference-bodice.pdf",
+fn the_export_matches_its_frozen_digests_and_replays_the_same() {
+    let (first, second) = (exported_bodice(), exported_bodice());
+    for (name, digest) in [
+        (
+            "exports/reference-bodice.canonical.json",
+            Some(BODICE_CANONICAL_SHA256),
+        ),
+        (
+            "exports/reference-bodice.dxf",
+            Some("de2f297747e01f08718884e7d59bf61b7dfe5da3f111af2f687bfa6598276640"),
+        ),
+        (
+            "exports/reference-bodice.dxf.record.json",
+            Some("147f17f8c8b2c783302c5d48f12e2abb8cdafc52c6956c06bdf5b9a2705bfdd1"),
+        ),
+        (
+            "exports/reference-bodice.pdf.record.json",
+            Some("4d51e7224c78e1d4769a87aec53500559d2736e659fbbefe7e55009f6506bbce"),
+        ),
+        ("exports/reference-bodice.pdf", None),
     ] {
-        assert_eq!(file(&first, name), file(&second, name), "{name}");
+        let bytes = exported_file(&first, name);
+        assert_eq!(bytes, exported_file(&second, name), "{name}");
+        if let Some(digest) = digest {
+            assert_eq!(sha256_hex(&bytes), digest, "{name}");
+        }
     }
-    assert_eq!(
-        file(&first, "exports/reference-bodice.canonical.json"),
-        GOLDEN_CANONICAL.as_bytes()
-    );
-    assert_eq!(
-        file(&first, "exports/reference-bodice.dxf"),
-        GOLDEN_DXF.as_bytes()
-    );
     // The written files, read back by the same readers that read the skirt's.
-    let pattern = from_canonical_text(GOLDEN_CANONICAL).expect("reads");
-    let found = judge_dxf(GOLDEN_DXF, &pattern, true);
+    let canonical = exported_file(&first, "exports/reference-bodice.canonical.json");
+    let pattern = from_canonical_text(std::str::from_utf8(&canonical).expect("canonical text"))
+        .expect("reads");
+    let dxf = exported_file(&first, "exports/reference-bodice.dxf");
+    let found = judge_dxf(std::str::from_utf8(&dxf).expect("DXF text"), &pattern, true);
     assert!(found.is_empty(), "{found:?}");
-    let found = judge_pdf_square(&file(&first, "exports/reference-bodice.pdf"));
+    let found = judge_pdf_square(&exported_file(&first, "exports/reference-bodice.pdf"));
     assert!(found.is_empty(), "{found:?}");
 }
 
@@ -1157,7 +1175,11 @@ fn the_roll_line_is_on_the_internal_layer_and_never_on_the_cut_line() {
     let mut on_cut = Vec::new();
     let mut on_internal = Vec::new();
     let mut x = 0.0;
-    let lines: Vec<&str> = GOLDEN_DXF.lines().collect();
+    let dxf = exported_file(&exported_bodice(), "exports/reference-bodice.dxf");
+    let lines: Vec<&str> = std::str::from_utf8(&dxf)
+        .expect("DXF text")
+        .lines()
+        .collect();
     for pair in lines.chunks(2) {
         let (code, value) = (pair[0].trim(), pair[1].trim());
         match (code, entity.as_str()) {

@@ -8,19 +8,20 @@
 )]
 use sc_artifacts::{from_canonical_text, Pattern};
 use sc_cli::{replay, Caller, CommandAuthority, Running};
-use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
+use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, Value};
 use std::collections::BTreeMap;
+
+#[path = "support/bodice_canonical.rs"]
+mod bodice_canonical;
+use bodice_canonical::BODICE_CANONICAL_SHA256;
 
 const SKIRT: &str = include_str!("../../../conformance/reference-skirt/session.json");
 const BODICE: &str = include_str!("../../../conformance/reference-bodice/session.json");
 const TROUSERS: &str = include_str!("../../../conformance/reference-trousers/session.json");
-const GOLDEN_SKIRT: &str =
-    include_str!("../../../conformance/goldens/reference-skirt/reference-skirt.canonical.json");
-const GOLDEN_BODICE: &str =
-    include_str!("../../../conformance/goldens/reference-bodice/reference-bodice.canonical.json");
-const GOLDEN_TROUSERS: &str = include_str!(
-    "../../../conformance/goldens/reference-trousers/reference-trousers.canonical.json"
-);
+const SKIRT_CANONICAL_SHA256: &str =
+    "9bb1de1f03dbcb120786580c246f6277a47186d2424716d014153e3d90bb6f4e";
+const TROUSERS_CANONICAL_SHA256: &str =
+    "ab4f38fcc333478b25c508bca8e4d520c1ff869b3e577b88bbf630532939524c";
 const BOOK_GRADING: &str = include_str!("../../../docs/book/src/spec/grading.md");
 const BOOK_BODICE: &str = include_str!("../../../docs/book/src/spec/reference-bodice.md");
 const BOOK_TROUSERS: &str = include_str!("../../../docs/book/src/spec/reference-trousers.md");
@@ -116,10 +117,10 @@ fn piece<'a>(pattern: &'a Pattern, name: &str) -> &'a sc_artifacts::DrawnPiece {
 
 #[test]
 fn every_garment_evaluates_to_a_family_that_walks_and_closes_with_no_hand_edits() {
-    for (name, session, golden) in [
-        ("skirt", SKIRT, GOLDEN_SKIRT),
-        ("bodice", BODICE, GOLDEN_BODICE),
-        ("trousers", TROUSERS, GOLDEN_TROUSERS),
+    for (name, session, expected_digest) in [
+        ("skirt", SKIRT, SKIRT_CANONICAL_SHA256),
+        ("bodice", BODICE, BODICE_CANONICAL_SHA256),
+        ("trousers", TROUSERS, TROUSERS_CANONICAL_SHA256),
     ] {
         let family = family(session);
         assert_eq!(
@@ -145,7 +146,8 @@ fn every_garment_evaluates_to_a_family_that_walks_and_closes_with_no_hand_edits(
             }
             // The sample is the garment as it stands, to the byte.
             if size == "M" {
-                assert_eq!(sc_artifacts::to_canonical_text(pattern), golden, "{name}");
+                let canonical = sc_artifacts::to_canonical_text(pattern);
+                assert_eq!(sha256_hex(canonical.as_bytes()), expected_digest, "{name}");
             }
         }
         for report in fields_of(&family.report)["sizes"]

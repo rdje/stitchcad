@@ -303,7 +303,12 @@ One step moves each measurement by the amount below. A test draws each size from
 
 ## 12. The files
 
-`conformance/reference-bodice/session.json` is this chapter as a session, and its files are frozen at `conformance/goldens/reference-bodice/`. `cargo test -p sc-cli --test bodice` holds it to this chapter. It measures the cap and the armhole a second way as well, by integrating each curve from its control points rather than by walking a drawn line.
+`conformance/reference-bodice/session.json` is this chapter as an authored
+session. `cargo test -p sc-cli --test bodice` regenerates its exports and
+checks the frozen digests of the canonical drawing, DXF and both export
+records. The test reads the resulting DXF and PDF. It also integrates the
+cap and armhole curves from their control points as an independent
+measurement.
 
 ## 13. What this does not show
 
@@ -347,5 +352,4 @@ The cap is one cubic on each side, which is a smoother shape than a patternmaker
 | `double` | Two marks, either side of the place |
 | `drill` | A hole inside the piece |
 | `conformance/reference-bodice/session.json` | This chapter as a session |
-| `conformance/goldens/reference-bodice/` | Its frozen files |
-| `cargo test -p sc-cli --test bodice` | What holds it to this chapter |
+| `cargo test -p sc-cli --test bodice` | Regenerates the exports and checks their frozen digests and reader behavior |
