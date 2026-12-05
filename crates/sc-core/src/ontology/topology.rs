@@ -832,8 +832,9 @@ impl fmt::Debug for LedgerResourceView<'_> {
 /// ([`open_repairs`](IdentityLedger::open_repairs)) and answer the release rule
 /// ([`release_readiness`](IdentityLedger::release_readiness)).
 ///
-/// Every mutation validates before it mints: a refused operation consumes no [`EntityId`], so a script
-/// with failures replays as deterministically as one without.
+/// A malformed edit is refused before requesting an [`EntityId`]. If the injected generator returns
+/// an already recorded identity, the ledger refuses it before mutation. The generator has already
+/// been called in that case.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct IdentityLedger {
     journal: Vec<JournalEntry>,

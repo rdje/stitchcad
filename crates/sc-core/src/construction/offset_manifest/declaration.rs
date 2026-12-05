@@ -1,6 +1,6 @@
 //! Actual canonical declaration association;no source edit,point map or current-Design certificate.
 use super::{AdmittedOffsetCandidates, OffsetCandidateFragment};
-use crate::ontology::{EdgeRef, IdentityLedger, JournalEntry, LocalTag, TopologyEdit};
+use crate::ontology::{EdgeRef, EntityId, IdentityLedger, JournalEntry, LocalTag, TopologyEdit};
 use core::fmt;
 use std::collections::BTreeMap;
 
@@ -228,6 +228,23 @@ impl<'a> DeclaredOffsetCandidate<'a> {
         self.association.edge
     }
 }
+fn unique_operation_record(
+    journal: &[JournalEntry],
+    operation: EntityId,
+) -> Result<(usize, &JournalEntry), OffsetDeclarationRefusal> {
+    let mut records = journal
+        .iter()
+        .enumerate()
+        .filter(|(_, entry)| entry.operation() == operation);
+    let (first, entry) = records
+        .next()
+        .ok_or(OffsetDeclarationRefusal::MissingOperation)?;
+    if let Some((second, _)) = records.next() {
+        return Err(OffsetDeclarationRefusal::AmbiguousOperation { first, second });
+    }
+    Ok((first, entry))
+}
+
 impl<'s> AdmittedOffsetCandidates<'s> {
     /// Admit complete N/2N roles/workspaces and J journal entries before record lookup/allocation.
     /// Match one actual operation record,Declared kind,count,then all explicit tags. Declaration
@@ -269,19 +286,8 @@ impl<'s> AdmittedOffsetCandidates<'s> {
                 allowed: limits.journal,
             }));
         }
-        let mut records = journal
-            .iter()
-            .enumerate()
-            .filter(|(_, entry)| entry.operation() == admitted.manifest().operation());
-        let (entry_index, entry) = records
-            .next()
-            .ok_or_else(|| refuse(OffsetDeclarationRefusal::MissingOperation))?;
-        if let Some((second, _)) = records.next() {
-            return Err(refuse(OffsetDeclarationRefusal::AmbiguousOperation {
-                first: entry_index,
-                second,
-            }));
-        }
+        let (entry_index, entry) =
+            unique_operation_record(journal, admitted.manifest().operation()).map_err(refuse)?;
         let TopologyEdit::Declared { edges } = entry.edit() else {
             return Err(refuse(OffsetDeclarationRefusal::Kind {
                 entry: entry_index,
@@ -294,9 +300,7 @@ impl<'s> AdmittedOffsetCandidates<'s> {
                 actual: edges.len(),
             }));
         }
-        // Both ledger declaration constructors retain unique tags and their actual creating id.
-        // Private journal construction preserves that per-entry invariant,even if a caller's
-        // external id streams violate global nonreuse and create the ambiguous case checked above.
+        // Ledger declaration constructors retain unique tags and their actual creating id.
         let by_tag = edges
             .iter()
             .map(|edge| (edge.tag(), edge))
@@ -325,5 +329,31 @@ impl<'s> AdmittedOffsetCandidates<'s> {
             workspace_entries,
             outputs,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ontology::LedgerError;
+
+    #[test]
+    fn duplicate_operation_records_report_both_actual_indices() -> Result<(), LedgerError> {
+        let operation = EntityId::from_bits(10);
+        let mut ledger = IdentityLedger::new();
+        ledger.declare_tagged_edges(operation, &[LocalTag::new(9)])?;
+        ledger.declare_tagged_edges(EntityId::from_bits(11), &[LocalTag::new(2)])?;
+
+        // Exercise defensive lookup without introducing an invalid public ledger constructor.
+        let mut journal = ledger.journal().to_vec();
+        journal.extend(ledger.journal().iter().take(1).cloned());
+        assert_eq!(
+            unique_operation_record(&journal, operation),
+            Err(OffsetDeclarationRefusal::AmbiguousOperation {
+                first: 0,
+                second: 2,
+            })
+        );
+        Ok(())
     }
 }

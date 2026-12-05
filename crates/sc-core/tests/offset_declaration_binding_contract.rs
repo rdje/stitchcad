@@ -97,7 +97,7 @@ fn actual_declared_fields_bind_by_explicit_tag_and_keep_original_source_order_an
     assert_eq!(f.ledger, before);
 }
 #[test]
-fn complete_admission_and_real_missing_ambiguous_kind_count_and_tag_causes_keep_all_sources() {
+fn complete_admission_and_real_missing_kind_count_and_tag_causes_keep_all_sources() {
     use OffsetDeclarationRefusal as R;
     let f = fixture();
     let allowance = f.allowance();
@@ -126,14 +126,16 @@ fn complete_admission_and_real_missing_ambiguous_kind_count_and_tag_causes_keep_
             &[LocalTag::new(9), LocalTag::new(2), LocalTag::new(37)],
         )
         .expect("different actual role");
-    let mut ambiguous = f.ledger.clone();
-    // Deliberately misuse separate external id streams;this is not a globally certified ledger.
-    // Association must refuse both actual records instead of silently selecting one of them.
-    for _ in 0..2 {
-        ambiguous
-            .declare_edges(&mut DeterministicIdGenerator::from_start(10), 1)
-            .expect("legacy allocating interface trusts host nonreuse");
-    }
+    let before = wrong_count.clone();
+    let mut repeated_ids = DeterministicIdGenerator::from_start(input.operation().as_bits());
+    assert_eq!(
+        wrong_count.declare_edges(&mut repeated_ids, 1),
+        Err(LedgerError::OperationAlreadyRecorded {
+            operation: input.operation(),
+        })
+    );
+    assert_eq!(wrong_count, before);
+    assert_eq!(repeated_ids.next_id().expect("next candidate"), id(11));
     let rows = [
         (
             f.ledger.clone(),
@@ -155,14 +157,6 @@ fn complete_admission_and_real_missing_ambiguous_kind_count_and_tag_causes_keep_
             f.ledger.clone(),
             OffsetDeclarationLimits::new(3, 3),
             R::MissingOperation,
-        ),
-        (
-            ambiguous,
-            OffsetDeclarationLimits::new(3, 3),
-            R::AmbiguousOperation {
-                first: 1,
-                second: 2,
-            },
         ),
         (
             wrong_kind,

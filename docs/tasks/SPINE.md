@@ -132,6 +132,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.glossary` `done` (1457, D555). The guarded book build generates the A–Z index. The staged guard permits the marker and refuses carried rows.
 - ID: `SPINE.24.history.glossary-history` `done` (1459, D555/D559). Candidate 4e190358 preserves all 64 affected slices and excludes all 20 embedded-output blobs from the outgoing range.
 - ID: `SPINE.24.history.publish` `pending`. Finish the full push gates and adopt the audited candidate after explicit local Git authorization. Publish through a fast-forward and record hosted job and step verdicts.
+- ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
 - ID: `SPINE.24.history.workflow-index` `done` (1458, D559). The staged guard refuses both generated workflow tables. The current book source passes.
 - ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored the G5 tree header that declares its identity and roadmap lane.
 - ID: `SPINE.24.history.release-state` `done` (1455, D557). C3 requires one explicit rule for each ontology state. An incidental mention of a state cannot satisfy the check.
@@ -509,6 +510,11 @@ the director rather than patched here (session directive §21: other repositorie
 ## Acceptance Checklist
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
+
+### SPINE.24.history.offset-declaration
+- [x] **ROOT CAUSE (WHY + WHERE)** — `make check` hit `OperationAlreadyRecorded` for ID 10 while building the old offset fixture (rc=2).
+- [x] **ADDRESSED (verified)** — offset contract 3/3 and lookup unit 1/1 pass (rc=0). Duplicate ID leaves the ledger intact. Ambiguity names indices 0 and 2.
+- [x] **NO REGRESSION** — tagged declaration contract 5/5 passes (rc=0).
 
 ### SPINE.24.history.glossary-history
 - [x] **ROOT CAUSE (WHY + WHERE)** — original slices 1395–1432 carried 19 outgoing registry blobs. Original 1421 carried one glossary blob. Both producers matched the stored outputs byte for byte.

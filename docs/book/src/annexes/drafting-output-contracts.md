@@ -195,6 +195,8 @@ Missing and ambiguous records,wrong kind/count and the first absent tag retain a
 owner,ledger,policy and cause. Journal indices identify actual records,not recipe statement
 ordinals. No first-match choice or accepted association prefix escapes. In particular,a
 destructive `Offset` entry cannot masquerade as the required declaration.
+Ledger editing and combination refuse duplicate operation IDs before recording
+them. The binding lookup also checks the actual records for ambiguity.
 
 `DeclaredOffsetCandidates` retains the actual record. Its private output views borrow that
 complete association,original candidate fields and actual `EdgeRef` fields in the journal's

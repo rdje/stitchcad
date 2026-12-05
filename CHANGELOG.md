@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1460 — verify offset binding with operation nonreuse (D560)
+
 ## STITCHCAD-G1-1459 — verify the artifact-free outgoing book history (D555/D559)
 
 ## STITCHCAD-G1-1458 — refuse carried workflow tables in the staged chapter (D559)
@@ -888,6 +890,4 @@ The recipe chapter reflects the input-check hold. `git show 5f14c2b5 -- CHANGELO
 Roadmap ownership restored. `git show 7ba05987 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0977 — hold input checks and open the thin executing path (D387)
 Input checks held. `git show 09d49e6f -- CHANGELOG.md`.
-## STITCHCAD-G1-0976 — record the measured distance to the G1 exit (D387)
-Measured G1 exit progress at 6/18 clauses. `git show 8620b30b -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

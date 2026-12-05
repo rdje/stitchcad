@@ -36,7 +36,9 @@ Each topology journal reserves the identity of every recorded operation.
 For example, if a second generator starts at the ID of an earlier edge
 declaration, a split from that generator returns `OperationAlreadyRecorded`
 and leaves the live edges and registered references intact. The same guard
-applies to operations such as reversing an edge and retiring it.
+applies to operations such as reversing an edge and retiring it. The generator
+has already supplied a candidate when this refusal occurs. For example, a
+deterministic generator that supplied a duplicate ID of 10 next supplies 11.
 
 | Topology error | Meaning |
 | --- | --- |
