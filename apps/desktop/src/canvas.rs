@@ -5,9 +5,9 @@ mod gtk_viewport;
 mod renderer;
 
 use super::{
-    open_saved_project, production_check, DraftDetails, DraftExportArtifact, DraftExportRequest,
-    DraftPiece, DraftSizeSet, DrawingStatus, Navigation, ProjectError, ProjectSummary,
-    ReleaseCandidateRequest,
+    open_saved_project, production_check, AuthoredDraft, DraftDetails, DraftExportArtifact,
+    DraftExportRequest, DraftPiece, DraftSizeSet, DrawingStatus, Navigation, ProjectError,
+    ProjectSummary, ReleaseCandidateRequest,
 };
 #[cfg(target_os = "macos")]
 use super::{EdgeMeasurement, PointerNavigation};
@@ -658,8 +658,8 @@ impl OpenProject {
 #[cfg(test)]
 mod project_tests {
     use super::{
-        open_saved_project, DraftExportArtifact, DraftExportRequest, GradingPath, OpenProject,
-        ReleaseCandidateRequest,
+        open_saved_project, unavailable_drawing, DraftExportArtifact, DraftExportRequest,
+        DrawingStatus, GradingPath, OpenProject, ReleaseCandidateRequest,
     };
     use crate::production_check;
     use sc_store::{parse, DirectoryRepository, FilePath, MemoryRepository, Repository, Value};
@@ -717,6 +717,38 @@ mod project_tests {
         let reference = Value::Object(fields);
         sc_cli::replay(&reference, repository).expect("save the reference project");
         (fixture, reference)
+    }
+
+    #[test]
+    fn authored_pieces_remain_available_when_drawing_is_unavailable() {
+        let (fixture, _) = project_fixture("authored-list", true);
+        let (summary, mut api) =
+            open_saved_project(&fixture.root, &fixture.relative).expect("open saved draft");
+        let before = sc_viewer::project_to_image(&api.local_project_snapshot().expect("snapshot"))
+            .expect("project image");
+        let status = unavailable_drawing(&mut api, "drawing unavailable".to_owned());
+        let DrawingStatus::Unavailable { message, authored: Some(draft) } = status else {
+            panic!("the authored list remains available");
+        };
+        assert_eq!(message, "drawing unavailable");
+        assert_eq!(summary.revision, "0");
+        assert_eq!(draft.size, "M");
+        assert_eq!(draft.pieces.len(), 5);
+        assert_eq!(draft.pieces[2].name, "skirt_back_left");
+        assert_eq!(draft.pieces[2].mirror_of.as_deref(), Some("skirt_back_right"));
+        assert_eq!(draft.pieces[2].quantity, 1);
+        assert_eq!(
+            sc_viewer::project_to_image(&api.local_project_snapshot().expect("snapshot"))
+                .expect("project image"),
+            before
+        );
+
+        let (empty, _) = project_fixture("empty-authored-list", false);
+        let (_, mut api) = open_saved_project(&empty.root, &empty.relative).expect("open project");
+        assert!(matches!(
+            unavailable_drawing(&mut api, "no draft".to_owned()),
+            DrawingStatus::Unavailable { authored: None, .. }
+        ));
     }
 
     #[test]
@@ -2744,6 +2776,15 @@ fn publish_annotations(input: &Webview, labels: &[ViewportLabel<'_>]) {
     }
 }
 
+fn unavailable_drawing(api: &mut Api, message: String) -> DrawingStatus {
+    let args = Value::Object(BTreeMap::new());
+    let authored = api.call("inspect_draft_pieces", &args).ok().and_then(|record| {
+        let result = record.as_object()?.get("result")?;
+        serde_json::from_str::<AuthoredDraft>(&result.to_text()).ok()
+    });
+    DrawingStatus::Unavailable { message, authored }
+}
+
 pub(super) async fn open(
     app: AppHandle,
     root: PathBuf,
@@ -2765,10 +2806,10 @@ pub(super) async fn open(
             })?
     };
     let graphics_error = canvas.graphics_error.clone();
-    let (mut summary, api, drawing) = async_runtime::spawn_blocking(move || {
+    let (mut summary, mut api, drawing) = async_runtime::spawn_blocking(move || {
         let (mut summary, mut api) = open_saved_project(&root, &path)?;
         if let Some(message) = graphics_error {
-            summary.drawing = Some(DrawingStatus::Unavailable { message });
+            summary.drawing = Some(unavailable_drawing(&mut api, message));
             return Ok((summary, api, None));
         }
         let args = Value::Object(BTreeMap::new());
@@ -2896,7 +2937,7 @@ pub(super) async fn open(
                 Some(view)
             }
             Err(message) => {
-                summary.drawing = Some(DrawingStatus::Unavailable { message });
+                summary.drawing = Some(unavailable_drawing(&mut api, message));
                 None
             }
         }

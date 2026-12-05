@@ -179,7 +179,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.source-inspection` `done` (1397).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
-- ID: `G5-SHELLS.9.inspect.native` `pending` (authored list).
+- ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
+- ID: `G5-SHELLS.9.inspect.browser` `pending` (authored list).
 - ID: `G5-SHELLS.9.metadata` `pending` (atomic edits and history through adapters).
 - ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
 - ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS fold 2 clicks. D499 P3 QEMU drag, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
@@ -196,9 +197,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - 13 closed catalogue leaves (1364–1376): `git show e365efd630b5f499accd6f30ca60981cddb15a5c:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.12.catalog.retention-3` `done` (1377).
 - 7 closed catalogue leaves (1378–1384): `git show 3151a103974c45c7509e8f9dadf5f1a92d0be819:docs/tasks/G5-SHELLS.md`.
-- ID: `G5-SHELLS.12.catalog.native-artifact-effect` `done` (1391, D519).
-- ID: `G5-SHELLS.12.catalog.web-artifact-effect` `done` (1392, D519).
-- ID: `G5-SHELLS.12.catalog.profile-values` `done` (1394, D519).
+- Three closed D519 leaves (1391–92, 1394): `git show 8309331378c706b92855d8301746b68f08173028:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.12.pseudo` `done` (1324).
 - ID: `G5-SHELLS.12.pseudo-checks` `done` (1325).
 - ID: `G5-SHELLS.13` `done` (G5-06).
@@ -208,13 +207,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.inspect.native` | `pending` | Expose authored pieces on desktop. |
+| 1 | `G5-SHELLS.9.inspect.browser` | `pending` | Expose authored pieces in the browser. |
 ## Acceptance Checklist
-### G5-SHELLS.9.inspect.api-mcp
-- [x] Root cause — API step census lacked the new read at 1397 (Python comparison rc=0).
-- [x] Addressed — MCP and API replies equal CLI; missing Inspect refuses (rc=0).
-- [x] No regression — files, trace, admission and both step censuses pass (rc=0).
+### G5-SHELLS.9.inspect.native
+- [x] Root cause — no Piece list button when a saved drawing failed (old render rc=1).
+- [x] Addressed — exact authored rows, mirror source and accessible panel (Rust/render rc=0).
+- [x] No regression — drawn and empty cases, retained project, 507 IDs and book (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1398.
+Seed `0e468ab0`. STITCHCAD-G1-1399.

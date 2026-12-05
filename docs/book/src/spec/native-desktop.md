@@ -199,6 +199,14 @@ it. The list shows the same draft as the canvas and leaves the saved project
 intact. The [browser piece list](browser-capabilities.md#inspect-the-draft-pieces)
 uses the same ordering.
 
+If the desktop opens the project and its drawing is unavailable, choose
+**Piece list** to see **Authored draft pieces** in saved order. For example,
+the reference skirt's left back row names the right back as its mirror
+source and shows a cut quantity of one. Use the caption to check the
+project and revision. The row selection for highlighting an outline is
+available when the drawing is ready.
+[Saved draft inspection](api-and-mcp.md#inspect-a-saved-draft)
+
 After selecting a piece, scroll below the rows to **Draft label text**. For
 `skirt_front`, the draft shows **shell** and a separate **place on fold at CF**
 line. This text comes from the same draft as the canvas annotations. The six

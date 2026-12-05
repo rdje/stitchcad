@@ -65,7 +65,26 @@ enum DrawingStatus {
         details: DraftDetails,
     },
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-    Unavailable { message: String },
+    Unavailable {
+        message: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        authored: Option<AuthoredDraft>,
+    },
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+#[derive(Debug, Deserialize, Serialize)]
+struct AuthoredDraft {
+    size: String,
+    pieces: Vec<AuthoredPiece>,
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+#[derive(Debug, Deserialize, Serialize)]
+struct AuthoredPiece {
+    name: String,
+    quantity: u32,
+    mirror_of: Option<String>,
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]

@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1399 — show desktop piece list when drawing is unavailable
+
 ## STITCHCAD-G1-1398 — expose authored piece inspection through API and MCP
 
 ## STITCHCAD-G1-1397 — inspect saved draft pieces before drawing
@@ -197,10 +199,8 @@ Preview unapproved.
 ## STITCHCAD-G1-1275 — desktop withdrawal review by active row or observation ID
 ## STITCHCAD-G1-1274 — browser withdrawal save and reopened evidence
 ## STITCHCAD-G1-1273 — browser withdrawal review by active row or observation ID
-## STITCHCAD-G1-1272 — save evidence withdrawals
-Append a withdrawal and keep the original observation.
-## STITCHCAD-G1-1271 — preview evidence withdrawals
-Review the withdrawal and active subject.
+## STITCHCAD-G1-1272 — append withdrawals and retain original observations
+## STITCHCAD-G1-1271 — review proposed withdrawals and active subjects
 ## STITCHCAD-G1-1270 — save observations on desktop
 Save the reviewed record in the project folder.
 ## STITCHCAD-G1-1269 — preview observations on desktop

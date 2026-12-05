@@ -146,6 +146,8 @@ project-revision-caption = { $path } · revision { $revision }
 
 piece-list = Piece list
 piece-heading = Draft pieces
+piece-authored-heading = Authored draft pieces
+piece-mirror-source = Mirror source
 piece-name = Piece
 piece-size = Size
 piece-cut-quantity = Cut

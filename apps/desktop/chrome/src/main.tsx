@@ -23,6 +23,10 @@ type DraftPiece = {
   cut_instructions: CheckedCut | { state: "unknown" } | null;
   material_assignment: MaterialAssignment | null;
 };
+type AuthoredDraft = {
+  size: string;
+  pieces: { name: string; quantity: number; mirror_of: string | null }[];
+};
 type Drawing =
   | {
       status: "ready";
@@ -34,7 +38,7 @@ type Drawing =
       size_set: { sample: string; sizes: string[] } | null;
       size_set_notice: string | null;
     }
-  | { status: "unavailable"; message: string };
+  | { status: "unavailable"; message: string; authored?: AuthoredDraft };
 type Project = { path: string; revision: string; session: string | null; drawing: Drawing | null };
 type Navigation = "zoom_in" | "zoom_out" | "fit";
 type PieceSelection = { view: string; piece: string | null };
@@ -2391,7 +2395,9 @@ function App() {
   const drawing = project?.drawing;
   const viewportReady = drawing?.status === "ready" && drawing.piece_count > 0;
   const pieces = drawing?.status === "ready" ? drawing.piece_list : [];
-  const showingPieces = panel === "pieces" && viewportReady;
+  const authored = drawing?.status === "unavailable" ? drawing.authored : undefined;
+  const hasAuthoredPieces = Boolean(authored?.pieces.length);
+  const showingPieces = panel === "pieces" && (viewportReady || hasAuthoredPieces);
   const showingGrading = panel === "grading" && viewportReady;
   const showingProfile = panel === "profile" && project !== null;
   const sampleSize = pieces[0]?.size;
@@ -2438,7 +2444,8 @@ function App() {
       setGrading({ kind: "idle" });
       setGradedExport({ kind: "idle" });
       if (next.drawing?.status !== "ready" || next.drawing.piece_list.length === 0) {
-        setPanel((current) => current === "profile" ? current : null);
+        const hasSavedPieces = next.drawing?.status === "unavailable" && Boolean(next.drawing.authored?.pieces.length);
+        setPanel((current) => current === "profile" || (current === "pieces" && hasSavedPieces) ? current : null);
       }
       setState({ kind: "idle" });
     } catch (error) {
@@ -2494,6 +2501,9 @@ function App() {
     }
   }
 
+  const pieceListButton = <button type="button" aria-controls="draft-piece-list" aria-expanded={showingPieces}
+    disabled={projectBusy} onClick={() => setPanel(showingPieces ? null : "pieces")}>{shellMessage("piece-list")}</button>;
+
   return (
     <>
       <header className="bar">
@@ -2505,8 +2515,7 @@ function App() {
             <button type="button" aria-label={shellMessage("viewport-zoom-in")} onClick={() => navigate("zoom_in")}>+</button>
             <button type="button" onClick={() => navigate("fit")}>{shellMessage("viewport-fit")}</button>
             {viewportReady && <>
-              <button type="button" aria-controls="draft-piece-list" aria-expanded={showingPieces}
-                onClick={() => setPanel(showingPieces ? null : "pieces")}>{shellMessage("piece-list")}</button>
+              {pieceListButton}
               <button type="button" aria-controls="grading-panel" aria-expanded={showingGrading}
                 onClick={() => setPanel(showingGrading ? null : "grading")}>{shellMessage("grade-heading")}</button>
               {draftExportView && <button type="button" aria-controls="draft-export-panel" aria-expanded={showingDraftExport}
@@ -2514,6 +2523,7 @@ function App() {
             </>}
           </fieldset>
         )}
+        {hasAuthoredPieces && pieceListButton}
         {project && <button type="button" aria-controls="profile-editor" aria-expanded={showingProfile}
           disabled={projectBusy || moving} onClick={() => setPanel(showingProfile ? null : "profile")}>
           {shellMessage("profile-heading")}
@@ -2540,6 +2550,34 @@ function App() {
             shown={showingProfile} disabled={projectBusy || moving} saving={savingProject && showingProfile} setSaving={setSavingProject} />}
           {showingDraftExport && draftExportView && <ProfileDraftExport key={draftExportView.session}
             {...draftExportView} disabled={projectBusy || moving} setSaving={setSavingProject} />}
+          {project && authored && hasAuthoredPieces && (
+            <section className="project-details piece-list" id="draft-piece-list"
+              aria-labelledby="piece-list-title" hidden={!showingPieces} tabIndex={0}>
+              <table>
+                <caption id="piece-list-title">
+                  {shellMessage("piece-authored-heading")} <span>{shellMessage("project-revision-caption", {
+                    path: project.path, revision: project.revision,
+                  })}</span>
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{shellMessage("piece-name")}</th>
+                    <th scope="col">{shellMessage("piece-size")}</th>
+                    <th scope="col">{shellMessage("piece-mirror-source")}</th>
+                    <th scope="col">{shellMessage("piece-cut-quantity")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {authored.pieces.map((piece) => <tr key={piece.name}>
+                    <th scope="row">{piece.name}</th>
+                    <td>{authored.size}</td>
+                    <td>{piece.mirror_of}</td>
+                    <td>{piece.quantity}</td>
+                  </tr>)}
+                </tbody>
+              </table>
+            </section>
+          )}
           {project && pieces.length > 0 && (
             <section className="project-details piece-list" id="draft-piece-list" aria-labelledby="piece-list-title"
               hidden={!showingPieces} tabIndex={0}>
