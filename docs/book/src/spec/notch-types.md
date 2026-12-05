@@ -40,15 +40,34 @@ let pattern = Pattern {
 };
 let flat = Flattening { bound: 100, achieved: 11 };
 
-// Drawn, it is a line on the internal layer, which anything can read.
+fn has_record(text: &str, kind: &str, fields: &[(&str, &str)]) -> bool {
+    let mut lines = text.lines().map(str::trim);
+    let groups: Vec<_> = std::iter::from_fn(|| Some((lines.next()?, lines.next()?))).collect();
+    groups.iter().enumerate().any(|(index, group)| {
+        *group == ("0", kind)
+            && fields.iter().all(|field| {
+                groups.iter().skip(index + 1).take_while(|(code, _)| *code != "0")
+                    .any(|group| group == field)
+            })
+    })
+}
+
+// Drawn, it is a 5 mm line on the internal layer.
 let drawn = write_embedded_rules(&pattern, &[], &[], ("M", "n"), flat, NotchEncoding::Drawn).expect("writes");
-assert!(drawn.text.contains("LINE\n  8\n8\n"));
+assert!(has_record(&drawn.text, "LINE", &[
+    ("8", "8"), ("10", "50.00"), ("20", "0.00"), ("11", "50.00"), ("21", "5.00"),
+]));
 
 // Coded, it is a point on the notch layer: where it is, its depth as Z, and its angle.
 let coded = write_embedded_rules(&pattern, &[], &[], ("M", "n"), flat, NotchEncoding::Coded).expect("writes");
-assert!(coded.text.contains("POINT\n  8\n4\n 10\n50.00\n 20\n0.00\n 30\n5.00\n 50\n90.000\n"));
+assert!(has_record(&coded.text, "POINT", &[
+    ("8", "4"), ("10", "50.00"), ("20", "0.00"), ("30", "5.00"), ("50", "90.000"),
+]));
 assert!(coded.record.contains("\"notch_encoding\": \"coded\""));
 ```
+
+The example selects each entity by type and checks its group codes. Numbered R13 records also
+carry an entity handle in group code 5.
 
 ## What each type means
 

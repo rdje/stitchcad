@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1462 — verify numbered notch fields in the executable example (D562)
+
 ## STITCHCAD-G1-1461 — submit authored fields in MCP draft fixtures (D561)
 
 ## STITCHCAD-G1-1460 — verify offset binding with operation nonreuse (D560)
@@ -890,6 +892,4 @@ Repaired six stale checks found before push. `git show 471510f5 -- CHANGELOG.md`
 The recipe chapter reflects the input-check hold. `git show 5f14c2b5 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0978 — return feature work to the roadmap's owners (D388)
 Roadmap ownership restored. `git show 7ba05987 -- CHANGELOG.md`.
-## STITCHCAD-G1-0977 — hold input checks and open the thin executing path (D387)
-Input checks held. `git show 09d49e6f -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

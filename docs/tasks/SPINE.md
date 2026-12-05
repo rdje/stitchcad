@@ -131,10 +131,11 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.publish` `pending`. Finish the full push gates and adopt the audited candidate after explicit local Git authorization. Publish through a fast-forward and record hosted job and step verdicts.
 - ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
 - ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
+- ID: `SPINE.24.history.notch-example` `done` (1462, D562). Check numbered notch fields by group code.
 - ID: `SPINE.24.history.workflow-index` `done` (1458, D559). The staged guard refuses both generated workflow tables. The current book source passes.
 - ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored the G5 tree header that declares its identity and roadmap lane.
 - ID: `SPINE.24.history.release-state` `done` (1455, D557). C3 requires one explicit rule for each ontology state. An incidental mention of a state cannot satisfy the check.
-- ID: `SPINE.24.history.book-builder` `done` (1456, D558). Copy and generated-table writes have exact staging plans. The builder fixture exercises the current workflow and renderer invocations.
+- ID: `SPINE.24.history.book-builder` `done` (1456, D558). Guarded source and table writes. Evidence: `git show f43a80f2:docs/tasks/SPINE.md`.
 
 - ID: `SPINE.6`
   Status: `done`
@@ -509,6 +510,11 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.notch-example
+- [x] **ROOT CAUSE (WHY + WHERE)** — the notch doctest expected adjacent type and layer groups after e25c28e4 added handles. `make check` failed (rc=2).
+- [x] **ADDRESSED (verified)** — `--doc notch_examples` passed 1/1 after checking the layer and measurements by group code (rc=0).
+- [x] **NO REGRESSION** — `--test notch_types` passed 5 checks, with the oracle input generator still opt-in (rc=0).
+
 ### SPINE.24.history.mcp-draft-fixtures
 - [x] **ROOT CAUSE (WHY + WHERE)** — seven MCP admission cases sent stale bindings and returned `draft` during `make check` (rc=2).
 - [x] **ADDRESSED (verified)** — those seven cases passed through the shared authored-fields fixture (rc=0).
@@ -533,11 +539,6 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 - [x] **ROOT CAUSE (WHY + WHERE)** — `run_glossary_census.sh --emit-index` reproduced all 311 tracked rows exactly (15683 bytes, rc=0). Raw mdBook was also used by G0-19.
 - [x] **ADDRESSED (verified)** — `scripts/run_make.sh book` and the G0-19 command published all 311 links. The independent HTML check matched every label and target in generated order (rc=0).
 - [x] **NO REGRESSION** — glossary probes passed 43 cases and the builder contract passed 21 omission controls (rc=0). `check_artifact_index.sh --self-test` accepted the new alternate index and refused the carried index and forced output (rc=0).
-
-### SPINE.24.history.book-builder
-- [x] **ROOT CAUSE (WHY + WHERE)** — `python_publication_builder_contract.py --shape` refused `missing workflow chapter` (rc=1). The old fixture omitted the generated workflow source and private renderer input.
-- [x] **ADDRESSED (verified)** — repeat shape and full builder contract verified exact private inputs, both workflow children, 18 physical refusals and 21 guard omission controls (rc=0).
-- [x] **NO REGRESSION** — `scripts/run_make.sh book` published the complete book (rc=0).
 
 ### SPINE.24.history.release-state
 - [x] **ROOT CAUSE (WHY + WHERE)** — `run_release_contract_probes.sh` accepted STATE-UNRULED because C3 found `preference` in later prose (24 passed, 1 failed, rc=1).
