@@ -13,6 +13,9 @@ const revision = document.getElementById("project-revision");
 const pieceCount = document.getElementById("piece-count");
 const pieceListButton = document.getElementById("show-piece-list");
 const piecePanel = document.getElementById("piece-panel");
+const pieceTitle = document.getElementById("piece-title");
+const pieceProjectCaption = document.getElementById("piece-project-caption");
+const pieceMirrorHeading = document.getElementById("piece-mirror-heading");
 const pieceRows = document.getElementById("piece-rows");
 const pieceLayer = document.getElementById("piece-layer");
 const pieceLayerValue = document.getElementById("piece-layer-value");
@@ -414,36 +417,52 @@ function showProfileConstraintChecks(message, checks) {
   profileChangeChecks.hidden = checks.length === 0;
 }
 
-function showPieces(pieces, selectPiece) {
+function showPieces({pieces, authored, name: path, state}, selectPiece, message) {
+  const entries = authored?.pieces ?? pieces;
+  pieceTitle.textContent = authored ? message("piece-authored-heading") : message("piece-heading");
+  pieceProjectCaption.textContent = authored
+    ? message("project-revision-caption", {path, revision: state.revision}) : "";
+  pieceProjectCaption.hidden = !authored;
+  pieceMirrorHeading.hidden = !authored;
+  if (authored) piecePanel.setAttribute("tabindex", "0");
+  else piecePanel.removeAttribute("tabindex");
   const rows = document.createDocumentFragment();
   const choices = new Map();
-  for (const piece of pieces) {
+  for (const piece of entries) {
     const row = document.createElement("tr");
     const name = document.createElement("th");
     const size = document.createElement("td");
     const quantity = document.createElement("td");
-    const choice = document.createElement("button");
-    choice.type = "button";
-    choice.className = "piece-choice";
-    choice.textContent = piece.name;
-    choice.setAttribute("aria-controls", "piece-layer piece-label-preview piece-cut-preview piece-material-preview");
-    choice.addEventListener("click", () => selectPiece(piece.name));
     name.scope = "row";
-    name.append(choice);
-    size.textContent = piece.size;
+    size.textContent = authored?.size ?? piece.size;
     quantity.textContent = piece.quantity;
-    row.append(name, size, quantity);
+    row.append(name, size);
+    if (authored) {
+      name.textContent = piece.name;
+      const source = document.createElement("td");
+      source.textContent = piece.mirror_of ?? "";
+      row.append(source);
+    } else {
+      const choice = document.createElement("button");
+      choice.type = "button";
+      choice.className = "piece-choice";
+      choice.textContent = piece.name;
+      choice.setAttribute("aria-controls", "piece-layer piece-label-preview piece-cut-preview piece-material-preview");
+      choice.addEventListener("click", () => selectPiece(piece.name));
+      name.append(choice);
+      choices.set(piece.name, {
+        button: choice,
+        layerIndex: piece.layer_index,
+        labels: piece.labels,
+        cutInstructions: piece.cut_instructions,
+        material: piece.material_assignment,
+      });
+    }
+    row.append(quantity);
     rows.append(row);
-    choices.set(piece.name, {
-      button: choice,
-      layerIndex: piece.layer_index,
-      labels: piece.labels,
-      cutInstructions: piece.cut_instructions,
-      material: piece.material_assignment,
-    });
   }
   pieceRows.replaceChildren(rows);
-  pieceListButton.hidden = pieces.length === 0;
+  pieceListButton.hidden = entries.length === 0;
   if (pieceListButton.hidden) showProjectPanel(null);
   return choices;
 }
@@ -681,9 +700,9 @@ function configureProjectControls(message) {
 
 function configurePieceControls(message) {
   pieceListButton.textContent = message("piece-list");
-  document.getElementById("piece-title").textContent = message("piece-heading");
   document.getElementById("piece-name-heading").textContent = message("piece-name");
   document.getElementById("piece-size-heading").textContent = message("piece-size");
+  pieceMirrorHeading.textContent = message("piece-mirror-source");
   document.getElementById("piece-cut-heading").textContent = message("piece-cut-quantity");
   document.getElementById("piece-layer-label").textContent = message("piece-layer");
   document.getElementById("piece-label-title").textContent = message("piece-draft-labels");
@@ -1107,6 +1126,7 @@ async function start() {
   let checkingProduction = null;
   let drag = null;
   let pieceChoices = new Map();
+  let authoredPieceCount = null;
   const quoteOrderInputs = new Map();
   let currentPieceChoice;
   let cutPlanDiagnostic;
@@ -2145,7 +2165,7 @@ async function start() {
 
   function paint() {
     revision.textContent = state.revision;
-    pieceCount.textContent = state.piece_count;
+    pieceCount.textContent = authoredPieceCount ?? state.piece_count;
     empty.hidden = true;
     const selected = state.selected;
     const choice = pieceChoices.get(selected?.piece);
@@ -2245,7 +2265,8 @@ async function start() {
       project.hidden = false;
       cutPlanDiagnostic = opened.cutPlanDiagnostic;
       materialsDiagnostic = opened.materialsDiagnostic;
-      pieceChoices = showPieces(opened.pieces, (piece) => moveView({do: "select_piece", piece}));
+      authoredPieceCount = opened.authored?.pieces.length ?? null;
+      pieceChoices = showPieces(opened, (piece) => moveView({do: "select_piece", piece}), shellMessage);
       gradingButton.hidden = opened.pieces.length === 0;
       profileButton.hidden = false;
       profileForm.reset();

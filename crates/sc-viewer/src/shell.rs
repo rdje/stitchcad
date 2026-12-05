@@ -73,7 +73,10 @@ pub const COVERAGE: [(&str, &str); sc_cli::STEPS.len()] = [
         "Not offered: it draws the schematic that predates drafting",
     ),
     ("draft", "On opening and after every edit"),
-    ("inspect_draft_pieces", "Available through the API and MCP"),
+    (
+        "inspect_draft_pieces",
+        "Piece list when a saved drawing is unavailable",
+    ),
     ("export_pattern", "The export buttons"),
     (
         "check_profile_release",
@@ -218,6 +221,7 @@ pub struct Shell {
     disk: Shared,
     opening: BTreeMap<String, Value>,
     draft_step: Option<Value>,
+    authored_draft: Option<Value>,
     recorded: Vec<Value>,
     bindings: Value,
     scene: PatternScene,
@@ -284,7 +288,13 @@ impl Shell {
             .map_err(|failure| said(&failure))?;
         match shell.redraw() {
             Ok(()) => shell.fit().map_err(|error| error.to_string())?,
-            Err(failure) => shell.say(format!("Drawing unavailable. {}", said(&failure)), true),
+            Err(failure) => {
+                shell.authored_draft = shell
+                    .issue(&step_named("inspect_draft_pieces"))
+                    .ok()
+                    .and_then(|record| record.as_object()?.get("result").cloned());
+                shell.say(format!("Drawing unavailable. {}", said(&failure)), true);
+            }
         }
         Ok(shell)
     }
@@ -755,6 +765,7 @@ impl Shell {
             disk,
             opening,
             draft_step,
+            authored_draft: None,
             recorded: Vec::new(),
             bindings: Value::List(Vec::new()),
             scene: PatternScene::default(),
@@ -1129,7 +1140,12 @@ impl Shell {
     #[must_use]
     pub fn opening_state(&self) -> Value {
         let mut fields = self.view_state();
-        let pattern = self.running.pattern();
+        let pattern = if let Some(authored) = &self.authored_draft {
+            fields.insert("authored_draft".to_owned(), authored.clone());
+            None
+        } else {
+            self.running.pattern()
+        };
         let cut_plan = pattern.map_or(Ok(None), |_| self.running.draft_cut_plan());
         let cut_pieces = cut_plan
             .as_ref()

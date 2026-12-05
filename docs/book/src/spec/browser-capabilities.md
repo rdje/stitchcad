@@ -75,6 +75,13 @@ includes the six authored lines from the reference skirt preview. An
 undrafted project clears the list and preview. A refused open retains both.
 [Canvas annotations](viewport.md#read-draft-annotations) · [Printed labels](pdf-output.md#what-is-on-the-paper)
 
+When a saved draft opens with a drawing diagnostic, **Piece list** shows
+**Authored draft pieces** in saved order. The panel names the project and
+revision. For example, `skirt_back_left` names `skirt_back_right` as its
+mirror source and shows size M and a cut quantity of one. Outline selection
+and draft export are available when the drawing is ready.
+[Saved draft inspection](api-and-mcp.md#inspect-a-saved-draft)
+
 Read **Cut instructions** below the draft label when the source project has
 checked declarations. For example, a panel can show **Face up** and **On
 place_fold**, while a separate paired piece shows **Cut flat** and its

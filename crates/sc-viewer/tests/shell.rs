@@ -360,6 +360,55 @@ fn a_project_snapshot_copies_unsaved_geometry_without_saving_or_recording_it() {
 }
 
 #[test]
+fn an_undrawable_saved_draft_retains_authored_pieces() {
+    let image = open().save_project_image().expect("save the skirt");
+    let mut repository = image_from_text(&image).expect("read image");
+    let draft = file_of(&repository, "draft.json");
+    let Value::Object(mut description) =
+        parse(std::str::from_utf8(&draft).expect("draft text")).expect("draft description")
+    else {
+        panic!("the draft must be an object");
+    };
+    let Some(Value::List(pieces)) = description.get_mut("pieces") else {
+        panic!("authored pieces");
+    };
+    let Value::Object(front) = &mut pieces[0] else {
+        panic!("the first piece");
+    };
+    front.insert("edges".to_owned(), Value::List(Vec::new()));
+    repository
+        .write(
+            &FilePath::new("draft.json").expect("draft path"),
+            Value::Object(description).to_text().as_bytes(),
+        )
+        .expect("save the undrawable description");
+
+    let image = image_to_text(&repository);
+    let viewer = Shell::open_project(&image, SIZE).expect("open the saved draft");
+    let opening = viewer.opening_state();
+    let fields = opening.as_object().expect("opening state");
+    assert!(failed(fields));
+    assert!(status(fields).starts_with("Drawing unavailable."));
+    assert_eq!(fields["revision"].as_text(), Some("0"));
+    assert_eq!(fields["piece_count"], Value::Int(0));
+    assert_eq!(fields["piece_list"], Value::List(Vec::new()));
+    let draft = fields
+        .get("authored_draft")
+        .and_then(Value::as_object)
+        .expect("authored pieces remain available");
+    assert_eq!(draft["size"].as_text(), Some("M"));
+    let rows = draft["pieces"].as_list().expect("pieces in saved order");
+    assert_eq!(rows.len(), 5);
+    let front = rows[0].as_object().expect("front row");
+    assert_eq!(front["name"].as_text(), Some("skirt_front"));
+    let mirror = rows[2].as_object().expect("left back row");
+    assert_eq!(mirror["name"].as_text(), Some("skirt_back_left"));
+    assert_eq!(mirror["mirror_of"].as_text(), Some("skirt_back_right"));
+    assert_eq!(mirror["quantity"].as_int(), Some(1));
+    assert_eq!(viewer.project_snapshot_image().expect("snapshot"), image);
+}
+
+#[test]
 fn an_undrafted_project_opens_with_its_revision_and_a_diagnostic() {
     let session = parse(SKIRT).expect("valid fixture");
     let mut fields = session.as_object().expect("a session").clone();
@@ -376,6 +425,7 @@ fn an_undrafted_project_opens_with_its_revision_and_a_diagnostic() {
     assert_eq!(state["revision"].as_text(), Some("0"));
     assert_eq!(state["piece_count"], Value::Int(0));
     assert_eq!(state["piece_list"], Value::List(Vec::new()));
+    assert!(!state.contains_key("authored_draft"));
     assert!(failed(state));
     assert!(status(state).starts_with("Drawing unavailable."));
 }

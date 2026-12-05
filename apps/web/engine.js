@@ -59,6 +59,7 @@ async function openProject({program, source, width, height, measurementUnit}) {
   if (wasm.sc_shell_open_project(BigInt(width), BigInt(height)) !== 0) throw new Error(output());
   const {
     piece_list: pieces,
+    authored_draft: authored,
     cut_plan_diagnostic: cutPlanDiagnostic,
     materials_diagnostic: materialsDiagnostic,
     size_set: sizeSet,
@@ -70,7 +71,7 @@ async function openProject({program, source, width, height, measurementUnit}) {
     state = act({do: "set_measurement_unit", unit: measurementUnit});
     if (state.measurement_unit !== measurementUnit) throw new Error(state.status);
   }
-  return {name: project.name, pieces, cutPlanDiagnostic, materialsDiagnostic, sizeSet, sizeSetDiagnostic, state};
+  return {name: project.name, pieces, authored, cutPlanDiagnostic, materialsDiagnostic, sizeSet, sizeSetDiagnostic, state};
 }
 
 self.onmessage = async ({data}) => {
