@@ -234,6 +234,10 @@ assert_eq!(disk.read(&path("extensions/other.bin")).expect("reads"), Some(vec![0
 
 Saving what was loaded writes nothing and leaves every byte, in any locale and time zone. Revisions carry on across a reopen, and none is issued twice. Undo history does not cross one, and an `undo` right after a reopen says there is nothing to undo.
 
+A reopen replaces the working draft only after the saved state and its counters pass
+validation. For example, if the saved revision exceeds its issuance counter, the
+reopen reports the problem and keeps the current measurements, drawing and undo history.
+
 ```text
 $ cargo test -p sc-cli --test save_load
 ```

@@ -3,7 +3,7 @@
 use sc_artifacts::{compare, from_canonical_text, Comparison};
 use sc_cli::{replay, Caller, Running};
 use sc_core::command::CommandAuthority;
-use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
+use sc_store::{parse, FilePath, MemoryRepository, ProjectStore, Repository, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -109,6 +109,63 @@ fn inspect_only_caller_reads_the_reopened_draft_without_a_drawing() {
         );
     }
     assert_eq!(disk.image(), &before);
+}
+
+#[test]
+fn a_refused_reopen_keeps_the_current_draft_and_history() {
+    let session = parse(SKIRT).expect("valid reference session");
+    let steps = session.as_object().expect("session")["steps"]
+        .as_list()
+        .expect("steps");
+    let authored = steps
+        .iter()
+        .find(|step| step.as_object().expect("step")["do"].as_text() == Some("draft"))
+        .expect("authored draft step");
+    let change =
+        parse(r#"{"do":"change","token":"hip_girth","um":1000000}"#).expect("measurement edit");
+    let draw = parse(r#"{"do":"draft"}"#).expect("redraw step");
+    let reopen = parse(r#"{"do":"reopen"}"#).expect("reopen step");
+    let undo = parse(r#"{"do":"undo"}"#).expect("undo step");
+
+    for (field, invalid) in [("maximum_issued_revision", "damaged"), ("revision", "1")] {
+        let mut disk = first_save();
+        let (mut store, _) = ProjectStore::open(&mut disk).expect("open store");
+        let mut malformed = store.load().expect("load saved draft").project;
+        malformed.set_field(field, Value::Text(invalid.to_owned()));
+        store.save(&malformed).expect("save the malformed project");
+        let saved = disk.image().clone();
+
+        {
+            let mut running = Running::open(&session, &mut disk).expect("open live session");
+            running.step(authored).expect("author a draft");
+            running.step(&change).expect("edit a measurement");
+            running.step(&draw).expect("draw the edited draft");
+            let snapshot = running.project_snapshot().expect("snapshot the live draft");
+            let inputs = running.inputs();
+            let trace = running.trace();
+            let drawing =
+                sc_artifacts::to_canonical_text(running.pattern().expect("current drawing"));
+
+            let refusal = running.step(&reopen).expect_err("reopen must refuse");
+            assert_eq!(
+                refusal.to_value().as_object().expect("failure")["failed"].as_text(),
+                Some("reopen")
+            );
+            assert_eq!(running.inputs(), inputs, "{field}");
+            assert!(
+                running.project_snapshot().expect("live draft retained") == snapshot,
+                "{field}"
+            );
+            assert_eq!(running.trace(), trace);
+            assert_eq!(
+                sc_artifacts::to_canonical_text(running.pattern().expect("drawing retained")),
+                drawing
+            );
+            running.step(&undo).expect("undo still works");
+            assert_eq!(running.revision(), "0");
+        }
+        assert_eq!(disk.image(), &saved, "a refused reopen leaves disk alone");
+    }
 }
 
 #[test]

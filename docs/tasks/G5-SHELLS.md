@@ -146,27 +146,16 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.6.evidence-withdrawal.native` `done` (1275).
 - ID: `G5-SHELLS.6.evidence-withdrawal.native.save` `done` (1276).
 - ID: `G5-SHELLS.7` `in_review` (.9/.10).
-- ID: `G5-SHELLS.7.profile` `done` (1277).
-- ID: `G5-SHELLS.7.policy` `done` (1278).
-- ID: `G5-SHELLS.7.policy.geometry` `done` (1279).
-- ID: `G5-SHELLS.7.web` `done` (1280).
-- ID: `G5-SHELLS.7.web.policy` `done` (1281).
-- ID: `G5-SHELLS.7.native` `done` (1282).
-- ID: `G5-SHELLS.7.native.policy` `done` (1283).
+- Seven closed profile leaves (1277–83): `git show e83ce4a7:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.8` `in_review` (.9/.10).
-- ID: `G5-SHELLS.8.web.draft` `done` (1284, D517 P2).
-- ID: `G5-SHELLS.8.web.hpgl` `done` (1285).
-- ID: `G5-SHELLS.8.web.pdf` `done` (1286).
-- ID: `G5-SHELLS.8.native.draft` `done` (1287).
-- ID: `G5-SHELLS.8.native.hpgl` `done` (1288).
-- ID: `G5-SHELLS.8.native.pdf` `done` (1289).
-- Twelve closed release leaves (1290–92, 1295–1303): `git show 42f25e20:docs/tasks/G5-SHELLS.md`.
+- Eighteen closed release leaves (1284–92, 1295–1303, D517): `git show 42f25e20:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9` `in_progress` (parity, D517 native recheck 1287).
 - ID: `G5-SHELLS.9.bridge-repro` `done` (1395, D524).
 - ID: `G5-SHELLS.9.draft-structure` `in_progress` (D524 P1; preserve piece/edge identity, cut, material and revision).
 - ID: `G5-SHELLS.9.draft-structure.piece-records` `done` (1396).
 - ID: `G5-SHELLS.9.draft-structure.source-inspection` `done` (1397).
 - ID: `G5-SHELLS.9.draft-structure.identity` `pending` (stable saved piece IDs).
+- ID: `G5-SHELLS.9.draft-structure.identity.reopen` `done` (1401, D527, atomic restore).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -174,6 +163,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.metadata` `pending` (atomic edits and history through adapters).
 - ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
 - ID: `G5-SHELLS.9.matrix.build-cache` `pending` (D526 P2 before matrix). Workspace shell test after native used the shared unversioned `libsc_viewer.rlib` with a different `sc_store` identity (E0308, rc=101). `rustc -Zls=root` shows distinct metadata. Isolated target works. Split producer stores and prove sequential builds.
+- ID: `G5-SHELLS.9.matrix.cli-format` `pending` (D528 P3 before matrix). `cargo fmt -p sc-cli -- --check` rc=1 in draft, session and two quote files. Same formatter delta at e83ce4a7. Normalize residuals before full gate.
 - ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS fold 2 clicks. D499 P3 QEMU drag, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
 - ID: `G5-SHELLS.10.panel-height` `in_review` (1393, D523).
 - ID: `G5-SHELLS.10.panel-height.verify` `pending` (live resize/focus).
@@ -200,11 +190,11 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 | --- | --- | --- | --- |
 | 1 | `G5-SHELLS.9.draft-structure.identity` | `pending` | Bind saved piece identities. |
 ## Acceptance Checklist
-### G5-SHELLS.9.inspect.browser
-- [x] Root cause — no rows after drawing failure (old Wasm/DOM rc=1; isolated test rc=101).
-- [x] Addressed — five authored rows, full u32 quantity, source and revision (Rust/Wasm/DOM rc=0).
-- [x] No regression — both catalog modes, outline selection, refused and empty opens, exact saved bytes and book (rc=0).
+### G5-SHELLS.9.draft-structure.identity.reopen
+- [x] Root cause — reopen set inputs and cleared drawing before checking saved counters (test rc=101).
+- [x] Addressed — validate a local candidate before replacing the live bus, inputs or history (8 reopen tests rc=0).
+- [x] No regression — invalid counters preserve draft/undo, successful save-open-save stays byte-identical and book passes (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1400.
+Seed `0e468ab0`. STITCHCAD-G1-1401.

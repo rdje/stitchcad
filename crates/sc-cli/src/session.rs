@@ -2939,7 +2939,6 @@ impl<R: Repository> Session<R> {
                 "the saved project belongs to a different design".to_owned(),
             ));
         }
-        self.pattern = None;
         let path = |text: &str| sc_store::FilePath::new(text).map_err(|error| error.to_string());
         let inputs = saved
             .project
@@ -2949,12 +2948,12 @@ impl<R: Repository> Session<R> {
         let parsed = sc_store::parse(&text).map_err(|error| fail(error.to_string()))?;
         let mut holder = BTreeMap::new();
         holder.insert("inputs".to_owned(), parsed);
-        self.inputs = read_inputs(&holder).map_err(|failure| fail(failure.message))?;
+        let inputs = read_inputs(&holder).map_err(|failure| fail(failure.message))?;
         let recipe = saved
             .project
             .file(&path("recipe.formula").map_err(fail)?)
             .ok_or_else(|| fail("the project has no recipe.formula".to_owned()))?;
-        self.recipe = String::from_utf8_lossy(recipe).into_owned();
+        let recipe = String::from_utf8_lossy(recipe).into_owned();
         // A project saved before anything was drafted has no description, and a draft then says so.
         let drafting = match saved.project.file(&path("draft.json").map_err(fail)?) {
             Some(bytes) => {
@@ -2979,22 +2978,25 @@ impl<R: Repository> Session<R> {
         let maximum =
             DesignRevision::from_counter(counter("maximum_issued_revision").map_err(fail)?);
         let sequence = DesignRevision::from_counter(counter("audit_sequence").map_err(fail)?);
-        self.next_id = counter("identities_issued").map_err(fail)?;
+        let next_id = counter("identities_issued").map_err(fail)?;
         // Undo does not cross a reopen yet, but revisions and audit numbers carry on and are never reissued.
-        let garment =
-            build(self.design, revision, &self.inputs, &self.recipe, &drafting).map_err(fail)?;
-        let authorities = self.authorities.clone();
-        self.bus = new_bus(
+        let garment = build(self.design, revision, &inputs, &recipe, &drafting).map_err(fail)?;
+        let mut bus = new_bus(
             garment,
             self.design,
             self.actor,
             self.identities,
-            &authorities,
+            &self.authorities,
         )
         .map_err(fail)?;
-        self.bus
-            .resume_issuance(maximum, CommandAuditSequence::from_revision(sequence))
+        bus.resume_issuance(maximum, CommandAuditSequence::from_revision(sequence))
             .map_err(|error| fail(error.to_string()))?;
+
+        self.bus = bus;
+        self.inputs = inputs;
+        self.recipe = recipe;
+        self.next_id = next_id;
+        self.pattern = None;
         self.undo.clear();
         self.redo.clear();
         self.saved_digest = Some(saved.project.digest());

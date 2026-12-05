@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1401 — keep the working draft when reopen is refused
+
 ## STITCHCAD-G1-1400 — show browser piece list when drawing is unavailable
 
 ## STITCHCAD-G1-1399 — show desktop piece list when drawing is unavailable
@@ -207,12 +209,9 @@ Preview unapproved.
 ## STITCHCAD-G1-1269 — preview scoped project observations on desktop
 ## STITCHCAD-G1-1268 — save reviewed observations in the browser project image
 ## STITCHCAD-G1-1267 — preview scoped browser observations and exact values
-## STITCHCAD-G1-1266 — save evidence observations
-Append evidence and protect earlier events.
-## STITCHCAD-G1-1265 — preview evidence observations
-Check scope and ledger links.
-## STITCHCAD-G1-1264 — edit citations on desktop
-Save reviewed citations in the project folder.
+## STITCHCAD-G1-1266 — append observations and protect earlier events
+## STITCHCAD-G1-1265 — preview evidence scope and ledger links
+## STITCHCAD-G1-1264 — save reviewed citations in the desktop project folder
 ## STITCHCAD-G1-1263 — edit citations in the browser
 Select evidence and save the exact edition.
 ## STITCHCAD-G1-1262 — preview citation changes
