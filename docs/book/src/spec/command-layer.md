@@ -581,9 +581,10 @@ No UI implementation or extra broad verification is started by this DBIQNP note.
   group publication are implemented; full execution remains pending.** The set is a contract for
   `G1-SLICE.6`. The census checks specification closure; the native catalog target compares metadata.
   Neither establishes command execution. A new command is a row here first.
-- **The parity table stays empty until adapter evidence exists.** G5 owns its generated rows.
-  [Native workflow declarations](command-workflows.md) describe tested core sequences; they establish
-  no UI/API/MCP presence or resulting-state digest parity.
+- **The adapter report derives its workflows, command classes and authorities from the registry.**
+  Saved Piece inspection has API and MCP evidence. UI parity and the
+  complete metadata group retain their G5 owners.
+  [Workflow coverage](command-workflows.md#adapter-coverage)
 - **The undo depth bound is declared but not numbered here.** It is a resource limit whose value belongs
   with the resource bounds roadmap §10 requires at G1, and a number written at G0 would be a guess; what is
   normative is that the bound exists, that exceeding it drops the oldest group, and that dropping is

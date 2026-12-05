@@ -141,7 +141,10 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.metadata.dev-shell` `done` (1426, viewer edits and replay).
 - ID: `G5-SHELLS.9.metadata.dev-shell.recovery` `done` (1427, D538).
 - ID: `G5-SHELLS.9.metadata.stale-diagnostic` `done` (1428, D537).
-- ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
+- ID: `G5-SHELLS.9.matrix` `in_progress` (generated parity table and E2E).
+- ID: `G5-SHELLS.9.matrix.report` `done` (1432).
+- ID: `G5-SHELLS.9.matrix.book` `pending` (D539). The generated native table is tracked inside the workflow chapter and checked by command_workflow_contract. Produce both views at publication and retain the generator and checks without the stored output.
+- ID: `G5-SHELLS.9.metadata.atomic-adapters` `pending` (persist and expose the registry's material, measurement and notch group, preview, replay and history).
 - ID: `G5-SHELLS.9.matrix.build-cache` `done` (1429, D526).
 - ID: `G5-SHELLS.9.matrix.cli-format` `done` (1430, D528).
 - ID: `G5-SHELLS.9.matrix.cli-lint` `done` (1431, D534).
@@ -169,15 +172,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.matrix` | `pending` | Generate adapter coverage from the workflow registry and focused evidence. |
+| 1 | `G5-SHELLS.9.matrix.book` | `pending` | Render workflow coverage in the book from its generators. |
 ## Acceptance Checklist
-### G5-SHELLS.9.matrix.cli-lint
-- [x] Root cause — strict sc-cli lib Clippy found four warnings on 5f6a50cd (rc=101).
-- [x] Addressed — scoped Clippy and formatter pass after direct borrowing and checked parameter/rule access (rc=0).
-- [x] No regression — shallow-corner profile preparation and the MCP parameter preview's generated and authored rule paths pass (2 cases, rc=0).
+### G5-SHELLS.9.matrix.report
+- [x] Root cause — command_workflows emits only five native registry columns (rc=0); adapter evidence was absent from the projection.
+- [x] Addressed — workflow_coverage emits all three registry rows, tested API/MCP inspection and its Design digest, and owned gaps (rc=0).
+- [x] No regression — the scope-limited API/MCP inspection fixture matches the CLI and preserves project files, and strict example lint passes (rc=0).
 
 D533: `git show 922331b1:docs/tasks/G5-SHELLS.md`. D535/D536: `git show 7f01d162:docs/tasks/G5-SHELLS.md`.
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1431.
+Seed `0e468ab0`. STITCHCAD-G1-1432.

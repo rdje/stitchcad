@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1432 — derive workflow adapter coverage
+
 ## STITCHCAD-G1-1431 — clear the CLI library lint failures
 
 ## STITCHCAD-G1-1430 — format the CLI before the parity checks
