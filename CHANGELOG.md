@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1434 — persist the current material intent
+
 ## STITCHCAD-G1-1433 — render workflow coverage in the book
 
 ## STITCHCAD-G1-1432 — derive workflow adapter coverage
@@ -862,5 +864,4 @@ Producer inventory and its local environment reconciled for 370 sources. `git sh
 ## STITCHCAD-G1-0963 — record authorized run and tighter RAM ceiling
 ## STITCHCAD-G1-0962 — specify bounded placement reference execution
 ## STITCHCAD-G1-0961 — save director-requested clean pause
-## STITCHCAD-G1-0960 — bind complete original Closure placement sources
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

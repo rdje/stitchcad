@@ -144,7 +144,9 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.matrix` `in_progress` (generated parity table and E2E).
 - ID: `G5-SHELLS.9.matrix.report` `done` (1432).
 - ID: `G5-SHELLS.9.matrix.book` `done` (1433, D539).
-- ID: `G5-SHELLS.9.metadata.atomic-adapters` `pending` (persist and expose the registry's material, measurement and notch group, preview, replay and history).
+- ID: `G5-SHELLS.9.metadata.atomic-adapters` `in_progress` (persist and expose the registry's material, measurement and notch group, preview, replay and history).
+- ID: `G5-SHELLS.9.metadata.atomic-adapters.material-source` `done` (1434, D540).
+- ID: `G5-SHELLS.9.metadata.atomic-adapters.notch-source` `pending` (bind typed notch identity and anchor to persisted draft geometry).
 - ID: `G5-SHELLS.9.matrix.build-cache` `done` (1429, D526).
 - ID: `G5-SHELLS.9.matrix.cli-format` `done` (1430, D528).
 - ID: `G5-SHELLS.9.matrix.cli-lint` `done` (1431, D534).
@@ -172,15 +174,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.metadata.atomic-adapters` | `pending` | Persist the full registered metadata group before exposing it. |
+| 1 | `G5-SHELLS.9.metadata.atomic-adapters.notch-source` | `pending` | Preserve the typed notch and exact edge anchor across reopen. |
 ## Acceptance Checklist
-### G5-SHELLS.9.matrix.book
-- [x] Root cause — `git show ccb8695d:docs/book/src/spec/command-workflows.md` returns the tracked native generator rows (rc=0).
-- [x] Addressed — book build renders both tables with all three workflows and the inspection digest while retaining only markers in source (rc=0).
-- [x] No regression — two registry tests and strict example lint pass. Missing and duplicate marker fixtures refuse before replacing the rendered chapter (rc=0).
+### G5-SHELLS.9.metadata.atomic-adapters.material-source
+- [x] Root cause — actual AssignMaterial commit changed the canonical Piece, but the session read the old material from draft source (fixture rc=101).
+- [x] Addressed — the fixture checks exact material intent in inspectors, history, cleared reflow and a saved reopen (rc=0).
+- [x] No regression — eight CLI lib cases, two MCP cases and strict CLI lib lint pass (rc=0).
 
 D533: `git show 922331b1:docs/tasks/G5-SHELLS.md`. D535/D536: `git show 7f01d162:docs/tasks/G5-SHELLS.md`.
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1433.
+Seed `0e468ab0`. STITCHCAD-G1-1434.

@@ -9,7 +9,7 @@ use sc_core::command::CommandPieceList;
 use sc_core::design::{DesignGarment, DesignInputs};
 use sc_core::ontology::{
     AuthoredDeclaration, AuthoredDraftPiece, CutPlan, DirectedEdge, Direction, EdgeRef, EntityId,
-    IdentityLedger, NotchProfileBindings, PieceInventory, TopologyEdit,
+    IdentityLedger, MaterialAssignment, NotchProfileBindings, Piece, PieceInventory, TopologyEdit,
 };
 use sc_core::value::CanonicalInputs;
 use sc_geometry::{segment_stays_inside, Corner, Curve, Offset, Outline, Point};
@@ -156,6 +156,55 @@ fn authored_declaration<T>(
         Some(Ok(declaration)) => AuthoredDeclaration::Declared(declaration),
         Some(Err(_)) => AuthoredDeclaration::Invalid,
     }
+}
+
+// Join the current material intent to authored names by stable Piece identity.
+pub(super) fn current_document(
+    source: &str,
+    authored: Option<&[AuthoredDraftPiece]>,
+    pieces: &[Piece],
+) -> Option<(Fields, bool)> {
+    let Value::Object(mut document) = sc_store::parse(source).ok()? else {
+        return None;
+    };
+    let mut changed = false;
+    if let (Some(authored), Some(Value::Object(assignments))) = (
+        authored.filter(|_| !pieces.is_empty()),
+        document
+            .get_mut("release_materials")
+            .and_then(|scope| match scope {
+                Value::Object(scope) => scope.get_mut("assignments"),
+                _ => None,
+            }),
+    ) {
+        let current: BTreeMap<_, _> = pieces.iter().map(|piece| (piece.id(), piece)).collect();
+        for row in authored {
+            let Some(piece) = row.id.and_then(|id| current.get(&id)) else {
+                continue;
+            };
+            let material = &piece.definition().material;
+            if assignments
+                .get(&row.name)
+                .and_then(|assignment| read_material_assignment(assignment).ok())
+                .as_ref()
+                == Some(material)
+            {
+                continue;
+            }
+            let assignment = match material {
+                MaterialAssignment::Assigned(id) => ("material_id", Value::Text(id.to_string())),
+                MaterialAssignment::Unresolved(reason) => {
+                    ("unresolved", Value::Text(reason.clone()))
+                }
+            };
+            assignments.insert(
+                row.name.clone(),
+                Value::Object(BTreeMap::from([(assignment.0.to_owned(), assignment.1)])),
+            );
+            changed = true;
+        }
+    }
+    Some((document, changed))
 }
 
 pub(super) fn inspect_draft_pieces(

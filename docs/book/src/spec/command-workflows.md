@@ -94,6 +94,14 @@ edit reconstructs the model at its new revision. History restores the model
 at the selected revision. D524 owns the cross-adapter metadata proof.
 [Parity table contract](command-layer.md#8-workflow-parity-and-the-table-that-proves-it)
 
+When a typed AssignMaterial command changes a published Piece, the
+session joins its current assignment to the saved draft by Piece ID.
+For example, replacing Main cloth on a panel with the unresolved intent
+“Choose lining” updates the draft report and drawing inspection.
+Undo restores Main cloth, Redo restores the reason, and save and reopen
+preserve the chosen revision's assignment. The intent remains in the
+authored draft if a measurement makes the derived inventory open.
+
 The draft source now comes from the same authorized `GetPieceList` result
 as the structural inventory and represented revision. The saved-draft read
 uses that source through the CLI, API and MCP.

@@ -378,7 +378,9 @@ impl<R: Repository> Session<R> {
         replacement: &LengthDeclaration,
     ) -> Result<Option<ChangeDrafting>, Failure> {
         let base = self.bus.state();
-        let (Some(document), Some(rows)) = (self.document(), base.authored_draft_pieces()) else {
+        let (Some((document, updated)), Some(rows)) =
+            (self.current_draft(), base.authored_draft_pieces())
+        else {
             return Ok(None);
         };
         let fail = |message| Failure::at(step, "draft", message);
@@ -412,11 +414,13 @@ impl<R: Repository> Session<R> {
             }
             None => return Ok(None),
         };
-        Ok(Some(draft_model_change(
-            base.definition().drafting.clone(),
-            rows.to_vec(),
-            model,
-        )))
+        let (text, rows) = if updated {
+            let rows = crate::draft::authored_draft_pieces(&document).map_err(fail)?;
+            (Value::Object(document).to_text(), rows)
+        } else {
+            (base.definition().drafting.clone(), rows.to_vec())
+        };
+        Ok(Some(draft_model_change(text, rows, model)))
     }
 
     fn history(
@@ -758,10 +762,9 @@ impl<R: Repository> Session<R> {
             .bus
             .execute(&query)
             .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
-        let Some(Value::Object(document)) = pieces
-            .draft_source()
-            .and_then(|source| sc_store::parse(source).ok())
-        else {
+        let Some((document, _)) = pieces.draft_source().and_then(|source| {
+            crate::draft::current_document(source, pieces.authored_draft_pieces(), pieces.pieces())
+        }) else {
             return Err(Failure::at(
                 step,
                 "no_draft",
@@ -1639,11 +1642,16 @@ impl<R: Repository> Session<R> {
 
     // How to draw it, held by the Design, so an edit to it has a revision, an actor and an undo. The drawing itself is derived and is never saved.
     fn document(&self) -> Option<BTreeMap<String, Value>> {
-        let text = &self.bus.state().definition().drafting;
-        if text.is_empty() {
-            return None;
-        }
-        sc_store::parse(text).ok()?.as_object().cloned()
+        self.current_draft().map(|(document, _)| document)
+    }
+
+    fn current_draft(&self) -> Option<(BTreeMap<String, Value>, bool)> {
+        let state = self.bus.state();
+        crate::draft::current_document(
+            &state.definition().drafting,
+            state.authored_draft_pieces(),
+            state.inputs().structure().pieces().pieces(),
+        )
     }
 
     fn saved_document(project: &Project) -> Result<Option<SavedDraft>, String> {
@@ -3206,8 +3214,12 @@ impl<R: Repository> Session<R> {
             .map_err(|error| error.to_string())?;
         let drafting = &self.bus.state().definition().drafting;
         if !drafting.is_empty() {
+            let text = match self.current_draft() {
+                Some((document, true)) => Value::Object(document).to_text(),
+                _ => drafting.clone(),
+            };
             project
-                .set_file(path("draft.json")?, drafting.clone())
+                .set_file(path("draft.json")?, text)
                 .map_err(|error| error.to_string())?;
         }
         Ok(project)
@@ -5090,8 +5102,7 @@ mod tests {
         assert_eq!(traced["history"], result["history"]);
     }
 
-    #[test]
-    fn structural_draft_is_current_across_reflow_replacement_and_reopen() {
+    fn bound_panel_session() -> (Value, Value) {
         let value = |text| sc_store::parse(text).expect("fixture JSON");
         let session = value(
             r#"{
@@ -5121,6 +5132,109 @@ mod tests {
             }
         }"#,
         );
+        (session, draft)
+    }
+
+    #[test]
+    fn typed_material_edits_are_read_and_saved_from_the_current_snapshot() {
+        use sc_core::command::{AssignMaterial, PieceSelection};
+        use sc_core::ontology::MaterialAssignment;
+
+        let value = |text| sc_store::parse(text).expect("fixture JSON");
+        let (session, draft) = bound_panel_session();
+        let mut running = Running::open(&session, sc_store::MemoryRepository::new()).expect("open");
+        running.step(&draft).expect("publish initial panel");
+        let state = &mut running.state;
+        let panel = state
+            .bus
+            .state()
+            .inputs()
+            .structure()
+            .pieces()
+            .pieces()
+            .first()
+            .expect("panel");
+        let selection = PieceSelection::new(vec![panel.id()]).expect("piece selection");
+        let assignment = AssignMaterial::new(
+            selection,
+            MaterialAssignment::Unresolved("Choose lining".to_owned()),
+        )
+        .expect("valid unresolved intent");
+        let group = CommandGroupId::from_entity_id(
+            state
+                .identities
+                .issue(&mut state.next_id)
+                .expect("group identity"),
+        );
+        let command = CommandIdempotencyKey::from_entity_id(
+            state
+                .identities
+                .issue(&mut state.next_id)
+                .expect("command identity"),
+        );
+        let context = CommandMutationContext::new(
+            state.design,
+            state.actor,
+            state.revision(),
+            command,
+            Some(group),
+        );
+        let edit = CommandMutation::new(context, MutationPayload::AssignMaterial(assignment));
+        let group = CommandMutationGroup::new(group, vec![edit]).expect("material group");
+        let accepted = state.bus.commit_group(&group).expect("typed material edit");
+        state.record_edit(group, accepted.entry().commit().history());
+        state.pattern = None;
+        let inspection = |running: &Running<sc_store::MemoryRepository>| {
+            let report = running.inspect_draft_pieces().expect("current inspection");
+            let source = report.as_object().expect("draft report")["release_materials"]
+                .as_object()
+                .expect("material scope");
+            source["assignments"].as_object().expect("assignments")["panel"].clone()
+        };
+        let changed = value(r#"{"unresolved":"Choose lining"}"#);
+        assert_eq!(inspection(&running), changed);
+        running
+            .step(&value(r#"{"do":"undo"}"#))
+            .expect("undo material");
+        assert_eq!(
+            inspection(&running),
+            value(r#"{"material_id":"0000000000000000000000000A"}"#)
+        );
+        running
+            .step(&value(r#"{"do":"redo"}"#))
+            .expect("redo material");
+        assert_eq!(inspection(&running), changed);
+        running
+            .step(&value(r#"{"do":"draft"}"#))
+            .expect("redraw current intent");
+        let materials = running
+            .draft_materials()
+            .expect("drawn materials")
+            .expect("material scope");
+        let assignments = materials.as_object().expect("materials")["assignments"]
+            .as_object()
+            .expect("drawn assignments");
+        assert_eq!(
+            assignments["panel"].as_object().expect("drawn panel")["reason"].as_text(),
+            Some("Choose lining")
+        );
+        running
+            .step(&value(r#"{"do":"save"}"#))
+            .expect("save material");
+        running
+            .step(&value(r#"{"do":"change","token":"w","um":0}"#))
+            .expect("open the derived inventory");
+        assert_eq!(inspection(&running), changed);
+        running
+            .step(&value(r#"{"do":"reopen"}"#))
+            .expect("reopen material");
+        assert_eq!(inspection(&running), changed);
+    }
+
+    #[test]
+    fn structural_draft_is_current_across_reflow_replacement_and_reopen() {
+        let value = |text| sc_store::parse(text).expect("fixture JSON");
+        let (session, draft) = bound_panel_session();
         let mut running = Running::open(&session, sc_store::MemoryRepository::new()).expect("open");
         let snapshot = |running: &Running<sc_store::MemoryRepository>| {
             let state = &running.state;
