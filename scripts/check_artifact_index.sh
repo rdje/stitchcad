@@ -41,7 +41,6 @@ import sys
 LEGACY_BASE = '88a6a1cbe92a1c1546291472778eb891c7af4c22'
 LEGACY_PATHS = (
     '.doctrine/history_archive',
-    'conformance/printed-square/renderer-measurements.tsv',
     'docs/book/src/spec/dev-shell-skirt.png',
     'docs/history/payloads',
     'conformance/agent-gate',

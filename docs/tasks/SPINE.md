@@ -88,8 +88,12 @@ mechanically-enforced form:
   Status: `done` (1440). Grading digests, focused mutation and historical verdict retained.
 
 - ID: `SPINE.24.conformance.printed-square`
+  Status: `done` (1441, D545). Both renderers passed after isolating Swift's cache.
+  The mandatory 50-commit distance report is part of this checkpoint.
+
+- ID: `SPINE.24.conformance.renderer-paths`
   Status: `pending`
-  Goal: run the independent PDF renderer recipe and retire the tracked measurement report.
+  Goal: D546 (P1 before gate). With `CARGO_TARGET_DIR=target/other`, PDF and viewer checks still read `target/debug` or `target/wasm32-unknown-unknown`. Use the selected build store for both.
 
 - ID: `SPINE.24.prepush-format`
   Status: `pending` (D544, P1 before full gate).
@@ -389,7 +393,7 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.conformance.printed-square` | `pending` | Regenerate PDF measurements. |
+| 0 | `SPINE.24.conformance.renderer-paths` | `pending` | Launch the renderers from the selected build store. |
 | 0–6 | Foundational checks | `done` | `98088687:docs/tasks/SPINE.md` |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
@@ -480,12 +484,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.conformance.grading-golden
-- [x] Root cause — two digest tables, one rules export and the mutation report match the index (8828 bytes, cmp rc=0).
-- [x] Addressed — 33 family and 30 mode rows plus .rul bytes reproduce their frozen digests after deletion (12 cases, rc=0).
-- [x] No regression — the one-micrometre rule case identifies the altered size. G3 table resolves all eleven rows (parse rc=0).
+### SPINE.24.conformance.printed-square
+- [x] Root cause — `cmp` matched the 3338-byte index blob (rc=0). `run_printed_square.sh` warned that Swift could not build and emitted only 17 xpdf readings.
+- [x] Addressed — run_printed_square.sh with a local Swift cache measured 34 rows, 17 per renderer, within one pixel (rc=0).
+- [x] No regression — the recipe caught both wrong square sizes. Shell syntax, book render and censuses pass (rc=0).
 
-Earlier migration checks: `git show 29e01ec8:docs/tasks/SPINE.md`.
+Earlier migration checks: `git show 848edb95:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census

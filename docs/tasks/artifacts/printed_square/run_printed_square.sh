@@ -51,7 +51,8 @@ var out = Data("P5\n\(width) \(height)\n255\n".utf8)
 out.append(Data(bytes: data, count: width * height))
 try? out.write(to: URL(fileURLWithPath: arguments[4]))
 SWIFT
-  swiftc -O "$STORE/render.swift" -o "$STORE/render" > "$STORE/swift.log" 2>&1 || echo "printed square: CoreGraphics renderer did not build; see $STORE/swift.log" >&2
+  swiftc -module-cache-path "$STORE/swift-modules" -O "$STORE/render.swift" -o "$STORE/render" \
+    > "$STORE/swift.log" 2>&1 || echo "printed square: CoreGraphics renderer did not build; see $STORE/swift.log" >&2
 fi
 
 exec python3 -I -B - <<'PY'

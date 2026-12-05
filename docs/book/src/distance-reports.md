@@ -6,6 +6,25 @@ exit clause counting as met, the next commit is refused until a report here says
 A report is one dated section with three things: what was worked on, why no clause moved, and what will
 move one next.
 
+## 2026-12-05 · Draft editing and conformance checkpoint
+
+Focused checks exercised measurement-driven redraws, rollback after an invalid edit,
+and save and reopen across the CLI, API, MCP, and development viewer. The native session
+keeps typed material assignments across redraw and reopen. Inspection exposes typed
+notch identities and their exact edge anchors. The pre-push cleanup has moved the
+reference and grading exports to repeatable tests. All 34 fresh readings across
+two PDF renderers were within one pixel of their targets. [Draft editing](spec/command-line.md) ·
+[API and MCP](spec/api-and-mcp.md) · [PDF checks](spec/pdf-output.md#how-it-is-checked)
+
+The count remains 48 of 66 through G6 and one of six for G5. The tested editing
+paths cover parts of the G5 workflow. Typed notch save and reopen, the combined
+metadata edit, and the live shell checks are still open. Windows, installation,
+and a reviewed language pack also remain open. [Distance table](availability.md)
+
+The next product slice persists typed notches and checks their redraw and reopen.
+Then the combined edit and live-shell workflow checks can advance G5-03. The
+pre-push gate also gives the hosted G4 oracle a current candidate to check.
+
 ## 2026-12-05 · Minimum quote pack verified
 
 The macOS desktop saved the same canonical JSON and printable HTML as the

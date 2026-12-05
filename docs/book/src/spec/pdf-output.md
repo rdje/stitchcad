@@ -247,16 +247,16 @@ That reader shares the writer's idea of what a PDF means, so the file also has t
 
 | Measured | Wanted | xpdf 4.06 | macOS CoreGraphics | One pixel |
 | --- | --- | --- | --- | --- |
-| Scale square on A0 | 100 mm | 99.991 | 99.966 | 0.085 |
-| Scale square on A3 | 100 mm | 99.970 | 99.978 | 0.042 |
-| Scale square on A4 | 100 mm | 99.970 to 99.991 | 99.978 | 0.042 |
-| Waistband, cut length, on A0 | 800 mm | 799.973 | 799.972 | 0.085 |
+| Scale square on A0 | 100 mm | 99.991 | 100.000 | 0.085 |
+| Scale square on A3 | 100 mm | 99.991 | 100.000 | 0.042 |
+| Scale square on A4 | 100 mm | 99.991 to 100.013 | 100.000 | 0.042 |
+| Waistband, cut length, on A0 | 800 mm | 800.015 | 800.013 | 0.085 |
 | Waistband, cut width, on A0 | 100 mm | 100.034 | 100.000 | 0.085 |
-| Front, hem to waist, on A0 | 660 mm | 659.966 | 659.967 | 0.085 |
-| A4 neighbours, sideways over 564 crossings | 180 mm | 180.015 | 180.005 | 0.042 |
+| Front, hem to waist, on A0 | 660 mm | 660.009 | 660.008 | 0.085 |
+| A4 neighbours, sideways over 565 crossings | 180 mm | 180.015 | 180.005 | 0.042 |
 | A4 neighbours, upward drift over 240 crossings | 0 mm | 0.010 | 0.008 | 0.042 |
 
-Every one is within a pixel, and the error does not grow with distance, so no scale error is hiding under it. The recorded table is `conformance/printed-square/renderer-measurements.tsv`. Each run also draws squares of 99 and 100.2 mm in a small file of its own and requires both to fail. Making the writer 0.1% too large, or shifting its sheets by 0.3 mm, made this check fail, and neither was left in.
+The recorded measurements above are within one pixel. Each new run writes its own readings, renderer versions, and tolerances to `target/printed_square/measured.tsv`. On macOS, the Swift module cache also stays under `target/printed_square/`. The check draws squares of 99 and 100.2 mm and requires both to fail. In earlier controls, scaling the writer by 0.1% or shifting its sheets by 0.3 mm caused the check to fail.
 
 **This measures pixels, not paper.** A printer has its own error, which only a ruler shows, and the units chapter keeps those two checks apart. [Physical evaluation](physical-evaluation.md) says how to measure it. **Hosted Linux has not run it yet.** It installs poppler for that, so it will be a third engine at the next push.
 
