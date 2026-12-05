@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{
     design::{DesignGarment, DesignReferenceHost, DesignResourceLimits, DesignResourceSource},
-    ontology::{EntityId, Piece},
+    ontology::{CutCopy, EntityId, Material, Piece},
 };
 use core::fmt;
 
@@ -89,6 +89,9 @@ pub struct CommandPieceList<'a> {
     design: EntityId,
     revision: &'a DesignRevision,
     pieces: &'a [Piece],
+    cut_copies: &'a [CutCopy],
+    materials: &'a [Material],
+    topology_registrations: usize,
     draft_source: Option<&'a str>,
     authored_draft_pieces: Option<&'a [crate::ontology::AuthoredDraftPiece]>,
 }
@@ -108,6 +111,24 @@ impl<'a> CommandPieceList<'a> {
     #[must_use]
     pub const fn pieces(self) -> &'a [Piece] {
         self.pieces
+    }
+
+    /// Validated cut copies in the snapshot's authored order.
+    #[must_use]
+    pub const fn cut_copies(self) -> &'a [CutCopy] {
+        self.cut_copies
+    }
+
+    /// The actual material catalog available to the Pieces at this revision.
+    #[must_use]
+    pub const fn materials(self) -> &'a [Material] {
+        self.materials
+    }
+
+    /// Number of registered topology references in the current structural snapshot.
+    #[must_use]
+    pub const fn topology_registration_count(self) -> usize {
+        self.topology_registrations
     }
 
     /// The authored draft source at the authorized revision, when the Design holds one.
@@ -445,10 +466,14 @@ impl<H: DesignReferenceHost, A: CommandAuthoritySource> CommandBus<H, A> {
                 if matches!(query.payload(), QueryPayload::GetPieceList) =>
             {
                 let draft_source = self.state.definition().drafting.as_str();
+                let structure = inputs.structure();
                 Ok(CommandResult::PieceList(CommandPieceList {
                     design: inputs.id(),
                     revision: inputs.revision(),
-                    pieces: inputs.structure().pieces().pieces(),
+                    pieces: structure.pieces().pieces(),
+                    cut_copies: structure.cut_plan().copies(),
+                    materials: inputs.materials().materials(),
+                    topology_registrations: structure.topology().registration_count(),
                     draft_source: (!draft_source.is_empty()).then_some(draft_source),
                     authored_draft_pieces: self.state.authored_draft_pieces(),
                 }))

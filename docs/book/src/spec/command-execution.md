@@ -33,8 +33,9 @@ let authored_pieces = list.pieces();
 ```
 
 CommandPieceList borrows the complete original Piece slice in authored order and its represented
-revision. Piece identities, multiplicity, pairing and assigned or unresolved Material intent remain
-unchanged. The result cannot outlive the owner. This metadata read changes no model, cache, revision
+revision. It borrows the same snapshot's cut copies and material catalog, and reports the count
+of registered topology references. The result cannot outlive the owner.
+This metadata read changes no model, cache, revision
 or identity allocator. A later query rechecks grants, including revocation; a previous result is no
 authorization token. Already delivered read data does not become a revocable capability.
 

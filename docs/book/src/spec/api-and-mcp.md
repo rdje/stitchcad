@@ -32,7 +32,7 @@ The `local-stdio` profile offers the tools below, four caller authorities, an ac
 | `check_constraint` | `inspect` | Checks an input against a limit |
 | `draft_pattern` | `generate` | Draws the pieces, as [the command line](command-line.md) describes them |
 | `describe_pattern` | `inspect` | Piece names, extents, notches, labels, cut plan, material assignments, assembly layers and size set |
-| `inspect_draft_pieces` | `inspect` | Authored piece identities, names, cut quantities, mirror sources, cutting instructions and material declarations |
+| `inspect_draft_pieces` | `inspect` | Authored piece rows and the current `published_model` |
 | `preview_quote_pack` | `inspect` | [Quote pack preview](command-line.md#preview-the-quote-pack-inventory) with production inputs, authored issue data and optional order counts |
 | `export_quote_pack` | `generate` | [Stages quote JSON and printable HTML](command-line.md#save-a-checked-quote-pack) with the same optional order counts |
 | `describe_closures` | `inspect` | Each dart, tuck, pleat and gather, and what closing it removes |
@@ -135,7 +135,8 @@ Call `open_project` and then `inspect_draft_pieces` with an empty object.
 This needs inspect authority. For example, an agent can read the five
 authored pieces of the saved reference skirt before generating a drawing.
 The response carries the same revision and rows as the corresponding
-CLI step. The original draft remains saved as it was.
+CLI step. A fully bound panel also shows its named cut copies, material
+IDs and registered topology references in `published_model`.
 [Command-line example](command-line.md#inspect-a-saved-draft)
 
 ## Inspect the current drawing

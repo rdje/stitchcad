@@ -1,6 +1,8 @@
 //! Physical copy declarations and their saved identities.
 use super::{draft_pieces, piece_identity::canonical_id, Fields};
-use sc_core::ontology::{CopyOrientation, CutCopyDefinition, CutPlan, EntityId, PieceInventory};
+use sc_core::ontology::{
+    CopyOrientation, CutCopy, CutCopyDefinition, CutPlan, EntityId, PieceInventory,
+};
 use sc_profiles::State;
 use sc_store::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -173,21 +175,7 @@ pub(super) fn record(plan: &Result<(CutPlan, Vec<&str>), String>) -> Value {
                 .copies()
                 .iter()
                 .zip(names)
-                .map(|(copy, name)| {
-                    let orientation = match copy.orientation() {
-                        CopyOrientation::Authored => "authored",
-                        CopyOrientation::Reflected => "reflected",
-                    };
-                    Value::Object(BTreeMap::from([
-                        ("id".to_owned(), Value::Text(copy.id().to_string())),
-                        ("name".to_owned(), Value::Text((*name).to_owned())),
-                        ("piece_id".to_owned(), Value::Text(copy.piece().to_string())),
-                        (
-                            "orientation".to_owned(),
-                            Value::Text(orientation.to_owned()),
-                        ),
-                    ]))
-                })
+                .map(|(copy, name)| copy_record(copy, name))
                 .collect();
             BTreeMap::from([
                 (
@@ -206,4 +194,40 @@ pub(super) fn record(plan: &Result<(CutPlan, Vec<&str>), String>) -> Value {
         ]),
     };
     Value::Object(fields)
+}
+
+pub(super) fn published_rows(document: &Fields, copies: &[CutCopy]) -> Result<Vec<Value>, String> {
+    if copies.is_empty() {
+        return Ok(vec![]);
+    }
+    let names: BTreeMap<_, _> = saved_copy_ids(document)?
+        .into_values()
+        .flatten()
+        .map(|(name, id)| (id, name))
+        .collect();
+    copies
+        .iter()
+        .map(|copy| {
+            let name = names
+                .get(&copy.id())
+                .ok_or("published copy has no authored name")?;
+            Ok(copy_record(copy, name))
+        })
+        .collect()
+}
+
+fn copy_record(copy: &CutCopy, name: &str) -> Value {
+    let orientation = match copy.orientation() {
+        CopyOrientation::Authored => "authored",
+        CopyOrientation::Reflected => "reflected",
+    };
+    Value::Object(BTreeMap::from([
+        ("id".to_owned(), Value::Text(copy.id().to_string())),
+        ("name".to_owned(), Value::Text(name.to_owned())),
+        ("piece_id".to_owned(), Value::Text(copy.piece().to_string())),
+        (
+            "orientation".to_owned(),
+            Value::Text(orientation.to_owned()),
+        ),
+    ]))
 }

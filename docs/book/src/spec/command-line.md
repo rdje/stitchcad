@@ -82,7 +82,7 @@ named writer produces the millimetre Release 12 draft described in [DXF output](
 | `save` | Saves the project as one [crash-consistent commit](project-store.md), keeping files and fields it did not write |
 | `reopen` | Rebuilds the Design from the saved project, checking that its identity matches the session |
 | `draft` | Draws the pattern pieces from the evaluated lengths. Explicit pieces install or update the draft description. With no `pieces`, it redraws the current description |
-| `inspect_draft_pieces` | Reads the current draft's authored piece identities, names, quantities and mirror sources without drawing |
+| `inspect_draft_pieces` | Reads authored pieces and the current `published_model` |
 | `export_pattern` | Adds the drafted pattern to the project and reports its digest. It supports canonical, DXF, PDF and pinned Factory Profile exports. The next `save` writes the files |
 
 ## Inspect a saved draft
@@ -94,6 +94,19 @@ reference skirt has five pieces. The `skirt_back_left` row has quantity
 the draft's style, size, any piece cutting instructions and the authored
 material declarations. A missing declaration appears as null. The step
 needs inspection authority and writes no project files.
+
+For a fully bound panel, `published_model` reports the validated panel
+ID and its physical copies. It joins each copy name to the copy's saved
+identity. A draft with a missing copy list keeps its authored rows and
+reports an open published model with an empty copy list.
+
+| Published model field | Meaning |
+| --- | --- |
+| `state` | `known` for the published structural inventory or `unknown` when it is open |
+| `piece_ids` | Structural Piece identities in authored order |
+| `copies` | Named physical copies, with their IDs, owning Piece IDs and orientations |
+| `material_ids` | Material catalog identities at the inspected revision |
+| `endpoint_registrations` | Number of registered topology references in the published snapshot |
 
 Each row has an `id` assigned when its piece is authored. For example,
 moving `waistband` earlier in the authored list keeps its ID. Undo and

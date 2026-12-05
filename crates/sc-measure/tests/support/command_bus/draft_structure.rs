@@ -275,6 +275,19 @@ fn draft_structure_publication_preserves_inputs_and_moves_through_history() {
         .expect("queries the committed pieces");
     assert_eq!(list.pieces(), pieces.pieces());
     assert_eq!(list.draft_source(), Some(source));
+    let structure = bus.state().inputs().structure();
+    assert!(std::ptr::eq(
+        list.cut_copies(),
+        structure.cut_plan().copies()
+    ));
+    assert!(std::ptr::eq(
+        list.materials(),
+        bus.state().inputs().materials().materials()
+    ));
+    assert_eq!(
+        list.topology_registration_count(),
+        structure.topology().registration_count()
+    );
     assert_eq!(bus.state().inputs().inputs(), &canonical);
     assert!(bus
         .state()

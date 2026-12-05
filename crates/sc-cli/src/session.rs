@@ -709,7 +709,7 @@ impl<R: Repository> Session<R> {
                 "the design has no authored draft",
             ));
         };
-        crate::draft::inspect_draft_pieces(&document, pieces.authored_draft_pieces())
+        crate::draft::inspect_draft_pieces(&document, pieces)
             .map_err(|error| Failure::at(step, "draft", error))
     }
 

@@ -26,6 +26,7 @@
 | preview / commit ⚠ | the two-phase shape of a mutation: see the result, then apply it or drop it | [command layer §4](../command-layer.md) | dry run then apply, trial and commit | — |
 | progress | a reported position in a long operation, so a caller is never left guessing | [command layer §6](../command-layer.md) | progress report, percent done | — |
 | propose (authority) | the authority to prepare a change for a human to accept, without applying it | [command layer §7](../command-layer.md) | suggest right, draft access | `propose` |
+| published draft model | the structural Piece, copy and material inventory visible at the inspected revision | [inspect a saved draft](../command-line.md) | — | `published_model` |
 | revision precondition ⚠ | a command's declaration of the revision it is valid against; a stale revision is refused | [command layer §5](../command-layer.md) | optimistic lock, version guard | → `revision` |
 | undo/redo granularity | what one undo reverses: a command group, never a half-applied group | [command layer §3](../command-layer.md) | undo step, history granularity | — |
 | vacant seat ⚠ | a role nobody holds, where the authority is competence rather than office, so no acting holder may exercise it | [governance §8.1](../../governance.md) | unfilled role, reviewer not named, *unbesetzt* | `vacant` |

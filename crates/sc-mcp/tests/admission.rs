@@ -4224,6 +4224,47 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     server
         .call("reopen_project", "{}")
         .expect("reopens the cut plan");
+    let mut inspector = Server::start(&directory, &["--authority", "inspect"]);
+    inspector
+        .call("open_project", "{}")
+        .expect("opens the saved structural draft");
+    let before_drawing = inspector
+        .call("inspect_draft_pieces", "{}")
+        .expect("reads the published model");
+    assert_eq!(
+        inspector
+            .call("describe_pattern", "{}")
+            .expect_err("no drawing was requested")
+            .0,
+        "no_drawing",
+    );
+    inspector.close();
+    let published_from = |report: &Value| {
+        report.as_object().expect("transcript")["result"]
+            .as_object()
+            .expect("draft inspection")["published_model"]
+            .as_object()
+            .expect("published model")
+            .clone()
+    };
+    let published = published_from(&before_drawing);
+    assert_eq!(published["state"].as_text(), Some("known"));
+    let mut observer = Caller::local_human();
+    observer
+        .authorities
+        .retain(|authority| authority.token() == "inspect");
+    let mut api = Api::new(observer, &directory, None).expect("Inspect-only API");
+    let empty = parse("{}").expect("empty arguments");
+    api.call("open_project", &empty)
+        .expect("opens saved structural draft");
+    let api_inspection = api
+        .call("inspect_draft_pieces", &empty)
+        .expect("reads the same snapshot");
+    assert_eq!(published_from(&api_inspection), published);
+    assert_eq!(
+        api_inspection.as_object().expect("API transcript")["revision"],
+        before_drawing.as_object().expect("MCP transcript")["revision"],
+    );
     server
         .call("draft_pattern", "{}")
         .expect("redraws with saved instructions");
@@ -4327,10 +4368,19 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
         .map(|row| row.as_object().expect("boundary")["id"].clone())
         .collect();
     assert_eq!(inventory["piece_ids"], Value::List(piece_ids));
-    let copy_plan = topology["cut_copy_plan"].as_object().expect("checked copy plan");
+    assert_eq!(published["piece_ids"], inventory["piece_ids"]);
+    assert_eq!(published["endpoint_registrations"].as_int(), Some(24));
+    assert_eq!(
+        published["material_ids"],
+        parse(r#"["0000000000000000000000000A"]"#).expect("material binding")
+    );
+    let copy_plan = topology["cut_copy_plan"]
+        .as_object()
+        .expect("checked copy plan");
     assert_eq!(copy_plan["state"].as_text(), Some("known"));
     let copies = copy_plan["copies"].as_list().expect("physical copies");
     assert_eq!(copies.len(), 4);
+    assert_eq!(published["copies"].as_list(), Some(copies));
     let row = |index: usize| copies[index].as_object().expect("copy");
     assert_eq!(row(0)["name"].as_text(), Some("first"));
     assert_eq!(row(0)["orientation"].as_text(), Some("authored"));
@@ -4449,6 +4499,16 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     );
     let inventory = topology["structural_inventory"].as_object().expect("open inventory");
     assert_eq!(inventory["state"].as_text(), Some("unknown"));
+    let open = published_from(
+        &server
+            .call("inspect_draft_pieces", "{}")
+            .expect("reads open model"),
+    );
+    assert_eq!(open["state"].as_text(), Some("unknown"));
+    assert!(open["copies"]
+        .as_list()
+        .expect("no stale copies")
+        .is_empty());
     assert_eq!(
         topology["model_candidate"].as_object().expect("open model")["state"].as_text(),
         Some("unknown")

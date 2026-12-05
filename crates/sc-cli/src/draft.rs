@@ -5,6 +5,7 @@ use sc_artifacts::{
     ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam,
     SeamSide, Text, WALK_TOLERANCE,
 };
+use sc_core::command::CommandPieceList;
 use sc_core::design::{DesignGarment, DesignInputs};
 use sc_core::ontology::{
     AuthoredDeclaration, AuthoredDraftPiece, CutPlan, DirectedEdge, Direction, EdgeRef, EntityId,
@@ -160,10 +161,10 @@ fn authored_declaration<T>(
 
 pub(super) fn inspect_draft_pieces(
     description: &Fields,
-    authored: Option<&[AuthoredDraftPiece]>,
+    snapshot: CommandPieceList<'_>,
 ) -> Result<Value, String> {
     let decoded;
-    let authored = match authored {
+    let authored = match snapshot.authored_draft_pieces() {
         Some(pieces) => pieces,
         None => {
             decoded = authored_draft_pieces(description)?;
@@ -234,6 +235,44 @@ pub(super) fn inspect_draft_pieces(
         (
             "release_materials".to_owned(),
             description.get("release_materials").cloned().unwrap_or(Value::Null),
+        ),
+        (
+            "published_model".to_owned(),
+            published_model_record(description, snapshot)?,
+        ),
+    ])))
+}
+
+fn published_model_record(
+    description: &Fields,
+    snapshot: CommandPieceList<'_>,
+) -> Result<Value, String> {
+    let state = if snapshot.pieces().is_empty() {
+        State::Unknown
+    } else {
+        State::Known
+    };
+    let endpoint_registrations = i64::try_from(snapshot.topology_registration_count())
+        .map_err(|_| "the registration count is outside the report domain")?;
+    let copies = piece_copies::published_rows(description, snapshot.cut_copies())?;
+    let piece_ids = snapshot
+        .pieces()
+        .iter()
+        .map(|piece| Value::Text(piece.id().to_string()))
+        .collect();
+    let material_ids = snapshot
+        .materials()
+        .iter()
+        .map(|material| Value::Text(material.id().to_string()))
+        .collect();
+    Ok(Value::Object(BTreeMap::from([
+        ("state".to_owned(), Value::Text(state.token().to_owned())),
+        ("piece_ids".to_owned(), Value::List(piece_ids)),
+        ("copies".to_owned(), Value::List(copies)),
+        ("material_ids".to_owned(), Value::List(material_ids)),
+        (
+            "endpoint_registrations".to_owned(),
+            Value::Int(endpoint_registrations),
         ),
     ])))
 }
