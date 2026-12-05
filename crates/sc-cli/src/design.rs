@@ -9,9 +9,10 @@ use sc_core::{
     },
     name::MachineToken,
     ontology::{
-        ClosureInventory, ConstructionInventory, CutPlan, EntityId, HemInventory, IdError,
-        IdentityLedger, LayerInventory, MaterialInventory, NotionPlacementInventory,
-        PieceInventory, PocketInventory, SewingGraph, SewingGraphDefinition,
+        AuthoredDraftPiece, ClosureInventory, ConstructionInventory, CutPlan, EntityId,
+        HemInventory, IdError, IdentityLedger, LayerInventory, MaterialInventory,
+        NotionPlacementInventory, PieceInventory, PocketInventory, SewingGraph,
+        SewingGraphDefinition,
     },
     recipe::{FormulaRecipeDocument, FormulaSourceLimits, FormulaSources, SemanticRecipe},
     value::{CanonicalInputs, LengthDeclaration, LengthDeclarationDefinition, LengthState},
@@ -112,6 +113,7 @@ pub fn build(
     inputs: &[Input],
     recipe: &str,
     drafting: &str,
+    authored_draft_pieces: Option<Vec<AuthoredDraftPiece>>,
 ) -> Result<DesignGarment<DesignSources>, String> {
     let identities = Identities::new(design);
     let (landmark, procedure, table) = (identities.nth(10), identities.nth(11), identities.nth(12));
@@ -258,7 +260,7 @@ pub fn build(
         landmarks: vec![],
     })
     .map_err(text)?;
-    DesignGarment::new(DesignGarmentDefinition {
+    let definition = DesignGarmentDefinition {
         sewing,
         pockets: PocketInventory::new(vec![]).map_err(text)?,
         notions: NotionPlacementInventory::new(vec![]).map_err(text)?,
@@ -268,6 +270,10 @@ pub fn build(
         constructions: ConstructionInventory::new(vec![], vec![], vec![], vec![], vec![], vec![])
             .map_err(text)?,
         drafting: drafting.to_owned(),
-    })
+    };
+    match authored_draft_pieces {
+        Some(pieces) => DesignGarment::with_authored_draft_pieces(definition, pieces),
+        None => DesignGarment::new(definition),
+    }
     .map_err(text)
 }

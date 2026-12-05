@@ -74,19 +74,41 @@ impl CloseDart {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChangeDrafting {
     document: String,
+    authored_draft_pieces: Option<Vec<crate::ontology::AuthoredDraftPiece>>,
 }
 
 impl ChangeDrafting {
     /// The whole new document, as the drafting layer writes it.
     #[must_use]
     pub const fn new(document: String) -> Self {
-        Self { document }
+        Self {
+            document,
+            authored_draft_pieces: None,
+        }
+    }
+
+    /// Pair an authored draft document with its typed piece rows in source order.
+    #[must_use]
+    pub const fn with_draft_pieces(
+        document: String,
+        pieces: Vec<crate::ontology::AuthoredDraftPiece>,
+    ) -> Self {
+        Self {
+            document,
+            authored_draft_pieces: Some(pieces),
+        }
     }
 
     /// The document this installs.
     #[must_use]
     pub fn document(&self) -> &str {
         &self.document
+    }
+
+    /// The rows held by this draft replacement, when provided by the drafting host.
+    #[must_use]
+    pub fn authored_draft_pieces(&self) -> Option<&[crate::ontology::AuthoredDraftPiece]> {
+        self.authored_draft_pieces.as_deref()
     }
 }
 

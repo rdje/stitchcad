@@ -8,6 +8,19 @@ use std::collections::BTreeMap;
 
 use super::{EntityId, Handedness, Mirroring, Piece};
 
+/// A piece row from an authored draft, including incomplete production intent.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AuthoredDraftPiece {
+    /// Assigned authored identity, when the draft has identity bindings.
+    pub id: Option<EntityId>,
+    /// Exact authored name.
+    pub name: String,
+    /// Authored quantity, including zero and the full 32-bit unsigned domain.
+    pub quantity: u32,
+    /// Exact authored mirror source name, when supplied.
+    pub mirror_of: Option<String>,
+}
+
 /// Pieces in authored order, with unique identities and complete reciprocal pair-member metadata.
 ///
 /// Constructing a new value does not mutate an existing Design or authorize a command. The future

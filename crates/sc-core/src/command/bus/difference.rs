@@ -66,13 +66,14 @@ pub(super) fn unchanged_noncanonical_context<H: DesignReferenceHost + PartialEq>
     before: &DesignGarment<H>,
     after: &DesignGarment<H>,
 ) -> Result<(), CommandDifferenceError> {
-    unchanged_noncanonical_context_at_revision(before, after, before.inputs().revision())
+    unchanged_noncanonical_context_at_revision(before, after, before.inputs().revision(), false)
 }
 
 pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost + PartialEq>(
     before: &DesignGarment<H>,
     after: &DesignGarment<H>,
     expected_revision: &DesignRevision,
+    allow_drafting_change: bool,
 ) -> Result<(), CommandDifferenceError> {
     let DesignGarmentDefinition {
         sewing: _,
@@ -82,7 +83,7 @@ pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost 
         layers,
         hems,
         constructions,
-        drafting: _,
+        drafting: original_drafting,
     } = before.definition();
     let original = (pockets, notions, closures, layers, hems, constructions);
     let DesignGarmentDefinition {
@@ -93,9 +94,13 @@ pub(super) fn unchanged_noncanonical_context_at_revision<H: DesignReferenceHost 
         layers,
         hems,
         constructions,
-        drafting: _,
+        drafting,
     } = after.definition();
-    if original != (pockets, notions, closures, layers, hems, constructions) {
+    if original != (pockets, notions, closures, layers, hems, constructions)
+        || (!allow_drafting_change
+            && (original_drafting != drafting
+                || before.authored_draft_pieces() != after.authored_draft_pieces()))
+    {
         return Err(CommandDifferenceError::GarmentContext);
     }
     let DesignSewingDefinition {

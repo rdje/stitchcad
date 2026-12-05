@@ -2,8 +2,8 @@
 use super::{CommandHistoryRequest, CommandMutationGroup, MutationPayload};
 use crate::{
     design::{
-        charge_length_declaration_resources, DesignResourceLimitError, DesignResourceLocation,
-        DesignResourceScope, DesignResourceSink,
+        charge_authored_draft_pieces, charge_length_declaration_resources,
+        DesignResourceLimitError, DesignResourceLocation, DesignResourceScope, DesignResourceSink,
     },
     ontology::{EntityId, MaterialAssignment},
 };
@@ -54,6 +54,17 @@ pub fn charge_command_mutation_group_resources(
                     change.document(),
                     location(owner, "requests.mutations.drafting", Some(index)),
                 )?;
+                if let Some(pieces) = change.authored_draft_pieces() {
+                    charge_authored_draft_pieces(
+                        pieces,
+                        location(
+                            owner,
+                            "requests.mutations.authored_draft_pieces",
+                            Some(index),
+                        ),
+                        sink,
+                    )?;
+                }
             }
             MutationPayload::ChangeMeasurement(change) => {
                 let (measurement, replacement) = change.resource_parts();

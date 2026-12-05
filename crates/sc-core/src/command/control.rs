@@ -48,7 +48,7 @@ impl CommandOperationLimits {
     pub const fn targets(&self) -> NonZeroUsize {
         self.targets
     }
-    /// Maximum cumulative UTF-8 reason bytes proposed on selected Piece assignments.
+    /// Maximum cumulative UTF-8 bytes for assignment reasons and authored drafting data.
     #[must_use]
     pub const fn reason_bytes(&self) -> NonZeroUsize {
         self.reason_bytes
@@ -69,6 +69,7 @@ impl CommandOperationLimits {
     }
     /// Admit the complete original group, counting submitted aliases rather than silently deduping.
     /// Target demand counts one Measurement, selected Material Pieces or one Notch-owning Piece.
+    /// A draft replacement counts its document and any authored Piece rows as targets.
     /// Unavailable SplitSeamSpan/CloseDart handlers contribute no implemented metadata target demand;
     /// their submitted member still counts, and admission supplies no handler availability.
     /// # Errors
@@ -109,7 +110,12 @@ impl CommandOperationLimits {
                     (1, 0, 0, evidence)
                 }
                 MutationPayload::AddNotch(_) => (1, 0, 0, 0),
-                MutationPayload::ChangeDrafting(change) => (1, 1, change.document().len(), 0),
+                MutationPayload::ChangeDrafting(change) => (
+                    1 + change.authored_draft_pieces().map_or(0, <[_]>::len),
+                    1,
+                    change.document().len(),
+                    0,
+                ),
                 MutationPayload::AssignMaterial(assignment) => {
                     let targets = assignment.pieces().pieces().len();
                     match assignment.material() {
@@ -133,18 +139,34 @@ impl CommandOperationLimits {
                 });
             }
             demand.targets += targets;
-            let remaining = self.reason_bytes.get() - demand.reason_bytes;
-            if bytes_per_copy != 0 && copies > remaining / bytes_per_copy {
-                return Err(CommandOperationLimitError::ReasonBytes {
-                    maximum: self.reason_bytes.get(),
-                    consumed: demand.reason_bytes,
-                    copies,
-                    bytes_per_copy,
-                    index,
-                    command,
-                });
+            let draft_pieces = match member.payload() {
+                MutationPayload::ChangeDrafting(change) => {
+                    change.authored_draft_pieces().unwrap_or_default()
+                }
+                _ => &[],
+            };
+            let draft_text = draft_pieces
+                .iter()
+                .flat_map(|piece| {
+                    core::iter::once(piece.name.as_str()).chain(piece.mirror_of.as_deref())
+                })
+                .map(|text| (1, text.len()));
+            for (copies, bytes_per_copy) in
+                core::iter::once((copies, bytes_per_copy)).chain(draft_text)
+            {
+                let remaining = self.reason_bytes.get() - demand.reason_bytes;
+                if bytes_per_copy != 0 && copies > remaining / bytes_per_copy {
+                    return Err(CommandOperationLimitError::ReasonBytes {
+                        maximum: self.reason_bytes.get(),
+                        consumed: demand.reason_bytes,
+                        copies,
+                        bytes_per_copy,
+                        index,
+                        command,
+                    });
+                }
+                demand.reason_bytes += copies * bytes_per_copy;
             }
-            demand.reason_bytes += copies * bytes_per_copy;
             if evidence_references > self.evidence_references.get() - demand.evidence_references {
                 return Err(CommandOperationLimitError::EvidenceReferences {
                     maximum: self.evidence_references.get(),
@@ -179,7 +201,7 @@ impl CommandOperationDemand {
     pub const fn targets(self) -> usize {
         self.targets
     }
-    /// Cumulative proposed reason bytes over selected assignments, counting UTF-8 bytes.
+    /// Cumulative UTF-8 bytes for proposed assignment reasons and drafting data.
     #[must_use]
     pub const fn reason_bytes(self) -> usize {
         self.reason_bytes

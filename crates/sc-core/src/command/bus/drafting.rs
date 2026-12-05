@@ -23,10 +23,18 @@ impl<H: DesignResourceSource + Clone + PartialEq> PreparationBase<'_, H> {
         change: &ChangeDrafting,
     ) -> Result<PreparedCommand<H>, CommandPreviewError<H::Error>> {
         let mut garment = self.state.definition().clone();
-        let changed = garment.drafting != change.document();
+        let changed_source = garment.drafting != change.document();
+        let rows = if changed_source {
+            change.authored_draft_pieces()
+        } else {
+            change
+                .authored_draft_pieces()
+                .or(self.state.authored_draft_pieces())
+        };
+        let changed = changed_source || self.state.authored_draft_pieces() != rows;
         change.document().clone_into(&mut garment.drafting);
-        let state =
-            DesignGarment::new(garment).map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;
+        let state = DesignGarment::new_with_draft_pieces(garment, rows.map(<[_]>::to_vec))
+            .map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;
         state
             .validate_current()
             .map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;

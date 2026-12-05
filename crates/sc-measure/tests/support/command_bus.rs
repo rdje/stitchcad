@@ -159,9 +159,30 @@ fn query(design: EntityId, revision: DesignRevision, payload: QueryPayload) -> C
 #[test]
 fn command_bus_reads_the_exact_original_piece_inventory_without_reconstruction_or_changes() {
     let mut definition = garment().definition().clone();
-    let authored = r#"{"style":"authored_skirt","size":"M","pieces":[]}"#;
+    let authored = r#"{
+        "style":"authored_skirt","size":"M","pieces":[
+            {"name":"open quantity","quantity":0},
+            {"name":"large quantity","quantity":4294967295,"mirror_of":"open quantity"}
+        ]
+    }"#;
     definition.drafting = authored.to_owned();
-    let owner = sc_core::design::DesignGarment::new(definition).expect("owned draft source");
+    let rows = vec![
+        sc_core::ontology::AuthoredDraftPiece {
+            id: None,
+            name: "open quantity".to_owned(),
+            quantity: 0,
+            mirror_of: None,
+        },
+        sc_core::ontology::AuthoredDraftPiece {
+            id: None,
+            name: "large quantity".to_owned(),
+            quantity: u32::MAX,
+            mirror_of: Some("open quantity".to_owned()),
+        },
+    ];
+    let owner =
+        sc_core::design::DesignGarment::with_authored_draft_pieces(definition, rows.clone())
+            .expect("owned draft source and rows");
     let source = owner.definition().drafting.as_ptr();
     let pieces = owner.inputs().structure().pieces().pieces();
     let address = pieces.as_ptr();
@@ -179,6 +200,7 @@ fn command_bus_reads_the_exact_original_piece_inventory_without_reconstruction_o
         assert_eq!(result.revision(), &revision);
         assert_eq!(result.pieces(), expected);
         assert_eq!(result.pieces().as_ptr(), address);
+        assert_eq!(result.authored_draft_pieces(), Some(rows.as_slice()));
         assert_eq!(result.draft_source(), Some(authored));
         assert_eq!(
             result

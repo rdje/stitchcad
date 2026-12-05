@@ -4,7 +4,9 @@ use sc_artifacts::{
     ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam,
     SeamSide, Text, WALK_TOLERANCE,
 };
-use sc_core::ontology::{EntityId, IdentityLedger, NotchProfileBindings, TopologyEdit};
+use sc_core::ontology::{
+    AuthoredDraftPiece, EntityId, IdentityLedger, NotchProfileBindings, TopologyEdit,
+};
 use sc_geometry::{segment_stays_inside, Corner, Curve, Offset, Outline, Point};
 use sc_profiles::{check_cut_intersections, GeometryRejection};
 use sc_store::Value;
@@ -100,33 +102,73 @@ fn draft_pieces(
     }))
 }
 
-pub(super) fn inspect_draft_pieces(description: &Fields) -> Result<Value, String> {
+pub(super) fn authored_draft_pieces(
+    description: &Fields,
+) -> Result<Vec<AuthoredDraftPiece>, String> {
     let identities = piece_identity::saved_piece_ids(description)?;
+    draft_pieces(description)?
+        .map(|piece| {
+            let piece = piece?;
+            Ok(AuthoredDraftPiece {
+                id: identities.get(piece.name).copied(),
+                name: piece.name.to_owned(),
+                quantity: piece.quantity()?,
+                mirror_of: piece.mirror_of.map(str::to_owned),
+            })
+        })
+        .collect()
+}
+
+pub(super) fn inspect_draft_pieces(
+    description: &Fields,
+    authored: Option<&[AuthoredDraftPiece]>,
+) -> Result<Value, String> {
+    let decoded;
+    let authored = match authored {
+        Some(pieces) => pieces,
+        None => {
+            decoded = authored_draft_pieces(description)?;
+            &decoded
+        }
+    };
     let mut declarations = piece_identity::edge_declarations(description)?;
     let edit_operations = piece_identity::edge_edit_operations(description)?;
     let mut edits_by_piece: BTreeMap<_, _> = edit_operations
         .iter()
         .map(|(&name, operations)| (name, operations.as_slice()))
         .collect();
-    let rows = draft_pieces(description)?
-        .map(|piece| {
-            let piece = piece?;
-            let identity = identities
-                .get(piece.name)
+    let source_rows = draft_pieces(description)?;
+    if source_rows.len() != authored.len() {
+        return Err("the authored rows do not match their source count".to_owned());
+    }
+    let rows = source_rows
+        .zip(authored)
+        .map(|(source_row, piece)| {
+            let source_row = source_row?;
+            if source_row.name != piece.name {
+                return Err(format!(
+                    "the authored row {} does not match its source",
+                    piece.name
+                ));
+            }
+            let identity = piece
+                .id
                 .map_or(Value::Null, |id| Value::Text(id.to_string()));
-            let source = piece.mirror_of.unwrap_or(piece.name);
+            let source = piece.mirror_of.as_deref().unwrap_or(&piece.name);
             let declaration = declarations.get(source).copied();
             let edits = edits_by_piece.get(source).copied();
             if let Some(operation) = declaration {
-                declarations.insert(piece.name, operation);
+                declarations.insert(piece.name.as_str(), operation);
             }
             if let Some(edits) = edits {
-                edits_by_piece.insert(piece.name, edits);
+                edits_by_piece.insert(piece.name.as_str(), edits);
             }
-            let mirror = piece
-                .mirror_of
-                .map_or(Value::Null, |name| Value::Text(name.to_owned()));
-            let cut = piece.fields.get("cut_instructions").cloned().unwrap_or(Value::Null);
+            let mirror = piece.mirror_of.clone().map_or(Value::Null, Value::Text);
+            let cut = source_row
+                .fields
+                .get("cut_instructions")
+                .cloned()
+                .unwrap_or(Value::Null);
             Ok(Value::Object(BTreeMap::from([
                 ("id".to_owned(), identity),
                 (
@@ -139,8 +181,8 @@ pub(super) fn inspect_draft_pieces(description: &Fields) -> Result<Value, String
                         Value::List(ids.iter().map(|id| Value::Text(id.to_string())).collect())
                     }),
                 ),
-                ("name".to_owned(), Value::Text(piece.name.to_owned())),
-                ("quantity".to_owned(), Value::Int(i64::from(piece.quantity()?))),
+                ("name".to_owned(), Value::Text(piece.name.clone())),
+                ("quantity".to_owned(), Value::Int(i64::from(piece.quantity))),
                 ("mirror_of".to_owned(), mirror),
                 ("cut_instructions".to_owned(), cut),
             ])))

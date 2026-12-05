@@ -268,17 +268,18 @@ impl<H: DesignResourceSource + Clone + PartialEq> CommandSeamSplitGarmentAdmissi
             landmarks: landmarks.clone(),
         })
         .map_err(|issue| Error::Sewing(Box::new(issue)))?;
-        let candidate = DesignGarment::new(DesignGarmentDefinition {
-            sewing,
-            pockets: pockets.clone(),
-            notions: notions.clone(),
-            closures: closures.clone(),
-            layers: layers.clone(),
-            hems: hems.clone(),
-            constructions: constructions.clone(),
-            drafting: drafting.clone(),
-        })
-        .map_err(|issue| Error::Garment(Box::new(issue)))?;
+        let candidate = original
+            .rebuild_with_definition(DesignGarmentDefinition {
+                sewing,
+                pockets: pockets.clone(),
+                notions: notions.clone(),
+                closures: closures.clone(),
+                layers: layers.clone(),
+                hems: hems.clone(),
+                constructions: constructions.clone(),
+                drafting: drafting.clone(),
+            })
+            .map_err(|issue| Error::Garment(Box::new(issue)))?;
         for (field, unchanged) in [
             ("inputs", candidate.inputs() == original.inputs()),
             (

@@ -848,12 +848,13 @@ fn at_revision<H: DesignReferenceHost + Clone + PartialEq>(
         DesignInputs::new(inputs).map_err(|e| CommandPreviewError::Inputs(Box::new(e)))?;
     garment.sewing =
         DesignSewing::new(sewing).map_err(|e| CommandPreviewError::Sewing(Box::new(e)))?;
-    let after =
-        DesignGarment::new(garment).map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;
+    let after = before
+        .rebuild_with_definition(garment)
+        .map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;
     after
         .validate_current()
         .map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;
-    difference::unchanged_noncanonical_context_at_revision(before, &after, &revision)
+    difference::unchanged_noncanonical_context_at_revision(before, &after, &revision, false)
         .map_err(CommandPreviewError::Difference)?;
     if before.inputs().inputs() != after.inputs().inputs() {
         return Err(CommandPreviewError::Difference(

@@ -169,6 +169,12 @@ authorized revision. For example, an Inspect caller can read the reference
 skirt's authored rows before drawing it.
 [Inspect a saved draft](command-line.md#inspect-a-saved-draft)
 
+When a drafting host supplies typed authored rows, the query returns their
+assigned identities, names, exact quantities and mirror sources in source
+order. A row can have zero quantity or a missing legacy identity. The
+complete structural Piece inventory continues to supply the physical
+copy and material contract.
+
 ```rust
 use sc_core::{command::{CommandActorClaim, CommandQuery, CommandQueryContext,
     DesignRevision, QueryPayload, CommandId}, ontology::EntityId};

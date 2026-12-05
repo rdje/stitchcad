@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1409 — return typed authored draft rows
+
 ## STITCHCAD-G1-1408 — bind draft inspection to the core query snapshot
 
 ## STITCHCAD-G1-1407 — report the combined draft ledger at its revision

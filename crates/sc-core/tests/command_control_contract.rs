@@ -3,13 +3,13 @@
 use core::num::NonZeroUsize;
 use sc_core::{
     command::{
-        AssignMaterial, ChangeMeasurement, CommandActorClaim, CommandGroupId, CommandId,
-        CommandIdempotencyKey, CommandMutation, CommandMutationContext, CommandMutationGroup,
-        CommandOperationLimitError as Error, CommandOperationLimits as Limits, CommandProgress,
-        CommandProgressError, CommandProgressPhase as Phase, DesignRevision, MutationPayload,
-        PieceSelection,
+        AssignMaterial, ChangeDrafting, ChangeMeasurement, CommandActorClaim, CommandGroupId,
+        CommandId, CommandIdempotencyKey, CommandMutation, CommandMutationContext,
+        CommandMutationGroup, CommandOperationLimitError as Error,
+        CommandOperationLimits as Limits, CommandProgress, CommandProgressError,
+        CommandProgressPhase as Phase, DesignRevision, MutationPayload, PieceSelection,
     },
-    ontology::{EntityId, MaterialAssignment},
+    ontology::{AuthoredDraftPiece, EntityId, MaterialAssignment},
     value::{LengthDeclaration, LengthDeclarationDefinition, LengthState},
 };
 
@@ -67,6 +67,48 @@ fn original() -> CommandMutationGroup {
         vec![assignment.clone(), measurement, assignment],
     )
     .expect("original group with an exact submitted alias")
+}
+
+#[test]
+fn draft_mutations_charge_authored_rows_and_their_exact_text() {
+    let subject = mutation(
+        4,
+        MutationPayload::ChangeDrafting(ChangeDrafting::with_draft_pieces(
+            "{}".to_owned(),
+            vec![AuthoredDraftPiece {
+                id: None,
+                name: "é".to_owned(),
+                quantity: 0,
+                mirror_of: Some("a".to_owned()),
+            }],
+        )),
+    );
+    let demand = limits(1, 2, 5, 1)
+        .check_mutation(&subject)
+        .expect("source and typed row fit exactly");
+    assert_eq!(demand.targets(), 2);
+    assert_eq!(demand.reason_bytes(), 5);
+    assert_eq!(
+        limits(1, 1, 5, 1).check_mutation(&subject),
+        Err(Error::Targets {
+            maximum: 1,
+            consumed: 0,
+            requested: 2,
+            index: 0,
+            command: CommandId::ChangeDrafting,
+        })
+    );
+    assert_eq!(
+        limits(1, 2, 4, 1).check_mutation(&subject),
+        Err(Error::ReasonBytes {
+            maximum: 4,
+            consumed: 4,
+            copies: 1,
+            bytes_per_copy: 1,
+            index: 0,
+            command: CommandId::ChangeDrafting,
+        })
+    );
 }
 
 #[test]

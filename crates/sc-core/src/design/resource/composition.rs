@@ -13,7 +13,33 @@ use crate::design::{
     DesignGarment, DesignGarmentDefinition, DesignInputs, DesignInputsDefinition, DesignSewing,
     DesignSewingDefinition,
 };
+use crate::ontology::AuthoredDraftPiece;
 use crate::value::LengthDeclaration;
+
+pub(crate) fn charge_authored_draft_pieces(
+    pieces: &[AuthoredDraftPiece],
+    location: DesignResourceLocation,
+    sink: &mut dyn DesignResourceSink,
+) -> Result<(), DesignResourceLimitError> {
+    sink.charge_entries(pieces.len(), location)?;
+    for (index, piece) in pieces.iter().enumerate() {
+        let AuthoredDraftPiece {
+            id: _,
+            name,
+            quantity: _,
+            mirror_of,
+        } = piece;
+        let location = DesignResourceLocation {
+            index: location.index.or(Some(index)),
+            ..location
+        };
+        sink.charge_text(name, location)?;
+        if let Some(source) = mirror_of {
+            sink.charge_text(source, location)?;
+        }
+    }
+    Ok(())
+}
 /// Charge the actual complete input root, including the source host and separately retained census.
 /// Exhaustive private views follow schema order. References are fixed Copy payloads; the captured
 /// identity vector is precharged without invoking a semantic census or currentness callback.
@@ -129,6 +155,18 @@ fn charge_garment_projected<H: DesignResourceSource>(
             index: None,
         },
     )?;
+    if let Some(pieces) = garment.authored_draft_pieces() {
+        charge_authored_draft_pieces(
+            pieces,
+            DesignResourceLocation {
+                scope: DesignResourceScope::Garment,
+                owner: None,
+                field: "authored_draft_pieces",
+                index: None,
+            },
+            sink,
+        )?;
+    }
     charge_sewing_projected(sewing, projection, sink)?;
     charge_pocket_inventory_resources(pockets, sink)?;
     charge_notion_placement_inventory_resources(notions, sink)?;

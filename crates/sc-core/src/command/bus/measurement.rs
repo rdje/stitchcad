@@ -2,7 +2,7 @@
 use super::{CommandPreview, CommandPreviewError, PreparationBase, PreparedCommand};
 use crate::{
     command::{ChangeMeasurement, DesignRevision},
-    design::{DesignGarment, DesignInputs, DesignResourceSource, DesignSewing, DesignStructure},
+    design::{DesignInputs, DesignResourceSource, DesignSewing, DesignStructure},
     ontology::EntityId,
     value::LengthDeclaration,
 };
@@ -104,8 +104,10 @@ impl<H: DesignResourceSource + Clone + PartialEq> PreparationBase<'_, H> {
             DesignInputs::new(inputs).map_err(|e| CommandPreviewError::Inputs(Box::new(e)))?;
         garment.sewing =
             DesignSewing::new(sewing).map_err(|e| CommandPreviewError::Sewing(Box::new(e)))?;
-        let candidate =
-            DesignGarment::new(garment).map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;
+        let candidate = self
+            .state
+            .rebuild_with_definition(garment)
+            .map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;
         candidate
             .validate_current()
             .map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;

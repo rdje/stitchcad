@@ -4,7 +4,7 @@ use super::{
 };
 use crate::{
     command::{AddNotch, DesignRevision},
-    design::{DesignGarment, DesignResourceSource, DesignSewing},
+    design::{DesignResourceSource, DesignSewing},
     ontology::{EntityId, IdGenerator, Notch, SewingLandmark},
 };
 
@@ -77,8 +77,10 @@ impl<H: DesignResourceSource + Clone + PartialEq> PreparationBase<'_, H> {
         sewing.landmarks.push(SewingLandmark::Notch(notch));
         garment.sewing =
             DesignSewing::new(sewing).map_err(|e| CommandPreviewError::Sewing(Box::new(e)))?;
-        let candidate =
-            DesignGarment::new(garment).map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;
+        let candidate = self
+            .state
+            .rebuild_with_definition(garment)
+            .map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;
         candidate
             .validate_current()
             .map_err(|e| CommandPreviewError::Candidate(Box::new(e)))?;

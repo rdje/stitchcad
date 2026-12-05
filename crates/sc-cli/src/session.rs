@@ -29,7 +29,9 @@ use sc_core::{
         MutationPayload, QueryPayload,
     },
     design::{DesignInputs, DesignResourceLimits},
-    ontology::{EntityId, IdError, SelectedProfilePin, SelectedProfilePinDefinition},
+    ontology::{
+        AuthoredDraftPiece, EntityId, IdError, SelectedProfilePin, SelectedProfilePinDefinition,
+    },
     recipe::{
         FormulaCheckedStatementKind, FormulaRecipeExecutionLimits, FormulaScalarExecutionContext,
         FormulaSizeContext, FormulaToleranceContext,
@@ -618,7 +620,7 @@ impl<R: Repository> Session<R> {
                 "the design has no authored draft",
             ));
         };
-        crate::draft::inspect_draft_pieces(&document)
+        crate::draft::inspect_draft_pieces(&document, pieces.authored_draft_pieces())
             .map_err(|error| Failure::at(step, "draft", error))
     }
 
@@ -1334,8 +1336,15 @@ impl<R: Repository> Session<R> {
         input.value = value;
         let document = self.document();
         let inputs = self.solved(step, &inputs, document.as_ref())?;
-        let garment =
-            build(self.design, self.revision(), &inputs, &self.recipe, "").map_err(fail)?;
+        let garment = build(
+            self.design,
+            self.revision(),
+            &inputs,
+            &self.recipe,
+            "",
+            None,
+        )
+        .map_err(fail)?;
         let before = self.evaluate(step)?;
         let after = evaluate_design(garment.inputs(), step)?;
         let (Value::List(old), Value::List(new)) = (&before, &after) else {
@@ -1367,7 +1376,7 @@ impl<R: Repository> Session<R> {
     }
 
     fn tried(&self, step: usize, inputs: &[Input], recipe: &str) -> Result<Value, Failure> {
-        let garment = build(self.design, self.revision(), inputs, recipe, "")
+        let garment = build(self.design, self.revision(), inputs, recipe, "", None)
             .map_err(|message| Failure::at(step, "recipe", message))?;
         evaluate_design(garment.inputs(), step)
     }
@@ -1493,7 +1502,12 @@ impl<R: Repository> Session<R> {
     }
 
     // The first drawing starts the design's own history: it is part of creating the design, so it takes no revision, and what came before it cannot be undone past it.
-    fn install_document(&mut self, step: usize, text: &str) -> Result<(), Failure> {
+    fn install_document(
+        &mut self,
+        step: usize,
+        text: &str,
+        pieces: Vec<AuthoredDraftPiece>,
+    ) -> Result<(), Failure> {
         let fail = |message: String| Failure::at(step, "draft", message);
         let maximum = self
             .bus
@@ -1511,6 +1525,7 @@ impl<R: Repository> Session<R> {
             &self.inputs,
             &self.recipe,
             text,
+            Some(pieces),
         )
         .map_err(fail)?;
         let mut bus = new_bus(
@@ -1569,9 +1584,11 @@ impl<R: Repository> Session<R> {
             return Ok(());
         }
         let text = Value::Object(candidate.document.clone()).to_text();
+        let pieces = crate::draft::authored_draft_pieces(&candidate.document)
+            .map_err(|error| Failure::at(step, "draft", error))?;
         let mut next_id = candidate.next_id;
         if self.bus.state().definition().drafting.is_empty() {
-            self.install_document(step, &text)?;
+            self.install_document(step, &text, pieces)?;
             self.next_id = next_id;
             return Ok(());
         }
@@ -1587,7 +1604,8 @@ impl<R: Repository> Session<R> {
             key,
             Some(group_id),
         );
-        let payload = MutationPayload::ChangeDrafting(ChangeDrafting::new(text));
+        let payload =
+            MutationPayload::ChangeDrafting(ChangeDrafting::with_draft_pieces(text, pieces));
         let group =
             CommandMutationGroup::new(group_id, vec![CommandMutation::new(context, payload)])
                 .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
@@ -3062,7 +3080,10 @@ impl<R: Repository> Session<R> {
         }
         // Undo does not cross a reopen yet, but revisions and audit numbers carry on and are never reissued.
         let text = drafting.as_ref().map_or("", |draft| draft.text.as_str());
-        let garment = build(self.design, revision, &inputs, &recipe, text).map_err(fail)?;
+        let pieces = drafting
+            .as_ref()
+            .and_then(|draft| crate::draft::authored_draft_pieces(&draft.document).ok());
+        let garment = build(self.design, revision, &inputs, &recipe, text, pieces).map_err(fail)?;
         let mut bus = new_bus(
             garment,
             self.design,
@@ -3617,8 +3638,15 @@ impl<R: Repository> Running<R> {
         } else {
             CommandActorClaim::Human(identities.nth(21))
         };
-        let garment = build(design, DesignRevision::initial(), &inputs, &recipe, "")
-            .map_err(Failure::session)?;
+        let garment = build(
+            design,
+            DesignRevision::initial(),
+            &inputs,
+            &recipe,
+            "",
+            None,
+        )
+        .map_err(Failure::session)?;
         let bus = new_bus(garment, design, actor, identities, &caller.authorities)
             .map_err(Failure::session)?;
         let (mut store, _) =
@@ -4677,9 +4705,78 @@ pub fn replay<R: Repository>(session: &Value, repository: R) -> Result<Value, Fa
 
 #[cfg(test)]
 mod tests {
-    #![allow(clippy::expect_used)]
+    #![allow(clippy::expect_used, clippy::panic)]
     use super::*;
     use sc_core::command::CommandResumeError;
+
+    #[test]
+    fn authored_core_rows_survive_draft_replacement_reopen_and_history() {
+        let session = sc_store::parse(include_str!(
+            "../../../conformance/reference-skirt/session.json"
+        ))
+        .expect("reference session");
+        let authored = session
+            .as_object()
+            .and_then(|fields| fields.get("steps"))
+            .and_then(Value::as_list)
+            .expect("session steps")
+            .iter()
+            .filter_map(Value::as_object)
+            .find(|fields| fields.get("do").and_then(Value::as_text) == Some("draft"))
+            .expect("authored draft");
+        let mut running =
+            Running::open(&session, sc_store::MemoryRepository::new()).expect("opens");
+        let read = |running: &Running<sc_store::MemoryRepository>| {
+            let state = &running.state;
+            let request = CommandRequest::Query(CommandQuery::new(
+                CommandSnapshotContext::new(state.design, state.actor, state.revision()),
+                QueryPayload::GetPieceList,
+            ));
+            let CommandResult::PieceList(list) =
+                state.bus.execute(&request).expect("authorized snapshot");
+            assert_eq!(list.revision(), &state.revision());
+            list.authored_draft_pieces()
+                .expect("typed authored rows")
+                .to_vec()
+        };
+        running
+            .step(&Value::Object(authored.clone()))
+            .expect("initial draft");
+        let original = read(&running);
+        assert_eq!(original.len(), 5);
+        assert!(original.iter().all(|piece| piece.id.is_some()));
+        let step = |text| sc_store::parse(text).expect("replay step");
+        running
+            .step(&step(r#"{"do":"change","token":"hip_girth","um":1000000}"#))
+            .expect("measurement edit");
+        assert_eq!(read(&running), original);
+
+        let mut replacement = authored.clone();
+        let mut modified = original.clone();
+        let Some(Value::List(pieces)) = replacement.get_mut("pieces") else {
+            panic!("draft pieces");
+        };
+        let Some(Value::Object(front)) = pieces.first_mut() else {
+            panic!("front piece");
+        };
+        front.insert("quantity".to_owned(), Value::Int(2));
+        modified.first_mut().expect("front row").quantity = 2;
+        running
+            .step(&Value::Object(replacement))
+            .expect("replace cut quantity");
+        assert_eq!(read(&running), modified);
+        running
+            .step(&step(r#"{"do":"undo"}"#))
+            .expect("undo draft replacement");
+        assert_eq!(read(&running), original);
+        running
+            .step(&step(r#"{"do":"redo"}"#))
+            .expect("redo draft replacement");
+        assert_eq!(read(&running), modified);
+        running.step(&step(r#"{"do":"save"}"#)).expect("save");
+        running.step(&step(r#"{"do":"reopen"}"#)).expect("reopen");
+        assert_eq!(read(&running), modified);
+    }
 
     fn parts() -> (
         sc_core::design::DesignGarment<DesignSources>,
@@ -4693,8 +4790,15 @@ mod tests {
             token: "a".to_owned(),
             value: Length::ZERO,
         }];
-        let garment =
-            build(design, DesignRevision::from_counter(5), &inputs, "", "").expect("builds");
+        let garment = build(
+            design,
+            DesignRevision::from_counter(5),
+            &inputs,
+            "",
+            "",
+            None,
+        )
+        .expect("builds");
         (
             garment,
             design,

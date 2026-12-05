@@ -56,14 +56,13 @@ belongs to each metadata group or history action, not to the whole multi-operati
 
 ## Native acceptance and remaining scope
 
-The drafting session and the registered inspection currently read different
-representations. For example, the reference skirt draws five pieces. An
-authorized `GetPieceList` query at that same revision returns an empty list.
-The session stores the draft description as text and leaves the structural
-piece inventory empty. The piece list that users can open follows the drawn
-pattern. D524 owns connecting the authored draft to the structural inventory
-and proving the resulting read through the adapters. This workflow remains
-open in the [parity table contract](command-layer.md#8-workflow-parity-and-the-table-that-proves-it).
+The reference skirt's authorized `GetPieceList` query returns five typed
+authored rows. These carry assigned identities, names, exact quantities and
+mirror sources. A reopened legacy draft supplies the authored rows with open
+identities. Draft replacement, measurement edits and history preserve these
+records at the represented revision. D524 still owns the bridge into the
+complete structural Piece inventory and the cross-adapter metadata proof.
+[Parity table contract](command-layer.md#8-workflow-parity-and-the-table-that-proves-it)
 
 The draft source now comes from the same authorized `GetPieceList` result
 as the structural inventory and represented revision. The saved-draft read

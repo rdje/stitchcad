@@ -49,7 +49,16 @@ pub(super) fn between<H: DesignReferenceHost + PartialEq>(
     after: &DesignGarment<H>,
     steps: &[CommandGroupPreviewStep],
 ) -> Result<CommandGroupDifference, CommandDifferenceError> {
-    difference::unchanged_noncanonical_context(before, after)?;
+    let allows_drafting_change = steps.iter().any(|step| {
+        step.replay_of().is_none()
+            && matches!(step.report(), CommandPreview::Drafting(report) if report.changed)
+    });
+    difference::unchanged_noncanonical_context_at_revision(
+        before,
+        after,
+        before.inputs().revision(),
+        allows_drafting_change,
+    )?;
     let mut length_ids = BTreeSet::new();
     let mut piece_ids = BTreeSet::new();
     let mut notches = Vec::new();

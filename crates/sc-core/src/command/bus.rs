@@ -90,6 +90,7 @@ pub struct CommandPieceList<'a> {
     revision: &'a DesignRevision,
     pieces: &'a [Piece],
     draft_source: Option<&'a str>,
+    authored_draft_pieces: Option<&'a [crate::ontology::AuthoredDraftPiece]>,
 }
 impl<'a> CommandPieceList<'a> {
     /// Actual containing Design, after authorization and exact request binding.
@@ -113,6 +114,12 @@ impl<'a> CommandPieceList<'a> {
     #[must_use]
     pub const fn draft_source(self) -> Option<&'a str> {
         self.draft_source
+    }
+
+    /// Ordered authored draft rows, including incomplete production intent.
+    #[must_use]
+    pub const fn authored_draft_pieces(self) -> Option<&'a [crate::ontology::AuthoredDraftPiece]> {
+        self.authored_draft_pieces
     }
 }
 
@@ -443,6 +450,7 @@ impl<H: DesignReferenceHost, A: CommandAuthoritySource> CommandBus<H, A> {
                     revision: inputs.revision(),
                     pieces: inputs.structure().pieces().pieces(),
                     draft_source: (!draft_source.is_empty()).then_some(draft_source),
+                    authored_draft_pieces: self.state.authored_draft_pieces(),
                 }))
             }
             _ => Err(CommandBusError::HandlerUnavailable { command }),
