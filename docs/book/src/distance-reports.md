@@ -6,6 +6,26 @@ exit clause counting as met, the next commit is refused until a report here says
 A report is one dated section with three things: what was worked on, why no clause moved, and what will
 move one next.
 
+## 2026-12-05 · Minimum quote pack verified
+
+The macOS desktop saved the same canonical JSON and printable HTML as the
+CLI and MCP. A browser controls replay against the built Wasm module
+returned the same bytes and digests. The fixture used two sizes in one
+order, including a count above the JavaScript safe integer range. The
+four project files stayed unchanged.
+[Desktop](spec/native-desktop.md#save-a-checked-quote-pack) ·
+[Command line](spec/command-line.md#save-a-checked-quote-pack)
+
+The saved content check exercises cut quantities and fabrics, measurement
+targets at two sizes, stitch type and stitches per inch, edge allowances,
+a placed notion, and the style ID, version and date. G5-06 now counts
+toward the exit at one of six. The gauge is at 48 of 66 through G6.
+The packs remain unapproved. Windows, the live interaction and workflow
+matrices, installation and the reviewed language pack remain open.
+[Distance table](availability.md)
+
+The next slice moves the desktop artifact policy labels into Fluent.
+
 ## 2026-12-04 · G5 shell and localization checkpoint
 
 Both shells preview and save checked quote packs. The browser also offers

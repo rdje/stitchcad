@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1390 — bind and verify desktop quote counts (D522)
+
 ## STITCHCAD-G1-1389 — enter and review desktop quote order counts
 
 ## STITCHCAD-G1-1388 — apply desktop revision checks to quote order counts
@@ -159,15 +161,14 @@ Preview unapproved.
 ## STITCHCAD-G1-1294 — clear 38 reviewed paths, preserve 19 logs and keep ReasonBraid ready
 ## STITCHCAD-G1-1293 — protect listener state and attest the running pair during cleanup (D518)
 ## STITCHCAD-G1-1292 — cancel browser check worker, preserving project, edition and settings
-## STITCHCAD-G1-1291 — check desktop drawing and pinned profile with diagnostics and digests
-## STITCHCAD-G1-1290 — check browser DXF, HPGL and PDF with blockers or unapproved digests
-## STITCHCAD-G1-1289 — save pinned desktop true-scale A0 or tiled A0/A3/A4 PDF and record
-## STITCHCAD-G1-1288 — save desktop HPGL and record with exact width and pinned edition
+## STITCHCAD-G1-1291 — desktop pinned checks with blockers and digests
+## STITCHCAD-G1-1290 — browser DXF, HPGL and PDF checks with blockers and unapproved digests
+## STITCHCAD-G1-1289 — desktop pinned true-scale A0/tiled A0/A3/A4 PDF and record
+## STITCHCAD-G1-1288 — desktop pinned HPGL and record with exact width
 ## STITCHCAD-G1-1287 — save pinned desktop named DXF and record atomically, preserving prior files on refusal
 ## STITCHCAD-G1-1286 — download pinned browser true-scale A0 or tiled A0/A3/A4 PDF and record
 ## STITCHCAD-G1-1285 — download pinned browser HPGL and record with exact usable roll width
-## STITCHCAD-G1-1284 — export a pinned DXF draft in the browser
-Protect the pinned draft and record together on export (D517).
+## STITCHCAD-G1-1284 — browser pinned DXF and atomic record (D517)
 ## STITCHCAD-G1-1283 — show desktop format policy
 Check writer inputs by stage and open the saved field.
 ## STITCHCAD-G1-1282 — show desktop uncertainty and evidence

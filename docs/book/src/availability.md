@@ -19,7 +19,7 @@ real product path passes its check. Commits and leaves do not move it.
 | G2 | 7 | 8 | A reference skirt is drafted and exported correctly |
 | G3 | 10 | 11 | Every garment the roadmap names drafts, grades and exports |
 | G4 | 5 | 8 | Factory profiles work, including what is still unknown |
-| G5 | 0 | 6 | The [native shell](spec/native-desktop.md) draws saved projects on macOS and Linux. The browser saves and reopens project images and local copies. Both shells compare grading paths, offer all three modes and save guided Factory Profile editions. Both shells and MCP [find and read project editions](spec/factory-profiles.md#find-a-private-edition) |
+| G5 | 1 | 6 | The [minimum quote pack](spec/command-line.md#save-a-checked-quote-pack) passes, including exact order quantities. Native and browser shells draw saved projects, compare grading paths and save guided Factory Profile editions. Both shells and MCP [find and read project editions](spec/factory-profiles.md#find-a-private-edition) |
 | G6 | 0 | 7 | The conformance lab shows it holds up outside this repository |
 
 Run it yourself:
@@ -31,9 +31,9 @@ G1: 7 of 7 clauses met
 G2: 7 of 8 clauses met
 G3: 10 of 11 clauses met
 G4: 5 of 8 clauses met
-G5: 0 of 6 clauses met
+G5: 1 of 6 clauses met
 G6: 0 of 7 clauses met
-gauge: 47 of 66 clauses met through G6
+gauge: 48 of 66 clauses met through G6
 ```
 
 A count here comes from the clause tables, and a clause counts as met only when its check runs a real

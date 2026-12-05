@@ -1210,15 +1210,20 @@ mod project_tests {
           "format":1, "design":"01ARZ3NDEKTSV4RRFFQ69G5FAV",
           "inputs":[{"token":"body_w", "um":80000}],
           "recipe":"let ease: length = 10 mm\nlet w: length = body_w + ease\nlet h: length = 60 mm\n",
-          "steps":[{"do":"draft", "style":"Panel", "size":"M", "pieces":[{
+          "steps":[{"do":"draft", "style":"Panel", "size":"M",
+          "sizes":{"sample":"M", "list":[{"name":"S","inputs":{"body_w":75000}}, {"name":"M"}]},
+          "pieces":[{
             "name":"panel", "quantity":1, "start":["zero","zero"], "grain":[[["ease","ease"],["ease","h"]]],
-            "edges":[{"to":["w","zero"],"width":"ease","corner":"miter"},
+            "edges":[{"name":"bottom","to":["w","zero"],"width":"ease","corner":"miter"},
               {"to":["w","h"],"width":"ease","corner":"miter"},
               {"to":["zero","h"],"width":"ease","corner":"miter"},
               {"to":["zero","zero"],"width":"ease","corner":"miter"}]
-          }],
+          }, {"name":"back","quantity":1,"mirror_of":"panel"}],
           "release_materials":{
-            "assignments":{"panel":{"material_id":"0000000000000000000000000C"}},
+            "assignments":{
+              "panel":{"material_id":"0000000000000000000000000C"},
+              "back":{"material_id":"0000000000000000000000000C"}
+            },
             "declarations":[{"id":"0000000000000000000000000C", "name":"Main cloth",
               "revision":1, "source":"0000000000000000000000000D"}]
           },
@@ -1226,8 +1231,14 @@ mod project_tests {
             "mappings":[{"body":"body_w", "garment_pom":"w", "ease":"ease", "fit":"semi", "measurement":{
               "landmarks":["left side","right side"], "procedure":"Measure flat.", "tolerance_um":1000
             }}]},
+          "seams":[{"name":"side", "stitch":{"type":"301 lockstitch","spi":10},
+            "a":{"piece":"panel","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}},
+            "b":{"piece":"back","from":{"edge":"bottom","at":"0"},"to":{"edge":"bottom","at":"1"}}}],
+          "buttons":[{"name":"waist","size":"ease","policy":["zero"],
+            "button":{"piece":"panel","at":["ease","ease"]},
+            "hole":{"piece":"back","at":["-ease","ease"],"toward":["-w","ease"]}}],
           "quote_issue":{"style_id":"P1", "version":"sample A", "issue_date":"2026-12-04"},
-          "release_notions":[]}, {"do":"save"}]
+          "release_notions":[{"closure":"waist","kind":"button","quantity":1}]}, {"do":"save"}]
         }"#).expect("authored quote fixture");
         let repository = DirectoryRepository::new(&fixture.path).expect("project files");
         sc_cli::replay(&session, repository).expect("save the drafted project");
@@ -1279,9 +1290,20 @@ mod project_tests {
             fields["document_sha256"].as_text(),
             Some(sc_store::sha256_hex(&html_bytes).as_str())
         );
-        assert!(std::str::from_utf8(&html_bytes)
-            .expect("HTML text")
-            .contains("<td>90</td>"));
+        let printable = std::str::from_utf8(&html_bytes).expect("HTML text");
+        for expected in [
+            "<dt>Style ID</dt><dd>P1</dd><dt>Version</dt><dd>sample A</dd>",
+            "<dt>Issue date</dt><dd>2026-12-04</dd>",
+            "<td>panel</td><td>M</td><td>1</td><td>Main cloth</td>",
+            "<td>S</td><td>w</td><td>85</td>",
+            "<td>M</td><td>w</td><td>90</td>",
+            "Measure flat.",
+            "<td>side</td><td>panel</td><td>back</td><td>301 lockstitch</td><td>10</td>",
+            "<td>panel</td><td>1</td><td>bottom</td><td>10</td><td>miter</td>",
+            "<td>waist</td><td>button</td><td>1</td>",
+        ] {
+            assert!(printable.contains(expected), "missing quote content: {expected}");
+        }
         assert_eq!(
             reopen()
                 .save_quote_pack("8", "1", None)

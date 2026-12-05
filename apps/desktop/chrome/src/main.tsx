@@ -2016,7 +2016,7 @@ function QuotePackControls({ session, view, orderSizes = [], disabled, setSaving
     {orderSizes.length > 0 && <details id="quote-pack-order" ref={order}>
       <summary id="quote-order-heading">{shellMessage("quote-order-heading")}</summary>
       <p id="quote-order-hint">{shellMessage("quote-order-hint")}</p>
-      <fieldset id="quote-order-fields" className="profile-fields quote-order-fields" disabled={busy}
+      <fieldset id="quote-order-fields" ref={orderFields} className="profile-fields quote-order-fields" disabled={busy}
         aria-labelledby="quote-order-heading" aria-describedby="quote-order-hint" onInput={() => {
           setPreview({kind: "idle"});
           setSave({kind: "idle"});
