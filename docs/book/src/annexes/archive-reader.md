@@ -17,6 +17,20 @@ bash scripts/history_archive.sh materialize target/history-review
 # ARCHIVE-RETENTION: REFUSED — destination exists; overwrite refused
 ```
 
+## Archive migration preflight
+
+The 32 tracked backing files match the published `9bbc0bff` revision. A local
+copy with no Git metadata verified and materialized the same 1,550 logical
+records. A copy containing only the retained Markdown failed at `windows.json`.
+All 27 source revisions declared in the manifests are available locally.
+
+The archive retention contract makes ordinary retrieval a read-only operation
+with the backing files already present. The migration needs a choice about how
+a fresh checkout gets those files. One-time recovery from the published
+revision preserves the verified bytes and permits offline reads after setup.
+Offline retrieval from a fresh checkout requires an archive source that ships
+with it. The pre-push migration is waiting on that choice.
+
 ## Read completed G5 catalogue work
 
 The active G5 task tree links to Git revisions with earlier completed

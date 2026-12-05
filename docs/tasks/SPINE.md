@@ -105,15 +105,18 @@ mechanically-enforced form:
   Status: `done` (1446, D544). Package formatting and three affected admission cases pass.
 
 - ID: `SPINE.24.archive`
-  Status: `pending`
+  Status: `blocked` (D549, P1 before push).
   Goal: replace tracked archive payloads and derived manifests with local regeneration while preserving unique authored records.
   Order: before the next archive rollover or push, whichever comes first. Verify exact authored data and normal readers.
-  The 32 backing files (2816611 bytes) match published 9bbc0bff. Check the self-contained reader contract before migration.
+  Decision required: approve a one-time recovery from published 9bbc0bff, or retain cold offline access through an authorized archive source. Cold removal refuses `missing file: windows.json` (rc=1).
+
+- ID: `SPINE.24.archive.preflight`
+  Status: `done` (1447). Exact recovery and cold-removal controls complete. D549 owns the migration decision.
 
 - ID: `SPINE.24.history`
   Status: `pending`
   Goal: inspect unpublished Git history before the next push and inventory remaining generated artifacts.
-  At 98088687, the AMT census of 400 outgoing commits finds 293 paths, zero ignored and zero binary/output suffix candidates. The index guard reports 59 frozen legacy entries.
+  At ba761bd2, 411 outgoing commits touched 310 added or modified paths. The census finds zero ignored and zero output suffix candidates. The index holds 32 frozen legacy entries.
   Acceptance: account for artifacts added and later removed, record any unavailable historical replay,
     and coordinate any published-history rewrite explicitly. Remove the transitional index exceptions when migration is complete.
 
@@ -399,7 +402,7 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.archive` | `pending` | Preserve archive retrieval and migrate generated backing files. |
+| 0 | `SPINE.24.archive` | `blocked` | Decide the source for cold archive preparation. |
 | 0–6 | Foundational checks | `done` | `98088687:docs/tasks/SPINE.md` |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
@@ -484,18 +487,18 @@ the director rather than patched here (session directive §21: other repositorie
 
 ## Blockers
 
-- None.
+- D549 needs the archive source decision for a fresh checkout before the push.
 
 ## Acceptance Checklist
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.prepush-format
-- [x] Root cause — `cargo fmt -p sc-mcp -- --check` reports 20 diffs in admission.rs (rc=1).
-- [x] Addressed — package formatter check passes. The formatted HEAD source matches the repaired file (cmp rc=0).
-- [x] No regression — three affected admission cases pass (rc=0), covering draft inspection, materials and cut instructions.
+### SPINE.24.archive.preflight
+- [x] Root cause — a checkout without the 32 backing files refuses `verify` at missing windows.json (rc=1).
+- [x] Addressed — `verify` and `materialize` pass in a no-Git recovery tree. All 32 files (2816611 bytes) and 1550 logical records match (rc=0).
+- [x] No regression — `verify-retention` passes on the current checkout (rc=0). The 411-commit outgoing scan finds no ignored or output suffix candidates.
 
-Earlier migration checks: `git show d170a9cc:docs/tasks/SPINE.md`.
+Earlier migration checks: `git show ba761bd2:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census

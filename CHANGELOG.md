@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1447 — verify archive recovery and record the cold checkout decision
+
 ## STITCHCAD-G1-1446 — format the MCP admission tests
 
 ## STITCHCAD-G1-1445 — reconcile the pre-push producer census
@@ -875,6 +877,4 @@ Book publication and isolated builds restored. `git show cda4e19c -- CHANGELOG.m
 List probe failures. Formula suite 16/0. `git show 663098f5 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0970 — restore the sealed changelog index route (D382)
 The live changelog links only the sealed index. `git show ae0d87a7 -- CHANGELOG.md`.
-## STITCHCAD-G1-0969 — run the overdue daily artifact cleanup
-Removed 182 regenerable paths. Zero residue. `git show 7fbfe387 -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.
