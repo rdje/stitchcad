@@ -177,7 +177,11 @@ fn saved_piece_ids_survive_edits_reordering_and_history() {
         assert_eq!(inspect_ids(&mut running), first);
 
         let before = running.project_snapshot().expect("snapshot");
-        for field in ["piece_identities", "edge_declarations"] {
+        for field in [
+            "piece_identities",
+            "edge_declarations",
+            "edge_edit_operations",
+        ] {
             let mut forged = expanded.as_object().expect("expanded draft").clone();
             forged.insert(field.to_owned(), Value::Null);
             let refusal = running
@@ -296,6 +300,49 @@ fn saved_boundary_declarations_are_distinct_and_mirrors_share_their_source() {
         &mut disk,
     );
     assert_eq!(operation(&result_of(&revised[4]), "skirt_front"), front);
+    let edits = |report: &Value| {
+        report.as_object().expect("draft report")["pieces"]
+            .as_list()
+            .expect("pieces")
+            .iter()
+            .filter_map(Value::as_object)
+            .find(|row| row["name"].as_text() == Some("skirt_front"))
+            .and_then(|row| row.get("edge_edit_operations"))
+            .and_then(Value::as_list)
+            .expect("saved edge edit operation IDs")
+            .iter()
+            .map(|id| {
+                id.as_text()
+                    .expect("identity text")
+                    .parse::<EntityId>()
+                    .expect("operation ID")
+            })
+            .collect::<Vec<_>>()
+    };
+    assert!(edits(&report).is_empty());
+    let split = edits(&result_of(&revised[4]));
+    assert_eq!(split.len(), 1);
+    assert_ne!(split[0], front);
+
+    let history = run(
+        &with_steps(
+            r#"[
+            {"do":"reopen"},
+            {"do":"edit_edge","piece":"skirt_front","op":"reverse","edge":"cf_a"},
+            {"do":"inspect_draft_pieces"},{"do":"undo"},{"do":"inspect_draft_pieces"},
+            {"do":"redo"},{"do":"inspect_draft_pieces"},{"do":"save"},{"do":"reopen"},
+            {"do":"inspect_draft_pieces"}
+        ]"#,
+        ),
+        &mut disk,
+    );
+    let extended = edits(&result_of(&history[2]));
+    assert_eq!(extended.len(), 2);
+    assert!(extended.starts_with(&split));
+    assert_ne!(extended[0], extended[1]);
+    assert_eq!(edits(&result_of(&history[4])), split);
+    assert_eq!(edits(&result_of(&history[6])), extended);
+    assert_eq!(edits(&result_of(&history[9])), extended);
 }
 
 #[test]
@@ -311,6 +358,7 @@ fn a_legacy_draft_remains_readable_without_issuing_piece_ids() {
     };
     assert!(legacy.remove("piece_identities").is_some());
     assert!(legacy.remove("edge_declarations").is_some());
+    assert!(legacy.remove("edge_edit_operations").is_some());
     project
         .set_file(draft_path, Value::Object(legacy).to_text())
         .expect("legacy draft");

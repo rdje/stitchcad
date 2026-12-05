@@ -14,7 +14,7 @@ use sc_core::ontology::{
 use sc_geometry::{Allowance, Corner, Curve, Point};
 use sc_store::Value;
 use sc_units::{pure, Length};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 // How many places along an edge are tried when asking how much of it the cut line still follows, besides every place a notch holds.
 const SAMPLES: i64 = 64;
@@ -76,16 +76,20 @@ enum Settled {
 #[derive(Clone, Debug)]
 struct EdgeOperationIds {
     local: DeterministicIdGenerator,
-    declaration: Option<EntityId>,
+    bound: Option<VecDeque<EntityId>>,
+    reserved: BTreeSet<EntityId>,
 }
 
 impl IdGenerator for EdgeOperationIds {
     fn next_id(&mut self) -> Result<EntityId, IdError> {
-        let id = self.local.next_id()?;
-        if self.declaration == Some(id) {
-            self.local.next_id()
-        } else {
-            Ok(id)
+        if let Some(bound) = &mut self.bound {
+            return bound.pop_front().ok_or(IdError::Exhausted);
+        }
+        loop {
+            let id = self.local.next_id()?;
+            if !self.reserved.contains(&id) {
+                return Ok(id);
+            }
         }
     }
 }
@@ -109,6 +113,7 @@ mod bound_declaration_tests {
             &lengths,
             description.as_object().expect("boundary"),
             Some(declaration),
+            Some(&[EntityId::from_bits(3)]),
         )
         .expect("bind the boundary");
         let original = edges.runs.first().expect("original edge").edge;
@@ -120,11 +125,52 @@ mod bound_declaration_tests {
             )
             .expect("split bound edge");
         let operation = edges.ledger.journal().last().expect("split journal entry");
-        assert_ne!(operation.operation(), declaration);
+        assert_eq!(operation.operation(), EntityId::from_bits(3));
         assert!(matches!(
             operation.edit(), sc_core::ontology::TopologyEdit::Split { source, .. }
             if *source == original
         ));
+    }
+
+    #[test]
+    fn a_bound_merge_keeps_its_identity_when_the_draft_lengths_change() {
+        let description = sc_store::parse(
+            r#"{
+            "start":["zero","zero"],
+            "edges":[
+              {"name":"first","to":["first_length","zero"],"width":"zero","corner":"miter"},
+              {"name":"second","to":["total_length","zero"],"width":"zero","corner":"miter"}
+            ],
+            "edits":[{"op":"merge","first":"first","second":"second","into":"bottom"}]
+        }"#,
+        )
+        .expect("authored merge");
+        let fields = description.as_object().expect("piece fields");
+        let operation = EntityId::from_bits(3);
+        for (first_length, second_length) in [(7_000, 13_000), (11_000, 21_000)] {
+            let lengths = BTreeMap::from([
+                ("zero".to_owned(), 0),
+                ("first_length".to_owned(), first_length),
+                ("total_length".to_owned(), first_length + second_length),
+            ]);
+            let mut edges = Edges::describe(
+                &lengths,
+                fields,
+                Some(EntityId::from_bits(2)),
+                Some(&[operation]),
+            )
+            .expect("bound original edges");
+            edges
+                .edit_all(&lengths, fields, "panel")
+                .expect("bound merge");
+            let entry = edges.ledger.journal().last().expect("merge journal entry");
+            assert_eq!(entry.operation(), operation);
+            assert!(
+                matches!(entry.edit(), sc_core::ontology::TopologyEdit::Merge {
+                first_length: first, second_length: second, ..
+            } if first.as_micrometres() == first_length && second.as_micrometres() == second_length)
+            );
+        }
     }
 }
 
@@ -180,6 +226,49 @@ fn text<'a>(fields: &'a Fields, name: &str, what: &str) -> Result<&'a str, Strin
         .ok_or_else(|| format!("{what} names its {name}"))
 }
 
+enum EdgeEdit {
+    Split,
+    Merge,
+    Reverse,
+    Delete,
+    Allowance,
+}
+
+impl EdgeEdit {
+    fn parse(op: &str) -> Result<Self, String> {
+        match op {
+            "split" => Ok(Self::Split),
+            "merge" => Ok(Self::Merge),
+            "reverse" => Ok(Self::Reverse),
+            "delete" => Ok(Self::Delete),
+            "allowance" => Ok(Self::Allowance),
+            other => Err(format!(
+                "no edit is named {other}: an edge can be split, merged, reversed, deleted, or given an allowance"
+            )),
+        }
+    }
+
+    fn operation_count(&self) -> usize {
+        match self {
+            Self::Allowance => 0,
+            Self::Delete => 2,
+            Self::Merge | Self::Reverse | Self::Split => 1,
+        }
+    }
+}
+
+pub(super) fn topology_edits(fields: &Fields) -> Result<Vec<(&Value, usize)>, String> {
+    let mut topology = Vec::new();
+    for edit in fields.get("edits").and_then(Value::as_list).unwrap_or(&[]) {
+        let item = edit.as_object().ok_or("an edit must be an object")?;
+        let count = EdgeEdit::parse(text(item, "op", "an edit")?)?.operation_count();
+        if count > 0 {
+            topology.push((edit, count));
+        }
+    }
+    Ok(topology)
+}
+
 fn distance_to_line(line: &[Point], at: (f64, f64)) -> f64 {
     let mut least = f64::MAX;
     for (index, a) in line.iter().enumerate() {
@@ -210,6 +299,7 @@ impl Edges {
         lengths: &Lengths,
         fields: &Fields,
         declaration: Option<EntityId>,
+        edit_operations: Option<&[EntityId]>,
     ) -> Result<Self, String> {
         let start = super::point(lengths, required(fields, "start")?)?;
         let listed = required(fields, "edges")?
@@ -250,7 +340,11 @@ impl Edges {
         let mut ledger = IdentityLedger::new();
         let mut ids = EdgeOperationIds {
             local: DeterministicIdGenerator::new(),
-            declaration,
+            bound: edit_operations.map(|operations| operations.iter().copied().collect()),
+            reserved: declaration
+                .into_iter()
+                .chain(edit_operations.unwrap_or_default().iter().copied())
+                .collect(),
         };
         let mut runs = Vec::with_capacity(names.len());
         let mut seen = BTreeSet::new();
@@ -360,18 +454,16 @@ impl Edges {
                     .and_then(Value::as_text)
                     .unwrap_or("")
             );
-            match op {
-                "split" => self.split(item, words)?,
-                "merge" => self.merge(item, words)?,
-                "reverse" => self.reverse(item, words)?,
-                "delete" => self.delete(item, words)?,
-                "allowance" => self.set_allowance(lengths, item)?,
-                other => {
-                    return Err(format!(
-                        "no edit is named {other}: an edge can be split, merged, reversed, deleted, or given an allowance"
-                    ))
-                }
+            match EdgeEdit::parse(op)? {
+                EdgeEdit::Split => self.split(item, words)?,
+                EdgeEdit::Merge => self.merge(item, words)?,
+                EdgeEdit::Reverse => self.reverse(item, words)?,
+                EdgeEdit::Delete => self.delete(item, words)?,
+                EdgeEdit::Allowance => self.set_allowance(lengths, item)?,
             }
+        }
+        if self.ids.bound.as_ref().is_some_and(|ids| !ids.is_empty()) {
+            return Err("saved operation IDs exceed the authored edge edits".to_owned());
         }
         Ok(())
     }
@@ -999,6 +1091,7 @@ impl Edges {
             }
         }
         let mut frame = self.clone();
+        frame.ids.bound = None;
         for (run, places) in wanted {
             let mut samples = places;
             for step in 0..=SAMPLES {

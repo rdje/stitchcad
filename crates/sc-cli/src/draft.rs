@@ -103,17 +103,25 @@ fn draft_pieces(
 pub(super) fn inspect_draft_pieces(description: &Fields) -> Result<Value, String> {
     let identities = piece_identity::saved_piece_ids(description)?;
     let mut declarations = piece_identity::edge_declarations(description)?;
+    let edit_operations = piece_identity::edge_edit_operations(description)?;
+    let mut edits_by_piece: BTreeMap<_, _> = edit_operations
+        .iter()
+        .map(|(&name, operations)| (name, operations.as_slice()))
+        .collect();
     let rows = draft_pieces(description)?
         .map(|piece| {
             let piece = piece?;
             let identity = identities
                 .get(piece.name)
                 .map_or(Value::Null, |id| Value::Text(id.to_string()));
-            let declaration = declarations
-                .get(piece.mirror_of.unwrap_or(piece.name))
-                .copied();
+            let source = piece.mirror_of.unwrap_or(piece.name);
+            let declaration = declarations.get(source).copied();
+            let edits = edits_by_piece.get(source).copied();
             if let Some(operation) = declaration {
                 declarations.insert(piece.name, operation);
+            }
+            if let Some(edits) = edits {
+                edits_by_piece.insert(piece.name, edits);
             }
             let mirror = piece
                 .mirror_of
@@ -124,6 +132,12 @@ pub(super) fn inspect_draft_pieces(description: &Fields) -> Result<Value, String
                 (
                     "edge_declaration".to_owned(),
                     declaration.map_or(Value::Null, |id| Value::Text(id.to_string())),
+                ),
+                (
+                    "edge_edit_operations".to_owned(),
+                    edits.map_or(Value::Null, |ids| {
+                        Value::List(ids.iter().map(|id| Value::Text(id.to_string())).collect())
+                    }),
                 ),
                 ("name".to_owned(), Value::Text(piece.name.to_owned())),
                 ("quantity".to_owned(), Value::Int(i64::from(piece.quantity()?))),
@@ -182,8 +196,9 @@ fn boundary(
     piece: &str,
     moved_corners: &[(Point, Point)],
     declaration: Option<EntityId>,
+    edit_operations: Option<&[EntityId]>,
 ) -> Result<(Edges, Vec<Spread>), String> {
-    let mut edges = Edges::describe(lengths, fields, declaration)?;
+    let mut edges = Edges::describe(lengths, fields, declaration, edit_operations)?;
     edges.edit_all(lengths, fields, piece)?;
     let mut spreads = Vec::new();
     if let Some(listed) = fields.get("slash_spreads").and_then(Value::as_list) {
@@ -269,7 +284,15 @@ pub(super) fn check_fold_edge(
             let declaration = piece_identity::edge_declarations(description)?
                 .get(name)
                 .copied();
-            let (edges, _) = boundary(lengths, fields, name, corners, declaration)?;
+            let operations = piece_identity::edge_edit_operations(description)?;
+            let (edges, _) = boundary(
+                lengths,
+                fields,
+                name,
+                corners,
+                declaration,
+                operations.get(name).map(Vec::as_slice),
+            )?;
             let line = edges.require_fold(edge)?;
             return if mirrored {
                 Ok(Line {
@@ -2092,6 +2115,7 @@ fn draw(
     let size = text_of(description, "size")?;
     let listed = draft_pieces(description)?;
     let declarations = piece_identity::edge_declarations(description)?;
+    let edit_operations = piece_identity::edge_edit_operations(description)?;
     let mut pieces = Vec::<DrawnPiece>::with_capacity(listed.len());
     let mut tables: Tables = BTreeMap::new();
     let mut book = Book::default();
@@ -2124,6 +2148,7 @@ fn draw(
                 name,
                 moved_corners,
                 declarations.get(name).copied(),
+                edit_operations.get(name).map(Vec::as_slice),
             )
             .map_err(|error| format!("{name}: {error}"))?;
             let net = Outline::new(edges.curves.clone())

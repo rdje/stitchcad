@@ -105,11 +105,16 @@ assignment shows null until an authored draft change gives its pieces IDs.
 | Field | What the row reports |
 | --- | --- |
 | `edge_declaration` | Operation that declares the original boundary, or null for a legacy draft with no binding |
+| `edge_edit_operations` | Ordered IDs of authored splits, merges, reversals, deletions and their bridge declarations |
 
 For example, the reference skirt's left back and right back share one
 boundary declaration. The front has a different declaration. Re-evaluating
 measurements keeps these references. Changing the ordered boundary roles
 creates a new declaration.
+
+For example, split the front's `cf` edge, then reverse one fragment. The
+second operation extends the saved list. Undo restores the list with only
+the split. Redo restores both IDs. A seam-allowance edit keeps those IDs.
 
 A draft edit is checked against the identities it would save. If the
 candidate cannot be drawn, the current draft and its identities stay

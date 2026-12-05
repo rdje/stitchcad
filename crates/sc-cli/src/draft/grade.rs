@@ -478,7 +478,7 @@ fn contour_length(lengths: &Lengths, description: &Fields, side: &Value) -> Resu
         .filter_map(Value::as_object)
         .find(|item| item.get("name").and_then(Value::as_text) == Some(piece))
         .ok_or_else(|| format!("a contour is on {piece}, and no piece has that name"))?;
-    let (edges, _) = boundary(lengths, drawn, piece, &[], None)?;
+    let (edges, _) = boundary(lengths, drawn, piece, &[], None, None)?;
     let line = sc_geometry::Outline::new(edges.curves.clone())
         .map_err(|error| error.to_string())?
         .polyline(super::TOLERANCE);
@@ -562,7 +562,7 @@ pub fn reconstruct(
             }
             continue;
         }
-        let (edges, _) = boundary(lengths, item, &name, &[], None)?;
+        let (edges, _) = boundary(lengths, item, &name, &[], None, None)?;
         let corners: Vec<(String, Point)> = item
             .get("edges")
             .and_then(Value::as_list)

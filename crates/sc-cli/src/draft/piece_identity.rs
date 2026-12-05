@@ -1,6 +1,6 @@
 //! Identity bindings held with the authored draft and restored with its history.
 
-use super::{draft_pieces, Fields};
+use super::{draft_pieces, edges::topology_edits, Fields};
 use crate::design::DYNAMIC_ID_BASE;
 use sc_core::ontology::EntityId;
 use sc_store::Value;
@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const PIECE_IDS: &str = "piece_identities";
 const EDGE_DECLARATIONS: &str = "edge_declarations";
+const EDGE_EDIT_OPERATIONS: &str = "edge_edit_operations";
+const IDENTITY_FIELDS: [&str; 3] = [PIECE_IDS, EDGE_DECLARATIONS, EDGE_EDIT_OPERATIONS];
 
 fn canonical_id(value: &Value) -> Option<EntityId> {
     let text = value.as_text()?;
@@ -57,13 +59,41 @@ pub(super) fn edge_declarations(document: &Fields) -> Result<BTreeMap<&str, Enti
         .collect()
 }
 
+pub(super) fn edge_edit_operations(
+    document: &Fields,
+) -> Result<BTreeMap<&str, Vec<EntityId>>, String> {
+    let Some(stored) = document.get(EDGE_EDIT_OPERATIONS) else {
+        return Ok(BTreeMap::new());
+    };
+    stored
+        .as_object()
+        .ok_or("edge edit operations must be an object")?
+        .iter()
+        .map(|(name, value)| {
+            let operations = value
+                .as_list()
+                .ok_or_else(|| format!("edge edit operations for {name} must be a list"))?;
+            let identities = operations
+                .iter()
+                .map(|value| {
+                    canonical_id(value)
+                        .ok_or_else(|| format!("invalid edge edit operation for {name}"))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok((name.as_str(), identities))
+        })
+        .collect()
+}
+
 pub(crate) fn validate_draft_ids(
     document: &Fields,
     design: EntityId,
     issued: u128,
 ) -> Result<(), String> {
     let declarations = edge_declarations(document)?;
-    if document.contains_key(EDGE_DECLARATIONS) {
+    let edits = edge_edit_operations(document)?;
+    let has_edits = document.contains_key(EDGE_EDIT_OPERATIONS);
+    if document.contains_key(EDGE_DECLARATIONS) || has_edits {
         let mut sources = 0;
         for piece in draft_pieces(document)? {
             let piece = piece?;
@@ -72,14 +102,27 @@ pub(crate) fn validate_draft_ids(
                 if !declarations.contains_key(piece.name) {
                     return Err(format!("missing edge declaration for {}", piece.name));
                 }
+                if has_edits && !edits.contains_key(piece.name) {
+                    return Err(format!("missing edge edit operations for {}", piece.name));
+                }
             }
         }
         if declarations.len() != sources {
             return Err("an edge declaration has no source piece".to_owned());
         }
+        if has_edits && edits.len() != sources {
+            return Err("edge edit operations have no source piece".to_owned());
+        }
     }
     let mut seen = BTreeSet::new();
-    for (name, id) in saved_piece_ids(document)?.into_iter().chain(declarations) {
+    let edits = edits
+        .into_iter()
+        .flat_map(|(name, operations)| operations.into_iter().map(move |id| (name, id)));
+    for (name, id) in saved_piece_ids(document)?
+        .into_iter()
+        .chain(declarations)
+        .chain(edits)
+    {
         let ordinal = id.as_bits().wrapping_sub(design.as_bits());
         if ordinal <= DYNAMIC_ID_BASE || ordinal > issued {
             return Err(format!(
@@ -91,6 +134,26 @@ pub(crate) fn validate_draft_ids(
         }
     }
     Ok(())
+}
+
+fn retained_edit_prefix<'a>(
+    previous_source: &Fields,
+    proposed: &[(&Value, usize)],
+    operations: &'a [EntityId],
+) -> &'a [EntityId] {
+    let Ok(previous) = topology_edits(previous_source) else {
+        return &[];
+    };
+    if previous.iter().map(|(_, count)| count).sum::<usize>() != operations.len() {
+        return &[];
+    }
+    let retained = previous
+        .iter()
+        .zip(proposed)
+        .take_while(|(before, after)| before == after)
+        .map(|((_, count), _)| count)
+        .sum::<usize>();
+    operations.get(..retained).unwrap_or_default()
 }
 
 fn edge_name(edge: &Value) -> Option<&str> {
@@ -118,7 +181,7 @@ pub(crate) fn bind_draft_ids(
     previous: Option<&Fields>,
     mut fresh: impl FnMut() -> Result<EntityId, String>,
 ) -> Result<Fields, String> {
-    for field in [PIECE_IDS, EDGE_DECLARATIONS] {
+    for field in IDENTITY_FIELDS {
         if let Some(supplied) = document.remove(field) {
             if previous.and_then(|draft| draft.get(field)) != Some(&supplied) {
                 return Err(format!("the session assigns {field}"));
@@ -126,9 +189,9 @@ pub(crate) fn bind_draft_ids(
         }
     }
     if let Some(previous) = previous {
-        let source = previous.iter().filter(|(field, _)| {
-            field.as_str() != PIECE_IDS && field.as_str() != EDGE_DECLARATIONS
-        });
+        let source = previous
+            .iter()
+            .filter(|(field, _)| !IDENTITY_FIELDS.contains(&field.as_str()));
         if source.eq(&document) {
             return Ok(previous.clone());
         }
@@ -141,6 +204,10 @@ pub(crate) fn bind_draft_ids(
         .map(edge_declarations)
         .transpose()?
         .unwrap_or_default();
+    let prior_edits = previous
+        .map(edge_edit_operations)
+        .transpose()?
+        .unwrap_or_default();
     let mut prior_sources = BTreeMap::new();
     if let Some(previous) = previous.filter(|_| !prior_declarations.is_empty()) {
         for piece in draft_pieces(previous)? {
@@ -150,6 +217,7 @@ pub(crate) fn bind_draft_ids(
     }
     let mut bindings = BTreeMap::new();
     let mut declarations = BTreeMap::new();
+    let mut edit_operations = BTreeMap::new();
     for piece in draft_pieces(&document)? {
         let piece = piece?;
         let id = match retained.get(piece.name) {
@@ -158,19 +226,39 @@ pub(crate) fn bind_draft_ids(
         };
         bindings.insert(piece.name.to_owned(), Value::Text(id.to_string()));
         if piece.mirror_of.is_none() {
-            let retained = prior_declarations.get(piece.name).copied().filter(|_| {
-                prior_sources
-                    .get(piece.name)
-                    .is_some_and(|before| same_boundary(before, piece.fields))
-            });
-            let declaration = match retained {
+            let previous_source = prior_sources
+                .get(piece.name)
+                .filter(|before| same_boundary(before, piece.fields));
+            let retained_declaration = previous_source
+                .and_then(|_| prior_declarations.get(piece.name))
+                .copied();
+            let declaration = match retained_declaration {
                 Some(id) => id,
                 None => fresh()?,
             };
             declarations.insert(piece.name.to_owned(), Value::Text(declaration.to_string()));
+            let edits = topology_edits(piece.fields)?;
+            let retained_edits = previous_source
+                .zip(prior_edits.get(piece.name))
+                .map_or(&[][..], |(source, prior)| {
+                    retained_edit_prefix(source, &edits, prior)
+                });
+            let operation_count = edits.iter().map(|(_, count)| count).sum::<usize>();
+            let mut operations = retained_edits
+                .iter()
+                .map(|id| Value::Text(id.to_string()))
+                .collect::<Vec<_>>();
+            for _ in operations.len()..operation_count {
+                operations.push(Value::Text(fresh()?.to_string()));
+            }
+            edit_operations.insert(piece.name.to_owned(), Value::List(operations));
         }
     }
     document.insert(PIECE_IDS.to_owned(), Value::Object(bindings));
     document.insert(EDGE_DECLARATIONS.to_owned(), Value::Object(declarations));
+    document.insert(
+        EDGE_EDIT_OPERATIONS.to_owned(),
+        Value::Object(edit_operations),
+    );
     Ok(document)
 }
