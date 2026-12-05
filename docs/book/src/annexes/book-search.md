@@ -8,8 +8,9 @@ no legitimate product prose is removed to meet a search-size warning. See the
 
 Publication checks require exactly one local search document for every SUMMARY chapter,nonempty
 stored text and actual full-text body postings for every document. Missing or duplicated chapters,
-empty text,lost body postings and invalid result anchors refuse. The standard renderer's warning check remains mandatory.
-D339 adopted this policy after the default section index crossed mdBook's warning threshold;the
+empty text,lost body postings and invalid result anchors refuse. The guarded publisher admits the
+recognized large-index warning up to 16 MiB of index JSON. An unexpected warning stops publication.
+D339 adopted chapter grouping after the default section index crossed mdBook's warning threshold;the
 same-source migration census retained every chapter's searchable words. Focused in-memory controls
 exercise actual data refusals without changing generated or source bytes. This data-only checker
 needs no extra runtime or external service;the separate native query check below uses host Node.
@@ -25,10 +26,11 @@ search additions and all earlier checker/copier/mutation behavior.
 
 ## Capture a fresh comparison
 
-The diagnostic capture renders the same complete source twice:the section-level baseline
-and the supported chapter-level candidate. It records source hashes,the actual mdBook version,
-both logs and document/JSON/script sizes. It neither replaces the public book nor edits its sources.
-Choose an unused directory under target;the following example refuses if its capture already exists.
+The diagnostic capture renders the authored chapters twice, once grouped by section and once by
+chapter. It records source hashes, the mdBook version, both logs and document, JSON and script sizes.
+The guarded `make book` command renders the expanded workflow tables and glossary A–Z links. D568
+tracks using that same expanded source in both diagnostic renderings. Choose a fresh directory
+under `target` for each capture.
 
 ```bash
 python3 -I -B docs/tasks/artifacts/book_publication/search_migration_capture.py --output target/book_search_my_new_capture
@@ -40,10 +42,11 @@ the capture directory exclusively. A competing creator causes refusal before any
 overwritten. Existing captures are immutable inputs;select a fresh name rather than rerunning one.
 Nested paths,symlinks,foreign volumes and Git boundaries retain the shared producer guards.
 Both renderer children use the guarded local tool,prepare local stores and disable source creation.
-The baseline may be warning-free or emit only the expected large-index warning;the chapter candidate
-must emit none. A failed child,
-unexpected warning or changed source cannot publish successful measurements;its partial capture
-remains distinct for diagnosis.
+The section baseline accepts the recognized large-index warning. A warning in the chapter rendering
+stops the capture before writing `measurements.json`. Both logs remain available. On December 5, 2026,
+mdBook warned at 10,943,745 bytes for the chapter rendering. D568 tracks aligning that decision with
+the guarded publisher's ceiling. A failed child, unexpected warning or changed source also prevents
+successful measurements.
 
 The read-only comparison requires the exact current complete source hashes,all registered
 chapters and equal stored chapter words and actual indexed terms. It reads data without executing

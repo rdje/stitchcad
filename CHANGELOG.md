@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1468 — document native search capture divergence (D568)
+
 ## STITCHCAD-G1-1467 — verify the glossary generator in search capture hashes (D567)
 
 ## STITCHCAD-G1-1466 — preserve the numeric adapter's workspace dependency pins (D566)
