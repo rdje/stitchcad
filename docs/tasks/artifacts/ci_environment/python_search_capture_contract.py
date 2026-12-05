@@ -17,7 +17,9 @@ PROFILE = runpy.run_path(str(PROFILE_SOURCE))
 CORE = (Path(__file__), ENTRY, PUBLICATION, PROFILE_SOURCE)
 WORK = ROOT / 'target/search-capture-controls' / str(os.getpid())
 PROFILE['prepare_producer'](ROOT, sources=CORE, directories=(WORK,))
-INPUTS = (ROOT / 'docs/book/book.toml', *sorted(path for path in (ROOT / 'docs/book/src').rglob('*') if path.is_file()),
+GLOSSARY_GENERATOR = ROOT / 'docs/tasks/artifacts/glossary/run_glossary_census.sh'
+INPUTS = (ROOT / 'docs/book/book.toml', GLOSSARY_GENERATOR,
+          *sorted(path for path in (ROOT / 'docs/book/src').rglob('*') if path.is_file()),
           ROOT / 'scripts/book_tool.py', PROFILE_SOURCE, ROOT / 'target/cargo-home/bin/mdbook')
 PROFILE['plan_producer'](ROOT, sources=(*CORE, *INPUTS))
 FROZEN = {path: path.read_bytes() for path in (*CORE, *INPUTS)}
@@ -306,6 +308,9 @@ def faults():
         ('reservation', '    work.mkdir()\n', ''),
         ('store-reset', 'env = dict(os.environ, MDBOOK_LOG=', 'env = dict(MDBOOK_LOG='),
         ('source-create', "MDBOOK_BUILD__CREATE_MISSING='false'", "MDBOOK_BUILD__CREATE_MISSING='true'"),
+        ('glossary-hash', 'json.dumps(hashes, sort_keys=True, indent=2)',
+         'json.dumps({path: digest for path, digest in hashes.items() '
+         f'if path != {GLOSSARY_GENERATOR.relative_to(ROOT).as_posix()!r}}}, sort_keys=True, indent=2)'),
         ('generated-plan', "PROFILE['plan_producer'](ROOT, sources=(Path(__file__), PUBLICATION_SOURCE, *inputs, *files))", 'pass'),
     )
     for label, old, new in variants:

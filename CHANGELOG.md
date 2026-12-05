@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1467 — verify the glossary generator in search capture hashes (D567)
+
 ## STITCHCAD-G1-1466 — preserve the numeric adapter's workspace dependency pins (D566)
 
 ## STITCHCAD-G1-1465 — verify the current resume leaf and its indexed parent (D565)
@@ -26,17 +28,7 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 
 ## STITCHCAD-G1-1457 — generate the glossary index at publication (D555)
 
-## STITCHCAD-G1-1456 — verify the private book builder inputs (D558)
-
-## STITCHCAD-G1-1455 — verify explicit release state rules (D557)
-
-## STITCHCAD-G1-1454 — restore G5 tree metadata for the coverage census (D556)
-
-## STITCHCAD-G1-1453 — check the book's current availability routes (D553)
-
-## STITCHCAD-G1-1452 — remove retired screenshot copies from formula fixtures (D554)
-
-## STITCHCAD-G1-1451 — name duplicate draft pieces (D552)
+Draft, fixture and book repairs 1451–1456 are available in `git show f43a80f2:CHANGELOG.md`.
 
 ## STITCHCAD-G1-1450 — fix synthetic archive source selection (D551)
 

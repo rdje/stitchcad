@@ -49,8 +49,8 @@ The read-only comparison requires the exact current complete source hashes,all r
 chapters and equal stored chapter words and actual indexed terms. It reads data without executing
 search JavaScript. It supplies search-coverage evidence,not browser application or release approval.
 The focused capture watcher separately checks warning/warning-free section baselines,five writes,five failure
-paths,the original/fixed ownership collision,thirteen path/input refusals and nine actual body
-faults. Those simulated children do not count as native renderer evidence.
+paths,the original/fixed ownership collision,thirteen path/input refusals and ten actual body
+faults, including omission of the glossary generator hash. Native renderer evidence comes from actual mdBook builds.
 
 ## Upstream field-isolation diagnosis
 
