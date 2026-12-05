@@ -3,9 +3,7 @@
 This is the first way to see a pattern and change it. It draws a drafted pattern, lets you zoom, pan and click on it, and edits measurements through the same command bus the
 command line uses. **It is a tool for looking at drafts, not the product.** The product's interface is G5.
 
-![The reference skirt, as the renderer drew it in Chrome](dev-shell-skirt.png)
-
-That picture is what the renderer drew, read back from the canvas in the check below: the reference skirt's five pieces with cut lines, dashed sew lines, darts, grainlines, notches and labels.
+The reference skirt shows five pieces with cut lines, dashed sew lines, darts, grainlines, notches and labels. The [browser check](#how-it-is-checked) saves the current canvas as `target/dev_shell_check/picture.png` for inspection.
 
 The [native desktop shell](native-desktop.md) and [browser app](browser-capabilities.md#open-a-project-in-the-browser-app)
 open saved folders. The development viewer offers interactive inspection and session editing.

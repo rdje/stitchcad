@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1443 — regenerate the development-viewer capture locally
+
 ## STITCHCAD-G1-1442 — run renderer checks from their selected build store
 
 ## STITCHCAD-G1-1441 — regenerate the independent PDF measurements
@@ -871,6 +873,4 @@ The live changelog links only the sealed index. `git show ae0d87a7 -- CHANGELOG.
 Removed 182 regenerable paths. Zero residue. `git show 7fbfe387 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0968 — watch the RAM trend instead of stopping at a percentage
 The host monitor flags a sustained rise above 90%. `git show d688014b -- CHANGELOG.md`.
-## STITCHCAD-G1-0967 — own the due pre-push gate
-Pre-push gate ownership and hosted checks. `git show 87db5807 -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

@@ -95,8 +95,12 @@ mechanically-enforced form:
   Status: `done` (1442, D546). The viewer, replay and PDF checks use the selected Cargo directory.
 
 - ID: `SPINE.24.conformance.viewer-capture`
+  Status: `done` (1443). Fresh WebGPU capture stays with the browser check outputs.
+
+- ID: `SPINE.24.conformance.agent-receipts`
   Status: `pending`
-  Goal: retire the tracked viewer screenshot after the fresh browser capture.
+  Goal: retire generated agent records while preserving authored sessions and historical findings.
+  D547: the producer passes an unchecked run name into its cleanup paths. Require one safe component and create a fresh local output directory.
 
 - ID: `SPINE.24.prepush-format`
   Status: `pending` (D544, P1 before full gate).
@@ -396,7 +400,7 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.conformance.viewer-capture` | `pending` | Retire the generated screenshot. |
+| 0 | `SPINE.24.conformance.agent-receipts` | `pending` | Retain agent inputs and replay checks. |
 | 0–6 | Foundational checks | `done` | `98088687:docs/tasks/SPINE.md` |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
@@ -487,12 +491,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.conformance.renderer-paths
-- [x] Root cause — `shasum -a 256` showed distinct default and isolated CLI builds, while both launch paths were fixed to target (rc=0).
-- [x] Addressed — shell traces show the isolated CLI and Wasm paths. The served Wasm matches the isolated build (cmp rc=0).
-- [x] No regression — the PDF check passed 34 readings and two wrong squares. Chrome 158 passed 27 checks including native replay (rc=0).
+### SPINE.24.conformance.viewer-capture
+- [x] Root cause — `cmp` matched the 53091-byte tracked browser capture with its index blob (rc=0).
+- [x] Addressed — Chrome 158 passed 27 checks and `file` confirms its fresh 1200×746 PNG (rc=0).
+- [x] No regression — the mdBook renders the chapter with the capture recipe, and its censuses pass (rc=0).
 
-Earlier migration checks: `git show 76ca03ef:docs/tasks/SPINE.md`.
+Earlier migration checks: `git show 7c7a3401:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census
