@@ -233,9 +233,10 @@ python3 -I -B docs/tasks/artifacts/history_archive/v3_transaction_smoke.py
 python3 -I -B docs/tasks/artifacts/history_archive/v3_resource_contract.py
 ```
 
-V3 fixtures reconstruct the frozen cohort through logical bytes as history grows. Native tar/tree-hash
-oracles and full-current retention checks remain separate. Transaction smoke uses a committed HEAD
-archive/ledger copy; identity candidates cover commits without raw drafts.
+V3 authoring checks exercise the actual Git recovery pin and use synthetic Git trees with their own
+committed masters for window splitting and rollover. Native tar verifies the candidate member bytes.
+Transaction smoke uses a committed HEAD archive and ledger copy. Identity candidates cover commits
+without raw drafts.
 
 ## Refusal fixture maintenance
 

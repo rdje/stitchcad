@@ -32,15 +32,16 @@ def main():
     frozen = {path: path.read_bytes() for path in sources}
     assert not work.exists()
     revision = api['_head_revision'](ROOT)
+    fixture_revision = 'f' * 40
     profile['plan_producer'](ROOT, sources=sources)
     current = api['committed_archive_files'](ROOT, revision)
     engine = api['generation_reader']()
     cases = []
     refusal_count = 0
 
-    def append(files):
+    def append(files, source_revision=fixture_revision):
         return producer['generation_append_files'](files, json.loads(files[MASTER]),
-                  {name for name in files if api['SEGMENT'].fullmatch(name)}, revision, '2026-10-27',
+                  {name for name in files if api['SEGMENT'].fullmatch(name)}, source_revision, '2026-10-27',
                   OWNER, engine, api['SEGMENT'])
 
     def refuse(operation, message):
@@ -54,8 +55,8 @@ def main():
             raise AssertionError('authoring refusal admitted')
 
     if any(api['SEGMENT'].fullmatch(name) for name in current):
-        captured, windows = append(current)
-        assert (captured, windows) == append(current), 'nondeterministic capture'
+        captured, windows = append(current, revision)
+        assert (captured, windows) == append(current, revision), 'nondeterministic capture'
         cases.append(('actual HEAD capture', current, captured, windows, 'git'))
         sealed = producer['seal_files'](captured, json.loads(captured[MASTER]), engine)
         cases.append(('explicit seal', captured, sealed, [], None))
@@ -213,19 +214,31 @@ def main():
         elif proof == 'cohort':
             # Only metadata transport is simulated. Inventory and physical tar bytes stay real.
             paths, blob = api['_git_paths'], api['_git_blob']
+            run = subprocess.run
             raw = {name for name in before if api['SEGMENT'].fullmatch(name)}
-            api['_git_paths'] = lambda _root, _rev: raw
+            query = ['git', '-C', str(result), 'ls-tree', '--full-tree', '--name-only',
+                     fixture_revision, '--', MASTER, api['RECOVERY_POLICY']]
+
+            def source_run(command, **kwargs):
+                if command == query:
+                    return subprocess.CompletedProcess(command, 0, (MASTER + '\n').encode(), b'')
+                return run(command, **kwargs)
+
             def source_blob(_root, _rev, name, _bound):
-                assert _rev == revision and name in {MASTER, *raw}
+                assert _root == result and _rev == fixture_revision and name in {MASTER, *raw}
                 return before[name]
-            api['_git_blob'] = source_blob
+
             try:
+                subprocess.run = source_run
+                api['_git_paths'] = lambda _root, _rev: raw
+                api['_git_blob'] = source_blob
                 for window in windows: assert api['_v2_source_proof'](result, window) == (len(raw), 0, 0)
                 api['_git_paths'] = lambda _root, _rev: raw | {'docs/history/stitchcad-devnotes-part999999.md'}
                 try: api['_v2_source_proof'](result, windows[0])
                 except api['Refusal'] as error: assert 'source snapshot membership mismatch' in str(error)
                 else: raise AssertionError('incomplete cohort admitted')
             finally:
+                subprocess.run = run
                 api['_git_paths'], api['_git_blob'] = paths, blob
         checks += 1
     assert all(path.read_bytes() == data for path, data in frozen.items()), 'authoring changed source inputs'

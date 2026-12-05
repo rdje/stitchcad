@@ -113,12 +113,15 @@ mechanically-enforced form:
 - ID: `SPINE.24.history`
   Status: `in_progress`
   Goal: inspect unpublished Git history before the next push and inventory remaining generated artifacts.
-  At ba761bd2, 411 outgoing commits touched 310 added or modified paths. The census finds zero ignored and zero output suffix candidates. The index holds 32 frozen legacy entries.
+  At dcfdff69, 414 outgoing commits touched 322 added or modified paths. Zero ignored or output-suffix candidates.
   Acceptance: account for artifacts added and later removed, record any unavailable historical replay,
     and coordinate any published-history rewrite explicitly. Remove the transitional index exceptions when migration is complete.
 
 - ID: `SPINE.24.history.draft-index`
   Status: `done` (1449, D550). Active index checks refuse staged edits and removals, including with GIT_INDEX_FILE.
+
+- ID: `SPINE.24.history.authoring-baseline`
+  Status: `done` (1450, D551). The real Git tree selected the published pin for a synthetic cohort. The cohort now supplies its own committed master.
 
 - ID: `SPINE.6`
   Status: `done`
@@ -493,10 +496,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.history.draft-index
-- [x] Root cause — `verify-retention` passed with a draft deletion staged in GIT_INDEX_FILE (rc=0).
-- [x] Addressed — `draft_index_controls` observes a clean alternate index pass and staged edit/removal refusals (rc=1 each).
-- [x] No regression — `verify-retention` still accepts the untouched checkout with 1550 records (rc=0).
+### SPINE.24.history.authoring-baseline
+- [x] **ROOT CAUSE (WHY + WHERE)** — `v3_authoring_contract.py` raised AssertionError at `source_blob` (rc=1) when Git selected the actual pin.
+- [x] **ADDRESSED (verified)** — `v3_authoring_contract.py` passed 10 physical controls and 4 refusals with exact Git and tar bytes (rc=0).
+- [x] **NO REGRESSION** — `bash scripts/history_archive.sh verify-retention` accepted all 1550 records (rc=0).
+
+D550 staged-draft guard checks: `git show dcfdff69:docs/tasks/SPINE.md`.
 
 Earlier migration checks: `git show f7180ffa:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.

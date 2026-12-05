@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1450 — fix synthetic archive source selection (D551)
+
 ## STITCHCAD-G1-1449 — guard archive drafts in the active Git index (D550)
 
 ## STITCHCAD-G1-1448 — prepare the archive once per checkout
@@ -878,6 +880,4 @@ Restored mutations. 14 examples run. `git show 9c26f69c -- CHANGELOG.md`.
 67 leaves moved to record1094. Freed 885 lines. `git show 4e0f590e -- CHANGELOG.md`.
 ## STITCHCAD-G1-0972 — restore book publication and the G0-19 clause (D384)
 Book publication and isolated builds restored. `git show cda4e19c -- CHANGELOG.md`.
-## STITCHCAD-G1-0971 — name every failing probe suite (D383)
-List probe failures. Formula suite 16/0. `git show 663098f5 -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.
