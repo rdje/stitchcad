@@ -106,7 +106,10 @@ pub use piece::{
     LoopLocation, MaterialAssignment, Mirroring, Piece, PieceDefinition, PieceError, PrintedLabel,
 };
 
-pub use piece_inventory::{AuthoredDraftPiece, PieceInventory, PieceInventoryError};
+pub use piece_inventory::{
+    AuthoredCutInstructions, AuthoredCutMirroring, AuthoredDeclaration, AuthoredDraftPiece,
+    PieceInventory, PieceInventoryError,
+};
 
 pub use material::{
     Material, MaterialDefinition, MaterialError, MaterialProperty, MaterialPropertyDeclaration,

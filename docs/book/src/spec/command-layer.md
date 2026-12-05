@@ -172,8 +172,11 @@ skirt's authored rows before drawing it.
 When a drafting host supplies typed authored rows, the query returns their
 assigned identities, names, exact quantities and mirror sources in source
 order. A row can have zero quantity or a missing legacy identity. The
-complete structural Piece inventory continues to supply the physical
-copy and material contract.
+row also carries the authored cutting side, mirroring, fold name, label
+text and material assignment when supplied. It distinguishes an omitted
+declaration, a malformed declaration and a decoded declaration. An explicitly
+unresolved material keeps its authored reason. The complete structural
+Piece inventory supplies the validated physical copy and material contract.
 
 ```rust
 use sc_core::{command::{CommandActorClaim, CommandQuery, CommandQueryContext,

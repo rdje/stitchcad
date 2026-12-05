@@ -1,11 +1,13 @@
 //! Drafts pieces from a session's description and the recipe's evaluated values: boundaries, allowances, marks and labels.
+use crate::release_manifest::{read_cut_instructions, read_material_assignment};
 use sc_artifacts::{
     along, read_notch_profile_bindings, stretch, stretch_length, walk, ButtonPair, Closure,
     ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam,
     SeamSide, Text, WALK_TOLERANCE,
 };
 use sc_core::ontology::{
-    AuthoredDraftPiece, EntityId, IdentityLedger, NotchProfileBindings, TopologyEdit,
+    AuthoredDeclaration, AuthoredDraftPiece, EntityId, IdentityLedger, NotchProfileBindings,
+    TopologyEdit,
 };
 use sc_geometry::{segment_stays_inside, Corner, Curve, Offset, Outline, Point};
 use sc_profiles::{check_cut_intersections, GeometryRejection};
@@ -106,17 +108,48 @@ pub(super) fn authored_draft_pieces(
     description: &Fields,
 ) -> Result<Vec<AuthoredDraftPiece>, String> {
     let identities = piece_identity::saved_piece_ids(description)?;
+    let size = description
+        .get("size")
+        .and_then(Value::as_text)
+        .unwrap_or_default();
+    let material_assignments = description
+        .get("release_materials")
+        .map(|scope| scope.as_object()?.get("assignments")?.as_object());
     draft_pieces(description)?
         .map(|piece| {
             let piece = piece?;
+            let quantity = piece.quantity()?;
             Ok(AuthoredDraftPiece {
                 id: identities.get(piece.name).copied(),
                 name: piece.name.to_owned(),
-                quantity: piece.quantity()?,
+                quantity,
                 mirror_of: piece.mirror_of.map(str::to_owned),
+                cut_instructions: authored_declaration(
+                    piece.fields.get("cut_instructions"),
+                    |value| read_cut_instructions(value, piece.name, size, quantity),
+                ),
+                material: match material_assignments {
+                    None => AuthoredDeclaration::Omitted,
+                    Some(None) => AuthoredDeclaration::Invalid,
+                    Some(Some(assignments)) => authored_declaration(
+                        assignments.get(piece.name),
+                        read_material_assignment,
+                    ),
+                },
             })
         })
         .collect()
+}
+
+fn authored_declaration<T>(
+    value: Option<&Value>,
+    read: impl FnOnce(&Value) -> Result<T, &'static str>,
+) -> AuthoredDeclaration<T> {
+    match value.map(read) {
+        None => AuthoredDeclaration::Omitted,
+        Some(Ok(declaration)) => AuthoredDeclaration::Declared(declaration),
+        Some(Err(_)) => AuthoredDeclaration::Invalid,
+    }
 }
 
 pub(super) fn inspect_draft_pieces(
@@ -2378,4 +2411,40 @@ fn draw(
         open_seams,
         radius_rejection,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::expect_used)]
+    use super::*;
+
+    #[test]
+    fn authored_declarations_distinguish_malformed_values_from_absence() {
+        let draft = sc_store::parse(
+            r#"{
+                "size":"M","style":"test",
+                "pieces":[{"name":"panel","quantity":1,"cut_instructions":null},
+                          {"name":"facing","quantity":1}],
+                "release_materials":{"declarations":[],"assignments":{"panel":{"unresolved":""}}}
+            }"#,
+        )
+        .expect("legacy draft");
+        let description = draft.as_object().expect("description");
+        let rows = authored_draft_pieces(description).expect("readable authored rows");
+        assert_eq!(rows.len(), 2);
+        let panel = rows.first().expect("panel row");
+        let facing = rows.last().expect("facing row");
+        assert_eq!(panel.cut_instructions, AuthoredDeclaration::Invalid);
+        assert_eq!(panel.material, AuthoredDeclaration::Invalid);
+        assert_eq!(facing.cut_instructions, AuthoredDeclaration::Omitted);
+        assert_eq!(facing.material, AuthoredDeclaration::Omitted);
+        let inspected = inspect_draft_pieces(description, Some(&rows)).expect("raw inspection");
+        assert_eq!(
+            inspected
+                .as_object()
+                .expect("inspection object")
+                .get("release_materials"),
+            description.get("release_materials"),
+        );
+    }
 }

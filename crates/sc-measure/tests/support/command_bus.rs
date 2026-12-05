@@ -172,12 +172,16 @@ fn command_bus_reads_the_exact_original_piece_inventory_without_reconstruction_o
             name: "open quantity".to_owned(),
             quantity: 0,
             mirror_of: None,
+            cut_instructions: Default::default(),
+            material: Default::default(),
         },
         sc_core::ontology::AuthoredDraftPiece {
             id: None,
             name: "large quantity".to_owned(),
             quantity: u32::MAX,
             mirror_of: Some("open quantity".to_owned()),
+            cut_instructions: Default::default(),
+            material: Default::default(),
         },
     ];
     let owner =

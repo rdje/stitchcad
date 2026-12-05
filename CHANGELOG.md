@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1410 — preserve authored cut and material
+
 ## STITCHCAD-G1-1409 — return typed authored draft rows
 
 ## STITCHCAD-G1-1408 — bind draft inspection to the core query snapshot
@@ -250,7 +252,6 @@ D516. Refuse citations outside an explicit domain. Append a corrected edition.
 ## STITCHCAD-G1-1245 — preview changes to accepted profile targets
 MCP previews targets, checks scopes and reports the edition.
 ## STITCHCAD-G1-1244 — edit exact numeric domains in the desktop app
-Desktop saves width and radius domains and checks lists, defaults and choices.
 ## STITCHCAD-G1-1243 — edit exact numeric domains in the browser
 Browser saves ordered widths and radii. Review checks duplicates, answers and defaults.
 ## STITCHCAD-G1-1242 — edit allowed enum and Boolean values in the desktop app

@@ -134,19 +134,14 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9` `in_progress` (parity, D517 native recheck 1287).
 - ID: `G5-SHELLS.9.bridge-repro` `done` (1395, D524).
 - ID: `G5-SHELLS.9.draft-structure` `in_progress` (D524 P1; preserve piece/edge identity, cut, material and revision).
-- ID: `G5-SHELLS.9.draft-structure.piece-records` `done` (1396).
-- ID: `G5-SHELLS.9.draft-structure.source-inspection` `done` (1397).
-- ID: `G5-SHELLS.9.draft-structure.identity` `done` (1402, stable saved piece IDs).
-- ID: `G5-SHELLS.9.draft-structure.identity.reopen` `done` (1401, D527, atomic restore).
+- Four closed authored-row and identity leaves (1396–97, 1401–02, D527): `git show c92272ea:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings` `in_progress` (bind piece-scoped edge references in structural ledger).
-- ID: `G5-SHELLS.9.draft-structure.edge-bindings.declarations` `done` (1404).
-- ID: `G5-SHELLS.9.draft-structure.edge-bindings.operation-reuse` `done` (1403, D529).
-- ID: `G5-SHELLS.9.draft-structure.edge-bindings.edits` `done` (1406, bind split/merge/reverse/delete operations).
-- ID: `G5-SHELLS.9.draft-structure.edge-bindings.candidate` `done` (1405, bound proposal before drawing).
-- ID: `G5-SHELLS.9.draft-structure.edge-bindings.ledger` `done` (1407). Bound merge test holds operation 3 for 7/13 mm and 11/21 mm. Joined net reports bind arc-length evidence to the revision.
+- Five closed edge leaves (1403–07, D529, merge lengths scoped to revision): `git show c92272ea:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.inventory` `done` (1409, typed rows).
 - ID: `G5-SHELLS.9.draft-structure.inventory.query-source` `done` (1408, authorized snapshot source).
-- ID: `G5-SHELLS.9.draft-structure.inventory.cut` `pending` (D524, project explicit cut and material before validating physical inventory).
+- ID: `G5-SHELLS.9.draft-structure.inventory.cut` `done` (1410).
+- D530 P2 fixed in `.inventory.cut`. MCP fixtures repeated stale saved IDs after adding pieces (c92272ea, rc=101). Authored-only requests reach unequal quantity and undeclared material checks (rc=0).
+- ID: `G5-SHELLS.9.draft-structure.inventory.boundary` `pending` (D524, preserve ordered directed boundary and fold references from one drawing).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -179,13 +174,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.cut` | `pending` | Preserve explicit cut and material states. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.boundary` | `pending` | Bind current boundary and fold references. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory
-- [x] Root cause — the core held no typed authored Piece rows (contract compile rc=101/E0422).
-- [x] Addressed — the snapshot query and skirt history test keep the original ordered rows (both rc=0).
-- [x] No regression — control 7, request limits 4, saved identity 3 and MCP/CLI/API inspection 1 pass (rc=0).
+### G5-SHELLS.9.draft-structure.inventory.cut
+- [x] Root cause — typed rows lacked cut and material fields (skirt test compile E0609/rc=101).
+- [x] Addressed — two authored row cases and the exact 25-byte operation limit pass (rc=0).
+- [x] No regression — both MCP release cases reach the intended refusals after D530 repair. API/MCP/CLI inspection also passes (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1409.
+Seed `0e468ab0`. STITCHCAD-G1-1410.

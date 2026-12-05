@@ -1,22 +1,15 @@
 //! Cutting instructions bound to the named pieces of a native draft.
 use super::{object, text, DeclarationScope};
 use sc_artifacts::{DrawnPiece, Line, Pattern};
-use sc_core::ontology::{CuttingSide, Handedness, LabelText};
+use sc_core::ontology::{AuthoredCutInstructions, AuthoredCutMirroring, CuttingSide, Handedness};
 use sc_profiles::State;
 use sc_store::Value;
 use std::collections::BTreeMap;
 
-enum Pairing {
-    Single,
-    MirroredPairs,
-    Member { hand: Handedness, companion: String },
-}
-
 struct Instructions {
-    cutting_side: CuttingSide,
-    pairing: Pairing,
-    fold_edge: Option<String>,
-    label: LabelText,
+    authored: AuthoredCutInstructions,
+    name: String,
+    size: String,
     quantity: u32,
 }
 
@@ -59,7 +52,7 @@ pub(crate) fn declared_cut_scope(
         };
         let field = format!("pieces[{}].cut_instructions", piece.name);
         let cut = Instructions::read(piece, value).map_err(|error| format!("{field}: {error}"))?;
-        if let Some(edge) = &cut.fold_edge {
+        if let Some(edge) = &cut.authored.fold_edge {
             let fold = check_fold(&piece.name, edge)
                 .map_err(|error| format!("{field}.fold_edge: {error}"))?;
             folds.insert(piece.name.clone(), fold);
@@ -70,10 +63,11 @@ pub(crate) fn declared_cut_scope(
         return Err(format!("cut instructions name no drawn piece {name}"));
     }
     for (name, cut) in &by_piece {
-        if let Pairing::Member { hand, companion } = &cut.pairing {
+        if let AuthoredCutMirroring::Member { hand, companion } = &cut.authored.mirroring {
             let reciprocal = by_piece.get(companion).is_some_and(|other| {
                 other.quantity == cut.quantity
-                    && matches!(&other.pairing, Pairing::Member { hand: other_hand, companion: paired }
+                    && matches!(&other.authored.mirroring,
+                        AuthoredCutMirroring::Member { hand: other_hand, companion: paired }
                         if paired == name && other_hand != hand)
             });
             if !reciprocal {
@@ -115,59 +109,24 @@ pub(crate) fn declared_cut_scope(
 
 impl Instructions {
     fn read(piece: &DrawnPiece, value: &Value) -> Result<Self, &'static str> {
-        let fields = value
-            .as_object()
-            .ok_or("cut_instructions must be an object")?;
-        let cutting_side = match fields.get("cutting_side").and_then(Value::as_text) {
-            Some("face") => CuttingSide::Face,
-            Some("wrong_side") => CuttingSide::WrongSide,
-            _ => return Err("give cutting_side as face or wrong_side"),
-        };
-        let pairing = Pairing::read(fields.get("mirroring"))?;
-        if piece.quantity == 0 {
-            return Err("cut quantity must be positive");
-        }
-        if matches!(pairing, Pairing::MirroredPairs) && !piece.quantity.is_multiple_of(2) {
-            return Err("mirrored_pairs needs an even cut quantity");
-        }
-        let fold_edge = match fields.get("fold_edge") {
-            Some(Value::Null) => None,
-            Some(Value::Text(edge)) if !edge.trim().is_empty() => Some(edge.clone()),
-            _ => return Err("give the named fold_edge or null for a piece cut flat"),
-        };
-        let label_text = |name| {
-            fields
-                .get(name)
-                .and_then(Value::as_text)
-                .filter(|text| !text.trim().is_empty())
-                .map(str::to_owned)
-        };
-        let label = LabelText {
+        Ok(Self {
+            authored: read_cut_instructions(value, &piece.name, &piece.size, piece.quantity)?,
             name: piece.name.clone(),
             size: piece.size.clone(),
-            fabric: label_text("fabric").ok_or("give the label's fabric")?,
-            colorway: label_text("colorway").ok_or("give the label's colorway")?,
-        };
-        if label.name.trim().is_empty() || label.size.trim().is_empty() {
-            return Err("the label needs a piece name and size");
-        }
-        if fields.len() != 5 {
-            return Err(
-                "cut_instructions has cutting_side, mirroring, fold_edge, fabric and colorway",
-            );
-        }
-        Ok(Self {
-            cutting_side,
-            pairing,
-            fold_edge,
-            label,
             quantity: piece.quantity,
         })
     }
 
     fn into_record(self) -> Value {
-        let on_fold = self.fold_edge.is_some();
-        let cutting_side = match self.cutting_side {
+        let AuthoredCutInstructions {
+            cutting_side,
+            mirroring,
+            fold_edge,
+            fabric,
+            colorway,
+        } = self.authored;
+        let on_fold = fold_edge.is_some();
+        let cutting_side = match cutting_side {
             CuttingSide::Face => "face",
             CuttingSide::WrongSide => "wrong_side",
         };
@@ -175,87 +134,137 @@ impl Instructions {
             ("state", text(State::Known.token())),
             ("cut_quantity", Value::Int(i64::from(self.quantity))),
             ("cutting_side", text(cutting_side)),
-            ("mirroring", self.pairing.into_record()),
-            ("fold_edge", self.fold_edge.map_or(Value::Null, Value::Text)),
+            ("mirroring", pairing_record(mirroring)),
+            ("fold_edge", fold_edge.map_or(Value::Null, Value::Text)),
             ("cut_on_fold", Value::Bool(on_fold)),
             (
                 "label",
                 object([
-                    ("name", Value::Text(self.label.name)),
-                    ("size", Value::Text(self.label.size)),
-                    ("fabric", Value::Text(self.label.fabric)),
-                    ("colorway", Value::Text(self.label.colorway)),
+                    ("name", Value::Text(self.name)),
+                    ("size", Value::Text(self.size)),
+                    ("fabric", Value::Text(fabric)),
+                    ("colorway", Value::Text(colorway)),
                 ]),
             ),
         ])
     }
 
     fn printed_label(&self) -> String {
-        let side = match self.cutting_side {
+        let side = match self.authored.cutting_side {
             CuttingSide::Face => "face up",
             CuttingSide::WrongSide => "wrong side up",
         };
         let mut label = format!(
             "{}, colorway {}, {side}",
-            self.label.fabric, self.label.colorway
+            self.authored.fabric, self.authored.colorway
         );
-        match &self.pairing {
-            Pairing::Single => {}
-            Pairing::MirroredPairs => {
+        match &self.authored.mirroring {
+            AuthoredCutMirroring::Single => {}
+            AuthoredCutMirroring::MirroredPairs => {
                 let per_hand = self.quantity / 2;
                 label.push_str(&format!(", {per_hand} left, {per_hand} right"));
             }
-            Pairing::Member { hand, .. } => label.push_str(match hand {
+            AuthoredCutMirroring::Member { hand, .. } => label.push_str(match hand {
                 Handedness::Left => ", left",
                 Handedness::Right => ", right",
             }),
         }
-        if self.fold_edge.is_some() {
+        if self.authored.fold_edge.is_some() {
             label.push_str(", place on fold");
         }
         label
     }
 }
 
-impl Pairing {
-    fn read(value: Option<&Value>) -> Result<Self, &'static str> {
-        match value {
-            Some(Value::Text(mode)) if mode == "single" => Ok(Self::Single),
-            Some(Value::Text(mode)) if mode == "mirrored_pairs" => Ok(Self::MirroredPairs),
-            Some(Value::Object(pair)) if pair.len() == 2 => {
-                let hand = match pair.get("handedness").and_then(Value::as_text) {
-                    Some("left") => Handedness::Left,
-                    Some("right") => Handedness::Right,
-                    _ => return Err("give handedness as left or right"),
-                };
-                let companion = pair
-                    .get("companion")
-                    .and_then(Value::as_text)
-                    .filter(|name| !name.trim().is_empty())
-                    .ok_or("give the companion piece name")?;
-                Ok(Self::Member {
-                    hand,
-                    companion: companion.to_owned(),
-                })
-            }
-            _ => Err("give single, mirrored_pairs or a companion and handedness"),
-        }
+pub(crate) fn read_cut_instructions(
+    value: &Value,
+    name: &str,
+    size: &str,
+    quantity: u32,
+) -> Result<AuthoredCutInstructions, &'static str> {
+    let fields = value
+        .as_object()
+        .ok_or("cut_instructions must be an object")?;
+    let cutting_side = match fields.get("cutting_side").and_then(Value::as_text) {
+        Some("face") => CuttingSide::Face,
+        Some("wrong_side") => CuttingSide::WrongSide,
+        _ => return Err("give cutting_side as face or wrong_side"),
+    };
+    let mirroring = read_pairing(fields.get("mirroring"))?;
+    if quantity == 0 {
+        return Err("cut quantity must be positive");
     }
+    if matches!(mirroring, AuthoredCutMirroring::MirroredPairs) && !quantity.is_multiple_of(2) {
+        return Err("mirrored_pairs needs an even cut quantity");
+    }
+    let fold_edge = match fields.get("fold_edge") {
+        Some(Value::Null) => None,
+        Some(Value::Text(edge)) if !edge.trim().is_empty() => Some(edge.clone()),
+        _ => return Err("give the named fold_edge or null for a piece cut flat"),
+    };
+    let label_text = |name| {
+        fields
+            .get(name)
+            .and_then(Value::as_text)
+            .filter(|text| !text.trim().is_empty())
+            .map(str::to_owned)
+    };
+    let fabric = label_text("fabric").ok_or("give the label's fabric")?;
+    let colorway = label_text("colorway").ok_or("give the label's colorway")?;
+    if name.trim().is_empty() || size.trim().is_empty() {
+        return Err("the label needs a piece name and size");
+    }
+    if fields.len() != 5 {
+        return Err("cut_instructions has cutting_side, mirroring, fold_edge, fabric and colorway");
+    }
+    Ok(AuthoredCutInstructions {
+        cutting_side,
+        mirroring,
+        fold_edge,
+        fabric,
+        colorway,
+    })
+}
 
-    fn into_record(self) -> Value {
-        match self {
-            Self::Single => text("single"),
-            Self::MirroredPairs => text("mirrored_pairs"),
-            Self::Member { hand, companion } => {
-                let handedness = match hand {
-                    Handedness::Left => "left",
-                    Handedness::Right => "right",
-                };
-                object([
-                    ("handedness", text(handedness)),
-                    ("companion", Value::Text(companion)),
-                ])
-            }
+fn read_pairing(value: Option<&Value>) -> Result<AuthoredCutMirroring, &'static str> {
+    match value {
+        Some(Value::Text(mode)) if mode == "single" => Ok(AuthoredCutMirroring::Single),
+        Some(Value::Text(mode)) if mode == "mirrored_pairs" => {
+            Ok(AuthoredCutMirroring::MirroredPairs)
+        }
+        Some(Value::Object(pair)) if pair.len() == 2 => {
+            let hand = match pair.get("handedness").and_then(Value::as_text) {
+                Some("left") => Handedness::Left,
+                Some("right") => Handedness::Right,
+                _ => return Err("give handedness as left or right"),
+            };
+            let companion = pair
+                .get("companion")
+                .and_then(Value::as_text)
+                .filter(|name| !name.trim().is_empty())
+                .ok_or("give the companion piece name")?;
+            Ok(AuthoredCutMirroring::Member {
+                hand,
+                companion: companion.to_owned(),
+            })
+        }
+        _ => Err("give single, mirrored_pairs or a companion and handedness"),
+    }
+}
+
+fn pairing_record(mirroring: AuthoredCutMirroring) -> Value {
+    match mirroring {
+        AuthoredCutMirroring::Single => text("single"),
+        AuthoredCutMirroring::MirroredPairs => text("mirrored_pairs"),
+        AuthoredCutMirroring::Member { hand, companion } => {
+            let handedness = match hand {
+                Handedness::Left => "left",
+                Handedness::Right => "right",
+            };
+            object([
+                ("handedness", text(handedness)),
+                ("companion", Value::Text(companion)),
+            ])
         }
     }
 }

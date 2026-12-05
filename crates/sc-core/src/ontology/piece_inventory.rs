@@ -6,7 +6,50 @@
 use core::fmt;
 use std::collections::BTreeMap;
 
-use super::{EntityId, Handedness, Mirroring, Piece};
+use super::{CuttingSide, EntityId, Handedness, MaterialAssignment, Mirroring, Piece};
+
+/// A draft declaration before geometry and cross-reference validation.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum AuthoredDeclaration<T> {
+    /// No declaration was supplied for the piece.
+    #[default]
+    Omitted,
+    /// The source contains a declaration that cannot be read in the authored schema.
+    Invalid,
+    /// The draft supplies this decoded declaration.
+    Declared(T),
+}
+
+/// Cutting intent before a companion name is bound to a structural Piece identity.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AuthoredCutMirroring {
+    /// Cut only the authored orientation.
+    Single,
+    /// Cut equal numbers in the authored and reflected orientations.
+    MirroredPairs,
+    /// Cut one explicitly named member of a pair.
+    Member {
+        /// Handedness of this member.
+        hand: Handedness,
+        /// Authored name of the companion piece.
+        companion: String,
+    },
+}
+
+/// Cut instructions from the drawing description, before current-edge validation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AuthoredCutInstructions {
+    /// Which fabric side faces up for cutting.
+    pub cutting_side: CuttingSide,
+    /// Requested single cut, matched pairs or named companion.
+    pub mirroring: AuthoredCutMirroring,
+    /// Named fold edge, or an explicit flat cut.
+    pub fold_edge: Option<String>,
+    /// Exact fabric text for the printed label.
+    pub fabric: String,
+    /// Exact colorway text for the printed label.
+    pub colorway: String,
+}
 
 /// A piece row from an authored draft, including incomplete production intent.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -19,6 +62,57 @@ pub struct AuthoredDraftPiece {
     pub quantity: u32,
     /// Exact authored mirror source name, when supplied.
     pub mirror_of: Option<String>,
+    /// Authored cut instructions, including omitted or invalid source state.
+    pub cut_instructions: AuthoredDeclaration<AuthoredCutInstructions>,
+    /// Authored material reference or exact unresolved reason, before reference validation.
+    pub material: AuthoredDeclaration<MaterialAssignment>,
+}
+
+impl AuthoredDraftPiece {
+    pub(crate) fn retained_text(&self) -> impl Iterator<Item = &str> {
+        let Self {
+            id: _,
+            name,
+            quantity: _,
+            mirror_of,
+            cut_instructions,
+            material,
+        } = self;
+        let cut_text = match cut_instructions {
+            AuthoredDeclaration::Declared(cut) => {
+                let AuthoredCutInstructions {
+                    cutting_side: _,
+                    mirroring,
+                    fold_edge,
+                    fabric,
+                    colorway,
+                } = cut;
+                let companion = match mirroring {
+                    AuthoredCutMirroring::Member { hand: _, companion } => Some(companion.as_str()),
+                    AuthoredCutMirroring::Single | AuthoredCutMirroring::MirroredPairs => None,
+                };
+                [
+                    companion,
+                    fold_edge.as_deref(),
+                    Some(fabric),
+                    Some(colorway),
+                ]
+            }
+            AuthoredDeclaration::Omitted | AuthoredDeclaration::Invalid => [None; 4],
+        };
+        let reason = match material {
+            AuthoredDeclaration::Declared(MaterialAssignment::Unresolved(reason)) => {
+                Some(reason.as_str())
+            }
+            AuthoredDeclaration::Declared(MaterialAssignment::Assigned(_))
+            | AuthoredDeclaration::Omitted
+            | AuthoredDeclaration::Invalid => None,
+        };
+        core::iter::once(name.as_str())
+            .chain(mirror_of.as_deref())
+            .chain(cut_text.into_iter().flatten())
+            .chain(reason)
+    }
 }
 
 /// Pieces in authored order, with unique identities and complete reciprocal pair-member metadata.

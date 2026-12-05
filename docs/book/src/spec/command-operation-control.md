@@ -14,8 +14,8 @@ the first CommandOperationLimitError. They perform no model, registry, authority
 | Unit | What counts |
 | --- | --- |
 | members | every original submitted member, including an exact retry alias |
-| targets | one Measurement, selected Material Pieces, or one Notch-owning Piece |
-| reason_bytes | exact UTF-8 unresolved reason bytes for each proposed selected Piece assignment |
+| targets | one Measurement, selected Material Pieces, one Notch-owning Piece, or the replacement draft document and its authored Piece rows |
+| reason_bytes | exact UTF-8 unresolved reason bytes per selected Piece, plus the draft source and any retained text in its authored rows |
 | evidence_references | Known-state evidence references in each submitted Measurement replacement, including aliases |
 
 These are declared metadata input units. They are not observed CPU time, total model memory,
@@ -41,6 +41,10 @@ exact alias of that first assignment. The three submitted members contain five t
 and eight proposed reason bytes: the reason has two UTF-8 bytes, copied into two proposed assignments
 per submitted assignment member. The alias still counts for input admission; runtime replay semantics
 remain separate. The native contract case admits exactly 3 members, 5 targets, 8 reason bytes and no evidence references.
+
+A draft replacement charges one target for the source and one for each submitted
+row. The byte limit includes the original source and the retained row text.
+For example, the colorway `écru` adds five bytes for its typed field.
 
 Member-count excess is checked first. Then each original member checks targets, reason bytes and
 evidence references in that order.

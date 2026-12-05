@@ -147,9 +147,7 @@ impl CommandOperationLimits {
             };
             let draft_text = draft_pieces
                 .iter()
-                .flat_map(|piece| {
-                    core::iter::once(piece.name.as_str()).chain(piece.mirror_of.as_deref())
-                })
+                .flat_map(crate::ontology::AuthoredDraftPiece::retained_text)
                 .map(|text| (1, text.len()));
             for (copies, bytes_per_copy) in
                 core::iter::once((copies, bytes_per_copy)).chain(draft_text)
@@ -240,11 +238,11 @@ pub enum CommandOperationLimitError {
     ReasonBytes {
         /// Explicit total proposed assignment-reason byte bound.
         maximum: usize,
-        /// Actual preceding proposed reason bytes.
+        /// Actual preceding proposed reason and drafting text bytes.
         consumed: usize,
         /// Selected Pieces receiving this exact reason.
         copies: usize,
-        /// Exact original UTF-8 reason bytes per selected Piece.
+        /// Exact UTF-8 bytes for one copy of the proposed reason or authored draft text.
         bytes_per_copy: usize,
         /// Zero-based original member position.
         index: usize,

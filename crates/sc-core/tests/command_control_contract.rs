@@ -9,7 +9,10 @@ use sc_core::{
         CommandOperationLimits as Limits, CommandProgress, CommandProgressError,
         CommandProgressPhase as Phase, DesignRevision, MutationPayload, PieceSelection,
     },
-    ontology::{AuthoredDraftPiece, EntityId, MaterialAssignment},
+    ontology::{
+        AuthoredCutInstructions, AuthoredCutMirroring, AuthoredDeclaration, AuthoredDraftPiece,
+        CuttingSide, EntityId, Handedness, MaterialAssignment,
+    },
     value::{LengthDeclaration, LengthDeclarationDefinition, LengthState},
 };
 
@@ -78,18 +81,31 @@ fn draft_mutations_charge_authored_rows_and_their_exact_text() {
             vec![AuthoredDraftPiece {
                 id: None,
                 name: "é".to_owned(),
-                quantity: 0,
+                quantity: 1,
                 mirror_of: Some("a".to_owned()),
+                cut_instructions: AuthoredDeclaration::Declared(AuthoredCutInstructions {
+                    cutting_side: CuttingSide::Face,
+                    mirroring: AuthoredCutMirroring::Member {
+                        hand: Handedness::Left,
+                        companion: "b".to_owned(),
+                    },
+                    fold_edge: Some("fold".to_owned()),
+                    fabric: "silk".to_owned(),
+                    colorway: "écru".to_owned(),
+                }),
+                material: AuthoredDeclaration::Declared(MaterialAssignment::Unresolved(
+                    "cloth?".to_owned(),
+                )),
             }],
         )),
     );
-    let demand = limits(1, 2, 5, 1)
+    let demand = limits(1, 2, 25, 1)
         .check_mutation(&subject)
         .expect("source and typed row fit exactly");
     assert_eq!(demand.targets(), 2);
-    assert_eq!(demand.reason_bytes(), 5);
+    assert_eq!(demand.reason_bytes(), 25);
     assert_eq!(
-        limits(1, 1, 5, 1).check_mutation(&subject),
+        limits(1, 1, 25, 1).check_mutation(&subject),
         Err(Error::Targets {
             maximum: 1,
             consumed: 0,
@@ -99,12 +115,12 @@ fn draft_mutations_charge_authored_rows_and_their_exact_text() {
         })
     );
     assert_eq!(
-        limits(1, 2, 4, 1).check_mutation(&subject),
+        limits(1, 2, 24, 1).check_mutation(&subject),
         Err(Error::ReasonBytes {
-            maximum: 4,
-            consumed: 4,
+            maximum: 24,
+            consumed: 19,
             copies: 1,
-            bytes_per_copy: 1,
+            bytes_per_copy: 6,
             index: 0,
             command: CommandId::ChangeDrafting,
         })

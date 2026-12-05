@@ -23,19 +23,12 @@ pub(crate) fn charge_authored_draft_pieces(
 ) -> Result<(), DesignResourceLimitError> {
     sink.charge_entries(pieces.len(), location)?;
     for (index, piece) in pieces.iter().enumerate() {
-        let AuthoredDraftPiece {
-            id: _,
-            name,
-            quantity: _,
-            mirror_of,
-        } = piece;
         let location = DesignResourceLocation {
             index: location.index.or(Some(index)),
             ..location
         };
-        sink.charge_text(name, location)?;
-        if let Some(source) = mirror_of {
-            sink.charge_text(source, location)?;
+        for text in piece.retained_text() {
+            sink.charge_text(text, location)?;
         }
     }
     Ok(())

@@ -4711,6 +4711,11 @@ mod tests {
 
     #[test]
     fn authored_core_rows_survive_draft_replacement_reopen_and_history() {
+        use sc_core::ontology::{
+            AuthoredCutInstructions, AuthoredCutMirroring, AuthoredDeclaration, CuttingSide,
+            MaterialAssignment,
+        };
+
         let session = sc_store::parse(include_str!(
             "../../../conformance/reference-skirt/session.json"
         ))
@@ -4760,7 +4765,41 @@ mod tests {
             panic!("front piece");
         };
         front.insert("quantity".to_owned(), Value::Int(2));
-        modified.first_mut().expect("front row").quantity = 2;
+        front.insert(
+            "cut_instructions".to_owned(),
+            step(r#"{
+                "cutting_side":"wrong_side", "mirroring":"mirrored_pairs",
+                "fold_edge":null, "fabric":"Main cloth", "colorway":"Natural"
+            }"#),
+        );
+        replacement.insert(
+            "release_materials".to_owned(),
+            step(r#"{
+                "declarations":[{"id":"0000000000000000000000000A",
+                    "source":"0000000000000000000000000B","revision":7,"name":"Main cloth"}],
+                "assignments":{"skirt_front":{"material_id":"0000000000000000000000000A"},
+                    "skirt_back_left":{"unresolved":"Choose lining"}}
+            }"#),
+        );
+        let front = modified.first_mut().expect("front row");
+        front.quantity = 2;
+        front.cut_instructions = AuthoredDeclaration::Declared(AuthoredCutInstructions {
+            cutting_side: CuttingSide::WrongSide,
+            mirroring: AuthoredCutMirroring::MirroredPairs,
+            fold_edge: None,
+            fabric: "Main cloth".to_owned(),
+            colorway: "Natural".to_owned(),
+        });
+        front.material = AuthoredDeclaration::Declared(MaterialAssignment::Assigned(
+            "0000000000000000000000000A".parse().expect("material identity"),
+        ));
+        modified
+            .iter_mut()
+            .find(|row| row.name == "skirt_back_left")
+            .expect("mirrored back row")
+            .material = AuthoredDeclaration::Declared(MaterialAssignment::Unresolved(
+            "Choose lining".to_owned(),
+        ));
         running
             .step(&Value::Object(replacement))
             .expect("replace cut quantity");

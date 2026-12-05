@@ -58,10 +58,14 @@ belongs to each metadata group or history action, not to the whole multi-operati
 
 The reference skirt's authorized `GetPieceList` query returns five typed
 authored rows. These carry assigned identities, names, exact quantities and
-mirror sources. A reopened legacy draft supplies the authored rows with open
-identities. Draft replacement, measurement edits and history preserve these
-records at the represented revision. D524 still owns the bridge into the
-complete structural Piece inventory and the cross-adapter metadata proof.
+mirror sources. A reopened legacy draft supplies the rows with open identities.
+Draft replacement can assign the skirt front two copies cut wrong side up in
+a mirrored pair and explicitly leave the back fabric unresolved. Undo restores
+the prior quantities and declarations. Redo and reopen recover the pair and
+the exact unresolved reason. When a declaration is malformed, the typed row
+records that state and the saved-draft report retains the original source.
+D524 owns the bridge into the complete structural Piece inventory and the
+cross-adapter metadata proof.
 [Parity table contract](command-layer.md#8-workflow-parity-and-the-table-that-proves-it)
 
 The draft source now comes from the same authorized `GetPieceList` result

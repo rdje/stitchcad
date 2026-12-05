@@ -3866,6 +3866,18 @@ fn saved_assembly_layers_preserve_source_order_and_refuse_invalid_indices() {
     server.close();
 }
 
+fn saved_draft_arguments(directory: &Path) -> Value {
+    let source = std::fs::read_to_string(directory.join("draft.json")).expect("saved draft");
+    let Value::Object(mut description) = parse(&source).expect("canonical draft") else {
+        panic!("drawing description must be an object");
+    };
+    // Authoring requests carry draft fields. The session binds their identities.
+    for field in ["piece_identities", "edge_declarations", "edge_edit_operations"] {
+        description.remove(field);
+    }
+    Value::Object(description)
+}
+
 #[test]
 fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     let directory = project("release-manifest-material-scope");
@@ -3888,10 +3900,7 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     server
         .call("save_project", "{}")
         .expect("saves the edition");
-    let mut draft = parse(
-        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
-    )
-    .expect("canonical draft");
+    let mut draft = saved_draft_arguments(&directory);
     let Value::Object(ref mut description) = draft else {
         panic!("drawing description must be an object");
     };
@@ -4034,7 +4043,7 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     let (code, message) = server
         .call("draft_pattern", &compact(&draft))
         .expect_err("an assignment must resolve in the declared materials");
-    assert_eq!(code, "release_material_scope_invalid");
+    assert_eq!(code, "release_material_scope_invalid", "{message}");
     assert!(message.contains("assignments[panel]"), "{message}");
     assert_eq!(
         server.call("trace", "{}").expect("audit after refusal"),
@@ -4117,10 +4126,7 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     server
         .call("save_project", "{}")
         .expect("saves the edition");
-    let mut draft = parse(
-        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
-    )
-    .expect("canonical draft");
+    let mut draft = saved_draft_arguments(&directory);
     let Value::Object(ref mut description) = draft else {
         panic!("drawing description must be an object");
     };
@@ -4254,7 +4260,7 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     let (code, message) = server
         .call("draft_pattern", &compact(&draft))
         .expect_err("pair member quantities must agree");
-    assert_eq!(code, "release_cut_scope_invalid");
+    assert_eq!(code, "release_cut_scope_invalid", "{message}");
     assert!(message.contains("equal quantity"), "{message}");
     assert_eq!(
         server.call("trace", "{}").expect("audit after refusal"),

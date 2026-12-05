@@ -77,7 +77,7 @@ pub(crate) fn declared_material_scope(
     for piece in pieces {
         let assignment = assignments
             .get(piece)
-            .map(read_assignment)
+            .map(read_material_assignment)
             .transpose()
             .map_err(|error| format!("release_materials.assignments[{piece}]: {error}"))?;
         let record = match assignment {
@@ -155,7 +155,7 @@ fn read_material(value: &Value) -> Result<(EntityId, Value), &'static str> {
     ))
 }
 
-fn read_assignment(value: &Value) -> Result<MaterialAssignment, &'static str> {
+pub(crate) fn read_material_assignment(value: &Value) -> Result<MaterialAssignment, &'static str> {
     let fields = value.as_object().ok_or("an assignment must be an object")?;
     if fields.len() == 1 {
         if let Some(id) = entity(fields.get("material_id")) {
