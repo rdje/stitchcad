@@ -12,6 +12,9 @@ $ cargo test -p sc-cli --test mutants
 
 `judge_inputs`, `judge_pattern`, `judge_dxf` and `judge_pdf_square` read what they are given against what a fixture declares, and each `Finding` has a stable code and names what it found. They share no code with the writers, and they read the DXF and PDF as text.
 
+The draft session refuses the `front_drafted_twice` mutant during identity binding with
+`duplicate_piece` and names `skirt_front`.
+
 ```rust
 use sc_artifacts::{judge_inputs, Expectations};
 

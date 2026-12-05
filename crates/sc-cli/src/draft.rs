@@ -33,7 +33,7 @@ pub use equivalence::{classes, compare_size, FORMAT, NUMERICAL};
 pub use extremes::{checks_on, Check};
 pub use grade::{derive_table, reconstruct, Conflict};
 pub use modes::{curve_counts, nest_at, rule_points, without_mirrors};
-pub(super) use piece_identity::{bind_draft_ids, validate_draft_ids};
+pub(super) use piece_identity::{bind_draft_ids, validate_draft_ids, DraftBindingError};
 
 /// The geometric tolerance for internal drafting, in micrometres: the 10 µm class of the units chapter.
 pub const TOLERANCE: i64 = 10;

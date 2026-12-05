@@ -4,7 +4,7 @@ use crate::artifact_profile::{
     write_profile_pdf, DraftComposition, DraftShrinkage, DxfProfileInputs, ProfilePlotPolicy,
 };
 use crate::design::{build, declaration, Identities, Input, DYNAMIC_ID_BASE};
-use crate::draft::{DraftModel, Drawing};
+use crate::draft::{DraftBindingError, DraftModel, Drawing};
 use crate::outline::svg;
 use crate::release_manifest::{
     artifact_requests, candidate_path, check_attachments, check_candidate, declared_cut_scope,
@@ -1742,7 +1742,15 @@ impl<R: Repository> Session<R> {
                 .issue(&mut next_id)
                 .map_err(|error| error.to_string())
         })
-        .map_err(fail)?;
+        .map_err(|error| match error {
+            DraftBindingError::DuplicatePiece(name) => Failure::at(
+                step,
+                "duplicate_piece",
+                format!("more than one piece is named {name}"),
+            )
+            .with_field("pieces"),
+            DraftBindingError::Invalid(message) => fail(message),
+        })?;
         let changed = previous.as_ref() != Some(&document);
         Ok(PreparedDraft {
             document,

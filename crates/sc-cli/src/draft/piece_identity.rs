@@ -6,7 +6,7 @@ use super::{draft_pieces, edges::topology_edits, slash_spreads, Fields};
 use crate::design::DYNAMIC_ID_BASE;
 use sc_core::ontology::EntityId;
 use sc_store::Value;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{btree_map::Entry, BTreeMap, BTreeSet};
 
 const PIECE_IDS: &str = "piece_identities";
 const EDGE_DECLARATIONS: &str = "edge_declarations";
@@ -262,15 +262,26 @@ fn operation_list(
     Ok(Value::List(ids))
 }
 
+pub(crate) enum DraftBindingError {
+    DuplicatePiece(String),
+    Invalid(String),
+}
+
+impl From<String> for DraftBindingError {
+    fn from(message: String) -> Self {
+        Self::Invalid(message)
+    }
+}
+
 pub(crate) fn bind_draft_ids(
     mut document: Fields,
     previous: Option<&Fields>,
     mut fresh: impl FnMut() -> Result<EntityId, String>,
-) -> Result<Fields, String> {
+) -> Result<Fields, DraftBindingError> {
     for field in IDENTITY_FIELDS {
         if let Some(supplied) = document.remove(field) {
             if previous.and_then(|draft| draft.get(field)) != Some(&supplied) {
-                return Err(format!("the session assigns {field}"));
+                return Err(format!("the session assigns {field}").into());
             }
         }
     }
@@ -313,11 +324,17 @@ pub(crate) fn bind_draft_ids(
     let mut splits = BTreeMap::new();
     for piece in draft_pieces(&document)? {
         let piece = piece?;
+        let binding = match bindings.entry(piece.name.to_owned()) {
+            Entry::Vacant(binding) => binding,
+            Entry::Occupied(binding) => {
+                return Err(DraftBindingError::DuplicatePiece(binding.key().clone()));
+            }
+        };
         let id = match retained.get(piece.name) {
             Some(&id) => id,
             None => fresh()?,
         };
-        bindings.insert(piece.name.to_owned(), Value::Text(id.to_string()));
+        binding.insert(Value::Text(id.to_string()));
         if piece.mirror_of.is_none() {
             let previous_source = prior_sources
                 .get(piece.name)

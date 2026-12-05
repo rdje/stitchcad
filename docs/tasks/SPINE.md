@@ -113,7 +113,8 @@ mechanically-enforced form:
 - ID: `SPINE.24.history`
   Status: `in_progress`
   Goal: inspect unpublished Git history before the next push and inventory remaining generated artifacts.
-  At dcfdff69, 414 outgoing commits touched 322 added or modified paths. Zero ignored or output-suffix candidates.
+  At 4005a6d0, 415 outgoing commits touched 322 added or modified paths. Zero ignored or output-suffix candidates.
+  Detached checkout at 4005a6d0: `prepare` restored 62 files, then 0. `verify-retention` and Git-free `list` checked 1550 records, rc=0. Test worktree removed.
   Acceptance: account for artifacts added and later removed, record any unavailable historical replay,
     and coordinate any published-history rewrite explicitly. Remove the transitional index exceptions when migration is complete.
 
@@ -122,6 +123,9 @@ mechanically-enforced form:
 
 - ID: `SPINE.24.history.authoring-baseline`
   Status: `done` (1450, D551). The real Git tree selected the published pin for a synthetic cohort. The cohort now supplies its own committed master.
+
+- ID: `SPINE.24.history.duplicate-piece`
+  Status: `done` (1451, D552, G2-07). The draft refuses duplicate names before a repeated Piece can receive an identity. Full push gates remain open.
 
 - ID: `SPINE.6`
   Status: `done`
@@ -496,31 +500,17 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.history.authoring-baseline
-- [x] **ROOT CAUSE (WHY + WHERE)** — `v3_authoring_contract.py` raised AssertionError at `source_blob` (rc=1) when Git selected the actual pin.
-- [x] **ADDRESSED (verified)** — `v3_authoring_contract.py` passed 10 physical controls and 4 refusals with exact Git and tar bytes (rc=0).
-- [x] **NO REGRESSION** — `bash scripts/history_archive.sh verify-retention` accepted all 1550 records (rc=0).
+### SPINE.24.history.duplicate-piece
+- [x] **ROOT CAUSE (WHY + WHERE)** — `make check` failed: drawing returned `draft` for `front_drafted_twice` after the binding map reused the name (make rc=2).
+- [x] **ADDRESSED (verified)** — `cargo test -p sc-cli --test mutants` verified the `duplicate_piece` code and piece name. 7 passed, rc=0.
+- [x] **NO REGRESSION** — `cargo test -p sc-cli --test references --test session` passed 20 reference and 13 session tests, rc=0.
+
+D551 authoring checks: `git show 4005a6d0:docs/tasks/SPINE.md`.
 
 D550 staged-draft guard checks: `git show dcfdff69:docs/tasks/SPINE.md`.
 
 Earlier migration checks: `git show f7180ffa:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
-
-### `SPINE.23` — strict project-owned handoff census
-
-- [x] **REPRODUCE / ISSUE** — inherited restricted checker printed OK0 while PID46805 held a file;
-  OS-visible checker blocked idle CUA metadata. Original D114/D115 reports retained unchanged.
-- [x] **ROOT CAUSE (WHY + WHERE)** — inherited primary statuses suppressed; command-text arm
-  ignores idle launch roles. contract.py →43 fixtures/13 actual guard assertion reds, rc=0.
-- [x] **FIX** — strict typed single ps/lsof snapshots, caller ancestry/visibility, project-owned
-  entry point; attested matching CUA pairs with no handles advisory. Neutral checker byte-exact.
-- [x] **ADDRESSED (verified)** — restricted check_handoff.sh refuses2; tracked contract.py --real
-  →PID18980 held-file blocks1, child terminal0/restored census OK0, rc=0; no shared services stopped.
-- [x] **NO REGRESSION** — make check →591 passed/48groups; wasm terminal0; make probes →27 suites
-  green, rc=0; focused publication9 →53chapters/25 APIs/1103source/1707rendered links, rc=0.
-- [x] **LOCKSTEP** — bootstrap/tool/book/index/live/task/CI agree; defects10open/104sealed,
-  G1 stays5/18. .23v owns exceptional push/actual CI. Exact historical checklist/ledger bytes retained.
-  promotion: declined (existing locality, neutral preservation and independent-evidence principles).
 
 ### `SPINE.19.2v` — observed archive CI and post-commit immutable-window refusal
 

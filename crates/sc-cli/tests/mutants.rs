@@ -562,6 +562,7 @@ fn refused(failure: &sc_cli::Failure) -> Vec<Finding> {
     let fields = value.as_object().expect("a diagnostic");
     let code = match fields["failed"].as_text().expect("text") {
         "draft" => "draft",
+        "duplicate_piece" => "duplicate_piece",
         "recipe" => "recipe",
         "export_pattern" => "export_pattern",
         other => panic!("refused for an unrelated reason, {other}: {value:?}"),

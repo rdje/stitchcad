@@ -609,6 +609,9 @@ numbers stay in the recipe and a changed measurement moves every piece. A step t
 | `slash_spreads` | Each with `name`, `pivot`, `slash_to` and `spread`, applied to the boundary in order |
 | `mirror_of` | Instead of a boundary: this piece mirrors an earlier one across x = 0, taking its lines, grain and notches, with `labels` of its own |
 
+A draft request with repeated piece names returns `duplicate_piece` on `pieces` and names the
+repeated piece. The draft stays at its current revision.
+
 Assembly layers are saved with the draft. For example, give an inner panel
 `"layer_index": -2`. A facing that mirrors it inherits layer −2. A mirrored
 lining can declare `"layer_index": 0` to choose a separate layer. When a
