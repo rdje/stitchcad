@@ -4144,6 +4144,7 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     };
     fold.insert("name".to_owned(), Value::Text("place_fold".to_owned()));
     fold.insert("width".to_owned(), Value::Text("zero".to_owned()));
+    panel.insert("layer_index".to_owned(), Value::Int(-2));
     panel.insert(
         "cut_instructions".to_owned(),
         parse(
@@ -4166,6 +4167,17 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
             .expect("paired instructions"),
         );
     }
+    description.insert(
+        "release_materials".to_owned(),
+        parse(r#"{
+          "declarations":[{"id":"0000000000000000000000000A",
+            "source":"0000000000000000000000000B","revision":7,"name":"Main cloth"}],
+          "assignments":{
+            "panel":{"material_id":"0000000000000000000000000A"},
+            "left":{"unresolved":"Choose left cloth"},
+            "right":{"material_id":"0000000000000000000000000A"}}
+        }"#).expect("material declarations"),
+    );
     server
         .call("draft_pattern", &compact(&draft))
         .expect("accepts the cut plan");
@@ -4246,12 +4258,15 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     );
     assert_eq!(left["cutting_side"].as_text(), Some("wrong_side"));
 
-    let boundary_from = |report: Value| {
-        let topology = report.as_object().expect("transcript")["result"]
+    let topology_from = |report: Value| {
+        report.as_object().expect("transcript")["result"]
             .as_object()
             .expect("references")["net_topology"]
             .as_object()
-            .expect("topology");
+            .expect("topology")
+            .clone()
+    };
+    let boundary_from = |topology: &BTreeMap<String, Value>| {
         topology["piece_boundaries"]
             .as_list()
             .expect("piece boundaries")
@@ -4261,11 +4276,21 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
             .expect("panel boundary")
             .clone()
     };
-    let boundary = boundary_from(
+    let topology = topology_from(
         server
             .call("list_references", "{}")
             .expect("lists live fold"),
     );
+    let inventory = topology["structural_inventory"].as_object().expect("validated pieces");
+    assert_eq!(inventory["state"].as_text(), Some("known"), "{inventory:?}");
+    let piece_ids = topology["piece_boundaries"]
+        .as_list()
+        .expect("piece order")
+        .iter()
+        .map(|row| row.as_object().expect("boundary")["id"].clone())
+        .collect();
+    assert_eq!(inventory["piece_ids"], Value::List(piece_ids));
+    let boundary = boundary_from(&topology);
     let fold = boundary["fold_edge_ref"].as_object().expect("bound fold");
     assert!(boundary["segments"]
         .as_list()
@@ -4306,11 +4331,15 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     let edited = server
         .call("describe_pattern", "{}")
         .expect("keeps the edited geometry available");
-    let boundary = boundary_from(
+    let topology = topology_from(
         server
             .call("list_references", "{}")
             .expect("lists edited edges"),
     );
+    let inventory = topology["structural_inventory"].as_object().expect("open inventory");
+    assert_eq!(inventory["state"].as_text(), Some("unknown"));
+    assert!(inventory["reason"].as_text().expect("fold diagnostic").contains("place_fold"));
+    let boundary = boundary_from(&topology);
     assert_eq!(boundary["fold_edge_ref"], Value::Null);
     let edited = edited.as_object().expect("piece summary");
     assert_eq!(edited["cut_plan"], Value::Null);

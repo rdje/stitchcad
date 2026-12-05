@@ -87,7 +87,11 @@ Its piece rows now follow each drawn boundary and identify a valid fold from
 the same edge table. For example, deleting the named fold leaves a drawable
 piece with an open fold reference and a release diagnostic. A slash-and-spread
 opening stays visible as a boundary gap in identity coverage. The complete
-structural Piece and physical copy inventories remain open.
+folded panel and mirrored pair fixture passes the core Piece and
+PieceInventory constructors, with the original piece IDs and explicit
+layer, cutting and material declarations. The reference report carries the
+structural result for the represented revision. Binding that result to the
+command snapshot and the physical copy plan remains open.
 [Inspect a saved draft](command-line.md#inspect-a-saved-draft)
 
 The actual native acceptance follows every registered stage through CommandBus using complete real

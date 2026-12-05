@@ -7,10 +7,10 @@ use sc_artifacts::{
 };
 use sc_core::ontology::{
     AuthoredDeclaration, AuthoredDraftPiece, DirectedEdge, Direction, EdgeRef, EntityId,
-    IdentityLedger, NotchProfileBindings, TopologyEdit,
+    IdentityLedger, NotchProfileBindings, PieceInventory, TopologyEdit,
 };
 use sc_geometry::{segment_stays_inside, Corner, Curve, Offset, Outline, Point};
-use sc_profiles::{check_cut_intersections, GeometryRejection};
+use sc_profiles::{check_cut_intersections, GeometryRejection, State};
 use sc_store::Value;
 use sc_units::pure;
 use std::collections::BTreeMap;
@@ -21,6 +21,7 @@ mod extremes;
 mod grade;
 mod modes;
 mod piece_identity;
+mod piece_structure;
 use edges::{Answer, Edges, Held, Located};
 pub use equivalence::{classes, compare_size, FORMAT, NUMERICAL};
 pub use extremes::{checks_on, Check};
@@ -1355,12 +1356,22 @@ pub(super) fn references(
 ) -> Result<Value, String> {
     let drawn = drawing(lengths, description, design, revision, None)?;
     let topology = match drawn.bound_net_ledger(description)? {
-        Some(ledger) => Some(net_topology_report(
-            &ledger,
-            drawn.bound_piece_boundaries(description)?,
-            design,
-            revision,
-        )),
+        Some(ledger) => {
+            let boundaries = drawn.bound_piece_boundaries(description)?;
+            let inventory = piece_structure::structural_inventory(
+                &drawn.pattern,
+                description,
+                &boundaries,
+                &ledger,
+            );
+            Some(net_topology_report(
+                &ledger,
+                boundaries,
+                inventory,
+                design,
+                revision,
+            ))
+        }
         None => None,
     };
     let mut result = BTreeMap::from([
@@ -1389,6 +1400,7 @@ fn edge_reference_fields(edge: EdgeRef) -> Fields {
 fn net_topology_report(
     ledger: &IdentityLedger,
     boundaries: Vec<PieceBoundary>,
+    inventory: Result<PieceInventory, String>,
     design: &str,
     revision: &str,
 ) -> Value {
@@ -1446,7 +1458,34 @@ fn net_topology_report(
                     .collect(),
             ),
         ),
+        (
+            "structural_inventory".to_owned(),
+            structural_inventory_record(inventory),
+        ),
     ]))
+}
+
+fn structural_inventory_record(inventory: Result<PieceInventory, String>) -> Value {
+    let fields = match inventory {
+        Ok(inventory) => BTreeMap::from([
+            ("state".to_owned(), Value::Text(State::Known.token().to_owned())),
+            (
+                "piece_ids".to_owned(),
+                Value::List(
+                    inventory
+                        .pieces()
+                        .iter()
+                        .map(|piece| Value::Text(piece.id().to_string()))
+                        .collect(),
+                ),
+            ),
+        ]),
+        Err(reason) => BTreeMap::from([
+            ("state".to_owned(), Value::Text(State::Unknown.token().to_owned())),
+            ("reason".to_owned(), Value::Text(reason)),
+        ]),
+    };
+    Value::Object(fields)
 }
 
 fn drawing(
@@ -2265,8 +2304,7 @@ struct Drawing {
 }
 
 struct PieceBoundary {
-    id: Option<EntityId>,
-    name: String,
+    authored: AuthoredDraftPiece,
     segments: Vec<Option<DirectedEdge>>,
     fold_edge: Option<EdgeRef>,
 }
@@ -2291,9 +2329,11 @@ impl PieceBoundary {
         Value::Object(BTreeMap::from([
             (
                 "id".to_owned(),
-                self.id.map_or(Value::Null, |id| Value::Text(id.to_string())),
+                self.authored
+                    .id
+                    .map_or(Value::Null, |id| Value::Text(id.to_string())),
             ),
-            ("name".to_owned(), Value::Text(self.name)),
+            ("name".to_owned(), Value::Text(self.authored.name)),
             ("segments".to_owned(), Value::List(segments)),
             (
                 "fold_edge_ref".to_owned(),
@@ -2313,16 +2353,16 @@ impl Drawing {
                     .edge_tables
                     .get(&row.name)
                     .ok_or_else(|| format!("no boundary for {}", row.name))?;
-                let fold_edge = match row.cut_instructions {
+                let fold_edge = match &row.cut_instructions {
                     AuthoredDeclaration::Declared(cut) => cut
                         .fold_edge
-                        .and_then(|name| edges.require_fold(&name).ok())
+                        .as_deref()
+                        .and_then(|name| edges.require_fold(name).ok())
                         .map(|(edge, _)| edge),
                     AuthoredDeclaration::Invalid | AuthoredDeclaration::Omitted => None,
                 };
                 Ok(PieceBoundary {
-                    id: row.id,
-                    name: row.name,
+                    authored: row,
                     segments: edges.boundary_runs(*mirrored)?,
                     fold_edge,
                 })

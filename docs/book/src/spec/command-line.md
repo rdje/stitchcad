@@ -139,6 +139,8 @@ live edges created by that operation, with local tags zero and one.
 | `piece_boundaries` | Each piece's ID, name and boundary in authored piece order |
 | `segments` | Cyclic boundary runs with creating operation ID, tag and direction in the edge's original frame. A run with no authored edge identity appears as null |
 | `fold_edge_ref` | The current straight zero-allowance fold edge's creating operation ID and tag. An absent, invalid or retired fold appears as null |
+| `structural_inventory` | `known` when every structural Piece validates. Otherwise `unknown` with the first reason |
+| `piece_ids` | The validated structural Piece identities in drawing order |
 | `first_length_um` | First source arc length for a merge at this revision |
 | `second_length_um` | Second source arc length for a merge at this revision |
 
@@ -147,6 +149,16 @@ cyclic order and reverses each direction. A merge of adjacent curves
 appears once as an edge run. A slash-and-spread opening appears as a null
 segment until an authored identity can cover it. The drawing and its
 carrier diagnostics remain available.
+
+A structural Piece needs an assigned identity, a bound boundary, cutting
+instructions, a material assignment or explicit unresolved reason, and an
+assembly layer. A mirrored piece can inherit its source's layer. For
+example, a folded panel at layer −2 and two reciprocal pair members can
+pass the structural check. An explicit unresolved fabric is retained as
+such. Retiring the panel's fold makes this inventory unknown while the
+drawing stays available. Construction lines that lack edge identities
+also leave the inventory unknown. A known structural inventory records
+the Piece validation before physical copy-plan and release checks.
 
 ## An edit, an undo, and a saved project
 

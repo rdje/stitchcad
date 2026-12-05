@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1412 — validate structural draft pieces
+
 ## STITCHCAD-G1-1411 — report directed piece boundaries
 
 ## STITCHCAD-G1-1410 — preserve authored cut and material

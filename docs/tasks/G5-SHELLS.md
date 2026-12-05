@@ -142,7 +142,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.inventory.cut` `done` (1410).
 - D530 P2 fixed in `.inventory.cut`. MCP fixtures repeated stale saved IDs after adding pieces (c92272ea, rc=101). Authored-only requests reach unequal quantity and undeclared material checks (rc=0).
 - ID: `G5-SHELLS.9.draft-structure.inventory.boundary` `done` (1411).
-- ID: `G5-SHELLS.9.draft-structure.inventory.candidate` `pending` (D524, validate structural Pieces from a complete fixture).
+- ID: `G5-SHELLS.9.draft-structure.inventory.candidate` `done` (1412, complete fixture).
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread` `pending` (D531 P2, after complete fixture). The slash-and-spread reference test draws one opening with no owner. Bind the opening and separated runs without reassigning held references before using that boundary as a structural Piece.
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
@@ -176,13 +176,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.candidate` | `pending` | Validate fully declared Pieces against the exact ledger. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.spread` | `pending` | Bind openings and split frames without losing references. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.boundary
-- [x] Root cause — the ledger report lacked piece boundary order (saved boundary case rc=101).
-- [x] Addressed — source-frame split/merge and saved mirror order checks pass (3 cases, rc=0).
-- [x] No regression — the slash-spread case records one open segment. MCP retains valid fold and retired-fold diagnostics (2 cases, rc=0).
+### G5-SHELLS.9.draft-structure.inventory.candidate
+- [x] Root cause — the MCP references reply lacked structural validation (missing key, rc=101).
+- [x] Addressed — the panel and reciprocal pair validate with the same three authored IDs (MCP rc=0).
+- [x] No regression — retired fold opens inventory, source mirror and spread reports pass (3 focused cases, rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1411.
+Seed `0e468ab0`. STITCHCAD-G1-1412.
