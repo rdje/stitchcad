@@ -2678,7 +2678,7 @@ fn draw(
                 .map_err(|error| format!("{name}: {error}"))?;
             if let Some(check_knife) = check_knife {
                 if radius_rejection.is_none() {
-                    radius_rejection = check_knife(&name, &net, &offset).err();
+                    radius_rejection = check_knife(name, &net, &offset).err();
                 }
             }
             let moved = |at: Point| {

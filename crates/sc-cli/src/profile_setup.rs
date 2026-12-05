@@ -527,15 +527,14 @@ pub(crate) fn requirement_rule(
 }
 
 pub(crate) fn apply_parameter_edit(profile: &mut Profile, replacement: Parameter) -> Option<()> {
-    let Some(index) = profile
+    let Some(previous) = profile
         .parameters
-        .iter()
-        .position(|parameter| parameter.name == replacement.name)
+        .iter_mut()
+        .find(|parameter| parameter.name == replacement.name)
     else {
         profile.parameters.push(replacement);
         return Some(());
     };
-    let previous = &profile.parameters[index];
     if let Some(question) = QUESTIONS
         .iter()
         .find(|question| question.field == previous.name)
@@ -553,7 +552,7 @@ pub(crate) fn apply_parameter_edit(profile: &mut Profile, replacement: Parameter
                 let generated = guided_rule(question, answer, &messages)?;
                 if let Some(at) = profile.rules.iter().position(|rule| *rule == generated) {
                     if replacement.state == State::Known {
-                        profile.rules[at] =
+                        *profile.rules.get_mut(at)? =
                             guided_rule(question, answer_for(&replacement)?, &messages)?;
                     } else {
                         profile.rules.remove(at);
@@ -562,7 +561,7 @@ pub(crate) fn apply_parameter_edit(profile: &mut Profile, replacement: Parameter
             }
         }
     }
-    profile.parameters[index] = replacement;
+    *previous = replacement;
     Some(())
 }
 

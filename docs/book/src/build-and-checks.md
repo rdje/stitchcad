@@ -169,11 +169,13 @@ Use scripts/run_make.sh;Python/Rustup are read-only host tools.
 | `push-due` | Report whether 400 unpushed commits are reached |
 | `help` | Print the target list |
 
-A CLI-only formatter check uses the workspace's pinned formatter and
-local toolchain stores.
+For a focused CLI change, the formatting and library lint commands use
+the workspace's pinned tools and local stores.
 
 ```bash
 python3 -I -B scripts/local_environment.py -- cargo fmt -p sc-cli -- --check
+python3 -I -B scripts/local_environment.py -- \
+  cargo clippy --locked --offline -j1 -p sc-cli --lib -- -D warnings
 ```
 
 The full check includes library test targets that focused library lint omits;both treat warnings
