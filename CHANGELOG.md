@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1471 — verify reviewed book builder changes in the fixture (D571)
+
 ## STITCHCAD-G1-1470 — make cadence checks independent of local tracking (D570)
 
 ## STITCHCAD-G1-1469 — preserve the managed listener during numerical capture (D569)

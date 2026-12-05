@@ -394,16 +394,31 @@ def original_body_controls(script=None):
     def function(tree, name):
         return next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == name)
 
-    # D412 and D415 were approved at c12defe5: the search-index ceiling with its admitted warning in build, and the
-    # structural glossary rule in navigation_parts. Match those bodies exactly against that immutable commit, then put
-    # back the bodies they replaced, from 99242341, so the older projections below stay exact.
     def top(tree, name):
         return next(node for node in tree.body if (isinstance(node, ast.FunctionDef) and node.name == name) or (
             isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets)))
-    revision = lambda commit: ast.parse(subprocess.check_output(['git', 'show',
-        commit + ':' + ENTRY.relative_to(ROOT).as_posix()], text=True))
-    later, earlier = revision('c12defe5c5a31e8a347e6892d876e23221f44644'), revision('992423418ef0a8fcd35cf3b926be090bf2b0244c')
-    for name in ('SEARCH_INDEX_CEILING', 'navigation_parts', 'build'):
+
+    def revision(commit):
+        data = subprocess.check_output(['git', 'show', commit + ':' + ENTRY.relative_to(ROOT).as_posix()], text=True)
+        return ast.parse(data)
+
+    later = revision('c12defe5c5a31e8a347e6892d876e23221f44644')
+    earlier = revision('992423418ef0a8fcd35cf3b926be090bf2b0244c')
+    reviewed = revision('f2ab38d623d179da9b42b422eb2752907c0f96bb')
+    additions = ('WORKFLOW_CHAPTER', 'GLOSSARY_CHAPTER', 'GLOSSARY_CENSUS', 'GLOSSARY_MARKER',
+                 'WORKFLOW_TABLES', 'stage_book_source')
+    replacements = ('build_inputs', 'build', 'mutation_target', 'replace', 'check', 'mutate', 'main')
+    # Verify each private-renderer and route change exactly before replaying the older contract.
+    for name in (*additions, *replacements):
+        node = top(current, name)
+        assert dump(node) == dump(top(reviewed, name)), f'publication reviewed body changed: {name}'
+        if name in additions:
+            current.body.remove(node)
+        else:
+            current.body[current.body.index(node)] = top(later, name)
+
+    # Verify the remaining D412/D415 changes before restoring the pre-D412/D415 bodies.
+    for name in ('SEARCH_INDEX_CEILING', 'navigation_parts'):
         assert dump(top(current, name)) == dump(top(later, name)), 'publication D412/D415 bodies changed'
     current.body.remove(top(current, 'SEARCH_INDEX_CEILING'))
     for name in ('navigation_parts', 'build'):
@@ -574,11 +589,16 @@ def preservation_controls():
         ('    for file in [*(root / HTML).rglob("*.html"), *(root / HTML).glob("searchindex-*.js")]:',
          '    for file in (root / HTML).rglob("*.html"):', 'publication complete rendered copy iterator changed'),
         ('            require(check(root) == result, "FIXTURE_BASELINE", "copied publication differs before mutation")\n',
-         '', 'publication copied baseline calibration changed'),
+         '', 'publication reviewed body changed: main'),
+        ('    shutil.copytree(source, target)\n', '', 'publication reviewed body changed: stage_book_source'),
+        ('    require(availability_routes <= set(chapters(availability)),', '    require(True,',
+         'publication reviewed body changed: check'),
+        ('SEARCH_INDEX_CEILING = 16 * 1024 * 1024', 'SEARCH_INDEX_CEILING = 17 * 1024 * 1024',
+         'publication D412/D415 bodies changed'),
     ):
         assert script.count(before) == 1
         expect_red(lambda: original_body_controls(script.replace(before, after, 1)), reason)
-    print('publication preservation: three actual search/copy/baseline guard changes rejected by exact AST controls')
+    print('publication preservation: six actual search/copy/baseline/private-source/route/ceiling changes rejected by exact AST controls')
 
 
 def continuity_controls(*, observe=None):

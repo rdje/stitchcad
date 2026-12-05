@@ -142,6 +142,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.irrational-lock` `done` (1466, D566). Preserve the workspace's dependency pins in the numeric adapter.
 - ID: `SPINE.24.history.irrational-handoff` `done` (1469, D569). Admit the verified managed listener without allowing other jobs to publish acceptance.
 - ID: `SPINE.24.history.cadence-fixture` `done` (1470, D570). Supply a controlled upstream for isolated cadence fixtures.
+- ID: `SPINE.24.history.publication-fixture-ast` `done` (1471, D571). Preserve the reviewed private book builder and status routes in the historical fixture.
 - ID: `SPINE.24.history.search-capture-inputs` `done` (1467, D567). Verify the glossary generator hash in the capture fixture.
 - ID: `SPINE.24.history.search-capture-parity`
   Status: `pending` (D568, P2, after G5 registered metadata lanes)
@@ -525,6 +526,11 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.publication-fixture-ast
+- [x] **ROOT CAUSE (WHY + WHERE)** — the actual environment probe refused the private builder against the 1029 AST (rc=1).
+- [x] **ADDRESSED (verified)** — six additions and seven changed bodies match f2ab38d6. Six actual body faults refuse (rc=0).
+- [x] **NO REGRESSION** — whole historic AST replay and complete fixture pass. Ten sealed reads and twelve continuity refusals pass (rc=0).
+
 ### SPINE.24.history.cadence-fixture
 - [x] **ROOT CAUSE (WHY + WHERE)** — the 0-commit fixture used the isolated branch's absent upstream and refused (rc=1).
 - [x] **ADDRESSED (verified)** — controlled upstream resolves to HEAD. All 19 checks and four body faults pass with no upstream (rc=0).
@@ -557,20 +563,14 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 
 D563 fixture residue and replay evidence: `git show 4c2a3daf:docs/tasks/SPINE.md`.
 
-### SPINE.24.history.notch-example
-- [x] **ROOT CAUSE (WHY + WHERE)** — the notch doctest expected adjacent type and layer groups after e25c28e4 added handles. `make check` failed (rc=2).
-- [x] **ADDRESSED (verified)** — `--doc notch_examples` passed 1/1 after checking the layer and measurements by group code (rc=0).
-- [x] **NO REGRESSION** — `--test notch_types` passed 5 checks, with the oracle input generator still opt-in (rc=0).
+D562 numbered notch doctest and writer checks: `git show 0acb8c08:docs/tasks/SPINE.md`.
 
 ### SPINE.24.history.mcp-draft-fixtures
 - [x] **ROOT CAUSE (WHY + WHERE)** — seven MCP admission cases sent stale bindings and returned `draft` during `make check` (rc=2).
 - [x] **ADDRESSED (verified)** — those seven cases passed through the shared authored-fields fixture (rc=0).
 - [x] **NO REGRESSION** — all 76 admission tests passed (rc=0).
 
-### SPINE.24.history.offset-declaration
-- [x] **ROOT CAUSE (WHY + WHERE)** — `make check` hit `OperationAlreadyRecorded` for ID 10 while building the old offset fixture (rc=2).
-- [x] **ADDRESSED (verified)** — offset contract 3/3 and lookup unit 1/1 pass (rc=0). Duplicate ID leaves the ledger intact. Ambiguity names indices 0 and 2.
-- [x] **NO REGRESSION** — tagged declaration contract 5/5 passes (rc=0).
+D560 offset declaration and lookup checks: `git show 28e90887:docs/tasks/SPINE.md`.
 
 D555/D559 unpublished history audit: `git show 5fdb06dd:docs/tasks/SPINE.md`.
 

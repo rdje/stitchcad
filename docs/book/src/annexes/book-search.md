@@ -21,8 +21,9 @@ intentional publication fault,the copied book must pass the same checker and mat
 baseline. A missing index therefore cannot masquerade as an intended source-link refusal.
 The checker reads the data wrapper without executing JavaScript. Its50 publication controls
 retain the original45 checks and add five search-data refusals. Independent controls reject
-actual omissions of the index plan and copy;historical AST checks retain the exact approved
-search additions and all earlier checker/copier/mutation behavior.
+actual omissions of the index plan and copy. The fixture checks the private renderer and current
+availability routes against the reviewed source. It then verifies the earlier search, copy and
+mutation behavior. Six injected changes confirm that these checks detect a dropped guard.
 
 ## Capture a fresh comparison
 
