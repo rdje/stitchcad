@@ -125,6 +125,20 @@ before it receives a saved identity.
 | --- | --- |
 | `no_draft` | The current session has no authored draft to inspect |
 
+Run `{"do":"references"}` to see where authored edge references land and
+which ones need repair. When the draft has bound topology operations, the
+report includes the joined net-boundary ledger for the drawn revision.
+For example, the reference skirt's mirrored back contributes its source
+journal once. Splitting the front's `cf` edge adds one operation and two
+live edges created by that operation, with local tags zero and one.
+
+| Field | What it holds |
+| --- | --- |
+| `net_topology` | Design, revision, ordered operations and live net edges |
+| `live_edges` | Each live edge's creating operation ID and local tag |
+| `first_length_um` | First source arc length for a merge at this revision |
+| `second_length_um` | Second source arc length for a merge at this revision |
+
 ## An edit, an undo, and a saved project
 
 ```rust

@@ -584,16 +584,8 @@ impl<R: Repository> Session<R> {
         let document = self
             .document()
             .ok_or_else(|| fail("there is nothing drafted to look at yet".to_owned()))?;
-        let (references, repairs) =
-            crate::draft::references(&known, &document, &self.design_text, &self.revision_text())
-                .map_err(fail)?;
-        let mut result = BTreeMap::new();
-        result.insert("references".to_owned(), Value::List(references));
-        result.insert(
-            "repairs".to_owned(),
-            Value::List(repairs.iter().map(sc_artifacts::Repair::to_value).collect()),
-        );
-        Ok(Value::Object(result))
+        crate::draft::references(&known, &document, &self.design_text, &self.revision_text())
+            .map_err(fail)
     }
 
     fn inspect_draft_pieces(

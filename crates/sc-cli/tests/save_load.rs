@@ -294,7 +294,7 @@ fn saved_boundary_declarations_are_distinct_and_mirrors_share_their_source() {
             r#"[
             {"do":"reopen"},
             {"do":"edit_edge","piece":"skirt_front","op":"split","edge":"cf","at":"1/2","into":["cf_a","cf_b"]},
-            {"do":"save"},{"do":"reopen"},{"do":"inspect_draft_pieces"}
+            {"do":"save"},{"do":"reopen"},{"do":"inspect_draft_pieces"},{"do":"references"}
         ]"#,
         ),
         &mut disk,
@@ -323,6 +323,36 @@ fn saved_boundary_declarations_are_distinct_and_mirrors_share_their_source() {
     let split = edits(&result_of(&revised[4]));
     assert_eq!(split.len(), 1);
     assert_ne!(split[0], front);
+    let report = result_of(&revised[5]);
+    let topology = report
+        .as_object()
+        .expect("references")
+        .get("net_topology")
+        .and_then(Value::as_object)
+        .expect("joined source ledger");
+    assert_eq!(topology["revision"].as_text(), Some("1"));
+    let operations = topology["operations"].as_list().expect("net operations");
+    let recorded = operations
+        .iter()
+        .map(|operation| {
+            operation.as_object().expect("operation")["id"]
+                .as_text()
+                .expect("operation identity")
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(recorded.len(), 5);
+    let back = back.to_string();
+    let split_id = split[0].to_string();
+    assert_eq!(recorded.iter().filter(|id| **id == back).count(), 1);
+    assert!(recorded.contains(&split_id.as_str()));
+    let live = topology["live_edges"].as_list().expect("live edges");
+    let fragments: Vec<_> = live
+        .iter()
+        .filter_map(Value::as_object)
+        .filter(|edge| edge["creator"].as_text() == Some(&split_id))
+        .map(|edge| edge["tag"].as_int().expect("local tag"))
+        .collect();
+    assert_eq!(fragments, [0, 1]);
 
     let history = run(
         &with_steps(
@@ -366,7 +396,7 @@ fn a_legacy_draft_remains_readable_without_issuing_piece_ids() {
     let before = disk.image().clone();
     let transcript = run(
         &with_steps(
-            r#"[{"do":"reopen"},{"do":"inspect_draft_pieces"},{"do":"draft"},{"do":"save"}]"#,
+            r#"[{"do":"reopen"},{"do":"inspect_draft_pieces"},{"do":"draft"},{"do":"references"},{"do":"save"}]"#,
         ),
         &mut disk,
     );
@@ -378,7 +408,12 @@ fn a_legacy_draft_remains_readable_without_issuing_piece_ids() {
     assert!(pieces
         .iter()
         .all(|row| row.as_object().expect("piece")["id"] == Value::Null));
-    assert_eq!(result_of(&transcript[3]).as_text(), Some("unchanged"));
+    let references = result_of(&transcript[3]);
+    assert!(!references
+        .as_object()
+        .expect("references")
+        .contains_key("net_topology"));
+    assert_eq!(result_of(&transcript[4]).as_text(), Some("unchanged"));
     assert_eq!(disk.image(), &before);
 }
 

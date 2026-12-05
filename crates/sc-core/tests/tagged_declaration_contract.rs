@@ -146,3 +146,47 @@ fn generated_edits_cannot_reuse_operation_ids_already_in_the_ledger() {
         assert_eq!(ledger, before);
     }
 }
+
+#[test]
+fn combining_disjoint_ledgers_preserves_each_source_and_refuses_overlap() {
+    let (left, left_edge) = fixture();
+    let mut right = IdentityLedger::new();
+    let right_edge = *right
+        .declare_tagged_edges(id(500), &[LocalTag::new(4)])
+        .expect("right source")
+        .first()
+        .expect("one edge");
+    right
+        .register(id(1000), right_edge, half())
+        .expect("right reference");
+    right
+        .split(
+            &mut DeterministicIdGenerator::from_start(501),
+            right_edge,
+            half(),
+        )
+        .expect("split right source");
+
+    let joined = IdentityLedger::combine_disjoint([&left, &right]).expect("independent ledgers");
+    assert_eq!(
+        joined.resolve(left_edge, half()),
+        left.resolve(left_edge, half())
+    );
+    assert_eq!(
+        joined.resolve(right_edge, half()),
+        right.resolve(right_edge, half())
+    );
+    assert_eq!(joined.registrations().count(), 2);
+    assert_eq!(
+        joined
+            .journal()
+            .iter()
+            .map(JournalEntry::operation)
+            .collect::<Vec<_>>(),
+        [id(1), id(500), id(501)]
+    );
+    assert_eq!(
+        IdentityLedger::combine_disjoint([&left, &right, &left]),
+        Err(LedgerError::OperationAlreadyRecorded { operation: id(1) })
+    );
+}

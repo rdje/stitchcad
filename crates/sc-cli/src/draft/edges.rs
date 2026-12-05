@@ -294,6 +294,10 @@ fn distance_to_line(line: &[Point], at: (f64, f64)) -> f64 {
 }
 
 impl Edges {
+    pub(super) fn net_ledger(&self) -> &IdentityLedger {
+        &self.ledger
+    }
+
     /// A boundary from a piece's description, every edge declared in the ledger.
     pub(super) fn describe(
         lengths: &Lengths,

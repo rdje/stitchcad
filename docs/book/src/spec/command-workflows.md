@@ -74,7 +74,9 @@ cut and material declarations. The saved source holds a piece ID and its
 original boundary declaration. Drawing uses the declaration when creating
 edge references, and a mirror uses its source's declaration and edit IDs.
 Re-evaluating the recipe can change the lengths used by a merge while its
-operation identity stays fixed. The typed structural inventory remains open.
+operation identity stays fixed. The references report joins the bound source
+ledgers for one drawn revision and shows the merge lengths for that revision.
+The typed structural inventory remains open.
 [Inspect a saved draft](command-line.md#inspect-a-saved-draft)
 
 The actual native acceptance follows every registered stage through CommandBus using complete real

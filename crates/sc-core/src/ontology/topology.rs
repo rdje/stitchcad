@@ -848,6 +848,34 @@ impl IdentityLedger {
         Self::default()
     }
 
+    /// Combine independent source ledgers in caller order, preserving each journal and its registrations.
+    ///
+    /// # Errors
+    /// Returns [`LedgerError::OperationAlreadyRecorded`] if the same operation occurs in two ledgers.
+    pub fn combine_disjoint<'a>(
+        ledgers: impl IntoIterator<Item = &'a Self>,
+    ) -> Result<Self, LedgerError> {
+        let mut combined = Self::new();
+        let mut operations = BTreeSet::new();
+        for ledger in ledgers {
+            for entry in &ledger.journal {
+                let operation = entry.operation();
+                if !operations.insert(operation) {
+                    return Err(LedgerError::OperationAlreadyRecorded { operation });
+                }
+                combined.journal.push(entry.clone());
+            }
+            combined.live.extend(ledger.live.iter().copied());
+            combined.registrations.extend(
+                ledger
+                    .registrations
+                    .iter()
+                    .map(|(key, choice)| (*key, *choice)),
+            );
+        }
+        Ok(combined)
+    }
+
     pub(crate) fn resource_view(&self) -> LedgerResourceView<'_> {
         // New owned fields or dynamic index payloads must extend the accounting contract.
         fn fixed_set<T: Copy>(_: &BTreeSet<T>) {}

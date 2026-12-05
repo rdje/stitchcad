@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1407 — report the combined draft ledger at its revision
+
 ## STITCHCAD-G1-1406 — persist authored edge edit identities
 
 ## STITCHCAD-G1-1405 — validate drafts with their candidate identities
@@ -237,10 +239,8 @@ D516. Refuse citations outside an explicit domain. Append a corrected edition.
 ## STITCHCAD-G1-1252 — save reordered or retained desktop rules in a new edition
 ## STITCHCAD-G1-1251 — review and save exact retained browser rules in order
 ## STITCHCAD-G1-1250 — restore notch labels and check the profile rule registry
-## STITCHCAD-G1-1249 — preview retained Factory Profile rules by ID
-Reorder IDs and retain exact rules.
-## STITCHCAD-G1-1248 — preview an ordered Factory Profile rule list
-MCP checks rule conflicts and accepts an empty list.
+## STITCHCAD-G1-1249 — preview reordered Factory Profile IDs with exact rules
+## STITCHCAD-G1-1248 — check ordered profile rule conflicts and accept empty lists in MCP
 ## STITCHCAD-G1-1247 — edit accepted profile targets in the desktop app
 Desktop saves targets and refuses invalid rule scopes.
 ## STITCHCAD-G1-1246 — edit accepted profile targets in the browser

@@ -121,12 +121,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.6.rule-labels` `done` (1250, D515).
 - ID: `G5-SHELLS.6.rule-order.web` `done` (1251).
 - ID: `G5-SHELLS.6.rule-order.native` `done` (1252).
-- ID: `G5-SHELLS.6.rule-requirement` `done` (1253).
-- ID: `G5-SHELLS.6.rule-requirement.web` `done` (1254).
-- ID: `G5-SHELLS.6.rule-requirement.native` `done` (1255).
-- ID: `G5-SHELLS.6.rule-limit` `done` (1256).
-- ID: `G5-SHELLS.6.rule-limit.web` `done` (1257).
-- ID: `G5-SHELLS.6.rule-limit.native` `done` (1258).
+- Six closed rule leaves (1253–58): `git show 3cb17b11:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2).
 - ID: `G5-SHELLS.6.compact-task-status` `done` (1260).
 - Four closed evidence citation leaves (1261–64): `git show 7614bcd2:docs/tasks/G5-SHELLS.md`.
@@ -148,7 +143,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings.operation-reuse` `done` (1403, D529).
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings.edits` `done` (1406, bind split/merge/reverse/delete operations).
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings.candidate` `done` (1405, bound proposal before drawing).
-- ID: `G5-SHELLS.9.draft-structure.edge-bindings.ledger` `pending` (D524, join authored net ledgers at the represented revision). Bound merge test holds operation 3 for 7/13 mm and 11/21 mm. Preserve revision-specific arc-length evidence when connecting the draft to core.
+- ID: `G5-SHELLS.9.draft-structure.edge-bindings.ledger` `done` (1407). Bound merge test holds operation 3 for 7/13 mm and 11/21 mm. Joined net reports bind arc-length evidence to the revision.
+- ID: `G5-SHELLS.9.draft-structure.inventory` `pending` (D524, bind authored rows to core query and preserve open cut/material states).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -181,13 +177,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.edge-bindings.ledger` | `pending` | Join ledgers at the drawn revision. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory` | `pending` | Bind authored rows to core query. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.edge-bindings.edits
-- [x] Root cause — saved boundaries held no edit operation identities (saved report test rc=101).
-- [x] Addressed — preserve split/reverse IDs on reopen and history; the net ledger uses the saved IDs (saved report and two ledger tests rc=0).
-- [x] No regression — split/merge/reverse/delete references, legacy bytes, API/MCP equality and book checks (rc=0).
+### G5-SHELLS.9.draft-structure.edge-bindings.ledger
+- [x] Root cause — reference inspection returned separate resolved rows with no joined source ledger (saved report rc=101).
+- [x] Addressed — exact joined journal and split tags at revision 1, mirror source once, duplicate input refused (CLI/core tests rc=0).
+- [x] No regression — preserved registrations and resolution, mirror placement, legacy file bytes and book checks (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1406.
+Seed `0e468ab0`. STITCHCAD-G1-1407.

@@ -20,7 +20,7 @@ Notes cells here stay short — this is a bounded snapshot, not a journal.
 | G2 — correct 2D slice | In Progress | Exit7/8 clauses. The paper scale check and the post-fix R13 reader audit remain open. |
 | G3 — construction & grading | Mostly Done | Exit10/11 clauses. Every garment drafts,grades and exports. G3-05 is parked with commercial CAD. FreeSewing reference blocks follow G6 |
 | G4 — profiles & uncertainty | In Progress | Exit reviewed at 5/8. G5 can use the verified profile model. Hosted oracle, physical plotter reference and sewing-expert session remain. |
-| G5 — shells & validated 2D UX | In Progress | Exit 1/6. Quote packs verified. Saved drafts retain piece, boundary and authored edge edit IDs. The structural ledger bridge, inventory parity, live UI, Windows and verification repairs remain open. |
+| G5 — shells & validated 2D UX | In Progress | Exit 1/6. Quote packs verified. Saved draft IDs drive a joined net ledger at the drawn revision. Core inventory parity, live UI, Windows and verification repairs remain open. |
 | G6 — conformance lab & reliability | Not Started | 10 leaves: DXF import + loss report, receiver validation, plotter, pilot loop, reliability matrix, fuzzing |
 | G7 — scoped production declaration | Not Started | 7 leaves: independent review, envelope statement, semver policy, upgrade/rollback, channels, governance |
 | V1 — assembly visualization | Not Started | 8 leaves. Mesh, seams, arrangement, desktop and browser inspection, 6DoF and validation. Parallel to G-gates. |

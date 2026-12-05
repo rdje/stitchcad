@@ -42,6 +42,11 @@ applies to operations such as reversing an edge and retiring it.
 | --- | --- |
 | `OperationAlreadyRecorded` | An operation ID is already reserved by this journal |
 
+Independent source ledgers can be combined in caller order. The combined
+journal keeps each source's live edges and registered references. For example,
+the draft's net ledger combines the front and back journals and uses the
+same back journal for both mirror pieces.
+
 ```rust
 use sc_core::ontology::{DeterministicIdGenerator, EntityId, IdError, IdGenerator};
 let mut ids = DeterministicIdGenerator::from_start(u128::MAX);

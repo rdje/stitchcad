@@ -4,7 +4,7 @@ use sc_artifacts::{
     ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam,
     SeamSide, Text, WALK_TOLERANCE,
 };
-use sc_core::ontology::{EntityId, NotchProfileBindings};
+use sc_core::ontology::{EntityId, IdentityLedger, NotchProfileBindings, TopologyEdit};
 use sc_geometry::{segment_stays_inside, Corner, Curve, Offset, Outline, Point};
 use sc_profiles::{check_cut_intersections, GeometryRejection};
 use sc_store::Value;
@@ -1272,14 +1272,85 @@ pub(super) fn seam_allowances(
 /// # Errors
 ///
 /// What `draft` refuses.
-pub fn references(
+pub(super) fn references(
     lengths: &Lengths,
     description: &Fields,
     design: &str,
     revision: &str,
-) -> Result<(Vec<Value>, Vec<Repair>), String> {
-    drawing(lengths, description, design, revision, None)
-        .map(|drawn| (drawn.references, drawn.pattern.repairs))
+) -> Result<Value, String> {
+    let drawn = drawing(lengths, description, design, revision, None)?;
+    let topology = drawn.bound_net_ledger(description)?;
+    let mut result = BTreeMap::from([
+        ("references".to_owned(), Value::List(drawn.references)),
+        (
+            "repairs".to_owned(),
+            Value::List(drawn.pattern.repairs.iter().map(Repair::to_value).collect()),
+        ),
+    ]);
+    if let Some(topology) = topology {
+        result.insert(
+            "net_topology".to_owned(),
+            net_topology_report(&topology, design, revision),
+        );
+    }
+    Ok(Value::Object(result))
+}
+
+fn net_topology_report(ledger: &IdentityLedger, design: &str, revision: &str) -> Value {
+    let operations = ledger
+        .journal()
+        .iter()
+        .map(|entry| {
+            let mut fields = BTreeMap::new();
+            let kind = match entry.edit() {
+                TopologyEdit::Declared { .. } => "declare",
+                TopologyEdit::Split { .. } => "split",
+                TopologyEdit::Reverse { .. } => "reverse",
+                TopologyEdit::Delete { .. } => "delete",
+                TopologyEdit::Offset { .. } => "offset",
+                TopologyEdit::Merge {
+                    first_length,
+                    second_length,
+                    ..
+                } => {
+                    fields.insert(
+                        "first_length_um".to_owned(),
+                        Value::Int(first_length.as_micrometres()),
+                    );
+                    fields.insert(
+                        "second_length_um".to_owned(),
+                        Value::Int(second_length.as_micrometres()),
+                    );
+                    "merge"
+                }
+            };
+            fields.insert("id".to_owned(), Value::Text(entry.operation().to_string()));
+            fields.insert("kind".to_owned(), Value::Text(kind.to_owned()));
+            Value::Object(fields)
+        })
+        .collect();
+    Value::Object(BTreeMap::from([
+        ("design".to_owned(), Value::Text(design.to_owned())),
+        ("revision".to_owned(), Value::Text(revision.to_owned())),
+        ("operations".to_owned(), Value::List(operations)),
+        (
+            "live_edges".to_owned(),
+            Value::List(
+                ledger
+                    .live_edges()
+                    .map(|edge| {
+                        Value::Object(BTreeMap::from([
+                            (
+                                "creator".to_owned(),
+                                Value::Text(edge.creator().to_string()),
+                            ),
+                            ("tag".to_owned(), Value::Int(i64::from(edge.tag().get()))),
+                        ]))
+                    })
+                    .collect(),
+            ),
+        ),
+    ]))
 }
 
 fn drawing(
@@ -2095,6 +2166,34 @@ struct Drawing {
     references: Vec<Value>,
     open_seams: Vec<String>,
     radius_rejection: Option<GeometryRejection>,
+}
+
+impl Drawing {
+    fn bound_net_ledger(&self, description: &Fields) -> Result<Option<IdentityLedger>, String> {
+        let edits = piece_identity::edge_edit_operations(description)?;
+        if edits.is_empty() {
+            return Ok(None);
+        }
+        let declarations = piece_identity::edge_declarations(description)?;
+        let mut ledgers = Vec::new();
+        for piece in draft_pieces(description)? {
+            let piece = piece?;
+            if piece.mirror_of.is_some() {
+                continue;
+            }
+            if !declarations.contains_key(piece.name) || !edits.contains_key(piece.name) {
+                return Ok(None);
+            }
+            let (edges, _) = self
+                .edge_tables
+                .get(piece.name)
+                .ok_or_else(|| format!("no net ledger for {}", piece.name))?;
+            ledgers.push(edges.net_ledger());
+        }
+        IdentityLedger::combine_disjoint(ledgers)
+            .map(Some)
+            .map_err(|error| error.to_string())
+    }
 }
 
 fn draw(
