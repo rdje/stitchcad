@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{
     design::{DesignGarment, DesignReferenceHost, DesignResourceLimits, DesignResourceSource},
-    ontology::{CutCopy, EntityId, Material, Piece},
+    ontology::{CutCopy, EntityId, Material, Notch, Piece, SewingLandmark},
 };
 use core::fmt;
 
@@ -91,6 +91,7 @@ pub struct CommandPieceList<'a> {
     pieces: &'a [Piece],
     cut_copies: &'a [CutCopy],
     materials: &'a [Material],
+    landmarks: &'a [SewingLandmark],
     topology_registrations: usize,
     draft_source: Option<&'a str>,
     authored_draft_pieces: Option<&'a [crate::ontology::AuthoredDraftPiece]>,
@@ -123,6 +124,14 @@ impl<'a> CommandPieceList<'a> {
     #[must_use]
     pub const fn materials(self) -> &'a [Material] {
         self.materials
+    }
+
+    /// Semantic notches on the inspected snapshot, in their authored order.
+    pub fn notches(self) -> impl Iterator<Item = &'a Notch> {
+        self.landmarks.iter().filter_map(|landmark| match landmark {
+            SewingLandmark::Notch(notch) => Some(notch),
+            SewingLandmark::Turn(_) => None,
+        })
     }
 
     /// Number of registered topology references in the current structural snapshot.
@@ -473,6 +482,7 @@ impl<H: DesignReferenceHost, A: CommandAuthoritySource> CommandBus<H, A> {
                     pieces: structure.pieces().pieces(),
                     cut_copies: structure.cut_plan().copies(),
                     materials: inputs.materials().materials(),
+                    landmarks: self.state.sewing().landmarks(),
                     topology_registrations: structure.topology().registration_count(),
                     draft_source: (!draft_source.is_empty()).then_some(draft_source),
                     authored_draft_pieces: self.state.authored_draft_pieces(),

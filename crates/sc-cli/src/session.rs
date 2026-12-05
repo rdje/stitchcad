@@ -1705,6 +1705,7 @@ impl<R: Repository> Session<R> {
             self.actor,
             self.identities,
             &self.authorities,
+            vec![],
         )
         .map_err(fail)?;
         bus.resume_issuance(maximum, sequence)
@@ -3307,6 +3308,7 @@ impl<R: Repository> Session<R> {
             self.actor,
             self.identities,
             &self.authorities,
+            vec![],
         )
         .map_err(fail)?;
         bus.resume_issuance(maximum, CommandAuditSequence::from_revision(sequence))
@@ -3561,6 +3563,7 @@ fn new_bus(
     actor: CommandActorClaim,
     identities: Identities,
     authorities: &[CommandAuthority],
+    reserve: Vec<EntityId>,
 ) -> Result<CommandBus<DesignSources, LocalOperator>, String> {
     let scope = CommandScope::new(
         design,
@@ -3584,7 +3587,7 @@ fn new_bus(
             actor,
             grants: vec![grant],
         },
-        vec![],
+        reserve,
         capacity(MAX_ACTIONS),
         capacity(UNDO_DEPTH),
         capacity(MAX_ACTIONS),
@@ -3957,8 +3960,15 @@ impl<R: Repository> Running<R> {
             None,
         )
         .map_err(Failure::session)?;
-        let bus = new_bus(garment, design, actor, identities, &caller.authorities)
-            .map_err(Failure::session)?;
+        let bus = new_bus(
+            garment,
+            design,
+            actor,
+            identities,
+            &caller.authorities,
+            vec![],
+        )
+        .map_err(Failure::session)?;
         let (mut store, _) =
             ProjectStore::open(repository).map_err(|error| Failure::session(error.to_string()))?;
         // A project already here keeps whatever this session does not author.
@@ -5232,6 +5242,125 @@ mod tests {
     }
 
     #[test]
+    fn typed_notch_inspection_follows_the_current_history_snapshot() {
+        use sc_core::command::{AddNotch, CommandPreviewError};
+        use sc_core::ontology::{EdgeAnchor, Param, Rational};
+
+        let value = |text| sc_store::parse(text).expect("fixture JSON");
+        let (session, draft) = bound_panel_session();
+        let mut running = Running::open(&session, sc_store::MemoryRepository::new()).expect("open");
+        running.step(&draft).expect("publish initial panel");
+        let state = &mut running.state;
+        let panel = state
+            .bus
+            .state()
+            .inputs()
+            .structure()
+            .pieces()
+            .pieces()
+            .first()
+            .expect("panel");
+        let edge = panel
+            .definition()
+            .boundary
+            .first()
+            .expect("boundary edge")
+            .edge;
+        let param = Param::new(Rational::new(1, 3).expect("one third")).expect("edge parameter");
+        let bindings = value(
+            r#"{
+          "style":"00000000000000000000000001",
+          "sample":{"depth":"00000000000000000000000002","width":"00000000000000000000000003"},
+          "production":{"depth":"00000000000000000000000004","width":"00000000000000000000000005"},
+          "encoding":"00000000000000000000000006"
+        }"#,
+        );
+        let notch = AddNotch::new(
+            panel.id(),
+            EdgeAnchor { edge, param },
+            sc_artifacts::read_notch_profile_bindings(&bindings).expect("logical binding IDs"),
+        );
+        let group = CommandGroupId::from_entity_id(
+            state
+                .identities
+                .issue(&mut state.next_id)
+                .expect("group identity"),
+        );
+        let command = CommandIdempotencyKey::from_entity_id(
+            state
+                .identities
+                .issue(&mut state.next_id)
+                .expect("command identity"),
+        );
+        let context = CommandMutationContext::new(
+            state.design,
+            state.actor,
+            state.revision(),
+            command,
+            Some(group),
+        );
+        let edit = CommandMutation::new(context, MutationPayload::AddNotch(notch));
+        let group = CommandMutationGroup::new(group, vec![edit]).expect("notch group");
+        let no_reserve = state
+            .bus
+            .commit_group(&group)
+            .expect_err("requires a reserve");
+        let CommandGroupCommitError::Preparation(issue) = no_reserve else {
+            panic!("expected preparation refusal");
+        };
+        let CommandGroupPreviewError::Mutation { issue, .. } = *issue else {
+            panic!("expected member refusal");
+        };
+        assert!(matches!(
+            *issue,
+            CommandPreviewError::Identity(IdError::Exhausted)
+        ));
+
+        let id = state
+            .identities
+            .issue(&mut state.next_id)
+            .expect("reserved notch identity");
+        state.bus = new_bus(
+            state.bus.state().clone(),
+            state.design,
+            state.actor,
+            state.identities,
+            &state.authorities,
+            vec![id],
+        )
+        .expect("fixture bus with an available identity");
+        let accepted = state.bus.commit_group(&group).expect("typed notch commit");
+        state.record_edit(group, accepted.entry().commit().history());
+        state.pattern = None;
+        let inspect = |running: &Running<sc_store::MemoryRepository>| {
+            let report = running.inspect_draft_pieces().expect("current inspection");
+            let model = report.as_object().expect("draft report")["published_model"]
+                .as_object()
+                .expect("published model");
+            model.get("notches").expect("published notches").clone()
+        };
+        let record = inspect(&running);
+        let notches = record.as_list().expect("notch list");
+        let [row] = notches else { panic!("one notch") };
+        let row = row.as_object().expect("notch row");
+        assert_eq!(row["id"], Value::Text(id.to_string()));
+        assert_eq!(row["piece_id"], Value::Text(notch.piece().to_string()));
+        assert_eq!(row["at"].as_text(), Some("1/3"));
+        let edge_ref = row["edge"].as_object().expect("edge reference");
+        assert_eq!(edge_ref["creator"], Value::Text(edge.creator().to_string()));
+        assert_eq!(edge_ref["tag"].as_int(), Some(i64::from(edge.tag().get())));
+        assert_eq!(row["profile_bindings"], bindings);
+        running
+            .step(&value(r#"{"do":"undo"}"#))
+            .expect("undo notch");
+        assert_eq!(inspect(&running), Value::List(Vec::new()));
+        running
+            .step(&value(r#"{"do":"redo"}"#))
+            .expect("redo notch");
+        assert_eq!(inspect(&running), record);
+    }
+
+    #[test]
     fn structural_draft_is_current_across_reflow_replacement_and_reopen() {
         let value = |text| sc_store::parse(text).expect("fixture JSON");
         let (session, draft) = bound_panel_session();
@@ -5474,6 +5603,7 @@ mod tests {
             actor,
             identities,
             &[CommandAuthority::Inspect, CommandAuthority::Commit],
+            vec![],
         )
         .expect("a bus");
         assert_eq!(

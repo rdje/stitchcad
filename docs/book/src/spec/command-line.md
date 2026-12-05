@@ -106,7 +106,14 @@ reports an open published model with an empty copy list.
 | `piece_ids` | Structural Piece identities in authored order |
 | `copies` | Named physical copies, with their IDs, owning Piece IDs and orientations |
 | `material_ids` | Material catalog identities at the inspected revision |
+| `notches` | Committed semantic notch identities, owning Piece IDs, edge anchors and symbolic profile bindings |
 | `endpoint_registrations` | Number of registered topology references in the published snapshot |
+
+A semantic notch carries the creating operation and local tag of its
+original edge. Its parameter is exact text such as `"1/3"`. For example,
+Undo removes a newly committed notch from the list and Redo restores the
+same identity and anchor. Rendering the stored marks and preserving them
+through reopen are separate steps of the metadata workflow.
 
 Each row has an `id` assigned when its piece is authored. For example,
 moving `waistband` earlier in the authored list keeps its ID. Undo and

@@ -43,7 +43,9 @@ fn kind_name(kind: MarkKind) -> &'static str {
     }
 }
 
-fn notch_bindings_value(bindings: NotchProfileBindings) -> Value {
+/// Encode the symbolic profile bindings held by a semantic notch.
+#[must_use]
+pub fn notch_profile_bindings_value(bindings: NotchProfileBindings) -> Value {
     let reference = |item: ProfileParameterRef| text(&item.id().to_string());
     let dimensions = |items: NotchDimensionBindings| {
         object(vec![
@@ -104,7 +106,8 @@ fn piece_value(piece: &DrawnPiece) -> Value {
                             ("toward", point(mark.toward)),
                         ];
                         if let MarkKind::ProfileNotch(bindings) = mark.kind {
-                            fields.push(("profile_bindings", notch_bindings_value(bindings)));
+                            fields
+                                .push(("profile_bindings", notch_profile_bindings_value(bindings)));
                         }
                         object(fields)
                     })

@@ -146,7 +146,9 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.matrix.book` `done` (1433, D539).
 - ID: `G5-SHELLS.9.metadata.atomic-adapters` `in_progress` (persist and expose the registry's material, measurement and notch group, preview, replay and history).
 - ID: `G5-SHELLS.9.metadata.atomic-adapters.material-source` `done` (1434, D540).
-- ID: `G5-SHELLS.9.metadata.atomic-adapters.notch-source` `pending` (bind typed notch identity and anchor to persisted draft geometry).
+- ID: `G5-SHELLS.9.metadata.atomic-adapters.notch-source` `in_progress` (bind typed notch identity and anchor to persisted draft geometry).
+- ID: `G5-SHELLS.9.metadata.atomic-adapters.notch-inspection` `done` (1435, D542).
+- ID: `G5-SHELLS.9.metadata.atomic-adapters.notch-reserve` `pending` (D541). Session construction supplies an empty identity reserve. Bind a finite, nonreusing reserve before enabling AddNotch previews and commits.
 - ID: `G5-SHELLS.9.matrix.build-cache` `done` (1429, D526).
 - ID: `G5-SHELLS.9.matrix.cli-format` `done` (1430, D528).
 - ID: `G5-SHELLS.9.matrix.cli-lint` `done` (1431, D534).
@@ -174,15 +176,16 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.metadata.atomic-adapters.notch-source` | `pending` | Preserve the typed notch and exact edge anchor across reopen. |
+| 1 | `SPINE.24.conformance` | `pending` | The push cadence is due. Migrate generated outputs before publication. |
+| 2 | `G5-SHELLS.9.metadata.atomic-adapters.notch-source` | `in_progress` | Carry notch records through save, reopen and drawing. |
 ## Acceptance Checklist
-### G5-SHELLS.9.metadata.atomic-adapters.material-source
-- [x] Root cause — actual AssignMaterial commit changed the canonical Piece, but the session read the old material from draft source (fixture rc=101).
-- [x] Addressed — the fixture checks exact material intent in inspectors, history, cleared reflow and a saved reopen (rc=0).
-- [x] No regression — eight CLI lib cases, two MCP cases and strict CLI lib lint pass (rc=0).
+### G5-SHELLS.9.metadata.atomic-adapters.notch-inspection
+- [x] Root cause — a committed typed notch was absent from draft inspection (CLI fixture rc=101). The empty default reserve separately refuses with Identity(Exhausted), D541.
+- [x] Addressed — the authorized snapshot exposes exact notch ID, Piece, edge, 1/3 parameter and profile bindings across Undo/Redo (rc=0).
+- [x] No regression — two MCP inspection/reflow cases and nine canonical artifact cases pass (rc=0).
 
 D533: `git show 922331b1:docs/tasks/G5-SHELLS.md`. D535/D536: `git show 7f01d162:docs/tasks/G5-SHELLS.md`.
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1434.
+Seed `0e468ab0`. STITCHCAD-G1-1435.

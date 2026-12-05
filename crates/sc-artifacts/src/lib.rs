@@ -24,7 +24,8 @@ mod seams;
 mod pdf_examples {}
 
 pub use canonical::{
-    from_canonical_text, read_notch_profile_bindings, to_canonical_text, CanonicalError,
+    from_canonical_text, notch_profile_bindings_value, read_notch_profile_bindings,
+    to_canonical_text, CanonicalError,
 };
 
 /// Version of the crate providing the canonical pattern codec.

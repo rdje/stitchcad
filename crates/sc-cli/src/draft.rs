@@ -1,9 +1,9 @@
 //! Drafts pieces from a session's description and the recipe's evaluated values: boundaries, allowances, marks and labels.
 use crate::release_manifest::{read_cut_instructions, read_material_assignment};
 use sc_artifacts::{
-    along, read_notch_profile_bindings, stretch, stretch_length, walk, ButtonPair, Closure,
-    ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam,
-    SeamSide, Text, WALK_TOLERANCE,
+    along, notch_profile_bindings_value, read_notch_profile_bindings, stretch, stretch_length,
+    walk, ButtonPair, Closure, ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind,
+    Pattern, Pocket, Repair, Seam, SeamSide, Text, WALK_TOLERANCE,
 };
 use sc_core::command::CommandPieceList;
 use sc_core::design::{DesignGarment, DesignInputs};
@@ -324,11 +324,37 @@ fn published_model_record(
         .iter()
         .map(|material| Value::Text(material.id().to_string()))
         .collect();
+    let notches = snapshot
+        .notches()
+        .map(|notch| {
+            let definition = notch.definition();
+            Value::Object(BTreeMap::from([
+                ("id".to_owned(), Value::Text(definition.id.to_string())),
+                (
+                    "piece_id".to_owned(),
+                    Value::Text(notch.piece().to_string()),
+                ),
+                (
+                    "edge".to_owned(),
+                    Value::Object(edge_reference_fields(definition.anchor.edge)),
+                ),
+                (
+                    "at".to_owned(),
+                    Value::Text(definition.anchor.param.as_rational().to_string()),
+                ),
+                (
+                    "profile_bindings".to_owned(),
+                    notch_profile_bindings_value(definition.representation),
+                ),
+            ]))
+        })
+        .collect();
     Ok(Value::Object(BTreeMap::from([
         ("state".to_owned(), Value::Text(state.token().to_owned())),
         ("piece_ids".to_owned(), Value::List(piece_ids)),
         ("copies".to_owned(), Value::List(copies)),
         ("material_ids".to_owned(), Value::List(material_ids)),
+        ("notches".to_owned(), Value::List(notches)),
         (
             "endpoint_registrations".to_owned(),
             Value::Int(endpoint_registrations),
