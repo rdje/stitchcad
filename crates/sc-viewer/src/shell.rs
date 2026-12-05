@@ -834,6 +834,7 @@ impl Shell {
         if let Some(pattern) = self.running.pattern() {
             self.scene = PatternScene::from_pattern(pattern)
                 .map_err(|error| Failure::usage(&error.to_string()))?;
+            self.authored_draft = None;
         }
         self.selected = None;
         Ok(())

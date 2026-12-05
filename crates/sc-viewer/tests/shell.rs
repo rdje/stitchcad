@@ -409,9 +409,8 @@ fn an_undrawable_saved_draft_retains_authored_pieces() {
     assert_eq!(viewer.project_snapshot_image().expect("snapshot"), image);
 }
 
-#[test]
-fn opening_a_bound_draft_returns_named_cut_copies() {
-    let session = parse(
+fn bound_panel_session() -> Value {
+    parse(
         r#"{
       "format":1,"design":"01ARZ3NDEKTSV4RRFFQ69G5FAV",
       "inputs":[{"token":"w","um":90000},{"token":"h","um":60000}],
@@ -437,7 +436,12 @@ fn opening_a_bound_draft_returns_named_cut_copies() {
       },{"do":"save"}]
     }"#,
     )
-    .expect("bound panel");
+    .expect("bound panel")
+}
+
+#[test]
+fn opening_a_bound_draft_returns_named_cut_copies() {
+    let session = bound_panel_session();
     let mut repository = MemoryRepository::new();
     replay(&session, &mut repository).expect("save the panel");
     let image = image_to_text(&repository);
@@ -506,6 +510,48 @@ fn opening_a_bound_draft_returns_named_cut_copies() {
         hex(file["hex"].as_text().expect("export bytes")),
         file_of(&repository, "exports/panel.json")
     );
+}
+
+#[test]
+fn repairing_an_undrawable_panel_restores_its_piece_inspector() {
+    let Value::Object(mut session) = bound_panel_session() else {
+        panic!("bound panel session");
+    };
+    let Some(Value::List(steps)) = session.get_mut("steps") else {
+        panic!("panel steps");
+    };
+    steps.insert(
+        1,
+        parse(r#"{"do":"change","token":"w","um":0}"#).expect("zero-width edit"),
+    );
+    let mut disk = MemoryRepository::new();
+    replay(&Value::Object(session), &mut disk).expect("save an open panel");
+    let mut viewer =
+        Shell::open_project(&image_to_text(&disk), SIZE).expect("open with authored fallback");
+    let fallback = viewer.opening_state();
+    let fallback = fallback.as_object().expect("fallback state");
+    assert!(failed(fallback));
+    assert_eq!(fallback["piece_list"], Value::List(Vec::new()));
+    assert!(fallback.contains_key("authored_draft"));
+
+    let edit = act(&mut viewer, r#"{"do":"change","token":"w","um":110000}"#);
+    assert!(!failed(&edit), "{}", status(&edit));
+    assert_eq!(edit["revision"].as_text(), Some("2"));
+    assert_eq!(edit["piece_count"], Value::Int(1));
+    let ready = viewer.opening_state();
+    let ready = ready.as_object().expect("repaired state");
+    let pieces = ready["piece_list"].as_list().expect("current pieces");
+    assert_eq!(pieces.len(), 1);
+    let panel = pieces[0].as_object().expect("repaired panel");
+    assert_eq!(panel["name"].as_text(), Some("panel"));
+    assert_eq!(
+        panel["cut_copies"]
+            .as_list()
+            .expect("physical copies")
+            .len(),
+        2
+    );
+    assert!(!ready.contains_key("authored_draft"));
 }
 
 #[test]

@@ -93,7 +93,14 @@ Requests without settings use the usual per-garment quote path.
 
 ## A value that cannot be drawn
 
-If an edit gives a value the draft refuses, such as a negative allowance, the shell takes it back through the bus and shows why, so it never holds a Design it cannot show. Those are real steps, `change` then `undo`, and the failed draft changed nothing, so the recording still replays.
+If an edit makes a drawable draft undrawable, such as setting a negative
+allowance, the shell uses Undo and reports the failed redraw. The
+recording contains the change and its Undo, so it still replays.
+
+A saved draft that is already undrawable opens with its authored pieces
+available for inspection. Correct the input that blocks the drawing
+and the inspector returns to the current Piece list with its named
+copies as soon as the redraw succeeds.
 
 For a bound 90 mm panel, widen it to 110 mm and use Undo and Redo to
 compare both outlines. A zero-width edit reports the failed redraw and
