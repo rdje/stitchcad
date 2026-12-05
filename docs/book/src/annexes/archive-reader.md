@@ -121,8 +121,8 @@ bash scripts/history_archive.sh prove-source window11
 Proofs need local Git objects. Children validate inputs and clear repository and configuration
 overrides. The retention check compares restored windows and catalogs against the published
 revision and checks authored drafts against HEAD. Keep authored drafts in Git until a replacement
-has a published source. The retention check rejects a commit that removes a draft whose only
-replacement is a local archive output.
+has a published source. The retention check reads the active Git index and refuses edits or
+removals of existing drafts whose only replacement would be a local archive output.
 
 The receipt continuity check also exercises the staged400-byte task-line boundary with ASCII and
 UTF-8, reconstructs the original whole D209 receipt after whitespace folding, and compares its sealed

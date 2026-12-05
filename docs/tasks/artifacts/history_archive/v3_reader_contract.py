@@ -119,6 +119,26 @@ def recovery_controls(api, profile, work, files, records, sources):
     print('archive recovery: fresh, repeated, conflicting, resumed and offline controls passed')
 
 
+def draft_index_controls(api, work):
+    environment = api['archive_git_environment']()
+    if api['archive_baseline'](ROOT, 'HEAD', environment) != api['RECOVERY_REVISION']:
+        return
+    name = min(api['_git_paths'](ROOT, api['_head_revision'](ROOT)))
+    original = (ROOT / name).read_bytes()
+    environment['GIT_INDEX_FILE'] = str(work / 'draft-index')
+    git = ['git', '-C', str(ROOT)]
+    subprocess.run([*git, 'read-tree', 'HEAD'], env=environment, check=True)
+    command = [sys.executable, '-I', '-B', str(READER), '--root', str(ROOT), 'verify-retention']
+    subprocess.run(command, env=environment, check=True, capture_output=True)
+    replacement = subprocess.check_output([*git, 'rev-parse', 'HEAD:README.md'], env=environment).decode().strip()
+    for update in (['--cacheinfo', '100644,' + replacement + ',' + name], ['--force-remove', '--', name]):
+        subprocess.run([*git, 'update-index', *update], env=environment, check=True)
+        result = subprocess.run(command, env=environment, capture_output=True)
+        assert result.returncode == 1 and b'retain authored archive drafts in Git' in result.stderr
+    assert (ROOT / name).read_bytes() == original
+    print('archive draft protection: clean alternate index passed; staged edit and removal refused')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', nargs='?', default='.')
@@ -417,6 +437,7 @@ def main():
     assert all(path.read_bytes() == data for path, data in frozen.items()), 'original source drift'
     if source == ROOT:
         recovery_controls(api, profile, work, current_files, current_records, sources)
+        draft_index_controls(api, work)
     print('v3 reader: %d physical controls/0 failures; profile-free inventory, Git-free CLI, native tar/tree hashes and full materialization exact' % count)
     print('owned fixtures retained: ' + work.relative_to(ROOT).as_posix())
 

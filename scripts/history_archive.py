@@ -976,6 +976,20 @@ def _committed_master(root):
     return recovered, baseline
 
 
+def guard_draft_index(root):
+    environment = metadata_environment(root)
+    index = os.environ.get('GIT_INDEX_FILE')
+    if index is not None:
+        # Retention reads use committed Git objects, but the commit must be checked against its actual index.
+        path = root / index
+        require(path.is_file() and path.stat().st_dev == root.stat().st_dev, 'invalid local Git index')
+        environment['GIT_INDEX_FILE'] = str(path)
+    changed = subprocess.check_output(['git', '-C', str(root), 'diff', '--cached', '--no-renames', '--diff-filter=DMT',
+                                       '--name-only', '-z', '--', 'docs/history'], env=environment).decode().split('\0')
+    require(not any(SEGMENT.fullmatch(path) for path in changed),
+            'retain authored archive drafts in Git until their replacement has a published source')
+
+
 def guard_committed(root):
     """Preserve every committed byte, including an explicit validated v1-to-v2 relocation."""
     root = archive_root(root)
@@ -991,11 +1005,7 @@ def guard_committed(root):
         _guard_v3(root, old, result.stdout, baseline)
         _guard_raw_records(root)
         if baseline == RECOVERY_REVISION and root == PROJECT:
-            removed = subprocess.check_output(['git', '-C', str(root), 'diff', '--cached', '--no-renames', '--diff-filter=D',
-                                               '--name-only', '-z', '--', 'docs/history'],
-                                              env=metadata_environment(root)).decode().split('\0')
-            require(not any(SEGMENT.fullmatch(path) for path in removed),
-                    'retain authored archive drafts in Git until their replacement has a published source')
+            guard_draft_index(root)
         return
     if _uses_v2(root):
         _guard_v2(root, old, result.stdout)

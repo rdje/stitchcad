@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1449 — guard archive drafts in the active Git index (D550)
+
 ## STITCHCAD-G1-1448 — prepare the archive once per checkout
 Restored 62 generated files and verified all 1550 records offline (D549).
 

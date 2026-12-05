@@ -117,6 +117,9 @@ mechanically-enforced form:
   Acceptance: account for artifacts added and later removed, record any unavailable historical replay,
     and coordinate any published-history rewrite explicitly. Remove the transitional index exceptions when migration is complete.
 
+- ID: `SPINE.24.history.draft-index`
+  Status: `done` (1449, D550). Active index checks refuse staged edits and removals, including with GIT_INDEX_FILE.
+
 - ID: `SPINE.6`
   Status: `done`
   Goal:completed;[whole scope/proofs](../history/stitchcad-devnotes-part1095.md).
@@ -490,12 +493,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.archive
-- [x] Root cause — cold `verify` refuses missing windows.json (rc=1). See preflight b041a66e.
-- [x] Addressed — `prepare` restores 62 files, verifies 1550 records, and repeats with zero writes (rc=0). Offline output matches existing bytes.
-- [x] No regression — `v3_reader_contract.py` passes 46 physical controls and fresh, retry, conflict and offline checks (rc=0). Artifact index self-test refuses forced additions.
+### SPINE.24.history.draft-index
+- [x] Root cause — `verify-retention` passed with a draft deletion staged in GIT_INDEX_FILE (rc=0).
+- [x] Addressed — `draft_index_controls` observes a clean alternate index pass and staged edit/removal refusals (rc=1 each).
+- [x] No regression — `verify-retention` still accepts the untouched checkout with 1550 records (rc=0).
 
-Earlier migration checks: `git show ba761bd2:docs/tasks/SPINE.md`.
+Earlier migration checks: `git show f7180ffa:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census
