@@ -258,6 +258,12 @@ That reader shares the writer's idea of what a PDF means, so the file also has t
 
 The recorded measurements above are within one pixel. Each new run writes its own readings, renderer versions, and tolerances to `target/printed_square/measured.tsv`. On macOS, the Swift module cache also stays under `target/printed_square/`. The check draws squares of 99 and 100.2 mm and requires both to fail. In earlier controls, scaling the writer by 0.1% or shifting its sheets by 0.3 mm caused the check to fail.
 
+Use a project-local Cargo directory to build and run the check's executable in isolation.
+
+```bash
+CARGO_TARGET_DIR=target/renderer-checks bash docs/tasks/artifacts/printed_square/run_printed_square.sh
+```
+
 **This measures pixels, not paper.** A printer has its own error, which only a ruler shows, and the units chapter keeps those two checks apart. [Physical evaluation](physical-evaluation.md) says how to measure it. **Hosted Linux has not run it yet.** It installs poppler for that, so it will be a third engine at the next push.
 
 ## Names used in this chapter

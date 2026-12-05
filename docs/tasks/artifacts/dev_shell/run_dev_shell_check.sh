@@ -28,7 +28,7 @@ cargo build --release --target wasm32-unknown-unknown -p sc-viewer > "$STORE/bui
   || { echo "dev shell: the module does not build; see $STORE/build-wasm.log" >&2; exit 1; }
 cargo build -p sc-cli > "$STORE/build-native.log" 2>&1 \
   || { echo "dev shell: the program does not build; see $STORE/build-native.log" >&2; exit 1; }
-cp target/wasm32-unknown-unknown/release/sc_viewer.wasm "$STORE/site/"
+cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/sc_viewer.wasm" "$STORE/site/" || exit 1
 cp conformance/reference-skirt/session.json "$STORE/site/session.json"
 cp crates/sc-viewer/shell/annotations.js crates/sc-viewer/shell/viewport.js "$STORE/site/"
 cp docs/tasks/artifacts/dev_shell/drive.js "$STORE/site/drive.js"
@@ -51,7 +51,7 @@ import threading
 
 STORE = pathlib.Path("target/dev_shell_check").resolve()
 SITE = STORE / "site"
-PROGRAM = pathlib.Path("target/debug/stitchcad").resolve()
+PROGRAM = pathlib.Path(os.environ["CARGO_TARGET_DIR"]) / "debug" / "stitchcad"
 TIMEOUT = 180
 KINDS = {".wasm": "application/wasm", ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json"}
 

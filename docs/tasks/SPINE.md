@@ -92,8 +92,11 @@ mechanically-enforced form:
   The mandatory 50-commit distance report is part of this checkpoint.
 
 - ID: `SPINE.24.conformance.renderer-paths`
+  Status: `done` (1442, D546). The viewer, replay and PDF checks use the selected Cargo directory.
+
+- ID: `SPINE.24.conformance.viewer-capture`
   Status: `pending`
-  Goal: D546 (P1 before gate). With `CARGO_TARGET_DIR=target/other`, PDF and viewer checks still read `target/debug` or `target/wasm32-unknown-unknown`. Use the selected build store for both.
+  Goal: retire the tracked viewer screenshot after the fresh browser capture.
 
 - ID: `SPINE.24.prepush-format`
   Status: `pending` (D544, P1 before full gate).
@@ -393,7 +396,7 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.conformance.renderer-paths` | `pending` | Launch the renderers from the selected build store. |
+| 0 | `SPINE.24.conformance.viewer-capture` | `pending` | Retire the generated screenshot. |
 | 0–6 | Foundational checks | `done` | `98088687:docs/tasks/SPINE.md` |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
@@ -414,7 +417,7 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 | — | `SPINE.19` | `pending` | the archive verifier is ledger-agnostic (D40, found by the first non-changelog rollover). Deferred behind product work: the digest leg already covers every segment, so silent content drift is caught and only the coverage and pointer claims are not |
 | done | `SPINE.23v` | `done` | exact head/jobs/guard log success; G1 namespace resumes |
 | done | `SPINE.21b` | `done` | due cleanup discharged; product G1 .5b.1 resumes |
-| — | `SPINE.21` | `done` | the cleanup cadence is recurring, and a recurring obligation with no leaf is one somebody rediscovers: taken between two product slices because the 24-hour mark falls inside this one |
+| — | `SPINE.21` | `done` | Recurring cleanup. `76ca03ef:docs/tasks/SPINE.md` |
 
 ## Decisions
 
@@ -484,12 +487,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.conformance.printed-square
-- [x] Root cause — `cmp` matched the 3338-byte index blob (rc=0). `run_printed_square.sh` warned that Swift could not build and emitted only 17 xpdf readings.
-- [x] Addressed — run_printed_square.sh with a local Swift cache measured 34 rows, 17 per renderer, within one pixel (rc=0).
-- [x] No regression — the recipe caught both wrong square sizes. Shell syntax, book render and censuses pass (rc=0).
+### SPINE.24.conformance.renderer-paths
+- [x] Root cause — `shasum -a 256` showed distinct default and isolated CLI builds, while both launch paths were fixed to target (rc=0).
+- [x] Addressed — shell traces show the isolated CLI and Wasm paths. The served Wasm matches the isolated build (cmp rc=0).
+- [x] No regression — the PDF check passed 34 readings and two wrong squares. Chrome 158 passed 27 checks including native replay (rc=0).
 
-Earlier migration checks: `git show 848edb95:docs/tasks/SPINE.md`.
+Earlier migration checks: `git show 76ca03ef:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census

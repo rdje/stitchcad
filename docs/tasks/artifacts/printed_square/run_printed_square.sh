@@ -27,7 +27,7 @@ STORE=target/printed_square
 rm -rf "$STORE"
 mkdir -p "$STORE"
 cargo build -q -p sc-cli > "$STORE/build.log" 2>&1 || { echo "printed square: the program does not build; see $STORE/build.log" >&2; exit 1; }
-target/debug/stitchcad replay conformance/reference-skirt/session.json "$STORE/project" > "$STORE/transcript.json" \
+"$CARGO_TARGET_DIR/debug/stitchcad" replay conformance/reference-skirt/session.json "$STORE/project" > "$STORE/transcript.json" \
   || { echo "printed square: the session failed; see $STORE/transcript.json" >&2; exit 1; }
 if command -v swiftc >/dev/null 2>&1; then
   cat > "$STORE/render.swift" <<'SWIFT'

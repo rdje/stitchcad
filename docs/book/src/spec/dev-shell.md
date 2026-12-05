@@ -122,12 +122,18 @@ Building this found a real defect in the session: after a change, `export_patter
 ```text
 $ cargo test -p sc-viewer --test shell
 $ bash docs/tasks/artifacts/dev_shell/run_dev_shell_check.sh
-dev shell: 27 checks held in Google Chrome 156.0.8078.80, drawn with WebGPU
+dev shell: 27 checks held in Google Chrome 158.0.8127.108, drawn with WebGPU
 ```
 
 The first holds the logic on the reference skirt: the coverage table, the recording, refused values, picks at several zooms, and zooming back to exactly the same lines. The second loads the real page in real Chrome and sends real events to the real controls: typing in a field, clicking buttons, turning the wheel, dragging and clicking the drawing. It reads pixels back from what the renderer drew, then replays the page's recording with the native program and compares the five exported files byte for byte.
 
 **What this does not show.** Headless Chrome paints offscreen, so no frame has reached a display in this check, and a person has not yet used it. Hosted Linux first ran it on 2026-11-08 and two checks failed there: the page trusted a WebGPU that drew nothing, and the ink check counted a transparent pixel as ink, so one check had passed on nothing. Both are fixed. Here, with the GPU switched off, WebGPU stops and the 2D canvas draws, and all 27 checks hold. On 2026-11-09 the hosted Linux runner passed it too, though a passing check does not print which renderer drew there. Speed on the reference skirt is not measured here, because [the canvas spike](canvas-hosting.md) measured a much larger corpus.
+
+The browser check uses one Cargo directory for the Wasm viewer and its native replay executable. This command selects an isolated build directory.
+
+```bash
+CARGO_TARGET_DIR=target/renderer-checks bash docs/tasks/artifacts/dev_shell/run_dev_shell_check.sh
+```
 
 ## Names used in this chapter
 
