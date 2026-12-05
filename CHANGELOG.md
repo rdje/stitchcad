@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1426 — verify panel reflow in the development viewer
+
 ## STITCHCAD-G1-1425 — verify published panel reflow across adapters
 
 ## STITCHCAD-G1-1424 — report discarded history
@@ -848,7 +850,6 @@ Producer inventory and its local environment reconciled for 370 sources. `git sh
 ## STITCHCAD-G1-0961 — save director-requested clean pause
 ## STITCHCAD-G1-0960 — bind complete original Closure placement sources
 ## STITCHCAD-G1-0959 — compose complete original Closure placement work
-Verified canonical notion and current-copy work. `git show 4eaf2638 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0958 — bind original Closure instance and canonical notion members
 Original instance and notion joins verified. `git show efbd6856 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0957 — retain complete closed protocols before physical relations

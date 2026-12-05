@@ -95,6 +95,13 @@ Requests without settings use the usual per-garment quote path.
 
 If an edit gives a value the draft refuses, such as a negative allowance, the shell takes it back through the bus and shows why, so it never holds a Design it cannot show. Those are real steps, `change` then `undo`, and the failed draft changed nothing, so the recording still replays.
 
+For a bound 90 mm panel, widen it to 110 mm and use Undo and Redo to
+compare both outlines. A zero-width edit reports the failed redraw and
+restores the 110 mm outline. After exporting, reopening the saved
+project keeps both physical copy IDs. The replay check compares the
+viewer recording's saved project and canonical drawing byte for byte
+with the command-line result.
+
 Building this found a real defect in the session: after a change, `export_pattern` wrote the drawing from before the change, with the old revision on it (D396). A change, an undo, a redo or a reopen now clears the drawing, and an export without a new draft is refused.
 
 ## What draws it

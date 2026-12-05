@@ -113,9 +113,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.6.parameter-options.native` `done` (1242).
 - ID: `G5-SHELLS.6.parameter-numbers.web` `done` (1243).
 - ID: `G5-SHELLS.6.parameter-numbers.native` `done` (1244).
-- ID: `G5-SHELLS.6.targets` `done` (1245).
-- ID: `G5-SHELLS.6.targets.web` `done` (1246).
-- ID: `G5-SHELLS.6.targets.native` `done` (1247).
+- Closed target leaves (1245–47): `git show 2aba0269:docs/tasks/G5-SHELLS.md`.
 - Five closed rule-order leaves (1248–52, D515): `git show 2262fb3d:docs/tasks/G5-SHELLS.md`.
 - Six closed rule leaves (1253–58): `git show 3cb17b11:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.6.evidence-boolean-scope` `done` (1259, D516 P2).
@@ -140,7 +138,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.metadata` `in_progress` (atomic edits and history through adapters).
 - ID: `G5-SHELLS.9.metadata.history-report` `done` (1424, D535/D536).
 - ID: `G5-SHELLS.9.metadata.reflow-parity` `done` (1425, CLI/API/MCP).
-- ID: `G5-SHELLS.9.metadata.dev-shell` `pending` (D524, viewer edits and replay).
+- ID: `G5-SHELLS.9.metadata.dev-shell` `done` (1426, viewer edits and replay).
+- ID: `G5-SHELLS.9.metadata.dev-shell.recovery` `pending` (D538 P2). Open a valid panel saved with width zero, then correct the width. The scene has one piece but the inspector list is empty (shell probe rc=101). A successful redraw leaves the fallback set. Clear it only after the scene is ready.
 - ID: `G5-SHELLS.9.metadata.stale-diagnostic` `pending` (D537 P2 before matrix). The reflow fixture submits revision 2 after Undo to 1. All three adapters refuse without mutation, but expose `refused`, losing the command-layer §5 distinction and intervening command context. Carry the typed refusal to callers.
 - ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
 - ID: `G5-SHELLS.9.matrix.build-cache` `pending` (D526 P2 before matrix). Workspace shell test after native used the shared unversioned `libsc_viewer.rlib` with a different `sc_store` identity (E0308, rc=101). `rustc -Zls=root` shows distinct metadata. Isolated target works. Split producer stores and prove sequential builds.
@@ -170,15 +169,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.metadata.dev-shell` | `pending` | Verify viewer edits and replay against the published model. |
+| 1 | `G5-SHELLS.9.metadata.dev-shell.recovery` | `pending` | Restore current inspection after repairing an undrawable saved draft. |
 ## Acceptance Checklist
-### G5-SHELLS.9.metadata.reflow-parity
-- [x] Root cause — the shared panel fixture without an assembly layer reported an open inventory (rc=101).
-- [x] Addressed — `published_panel_reflows_through_cli_api_and_mcp_at_the_same_revisions` checks identity, revision and identical saved bytes (rc=0).
-- [x] No regression — saved cut scope and agent recording replay pass (2 cases, rc=0).
+### G5-SHELLS.9.metadata.dev-shell
+- [x] Root cause — the opening fixture covered copy names only. The new zero-width arm checks the failed redraw and restored geometry in the shell test (rc=0).
+- [x] Addressed — `opening_a_bound_draft_returns_named_cut_copies` checks edits, history, reopen and exact replay (rc=0).
+- [x] No regression — three Rust shell cases and fresh Wasm-to-CLI replay match five saved files (rc=0).
 
 D533: `git show 922331b1:docs/tasks/G5-SHELLS.md`. D535/D536: `git show 7f01d162:docs/tasks/G5-SHELLS.md`.
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1425.
+Seed `0e468ab0`. STITCHCAD-G1-1426.

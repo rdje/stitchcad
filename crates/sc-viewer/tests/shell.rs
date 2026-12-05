@@ -441,7 +441,7 @@ fn opening_a_bound_draft_returns_named_cut_copies() {
     let mut repository = MemoryRepository::new();
     replay(&session, &mut repository).expect("save the panel");
     let image = image_to_text(&repository);
-    let viewer = Shell::open_project(&image, SIZE).expect("open the bound panel");
+    let mut viewer = Shell::open_project(&image, SIZE).expect("open the bound panel");
     let recording = viewer.recording();
     let state = viewer.opening_state();
     let state = state.as_object().expect("opening state");
@@ -459,6 +459,53 @@ fn opening_a_bound_draft_returns_named_cut_copies() {
     assert_eq!(second["orientation"].as_text(), Some("reflected"));
     assert_eq!(viewer.recording(), recording);
     assert_eq!(viewer.project_snapshot_image().expect("snapshot"), image);
+
+    let original_cut = cuts(state);
+    let widened = act(&mut viewer, r#"{"do":"change","token":"w","um":110000}"#);
+    assert!(!failed(&widened), "{}", status(&widened));
+    assert_eq!(widened["revision"].as_text(), Some("1"));
+    let wider_cut = cuts(&widened);
+    assert_ne!(wider_cut, original_cut);
+    let undone = act(&mut viewer, r#"{"do":"undo"}"#);
+    assert!(!failed(&undone), "{}", status(&undone));
+    assert_eq!(undone["revision"].as_text(), Some("0"));
+    assert_eq!(cuts(&undone), original_cut);
+    let redone = act(&mut viewer, r#"{"do":"redo"}"#);
+    assert!(!failed(&redone), "{}", status(&redone));
+    assert_eq!(redone["revision"].as_text(), Some("1"));
+    assert_eq!(cuts(&redone), wider_cut);
+    let invalid = act(&mut viewer, r#"{"do":"change","token":"w","um":0}"#);
+    assert!(failed(&invalid));
+    assert!(status(&invalid).contains("was taken back"));
+    assert_eq!(invalid["revision"].as_text(), Some("1"));
+    assert_eq!(input(&invalid, "w"), 110000);
+    assert_eq!(cuts(&invalid), wider_cut);
+    let redrawn = viewer.opening_state();
+    let redrawn = redrawn.as_object().expect("redrawn state");
+    assert_eq!(redrawn["piece_list"], state["piece_list"]);
+
+    let exported = act(
+        &mut viewer,
+        r#"{"do":"export_pattern","format":"canonical","path":"exports/panel.json"}"#,
+    );
+    assert!(!failed(&exported), "{}", status(&exported));
+    let saved = viewer
+        .save_project_image()
+        .expect("saves the reflowed panel");
+    let reopened = Shell::open_project(&saved, SIZE).expect("reopens the exported project");
+    let reopened = reopened.opening_state();
+    let reopened = reopened.as_object().expect("reopened state");
+    assert_eq!(reopened["revision"].as_text(), Some("1"));
+    assert_eq!(reopened["can_redo"], Value::Bool(false));
+    assert_eq!(reopened["piece_list"], state["piece_list"]);
+
+    replay(&viewer.recording(), &mut repository).expect("CLI replays from the same saved panel");
+    assert_eq!(image_to_text(&repository), saved);
+    let file = exported["file"].as_object().expect("exported file");
+    assert_eq!(
+        hex(file["hex"].as_text().expect("export bytes")),
+        file_of(&repository, "exports/panel.json")
+    );
 }
 
 #[test]
