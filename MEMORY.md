@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A; overwrite-only)
 
 - Derive HEAD/ahead from Git;push cadence400 per COMMIT.md.
-- Next G5-SHELLS.9.matrix.book for D539. Workflow report shows verified API/MCP inspection and owned gaps. D519/D523 and Windows open. G4.10/G4.12 physical/expert, hosted G4.4/D416 after SPINE.24 and push.
+- Next G5-SHELLS.9.metadata.atomic-adapters. Book renders workflow coverage. D519/D523 and Windows open. G4.10/G4.12 physical/expert, hosted G4.4/D416 after SPINE.24 and push.
 - PNT active by director request2026-11-06. Director ruling2026-11-06:input checks on hold,all in on features (decision_product-work-takes-the-frontier.md). Stay on the roadmap through G6,commercial CAD parked:same decision. Pushed224a9805;hosted green.
 - Held,not cancelled:.5f.2 dependency/check/verify leaves are blocked;target/record-draft keeps the uncompiled .references.record drafts.
 - RAM:observe the trend,flag only a sustained rise above90%;no percentage stops work (docs/decisions/decision_ram-trend.md).

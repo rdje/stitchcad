@@ -73,7 +73,7 @@ def book(label):
     summary.write_text('# Summary\n\n- [Introduction](intro.md)\n- [Workflows](spec/command-workflows.md)\n'
                        '- [Glossary](spec/glossary.md)\n')
     chapter.write_text('# Introduction\n\nA controlled publication.\n')
-    workflow.write_text('# Workflows\n\n<!-- native-workflows -->\n')
+    workflow.write_text('# Workflows\n\n<!-- native-workflows -->\n\n<!-- adapter-workflow-coverage -->\n')
     glossary.write_text('# Glossary\n\n## The terms, A–Z\n\n<!-- glossary-index -->\n')
     part.write_text('# Model\n\n| Term | Meaning | Object | Also called | Token |\n'
                     '| --- | --- | --- | --- | --- |\n| Sample term | A fixture entry | model | — | — |\n')
@@ -115,7 +115,7 @@ def capture(label, script=None, *, result='success'):
     declared_inputs = set()
     latest, checkpoint = {}, 0
     stages = set()
-    workflows = [('sc-core', 'command_workflows')]
+    workflows = [('sc-core', 'command_workflows'), ('sc-cli', 'workflow_coverage')]
     compiled = []
 
     def direct():
@@ -165,7 +165,7 @@ def capture(label, script=None, *, result='success'):
         assert compiled == [example for _, example in workflows]
         chapter = (source / 'src/spec/command-workflows.md').read_text()
         assert all(f'| {example} |' in chapter for example in compiled)
-        assert '<!-- native-workflows -->' not in chapter
+        assert '<!-- native-workflows -->' not in chapter and '<!-- adapter-workflow-coverage -->' not in chapter
         glossary = (source / 'src/spec/glossary.md').read_text()
         assert '- [Sample term](glossary/model.md)' in glossary and '<!-- glossary-index -->' not in glossary
         files = (stage / 'intro.html', stage / 'css/generated.css', stage / 'spec/command-workflows.html',

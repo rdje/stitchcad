@@ -45,7 +45,7 @@ with the complete build inputs before producing;missing or unsafe tool inputs re
 
 An exclusive temporary root is chosen and planned under `target/scratch/` before creation.
 The child receives prepared repository-local Cargo, Rustup, build and scratch stores; valid caller
-store choices and unrelated variables survive. The guarded build inserts the native workflow table and
+store choices and unrelated variables survive. The guarded build inserts the workflow tables and
 the glossary A–Z index into a private copy before passing that source to the renderer. Both the
 normal build and the G0 publication check use the guarded entry point.
 

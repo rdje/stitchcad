@@ -45,6 +45,7 @@ GLOSSARY_CENSUS = ROOT / "docs/tasks/artifacts/glossary/run_glossary_census.sh"
 GLOSSARY_MARKER = "<!-- glossary-index -->"
 WORKFLOW_TABLES = (
     ("<!-- native-workflows -->", "sc-core", "command_workflows"),
+    ("<!-- adapter-workflow-coverage -->", "sc-cli", "workflow_coverage"),
 )
 LEARNING = [
     "learn/design-to-pattern.md", "learn/measurements-and-fit.md",

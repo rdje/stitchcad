@@ -33,6 +33,12 @@ Design digest in both adapters. The report names the task that owns each
 missing workflow. Complete UI coverage and the atomic material,
 measurement and notch workflow remain open.
 
+<!-- adapter-workflow-coverage -->
+
+Publication runs both examples from the locked workspace and fills the
+tables in its private copy of the book sources. The coverage example
+also prints the adapter table on its own.
+
 ```bash
 python3 -I -B scripts/local_environment.py -- \
   cargo run --locked --offline -p sc-cli --example workflow_coverage
