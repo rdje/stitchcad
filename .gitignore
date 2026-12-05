@@ -28,6 +28,7 @@ __pycache__/
 # Legacy generated destinations. Existing tracked entries have owned migrations in SPINE.24.
 /.doctrine/history_archive/
 /conformance/goldens/
+/docs/tasks/artifacts/grading/mutation_proof.tsv
 /conformance/agent-gate*/**/canonical.json
 /conformance/agent-gate*/**/run.json
 /conformance/agent-gate*/**/transcript.txt

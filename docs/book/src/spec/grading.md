@@ -226,13 +226,13 @@ Each record states what that mode loses, in these words:
 | `only_the_sample_carries_notches_and_labels` | `all_contours` |
 | `the_cut_line_is_only_on_the_sample_since_its_vertices_differ_by_size` | `all_contours` |
 
-Each record also says `receiver`, which is that none has read it. A test reads each file with a small reader of its own, finds every identifier on a point on its own layer, and moves each corner by the `.rul` file's rule to where the nest has that corner at each size, so two files that were not written from each other agree. The tests compare the files for three garments with `conformance/goldens/grading/digests.tsv`. They validate the numbered DXF handle groups separately and compare the remaining bytes with the frozen digest.
+Each record also says `receiver`, which is that none has read it. A test reads each file with a small reader of its own, finds every identifier on a point on its own layer, and moves each corner by the `.rul` file's rule to where the nest has that corner at each size, so two files that were not written from each other agree. The mode tests regenerate the exports for three garments and check each garment's ordered digest rows against a frozen SHA-256 value. The tests validate numbered DXF handles separately and hash the remaining bytes.
 
 ## Frozen, and what that catches
 
-Every size of every garment is frozen through its canonical form, by both paths, along with the table between them, in `conformance/goldens/graded/families.tsv`. `bash scripts/check_golden_suites.sh` is one command for that and [the offset corpus](offsets.md), because an allowance and a graded point can each be wrong in a way the other does not see.
+The graded family tests check each garment's eleven digest rows against a frozen SHA-256 value. The rows cover five sizes regenerated from the recipe, five produced by the grade rules, and the rule table. `bash scripts/check_golden_suites.sh` checks those rows and [the offset corpus](offsets.md).
 
-A suite is only worth what it catches, so `bash docs/tasks/artifacts/grading/prove_goldens_catch_a_mutation.sh` injects one mutation into a copy of the tree, runs the suite, and puts it back. **The result is recorded in `docs/tasks/artifacts/grading/mutation_proof.tsv`.** One mutation widens every allowance in the offset engine by a micrometre, and the other moves every graded point by a micrometre. It has to pass unmutated first, or the rest would mean nothing, and it stops and says so.
+`bash docs/tasks/artifacts/grading/prove_goldens_catch_a_mutation.sh` runs a baseline check and then injects each mutation into a copy of the tree. In the recorded run, both suites passed at baseline. Widening allowances by 1 µm failed both suites. Moving graded points by 1 µm failed the CLI suite's frozen family check. The focused rule mutation also verifies that the comparison identifies the altered size.
 
 A refreeze is a decision, and the test prints the lines to review rather than taking any.
 
@@ -308,11 +308,10 @@ A refreeze is a decision, and the test prints the lines to review rather than ta
 | `no_rules_so_a_receiver_can_make_no_size_outside_the_nest` | A loss |
 | `only_the_sample_carries_notches_and_labels` | A loss |
 | `the_cut_line_is_only_on_the_sample_since_its_vertices_differ_by_size` | A loss |
-| `conformance/goldens/grading/digests.tsv` | Each mode's files, frozen by digest |
-| `conformance/goldens/graded/families.tsv` | Every size by both paths, frozen by digest |
+| `crates/sc-cli/tests/modes.rs` | Each mode's files, frozen by digest |
+| `crates/sc-cli/tests/graded_goldens.rs` | Every size by both paths, frozen by digest |
 | `bash scripts/check_golden_suites.sh` | The offset corpus and the graded families together |
 | `bash docs/tasks/artifacts/grading/prove_goldens_catch_a_mutation.sh` | The proof that the suite catches a mutation |
-| `docs/tasks/artifacts/grading/mutation_proof.tsv` | What that proof found |
 | `check_extremes` | The step that checks the two ends of the set |
 | `through` | What read the file |
 | `declared_domain` | A check |

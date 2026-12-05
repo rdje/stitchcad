@@ -85,8 +85,11 @@ mechanically-enforced form:
   Status: `done` (1439). Frozen digests, reopen and agent comparison pass from the authored session.
 
 - ID: `SPINE.24.conformance.grading-golden`
+  Status: `done` (1440). Grading digests, focused mutation and historical verdict retained.
+
+- ID: `SPINE.24.conformance.printed-square`
   Status: `pending`
-  Goal: retire generated grading tables and rule export with frozen and mutation checks intact.
+  Goal: run the independent PDF renderer recipe and retire the tracked measurement report.
 
 - ID: `SPINE.24.prepush-format`
   Status: `pending` (D544, P1 before full gate).
@@ -386,7 +389,7 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.conformance.grading-golden` | `pending` | Migrate grading baselines. |
+| 0 | `SPINE.24.conformance.printed-square` | `pending` | Regenerate PDF measurements. |
 | 0–6 | Foundational checks | `done` | `98088687:docs/tasks/SPINE.md` |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
@@ -477,12 +480,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.conformance.skirt-golden
-- [x] Root cause — four embedded skirt exports match the index (54708 bytes, cmp rc=0).
-- [x] Addressed — skirt replay, digest and mutation suite passes after removal (19 cases, rc=0).
-- [x] No regression — save/reopen (18) and agent gate (4) pass. G2 table checks resolve all eight rows (parse rc=0).
+### SPINE.24.conformance.grading-golden
+- [x] Root cause — two digest tables, one rules export and the mutation report match the index (8828 bytes, cmp rc=0).
+- [x] Addressed — 33 family and 30 mode rows plus .rul bytes reproduce their frozen digests after deletion (12 cases, rc=0).
+- [x] No regression — the one-micrometre rule case identifies the altered size. G3 table resolves all eleven rows (parse rc=0).
 
-Earlier migration checks: `git show cec785e8:docs/tasks/SPINE.md`.
+Earlier migration checks: `git show 29e01ec8:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census

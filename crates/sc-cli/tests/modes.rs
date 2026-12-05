@@ -8,8 +8,9 @@
 )]
 use sc_cli::{replay, saved_session_opening, Running};
 use sc_grading::{from_rul, GradeTable};
-use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
+use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, Value};
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 
 #[path = "../../sc-artifacts/tests/support/numbered_dxf.rs"]
 mod numbered_dxf;
@@ -18,7 +19,6 @@ const SKIRT: &str = include_str!("../../../conformance/reference-skirt/session.j
 const BODICE: &str = include_str!("../../../conformance/reference-bodice/session.json");
 const TROUSERS: &str = include_str!("../../../conformance/reference-trousers/session.json");
 const BOOK: &str = include_str!("../../../docs/book/src/spec/grading.md");
-const DIGESTS: &str = include_str!("../../../conformance/goldens/grading/digests.tsv");
 const SIZES: [&str; 5] = ["XS", "S", "M", "L", "XL"];
 const MODES: [&str; 3] = ["base_plus_rules", "embedded_rules", "all_contours"];
 
@@ -750,14 +750,26 @@ fn a_mode_that_cannot_be_written_is_refused_by_name() {
 // which the projection checks independently.
 #[test]
 fn every_file_of_every_mode_is_what_was_frozen() {
-    let frozen: BTreeMap<&str, &str> = DIGESTS
-        .lines()
-        .filter(|line| !line.is_empty())
-        .filter_map(|line| line.split_once('\t'))
-        .collect();
-    let mut checked = 0;
-    for (name, session) in [("skirt", SKIRT), ("bodice", BODICE), ("trousers", TROUSERS)] {
+    // Each digest pins the key and digest rows in the mode and file order below.
+    for (name, session, expected) in [
+        (
+            "skirt",
+            SKIRT,
+            "3a74c440f471ca1621ec228258dd839c68aa065513fb1c602f39fdcffed226f6",
+        ),
+        (
+            "bodice",
+            BODICE,
+            "8e28f2f95ab06e1325188bc3be262c41ac11ec3c1b8d5e737a8660d75c33ec8a",
+        ),
+        (
+            "trousers",
+            TROUSERS,
+            "fb7269f6c568bd62ed425e42021e82a28451ff6058dc4f7d7f53b334b21a0de3",
+        ),
+    ] {
         let disk = exported(session);
+        let mut rows = String::new();
         for mode in MODES {
             let mut files = vec![format!("{mode}.dxf"), format!("{mode}.dxf.record.json")];
             if mode != "all_contours" {
@@ -772,22 +784,17 @@ fn every_file_of_every_mode_is_what_was_frozen() {
                     }
                     _ => text,
                 };
-                let digest = sc_store::sha256_hex(projection.as_bytes());
-                let key = format!("{name}/{part}");
-                assert_eq!(
-                    frozen.get(key.as_str()).copied(),
-                    Some(digest.as_str()),
-                    "{key} is not what was frozen: {digest}"
-                );
-                checked += 1;
+                let digest = sha256_hex(projection.as_bytes());
+                writeln!(rows, "{name}/{part}\t{digest}").expect("writes to String");
             }
         }
+        assert_eq!(rows.lines().count(), 4 + 4 + 2, "{name}");
+        assert_eq!(sha256_hex(rows.as_bytes()), expected, "{name}:\n{rows}");
     }
-    assert_eq!(checked, frozen.len(), "nothing frozen that nothing checks");
     let disk = exported(SKIRT);
     assert_eq!(
-        file(&disk, "exports/base_plus_rules.rul"),
-        include_str!("../../../conformance/goldens/grading/reference-skirt/base_plus_rules.rul")
+        sha256_hex(file(&disk, "exports/base_plus_rules.rul").as_bytes()),
+        "84b857eb4d8ca790f50be8fcc445cbbdcaa4a0965ce4e34b34ed1ac5c4041f2e"
     );
 }
 
