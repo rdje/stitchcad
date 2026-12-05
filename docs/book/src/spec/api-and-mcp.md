@@ -139,6 +139,14 @@ CLI step. A fully bound panel also shows its named cut copies, material
 IDs and registered topology references in `published_model`.
 [Command-line example](command-line.md#inspect-a-saved-draft)
 
+## Submit draft edits
+
+Send the authored drawing description to `draft_pattern`. For example, to add a lining piece,
+submit the updated piece list and the draft's other authored fields. The session preserves the
+identities of existing pieces and assigns identities for new pieces. Any identity bindings echoed
+in a request must match the current draft. Omit those fields when using a saved draft as the basis
+for a series of edits. [Draft file fields](project-store.md#what-a-drafted-garment-saves)
+
 ## Inspect the current drawing
 
 An in-process Rust viewer can borrow the exact draft through `Api::drawn_pattern`.

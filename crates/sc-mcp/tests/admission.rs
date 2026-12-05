@@ -2457,11 +2457,8 @@ fn release_manifest_preview_binds_exact_files_and_reports_missing_scope() {
     server.close();
 }
 
-fn flat_release_draft(directory: &Path) -> std::collections::BTreeMap<String, Value> {
-    let source = std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing");
-    let Value::Object(mut draft) = parse(&source).expect("panel draft") else {
-        panic!("draft arguments")
-    };
+fn flat_release_draft(directory: &Path) -> BTreeMap<String, Value> {
+    let mut draft = saved_draft_fields(directory);
     let declarations = parse(r#"{
       "sizes":{"sample":"M","list":[{"name":"M"}]},
       "seams":[{"name":"join",
@@ -3675,11 +3672,7 @@ fn release_manifest_preview_binds_declared_sizes_to_the_drawn_sample() {
     server
         .call("save_project", "{}")
         .expect("saves the edition");
-    let draft = parse(
-        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
-    )
-    .expect("canonical draft");
-    let mut description = draft.as_object().expect("description").clone();
+    let mut description = saved_draft_fields(&directory);
     description.insert(
         "sizes".to_owned(),
         parse(r#"{"sample":"M","list":[{"name":"S"},{"name":"M"},{"name":"L"}]}"#)
@@ -3813,10 +3806,7 @@ fn saved_assembly_layers_preserve_source_order_and_refuse_invalid_indices() {
     };
     assert_eq!(layers(&inspect(&mut server))["panel"], Value::Null);
     server.call("save_project", "{}").expect("saves the panel");
-    let mut draft = parse(
-        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
-    )
-    .expect("canonical draft");
+    let mut draft = Value::Object(saved_draft_fields(&directory));
     let Value::Object(ref mut description) = draft else {
         panic!("the draft must be an object");
     };
@@ -3885,7 +3875,7 @@ fn saved_assembly_layers_preserve_source_order_and_refuse_invalid_indices() {
     server.close();
 }
 
-fn saved_draft_arguments(directory: &Path) -> Value {
+fn saved_draft_fields(directory: &Path) -> BTreeMap<String, Value> {
     let source = std::fs::read_to_string(directory.join("draft.json")).expect("saved draft");
     let Value::Object(mut description) = parse(&source).expect("canonical draft") else {
         panic!("drawing description must be an object");
@@ -3902,7 +3892,7 @@ fn saved_draft_arguments(directory: &Path) -> Value {
     ] {
         description.remove(field);
     }
-    Value::Object(description)
+    description
 }
 
 #[test]
@@ -3927,7 +3917,7 @@ fn release_manifest_preview_binds_piece_materials_and_keeps_open_assignments() {
     server
         .call("save_project", "{}")
         .expect("saves the edition");
-    let mut draft = saved_draft_arguments(&directory);
+    let mut draft = Value::Object(saved_draft_fields(&directory));
     let Value::Object(ref mut description) = draft else {
         panic!("drawing description must be an object");
     };
@@ -4187,7 +4177,7 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     server
         .call("save_project", "{}")
         .expect("saves the edition");
-    let mut draft = saved_draft_arguments(&directory);
+    let mut draft = Value::Object(saved_draft_fields(&directory));
     let Value::Object(ref mut description) = draft else {
         panic!("drawing description must be an object");
     };
@@ -4671,10 +4661,7 @@ fn release_manifest_preview_uses_walked_seams_and_fused_attachments() {
     server
         .call("save_project", "{}")
         .expect("saves the edition");
-    let mut draft = parse(
-        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
-    )
-    .expect("canonical draft");
+    let mut draft = Value::Object(saved_draft_fields(&directory));
     let Value::Object(ref mut description) = draft else {
         panic!("drawing description must be an object");
     };
@@ -5005,11 +4992,7 @@ fn release_manifest_preview_checks_notion_counts_against_placed_buttons() {
     server
         .call("save_project", "{}")
         .expect("saves the edition");
-    let saved = parse(
-        &std::fs::read_to_string(directory.join("draft.json")).expect("saved drawing description"),
-    )
-    .expect("canonical draft");
-    let mut draft = saved.as_object().expect("draft arguments").clone();
+    let mut draft = saved_draft_fields(&directory);
     let Some(Value::List(pieces)) = draft.get_mut("pieces") else {
         panic!("draft pieces")
     };
@@ -5606,12 +5589,7 @@ fn release_manifest_preview_binds_revisioned_body_to_garment_ease() {
     panel
         .call("save_project", "{}")
         .expect("saves the panel and profile");
-    let draft =
-        parse(&std::fs::read_to_string(panel_directory.join("draft.json")).expect("saved drawing"))
-            .expect("panel draft");
-    let Value::Object(mut fields) = draft else {
-        panic!("panel arguments")
-    };
+    let mut fields = saved_draft_fields(&panel_directory);
     fields.insert("release_ease".to_owned(), scope("[]"));
     write(&mut panel, &fields).expect("records an explicit empty ease set");
     let empty = ease(&preview(&mut panel));

@@ -112,11 +112,8 @@ mechanically-enforced form:
 
 - ID: `SPINE.24.history`
   Status: `in_progress`
-  Goal: inspect unpublished Git history before the next push and inventory remaining generated artifacts.
-  Before reconstruction, 415 outgoing commits touched 322 added or modified paths. Zero ignored or output-suffix candidates.
-  The original 1450 checkout restored 62 files, then 0. `verify-retention` and Git-free `list` checked 1550 records, rc=0. Equivalent archive sources at 4005a6d0.
-  Acceptance: account for artifacts added and later removed, record any unavailable historical replay,
-    and coordinate any published-history rewrite explicitly. Remove the transitional index exceptions when migration is complete.
+  Goal: audit outgoing objects and complete the push gates. Earlier path and cold-retention checks: `git show 5fdb06dd:docs/tasks/SPINE.md`.
+  Acceptance: account for earlier artifacts and replay gaps. Coordinate published rewrites explicitly. Retire index exceptions.
 
 - ID: `SPINE.24.history.draft-index`
   Status: `done` (1449, D550). Active index checks refuse staged edits and removals, including with GIT_INDEX_FILE.
@@ -127,12 +124,13 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.duplicate-piece`
   Status: `done` (1451, D552, G2-07). The draft refuses duplicate names before a repeated Piece can receive an identity. Full push gates remain open.
 
-- ID: `SPINE.24.history.scratch-fixtures` `done` (1452, D554). Retired screenshot copies removed after exact comparison with 9bbc0bff. All three affected entry checks pass.
-- ID: `SPINE.24.history.book-routes` `done` (1453, D553). The introduction points to availability, which links the command references and feature matrix. The probe checks those routes.
-- ID: `SPINE.24.history.glossary` `done` (1457, D555). The guarded book build generates the A–Z index. The staged guard permits the marker and refuses carried rows.
+- ID: `SPINE.24.history.scratch-fixtures` `done` (1452, D554). Removed exact retired screenshot copies. Three entry checks pass.
+- ID: `SPINE.24.history.book-routes` `done` (1453, D553). Verified introduction, availability and command routes.
+- ID: `SPINE.24.history.glossary` `done` (1457, D555). Generate the A–Z index and guard the staged marker.
 - ID: `SPINE.24.history.glossary-history` `done` (1459, D555/D559). Candidate 4e190358 preserves all 64 affected slices and excludes all 20 embedded-output blobs from the outgoing range.
 - ID: `SPINE.24.history.publish` `pending`. Finish the full push gates and adopt the audited candidate after explicit local Git authorization. Publish through a fast-forward and record hosted job and step verdicts.
 - ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
+- ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
 - ID: `SPINE.24.history.workflow-index` `done` (1458, D559). The staged guard refuses both generated workflow tables. The current book source passes.
 - ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored the G5 tree header that declares its identity and roadmap lane.
 - ID: `SPINE.24.history.release-state` `done` (1455, D557). C3 requires one explicit rule for each ontology state. An incidental mention of a state cannot satisfy the check.
@@ -510,6 +508,11 @@ the director rather than patched here (session directive §21: other repositorie
 ## Acceptance Checklist
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
+
+### SPINE.24.history.mcp-draft-fixtures
+- [x] **ROOT CAUSE (WHY + WHERE)** — seven MCP admission cases sent stale bindings and returned `draft` during `make check` (rc=2).
+- [x] **ADDRESSED (verified)** — those seven cases passed through the shared authored-fields fixture (rc=0).
+- [x] **NO REGRESSION** — all 76 admission tests passed (rc=0).
 
 ### SPINE.24.history.offset-declaration
 - [x] **ROOT CAUSE (WHY + WHERE)** — `make check` hit `OperationAlreadyRecorded` for ID 10 while building the old offset fixture (rc=2).
