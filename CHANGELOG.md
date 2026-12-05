@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1408 — bind draft inspection to the core query snapshot
+
 ## STITCHCAD-G1-1407 — report the combined draft ledger at its revision
 
 ## STITCHCAD-G1-1406 — persist authored edge edit identities
@@ -241,10 +243,8 @@ D516. Refuse citations outside an explicit domain. Append a corrected edition.
 ## STITCHCAD-G1-1250 — restore notch labels and check the profile rule registry
 ## STITCHCAD-G1-1249 — preview reordered Factory Profile IDs with exact rules
 ## STITCHCAD-G1-1248 — check ordered profile rule conflicts and accept empty lists in MCP
-## STITCHCAD-G1-1247 — edit accepted profile targets in the desktop app
-Desktop saves targets and refuses invalid rule scopes.
-## STITCHCAD-G1-1246 — edit accepted profile targets in the browser
-Browser saves targets and refuses missing rule targets.
+## STITCHCAD-G1-1247 — save accepted desktop profile targets and check rule scopes
+## STITCHCAD-G1-1246 — save accepted browser profile targets and check rule targets
 ## STITCHCAD-G1-1245 — preview changes to accepted profile targets
 MCP previews targets, checks scopes and reports the edition.
 ## STITCHCAD-G1-1244 — edit exact numeric domains in the desktop app

@@ -158,7 +158,11 @@ fn query(design: EntityId, revision: DesignRevision, payload: QueryPayload) -> C
 
 #[test]
 fn command_bus_reads_the_exact_original_piece_inventory_without_reconstruction_or_changes() {
-    let owner = garment();
+    let mut definition = garment().definition().clone();
+    let authored = r#"{"style":"authored_skirt","size":"M","pieces":[]}"#;
+    definition.drafting = authored.to_owned();
+    let owner = sc_core::design::DesignGarment::new(definition).expect("owned draft source");
+    let source = owner.definition().drafting.as_ptr();
     let pieces = owner.inputs().structure().pieces().pieces();
     let address = pieces.as_ptr();
     let expected = pieces.to_vec();
@@ -175,6 +179,14 @@ fn command_bus_reads_the_exact_original_piece_inventory_without_reconstruction_o
         assert_eq!(result.revision(), &revision);
         assert_eq!(result.pieces(), expected);
         assert_eq!(result.pieces().as_ptr(), address);
+        assert_eq!(result.draft_source(), Some(authored));
+        assert_eq!(
+            result
+                .draft_source()
+                .expect("bound authored source")
+                .as_ptr(),
+            source
+        );
     }
     assert_eq!(
         reads.get(),

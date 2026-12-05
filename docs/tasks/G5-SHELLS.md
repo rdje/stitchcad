@@ -145,6 +145,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings.candidate` `done` (1405, bound proposal before drawing).
 - ID: `G5-SHELLS.9.draft-structure.edge-bindings.ledger` `done` (1407). Bound merge test holds operation 3 for 7/13 mm and 11/21 mm. Joined net reports bind arc-length evidence to the revision.
 - ID: `G5-SHELLS.9.draft-structure.inventory` `pending` (D524, bind authored rows to core query and preserve open cut/material states).
+- ID: `G5-SHELLS.9.draft-structure.inventory.query-source` `done` (1408, authorized snapshot source).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -179,11 +180,11 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 | --- | --- | --- | --- |
 | 1 | `G5-SHELLS.9.draft-structure.inventory` | `pending` | Bind authored rows to core query. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.edge-bindings.ledger
-- [x] Root cause — reference inspection returned separate resolved rows with no joined source ledger (saved report rc=101).
-- [x] Addressed — exact joined journal and split tags at revision 1, mirror source once, duplicate input refused (CLI/core tests rc=0).
-- [x] No regression — preserved registrations and resolution, mirror placement, legacy file bytes and book checks (rc=0).
+### G5-SHELLS.9.draft-structure.inventory.query-source
+- [x] Root cause — GetPieceList returned no access to the snapshot's authored source (contract compile rc=101/E0599).
+- [x] Addressed — actual source pointer and Piece inventory both borrow the same authorized snapshot (native query test rc=0).
+- [x] No regression — CLI and MCP Inspect checks, exact API equality, preserved files and mdBook all pass (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1407.
+Seed `0e468ab0`. STITCHCAD-G1-1408.

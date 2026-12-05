@@ -25,8 +25,8 @@ use sc_core::{
         CommandGrant, CommandGrantStatus, CommandGroupId, CommandHistoryDirection,
         CommandHistoryRequest, CommandId, CommandIdempotencyKey, CommandMutation,
         CommandMutationContext, CommandMutationGroup, CommandOperationLimits, CommandQuery,
-        CommandRequest, CommandScope, CommandSnapshotContext, DesignRevision, MutationPayload,
-        QueryPayload,
+        CommandRequest, CommandResult, CommandScope, CommandSnapshotContext, DesignRevision,
+        MutationPayload, QueryPayload,
     },
     design::{DesignInputs, DesignResourceLimits},
     ontology::{EntityId, IdError, SelectedProfilePin, SelectedProfilePinDefinition},
@@ -604,13 +604,22 @@ impl<R: Repository> Session<R> {
             CommandSnapshotContext::new(self.design, self.actor, self.revision()),
             QueryPayload::GetPieceList,
         ));
-        self.bus
+        let CommandResult::PieceList(pieces) = self
+            .bus
             .execute(&query)
             .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
-        let document = self
-            .document()
-            .ok_or_else(|| Failure::at(step, "no_draft", "the design has no authored draft"))?;
-        crate::draft::inspect_draft_pieces(&document).map_err(|error| Failure::at(step, "draft", error))
+        let Some(Value::Object(document)) = pieces
+            .draft_source()
+            .and_then(|source| sc_store::parse(source).ok())
+        else {
+            return Err(Failure::at(
+                step,
+                "no_draft",
+                "the design has no authored draft",
+            ));
+        };
+        crate::draft::inspect_draft_pieces(&document)
+            .map_err(|error| Failure::at(step, "draft", error))
     }
 
     // Every size of the set, each a fresh evaluation of the recipe with nothing inherited from another. It changes nothing in the Design.

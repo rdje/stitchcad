@@ -89,6 +89,7 @@ pub struct CommandPieceList<'a> {
     design: EntityId,
     revision: &'a DesignRevision,
     pieces: &'a [Piece],
+    draft_source: Option<&'a str>,
 }
 impl<'a> CommandPieceList<'a> {
     /// Actual containing Design, after authorization and exact request binding.
@@ -106,6 +107,12 @@ impl<'a> CommandPieceList<'a> {
     #[must_use]
     pub const fn pieces(self) -> &'a [Piece] {
         self.pieces
+    }
+
+    /// The authored draft source at the authorized revision, when the Design holds one.
+    #[must_use]
+    pub const fn draft_source(self) -> Option<&'a str> {
+        self.draft_source
     }
 }
 
@@ -430,10 +437,12 @@ impl<H: DesignReferenceHost, A: CommandAuthoritySource> CommandBus<H, A> {
             CommandRequest::Query(query)
                 if matches!(query.payload(), QueryPayload::GetPieceList) =>
             {
+                let draft_source = self.state.definition().drafting.as_str();
                 Ok(CommandResult::PieceList(CommandPieceList {
                     design: inputs.id(),
                     revision: inputs.revision(),
                     pieces: inputs.structure().pieces().pieces(),
+                    draft_source: (!draft_source.is_empty()).then_some(draft_source),
                 }))
             }
             _ => Err(CommandBusError::HandlerUnavailable { command }),

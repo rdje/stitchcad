@@ -65,6 +65,10 @@ pattern. D524 owns connecting the authored draft to the structural inventory
 and proving the resulting read through the adapters. This workflow remains
 open in the [parity table contract](command-layer.md#8-workflow-parity-and-the-table-that-proves-it).
 
+The draft source now comes from the same authorized `GetPieceList` result
+as the structural inventory and represented revision. The saved-draft read
+uses that source through the CLI, API and MCP.
+
 Drawing and assembly layer inspection use the same authored piece names
 and mirror sources. For example, a mirrored back piece with no layer of
 its own inherits the source back's layer. The session can also return

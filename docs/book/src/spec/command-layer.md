@@ -163,6 +163,12 @@ canonical sewing correspondence whose length differential/ease attribution is re
 ranges, direction, ease and stops come from that actual target, rather than duplicated arguments.
 The concrete variant determines the command identity and its catalog metadata remains query/inspect.
 
+The piece list result also borrows the authored draft source when the Design
+holds one. The CLI, API and MCP saved-draft read use that source from the
+authorized revision. For example, an Inspect caller can read the reference
+skirt's authored rows before drawing it.
+[Inspect a saved draft](command-line.md#inspect-a-saved-draft)
+
 ```rust
 use sc_core::{command::{CommandActorClaim, CommandQuery, CommandQueryContext,
     DesignRevision, QueryPayload, CommandId}, ontology::EntityId};
