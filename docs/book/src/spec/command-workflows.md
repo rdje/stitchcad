@@ -85,8 +85,10 @@ operation identity stays fixed. The references report joins the bound source
 ledgers for one drawn revision and shows the merge lengths for that revision.
 Its piece rows now follow each drawn boundary and identify a valid fold from
 the same edge table. For example, deleting the named fold leaves a drawable
-piece with an open fold reference and a release diagnostic. A slash-and-spread
-opening stays visible as a boundary gap in identity coverage. The complete
+piece with an open fold reference and a release diagnostic. A new
+slash-and-spread opening has a saved edge ID across input edits and reopen.
+The adjoining portions of an original run still need separate bindings when
+the opening interrupts it. The complete
 folded panel and mirrored pair fixture passes the core Piece and
 PieceInventory constructors, with the original piece IDs and explicit
 layer, cutting and material declarations. The reference report carries the

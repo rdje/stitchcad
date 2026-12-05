@@ -143,7 +143,9 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - D530 P2 fixed in `.inventory.cut`. MCP fixtures repeated stale saved IDs after adding pieces (c92272ea, rc=101). Authored-only requests reach unequal quantity and undeclared material checks (rc=0).
 - ID: `G5-SHELLS.9.draft-structure.inventory.boundary` `done` (1411).
 - ID: `G5-SHELLS.9.draft-structure.inventory.candidate` `done` (1412, complete fixture).
-- ID: `G5-SHELLS.9.draft-structure.inventory.spread` `pending` (D531 P2, after complete fixture). The slash-and-spread reference test draws one opening with no owner. Bind the opening and separated runs without reassigning held references before using that boundary as a structural Piece.
+- ID: `G5-SHELLS.9.draft-structure.inventory.spread` `in_progress` (D531 P2, opening and separated runs).
+- ID: `G5-SHELLS.9.draft-structure.inventory.spread-openings` `done` (1413).
+- ID: `G5-SHELLS.9.draft-structure.inventory.spread-runs` `pending` (bind runs separated at the opening without moving held references).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -176,13 +178,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.spread` | `pending` | Bind openings and split frames without losing references. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.spread-runs` | `pending` | Bind separated runs without losing references. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.candidate
-- [x] Root cause — the MCP references reply lacked structural validation (missing key, rc=101).
-- [x] Addressed — the panel and reciprocal pair validate with the same three authored IDs (MCP rc=0).
-- [x] No regression — retired fold opens inventory, source mirror and spread reports pass (3 focused cases, rc=0).
+### G5-SHELLS.9.draft-structure.inventory.spread-openings
+- [x] Root cause — the opening curve had no declared edge (reference test null segment, rc=101).
+- [x] Addressed — bound opening ID survives input edit, history and reopen (reference test rc=0).
+- [x] No regression — three slash geometry cases and legacy save/load pass (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1412.
+Seed `0e468ab0`. STITCHCAD-G1-1413.

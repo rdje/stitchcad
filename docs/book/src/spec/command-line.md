@@ -146,9 +146,12 @@ live edges created by that operation, with local tags zero and one.
 
 The skirt back's mirrored boundary traverses the source IDs in reverse
 cyclic order and reverses each direction. A merge of adjacent curves
-appears once as an edge run. A slash-and-spread opening appears as a null
-segment until an authored identity can cover it. The drawing and its
-carrier diagnostics remain available.
+appears once as an edge run. A newly authored slash-and-spread operation
+declares the opening as a new edge. Changing the opening width through a
+measurement keeps that ID. A saved spread from before opening bindings
+can still show a null segment. A spread that separates an existing run
+can still repeat its edge ID on either side of the opening. The drawing
+and its carrier diagnostics remain available.
 
 A structural Piece needs an assigned identity, a bound boundary, cutting
 instructions, a material assignment or explicit unresolved reason, and an

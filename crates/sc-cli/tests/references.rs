@@ -1001,14 +1001,21 @@ fn a_slash_and_spread_carries_a_reference_with_the_cloth_it_turned() {
         .and_then(Value::as_object)
         .expect("piece boundary");
     let segments = piece["segments"].as_list().expect("segments");
-    assert_eq!(
-        segments
-            .iter()
-            .filter(|segment| **segment == Value::Null)
-            .count(),
-        1,
-        "the spread adds one opening without an authored edge identity"
-    );
+    assert!(segments.iter().all(|segment| segment.as_object().is_some()));
+    let opening = topology["operations"]
+        .as_list()
+        .and_then(|operations| operations.last())
+        .and_then(Value::as_object)
+        .expect("opening operation");
+    let id = opening["id"].as_text().expect("opening identity");
+    assert_eq!(opening["kind"].as_text(), Some("declare"));
+    let segment = segments
+        .iter()
+        .filter_map(Value::as_object)
+        .find(|segment| segment["creator"].as_text() == Some(id))
+        .expect("opening boundary segment");
+    assert_eq!(segment["tag"].as_int(), Some(0));
+    assert_eq!(segment["direction"].as_text(), Some("original"));
     // The chain from the slash's end to the pivot turns `left`'s lower part, `bottom` and `right`'s lower part. `top` is on the part that stays.
     let bottom = ("p".to_owned(), "notch on_bottom".to_owned());
     let (was, now) = (
@@ -1027,6 +1034,36 @@ fn a_slash_and_spread_carries_a_reference_with_the_cloth_it_turned() {
         (away(was, pivot) - away(now, pivot)).abs() <= SAME_PLACE,
         "{was:?} and {now:?} about {pivot:?}"
     );
+    let opening_id = |running: &mut Running<&mut MemoryRepository>| {
+        let report = result(&step(running, r#"{"do":"references"}"#).expect("references"));
+        report.as_object().expect("report")["net_topology"]
+            .as_object()
+            .expect("topology")["operations"]
+            .as_list()
+            .and_then(|operations| operations.last())
+            .and_then(Value::as_object)
+            .expect("opening operation")["id"]
+            .as_text()
+            .expect("opening identity")
+            .to_owned()
+    };
+    step(&mut running, r#"{"do":"change","token":"over","um":65000}"#)
+        .expect("change the opening width");
+    assert_eq!(opening_id(&mut running), id);
+    step(&mut running, r#"{"do":"save"}"#).expect("save the spread");
+    step(&mut running, r#"{"do":"reopen"}"#).expect("reopen the spread");
+    assert_eq!(opening_id(&mut running), id);
+    step(
+        &mut running,
+        &draft(r#""slash_spreads":[{"name":"new_slash","pivot":["wide","half"],"slash_to":["zero","half"],"spread":"over"}],"#),
+    )
+    .expect("replace the authored slash");
+    let replacement = opening_id(&mut running);
+    assert_ne!(replacement, id);
+    step(&mut running, r#"{"do":"undo"}"#).expect("restore the first slash");
+    assert_eq!(opening_id(&mut running), id);
+    step(&mut running, r#"{"do":"redo"}"#).expect("restore the replacement");
+    assert_eq!(opening_id(&mut running), replacement);
 }
 
 #[test]

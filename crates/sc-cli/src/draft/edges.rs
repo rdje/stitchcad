@@ -538,16 +538,29 @@ impl Edges {
         }
     }
 
-    fn add_run(&mut self, edge: EdgeRef, name: &str, flipped: bool) -> usize {
+    fn add_run(&mut self, edge: EdgeRef, name: Option<&str>, flipped: bool) -> usize {
         self.runs.push(Run {
             edge,
-            name: Some(name.to_owned()),
+            name: name.map(str::to_owned),
             flipped,
             born_flipped: flipped,
             live: true,
             last_length: 0,
         });
         self.runs.len() - 1
+    }
+
+    pub(super) fn declare_spread_opening(&mut self, operation: EntityId) -> Result<usize, String> {
+        let edges = self
+            .ledger
+            .declare_tagged_edges(operation, &[LocalTag::FIRST])
+            .map_err(|error| error.to_string())?;
+        let edge = edges
+            .first()
+            .copied()
+            .ok_or("no spread opening was declared")?;
+        self.ids.reserved.insert(operation);
+        Ok(self.add_run(edge, None, false))
     }
 
     fn retire(&mut self, run: usize) {
@@ -745,8 +758,8 @@ impl Edges {
             .map_err(|error| error.to_string())?;
         self.note(words);
         self.retire(run);
-        let first = self.add_run(fragments.first(), first_name, flipped);
-        let second = self.add_run(fragments.second(), second_name, flipped);
+        let first = self.add_run(fragments.first(), Some(first_name), flipped);
+        let second = self.add_run(fragments.second(), Some(second_name), flipped);
         let (ahead, behind) = if flipped {
             (second, first)
         } else {
@@ -849,7 +862,7 @@ impl Edges {
         self.note(words);
         self.retire(first);
         self.retire(second);
-        let joined = self.add_run(merged, into, flipped);
+        let joined = self.add_run(merged, Some(into), flipped);
         for owner in &mut self.owners {
             if *owner == Some(first) || *owner == Some(second) {
                 *owner = Some(joined);
@@ -900,7 +913,7 @@ impl Edges {
             .declare_tagged_edges(operation, &[LocalTag::FIRST])
             .map_err(|error| error.to_string())?;
         let new = edges.first().copied().ok_or("no edge was declared")?;
-        let added = self.add_run(new, bridge, false);
+        let added = self.add_run(new, Some(bridge), false);
         self.curves.splice(first..=last, [Curve::Line { from, to }]);
         self.allowances.splice(first..=last, [allowance]);
         self.owners.splice(first..=last, [Some(added)]);

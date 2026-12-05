@@ -1,6 +1,6 @@
 //! Identity bindings held with the authored draft and restored with its history.
 
-use super::{draft_pieces, edges::topology_edits, Fields};
+use super::{draft_pieces, edges::topology_edits, slash_spreads, Fields};
 use crate::design::DYNAMIC_ID_BASE;
 use sc_core::ontology::EntityId;
 use sc_store::Value;
@@ -9,7 +9,13 @@ use std::collections::{BTreeMap, BTreeSet};
 const PIECE_IDS: &str = "piece_identities";
 const EDGE_DECLARATIONS: &str = "edge_declarations";
 const EDGE_EDIT_OPERATIONS: &str = "edge_edit_operations";
-const IDENTITY_FIELDS: [&str; 3] = [PIECE_IDS, EDGE_DECLARATIONS, EDGE_EDIT_OPERATIONS];
+const SPREAD_OPENINGS: &str = "spread_openings";
+const IDENTITY_FIELDS: [&str; 4] = [
+    PIECE_IDS,
+    EDGE_DECLARATIONS,
+    EDGE_EDIT_OPERATIONS,
+    SPREAD_OPENINGS,
+];
 
 fn canonical_id(value: &Value) -> Option<EntityId> {
     let text = value.as_text()?;
@@ -62,22 +68,34 @@ pub(super) fn edge_declarations(document: &Fields) -> Result<BTreeMap<&str, Enti
 pub(super) fn edge_edit_operations(
     document: &Fields,
 ) -> Result<BTreeMap<&str, Vec<EntityId>>, String> {
-    let Some(stored) = document.get(EDGE_EDIT_OPERATIONS) else {
+    saved_operation_lists(document, EDGE_EDIT_OPERATIONS, "edge edit operation")
+}
+
+pub(super) fn spread_openings(document: &Fields) -> Result<BTreeMap<&str, Vec<EntityId>>, String> {
+    saved_operation_lists(document, SPREAD_OPENINGS, "spread opening")
+}
+
+fn saved_operation_lists<'a>(
+    document: &'a Fields,
+    field: &str,
+    label: &str,
+) -> Result<BTreeMap<&'a str, Vec<EntityId>>, String> {
+    let Some(stored) = document.get(field) else {
         return Ok(BTreeMap::new());
     };
     stored
         .as_object()
-        .ok_or("edge edit operations must be an object")?
+        .ok_or_else(|| format!("{label}s must be an object"))?
         .iter()
         .map(|(name, value)| {
             let operations = value
                 .as_list()
-                .ok_or_else(|| format!("edge edit operations for {name} must be a list"))?;
+                .ok_or_else(|| format!("{label}s for {name} must be a list"))?;
             let identities = operations
                 .iter()
                 .map(|value| {
                     canonical_id(value)
-                        .ok_or_else(|| format!("invalid edge edit operation for {name}"))
+                        .ok_or_else(|| format!("invalid {label} for {name}"))
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             Ok((name.as_str(), identities))
@@ -92,9 +110,15 @@ pub(crate) fn validate_draft_ids(
 ) -> Result<(), String> {
     let declarations = edge_declarations(document)?;
     let edits = edge_edit_operations(document)?;
+    let openings = spread_openings(document)?;
     let has_edits = document.contains_key(EDGE_EDIT_OPERATIONS);
+    let has_openings = document.contains_key(SPREAD_OPENINGS);
+    if has_openings && !has_edits {
+        return Err("spread openings need bound edge edit operations".to_owned());
+    }
     if document.contains_key(EDGE_DECLARATIONS) || has_edits {
         let mut sources = 0;
+        let mut spread_sources = 0;
         for piece in draft_pieces(document)? {
             let piece = piece?;
             if piece.mirror_of.is_none() {
@@ -105,6 +129,13 @@ pub(crate) fn validate_draft_ids(
                 if has_edits && !edits.contains_key(piece.name) {
                     return Err(format!("missing edge edit operations for {}", piece.name));
                 }
+                let spreads = slash_spreads(piece.fields);
+                if has_openings && !spreads.is_empty() {
+                    spread_sources += 1;
+                    if openings.get(piece.name).map(Vec::len) != Some(spreads.len()) {
+                        return Err(format!("spread opening count disagrees for {}", piece.name));
+                    }
+                }
             }
         }
         if declarations.len() != sources {
@@ -113,15 +144,22 @@ pub(crate) fn validate_draft_ids(
         if has_edits && edits.len() != sources {
             return Err("edge edit operations have no source piece".to_owned());
         }
+        if has_openings && openings.len() != spread_sources {
+            return Err("a spread opening has no authored spread".to_owned());
+        }
     }
     let mut seen = BTreeSet::new();
     let edits = edits
+        .into_iter()
+        .flat_map(|(name, operations)| operations.into_iter().map(move |id| (name, id)));
+    let openings = openings
         .into_iter()
         .flat_map(|(name, operations)| operations.into_iter().map(move |id| (name, id)));
     for (name, id) in saved_piece_ids(document)?
         .into_iter()
         .chain(declarations)
         .chain(edits)
+        .chain(openings)
     {
         let ordinal = id.as_bits().wrapping_sub(design.as_bits());
         if ordinal <= DYNAMIC_ID_BASE || ordinal > issued {
@@ -208,6 +246,10 @@ pub(crate) fn bind_draft_ids(
         .map(edge_edit_operations)
         .transpose()?
         .unwrap_or_default();
+    let prior_openings = previous
+        .map(spread_openings)
+        .transpose()?
+        .unwrap_or_default();
     let mut prior_sources = BTreeMap::new();
     if let Some(previous) = previous.filter(|_| !prior_declarations.is_empty()) {
         for piece in draft_pieces(previous)? {
@@ -218,6 +260,7 @@ pub(crate) fn bind_draft_ids(
     let mut bindings = BTreeMap::new();
     let mut declarations = BTreeMap::new();
     let mut edit_operations = BTreeMap::new();
+    let mut openings = BTreeMap::new();
     for piece in draft_pieces(&document)? {
         let piece = piece?;
         let id = match retained.get(piece.name) {
@@ -252,6 +295,33 @@ pub(crate) fn bind_draft_ids(
                 operations.push(Value::Text(fresh()?.to_string()));
             }
             edit_operations.insert(piece.name.to_owned(), Value::List(operations));
+
+            let spreads = slash_spreads(piece.fields);
+            if !spreads.is_empty() {
+                let retained = previous_source
+                    .filter(|_| {
+                        retained_declaration.is_some()
+                            && retained_edits.len() == operation_count
+                            && prior_edits.get(piece.name).map(Vec::len) == Some(operation_count)
+                    })
+                    .zip(prior_openings.get(piece.name))
+                    .map_or(&[][..], |(source, prior)| {
+                        let prefix = slash_spreads(source)
+                            .iter()
+                            .zip(spreads)
+                            .take_while(|(before, after)| before == after)
+                            .count();
+                        prior.get(..prefix).unwrap_or_default()
+                    });
+                let mut ids = retained
+                    .iter()
+                    .map(|id| Value::Text(id.to_string()))
+                    .collect::<Vec<_>>();
+                for _ in ids.len()..spreads.len() {
+                    ids.push(Value::Text(fresh()?.to_string()));
+                }
+                openings.insert(piece.name.to_owned(), Value::List(ids));
+            }
         }
     }
     document.insert(PIECE_IDS.to_owned(), Value::Object(bindings));
@@ -260,5 +330,8 @@ pub(crate) fn bind_draft_ids(
         EDGE_EDIT_OPERATIONS.to_owned(),
         Value::Object(edit_operations),
     );
+    if !openings.is_empty() {
+        document.insert(SPREAD_OPENINGS.to_owned(), Value::Object(openings));
+    }
     Ok(document)
 }
