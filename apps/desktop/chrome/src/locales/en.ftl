@@ -109,6 +109,7 @@ viewport-no-cut-vertex = No cut vertex here.
 viewport-no-cut-edge = No cut edge here.
 viewport-action-failed = The viewport action failed.
 viewport-movement-failed = The viewport movement failed.
+viewport-panel-resize-failed = The details panel could not resize.
 
 ### Project controls and storage.
 

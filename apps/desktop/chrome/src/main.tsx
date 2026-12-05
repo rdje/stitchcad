@@ -2412,6 +2412,14 @@ function App() {
   const sizeSetNotice = drawing?.status === "ready" ? drawing.size_set_notice : null;
 
   useEffect(() => {
+    let active = true;
+    invoke("set_panel_open", { open: showingPanel }).catch((error: unknown) => {
+      if (active) setViewError(errorMessage(error, shellMessage("viewport-panel-resize-failed")));
+    });
+    return () => { active = false; };
+  }, [showingPanel]);
+
+  useEffect(() => {
     function selectionChanged(event: Event) {
       setSelection((event as CustomEvent<PieceSelection>).detail);
     }

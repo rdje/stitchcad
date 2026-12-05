@@ -25,10 +25,12 @@ use std::collections::BTreeMap;
 use std::error::Error;
 use std::io;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-use tauri::Webview;
-use tauri::{async_runtime, App, AppHandle, LogicalPosition, LogicalSize, Manager, WindowEvent};
+use tauri::{
+    async_runtime, App, AppHandle, LogicalPosition, LogicalSize, Manager, Webview, Window,
+    WindowEvent,
+};
 #[cfg(target_os = "macos")]
 use tauri::{PhysicalPosition, Rect};
 use tauri::{PhysicalSize, WebviewUrl};
@@ -47,8 +49,7 @@ struct Canvas {
     graphics_error: Option<String>,
     opening: async_runtime::Mutex<()>,
     open_project: Arc<Mutex<Option<OpenProject>>>,
-    #[cfg(target_os = "macos")]
-    input: Option<Webview>,
+    layout: Arc<WindowLayout>,
 }
 
 struct OpenProject {
@@ -2509,9 +2510,14 @@ fn input_bounds(size: PhysicalSize<u32>, chrome_height: u32) -> Rect {
     }
 }
 
-fn chrome_size(size: PhysicalSize<u32>, scale: f64) -> PhysicalSize<u32> {
-    let toolbar_size = LogicalSize::new(0.0, CHROME_HEIGHT).to_physical::<u32>(scale);
-    PhysicalSize::new(size.width, toolbar_size.height.min(size.height))
+fn chrome_size(size: PhysicalSize<u32>, scale: f64, panel_open: bool) -> PhysicalSize<u32> {
+    let toolbar = LogicalSize::new(0.0, CHROME_HEIGHT).to_physical::<u32>(scale);
+    let height = if panel_open {
+        toolbar.height.max((f64::from(size.height) * 0.6).round() as u32)
+    } else {
+        toolbar.height
+    };
+    PhysicalSize::new(size.width, height.min(size.height))
 }
 
 fn chrome_webview_size(window: PhysicalSize<u32>, toolbar: PhysicalSize<u32>) -> PhysicalSize<u32> {
@@ -2522,6 +2528,55 @@ fn chrome_webview_size(window: PhysicalSize<u32>, toolbar: PhysicalSize<u32>) ->
     }
 }
 
+struct WindowLayout {
+    window: Window,
+    chrome: Webview,
+    panel_open: AtomicBool,
+    #[cfg(target_os = "linux")]
+    gtk_input: gtk::glib::SendWeakRef<gtk::EventBox>,
+    #[cfg(target_os = "macos")]
+    input: Option<Webview>,
+}
+
+impl WindowLayout {
+    fn resize(&self, size: PhysicalSize<u32>, scale: f64, open: bool) -> tauri::Result<()> {
+        let controls = chrome_size(size, scale, open);
+        self.chrome.set_size(chrome_webview_size(size, controls))?;
+        #[cfg(target_os = "macos")]
+        if let Some(input) = &self.input {
+            input.set_bounds(input_bounds(size, controls.height))?;
+        }
+        #[cfg(target_os = "linux")]
+        gtk_viewport::resize_chrome(&self.chrome, &self.gtk_input, controls.height, scale)?;
+        Ok(())
+    }
+
+    fn redraw(&self, renderer: &Mutex<Option<Renderer>>, size: PhysicalSize<u32>, scale: f64) {
+        redraw(
+            renderer,
+            size,
+            chrome_size(size, scale, self.panel_open.load(Ordering::Relaxed)).height,
+            scale,
+            #[cfg(target_os = "macos")]
+            self.input.as_ref(),
+        );
+    }
+}
+
+pub(super) fn set_panel_open(app: &AppHandle, open: bool) -> Result<(), ProjectError> {
+    let canvas = app.state::<Canvas>();
+    let layout = &canvas.layout;
+    let resize = || -> tauri::Result<()> {
+        let size = layout.window.inner_size()?;
+        let scale = layout.window.scale_factor()?;
+        layout.resize(size, scale, open)?;
+        layout.panel_open.store(open, Ordering::Relaxed);
+        layout.redraw(&canvas.renderer, size, scale);
+        Ok(())
+    };
+    resize().map_err(|error| ProjectError::new("viewport", error.to_string()))
+}
+
 pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Error>> {
     let window = tauri::Window::builder(app, "main")
         .title("StitchCAD")
@@ -2530,7 +2585,7 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         .build()?;
     let size = window.inner_size()?;
     let scale = window.scale_factor()?;
-    let toolbar = chrome_size(size, scale);
+    let toolbar = chrome_size(size, scale, false);
     let height = toolbar.height;
     let controls =
         tauri::webview::WebviewBuilder::new("controls", WebviewUrl::App("index.html".into()))
@@ -2552,6 +2607,7 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         window.clone(),
         size,
         height,
+        scale,
         #[cfg(target_os = "linux")]
         &overlay,
         &chrome,
@@ -2584,35 +2640,34 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
     *renderer
         .lock()
         .map_err(|error| std::io::Error::other(error.to_string()))? = initial_renderer;
-    #[cfg(target_os = "linux")]
-    gtk_viewport::attach_input(&overlay, Arc::clone(&renderer));
+    let layout = Arc::new(WindowLayout {
+        window: window.clone(),
+        chrome,
+        panel_open: AtomicBool::new(false),
+        #[cfg(target_os = "linux")]
+        gtk_input: gtk_viewport::attach_input(&overlay, Arc::clone(&renderer)),
+        #[cfg(target_os = "macos")]
+        input: input.clone(),
+    });
     app.manage(Canvas {
         renderer: Arc::clone(&renderer),
         graphics_error,
         opening: async_runtime::Mutex::new(()),
         open_project: Arc::new(Mutex::new(None)),
-        #[cfg(target_os = "macos")]
-        input: input.clone(),
+        layout: Arc::clone(&layout),
     });
-    let resize_window = window.clone();
     let resize_renderer = Arc::clone(&renderer);
     window.on_window_event(move |event| {
         if matches!(event, WindowEvent::Focused(true)) {
             if let (Ok(size), Ok(scale)) =
-                (resize_window.inner_size(), resize_window.scale_factor())
+                (layout.window.inner_size(), layout.window.scale_factor())
             {
-                redraw(
-                    &resize_renderer,
-                    size,
-                    chrome_size(size, scale).height,
-                    #[cfg(target_os = "macos")]
-                    input.as_ref(),
-                );
+                layout.redraw(&resize_renderer, size, scale);
             }
             return;
         }
         let (size, scale) = match event {
-            WindowEvent::Resized(size) => match resize_window.scale_factor() {
+            WindowEvent::Resized(size) => match layout.window.scale_factor() {
                 Ok(scale) => (*size, scale),
                 Err(error) => {
                     eprintln!("StitchCAD viewport scale: {error}");
@@ -2632,23 +2687,11 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
             }
             _ => return,
         };
-        let controls = chrome_size(size, scale);
-        if let Err(error) = chrome.set_size(chrome_webview_size(size, controls)) {
+        if let Err(error) = layout.resize(size, scale, layout.panel_open.load(Ordering::Relaxed)) {
             eprintln!("StitchCAD controls resize: {error}");
+            return;
         }
-        #[cfg(target_os = "macos")]
-        if let Some(input) = &input {
-            if let Err(error) = input.set_bounds(input_bounds(size, controls.height)) {
-                eprintln!("StitchCAD viewport input resize: {error}");
-            }
-        }
-        redraw(
-            &resize_renderer,
-            size,
-            controls.height,
-            #[cfg(target_os = "macos")]
-            input.as_ref(),
-        );
+        layout.redraw(&resize_renderer, size, scale);
     });
     if let Err(error) = window.set_focus() {
         eprintln!("StitchCAD viewport focus: {error}");
@@ -2657,6 +2700,7 @@ pub(super) fn attach(app: &mut App, runtime: PathBuf) -> Result<(), Box<dyn Erro
         &renderer,
         size,
         height,
+        scale,
         #[cfg(target_os = "macos")]
         None,
     );
@@ -2667,11 +2711,12 @@ fn redraw(
     renderer: &Mutex<Option<Renderer>>,
     size: PhysicalSize<u32>,
     chrome_height: u32,
+    scale: f64,
     #[cfg(target_os = "macos")] input: Option<&Webview>,
 ) {
     if let Ok(mut renderer) = renderer.lock() {
         if let Some(renderer) = renderer.as_mut() {
-            if let Err(error) = renderer.resize(size, chrome_height) {
+            if let Err(error) = renderer.resize(size, chrome_height, scale) {
                 eprintln!("StitchCAD viewport: {error}");
                 return;
             }
@@ -2829,7 +2874,7 @@ pub(super) async fn open(
         let number = apply_view(&app, &canvas, move |renderer| renderer.show(scene)).await?;
         let view = number.to_string();
         #[cfg(target_os = "macos")]
-        if let Some(input) = &canvas.input {
+        if let Some(input) = &canvas.layout.input {
             let project = if piece_count > 0 {
                 format!("\"{view}\"")
             } else {
@@ -3277,7 +3322,7 @@ pub(super) async fn select_piece(
     })
     .await?;
     #[cfg(target_os = "macos")]
-    if let Some(input) = &canvas.input {
+    if let Some(input) = &canvas.layout.input {
         if let Err(error) = input.eval("window.__STITCHCAD_VIEWPORT_MEASUREMENT_CHANGED__?.();") {
             eprintln!("StitchCAD viewport measurement: {error}");
         }
@@ -3325,7 +3370,7 @@ async fn apply_view<T: Send + 'static>(
 ) -> Result<T, ProjectError> {
     let renderer = Arc::clone(&canvas.renderer);
     #[cfg(target_os = "macos")]
-    let input = canvas.input.clone();
+    let input = canvas.layout.input.clone();
     let (send, mut receive) = async_runtime::channel(1);
     app.run_on_main_thread(move || {
         let result = renderer

@@ -908,6 +908,19 @@ impl DraftPaperLayout {
 }
 
 #[tauri::command]
+fn set_panel_open(open: bool, app: AppHandle) -> Result<(), ProjectError> {
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        canvas::set_panel_open(&app, open)
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (open, app);
+        Ok(())
+    }
+}
+
+#[tauri::command]
 async fn navigate_viewport(action: Navigation, app: AppHandle) -> Result<(), ProjectError> {
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     {
@@ -1004,6 +1017,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         preview_quote_pack,
         save_quote_pack,
         prepare_release_candidate,
+        set_panel_open,
         navigate_viewport,
         select_viewport_piece,
         navigate_pointer
@@ -1039,6 +1053,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         preview_quote_pack,
         save_quote_pack,
         prepare_release_candidate,
+        set_panel_open,
         navigate_viewport,
         select_viewport_piece
     ]);

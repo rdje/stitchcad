@@ -48,6 +48,7 @@ pub(super) struct Renderer {
     view: View,
     size: PhysicalSize<u32>,
     chrome_height: u32,
+    scale: f64,
 }
 
 impl Renderer {
@@ -67,6 +68,7 @@ impl Renderer {
         window: Window,
         size: PhysicalSize<u32>,
         chrome_height: u32,
+        scale: f64,
         #[cfg(target_os = "linux")] overlay: &gtk::Overlay,
         chrome: &Webview,
         #[cfg(target_os = "linux")] renderer: Weak<Mutex<Option<Self>>>,
@@ -156,6 +158,7 @@ impl Renderer {
             view: View::new((1, 1))?,
             size,
             chrome_height,
+            scale,
         })
     }
 
@@ -163,13 +166,15 @@ impl Renderer {
         &mut self,
         size: PhysicalSize<u32>,
         chrome_height: u32,
+        scale: f64,
     ) -> Result<(), Box<dyn Error>> {
-        if self.size != size || self.chrome_height != chrome_height {
+        if self.size != size || self.chrome_height != chrome_height || self.scale != scale {
             if let Some(scene) = &self.scene {
-                self.view = fit(scene, size, chrome_height)?;
+                self.view = fit(scene, size, chrome_height, scale)?;
             }
             self.size = size;
             self.chrome_height = chrome_height;
+            self.scale = scale;
         }
         self.render()
     }
@@ -177,7 +182,7 @@ impl Renderer {
     pub(super) fn show(&mut self, scene: Option<PatternScene>) -> Result<u64, Box<dyn Error>> {
         let next_view = scene
             .as_ref()
-            .map(|scene| fit(scene, self.size, self.chrome_height))
+            .map(|scene| fit(scene, self.size, self.chrome_height, self.scale))
             .transpose()?
             .unwrap_or(self.view);
         let previous_scene = std::mem::replace(&mut self.scene, scene);
@@ -217,7 +222,7 @@ impl Renderer {
         let size = viewport_size(self.size, self.chrome_height);
         let (x, y) = (i64::from(size.width / 2), i64::from(size.height / 2));
         let next = match action {
-            Navigation::Fit => fit(scene, self.size, self.chrome_height)?,
+            Navigation::Fit => fit(scene, self.size, self.chrome_height, self.scale)?,
             Navigation::ZoomIn => self.view.zoom_by(zoom_ratio(true), x, y)?,
             Navigation::ZoomOut => self.view.zoom_by(zoom_ratio(false), x, y)?,
         };
@@ -345,7 +350,7 @@ impl Renderer {
         {
             let area = viewport_size(size, self.chrome_height);
             self.viewport
-                .render(&self.device, &self.queue, area, |commands, view| {
+                .render(&self.device, &self.queue, area, self.chrome_height, |commands, view| {
                     self.record_draw(commands, view, area, 0)
                 })?;
             self.viewport.publish_labels(&self.viewport_labels());
@@ -463,6 +468,7 @@ fn fit(
     scene: &PatternScene,
     size: PhysicalSize<u32>,
     chrome_height: u32,
+    scale: f64,
 ) -> Result<View, ViewError> {
     const MARGIN: i64 = 48;
     const READOUT_CLEARANCE: f64 = if cfg!(target_os = "linux") {
@@ -471,9 +477,8 @@ fn fit(
         56.0
     };
     let size = viewport_size(size, chrome_height);
-    // The toolbar's physical height encodes the window scale.
     let bottom = if cfg!(any(target_os = "linux", target_os = "macos")) {
-        (f64::from(chrome_height) * READOUT_CLEARANCE / super::CHROME_HEIGHT).ceil() as i64
+        (scale * READOUT_CLEARANCE).ceil() as i64
     } else {
         MARGIN
     };
@@ -648,13 +653,13 @@ mod tests {
         };
         for scale in [1, 2] {
             let size = PhysicalSize::new(1080 * scale, 740 * scale);
-            let chrome_height = 196 * scale;
-            let view = fit(&scene, size, chrome_height)?;
-            let (_, bottom) = view.pixel_of(Point {
-                x: 0,
-                y: scene.height,
-            })?;
-            assert!(bottom + f64::from(56 * scale) <= f64::from(size.height - chrome_height) + 0.5);
+            for open in [false, true] {
+                let chrome = super::super::chrome_size(size, f64::from(scale), open);
+                assert_eq!(chrome.height, if open { 444 } else { 196 } * scale);
+                let view = fit(&scene, size, chrome.height, f64::from(scale))?;
+                let (_, bottom) = view.pixel_of(Point { x: 0, y: scene.height })?;
+                assert!(bottom + f64::from(56 * scale) <= f64::from(size.height - chrome.height) + 0.5);
+            }
         }
         Ok(())
     }

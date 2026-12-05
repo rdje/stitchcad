@@ -22,6 +22,7 @@ struct Frame {
     width: i32,
     height: i32,
     stride: i32,
+    top: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -56,7 +57,10 @@ pub(super) fn overlay(window: &Window) -> tauri::Result<gtk::Overlay> {
     Ok(overlay)
 }
 
-pub(super) fn attach_input(overlay: &gtk::Overlay, renderer: Arc<Mutex<Option<Renderer>>>) {
+pub(super) fn attach_input(
+    overlay: &gtk::Overlay,
+    renderer: Arc<Mutex<Option<Renderer>>>,
+) -> SendWeakRef<gtk::EventBox> {
     let input = gtk::EventBox::builder()
         .visible_window(false)
         .margin_top(CHROME_HEIGHT as i32)
@@ -151,6 +155,22 @@ pub(super) fn attach_input(overlay: &gtk::Overlay, renderer: Arc<Mutex<Option<Re
         drag.set(None);
         Propagation::Proceed
     });
+    input.downgrade().into()
+}
+
+pub(super) fn resize_chrome(
+    chrome: &Webview,
+    input: &SendWeakRef<gtk::EventBox>,
+    height: u32,
+    scale: f64,
+) -> tauri::Result<()> {
+    let height = (f64::from(height) / scale).round() as i32;
+    if let Some(input) = input.upgrade() {
+        input.set_margin_top(height);
+    }
+    chrome.eval(format!(
+        "window.__STITCHCAD_GTK_CHROME_HEIGHT__ = {height}; window.__STITCHCAD_GTK_CHROME_CHANGED__?.({height});"
+    ))
 }
 
 fn contains(input: &gtk::EventBox, (x, y): (f64, f64)) -> bool {
@@ -285,7 +305,7 @@ impl GtkViewport {
 
         let pending = Arc::new(Mutex::new(None::<Frame>));
         let frames = Arc::clone(&pending);
-        let displayed = RefCell::new(None::<cairo::ImageSurface>);
+        let displayed = RefCell::new(None::<(cairo::ImageSurface, u32)>);
         // Paint the viewport under the transparent area of the controls WebView.
         window.default_vbox()?.connect_draw(move |widget, context| {
             let mut displayed = displayed.borrow_mut();
@@ -297,23 +317,24 @@ impl GtkViewport {
                     frame.height,
                     frame.stride,
                 ) {
-                    Ok(image) => *displayed = Some(image),
+                    Ok(image) => *displayed = Some((image, frame.top)),
                     Err(error) => eprintln!("StitchCAD GTK viewport: {error}"),
                 }
             }
-            if let Some(image) = displayed.as_ref() {
+            if let Some((image, top)) = displayed.as_ref() {
                 let scale = f64::from(widget.scale_factor());
+                let top = f64::from(*top) / scale;
                 image.set_device_scale(scale, scale);
                 let result = context.save().and_then(|()| {
                     context.rectangle(
                         0.0,
-                        CHROME_HEIGHT,
+                        top,
                         f64::from(image.width()) / scale,
                         f64::from(image.height()) / scale,
                     );
                     context.clip();
                     let paint = context
-                        .set_source_surface(image, 0.0, CHROME_HEIGHT)
+                        .set_source_surface(image, 0.0, top)
                         .and_then(|()| context.paint());
                     paint.and(context.restore())
                 });
@@ -362,6 +383,7 @@ impl GtkViewport {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         size: PhysicalSize<u32>,
+        top: u32,
         record: impl FnOnce(&mut wgpu::CommandEncoder, &wgpu::TextureView) -> Result<(), Box<dyn Error>>,
     ) -> Result<(), Box<dyn Error>> {
         let row_alignment = wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
@@ -433,6 +455,7 @@ impl GtkViewport {
             width: i32::try_from(size.width)?,
             height: i32::try_from(size.height)?,
             stride: i32::try_from(stride)?,
+            top,
         };
         let container = self.window.default_vbox()?;
         *self

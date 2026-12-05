@@ -174,7 +174,8 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.8.native.multi` `done` (1303).
 - ID: `G5-SHELLS.9` `pending` (parity, D517 native recheck 1287).
 - ID: `G5-SHELLS.10` `pending` (pointer, keys, focus, access). D496 P2 macOS fold 2 clicks. D499 P3 QEMU drag, Xorg Shift-click kept edge. D501 P2 Chrome 3,889 s. D504 P2 macOS lookup 631/15 s. D505 P3 Wasm/image hashes.
-- ID: `G5-SHELLS.10.panel-height` `pending` (D523 P2. macOS 1080×740, Export draft: 96 px scroll region hides most review. Fixed 196 px chrome. Verify resize/focus).
+- ID: `G5-SHELLS.10.panel-height` `in_review` (1393, D523).
+- ID: `G5-SHELLS.10.panel-height.verify` `pending` (live resize/focus).
 - ID: `G5-SHELLS.11` `pending` (targets, first run, install/update/rollback, diagnostics). D491 P3 favicon. D502 P2 Chrome updater.
 - ID: `G5-SHELLS.12` `in_progress` (units, construction, alerts, review, RTL).
 - ID: `G5-SHELLS.12.rtl` `done` (1318).
@@ -209,13 +210,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.10.panel-height` | `pending` | Give native review panels room (D523). |
+| 1 | `G5-SHELLS.12.catalog.profile-values` | `pending` | Localize Boolean values. |
 ## Acceptance Checklist
-### G5-SHELLS.12.catalog.web-artifact-effect
-- [x] Root cause — browser effects remained English in three expanded Wasm replays (rc=1).
-- [x] Addressed — both labels expand in edition, uncertainty and format views (rc=0).
-- [x] No regression — normal/expanded replay bytes and requests match baseline. Catalogue, markup and book (rc=0).
+### G5-SHELLS.10.panel-height
+- [x] Root cause — macOS 1080×740 Export draft had 96 px under fixed chrome; old replay rc=1.
+- [x] Addressed — panel/GTK offset replay and macOS fit test at 1×/2× (rc=0).
+- [x] No regression — ARM64 GTK build and X11 startup, 505 IDs and book (rc=0).
 ## Verification Log
-Rule POMs open. Quote count 9007199254741018 exact. Gauge 48/66, G5 1/6.
+Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1392.
+Seed `0e468ab0`. STITCHCAD-G1-1393.

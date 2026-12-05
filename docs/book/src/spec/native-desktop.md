@@ -66,6 +66,14 @@ The viewport also draws grain and internal construction lines. Resize the window
 to fit the pattern into the new canvas area. The drawing is arranged for
 inspection. For a print at actual size, use the [PDF export](pdf-output.md).
 
+Open **Piece list**, **Grading**, **Export draft**, or **Factory Profile**
+to give its details more room. The canvas fits the pattern below the
+expanded controls. For a three-size order, open **Export draft** to see the
+size inputs and quote actions together. Select the same toolbar button again
+to close the panel and return that space to the canvas. The focused checks
+cover fitting at two macOS display scales and GTK startup on Linux. Live
+resize and keyboard checks remain in the native UI verification.
+
 After opening a draft, use **+** and **−** in the top bar to zoom around the
 centre of the canvas. Choose **Fit pattern** to bring all pieces back into view.
 On macOS, the revised skirt grew around the centre and returned to its original
@@ -730,6 +738,7 @@ explanation, including exact numbers.
 | `target/projects/skirt` | Example local directory holding the saved reference skirt |
 | `inspect_project` | Desktop command that opens the saved project through `sc-api` and prepares its view |
 | `navigate_viewport` | Desktop command for centred zoom and fit |
+| `set_panel_open` | Adapts the native controls and viewport when details open or close |
 | `preview_quote_pack` | Desktop command that checks the current session and drawing before previewing a quote |
 | `save_quote_pack` | Desktop command that checks the current session and drawing before saving the quote files |
 | `dirs-sys` | Transitive native library that resolves OS user directories |

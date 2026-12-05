@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1393 — expand native details panels (D523)
+
 ## STITCHCAD-G1-1392 — localize browser artifact effects
 
 ## STITCHCAD-G1-1391 — localize desktop artifact effects
@@ -174,10 +176,8 @@ Preview unapproved.
 ## STITCHCAD-G1-1285 — browser pinned HPGL and record with exact width
 ## STITCHCAD-G1-1284 — browser pinned DXF and atomic record (D517)
 ## STITCHCAD-G1-1283 — desktop writer policy checks by stage and field
-## STITCHCAD-G1-1282 — desktop uncertainty and evidence
-Inspect saved fields and exact evidence claims.
-## STITCHCAD-G1-1281 — show browser format policy
-Check each writer stage and open the saved field.
+## STITCHCAD-G1-1282 — desktop uncertainty and exact evidence
+## STITCHCAD-G1-1281 — browser writer policy checks by stage and field
 ## STITCHCAD-G1-1280 — show browser uncertainty and evidence
 
 Inspect saved fields and exact evidence.

@@ -26,6 +26,7 @@ type ViewportWindow = Window & {
   __STITCHCAD_VIEWPORT_MEASUREMENT_CHANGED__?: () => void;
   __STITCHCAD_VIEWPORT_LABELS__?: ViewportLabel[];
   __STITCHCAD_LABELS_CHANGED__?: () => void;
+  __STITCHCAD_GTK_CHROME_CHANGED__?: (height: number) => void;
   __STITCHCAD_GTK_MEASUREMENT__?: [number, number, number];
 };
 
@@ -98,8 +99,12 @@ export function mountGtkAnnotations(root: HTMLElement, chromeHeight: number) {
   const viewport = document.createElement("div");
   viewport.id = "viewport-input";
   viewport.className = "gtk-annotations";
-  viewport.style.top = `${chromeHeight}px`;
-  root.style.height = `${chromeHeight}px`;
+  const resizeChrome = (height: number) => {
+    viewport.style.top = `${height}px`;
+    root.style.height = `${height}px`;
+  };
+  resizeChrome(chromeHeight);
+  native.__STITCHCAD_GTK_CHROME_CHANGED__ = resizeChrome;
   root.after(viewport);
   mountAnnotations(viewport, () => true, () => {
     const [width, height, margin] = native.__STITCHCAD_GTK_MEASUREMENT__ ?? [0, 0, 0];
