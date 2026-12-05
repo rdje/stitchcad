@@ -10,7 +10,7 @@
 use sc_artifacts::from_canonical_text;
 use sc_cli::{replay, Caller, CommandAuthority, Running};
 use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 const SKIRT: &str = include_str!("../../../conformance/reference-skirt/session.json");
 // T2 twice over: a part of a curve and the whole curve are each within T2 of it, so two flattenings of one place can differ by this much.
@@ -977,7 +977,17 @@ fn a_slash_and_spread_carries_a_reference_with_the_cloth_it_turned() {
                      {{"name":"left","to":["zero","zero"],"width":"sa","corner":"miter"}}],
             "grain":[[["over","over"],["over","half"]]],
             {spread}
-            "notches":[{{"name":"on_bottom","edge":"bottom","at":"1/2","depth":"depth"}},{{"name":"on_top","edge":"top","at":"1/2","depth":"depth"}}]}}]}}"#
+            "notches":[{{"name":"on_bottom","edge":"bottom","at":"1/2","depth":"depth"}},{{"name":"on_top","edge":"top","at":"1/2","depth":"depth"}}],
+            "grade_points":[
+                {{"name":"before_opening","edge":"left","at":"1/4"}},
+                {{"name":"after_opening","edge":"left","at":"3/4"}},
+                {{"name":"on_opening","edge":"left","at":"1/2"}},
+                {{"name":"chosen_endpoint","edge":"left","at":"1/2","choose":"first"}}
+            ],
+            "cut_instructions":{{"cutting_side":"face","mirroring":"single","fold_edge":null,
+                "fabric":"Sample cloth","colorway":"natural"}},
+            "layer_index":0
+        }}],"release_materials":{{"declarations":[],"assignments":{{"p":{{"unresolved":"Choose cloth"}}}}}}}}"#
         )
     };
     step(&mut running, &draft("")).expect("draws");
@@ -990,11 +1000,39 @@ fn a_slash_and_spread_carries_a_reference_with_the_cloth_it_turned() {
     )
     .expect("draws");
     let spread = seen(&mut running);
-    assert!(spread.repairs.is_empty(), "{:?}", spread.repairs);
+    assert_eq!(spread.repairs.len(), 1, "{:?}", spread.repairs);
+    let repair = &spread.repairs[0];
+    assert_eq!(repair["carrier"].as_text(), Some("grade point on_opening"));
+    assert_eq!(
+        repair["candidates"]
+            .as_list()
+            .expect("split candidates")
+            .len(),
+        2
+    );
+    let point_of = |report: &Seen, name: &str| {
+        report.places[&("p".to_owned(), format!("grade point {name}"))]
+            .point
+            .expect("grade point")
+    };
+    for name in ["before_opening", "chosen_endpoint"] {
+        assert_eq!(point_of(&spread, name), point_of(&flat, name));
+    }
+    let was = point_of(&flat, "after_opening");
+    let moved = point_of(&spread, "after_opening");
+    assert_ne!(was, moved);
+    assert!((away(was, (400_000, 300_000)) - away(moved, (400_000, 300_000))).abs() <= SAME_PLACE);
     let report = result(&step(&mut running, r#"{"do":"references"}"#).expect("references"));
     let topology = report.as_object().expect("report")["net_topology"]
         .as_object()
         .expect("topology");
+    assert_eq!(
+        topology["structural_inventory"]
+            .as_object()
+            .expect("inventory")["state"]
+            .as_text(),
+        Some("known"),
+    );
     let piece = topology["piece_boundaries"]
         .as_list()
         .and_then(|pieces| pieces.first())
@@ -1002,6 +1040,16 @@ fn a_slash_and_spread_carries_a_reference_with_the_cloth_it_turned() {
         .expect("piece boundary");
     let segments = piece["segments"].as_list().expect("segments");
     assert!(segments.iter().all(|segment| segment.as_object().is_some()));
+    let directed_ids = segments
+        .iter()
+        .filter_map(Value::as_object)
+        .map(|edge| (edge["creator"].as_text(), edge["tag"].as_int()))
+        .collect::<BTreeSet<_>>();
+    assert_eq!(
+        directed_ids.len(),
+        segments.len(),
+        "each boundary run has its own edge"
+    );
     let opening = topology["operations"]
         .as_list()
         .and_then(|operations| operations.last())
@@ -1034,36 +1082,47 @@ fn a_slash_and_spread_carries_a_reference_with_the_cloth_it_turned() {
         (away(was, pivot) - away(now, pivot)).abs() <= SAME_PLACE,
         "{was:?} and {now:?} about {pivot:?}"
     );
-    let opening_id = |running: &mut Running<&mut MemoryRepository>| {
+    let spread_ids = |running: &mut Running<&mut MemoryRepository>| {
         let report = result(&step(running, r#"{"do":"references"}"#).expect("references"));
-        report.as_object().expect("report")["net_topology"]
+        let operations = report.as_object().expect("report")["net_topology"]
             .as_object()
             .expect("topology")["operations"]
             .as_list()
-            .and_then(|operations| operations.last())
-            .and_then(Value::as_object)
-            .expect("opening operation")["id"]
-            .as_text()
-            .expect("opening identity")
-            .to_owned()
+            .expect("operations");
+        ["declare", "split"].map(|kind| {
+            operations
+                .iter()
+                .rev()
+                .filter_map(Value::as_object)
+                .find(|operation| operation["kind"].as_text() == Some(kind))
+                .expect("spread operation")["id"]
+                .as_text()
+                .expect("identity")
+                .to_owned()
+        })
     };
+    let original_ids = spread_ids(&mut running);
+    assert_eq!(original_ids[0], id);
     step(&mut running, r#"{"do":"change","token":"over","um":65000}"#)
         .expect("change the opening width");
-    assert_eq!(opening_id(&mut running), id);
+    assert_eq!(spread_ids(&mut running), original_ids);
     step(&mut running, r#"{"do":"save"}"#).expect("save the spread");
     step(&mut running, r#"{"do":"reopen"}"#).expect("reopen the spread");
-    assert_eq!(opening_id(&mut running), id);
+    assert_eq!(spread_ids(&mut running), original_ids);
     step(
         &mut running,
         &draft(r#""slash_spreads":[{"name":"new_slash","pivot":["wide","half"],"slash_to":["zero","half"],"spread":"over"}],"#),
     )
     .expect("replace the authored slash");
-    let replacement = opening_id(&mut running);
-    assert_ne!(replacement, id);
+    let replacement = spread_ids(&mut running);
+    assert!(replacement
+        .iter()
+        .zip(&original_ids)
+        .all(|(after, before)| after != before));
     step(&mut running, r#"{"do":"undo"}"#).expect("restore the first slash");
-    assert_eq!(opening_id(&mut running), id);
+    assert_eq!(spread_ids(&mut running), original_ids);
     step(&mut running, r#"{"do":"redo"}"#).expect("restore the replacement");
-    assert_eq!(opening_id(&mut running), replacement);
+    assert_eq!(spread_ids(&mut running), replacement);
 }
 
 #[test]

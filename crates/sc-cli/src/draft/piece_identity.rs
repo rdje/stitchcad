@@ -10,11 +10,13 @@ const PIECE_IDS: &str = "piece_identities";
 const EDGE_DECLARATIONS: &str = "edge_declarations";
 const EDGE_EDIT_OPERATIONS: &str = "edge_edit_operations";
 const SPREAD_OPENINGS: &str = "spread_openings";
-const IDENTITY_FIELDS: [&str; 4] = [
+const SPREAD_SPLITS: &str = "spread_splits";
+const IDENTITY_FIELDS: [&str; 5] = [
     PIECE_IDS,
     EDGE_DECLARATIONS,
     EDGE_EDIT_OPERATIONS,
     SPREAD_OPENINGS,
+    SPREAD_SPLITS,
 ];
 
 fn canonical_id(value: &Value) -> Option<EntityId> {
@@ -75,6 +77,10 @@ pub(super) fn spread_openings(document: &Fields) -> Result<BTreeMap<&str, Vec<En
     saved_operation_lists(document, SPREAD_OPENINGS, "spread opening")
 }
 
+pub(super) fn spread_splits(document: &Fields) -> Result<BTreeMap<&str, Vec<EntityId>>, String> {
+    saved_operation_lists(document, SPREAD_SPLITS, "spread split")
+}
+
 fn saved_operation_lists<'a>(
     document: &'a Fields,
     field: &str,
@@ -94,8 +100,7 @@ fn saved_operation_lists<'a>(
             let identities = operations
                 .iter()
                 .map(|value| {
-                    canonical_id(value)
-                        .ok_or_else(|| format!("invalid {label} for {name}"))
+                    canonical_id(value).ok_or_else(|| format!("invalid {label} for {name}"))
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             Ok((name.as_str(), identities))
@@ -111,8 +116,19 @@ pub(crate) fn validate_draft_ids(
     let declarations = edge_declarations(document)?;
     let edits = edge_edit_operations(document)?;
     let openings = spread_openings(document)?;
+    let splits = spread_splits(document)?;
     let has_edits = document.contains_key(EDGE_EDIT_OPERATIONS);
     let has_openings = document.contains_key(SPREAD_OPENINGS);
+    let has_splits = document.contains_key(SPREAD_SPLITS);
+    if has_splits
+        && (!has_openings
+            || splits.len() != openings.len()
+            || openings
+                .iter()
+                .any(|(name, ids)| splits.get(name).map(Vec::len) != Some(ids.len())))
+    {
+        return Err("spread splits do not match the saved spread openings".to_owned());
+    }
     if has_openings && !has_edits {
         return Err("spread openings need bound edge edit operations".to_owned());
     }
@@ -155,11 +171,15 @@ pub(crate) fn validate_draft_ids(
     let openings = openings
         .into_iter()
         .flat_map(|(name, operations)| operations.into_iter().map(move |id| (name, id)));
+    let splits = splits
+        .into_iter()
+        .flat_map(|(name, operations)| operations.into_iter().map(move |id| (name, id)));
     for (name, id) in saved_piece_ids(document)?
         .into_iter()
         .chain(declarations)
         .chain(edits)
         .chain(openings)
+        .chain(splits)
     {
         let ordinal = id.as_bits().wrapping_sub(design.as_bits());
         if ordinal <= DYNAMIC_ID_BASE || ordinal > issued {
@@ -214,6 +234,21 @@ fn same_boundary(before: &Fields, after: &Fields) -> bool {
         })
 }
 
+fn operation_list(
+    retained: &[EntityId],
+    count: usize,
+    fresh: &mut impl FnMut() -> Result<EntityId, String>,
+) -> Result<Value, String> {
+    let mut ids = retained
+        .iter()
+        .map(|id| Value::Text(id.to_string()))
+        .collect::<Vec<_>>();
+    for _ in ids.len()..count {
+        ids.push(Value::Text(fresh()?.to_string()));
+    }
+    Ok(Value::List(ids))
+}
+
 pub(crate) fn bind_draft_ids(
     mut document: Fields,
     previous: Option<&Fields>,
@@ -250,6 +285,7 @@ pub(crate) fn bind_draft_ids(
         .map(spread_openings)
         .transpose()?
         .unwrap_or_default();
+    let prior_splits = previous.map(spread_splits).transpose()?.unwrap_or_default();
     let mut prior_sources = BTreeMap::new();
     if let Some(previous) = previous.filter(|_| !prior_declarations.is_empty()) {
         for piece in draft_pieces(previous)? {
@@ -261,6 +297,7 @@ pub(crate) fn bind_draft_ids(
     let mut declarations = BTreeMap::new();
     let mut edit_operations = BTreeMap::new();
     let mut openings = BTreeMap::new();
+    let mut splits = BTreeMap::new();
     for piece in draft_pieces(&document)? {
         let piece = piece?;
         let id = match retained.get(piece.name) {
@@ -287,14 +324,10 @@ pub(crate) fn bind_draft_ids(
                     retained_edit_prefix(source, &edits, prior)
                 });
             let operation_count = edits.iter().map(|(_, count)| count).sum::<usize>();
-            let mut operations = retained_edits
-                .iter()
-                .map(|id| Value::Text(id.to_string()))
-                .collect::<Vec<_>>();
-            for _ in operations.len()..operation_count {
-                operations.push(Value::Text(fresh()?.to_string()));
-            }
-            edit_operations.insert(piece.name.to_owned(), Value::List(operations));
+            edit_operations.insert(
+                piece.name.to_owned(),
+                operation_list(retained_edits, operation_count, &mut fresh)?,
+            );
 
             let spreads = slash_spreads(piece.fields);
             if !spreads.is_empty() {
@@ -313,14 +346,18 @@ pub(crate) fn bind_draft_ids(
                             .count();
                         prior.get(..prefix).unwrap_or_default()
                     });
-                let mut ids = retained
-                    .iter()
-                    .map(|id| Value::Text(id.to_string()))
-                    .collect::<Vec<_>>();
-                for _ in ids.len()..spreads.len() {
-                    ids.push(Value::Text(fresh()?.to_string()));
-                }
-                openings.insert(piece.name.to_owned(), Value::List(ids));
+                let retained_splits = prior_splits
+                    .get(piece.name)
+                    .and_then(|ids| ids.get(..retained.len()))
+                    .unwrap_or_default();
+                openings.insert(
+                    piece.name.to_owned(),
+                    operation_list(retained, spreads.len(), &mut fresh)?,
+                );
+                splits.insert(
+                    piece.name.to_owned(),
+                    operation_list(retained_splits, spreads.len(), &mut fresh)?,
+                );
             }
         }
     }
@@ -332,6 +369,7 @@ pub(crate) fn bind_draft_ids(
     );
     if !openings.is_empty() {
         document.insert(SPREAD_OPENINGS.to_owned(), Value::Object(openings));
+        document.insert(SPREAD_SPLITS.to_owned(), Value::Object(splits));
     }
     Ok(document)
 }

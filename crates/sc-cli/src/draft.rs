@@ -272,21 +272,30 @@ fn slash_spreads(fields: &Fields) -> &[Value] {
         .unwrap_or_default()
 }
 
+#[derive(Default)]
+struct BoundaryBindings<'a> {
+    declaration: Option<EntityId>,
+    edits: Option<&'a [EntityId]>,
+    openings: &'a [EntityId],
+    spread_splits: &'a [EntityId],
+}
+
 // The boundary: its edges, what has been edited on them, its spreads, and where truing moved a corner, in that order.
 fn boundary(
     lengths: &Lengths,
     fields: &Fields,
     piece: &str,
     moved_corners: &[(Point, Point)],
-    declaration: Option<EntityId>,
-    edit_operations: Option<&[EntityId]>,
-    spread_openings: &[EntityId],
+    bindings: BoundaryBindings<'_>,
 ) -> Result<(Edges, Vec<Spread>), String> {
-    let mut edges = Edges::describe(lengths, fields, declaration, edit_operations)?;
+    let mut edges = Edges::describe(lengths, fields, bindings.declaration, bindings.edits)?;
     edges.edit_all(lengths, fields, piece)?;
     let listed = slash_spreads(fields);
-    if !spread_openings.is_empty() && spread_openings.len() != listed.len() {
-        return Err("saved spread openings do not match the authored spread count".to_owned());
+    if [bindings.openings, bindings.spread_splits]
+        .into_iter()
+        .any(|ids| !ids.is_empty() && ids.len() != listed.len())
+    {
+        return Err("saved spread operations do not match the authored spread count".to_owned());
     }
     let mut spreads = Vec::with_capacity(listed.len());
     for (index, item) in listed.iter().enumerate() {
@@ -297,7 +306,8 @@ fn boundary(
             lengths,
             item,
             &mut edges,
-            spread_openings.get(index).copied(),
+            bindings.openings.get(index).copied(),
+            bindings.spread_splits.get(index).copied(),
         )?);
     }
     // A trued seam moves one corner along its straight edge, and both edges meeting there follow it.
@@ -377,14 +387,18 @@ pub(super) fn check_fold_edge(
                 .copied();
             let operations = piece_identity::edge_edit_operations(description)?;
             let openings = piece_identity::spread_openings(description)?;
+            let splits = piece_identity::spread_splits(description)?;
             let (edges, _) = boundary(
                 lengths,
                 fields,
                 name,
                 corners,
-                declaration,
-                operations.get(name).map(Vec::as_slice),
-                openings.get(name).map_or(&[], Vec::as_slice),
+                BoundaryBindings {
+                    declaration,
+                    edits: operations.get(name).map(Vec::as_slice),
+                    openings: openings.get(name).map_or(&[], Vec::as_slice),
+                    spread_splits: splits.get(name).map_or(&[], Vec::as_slice),
+                },
             )?;
             let (_, line) = edges.require_fold(edge)?;
             return if mirrored {
@@ -1145,6 +1159,7 @@ fn slash_spread(
     item: &Fields,
     edges: &mut Edges,
     opening_operation: Option<EntityId>,
+    split_operation: Option<EntityId>,
 ) -> Result<Spread, String> {
     let name = required(item, "name")?
         .as_text()
@@ -1241,6 +1256,9 @@ fn slash_spread(
     }
     let (_, next_curves, next_allowances, mut next_owners, turn) =
         best.ok_or_else(|| format!("{what} cannot open without the piece crossing itself"))?;
+    if let Some(operation) = split_operation {
+        edges.split_at_spread(start, &mut next_owners, operation, &what)?;
+    }
     if let Some(operation) = opening_operation {
         let owner = next_owners
             .get_mut(start)
@@ -2444,6 +2462,7 @@ fn draw(
     let declarations = piece_identity::edge_declarations(description)?;
     let edit_operations = piece_identity::edge_edit_operations(description)?;
     let spread_openings = piece_identity::spread_openings(description)?;
+    let spread_splits = piece_identity::spread_splits(description)?;
     let mut pieces = Vec::<DrawnPiece>::with_capacity(listed.len());
     let mut tables: Tables = BTreeMap::new();
     let mut book = Book::default();
@@ -2475,9 +2494,12 @@ fn draw(
                 fields,
                 name,
                 moved_corners,
-                declarations.get(name).copied(),
-                edit_operations.get(name).map(Vec::as_slice),
-                spread_openings.get(name).map_or(&[], Vec::as_slice),
+                BoundaryBindings {
+                    declaration: declarations.get(name).copied(),
+                    edits: edit_operations.get(name).map(Vec::as_slice),
+                    openings: spread_openings.get(name).map_or(&[], Vec::as_slice),
+                    spread_splits: spread_splits.get(name).map_or(&[], Vec::as_slice),
+                },
             )
             .map_err(|error| format!("{name}: {error}"))?;
             let net = Outline::new(edges.curves.clone())

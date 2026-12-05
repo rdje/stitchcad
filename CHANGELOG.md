@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1414 — bind both sides of a spread
+
 ## STITCHCAD-G1-1413 — bind spread openings
 
 ## STITCHCAD-G1-1412 — validate structural draft pieces
@@ -261,7 +263,6 @@ MCP previews targets, checks scopes and reports the edition.
 ## STITCHCAD-G1-1243 — edit exact numeric domains in the browser
 ## STITCHCAD-G1-1242 — edit allowed enum and Boolean values in the desktop app
 ## STITCHCAD-G1-1241 — edit allowed enum and Boolean values in the browser
-Review ordered choices and unrestricted Booleans. Preserve earlier editions.
 ## STITCHCAD-G1-1240 — edit plotter pen assignments in the desktop app
 Desktop reviews partial pens and defaults. Disk proof covers a wide integer.
 ## STITCHCAD-G1-1239 — edit plotter pen assignments in the browser

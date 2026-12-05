@@ -1,6 +1,6 @@
 //! What the three grading modes need from a draft: where each point with a rule is, what each piece's pair is, and each piece's net line with the same number of points at every size.
 use super::grade::points;
-use super::{boundary, lines, required, Fields, Lengths, TOLERANCE};
+use super::{boundary, lines, required, BoundaryBindings, Fields, Lengths, TOLERANCE};
 use sc_artifacts::{Line, MarkKind, NestPiece, Paired, Pattern, RulePoint};
 use sc_geometry::Point;
 use sc_grading::GradeTable;
@@ -102,7 +102,7 @@ pub fn curve_counts(
             .as_text()
             .ok_or("a piece has a name")?;
         for (_, lengths) in at_sizes {
-            let (edges, _) = boundary(lengths, item, name, &[], None, None, &[])?;
+            let (edges, _) = boundary(lengths, item, name, &[], BoundaryBindings::default())?;
             let here = counts.entry(name.to_owned()).or_default();
             if here.is_empty() {
                 here.resize(edges.curves.len(), 1);
@@ -136,7 +136,7 @@ pub fn nest_at(
         let name = required(item, "name")?
             .as_text()
             .ok_or("a piece has a name")?;
-        let (edges, _) = boundary(lengths, item, name, &[], None, None, &[])?;
+        let (edges, _) = boundary(lengths, item, name, &[], BoundaryBindings::default())?;
         let wanted = counts.get(name).ok_or("a piece has no counts")?;
         let mut net = Vec::new();
         for (curve, segments) in edges.curves.iter().zip(wanted) {

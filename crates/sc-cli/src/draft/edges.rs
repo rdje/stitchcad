@@ -563,6 +563,73 @@ impl Edges {
         Ok(self.add_run(edge, None, false))
     }
 
+    pub(super) fn split_at_spread(
+        &mut self,
+        opening: usize,
+        opened_owners: &mut [Option<usize>],
+        operation: EntityId,
+        what: &str,
+    ) -> Result<(), String> {
+        let Some(run) = self.owners.get(opening).copied().flatten() else {
+            return Ok(());
+        };
+        if opening == 0 || self.owners.get(opening - 1).copied().flatten() != Some(run) {
+            return Ok(());
+        }
+        let source = self
+            .runs
+            .get(run)
+            .filter(|run| run.live)
+            .ok_or("the spread opens on no live edge")?;
+        let (edge, flipped) = (source.edge, source.flipped);
+        let description = format!(
+            "{what} opens on {}",
+            source.name.as_deref().unwrap_or("a boundary edge")
+        );
+        // Use the unrotated curve lengths to express the split in the source edge's frame.
+        let mut lengths = [0.0, 0.0];
+        for index in self.owned(run) {
+            let curve = self
+                .curves
+                .get(index)
+                .ok_or("the spread has no source curve")?;
+            if index < opening {
+                lengths[0] += curve_measure(*curve);
+            } else {
+                lengths[1] += curve_measure(*curve);
+            }
+        }
+        let [near, far] = lengths.map(whole);
+        let Some(total) = near.checked_add(far).filter(|_| near > 0 && far > 0) else {
+            // This drawing has no representable interior source-frame split.
+            return Ok(());
+        };
+        let from_start = if flipped { far } else { near };
+        let fraction = Rational::new(from_start, total).map_err(|error| error.to_string())?;
+        let at = Param::new(fraction).map_err(|error| error.to_string())?;
+        let mut ids = DeterministicIdGenerator::from_start(operation.as_bits());
+        let fragments = self
+            .ledger
+            .split(&mut ids, edge, at)
+            .map_err(|error| error.to_string())?;
+        self.ids.reserved.insert(operation);
+        self.note(description);
+        self.retire(run);
+        let first = self.add_run(fragments.first(), None, flipped);
+        let second = self.add_run(fragments.second(), None, flipped);
+        let (near, far) = if flipped {
+            (second, first)
+        } else {
+            (first, second)
+        };
+        for (index, owner) in opened_owners.iter_mut().enumerate() {
+            if *owner == Some(run) {
+                *owner = Some(if index < opening { near } else { far });
+            }
+        }
+        Ok(())
+    }
+
     fn retire(&mut self, run: usize) {
         let measured = whole(self.measure(run));
         if let Some(run) = self.runs.get_mut(run) {

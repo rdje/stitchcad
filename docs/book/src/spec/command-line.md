@@ -150,8 +150,12 @@ appears once as an edge run. A newly authored slash-and-spread operation
 declares the opening as a new edge. Changing the opening width through a
 measurement keeps that ID. A saved spread from before opening bindings
 can still show a null segment. A spread that separates an existing run
-can still repeat its edge ID on either side of the opening. The drawing
-and its carrier diagnostics remain available.
+splits that source edge into two runs in the current drawing. For example,
+a grade point just above the slash stays on its side of the cloth. A
+grade point exactly on the slash needs a first or second choice when
+its two endpoints separate. The drawing and its carrier diagnostics
+remain available. Earlier spreads with opening IDs alone can still show
+the same source edge on both sides until their draft is edited.
 
 A structural Piece needs an assigned identity, a bound boundary, cutting
 instructions, a material assignment or explicit unresolved reason, and an

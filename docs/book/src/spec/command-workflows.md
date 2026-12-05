@@ -87,9 +87,10 @@ Its piece rows now follow each drawn boundary and identify a valid fold from
 the same edge table. For example, deleting the named fold leaves a drawable
 piece with an open fold reference and a release diagnostic. A new
 slash-and-spread opening has a saved edge ID across input edits and reopen.
-The adjoining portions of an original run still need separate bindings when
-the opening interrupts it. The complete
-folded panel and mirrored pair fixture passes the core Piece and
+When the opening interrupts an edge, its adjoining runs have distinct
+IDs. In the spread fixture, six boundary edges pass structural validation.
+A grade point at the slash reports both candidates. The folded panel
+and mirrored pair fixture also passes the core Piece and
 PieceInventory constructors, with the original piece IDs and explicit
 layer, cutting and material declarations. The reference report carries the
 structural result for the represented revision. Binding that result to the

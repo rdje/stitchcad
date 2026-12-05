@@ -1,7 +1,7 @@
 //! Path 2: a sample size moved by a table of rules. The recipe is not consulted. Each point goes where its rule says, the geometry between them is rebuilt, and allowances, notches and seams are worked out again by the same drawing as anything else.
 use super::{
-    boundary, drawing, length, point, ratio, required, seam_side, whole, Fields, Lengths, Tables,
-    WALK_TOLERANCE,
+    boundary, drawing, length, point, ratio, required, seam_side, whole, BoundaryBindings, Fields,
+    Lengths, Tables, WALK_TOLERANCE,
 };
 use sc_artifacts::{stretch, stretch_length, Pattern};
 use sc_geometry::Point;
@@ -478,7 +478,7 @@ fn contour_length(lengths: &Lengths, description: &Fields, side: &Value) -> Resu
         .filter_map(Value::as_object)
         .find(|item| item.get("name").and_then(Value::as_text) == Some(piece))
         .ok_or_else(|| format!("a contour is on {piece}, and no piece has that name"))?;
-    let (edges, _) = boundary(lengths, drawn, piece, &[], None, None, &[])?;
+    let (edges, _) = boundary(lengths, drawn, piece, &[], BoundaryBindings::default())?;
     let line = sc_geometry::Outline::new(edges.curves.clone())
         .map_err(|error| error.to_string())?
         .polyline(super::TOLERANCE);
@@ -562,7 +562,7 @@ pub fn reconstruct(
             }
             continue;
         }
-        let (edges, _) = boundary(lengths, item, &name, &[], None, None, &[])?;
+        let (edges, _) = boundary(lengths, item, &name, &[], BoundaryBindings::default())?;
         let corners: Vec<(String, Point)> = item
             .get("edges")
             .and_then(Value::as_list)

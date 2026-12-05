@@ -143,9 +143,10 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - D530 P2 fixed in `.inventory.cut`. MCP fixtures repeated stale saved IDs after adding pieces (c92272ea, rc=101). Authored-only requests reach unequal quantity and undeclared material checks (rc=0).
 - ID: `G5-SHELLS.9.draft-structure.inventory.boundary` `done` (1411).
 - ID: `G5-SHELLS.9.draft-structure.inventory.candidate` `done` (1412, complete fixture).
-- ID: `G5-SHELLS.9.draft-structure.inventory.spread` `in_progress` (D531 P2, opening and separated runs).
+- ID: `G5-SHELLS.9.draft-structure.inventory.spread` `done` (D531, authored openings and separated runs).
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread-openings` `done` (1413).
-- ID: `G5-SHELLS.9.draft-structure.inventory.spread-runs` `pending` (bind runs separated at the opening without moving held references).
+- ID: `G5-SHELLS.9.draft-structure.inventory.spread-runs` `done` (1414).
+- ID: `G5-SHELLS.9.draft-structure.inventory.copies` `pending` (D524, stable physical copies and bounded materialization).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -178,13 +179,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.spread-runs` | `pending` | Bind separated runs without losing references. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.copies` | `pending` | Validate physical copy identities and directions. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.spread-openings
-- [x] Root cause — the opening curve had no declared edge (reference test null segment, rc=101).
-- [x] Addressed — bound opening ID survives input edit, history and reopen (reference test rc=0).
-- [x] No regression — three slash geometry cases and legacy save/load pass (rc=0).
+### G5-SHELLS.9.draft-structure.inventory.spread-runs
+- [x] Root cause — five edge IDs described six boundary runs (reference case rc=101).
+- [x] Addressed — all six bind, the exact split reports two candidates and both IDs survive history (rc=0).
+- [x] No regression — three geometry cases, legacy reopening and MCP fold checks pass (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1413.
+Seed `0e468ab0`. STITCHCAD-G1-1414.
