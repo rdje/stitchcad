@@ -133,9 +133,11 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
 - ID: `SPINE.24.history.notch-example` `done` (1462, D562). Check numbered notch fields by group code.
 - ID: `SPINE.24.history.formula-fixture-residue` `done` (1463, D563). Clear retired images from five reused fixture trees.
+- ID: `SPINE.24.history.cleanup-fixture-pin` `done` (1464, D564). Compare the protected inspector exactly.
+- ID: `SPINE.24.history.cleanup-frontier` `pending` (D565). The continuity probe still requires the old `- Next` row and exact index leaf. Verify the canonical current child.
 - ID: `SPINE.24.history.workflow-index` `done` (1458, D559). The staged guard refuses both generated workflow tables. The current book source passes.
-- ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored the G5 tree header that declares its identity and roadmap lane.
-- ID: `SPINE.24.history.release-state` `done` (1455, D557). C3 requires one explicit rule for each ontology state. An incidental mention of a state cannot satisfy the check.
+- ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored G5 metadata. Evidence: `git show a5fe5d94:docs/tasks/SPINE.md`.
+- ID: `SPINE.24.history.release-state` `done` (1455, D557). Explicit state rules. Evidence: `git show fe365842:docs/tasks/SPINE.md`.
 - ID: `SPINE.24.history.book-builder` `done` (1456, D558). Guarded source and table writes. Evidence: `git show f43a80f2:docs/tasks/SPINE.md`.
 
 - ID: `SPINE.6`
@@ -511,6 +513,11 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.cleanup-fixture-pin
+- [x] **ROOT CAUSE (WHY + WHERE)** — the probe required inspector bytes from 0645 and rejected 1293 protections (rc=1).
+- [x] **ADDRESSED (verified)** — `git diff --exit-code fe801139 --` the inspector is empty. The fixture accepts those bytes and refuses four omissions (rc=0).
+- [x] **NO REGRESSION** — the original fixture AST and root selector controls pass (rc=0). D565 owns the later continuity failure.
+
 ### SPINE.24.history.formula-fixture-residue
 - [x] **ROOT CAUSE (WHY + WHERE)** — `make probes` exited 2 after two suites hit `unexpected copied-book fixture entry`. Five planners refused the old image.
 - [x] **ADDRESSED (verified)** — seven copies matched 9bbc0bff byte for byte. Removed 371637 bytes. Five plans passed after removal (rc=0).
@@ -545,15 +552,6 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 - [x] **ROOT CAUSE (WHY + WHERE)** — `run_glossary_census.sh --emit-index` reproduced all 311 tracked rows exactly (15683 bytes, rc=0). Raw mdBook was also used by G0-19.
 - [x] **ADDRESSED (verified)** — `scripts/run_make.sh book` and the G0-19 command published all 311 links. The independent HTML check matched every label and target in generated order (rc=0).
 - [x] **NO REGRESSION** — glossary probes passed 43 cases and the builder contract passed 21 omission controls (rc=0). `check_artifact_index.sh --self-test` accepted the new alternate index and refused the carried index and forced output (rc=0).
-
-### SPINE.24.history.release-state
-- [x] **ROOT CAUSE (WHY + WHERE)** — `run_release_contract_probes.sh` accepted STATE-UNRULED because C3 found `preference` in later prose (24 passed, 1 failed, rc=1).
-- [x] **ADDRESSED (verified)** — `run_release_contract_probes.sh` refused the missing and duplicate state rules (both rc=1).
-- [x] **NO REGRESSION** — the same suite accepted the real chapter and unrelated prose control. All 26 probes passed (rc=0).
-
-### SPINE.24.history.tree-coverage
-- [x] Root cause — `run_tree_coverage_probes.sh` reported G5 unowned after 68f9c4b4 removed its tree metadata (6 passed, 3 failed).
-- [x] Verified — `run_tree_coverage_census.sh` found 10 lanes, 13 trees and 20 siblings with zero gaps. All nine coverage probes passed (rc=0).
 
 ### SPINE.24.history.book-routes
 - [x] **ROOT CAUSE (WHY + WHERE)** — `make probes` returned `TEXT_STATUS: intro G1 scope` after f47448b3 removed the obsolete sentence (rc=2).

@@ -91,6 +91,9 @@ The intact inspector/census refuses the retained roots and never traverses them;
 source bytes remain exact. These controls never call project cleanup apply. The legacy policy
 comparator checks the original bodies and constants through documented exceptions for protected
 stores and both family guards. It pins all five family prefixes.
+The fixture probe also compares the inspector byte for byte with the reviewed saved-project and
+managed-listener protections. Its omission controls check both project-marker guards, the retained
+proof guard and the listener store.
 
 A new retained proof workspace must use one of these families or receive an explicit protected
 root before creation. Every actual cleanup still requires frozen-plan review and preservation

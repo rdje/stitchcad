@@ -20,8 +20,8 @@ CORE = (ENTRY, SOURCE, PROFILE_SOURCE, ROOT / 'scripts/check_handoff.sh',
         ROOT / 'scripts/handoff_census.py', ROOT / 'README.md')
 PROFILE = runpy.run_path(str(PROFILE_SOURCE))
 BEFORE = '0ab74212aa1b7cb3d3afed8e1c84b6b0e9fee600'
-# Reviewed through0645:0315 plus0628 proof families,0640 platform and0645 legacy roots.
-INSPECTOR_BASELINE = 'a6a2b356bd6fd4a6c3753ea491e6719ec27d2085'
+# Reviewed through 1293, including the browser stores, saved-project markers and managed listener.
+INSPECTOR_BASELINE = 'fe801139ba28ca884b4ac3f941b14b05794d35db'
 CONTINUITY_BASELINE = '5bde28b2f17254a31b006c5a70ba832600a59fe4'
 OLD = subprocess.check_output(['git', 'show', BEFORE + ':' + ENTRY.relative_to(ROOT).as_posix()], text=True)
 WORK = ROOT / 'target/cleanup-fixture-controls' / str(os.getpid())
@@ -663,7 +663,7 @@ def protected_store_controls():
 
 def inspector_preserved(data):
     expected = subprocess.check_output(['git', 'show', INSPECTOR_BASELINE + ':' + SOURCE.relative_to(ROOT).as_posix()])
-    assert data == expected, 'fixture inspector differs from reviewed0645'
+    assert data == expected, 'fixture inspector differs from reviewed source'
 
 
 def original_body_controls():
@@ -737,16 +737,24 @@ def original_body_controls():
     protected.body.insert(0, old.body.pop(position - 1))
     projected = Project().visit(current)
     assert ast.dump(projected, include_attributes=False) == ast.dump(old, include_attributes=False), 'cleanup fixture original complete bodies/constants/signatures/argv changed'
-    inspector_preserved(SOURCE.read_bytes())
-    anchor = b"    require(not retained_proof(name), 'protected proof workspace: ' + name)\n"
-    assert SOURCE.read_bytes().count(anchor) == 1
-    try:
-        inspector_preserved(SOURCE.read_bytes().replace(anchor, b'', 1))
-    except AssertionError as error:
-        assert str(error) == 'fixture inspector differs from reviewed0645'
-    else:
-        raise AssertionError('fixture inspector guard omission escaped exact pin')
-    print('fixture original AST: complete bodies/constants/signatures/cases/argv exact through declared adapters; inspector exactly reviewed0645; actual proof-guard omission refused')
+    current_source = SOURCE.read_bytes()
+    inspector_preserved(current_source)
+    protections = (
+        b"    require(not retained_proof(name), 'protected proof workspace: ' + name)\n",
+        b"    require(not any(saved_project_root(parent) for parent in path.parents), 'protected saved project: ' + name)\n",
+        b"            require(not saved_project_root(entry), 'protected saved project: ' + rel)\n",
+        b", 'target/reasonbraid'",
+    )
+    for protection in protections:
+        assert current_source.count(protection) == 1, protection
+        try:
+            inspector_preserved(current_source.replace(protection, b'', 1))
+        except AssertionError as error:
+            assert str(error) == 'fixture inspector differs from reviewed source'
+        else:
+            raise AssertionError(('fixture inspector protection omission escaped exact pin', protection))
+    print(f'fixture original AST: complete bodies/constants/signatures/cases/argv exact through declared adapters; '
+          f'inspector exactly reviewed at {INSPECTOR_BASELINE[:8]}; {len(protections)} protection omissions refused')
     root = mirror('root-selector')
     source = root / SOURCE.relative_to(ROOT)
     PROFILE['plan_producer'](ROOT, sources=(*CORE, Path(__file__)), output_files=(source,))
