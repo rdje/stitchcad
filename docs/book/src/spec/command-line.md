@@ -417,6 +417,27 @@ nonzero and stderr gives a fixed diagnostic. These steps are local.
 A change can state the revision it was made against. The bus compares that with the Design's revision and refuses
 a mismatch, so an edit made against an old state cannot land on a newer one.
 
+The refusal uses `command_revision_stale` and identifies the `expect_revision`
+field. Its `details` object names both revisions and lists the command
+groups that changed the snapshot in the available audit history.
+
+| Diagnostic field | Meaning |
+| --- | --- |
+| `details` | Structured context for the refusal |
+| `requested_revision` | Revision sent with the edit |
+| `current_revision` | Revision the command bus holds |
+| `history_from` | Revision at which the current session's audit history starts |
+| `changes` | Recorded state changes after the requested snapshot, in audit order |
+| `audit_sequence` | Position of a change in audit order |
+| `group_id` | Exact committed group that the change applied, undid or redid |
+| `revision` | Revision represented after the change |
+| `direction` | Null for a new edit, `undo` or `redo` for a history action |
+| `commands` | Stable command names in the group's original order |
+
+After reopen, the list covers commands recorded by that session. For
+example, if it opens revision 1 and edits to revision 2, a request
+against revision 1 reports the new edit and `history_from` of 1.
+
 ```rust
 use sc_cli::replay;
 use sc_store::{parse, MemoryRepository};
@@ -435,8 +456,11 @@ let session = parse(r#"{
 let failure = replay(&session, MemoryRepository::new()).expect_err("revision 0 is stale");
 let diagnostic = failure.to_value();
 let fields = diagnostic.as_object().expect("a diagnostic");
-assert_eq!(fields["failed"].as_text(), Some("refused"));
+assert_eq!(fields["failed"].as_text(), Some("command_revision_stale"));
 assert_eq!(fields["step"].as_int(), Some(1));
+let details = fields["details"].as_object().expect("revision details");
+assert_eq!(details["requested_revision"].as_text(), Some("0"));
+assert_eq!(details["current_revision"].as_text(), Some("1"));
 ```
 
 ## Reopening keeps the revision count
@@ -528,7 +552,8 @@ reason. When available, `step` gives the step's position and `field` identifies 
 | `session` | The session itself is malformed, or names a step that does not exist |
 | `unknown_input` | A step names an input the session does not have |
 | `invalid_value` | A value cannot be held |
-| `refused` | The command bus refused the change, for example a stale revision |
+| `refused` | The command bus refused the change |
+| `command_revision_stale` | The edit's revision precondition differs from the current Design |
 | `nothing_to_change` | Undo or redo with nothing to move |
 | `recipe` | The recipe failed to parse, check or run |
 | `solve` | The constraint could not be built |

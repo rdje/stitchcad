@@ -23,10 +23,11 @@ use sc_core::{
     command::{
         ArtifactStage, ChangeDrafting, ChangeMeasurement, CommandActorClaim, CommandAuditSequence,
         CommandAuthority, CommandAuthoritySnapshot, CommandAuthoritySource, CommandBus,
-        CommandGrant, CommandGrantStatus, CommandGroupId, CommandHistoryChange,
-        CommandHistoryDirection, CommandHistoryRequest, CommandId, CommandIdempotencyKey,
-        CommandMutation, CommandMutationContext, CommandMutationGroup, CommandOperationLimits,
-        CommandQuery, CommandRequest, CommandResult, CommandScope, CommandSnapshotContext,
+        CommandGrant, CommandGrantStatus, CommandGroupCommitError, CommandGroupId,
+        CommandGroupPreviewError, CommandHistoryChange, CommandHistoryDirection,
+        CommandHistoryRequest, CommandId, CommandIdempotencyKey, CommandMutation,
+        CommandMutationContext, CommandMutationGroup, CommandOperationLimits, CommandQuery,
+        CommandRequest, CommandResult, CommandRevisionChange, CommandScope, CommandSnapshotContext,
         DesignRevision, MutationPayload, QueryPayload,
     },
     design::{DesignGarment, DesignInputs, DesignResourceLimits, DesignSewing},
@@ -62,6 +63,7 @@ pub struct Failure {
     code: &'static str,
     message: String,
     field: Option<String>,
+    details: Option<Box<Value>>,
 }
 
 impl Failure {
@@ -93,6 +95,7 @@ impl Failure {
             code,
             message: message.into(),
             field: None,
+            details: None,
         }
     }
 
@@ -107,6 +110,51 @@ impl Failure {
         failure
     }
 
+    fn command_commit<E: fmt::Debug>(step: usize, error: CommandGroupCommitError<E>) -> Self {
+        let refused = || Self::at(step, "refused", error.to_string());
+        let CommandGroupCommitError::Precondition {
+            issue,
+            history_from,
+            changes,
+        } = &error
+        else {
+            return refused();
+        };
+        let CommandGroupPreviewError::RevisionMismatch {
+            requested, current, ..
+        } = issue.as_ref()
+        else {
+            return refused();
+        };
+        let mut failure = Self::at(
+            step,
+            "command_revision_stale",
+            format!(
+                "The edit expected revision {requested}, but the current revision is {current}."
+            ),
+        )
+        .with_field("expect_revision");
+        failure.details = Some(Box::new(Value::Object(BTreeMap::from([
+            (
+                "requested_revision".to_owned(),
+                Value::Text(requested.to_string()),
+            ),
+            (
+                "current_revision".to_owned(),
+                Value::Text(current.to_string()),
+            ),
+            (
+                "history_from".to_owned(),
+                Value::Text(history_from.to_string()),
+            ),
+            (
+                "changes".to_owned(),
+                Value::List(changes.iter().map(revision_change_record).collect()),
+            ),
+        ]))));
+        failure
+    }
+
     /// The structured diagnostic.
     #[must_use]
     pub fn to_value(&self) -> Value {
@@ -115,6 +163,9 @@ impl Failure {
         fields.insert("message".to_owned(), Value::Text(self.message.clone()));
         if let Some(field) = &self.field {
             fields.insert("field".to_owned(), Value::Text(field.clone()));
+        }
+        if let Some(details) = &self.details {
+            fields.insert("details".to_owned(), details.as_ref().clone());
         }
         if let Some(step) = self.step {
             fields.insert(
@@ -301,7 +352,7 @@ impl<R: Repository> Session<R> {
         let accepted = self
             .bus
             .commit_group(&group)
-            .map_err(|error| refused(error.to_string()))?;
+            .map_err(|error| Failure::command_commit(step, error))?;
         self.inputs = inputs;
         self.next_id = next_id;
         self.record_edit(group, accepted.entry().commit().history());
@@ -1740,7 +1791,7 @@ impl<R: Repository> Session<R> {
         let accepted = self
             .bus
             .commit_group(&group)
-            .map_err(|error| Failure::at(step, "refused", error.to_string()))?;
+            .map_err(|error| Failure::command_commit(step, error))?;
         self.next_id = next_id;
         self.record_edit(group, accepted.entry().commit().history());
         self.pattern = None;
@@ -3280,6 +3331,39 @@ fn history_record(history: CommandHistoryChange) -> Value {
                     .iter()
                     .copied()
                     .map(group_id)
+                    .collect(),
+            ),
+        ),
+    ]))
+}
+
+fn revision_change_record(change: &CommandRevisionChange) -> Value {
+    let direction = match change.direction {
+        None => Value::Null,
+        Some(CommandHistoryDirection::Undo) => Value::Text("undo".to_owned()),
+        Some(CommandHistoryDirection::Redo) => Value::Text("redo".to_owned()),
+    };
+    Value::Object(BTreeMap::from([
+        (
+            "audit_sequence".to_owned(),
+            Value::Text(change.sequence.as_revision().to_string()),
+        ),
+        (
+            "group_id".to_owned(),
+            Value::Text(change.group.entity_id().to_string()),
+        ),
+        (
+            "revision".to_owned(),
+            Value::Text(change.revision.to_string()),
+        ),
+        ("direction".to_owned(), direction),
+        (
+            "commands".to_owned(),
+            Value::List(
+                change
+                    .commands
+                    .iter()
+                    .map(|command| Value::Text(command.token().to_owned()))
                     .collect(),
             ),
         ),

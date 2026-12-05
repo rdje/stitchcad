@@ -156,6 +156,8 @@ pub struct ApiError {
     pub message: String,
     /// The field the refusal identifies, when available.
     pub field: Option<String>,
+    /// Structured context supplied with this diagnostic, when available.
+    pub details: Option<Box<Value>>,
 }
 
 impl ApiError {
@@ -164,6 +166,7 @@ impl ApiError {
             code: code.to_owned(),
             message: message.into(),
             field: None,
+            details: None,
         }
     }
 
@@ -176,23 +179,25 @@ impl ApiError {
         if let Some(field) = &self.field {
             fields.insert("field".to_owned(), Value::Text(field.clone()));
         }
+        if let Some(details) = &self.details {
+            fields.insert("details".to_owned(), details.as_ref().clone());
+        }
         Value::Object(fields)
     }
 }
 
 impl From<Failure> for ApiError {
     fn from(failure: Failure) -> Self {
-        let value = failure.to_value();
-        let text = |name: &str| {
-            value
-                .as_object()
-                .and_then(|fields| fields.get(name))
-                .and_then(Value::as_text)
+        let Value::Object(mut fields) = failure.to_value() else {
+            return Self::new(failure.code(), "The session refused the request.");
         };
+        let details = fields.remove("details").map(Box::new);
+        let text = |name: &str| fields.get(name).and_then(Value::as_text);
         Self {
-            code: text("failed").unwrap_or_default().to_owned(),
+            code: failure.code().to_owned(),
             message: text("message").unwrap_or_default().to_owned(),
             field: text("field").map(str::to_owned),
+            details,
         }
     }
 }

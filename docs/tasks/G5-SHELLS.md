@@ -140,7 +140,7 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - ID: `G5-SHELLS.9.metadata.reflow-parity` `done` (1425, CLI/API/MCP).
 - ID: `G5-SHELLS.9.metadata.dev-shell` `done` (1426, viewer edits and replay).
 - ID: `G5-SHELLS.9.metadata.dev-shell.recovery` `done` (1427, D538).
-- ID: `G5-SHELLS.9.metadata.stale-diagnostic` `pending` (D537 P2 before matrix). The reflow fixture submits revision 2 after Undo to 1. All three adapters refuse without mutation, but expose `refused`, losing the command-layer §5 distinction and intervening command context. Carry the typed refusal to callers.
+- ID: `G5-SHELLS.9.metadata.stale-diagnostic` `done` (1428, D537).
 - ID: `G5-SHELLS.9.matrix` `pending` (generated parity table and E2E).
 - ID: `G5-SHELLS.9.matrix.build-cache` `pending` (D526 P2 before matrix). Workspace shell test after native used the shared unversioned `libsc_viewer.rlib` with a different `sc_store` identity (E0308, rc=101). `rustc -Zls=root` shows distinct metadata. Isolated target works. Split producer stores and prove sequential builds.
 - ID: `G5-SHELLS.9.matrix.cli-format` `pending` (D528 P3 before matrix). `cargo fmt -p sc-cli -- --check` rc=1 in draft, session and two quote files. Same formatter delta at e83ce4a7. Normalize residuals before full gate.
@@ -169,15 +169,15 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.metadata.stale-diagnostic` | `pending` | Carry the exact stale revision and intervening edits to callers. |
+| 1 | `G5-SHELLS.9.matrix.build-cache` | `pending` | Isolate native and workspace producers before running adapter checks. |
 ## Acceptance Checklist
-### G5-SHELLS.9.metadata.dev-shell.recovery
-- [x] Root cause — repairing the saved zero-width panel drew one piece but returned an empty inspector list, because the old fallback remained active (shell test rc=101).
-- [x] Addressed — `repairing_an_undrawable_panel_restores_its_piece_inspector` verifies one Piece and two named copies after redraw (rc=0).
-- [x] No regression — four shell cases preserve the unreadable-draft fallback, Undo on failed redraw, and bound-panel replay (rc=0).
+### G5-SHELLS.9.metadata.stale-diagnostic
+- [x] Root cause — the CLI test received generic `refused` for a revision mismatch (rc=101).
+- [x] Addressed — CLI and MCP tests check exact requested/current revisions, ordered group history, and API wire parity (rc=0).
+- [x] No regression — four focused cases include reopen, authority and unchanged reflowed exports (rc=0).
 
 D533: `git show 922331b1:docs/tasks/G5-SHELLS.md`. D535/D536: `git show 7f01d162:docs/tasks/G5-SHELLS.md`.
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1427.
+Seed `0e468ab0`. STITCHCAD-G1-1428.

@@ -222,6 +222,9 @@ and physical copy IDs. A zero width leaves its published inventory
 open while keeping the authored panel readable. Undo brings back the
 validated inventory, and Redo returns to the open result. A change
 with a mismatched `expect_revision` is refused before publication.
+The API and MCP reply carry the same `command_revision_stale` details as
+the command-line diagnostic, including the available audit changes.
+[Stale edit fields](command-line.md#a-stale-edit-is-refused)
 
 ```text
 $ cargo test -p sc-mcp --test admission

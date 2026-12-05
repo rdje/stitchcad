@@ -195,10 +195,21 @@ fn a_stale_revision_is_refused_by_the_bus_and_changes_nothing() {
         {"do":"change","token":"waist_girth","um":760000,"expect_revision":"0"}]"#;
     let failure = run(&session(steps)).expect_err("a stale revision");
     let fields = failure.as_object().expect("a diagnostic");
-    assert_eq!(fields["failed"].as_text(), Some("refused"));
+    assert_eq!(fields["failed"].as_text(), Some("command_revision_stale"));
     assert_eq!(fields["step"].as_int(), Some(1));
-    let message = fields["message"].as_text().expect("text");
-    assert!(message.to_lowercase().contains("revision"), "{message}");
+    let details = fields["details"].as_object().expect("revision details");
+    assert_eq!(details["requested_revision"].as_text(), Some("0"));
+    assert_eq!(details["current_revision"].as_text(), Some("1"));
+    assert_eq!(details["history_from"].as_text(), Some("0"));
+    let changes = details["changes"].as_list().expect("intervening changes");
+    assert_eq!(changes.len(), 1);
+    let edit = changes[0].as_object().expect("measurement edit");
+    assert_eq!(edit["revision"].as_text(), Some("1"));
+    assert_eq!(edit["direction"], Value::Null);
+    assert_eq!(
+        edit["commands"],
+        Value::List(vec![Value::Text("ChangeMeasurement".to_owned())])
+    );
 }
 
 #[test]

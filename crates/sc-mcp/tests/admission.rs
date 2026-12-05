@@ -6397,13 +6397,25 @@ fn a_disconnect_loses_only_what_was_not_saved_and_a_retry_carries_on() {
         "a revision is never issued twice"
     );
     // A stale edit, from a caller who did not see that, is refused rather than applied.
-    let (code, _) = retried
-        .call(
+    let stale = retried
+        .call_value(
             "change_measurement",
             r#"{"token":"hip_girth","um":1020000,"expect_revision":"1"}"#,
         )
         .expect_err("stale");
-    assert_eq!(code, "refused");
+    let stale = stale.as_object().expect("stale diagnostic");
+    assert_eq!(stale["failed"].as_text(), Some("command_revision_stale"));
+    let details = stale["details"].as_object().expect("revision details");
+    assert_eq!(details["requested_revision"].as_text(), Some("1"));
+    assert_eq!(details["current_revision"].as_text(), Some("2"));
+    assert_eq!(details["history_from"].as_text(), Some("1"));
+    assert_eq!(
+        details["changes"]
+            .as_list()
+            .expect("changes since open")
+            .len(),
+        1
+    );
     retried.close();
 }
 
@@ -6462,11 +6474,15 @@ fn published_panel_reflows_through_cli_api_and_mcp_at_the_same_revisions() {
         let args = parse(arguments).expect("tool arguments");
         let mut step = args.as_object().expect("arguments object").clone();
         step.insert("do".to_owned(), Value::Text(verb.to_owned()));
-        let cli = cli
-            .step(&Value::Object(step))
-            .map_err(|error| error.code().to_owned());
-        let api = api.call(tool, &args).map_err(|error| error.code.to_owned());
-        let mcp = mcp.call(tool, arguments).map_err(|(code, _)| code);
+        let cli = cli.step(&Value::Object(step)).map_err(|error| {
+            let Value::Object(mut diagnostic) = error.to_value() else {
+                panic!("CLI diagnostic must be an object");
+            };
+            diagnostic.remove("step");
+            Value::Object(diagnostic)
+        });
+        let api = api.call(tool, &args).map_err(|error| error.to_value());
+        let mcp = mcp.call_value(tool, arguments);
         assert_eq!(api, cli, "API {tool}");
         assert_eq!(mcp, cli, "MCP {tool}");
         cli
@@ -6538,14 +6554,31 @@ fn published_panel_reflows_through_cli_api_and_mcp_at_the_same_revisions() {
             assert_eq!(published["endpoint_registrations"], Value::Int(0));
         }
     }
+    let stale = call(
+        "change",
+        "change_measurement",
+        r#"{"token":"w","um":120000,"expect_revision":"2"}"#,
+    )
+    .expect_err("stale edit");
+    let stale = stale.as_object().expect("stale diagnostic");
+    assert_eq!(stale["failed"].as_text(), Some("command_revision_stale"));
+    let details = stale["details"].as_object().expect("revision diagnostic");
+    assert_eq!(details["requested_revision"].as_text(), Some("2"));
+    assert_eq!(details["current_revision"].as_text(), Some("1"));
+    let changes = details["changes"].as_list().expect("intervening history");
+    let directions = changes
+        .iter()
+        .map(|change| change.as_object().expect("change")["direction"].as_text())
+        .collect::<Vec<_>>();
+    assert_eq!(directions, [Some("undo"), Some("redo"), Some("undo")]);
+    let undo = changes
+        .last()
+        .and_then(Value::as_object)
+        .expect("last Undo");
+    assert_eq!(undo["revision"].as_text(), Some("1"));
     assert_eq!(
-        call(
-            "change",
-            "change_measurement",
-            r#"{"token":"w","um":120000,"expect_revision":"2"}"#
-        )
-        .expect_err("stale edit"),
-        "refused"
+        undo["commands"],
+        parse(r#"["ChangeMeasurement","ChangeDrafting"]"#).expect("group members")
     );
     call("save", "save_project", "{}").expect("saves the reflowed panel");
     call("reopen", "reopen_project", "{}").expect("reopens the reflowed panel");
