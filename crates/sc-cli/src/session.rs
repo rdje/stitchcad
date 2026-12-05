@@ -586,8 +586,14 @@ impl<R: Repository> Session<R> {
         let document = self
             .document()
             .ok_or_else(|| fail("there is nothing drafted to look at yet".to_owned()))?;
-        crate::draft::references(&known, &document, &self.design_text, &self.revision_text())
-            .map_err(fail)
+        crate::draft::references(
+            &known,
+            &document,
+            &self.design_text,
+            &self.revision_text(),
+            self.bus.state().inputs(),
+        )
+        .map_err(fail)
     }
 
     fn inspect_draft_pieces(

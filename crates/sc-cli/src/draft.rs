@@ -5,11 +5,13 @@ use sc_artifacts::{
     ClosureKind, DrawnPiece, Fit, GradePoint, Line, Mark, MarkKind, Pattern, Pocket, Repair, Seam,
     SeamSide, Text, WALK_TOLERANCE,
 };
+use sc_core::design::DesignInputs;
 use sc_core::ontology::{
     AuthoredDeclaration, AuthoredDraftPiece, DirectedEdge, Direction, EdgeRef, EntityId,
     IdentityLedger, NotchProfileBindings, PieceInventory, TopologyEdit,
 };
 use sc_geometry::{segment_stays_inside, Corner, Curve, Offset, Outline, Point};
+use sc_measure::DesignSources;
 use sc_profiles::{check_cut_intersections, GeometryRejection, State};
 use sc_store::Value;
 use sc_units::pure;
@@ -1400,6 +1402,7 @@ pub(super) fn references(
     description: &Fields,
     design: &str,
     revision: &str,
+    base: &DesignInputs<DesignSources>,
 ) -> Result<Value, String> {
     let drawn = drawing(lengths, description, design, revision, None)?;
     let topology = match drawn.bound_net_ledger(description)? {
@@ -1411,19 +1414,44 @@ pub(super) fn references(
                 &boundaries,
                 &ledger,
             );
-            let copy_plan = piece_copies::record(
-                inventory.as_ref()
-                    .map_err(Clone::clone)
-                    .and_then(|pieces| piece_copies::cut_plan(description, pieces)),
+            let copy_plan = inventory
+                .as_ref()
+                .map_err(Clone::clone)
+                .and_then(|pieces| piece_copies::cut_plan(description, pieces));
+            let catalog = material_catalog::build(description, base.inputs());
+            let mut reports = BTreeMap::from([
+                (
+                    "structural_inventory".to_owned(),
+                    structural_inventory_record(&inventory),
+                ),
+                ("cut_copy_plan".to_owned(), piece_copies::record(&copy_plan)),
+                (
+                    "material_catalog".to_owned(),
+                    material_catalog::record(description, &catalog),
+                ),
+            ]);
+            let candidate = inventory.and_then(|pieces| {
+                let (cut_plan, _) = copy_plan?;
+                let (inputs, materials) = catalog?;
+                piece_structure::model_candidate(
+                    base,
+                    inputs,
+                    materials,
+                    pieces,
+                    cut_plan,
+                    ledger.clone(),
+                )
+            });
+            reports.insert(
+                "model_candidate".to_owned(),
+                piece_structure::model_record(candidate),
             );
             Some(net_topology_report(
                 &ledger,
                 boundaries,
-                inventory,
-                copy_plan,
-                material_catalog::record(description),
                 design,
                 revision,
+                reports,
             ))
         }
         None => None,
@@ -1454,11 +1482,9 @@ fn edge_reference_fields(edge: EdgeRef) -> Fields {
 fn net_topology_report(
     ledger: &IdentityLedger,
     boundaries: Vec<PieceBoundary>,
-    inventory: Result<PieceInventory, String>,
-    copy_plan: Value,
-    material_catalog: Value,
     design: &str,
     revision: &str,
+    mut fields: Fields,
 ) -> Value {
     let operations = ledger
         .journal()
@@ -1492,7 +1518,7 @@ fn net_topology_report(
             Value::Object(fields)
         })
         .collect();
-    Value::Object(BTreeMap::from([
+    fields.extend([
         ("design".to_owned(), Value::Text(design.to_owned())),
         ("revision".to_owned(), Value::Text(revision.to_owned())),
         ("operations".to_owned(), Value::List(operations)),
@@ -1514,16 +1540,11 @@ fn net_topology_report(
                     .collect(),
             ),
         ),
-        (
-            "structural_inventory".to_owned(),
-            structural_inventory_record(inventory),
-        ),
-        ("cut_copy_plan".to_owned(), copy_plan),
-        ("material_catalog".to_owned(), material_catalog),
-    ]))
+    ]);
+    Value::Object(fields)
 }
 
-fn structural_inventory_record(inventory: Result<PieceInventory, String>) -> Value {
+fn structural_inventory_record(inventory: &Result<PieceInventory, String>) -> Value {
     let fields = match inventory {
         Ok(inventory) => BTreeMap::from([
             ("state".to_owned(), Value::Text(State::Known.token().to_owned())),
@@ -1540,7 +1561,7 @@ fn structural_inventory_record(inventory: Result<PieceInventory, String>) -> Val
         ]),
         Err(reason) => BTreeMap::from([
             ("state".to_owned(), Value::Text(State::Unknown.token().to_owned())),
-            ("reason".to_owned(), Value::Text(reason)),
+            ("reason".to_owned(), Value::Text(reason.clone())),
         ]),
     };
     Value::Object(fields)

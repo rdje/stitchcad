@@ -166,7 +166,7 @@ pub(super) fn cut_plan<'a>(
     Ok((plan, names))
 }
 
-pub(super) fn record(plan: Result<(CutPlan, Vec<&str>), String>) -> Value {
+pub(super) fn record(plan: &Result<(CutPlan, Vec<&str>), String>) -> Value {
     let fields = match plan {
         Ok((plan, names)) => {
             let copies = plan
@@ -180,7 +180,7 @@ pub(super) fn record(plan: Result<(CutPlan, Vec<&str>), String>) -> Value {
                     };
                     Value::Object(BTreeMap::from([
                         ("id".to_owned(), Value::Text(copy.id().to_string())),
-                        ("name".to_owned(), Value::Text(name.to_owned())),
+                        ("name".to_owned(), Value::Text((*name).to_owned())),
                         ("piece_id".to_owned(), Value::Text(copy.piece().to_string())),
                         (
                             "orientation".to_owned(),
@@ -202,7 +202,7 @@ pub(super) fn record(plan: Result<(CutPlan, Vec<&str>), String>) -> Value {
                 "state".to_owned(),
                 Value::Text(State::Unknown.token().to_owned()),
             ),
-            ("reason".to_owned(), Value::Text(reason)),
+            ("reason".to_owned(), Value::Text(reason.clone())),
         ]),
     };
     Value::Object(fields)

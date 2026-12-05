@@ -4341,6 +4341,11 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     assert_eq!(row(2)["orientation"].as_text(), Some("authored"));
     assert_eq!(row(3)["orientation"].as_text(), Some("authored"));
     assert_ne!(row(2)["piece_id"], row(3)["piece_id"]);
+    let candidate = topology["model_candidate"].as_object().expect("composed model");
+    assert_eq!(candidate["state"].as_text(), Some("known"));
+    assert_eq!(candidate["endpoint_registrations"].as_int(), Some(24));
+    assert_eq!(candidate["material_count"].as_int(), Some(1));
+    assert_eq!(candidate["copy_count"].as_int(), Some(4));
     let boundary = boundary_from(&topology);
     let fold = boundary["fold_edge_ref"].as_object().expect("bound fold");
     assert!(boundary["segments"]
@@ -4444,6 +4449,10 @@ fn release_manifest_preview_checks_cut_instructions_against_the_current_boundary
     );
     let inventory = topology["structural_inventory"].as_object().expect("open inventory");
     assert_eq!(inventory["state"].as_text(), Some("unknown"));
+    assert_eq!(
+        topology["model_candidate"].as_object().expect("open model")["state"].as_text(),
+        Some("unknown")
+    );
     assert!(inventory["reason"].as_text().expect("fold diagnostic").contains("place_fold"));
     let boundary = boundary_from(&topology);
     assert_eq!(boundary["fold_edge_ref"], Value::Null);

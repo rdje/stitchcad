@@ -2,10 +2,17 @@
 use super::{assembly_layers, Fields, PieceBoundary};
 use crate::release_manifest::declared_material_scope;
 use sc_artifacts::{DrawnPiece, Pattern};
-use sc_core::ontology::{
-    AuthoredCutMirroring, AuthoredDeclaration, EntityId, IdentityLedger, LabelText, Mirroring,
-    Piece, PieceDefinition, PieceInventory,
+use sc_core::{
+    design::{DesignInputs, DesignInputsDefinition, DesignStructure, DesignStructureDefinition},
+    ontology::{
+        AuthoredCutMirroring, AuthoredDeclaration, CutPlan, EntityId, IdentityLedger, LabelText,
+        MaterialInventory, Mirroring, Piece, PieceDefinition, PieceInventory,
+    },
+    value::CanonicalInputs,
 };
+use sc_measure::DesignSources;
+use sc_profiles::State;
+use sc_store::Value;
 use std::collections::BTreeMap;
 
 pub(super) fn structural_inventory(
@@ -109,4 +116,90 @@ fn piece_definition(
             colorway: cut.colorway.clone(),
         },
     })
+}
+
+pub(super) fn model_candidate(
+    base: &DesignInputs<DesignSources>,
+    inputs: CanonicalInputs,
+    materials: MaterialInventory,
+    pieces: PieceInventory,
+    cut_plan: CutPlan,
+    mut topology: IdentityLedger,
+) -> Result<DesignInputs<DesignSources>, String> {
+    for piece in pieces.pieces() {
+        for (edge, parameter) in piece.endpoint_references() {
+            topology
+                .register(piece.id(), edge, parameter)
+                .map_err(|error| error.to_string())?;
+        }
+    }
+    let structure = DesignStructure::new(DesignStructureDefinition {
+        id: base.id(),
+        revision: base.revision().clone(),
+        inputs,
+        pieces,
+        cut_plan,
+        topology,
+    })
+    .map_err(|error| error.to_string())?;
+    let DesignInputsDefinition {
+        structure: _,
+        parameters,
+        recipe,
+        formula_sources,
+        semantic_recipe,
+        materials: _,
+        sources,
+        references,
+    } = base.definition();
+    DesignInputs::new(DesignInputsDefinition {
+        structure,
+        parameters: parameters.clone(),
+        recipe: recipe.clone(),
+        formula_sources: formula_sources.clone(),
+        semantic_recipe: semantic_recipe.clone(),
+        materials,
+        sources: sources.clone(),
+        references: *references,
+    })
+    .map_err(|error| error.to_string())
+}
+
+pub(super) fn model_record(result: Result<DesignInputs<DesignSources>, String>) -> Value {
+    let fields = match result.and_then(|candidate| {
+        let structure = candidate.structure();
+        let count = |value| {
+            i64::try_from(value)
+                .map(Value::Int)
+                .map_err(|_| "a model count is outside the report domain".to_owned())
+        };
+        Ok(BTreeMap::from([
+            (
+                "state".to_owned(),
+                Value::Text(State::Known.token().to_owned()),
+            ),
+            (
+                "endpoint_registrations".to_owned(),
+                count(structure.topology().registration_count())?,
+            ),
+            (
+                "material_count".to_owned(),
+                count(candidate.materials().materials().len())?,
+            ),
+            (
+                "copy_count".to_owned(),
+                count(structure.cut_plan().copies().len())?,
+            ),
+        ]))
+    }) {
+        Ok(fields) => fields,
+        Err(reason) => BTreeMap::from([
+            (
+                "state".to_owned(),
+                Value::Text(State::Unknown.token().to_owned()),
+            ),
+            ("reason".to_owned(), Value::Text(reason)),
+        ]),
+    };
+    Value::Object(fields)
 }

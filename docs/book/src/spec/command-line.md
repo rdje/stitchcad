@@ -146,6 +146,10 @@ live edges created by that operation, with local tags zero and one.
 | `piece_id` | The pattern Piece that owns a physical copy |
 | `orientation` | A copy in its authored or reflected orientation |
 | `material_catalog` | Validated material references with their saved declaration and observation identities |
+| `model_candidate` | The result of composing these components with the current Design inputs for inspection |
+| `endpoint_registrations` | The number of Piece endpoints registered on the candidate ledger |
+| `material_count` | The number of material declarations in the candidate |
+| `copy_count` | The number of physical copies in the candidate |
 | `first_length_um` | First source arc length for a merge at this revision |
 | `second_length_um` | Second source arc length for a merge at this revision |
 
@@ -197,6 +201,12 @@ an identity, source, edition and name. The catalog retains open
 observations for width, nap, directional print, stripes and checks.
 For example, assigning Main cloth to a facing keeps those five
 observations open until the corresponding facts are recorded.
+
+For the folded panel and reciprocal pair example, the model candidate
+contains four named physical copies and 24 endpoint registrations on
+the current ledger. The draft's existing measurements and recipe stay
+in the model. The reference report shows the candidate at the current
+revision. Publishing it as the working command snapshot is separate.
 
 ## An edit, an undo, and a saved project
 

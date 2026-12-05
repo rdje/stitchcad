@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1417 — validate the composed draft model
+
 ## STITCHCAD-G1-1416 — bind material observations
 
 ## STITCHCAD-G1-1415 — validate named physical copies
@@ -267,7 +269,6 @@ D516. Refuse citations outside an explicit domain. Append a corrected edition.
 ## STITCHCAD-G1-1242 — edit allowed enum and Boolean values in the desktop app
 ## STITCHCAD-G1-1241 — edit allowed enum and Boolean values in the browser
 ## STITCHCAD-G1-1240 — edit plotter pen assignments in the desktop app
-Desktop reviews partial pens and defaults. Disk proof covers a wide integer.
 ## STITCHCAD-G1-1239 — edit plotter pen assignments in the browser
 Browser saves exact pen integers for partial maps and defaults.
 ## STITCHCAD-G1-1238 — edit signed material shrinkage in the desktop app

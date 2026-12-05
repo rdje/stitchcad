@@ -139,14 +139,14 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 - Five closed edge leaves (1403–07, D529, merge lengths scoped to revision): `git show c92272ea:docs/tasks/G5-SHELLS.md`.
 - Three closed authored inventory leaves (1408–10): `git show 43fb8693:docs/tasks/G5-SHELLS.md`.
 - D530 P2 fixed in `.inventory.cut`. MCP fixtures repeated stale saved IDs after adding pieces (c92272ea, rc=101). Authored-only requests reach unequal quantity and undeclared material checks (rc=0).
-- ID: `G5-SHELLS.9.draft-structure.inventory.boundary` `done` (1411).
-- ID: `G5-SHELLS.9.draft-structure.inventory.candidate` `done` (1412, complete fixture).
+- Two closed structural projection leaves (1411–12): `git show 66113735:docs/tasks/G5-SHELLS.md`.
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread` `done` (D531, authored openings and separated runs).
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread-openings` `done` (1413).
 - ID: `G5-SHELLS.9.draft-structure.inventory.spread-runs` `done` (1414).
 - ID: `G5-SHELLS.9.draft-structure.inventory.copies` `done` (1415, D57 named copies).
 - ID: `G5-SHELLS.9.draft-structure.inventory.material-catalog` `done` (1416).
-- ID: `G5-SHELLS.9.draft-structure.inventory.candidate-root` `pending` (D524, compose validated Pieces, copies, topology and material declarations in one model).
+- ID: `G5-SHELLS.9.draft-structure.inventory.candidate-root` `done` (1417).
+- ID: `G5-SHELLS.9.draft-structure.inventory.command-payload` `pending` (D524, bound draft model replacement and resource admission).
 - ID: `G5-SHELLS.9.inspect` `in_progress` (API, MCP and shells).
 - ID: `G5-SHELLS.9.inspect.api-mcp` `done` (1398, D525).
 - ID: `G5-SHELLS.9.inspect.native` `done` (1399, focused).
@@ -179,13 +179,13 @@ Rust bus UI↔API↔MCP parity supersedes `G1-SLICE.13` in both shells. Entry `G
 ## Current Frontier
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `G5-SHELLS.9.draft-structure.inventory.candidate-root` | `pending` | Compose a complete candidate at the represented revision. |
+| 1 | `G5-SHELLS.9.draft-structure.inventory.command-payload` | `pending` | Admit the exact draft structure for atomic publication. |
 ## Acceptance Checklist
-### G5-SHELLS.9.draft-structure.inventory.material-catalog
-- [x] Root cause — the draft lacked canonical material properties (MCP missing catalog, rc=101).
-- [x] Addressed — both materials retain five open properties and their identities after reassignment (MCP rc=0).
-- [x] No regression — undeclared assignments refuse, copy/fold and Inspect parity cases pass (rc=0).
+### G5-SHELLS.9.draft-structure.inventory.candidate-root
+- [x] Root cause — references lacked a composed input model (MCP missing key, rc=101).
+- [x] Addressed — native candidate validates four copies, one material and 24 Piece endpoints (MCP rc=0).
+- [x] No regression — retired fold leaves candidate open. Spread, mirror and material checks pass (rc=0).
 ## Verification Log
 Rule POMs open. Gauge 48/66, G5 1/6. D523 live resize awaits an unlocked macOS console and target UI runs.
 ## Commit Log
-Seed `0e468ab0`. STITCHCAD-G1-1416.
+Seed `0e468ab0`. STITCHCAD-G1-1417.

@@ -209,9 +209,11 @@ pub(super) fn build(
     Ok((inputs, inventory))
 }
 
-fn material_records(description: &Fields) -> Result<Vec<Value>, String> {
-    let base = CanonicalInputs::new(vec![], vec![]).map_err(|error| error.to_string())?;
-    let (inputs, inventory) = build(description, &base)?;
+fn material_records(
+    description: &Fields,
+    inputs: &CanonicalInputs,
+    inventory: &MaterialInventory,
+) -> Result<Vec<Value>, String> {
     material_sources(description)?
         .into_iter()
         .flat_map(|scope| scope.declarations)
@@ -221,7 +223,7 @@ fn material_records(description: &Fields) -> Result<Vec<Value>, String> {
                 .into_iter()
                 .map(|(key, property)| {
                     let declaration = material
-                        .property_declaration(property, &inputs)
+                        .property_declaration(property, inputs)
                         .map_err(|error| error.to_string())?;
                     let (id, observation) = match declaration {
                         MaterialPropertyDeclaration::Length(value) => {
@@ -261,8 +263,15 @@ fn material_records(description: &Fields) -> Result<Vec<Value>, String> {
         .collect()
 }
 
-pub(super) fn record(description: &Fields) -> Value {
-    let fields = match material_records(description) {
+pub(super) fn record(
+    description: &Fields,
+    catalog: &Result<(CanonicalInputs, MaterialInventory), String>,
+) -> Value {
+    let records = catalog
+        .as_ref()
+        .map_err(Clone::clone)
+        .and_then(|(inputs, inventory)| material_records(description, inputs, inventory));
+    let fields = match records {
         Ok(materials) => BTreeMap::from([
             (
                 "state".to_owned(),
