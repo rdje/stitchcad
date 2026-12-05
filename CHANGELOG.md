@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1466 — preserve the numeric adapter's workspace dependency pins (D566)
+
 ## STITCHCAD-G1-1465 — verify the current resume leaf and its indexed parent (D565)
 
 ## STITCHCAD-G1-1464 — verify the reviewed cleanup inspector (D564)
@@ -894,6 +896,4 @@ Local and hosted gates passed at 224a9805. Ruling in `git show 9442ab6a -- CHANG
 Handoff blocks on a sustained reader. `git show 224a9805 -- CHANGELOG.md`.
 ## STITCHCAD-G1-0980 — bring six stale checks back to what they watch (D390)
 Repaired six stale checks found before push. `git show 471510f5 -- CHANGELOG.md`.
-## STITCHCAD-G1-0979 — state the input-check hold in the semantic recipe chapter (D389)
-The recipe chapter reflects the input-check hold. `git show 5f14c2b5 -- CHANGELOG.md`.
 [Whole earlier ledger and navigation](docs/history/stitchcad-devnotes-part1093.md) retains exact committed bytes fromfb02c244.

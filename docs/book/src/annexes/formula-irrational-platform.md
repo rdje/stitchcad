@@ -46,8 +46,11 @@ into a substitute kernel or amended for the browser.
 
 The adapter removes only test-discovery attributes from isolated consumer copies and adds
 small call wrappers in those same modules. Every assertion body remains intact. The adapter
-links the actual sc-core through its public APIs,with dependencies checked against the existing
-root lock. Its source,manifest,lock,consumer copies and all fixtures remain in the retained run.
+links the actual `sc-core` through its public APIs. It seeds its temporary lockfile from the
+workspace lock before resolving dependencies offline. Each resolved dependency must match a
+workspace package's version, source and checksum. A cache offering `num-integer` 0.1.47 still
+uses the workspace's 0.1.46 pin. Its source, manifest, lock, consumer copies and all fixtures
+remain in the retained run.
 Both the original project and all copied consumer/fixture bytes are checked after restoration.
 
 ## Actual browser execution and a failing control

@@ -122,7 +122,7 @@ mechanically-enforced form:
   Status: `done` (1450, D551). The real Git tree selected the published pin for a synthetic cohort. The cohort now supplies its own committed master.
 
 - ID: `SPINE.24.history.duplicate-piece`
-  Status: `done` (1451, D552, G2-07). The draft refuses duplicate names before a repeated Piece can receive an identity. Full push gates remain open.
+  Status: `done` (1451, D552, G2-07). Evidence: `git show 392a6f1e:docs/tasks/SPINE.md`.
 
 - ID: `SPINE.24.history.scratch-fixtures` `done` (1452, D554). Evidence: `git show a85bb570:docs/tasks/SPINE.md`.
 - ID: `SPINE.24.history.book-routes` `done` (1453, D553). Evidence: `git show f2ab38d6:docs/tasks/SPINE.md`.
@@ -139,6 +139,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.cleanup-frontier`
   Status: `done` (1465)
   Goal: accept the current resume pointer and its canonical indexed parent (D565).
+- ID: `SPINE.24.history.irrational-lock` `done` (1466, D566). Preserve the workspace's dependency pins in the numeric adapter.
 - ID: `SPINE.24.history.workflow-index` `done` (1458, D559). The staged guard refuses both generated workflow tables. The current book source passes.
 - ID: `SPINE.24.history.tree-coverage` `done` (1454, D556). Restored G5 metadata. Evidence: `git show a5fe5d94:docs/tasks/SPINE.md`.
 - ID: `SPINE.24.history.release-state` `done` (1455, D557). Explicit state rules. Evidence: `git show fe365842:docs/tasks/SPINE.md`.
@@ -517,6 +518,11 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
+### SPINE.24.history.irrational-lock
+- [x] **ROOT CAUSE (WHY + WHERE)** — the actual adapter chose cached num-integer 0.1.47 instead of workspace 0.1.46 and refused drift.
+- [x] **ADDRESSED (verified)** — seeded offline Cargo metadata kept all six actual package identities (rc=0). The fixture refuses omitted seed and unpinned dependency before a build.
+- [x] **NO REGRESSION** — platform dispatch and runtime controls passed (rc=0). Actual native/browser replay remains in `SPINE.24.history.publish`.
+
 ### SPINE.24.history.cleanup-frontier
 - [x] **ROOT CAUSE (WHY + WHERE)** — continuity refused the current inline resume pointer as missing (rc=1).
 - [x] **ADDRESSED (verified)** — current publication child, historical pointer and next G5 owner resolve. Fifteen refusals and four compiled omissions pass (rc=0).
@@ -561,11 +567,6 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 - [x] **ROOT CAUSE (WHY + WHERE)** — `run_glossary_census.sh --emit-index` reproduced all 311 tracked rows exactly (15683 bytes, rc=0). Raw mdBook was also used by G0-19.
 - [x] **ADDRESSED (verified)** — `scripts/run_make.sh book` and the G0-19 command published all 311 links. The independent HTML check matched every label and target in generated order (rc=0).
 - [x] **NO REGRESSION** — glossary probes passed 43 cases and the builder contract passed 21 omission controls (rc=0). `check_artifact_index.sh --self-test` accepted the new alternate index and refused the carried index and forced output (rc=0).
-
-### SPINE.24.history.duplicate-piece
-- [x] **ROOT CAUSE (WHY + WHERE)** — `make check` failed: drawing returned `draft` for `front_drafted_twice` after the binding map reused the name (make rc=2).
-- [x] **ADDRESSED (verified)** — `cargo test -p sc-cli --test mutants` verified the `duplicate_piece` code and piece name. 7 passed, rc=0.
-- [x] **NO REGRESSION** — `cargo test -p sc-cli --test references --test session` passed 20 reference and 13 session tests, rc=0.
 
 D551 authoring checks: `git show 4005a6d0:docs/tasks/SPINE.md`.
 

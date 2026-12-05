@@ -146,10 +146,16 @@ def exercise(label, *, script=SCRIPT, failure=None, diagnose=False):
             elif arguments == [str(ENTRY), '--version']:
                 self.stdout = ('SIMULATED drifted Chrome identity\n' if failure == 'version-drift'
                                and len(commands) > 3 else 'SIMULATED Chrome identity\n')
-            elif arguments[:2] == ['cargo', 'generate-lockfile']:
-                assert arguments == ['cargo', 'generate-lockfile', '--offline', '--manifest-path', str(manifest)]
-                original[3](workspace / 'Cargo.lock', FROZEN[ROOT / 'Cargo.lock'].decode() +
-                            '\n[[package]]\nname = "sc-irrational-platform"\nversion = "0.0.0"\n')
+            elif arguments[:2] == ['cargo', 'metadata']:
+                assert arguments == ['cargo', 'metadata', '--offline', '--format-version', '1',
+                                     '--manifest-path', str(manifest)]
+                lock = workspace / 'Cargo.lock'
+                seed = FROZEN[ROOT / 'Cargo.lock']
+                assert lock.is_file() and lock.read_bytes() == seed, 'platform adapter lock seed omitted or changed'
+                resolved = seed + b'\n[[package]]\nname = "sc-irrational-platform"\nversion = "0.0.0"\n'
+                if failure == 'dependency-drift':
+                    resolved += b'\n[[package]]\nname = "unpinned-control"\nversion = "0.0.0"\n'
+                original[2](lock, resolved)
             elif arguments[:2] == ['cargo', 'build']:
                 expected = ['cargo', 'build', '--offline', '--locked', '--release', '--manifest-path',
                             str(manifest), '--target-dir', str(manifest.parent.parent / 'cargo-target'),
@@ -239,6 +245,9 @@ def exercise(label, *, script=SCRIPT, failure=None, diagnose=False):
             assert json.loads((run / 'failure.json').read_text())['status'] == 'incomplete'
             if failure == 'compile-failure':
                 assert str(error) == 'compiler failure cannot count as runtime rejection'
+            elif failure == 'dependency-drift':
+                assert str(error) == 'adapter dependency version drift: unpinned-control 0.0.0'
+                assert all(arguments[:2] != ['cargo', 'build'] for arguments in commands)
             elif failure == 'surviving-fixture':
                 assert isinstance(error, AssertionError)
             elif failure == 'interrupt':
@@ -272,11 +281,12 @@ def main():
         assert str(error) == 'effective MAKE_TMPDIR is not local'
         return
     exercise('complete')
-    for failure in ('compile-failure', 'surviving-fixture', 'interrupt', 'version-drift',
+    for failure in ('compile-failure', 'dependency-drift', 'surviving-fixture', 'interrupt', 'version-drift',
                     'temp-replaced', 'log-symlink'):
         exercise(failure, failure=failure)
     faults = (
         ('temp-environment', "    environment['MAKE_TMPDIR'] = str(TEMP)\n", ''),
+        ('lock-seed', '    adapter_lock.write_bytes(seed_lock)\n', ''),
         ('fixture-mutable', 'mutable_sources=(wrong,), ', ''),
         ('file-plan', 'output_files=outputs)', 'output_files=())'),
         ('source-plan', 'sources=tuple(sources)', 'sources=()'),
@@ -290,6 +300,7 @@ def main():
         except AssertionError as error:
             expected = {
                 'temp-environment': 'effective MAKE_TMPDIR is not local',
+                'lock-seed': 'platform adapter lock seed omitted or changed',
                 'fixture-mutable': 'platform copied fixture mutable plan omitted',
                 'file-plan': 'platform complete output plan omitted',
                 'source-plan': 'platform source plan omitted',
@@ -298,7 +309,7 @@ def main():
                 assert expected[label] in str(error), (label, error)
         else:
             raise AssertionError('actual full-platform body omission survived: ' + label)
-    print('platform runtime:actual full-entry success/6 failure paths/6 actual body omissions;'
+    print('platform runtime:actual full-entry success/7 failure paths/7 actual body omissions;'
           'complete plans/caller stores/argv/source+fixture restoration/temp seal/latest;'
           'SIMULATED compiler/browser;no numerical verdict;rc=0')
 

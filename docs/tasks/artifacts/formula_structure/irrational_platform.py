@@ -379,16 +379,23 @@ unsafe_code = "forbid"
     driver += ''.join('    completed += c%d::platform_check();\n' % index for index in range(len(CONSUMERS)))
     driver += '    assert_eq!(completed, 31);\n    std::process::ExitCode::from(completed + 73)\n}\n'
     save(WORK / 'main.rs', driver)
-    result = command(['cargo', 'generate-lockfile', '--offline', '--manifest-path', str(WORK / 'Cargo.toml')],
+    seed_lock = frozen[ROOT / 'Cargo.lock']
+    adapter_lock = WORK / 'Cargo.lock'
+    PROFILE['plan_producer'](ROOT, output_files=(adapter_lock,))
+    adapter_lock.write_bytes(seed_lock)
+    result = command(['cargo', 'metadata', '--offline', '--format-version', '1',
+                      '--manifest-path', str(WORK / 'Cargo.toml')],
         RUN / 'lock.log', environment)
     assert result.returncode == 0, 'offline adapter dependency resolution'
     def packages(text):
         return {tuple(re.search(r'(?m)^' + field + r' = "([^"\n]+)"$', block).group(1)
             if re.search(r'(?m)^' + field + r' = "([^"\n]+)"$', block) else None
             for field in ('name', 'version', 'source', 'checksum')) for block in text.split('\n[[package]]\n')[1:]}
-    resolved = packages((WORK / 'Cargo.lock').read_text())
-    pinned = packages((ROOT / 'Cargo.lock').read_text())
-    assert {item for item in resolved if item[0] != 'sc-irrational-platform'} <= pinned, 'adapter dependency version drift'
+    resolved = packages(adapter_lock.read_text())
+    pinned = packages(seed_lock.decode())
+    unexpected = {item for item in resolved if item[0] != 'sc-irrational-platform'} - pinned
+    assert not unexpected, 'adapter dependency version drift: ' + ', '.join(
+        sorted(f'{name} {version}' for name, version, _, _ in unexpected))
     print('platform capture:31 unchanged public-API checks;compiler and Chrome identified', flush=True)
     wrong = WORK / 'consumers/fixtures/formula_tangent.tsv'
     PROFILE['plan_producer'](ROOT, sources=(wrong,), mutable_sources=(wrong,), output_files=(wrong,))
