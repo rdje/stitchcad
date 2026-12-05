@@ -285,7 +285,7 @@ One step moves each measurement by the amount below. A test draws each size from
 
 ## 13. The files
 
-`conformance/reference-trousers/session.json` is this chapter as a session, and its files are frozen at `conformance/goldens/reference-trousers/`. `cargo test -p sc-cli --test trousers` holds it to this chapter.
+`conformance/reference-trousers/session.json` is this chapter as a session. `cargo test -p sc-cli --test trousers` replays it, checks the frozen SHA-256 digests of the canonical JSON, DXF and both export records, and reads the freshly generated DXF and PDF. The replay compares all five files byte for byte across two runs.
 
 ## 14. What this does not show
 
@@ -332,7 +332,7 @@ The bag's mouth is straight and the seam it is sewn to has a slight curve, so th
 | `single` | One mark |
 | `double` | Two marks |
 | `conformance/reference-trousers/session.json` | This chapter as a session |
-| `conformance/goldens/reference-trousers/` | Its frozen files |
+| `crates/sc-cli/tests/trousers.rs` | Replay, frozen digests, reader and save/reopen checks |
 | `cargo test -p sc-cli --test trousers` | What holds it to this chapter |
 | `Pocket` | The core's structural pocket |
 | `ButtonAndButtonhole` | The core's structural button pair |

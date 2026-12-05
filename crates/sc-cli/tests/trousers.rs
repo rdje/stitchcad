@@ -10,16 +10,12 @@ use sc_artifacts::{
     from_canonical_text, judge_dxf, judge_pdf_square, to_canonical_text, MarkKind, Pattern,
 };
 use sc_cli::{replay, Running};
-use sc_store::{parse, FilePath, MemoryRepository, Repository, Value};
+use sc_store::{parse, sha256_hex, FilePath, MemoryRepository, Repository, Value};
 use std::collections::BTreeMap;
 
 const SESSION: &str = include_str!("../../../conformance/reference-trousers/session.json");
 const BOOK: &str = include_str!("../../../docs/book/src/spec/reference-trousers.md");
-const GOLDEN_CANONICAL: &str = include_str!(
-    "../../../conformance/goldens/reference-trousers/reference-trousers.canonical.json"
-);
-const GOLDEN_DXF: &str =
-    include_str!("../../../conformance/goldens/reference-trousers/reference-trousers.dxf");
+const CANONICAL_SHA256: &str = "ab4f38fcc333478b25c508bca8e4d520c1ff869b3e577b88bbf630532939524c";
 // Twice T2: two lines each within T2 of one curve can differ by this much.
 const WALK_TOLERANCE: i64 = 20;
 const PIECES: [(&str, u32); 7] = [
@@ -683,7 +679,7 @@ fn every_edge_is_sewn_or_named_free() {
 }
 
 #[test]
-fn the_export_equals_its_frozen_goldens_and_replays_the_same_and_a_receiver_reads_it() {
+fn the_export_matches_its_frozen_digests_and_replays_the_same() {
     let run = || {
         let mut disk = MemoryRepository::new();
         replay(&session(), &mut disk).expect("replays");
@@ -695,23 +691,36 @@ fn the_export_equals_its_frozen_goldens_and_replays_the_same_and_a_receiver_read
             .expect("reads")
             .unwrap_or_else(|| panic!("{name} was not exported"))
     };
-    for name in [
-        "exports/reference-trousers.canonical.json",
-        "exports/reference-trousers.dxf",
-        "exports/reference-trousers.pdf",
+    for (name, digest) in [
+        (
+            "exports/reference-trousers.canonical.json",
+            Some(CANONICAL_SHA256),
+        ),
+        (
+            "exports/reference-trousers.dxf",
+            Some("4f33b51906163d3ece7ce5a337148666dd60fc1394757ec3333f903ecbc9245c"),
+        ),
+        (
+            "exports/reference-trousers.dxf.record.json",
+            Some("147f17f8c8b2c783302c5d48f12e2abb8cdafc52c6956c06bdf5b9a2705bfdd1"),
+        ),
+        (
+            "exports/reference-trousers.pdf.record.json",
+            Some("e8d52e8a78c8168c13f38891d2b938974da1f25faa9ebc6e424591780938f735"),
+        ),
+        ("exports/reference-trousers.pdf", None),
     ] {
-        assert_eq!(file(&first, name), file(&second, name), "{name}");
+        let bytes = file(&first, name);
+        assert_eq!(bytes, file(&second, name), "{name}");
+        if let Some(digest) = digest {
+            assert_eq!(sha256_hex(&bytes), digest, "{name}");
+        }
     }
-    assert_eq!(
-        file(&first, "exports/reference-trousers.canonical.json"),
-        GOLDEN_CANONICAL.as_bytes()
-    );
-    assert_eq!(
-        file(&first, "exports/reference-trousers.dxf"),
-        GOLDEN_DXF.as_bytes()
-    );
-    let pattern = from_canonical_text(GOLDEN_CANONICAL).expect("reads");
-    let found = judge_dxf(GOLDEN_DXF, &pattern, true);
+    let canonical = file(&first, "exports/reference-trousers.canonical.json");
+    let pattern = from_canonical_text(std::str::from_utf8(&canonical).expect("canonical text"))
+        .expect("reads");
+    let dxf = file(&first, "exports/reference-trousers.dxf");
+    let found = judge_dxf(std::str::from_utf8(&dxf).expect("DXF text"), &pattern, true);
     assert!(found.is_empty(), "{found:?}");
     let found = judge_pdf_square(&file(&first, "exports/reference-trousers.pdf"));
     assert!(found.is_empty(), "{found:?}");
@@ -725,10 +734,8 @@ fn a_design_saved_and_opened_again_draws_the_same_bytes() {
     let mut running = Running::open(&bare, &mut disk).expect("opens");
     step(&mut running, r#"{"do":"reopen"}"#).expect("reopens");
     step(&mut running, r#"{"do":"draft"}"#).expect("draws what was saved");
-    assert_eq!(
-        to_canonical_text(running.pattern().expect("drawn")),
-        GOLDEN_CANONICAL
-    );
+    let canonical = to_canonical_text(running.pattern().expect("drawn"));
+    assert_eq!(sha256_hex(canonical.as_bytes()), CANONICAL_SHA256);
 }
 
 #[test]

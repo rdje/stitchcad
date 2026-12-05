@@ -45,7 +45,6 @@ LEGACY_PATHS = (
     'conformance/goldens/grading/digests.tsv',
     'conformance/goldens/grading/reference-skirt/base_plus_rules.rul',
     'conformance/goldens/reference-skirt',
-    'conformance/goldens/reference-trousers',
     'conformance/printed-square/renderer-measurements.tsv',
     'docs/book/src/spec/dev-shell-skirt.png',
     'docs/history/payloads',

@@ -80,8 +80,11 @@ mechanically-enforced form:
   Status: `done` (1437). All four generated bodice files removed after verified regeneration.
 
 - ID: `SPINE.24.conformance.trousers-golden`
+  Status: `done` (1438). Trousers replay and reopen preserve frozen digests and reader checks.
+
+- ID: `SPINE.24.conformance.skirt-golden`
   Status: `pending`
-  Goal: regenerate trousers outputs from its authored session and preserve frozen and independent assertions.
+  Goal: retire skirt exports with replay, save/reopen, comparison and agent checks intact.
 
 - ID: `SPINE.24.archive`
   Status: `pending`
@@ -377,7 +380,7 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 0 | `SPINE.24.conformance.trousers-golden` | `pending` | Migrate the trousers exports with their checks intact. |
+| 0 | `SPINE.24.conformance.skirt-golden` | `pending` | Migrate the skirt exports with their checks intact. |
 | 0–6 | Foundational checks | `done` | Earlier frontier: `git show 98088687:docs/tasks/SPINE.md`. |
 | — | `SPINE.12` | `done` | taken out of order: a director ruling is recorded when it is made, not at the end of the lane |
 | 7 | `SPINE.11` | `done` | the published number has a tracked, watched producer again |
@@ -470,12 +473,12 @@ the director rather than patched here (session directive §21: other repositorie
 
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
-### SPINE.24.conformance.bodice-golden
-- [x] Root cause — bodice checks embedded generated exports. Index and working files match across all four outputs (276654 bytes, cmp rc=0).
-- [x] Addressed — authored session regenerates all four frozen digests, with independent DXF/PDF and collar layer checks (3 cases, rc=0).
-- [x] No regression — the three graded sample digests pass in the family case and the index reports 54 legacy entries (rc=0).
+### SPINE.24.conformance.trousers-golden
+- [x] Root cause — trousers tests embedded generated exports. All four saved outputs match the index (212585 bytes, cmp rc=0).
+- [x] Addressed — authored replay matches four frozen digests, reads fresh DXF/PDF and compares two runs (rc=0).
+- [x] No regression — the reopened session draws the frozen canonical digest (rc=0).
 
-Two-piece migration checks: `git show 719ebf09:docs/tasks/SPINE.md`.
+Canonical and bodice checks: `git show 15e0d440:docs/tasks/SPINE.md`.
 Managed cleanup and handoff evidence: `git show 98088687:docs/tasks/SPINE.md`.
 
 ### `SPINE.23` — strict project-owned handoff census
