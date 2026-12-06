@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1473 — record the fast-forward and hosted Windows checkout failure
+
 ## STITCHCAD-G1-1472 — record the Rust gate and fast-forward publication route
 
 ## STITCHCAD-G1-1471 — verify reviewed book builder changes in the fixture (D571)

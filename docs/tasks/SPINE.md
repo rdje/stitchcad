@@ -132,6 +132,9 @@ mechanically-enforced form:
   Status: `pending`
   Goal: finish the full probes, fast-forward GitHub directly from the audited branch and verify hosted jobs. Local main adoption is separate.
 - ID: `SPINE.24.history.publish.route` `done` (1472). Rust gate and fast-forward route verified.
+- ID: `SPINE.24.history.publish.transport` `done` (1473). GitHub main fast-forwarded from 9bbc0bff to bd2f1569.
+- ID: `SPINE.24.history.publish.hosted` `in_progress`. Observe all four push workflows by job and step.
+- ID: `SPINE.24.history.publish.windows-checkout` `pending` (D572, P1). Windows desktop checkout failed at bd2f1569 with `Filename too long` and exit 128. Enable long-path Git configuration before checkout and verify the hosted job.
 - ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
 - ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
 - ID: `SPINE.24.history.notch-example` `done` (1462, D562). Check numbered notch fields by group code.
@@ -552,15 +555,7 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 - [x] **ADDRESSED (verified)** — seeded offline Cargo metadata kept all six actual package identities (rc=0). The fixture refuses omitted seed and unpinned dependency before a build.
 - [x] **NO REGRESSION** — platform dispatch and runtime controls passed (rc=0). Actual native/browser replay remains in `SPINE.24.history.publish`.
 
-### SPINE.24.history.cleanup-frontier
-- [x] **ROOT CAUSE (WHY + WHERE)** — continuity refused the current inline resume pointer as missing (rc=1).
-- [x] **ADDRESSED (verified)** — current publication child, historical pointer and next G5 owner resolve. Fifteen refusals and four compiled omissions pass (rc=0).
-- [x] **NO REGRESSION** — the complete cleanup fixture verified three sealed records, predecessor order and 17 physical controls (rc=0).
-
-### SPINE.24.history.cleanup-fixture-pin
-- [x] **ROOT CAUSE (WHY + WHERE)** — the probe required inspector bytes from 0645 and rejected 1293 protections (rc=1).
-- [x] **ADDRESSED (verified)** — `git diff --exit-code fe801139 --` the inspector is empty. The fixture accepts those bytes and refuses four omissions (rc=0).
-- [x] **NO REGRESSION** — the original fixture AST and root selector controls pass (rc=0). D565 owns the later continuity failure.
+D564 inspector pin: `git show dab33650:docs/tasks/SPINE.md`. D565 continuity: `git show 7d33f4ed:docs/tasks/SPINE.md`.
 
 D563 fixture residue and replay evidence: `git show 4c2a3daf:docs/tasks/SPINE.md`.
 
@@ -569,6 +564,8 @@ D562 numbered notch doctest and writer checks: `git show 0acb8c08:docs/tasks/SPI
 D561 MCP admission checks: `git show ee2ebf08:docs/tasks/SPINE.md`.
 
 `SPINE.24.history.publish.route` (1472): `make check` passed on a47536a2. Native 2882 passed and 3 ignored. Doctests 1268 passed. GitHub main matched 9bbc0bff, an ancestor of the audited branch (rc=0). Push the candidate directly after the full probes.
+
+`SPINE.24.history.publish.transport` (1473): 29 probe suites, doctrine gate and roadmap replay pass at bd2f1569. GitHub main verified at that SHA. Hosted runs: determinism 47598582162, rust 47598582226, desktop 47598582151, doctrines 47598582131. D572 Windows job 145921310918 stopped at checkout before build.
 
 D560 offset declaration and lookup checks: `git show 28e90887:docs/tasks/SPINE.md`.
 
