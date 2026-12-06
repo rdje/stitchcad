@@ -6,15 +6,11 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1475 — scope the browser check to the historical matrix (D573)
+
 ## STITCHCAD-G1-1474 — enable long-path Git checkout for Windows desktop CI (D572)
 
-Publication entries 1471–1473 are in `git show 5e14f1b0:CHANGELOG.md`.
-
-## STITCHCAD-G1-1470 — make cadence checks independent of local tracking (D570)
-
-## STITCHCAD-G1-1469 — preserve the managed listener during numerical capture (D569)
-
-## STITCHCAD-G1-1468 — document native search capture divergence (D568)
+Publication entries 1468–1473 are in `git show 5e14f1b0:CHANGELOG.md`.
 
 Cleanup, numeric lock and search fixture entries 1464–1467 are in `git show c4251c24:CHANGELOG.md`.
 

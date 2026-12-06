@@ -819,6 +819,9 @@ and nobody looked at it.
 
 ## The G1 spike matrix
 
+This table describes the recorded Chrome 156 spike. The roadmap check reads
+this section and requires a G5 owner for each remaining capability.
+
 | Capability | State | What the run shows, or why not | Owner of what remains |
 | --- | --- | --- | --- |
 | Chrome 156 on Darwin arm64 | tested | All six steps and the control | G5-SHELLS.11 for the supported list |

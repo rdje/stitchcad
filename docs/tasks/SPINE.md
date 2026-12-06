@@ -129,12 +129,14 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.glossary` `done` (1457, D555). Generate the A–Z index and guard the staged marker.
 - ID: `SPINE.24.history.glossary-history` `done` (1459, D555/D559). Candidate 4e190358 preserves all 64 affected slices and excludes all 20 embedded-output blobs from the outgoing range.
 - ID: `SPINE.24.history.publish`
-  Status: `pending`
+  Status: `in_progress`
   Goal: finish the full probes, fast-forward GitHub directly from the audited branch and verify hosted jobs. Local main adoption is separate.
 - ID: `SPINE.24.history.publish.route` `done` (1472). Rust gate and fast-forward route verified.
 - ID: `SPINE.24.history.publish.transport` `done` (1473). GitHub main fast-forwarded from 9bbc0bff to bd2f1569.
 - ID: `SPINE.24.history.publish.hosted` `in_progress`. Observe all four push workflows by job and step.
 - ID: `SPINE.24.history.publish.windows-checkout` `in_review` (1474, D572, P1). Windows Git gets command-scope long paths before checkout. Hosted checkout and build still due.
+- ID: `SPINE.24.history.publish.browser-matrix` `in_review` (1475, D573, P1). Historical matrix passes G1-07 locally. Hosted replay due.
+- ID: `SPINE.24.history.publish.desktop-gauge` `pending` (D574, P1). G5-06 cannot resolve Tauri offline on the fresh Rust runner. Prepare the required desktop inputs and run the quote check there.
 - ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
 - ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
 - ID: `SPINE.24.history.notch-example` `done` (1462, D562). Check numbered notch fields by group code.
@@ -536,14 +538,10 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 - [x] **NO REGRESSION** — whole historic AST replay and complete fixture pass. Ten sealed reads and twelve continuity refusals pass (rc=0).
 
 ### SPINE.24.history.cadence-fixture
-- [x] **ROOT CAUSE (WHY + WHERE)** — the 0-commit fixture used the isolated branch's absent upstream and refused (rc=1).
-- [x] **ADDRESSED (verified)** — controlled upstream resolves to HEAD. All 19 checks and four body faults pass with no upstream (rc=0).
-- [x] **NO REGRESSION** — two real count checks pass. The unwrapped checker still refuses an unspecified base on this branch (rc=2).
+Evidence: `git show dd1ba8c0:docs/tasks/SPINE.md`.
 
 ### SPINE.24.history.irrational-handoff
-- [x] **ROOT CAUSE (WHY + WHERE)** — the actual idle-only census blocked both managed listener PIDs (rc=1). The managed census admitted the pair and still refused active verification jobs (rc=1).
-- [x] **ADDRESSED (verified)** — platform runtime fixture requires the managed census and rejects an actual body omission (rc=0).
-- [x] **NO REGRESSION** — eight failure paths include a blocked census with no accepted report. Eight omissions and the 31-check plan pass (rc=0).
+Evidence: `git show ef601cb5:docs/tasks/SPINE.md`.
 
 ### SPINE.24.history.search-capture-inputs
 Evidence: `git show c4251c24:docs/tasks/SPINE.md`.
@@ -556,6 +554,11 @@ Evidence: `git show b4646b31:docs/tasks/SPINE.md`.
 - [x] **ADDRESSED (verified)** — parsed desktop matrix supplies core.longpaths=true to Windows Git at command scope (`git config --show-scope --get core.longpaths`, rc=0). Hosted replay pending.
 - [x] **NO REGRESSION** — macOS and Ubuntu supply zero overrides (Git lookup rc=1). YAML comparison preserves checkout order and every build step (rc=0).
 
+### SPINE.24.history.publish.browser-matrix
+- [x] **ROOT CAUSE (WHY + WHERE)** — the owner lookup took the first WebGPU and Cancellation rows from the current product table (hosted and local G1-07 rc=1).
+- [x] **ADDRESSED (verified)** — `run_capability_matrix_check.sh` checks all 15 historical rows and their owner column (rc=0).
+- [x] **NO REGRESSION** — omitted or repeated historical sections and a missing owner each refuse (rc=1). Hosted replay remains due.
+
 D564 inspector pin: `git show dab33650:docs/tasks/SPINE.md`. D565 continuity: `git show 7d33f4ed:docs/tasks/SPINE.md`.
 
 D563 fixture residue and replay evidence: `git show 4c2a3daf:docs/tasks/SPINE.md`.
@@ -567,6 +570,8 @@ D561 MCP admission checks: `git show ee2ebf08:docs/tasks/SPINE.md`.
 `SPINE.24.history.publish.route` (1472): `make check` passed on a47536a2. Native 2882 passed and 3 ignored. Doctests 1268 passed. GitHub main matched 9bbc0bff, an ancestor of the audited branch (rc=0). Push the candidate directly after the full probes.
 
 `SPINE.24.history.publish.transport` (1473): 29 probe suites, doctrine gate and roadmap replay pass at bd2f1569. GitHub main verified at that SHA. Hosted runs: determinism 47598582162, rust 47598582226, desktop 47598582151, doctrines 47598582131. D572 Windows job 145921310918 stopped at checkout before build.
+
+At bd2f1569, determinism and doctrines passed. Mac and Ubuntu built the desktop. Rust job 145921310824 passed through the DXF reader and failed Gauge (rc=1): G1-07 owner lookup (D573) and G5-06 offline Tauri resolution (D574).
 
 D560 offset declaration and lookup checks: `git show 28e90887:docs/tasks/SPINE.md`.
 
