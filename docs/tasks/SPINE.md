@@ -133,10 +133,14 @@ mechanically-enforced form:
   Goal: finish the full probes, fast-forward GitHub directly from the audited branch and verify hosted jobs. Local main adoption is separate.
 - ID: `SPINE.24.history.publish.route` `done` (1472). Rust gate and fast-forward route verified.
 - ID: `SPINE.24.history.publish.transport` `done` (1473). GitHub main fast-forwarded from 9bbc0bff to bd2f1569.
-- ID: `SPINE.24.history.publish.hosted` `in_progress`. Observe all four push workflows by job and step.
+- ID: `SPINE.24.history.publish.hosted`
+  Status: `in_progress`
+  Goal: observe all four push workflows by job and step.
 - ID: `SPINE.24.history.publish.windows-checkout` `in_review` (1474, D572, P1). Windows Git gets command-scope long paths before checkout. Hosted checkout and build still due.
 - ID: `SPINE.24.history.publish.browser-matrix` `in_review` (1475, D573, P1). Historical matrix passes G1-07 locally. Hosted replay due.
 - ID: `SPINE.24.history.publish.desktop-gauge` `in_review` (1476, D574, P1). Rust CI prepares the desktop before Gauge. Two local quote tests pass. Hosted replay due.
+- ID: `SPINE.24.history.publish.resume-owner` `done` (1477, D575). The canonical hosted task resolves and continuity controls pass.
+- ID: `SPINE.24.history.formula-interruption` `pending` (D576, P2, after G5 metadata). TERM left the tracked checked_recipe.rs mutant. Restored exact bytes. Isolate the formula producer's mutable sources and verify interrupted rebuilds.
 - ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
 - ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
 - ID: `SPINE.24.history.notch-example` `done` (1462, D562). Check numbered notch fields by group code.
@@ -547,20 +551,14 @@ Evidence: `git show c4251c24:docs/tasks/SPINE.md`.
 ### SPINE.24.history.irrational-lock
 Evidence: `git show b4646b31:docs/tasks/SPINE.md`.
 
-### SPINE.24.history.publish.windows-checkout
-- [x] **ROOT CAUSE (WHY + WHERE)** — hosted Windows desktop checkout failed on parameters.rs (job 145921310918, rc=128). The runner path reaches 261 characters with NUL.
-- [x] **ADDRESSED (verified)** — parsed desktop matrix supplies core.longpaths=true to Windows Git at command scope (`git config --show-scope --get core.longpaths`, rc=0). Hosted replay pending.
-- [x] **NO REGRESSION** — macOS and Ubuntu supply zero overrides (Git lookup rc=1). YAML comparison preserves checkout order and every build step (rc=0).
+Focused acceptance evidence for D572–D574: `git show 179d6afb:docs/tasks/SPINE.md`.
 
-### SPINE.24.history.publish.browser-matrix
-- [x] **ROOT CAUSE (WHY + WHERE)** — the owner lookup took the first WebGPU and Cancellation rows from the current product table (hosted and local G1-07 rc=1).
-- [x] **ADDRESSED (verified)** — `run_capability_matrix_check.sh` checks all 15 historical rows and their owner column (rc=0).
-- [x] **NO REGRESSION** — omitted or repeated historical sections and a missing owner each refuse (rc=1). Hosted replay remains due.
+### SPINE.24.history.publish.resume-owner
+- [x] **ROOT CAUSE (WHY + WHERE)** — the active owner used an inline status. The actual continuity reader found no canonical owner (rc=1).
+- [x] **ADDRESSED (verified)** — the separate status line resolves the current hosted leaf (continuity rc=0).
+- [x] **NO REGRESSION** — three sealed records, 15 refusals and four compiled guard omissions pass (rc=0).
 
-### SPINE.24.history.publish.desktop-gauge
-- [x] **ROOT CAUSE (WHY + WHERE)** — offline G5-06 failed before compiling (hosted Tauri lookup rc=101). Empty local registry refused its first dependency with the same rc.
-- [x] **ADDRESSED (verified)** — YAML check places Node, Linux headers and the build launcher before Gauge (rc=0). Local checkout build and both exact G5-06 tests pass (rc=0).
-- [x] **NO REGRESSION** — original Rust steps and locked offline quote command match (rc=0). Fresh hosted execution due.
+D576 recovery: TERM rc=143 left the exact initial-metadata mutant in checked_recipe.rs. Matched it against the committed mutation and restored HEAD bytes. Git diff rc=0. Producer isolation remains due.
 
 D564 inspector pin: `git show dab33650:docs/tasks/SPINE.md`. D565 continuity: `git show 7d33f4ed:docs/tasks/SPINE.md`.
 

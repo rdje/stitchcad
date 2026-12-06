@@ -384,6 +384,8 @@ The continuity mode reads historical records through the public logical archive 
 whole records also match their original0224 Git bytes;earlier logical archive contents,window
 order and predecessor task order remain exact while later records/nodes may be added. It checks
 the current index and resume pointer against a unique owner in the bounded linked task family.
+The active task needs a separate status line to resolve as an owner. For
+example, the hosted-verification task resolves under the publication history tree.
 The original D34 index/tree disagreement remains historical evidence;the broader PLANNING.5
 census stays open. Twelve independent corruptions/unavailable reads and four compiled guard
 omissions falsify these checks without editing retained data. The default control watches them too.

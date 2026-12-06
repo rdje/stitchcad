@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1477 — restore the canonical hosted verification owner (D575)
+
 ## STITCHCAD-G1-1476 — prepare the desktop before the offline quote check (D574)
 
 ## STITCHCAD-G1-1475 — scope the browser check to the historical matrix (D573)
