@@ -6,6 +6,8 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
+## STITCHCAD-G1-1472 — record the Rust gate and fast-forward publication route
+
 ## STITCHCAD-G1-1471 — verify reviewed book builder changes in the fixture (D571)
 
 ## STITCHCAD-G1-1470 — make cadence checks independent of local tracking (D570)
@@ -14,13 +16,7 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 
 ## STITCHCAD-G1-1468 — document native search capture divergence (D568)
 
-## STITCHCAD-G1-1467 — verify the glossary generator in search capture hashes (D567)
-
-## STITCHCAD-G1-1466 — preserve the numeric adapter's workspace dependency pins (D566)
-
-## STITCHCAD-G1-1465 — verify the current resume leaf and its indexed parent (D565)
-
-## STITCHCAD-G1-1464 — verify the reviewed cleanup inspector (D564)
+Cleanup, numeric lock and search fixture entries 1464–1467 are in `git show c4251c24:CHANGELOG.md`.
 
 ## STITCHCAD-G1-1463 — clear retired assets from reused formula fixtures (D563)
 

@@ -130,7 +130,8 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.glossary-history` `done` (1459, D555/D559). Candidate 4e190358 preserves all 64 affected slices and excludes all 20 embedded-output blobs from the outgoing range.
 - ID: `SPINE.24.history.publish`
   Status: `pending`
-  Goal: finish full gates, adopt after local Git authorization, fast-forward and verify hosted jobs.
+  Goal: finish the full probes, fast-forward GitHub directly from the audited branch and verify hosted jobs. Local main adoption is separate.
+- ID: `SPINE.24.history.publish.route` `done` (1472). Rust gate and fast-forward route verified.
 - ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
 - ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
 - ID: `SPINE.24.history.notch-example` `done` (1462, D562). Check numbered notch fields by group code.
@@ -565,10 +566,9 @@ D563 fixture residue and replay evidence: `git show 4c2a3daf:docs/tasks/SPINE.md
 
 D562 numbered notch doctest and writer checks: `git show 0acb8c08:docs/tasks/SPINE.md`.
 
-### SPINE.24.history.mcp-draft-fixtures
-- [x] **ROOT CAUSE (WHY + WHERE)** — seven MCP admission cases sent stale bindings and returned `draft` during `make check` (rc=2).
-- [x] **ADDRESSED (verified)** — those seven cases passed through the shared authored-fields fixture (rc=0).
-- [x] **NO REGRESSION** — all 76 admission tests passed (rc=0).
+D561 MCP admission checks: `git show ee2ebf08:docs/tasks/SPINE.md`.
+
+`SPINE.24.history.publish.route` (1472): `make check` passed on a47536a2. Native 2882 passed and 3 ignored. Doctests 1268 passed. GitHub main matched 9bbc0bff, an ancestor of the audited branch (rc=0). Push the candidate directly after the full probes.
 
 D560 offset declaration and lookup checks: `git show 28e90887:docs/tasks/SPINE.md`.
 

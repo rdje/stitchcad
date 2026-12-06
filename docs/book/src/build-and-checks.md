@@ -188,8 +188,10 @@ checker exits0 below cadence,1 when due,2 if Git metadata/count cannot be verifi
 Make prints the verdict while deliberately ignoring that diagnostic exit status. Use
 `PUSH_DUE_BASE=<revision>` for a historical comparison or a branch without upstream tracking.
 For example, `PUSH_DUE_BASE=origin/main bash scripts/check_push_due.sh` compares the current branch
-with the local remote-tracking ref. Run full checks, gate and probes before a push. Then inspect
-the exact commit's CI jobs and steps for the hosted verdict.
+with the local remote-tracking ref. Run full checks, gate and probes before a push. Verify the
+live destination and confirm it is an ancestor of the audited commit. When the candidate is on
+another local branch, `git push origin HEAD:refs/heads/main` publishes it as a normal fast-forward.
+Then inspect the exact commit's CI jobs and steps for the hosted verdict.
 Cadence controls run in the environment probe suite, with 19 verdicts and four checker-body
 faults. Controlled comparisons use a fixture upstream so isolated branches can run the suite.
 Two integrations use real Git counts, including a historical comparison of formerly exceptional paths.
