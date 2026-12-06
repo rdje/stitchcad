@@ -134,7 +134,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.publish.route` `done` (1472). Rust gate and fast-forward route verified.
 - ID: `SPINE.24.history.publish.transport` `done` (1473). GitHub main fast-forwarded from 9bbc0bff to bd2f1569.
 - ID: `SPINE.24.history.publish.hosted` `in_progress`. Observe all four push workflows by job and step.
-- ID: `SPINE.24.history.publish.windows-checkout` `pending` (D572, P1). Windows desktop checkout failed at bd2f1569 with `Filename too long` and exit 128. Enable long-path Git configuration before checkout and verify the hosted job.
+- ID: `SPINE.24.history.publish.windows-checkout` `in_review` (1474, D572, P1). Windows Git gets command-scope long paths before checkout. Hosted checkout and build still due.
 - ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
 - ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
 - ID: `SPINE.24.history.notch-example` `done` (1462, D562). Check numbered notch fields by group code.
@@ -546,14 +546,15 @@ Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep 
 - [x] **NO REGRESSION** — eight failure paths include a blocked census with no accepted report. Eight omissions and the 31-check plan pass (rc=0).
 
 ### SPINE.24.history.search-capture-inputs
-- [x] **ROOT CAUSE (WHY + WHERE)** — capture recorded 154 hashes. The fixture expected 153 and omitted only the glossary generator (rc=1).
-- [x] **ADDRESSED (verified)** — the independent fixture hashes the generator. An actual manifest omission now fails (rc=0).
-- [x] **NO REGRESSION** — five failure paths, both collision cases, 13 path/input refusals and 10 omission controls pass (rc=0).
+Evidence: `git show c4251c24:docs/tasks/SPINE.md`.
 
 ### SPINE.24.history.irrational-lock
-- [x] **ROOT CAUSE (WHY + WHERE)** — the actual adapter chose cached num-integer 0.1.47 instead of workspace 0.1.46 and refused drift.
-- [x] **ADDRESSED (verified)** — seeded offline Cargo metadata kept all six actual package identities (rc=0). The fixture refuses omitted seed and unpinned dependency before a build.
-- [x] **NO REGRESSION** — platform dispatch and runtime controls passed (rc=0). Actual native/browser replay remains in `SPINE.24.history.publish`.
+Evidence: `git show b4646b31:docs/tasks/SPINE.md`.
+
+### SPINE.24.history.publish.windows-checkout
+- [x] **ROOT CAUSE (WHY + WHERE)** — hosted Windows desktop checkout failed on parameters.rs (job 145921310918, rc=128). The runner path reaches 261 characters with NUL.
+- [x] **ADDRESSED (verified)** — parsed desktop matrix supplies core.longpaths=true to Windows Git at command scope (`git config --show-scope --get core.longpaths`, rc=0). Hosted replay pending.
+- [x] **NO REGRESSION** — macOS and Ubuntu supply zero overrides (Git lookup rc=1). YAML comparison preserves checkout order and every build step (rc=0).
 
 D564 inspector pin: `git show dab33650:docs/tasks/SPINE.md`. D565 continuity: `git show 7d33f4ed:docs/tasks/SPINE.md`.
 

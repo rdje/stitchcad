@@ -6,11 +6,9 @@ Completed slices and focused checks, newest first. The reader keeps earlier jour
 | --- | --- |
 | [Complete ledger and index through part307](docs/history/stitchcad-devnotes-part954.md) | `bash scripts/history_archive.sh read docs/history/stitchcad-devnotes-part954.md` |
 
-## STITCHCAD-G1-1473 — record the fast-forward and hosted Windows checkout failure
+## STITCHCAD-G1-1474 — enable long-path Git checkout for Windows desktop CI (D572)
 
-## STITCHCAD-G1-1472 — record the Rust gate and fast-forward publication route
-
-## STITCHCAD-G1-1471 — verify reviewed book builder changes in the fixture (D571)
+Publication entries 1471–1473 are in `git show 5e14f1b0:CHANGELOG.md`.
 
 ## STITCHCAD-G1-1470 — make cadence checks independent of local tracking (D570)
 

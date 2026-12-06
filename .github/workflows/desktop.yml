@@ -17,6 +17,10 @@ jobs:
         runner: [macos-26, windows-2025, ubuntu-24.04]
     env:
       RUSTUP_TOOLCHAIN: stable
+      # Enable long paths for Git processes in the Windows job, including checkout.
+      GIT_CONFIG_COUNT: ${{ startsWith(matrix.runner, 'windows-') && '1' || '0' }}
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v6

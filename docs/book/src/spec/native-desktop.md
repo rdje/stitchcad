@@ -35,9 +35,12 @@ directory junctions in the build stores. The Ubuntu runner installs the
 WebKitGTK and window-system development packages. A Linux session also needs
 a Vulkan driver for drawing. The launcher keeps Mesa caches and XDG data,
 cache, configuration and state directories under `target/desktop/runtime/`.
-Hosted builds and window-system coverage are tracked separately in G5. At bd2f1569, the
-Windows desktop job stopped during checkout because a repository path exceeded Git for Windows'
-default limit. D572 tracks enabling long paths and verifying the hosted checkout and build.
+Hosted builds and window-system coverage are tracked separately in G5. The
+Windows desktop job enables long paths for Git processes starting with checkout.
+This gives Git access to deep source paths without writing runner configuration.
+A focused configuration check passed. The hosted checkout and build still need
+confirmation under D572.
+[Git for Windows long paths](https://gitforwindows.org/git-cannot-create-a-file-or-directory-with-a-long-path.html)
 [Windows desktop job at bd2f1569](https://github.com/rdje/stitchcad/actions/runs/47598582151/job/145921310918)
 [GitHub runner images](https://github.com/actions/runner-images)
 [Mesa cache configuration](https://docs.mesa3d.org/envvars.html#envvar-MESA_SHADER_CACHE_DIR)
