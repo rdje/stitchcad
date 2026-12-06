@@ -416,6 +416,12 @@ G1-SLICE.5b.4c.h2.b.p.n.h3.v.c records the replacement checker and controls. Ear
   Verification: nine paths absent, tracked bytes intact, five make targets passed, book and incremental data regenerated in `STITCHCAD-SPINE-0021`.
 
 - ID: `SPINE.21.managed` `done` (D518, 1293).
+- ID: `SPINE.21.20261206`
+  Status: `done` (1478)
+  Evidence: removed 3 trees, 1,029 strays and 8,187 single-link Rust cache files. Total 86,888 files, 17,270,299,030 bytes.
+  Independent checks found zero selected residue and verified tracked bytes and sampled hard links (rc=0). The mdBook regenerated (rc=0).
+  Audits: `target/artifact_cleanup_audit/requested-20261206` and `target/artifact_cleanup_audit/requested-20261206-cache`.
+  The pre-cleanup 29-suite run is preserved under `target/history-proof-20261206-pre-push`.
 - ID: `SPINE.21.20261204` `done` (1294, guarded daily cleanup).
   Audit `target/artifact_cleanup_audit/daily-20261204-managed/`. Removed 3 trees and 35 strays. Independent census verified 38 absences, 5,943 skips, 2,095 tracked inputs and 19 retained logs (rc=0). Listener ready and book regenerated.
 

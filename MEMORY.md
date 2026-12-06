@@ -11,4 +11,4 @@
 - RAM:observe the trend,flag only a sustained rise above90%;no percentage stops work (docs/decisions/decision_ram-trend.md).
 - Producer inventory reconciled0966;.p.v/D156 runtime locality stay open.
 - ReasonBraid: reuse the saved role and checkout-local store. Keep `rb mailbox listener supervise` running. Use `--managed-reasonbraid` for the session handoff check (D513).
-- Cleanup recorded 2026-12-05 (docs/ARTIFACT_CLEANUP.md). Commit each slice, clear the brief and run the OS-visible handoff check.
+- Cleanup recorded 2026-12-06 (docs/ARTIFACT_CLEANUP.md). Commit each slice, clear the brief and run the OS-visible handoff check.

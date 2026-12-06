@@ -144,6 +144,12 @@ that every protected dependency or numerical-proof store was hashed. Candidate s
 those stores were outside the deletion set. Regenerated book/scratch output after the immediate
 residue census is expected and does not invalidate that census.
 
+On December 6, the cleanup removed 17.27 GB of generated files, including
+948 individually selected logs. The broad plan held incremental build trees
+with hard-linked objects. A separate frozen plan verified and removed 8,187
+single-link Rust cache files. Both residue checks passed, and the sampled
+hard-linked objects and tracked inputs matched their original identities.
+
 The 2026-11-01 run (2026-11-01 14:33 UTC) used a fresh frozen plan and unchanged strict guards. It removed
 four reviewed regenerable trees:154 files,20669068 bytes,with no stray-file deletions. The trees
 were rendered book output,doctrine scratch,tool scratch and empty temporary output. The retained
