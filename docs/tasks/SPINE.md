@@ -136,7 +136,7 @@ mechanically-enforced form:
 - ID: `SPINE.24.history.publish.hosted` `in_progress`. Observe all four push workflows by job and step.
 - ID: `SPINE.24.history.publish.windows-checkout` `in_review` (1474, D572, P1). Windows Git gets command-scope long paths before checkout. Hosted checkout and build still due.
 - ID: `SPINE.24.history.publish.browser-matrix` `in_review` (1475, D573, P1). Historical matrix passes G1-07 locally. Hosted replay due.
-- ID: `SPINE.24.history.publish.desktop-gauge` `pending` (D574, P1). G5-06 cannot resolve Tauri offline on the fresh Rust runner. Prepare the required desktop inputs and run the quote check there.
+- ID: `SPINE.24.history.publish.desktop-gauge` `in_review` (1476, D574, P1). Rust CI prepares the desktop before Gauge. Two local quote tests pass. Hosted replay due.
 - ID: `SPINE.24.history.offset-declaration` `done` (1460, D560). Verify journal nonreuse and ambiguous lookup.
 - ID: `SPINE.24.history.mcp-draft-fixtures` `done` (1461, D561). Submit authored fields through MCP.
 - ID: `SPINE.24.history.notch-example` `done` (1462, D562). Check numbered notch fields by group code.
@@ -533,9 +533,7 @@ the director rather than patched here (session directive §21: other repositorie
 Completed checklists live in [SPINE-evidence.md](SPINE-evidence.md) (D42). Keep the landing checklist here for the task acceptance gate. D15 requires evidence for each ticked box.
 
 ### SPINE.24.history.publication-fixture-ast
-- [x] **ROOT CAUSE (WHY + WHERE)** — the actual environment probe refused the private builder against the 1029 AST (rc=1).
-- [x] **ADDRESSED (verified)** — six additions and seven changed bodies match f2ab38d6. Six actual body faults refuse (rc=0).
-- [x] **NO REGRESSION** — whole historic AST replay and complete fixture pass. Ten sealed reads and twelve continuity refusals pass (rc=0).
+Evidence: `git show a47536a2:docs/tasks/SPINE.md`.
 
 ### SPINE.24.history.cadence-fixture
 Evidence: `git show dd1ba8c0:docs/tasks/SPINE.md`.
@@ -559,6 +557,11 @@ Evidence: `git show b4646b31:docs/tasks/SPINE.md`.
 - [x] **ADDRESSED (verified)** — `run_capability_matrix_check.sh` checks all 15 historical rows and their owner column (rc=0).
 - [x] **NO REGRESSION** — omitted or repeated historical sections and a missing owner each refuse (rc=1). Hosted replay remains due.
 
+### SPINE.24.history.publish.desktop-gauge
+- [x] **ROOT CAUSE (WHY + WHERE)** — offline G5-06 failed before compiling (hosted Tauri lookup rc=101). Empty local registry refused its first dependency with the same rc.
+- [x] **ADDRESSED (verified)** — YAML check places Node, Linux headers and the build launcher before Gauge (rc=0). Local checkout build and both exact G5-06 tests pass (rc=0).
+- [x] **NO REGRESSION** — original Rust steps and locked offline quote command match (rc=0). Fresh hosted execution due.
+
 D564 inspector pin: `git show dab33650:docs/tasks/SPINE.md`. D565 continuity: `git show 7d33f4ed:docs/tasks/SPINE.md`.
 
 D563 fixture residue and replay evidence: `git show 4c2a3daf:docs/tasks/SPINE.md`.
@@ -571,7 +574,7 @@ D561 MCP admission checks: `git show ee2ebf08:docs/tasks/SPINE.md`.
 
 `SPINE.24.history.publish.transport` (1473): 29 probe suites, doctrine gate and roadmap replay pass at bd2f1569. GitHub main verified at that SHA. Hosted runs: determinism 47598582162, rust 47598582226, desktop 47598582151, doctrines 47598582131. D572 Windows job 145921310918 stopped at checkout before build.
 
-At bd2f1569, determinism and doctrines passed. Mac and Ubuntu built the desktop. Rust job 145921310824 passed through the DXF reader and failed Gauge (rc=1): G1-07 owner lookup (D573) and G5-06 offline Tauri resolution (D574).
+Hosted results at bd2f1569: `git show eaf0ee47:docs/tasks/SPINE.md`.
 
 D560 offset declaration and lookup checks: `git show 28e90887:docs/tasks/SPINE.md`.
 

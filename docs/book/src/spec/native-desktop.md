@@ -45,6 +45,13 @@ confirmation under D572.
 [GitHub runner images](https://github.com/actions/runner-images)
 [Mesa cache configuration](https://docs.mesa3d.org/envvars.html#envvar-MESA_SHADER_CACHE_DIR)
 
+The Rust CI job installs Node.js and the Linux development headers before
+building the desktop through the same launcher. The build prepares the web
+assets and locked Cargo dependencies in the checkout. The roadmap's G5-06
+check then tests quote preview and saving offline. Both tests passed on
+macOS. Fresh-runner confirmation is tracked under D574.
+[Rust job that exposed the cold-cache failure](https://github.com/rdje/stitchcad/actions/runs/47598582226/job/145921310824)
+
 The desktop workspace supplies the small comparison used by `dirs-sys` to
 keep the runtime dependency tree within StitchCAD's license policy. The
 macOS runtime census checks normal dependencies with procedural macros

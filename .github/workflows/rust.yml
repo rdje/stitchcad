@@ -40,5 +40,13 @@ jobs:
         run: python3 -I -B docs/tasks/artifacts/constraint_oracle/prove_propagation_control.py
       - name: Third-party DXF reader (ezdxf from the signed OS package, never shipped)
         run: python3 -I -B docs/tasks/artifacts/dxf_oracle/read_with_ezdxf.py
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Linux window-system headers
+        run: sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - name: Prepare the desktop build for the offline quote check
+        run: python3 -I -B scripts/run_desktop.py --build-only
       - name: Gauge (run every met G1 to G6 clause's check)
         run: bash scripts/gauge.sh --checks
